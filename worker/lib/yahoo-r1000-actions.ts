@@ -1,3 +1,16 @@
+import path from "node:path";
+
+export function yahooActionsRunOptions(argv: string[], cwd: string) {
+  const arg = (name: string) => { const index = argv.indexOf(name); return index >= 0 ? argv[index + 1] : null; };
+  const out = arg("--out");
+  const universeFiles = (arg("--universe")?.split(",").filter(Boolean) ?? ["worker/research-universe-r1000-current.json"]).map(file => path.resolve(cwd, file));
+  return { universeFile: universeFiles[0], universeFiles, out: out ? path.resolve(cwd, out) : null };
+}
+
+export function yahooActionTickers(rows: Array<{ ticker: string; tickers?: string[] }>): string[] {
+  return [...new Set(rows.filter(row => !row.ticker.endsWith("_PRE")).flatMap(row => row.tickers ?? [row.ticker]))].sort();
+}
+
 export function yahooActionsUrl(ticker: string, endYear: number) {
   const end = Math.floor(Date.UTC(endYear, 0, 1) / 1000);
   return `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(ticker)}?period1=0&period2=${end}&interval=1d&events=div%2Csplits&includeAdjustedClose=true`;

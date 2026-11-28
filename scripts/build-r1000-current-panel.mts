@@ -17,6 +17,20 @@ const securityReviewFile = arg("--security-review") ?? (latestReview ? path.join
 const panelPointer = "D:/research/alpha-engine/engine/r1000-panel/current.json";
 const priorEntities = arg("--prior-entities") ?? (existsSync(panelPointer) ? panelPointer : null);
 const evidenceRoot = "D:/research/alpha-engine";
+const yahooRoot = `${evidenceRoot}/prices/yahoo`;
+const requestedRegistryActions = arg("--registry-actions");
+let registryActions = requestedRegistryActions ? path.resolve(requestedRegistryActions) : null;
+if (process.argv.includes("--refresh-registry-actions")) {
+  const collected = spawnSync(process.platform === "win32" ? "npx.cmd" : "npx", ["tsx", "worker/yahoo-r1000-actions.mts", "--universe", "worker/edgar-universe.json,worker/research-universe-53.json"], { encoding: "utf8", maxBuffer: 16 * 1024 * 1024 });
+  if (collected.error) throw collected.error;
+  if (collected.status !== 0) throw new Error(`Registry Yahoo actions failed: ${collected.stdout}\n${collected.stderr}`);
+  registryActions = JSON.parse(collected.stdout.trim()).output;
+}
+const latestRegistryActions = readdirSync(yahooRoot).filter(file => /^r1000-registry-actions-/.test(file)).sort().at(-1);
+registryActions ??= latestRegistryActions ? path.join(yahooRoot, latestRegistryActions) : `${yahooRoot}/2026-11-23-since-2024`;
+const registryActionsManifest = JSON.parse(readFileSync(path.join(registryActions, "manifest.json"), "utf8"));
+const actionCounts = registryActionsManifest.counts;
+if (!actionCounts || !Number.isInteger(actionCounts.tickers) || actionCounts.todo || actionCounts.ok + actionCounts.resumed !== actionCounts.tickers) throw new Error(`Registry Yahoo actions are incomplete: ${registryActions}`);
 const env = {
   ...process.env,
   R1000_SCREEN: `${evidenceRoot}/engine/r1000-jump-screen/20261127T050053Z/jumps-screen.json`,
@@ -30,6 +44,9 @@ const env = {
   R1000_SCHWAB_ROOT: schwabRoot,
   R1000_SCHWAB_HISTORY_ROOT: path.resolve(arg("--history-root") ?? "D:/research/alpha-engine/schwab/history-r1000"),
   R1000_SPY_HISTORY: path.resolve(arg("--spy-history") ?? "D:/research/alpha-engine/schwab-sp500/pricehistory/SPY.json"),
+  R1000_FABLE1_SP500_HISTORY: path.resolve(arg("--sp500-history") ?? "D:/research/alpha-engine/schwab-sp500/pricehistory"),
+  R1000_FABLE1_REGISTRY_HISTORY: path.resolve(arg("--registry-history") ?? "D:/research/alpha-engine/schwab/pricehistory"),
+  R1000_FABLE1_YAHOO_ACTIONS: path.resolve(registryActions),
   ...(priorEntities ? { R1000_PRIOR_ENTITIES: path.resolve(priorEntities) } : {}),
   R1000_SECURITY_TYPES: path.resolve(securityTypesFile),
   ...(securityReviewFile ? { R1000_SECURITY_REVIEW: path.resolve(securityReviewFile) } : {}),
@@ -46,5 +63,6 @@ const pointer = path.join(panel, "..", "current.json");
 writeJsonAtomic(pointer, { schemaVersion: 1, updatedAt: new Date().toISOString(), panel, counts: manifest.counts,
   gates: { overlap: gates.overlap.pass, membership: gates.membership.pass, stooqContradictions: gates.stooqContradictions.pass,
     identity: gates.identity.pass, calendar: gates.calendar.pass, chain: gates.chain.pass, securityTypes: gates.securityTypes.pass,
+    currentMemberReturns: gates.currentMemberReturns.pass, fable1Extensions: gates.fable1Extensions.pass,
     splits: gates.splits.pass, schwabInvalidBars: gates.schwabInvalidBars.pass }, productionWrite: false, databaseWrite: false }, true);
 console.log(JSON.stringify({ panel, pointer, counts: manifest.counts }, null, 1));

@@ -1,7 +1,7 @@
 import "dotenv/config";
 import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
-import { mkdirSync, readFileSync, realpathSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, realpathSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { secGet } from "../worker/lib/edgar";
@@ -18,8 +18,22 @@ const universeFile = path.resolve(arg("--universe") ?? "worker/research-universe
 const universe = JSON.parse(readFileSync(universeFile, "utf8")) as { cik: number; ticker: string }[];
 const count = Number(arg("--count") ?? 20), seed = Number(arg("--seed") ?? 35);
 if (!Number.isInteger(count) || count < 1 || !Number.isInteger(seed)) throw new Error("--count must be positive and --seed an integer");
-const sample = r1000DeterministicSample(universe, count, seed), market = process.argv.includes("--market");
-const scope = { sample: sample.map(row => row.cik), market, universeSha256: sha(readFileSync(universeFile)) };
+const market = process.argv.includes("--market");
+const panelByCik = new Map<number, any>();
+let panelPointer: any = null;
+let sampleUniverse = universe;
+if (market) {
+  panelPointer = JSON.parse(readFileSync("D:/research/alpha-engine/engine/r1000-panel/current.json", "utf8"));
+  const entities = JSON.parse(readFileSync(path.join(panelPointer.panel, "entities.json"), "utf8"));
+  for (const entity of entities) panelByCik.set(entity.cik, entity);
+  const members = spawnSync("python", ["-c", "import json,numpy as np,sys; z=np.load(sys.argv[1]); print(json.dumps(z['ids'][z['member'][-1]].tolist()))", path.join(panelPointer.panel, "member.npz")], { encoding: "utf8" });
+  if (members.error || members.status !== 0) throw new Error(`Panel membership could not be read: ${members.stderr}`);
+  const memberIds = new Set(JSON.parse(members.stdout));
+  sampleUniverse = entities.filter((row: any) => row.priceSource && memberIds.has(row.id));
+  if (!sampleUniverse.length) throw new Error("The current panel has no priced members to sample");
+}
+const sample = r1000DeterministicSample(sampleUniverse, count, seed);
+const scope = { sample: sample.map(row => row.cik), market, sampling: market ? "all-priced-members" : "universe", panel: panelPointer?.panel ?? null, universeSha256: sha(readFileSync(universeFile)) };
 const codeHash = sha([fileURLToPath(import.meta.url), "worker/lib/r1000-freshness.ts"].map(file => readFileSync(path.resolve(file))).join("\0"));
 const root = path.resolve(arg("--resume") ?? arg("--out") ?? `D:/research/alpha-engine/engine/r1000-freshness/${new Date().toISOString().replaceAll(":", "").replaceAll(".", "")}`);
 mkdirSync(root, { recursive: true });
@@ -76,10 +90,16 @@ for (const company of sample) {
     if (schwab) {
       const raw = await schwabGet(schwabDailyPriceHistoryPath(schwabSymbol(company.ticker), Date.now()));
       const source = r1000LastCandle(JSON.parse(raw));
-      const cached = r1000LastCandle(JSON.parse(readFileSync(path.join("D:/research/alpha-engine/schwab-r1000", "pricehistory", `${company.ticker}.json`), "utf8")));
-      result.schwab = { source, cached, sourceBodySha256: sha(raw), pass: Boolean(source && cached && source.date === cached.date && source.close === cached.close) };
+      const cachedFile = ["D:/research/alpha-engine/schwab-r1000", "D:/research/alpha-engine/schwab-sp500", "D:/research/alpha-engine/schwab"]
+        .map(root => path.join(root, "pricehistory", `${company.ticker}.json`)).find(file => existsSync(file));
+      if (!cachedFile) throw new Error(`No cached Schwab history for ${company.ticker}`);
+      const cachedBody = readFileSync(cachedFile);
+      const cached = r1000LastCandle(JSON.parse(cachedBody.toString("utf8")));
+      result.schwab = { source, cached, cachedFile, sourceBodySha256: sha(raw), cachedBodySha256: sha(cachedBody), pass: Boolean(source && cached && source.date === cached.date && source.close === cached.close) };
+      const entity = panelByCik.get(company.cik);
+      result.panel = { panel: panelPointer.panel, last: entity?.last ?? null, pass: Boolean(source && source.close !== null && entity?.last === source.date) };
     }
-    result.pass = result.filing.pass && result.facts.pass && (!schwab || result.schwab.pass);
+    result.pass = result.filing.pass && result.facts.pass && (!schwab || result.schwab.pass && result.panel.pass);
   } catch (error) {
     result.error = String(error).slice(0, 500);
   }

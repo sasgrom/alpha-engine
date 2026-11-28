@@ -1,9 +1,19 @@
 import { describe, expect, it } from "vitest";
-import { fetchYahooActions, validYahooActionsAnswer, yahooActionsUrl } from "./yahoo-r1000-actions";
+import { fetchYahooActions, validYahooActionsAnswer, yahooActionTickers, yahooActionsRunOptions, yahooActionsUrl } from "./yahoo-r1000-actions";
 
 const valid = { chart: { result: [{ timestamp: [1] }] } };
 
 describe("Yahoo corporate actions", () => {
+  it("keeps the r1000 default and supports a separate registry scope", () => {
+    expect(yahooActionsRunOptions([], "C:/work")).toEqual({ universeFile: "C:\\work\\worker\\research-universe-r1000-current.json", universeFiles: ["C:\\work\\worker\\research-universe-r1000-current.json"], out: null });
+    expect(yahooActionsRunOptions(["--universe", "worker/edgar-universe.json", "--out", "D:/research/registry-actions"], "C:/work")).toEqual({ universeFile: "C:\\work\\worker\\edgar-universe.json", universeFiles: ["C:\\work\\worker\\edgar-universe.json"], out: "D:\\research\\registry-actions" });
+    expect(yahooActionsRunOptions(["--universe", "worker/edgar-universe.json,worker/research-universe-53.json"], "C:/work").universeFiles).toEqual(["C:\\work\\worker\\edgar-universe.json", "C:\\work\\worker\\research-universe-53.json"]);
+  });
+
+  it("deduplicates combined sources and excludes only the synthetic pre-split line", () => {
+    expect(yahooActionTickers([{ ticker: "XOM" }, { ticker: "XOM_PRE" }, { ticker: "XOM" }, { ticker: "GOOG", tickers: ["GOOG", "GOOGL"] }])).toEqual(["GOOG", "GOOGL", "XOM"]);
+  });
+
   it("requests events and adjusted close with no provider credential", () => {
     const url = yahooActionsUrl("BRK-B", 2027);
     expect(url).toContain("BRK-B");

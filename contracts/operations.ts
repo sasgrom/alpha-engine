@@ -151,9 +151,9 @@ export const OPERATION_JOBS: OperationJob[] = [
   }),
   job({
     id: "r1000-panel-weekly", name: "Russell 1000 corrected panel", group: "research", mode: "scheduled", cron: "30 6 * * 0", defaultEnabled: false, dependsOn: ["r1000-universe-weekly", "yahoo-actions-r1000-weekly"],
-    ...npx("scripts/build-r1000-current-panel.mts", ["--root", "D:/research/alpha-engine/schwab-r1000"]), purpose: "Build a new-stamp Russell 1000 panel with the corrected K31.5 rules and advance current.json only after all six gates plus the chain and common-equity gates pass.",
-    input: "Accepted K31.5 builder/exclusions, current Schwab history merged with prior same-provider bars and completed SPY sessions, prior accepted instrument identities, Yahoo actions, fable1 evidence, dated Schwab common-equity classifications and hash-linked historical listing/OTC-cutoff reviews.", output: "A new r1000-panel stamp and current.json only on success; the previous pointer survives failure.",
-    destination: "Local D: only; no production, scheduler or research-database write.", requirements: ["driveD"], notes: "Disabled until Claude accepts phase 2. Stamps are never overwritten and retention is the owner's.",
+    ...npx("scripts/build-r1000-current-panel.mts", ["--root", "D:/research/alpha-engine/schwab-r1000", "--refresh-registry-actions"]), purpose: "Build a new-stamp Russell 1000 panel with corrected K31.5 rules and current fable1/S&P extensions; advance current.json only after all six gates, chain, common-equity, complete extensions and the last-five-session member-return coverage gate pass.",
+    input: "Accepted K31.5 builder/exclusions, current Schwab history merged with prior same-provider bars and completed SPY sessions, prior accepted instrument identities, current and registry Yahoo actions, fable1/S&P history, dated common-equity classifications and hash-linked listing/OTC-cutoff reviews.", output: "A new r1000-panel stamp and current.json only on success; the previous pointer survives failure. The registry actions refresh is a separate dated D: archive.",
+    destination: "Local D: only; no production, scheduler or research-database write.", requirements: ["driveD"], notes: "Disabled until Claude accepts K35.1. Stamps are never overwritten and retention is the owner's.",
   }),
   job({
     id: "desk-snapshot", name: "Desk market snapshot", group: "research", mode: "scheduled", cron: null, defaultEnabled: true, dependsOn: ["schwab-daily-bars"],

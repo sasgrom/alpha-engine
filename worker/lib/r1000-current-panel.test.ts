@@ -3,7 +3,7 @@ import { r1000PanelGatesPass } from "./r1000-current-panel";
 
 const gates = (overrides: Record<string, any> = {}) => ({
   overlap: { pass: true }, membership: { pass: true }, stooqContradictions: { pass: true }, identity: { pass: true },
-  calendar: { pass: true }, chain: { pass: true }, splits: { pass: false }, schwabInvalidBars: { pass: false }, ...overrides,
+  calendar: { pass: true }, chain: { pass: true }, currentMemberReturns: { pass: true }, fable1Extensions: { pass: true }, splits: { pass: false }, schwabInvalidBars: { pass: false }, ...overrides,
 });
 
 describe("K35 current panel gates", () => {
@@ -26,5 +26,19 @@ describe("K35 current panel gates", () => {
     for (const key of ["overlap", "membership", "stooqContradictions", "identity"]) {
       expect(r1000PanelGatesPass(gates({ [key]: { pass: false } }))).toBe(false);
     }
+  });
+
+  it("refuses stale member returns or a missing current-coverage gate", () => {
+    expect(r1000PanelGatesPass(gates({ currentMemberReturns: { pass: false } }))).toBe(false);
+    const old = gates();
+    delete old.currentMemberReturns;
+    expect(r1000PanelGatesPass(old)).toBe(false);
+  });
+
+  it("refuses missing or failed fable1 extension evidence", () => {
+    expect(r1000PanelGatesPass(gates({ fable1Extensions: { pass: false } }))).toBe(false);
+    const old = gates();
+    delete old.fable1Extensions;
+    expect(r1000PanelGatesPass(old)).toBe(false);
   });
 });
