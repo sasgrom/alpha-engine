@@ -5924,3 +5924,20 @@ Owner (2026-11-28): "yes, flows hall and company page".
 - The owner's fresh Stooq dumps are on D: (`stooq daily 112826`, `stooq 1hr 112826` from 2024-08-26, `stooq 5min
   112826` from 2026-06-29; read-only).
 - Next: Monday evening's scheduled `flow-trading` run is the first with buy/sell; Saturday's minute save extends it.
+
+## 311. Claude: AMD factor-influence sample page (per-company engine) — 2026-11-28T23:20Z
+
+- Owner's request: a sample page for AMD only, fundamentals by statement (income, balance sheet, cash flow), top five
+  concepts per statement with the share each has in the forecast, 80% train / 20% rolling test.
+- Lab `src/engine2/pc_influence.py`, `pc_influence_page.py`, `pc_influence_template.html` (`934d2f2`); the engine's own
+  functions (pc_lib) unchanged. Result `D:/research/alpha-engine/engine/per-company/AMD-influence/result.json`, log in
+  `per-company/logs/AMD-influence.log`. Fundamentals from `standard/current.json` (v3.2-20261128T113626Z), prices to
+  2026-11-23. Page (private): https://claude.ai/artifact/Fzvd1vatyXNbkmzp1zjugT
+- Split: 53 scored reports with a finished window; 42 train (2013-08-02..2023-11-02), 11 rolling one-step-ahead tests
+  (2024-02-01..2026-08-05). Influence of a concept = |c| / sum |c|, c = (ln L(x|rise) − ln L(x|fall)) / k.
+- Two readings of the same statistics. **All 64 vote** (the owner's note as written): 8 of 11 directions right, Brier
+  0.259 (starting chance alone 0.297, a coin 0.250); 1 of 46 time-shift controls did as well (median 4 of 11).
+  **Noise bar only** (the engine as agreed): 4 of 11, Brier 0.402. Statement shares 29% / 44% / 27%. Live window (open
+  since 2026-11-05): 68% chance of a rise (bar reading 44%, one concept).
+- Limits stated on the page: 11 windows, one hand-picked company, forecasts over-confident, influence is weight not
+  proof, direction only. Not yet run on other companies; that is the next step before reading anything into it.
