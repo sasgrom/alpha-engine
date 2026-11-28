@@ -7,7 +7,8 @@ import { writeJsonAtomic } from "./lib/json-file";
 const options = yahooActionsRunOptions(process.argv, process.cwd());
 const universeFile = options.universeFile;
 const universe = options.universeFiles.flatMap(file => JSON.parse(readFileSync(file, "utf8")) as Array<{ cik: number; ticker: string; tickers?: string[] }>);
-const tickers = yahooActionTickers(universe);
+const tickers = yahooActionTickers(universe).filter(ticker => !options.only || ticker === options.only);
+if (options.only && tickers.length !== 1) throw new Error(`Unknown --only ${options.only}`);
 const stamp = new Date().toISOString().replaceAll(":", "").replaceAll(".", "");
 const output = options.out ?? path.join("D:/research/alpha-engine/prices/yahoo", `r1000-actions-${stamp}`);
 if (process.platform === "win32" && !/^d:/i.test(output)) throw new Error("Raw Yahoo responses must stay on the D: drive");
@@ -19,7 +20,7 @@ const results = [], todo = [], files = [];
 let requests = 0;
 function save() {
   writeJsonAtomic(path.join(output, "manifest.json"), {
-    schemaVersion: 1, generatedAt: new Date().toISOString(), universeFile: options.universeFiles.length === 1 ? universeFile : null, universeFiles: options.universeFiles, endYear, requests,
+    schemaVersion: 1, generatedAt: new Date().toISOString(), universeFile: options.universeFiles.length === 1 ? universeFile : null, universeFiles: options.universeFiles, only: options.only, from: options.from, endYear, requests,
     counts: { tickers: tickers.length, attempted: results.length, ok: results.filter(row => row.status === "ok").length,
               resumed: results.filter(row => row.status === "resumed").length, todo: todo.length },
     results, files, todoFile: path.join(output, "todo.jsonl"), productionWrite: false, databaseWrite: false,
@@ -41,7 +42,7 @@ for (const [index, ticker] of tickers.entries()) {
     save();
     continue;
   }
-  const answer = await fetchYahooActions(ticker, endYear, fetch, wait);
+  const answer = await fetchYahooActions(ticker, endYear, fetch, wait, options.from ?? undefined);
   requests += answer.attempts;
   if (answer.raw) {
     const temporary = `${file}.${process.pid}.tmp`;

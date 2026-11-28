@@ -3,7 +3,7 @@ import { r1000PanelGatesPass } from "./r1000-current-panel";
 
 const gates = (overrides: Record<string, any> = {}) => ({
   overlap: { pass: true }, membership: { pass: true }, stooqContradictions: { pass: true }, identity: { pass: true },
-  calendar: { pass: true }, chain: { pass: true }, currentMemberReturns: { pass: true }, fable1Extensions: { pass: true }, splits: { pass: false }, schwabInvalidBars: { pass: false }, ...overrides,
+  calendar: { pass: true }, chain: { pass: true }, currentMemberReturns: { pass: true }, fable1Extensions: { pass: true }, specialDistributions: { pass: true }, splits: { pass: false }, schwabInvalidBars: { pass: false }, ...overrides,
 });
 
 describe("K35 current panel gates", () => {
@@ -39,6 +39,13 @@ describe("K35 current panel gates", () => {
     expect(r1000PanelGatesPass(gates({ fable1Extensions: { pass: false } }))).toBe(false);
     const old = gates();
     delete old.fable1Extensions;
+    expect(r1000PanelGatesPass(old)).toBe(false);
+  });
+
+  it("requires every Schwab-Yahoo line to pass the raw-basis audit or be corrected", () => {
+    expect(r1000PanelGatesPass(gates({ specialDistributions: { pass: false } }))).toBe(false);
+    const old = gates();
+    delete old.specialDistributions;
     expect(r1000PanelGatesPass(old)).toBe(false);
   });
 });

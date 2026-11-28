@@ -5,9 +5,16 @@ const valid = { chart: { result: [{ timestamp: [1] }] } };
 
 describe("Yahoo corporate actions", () => {
   it("keeps the r1000 default and supports a separate registry scope", () => {
-    expect(yahooActionsRunOptions([], "C:/work")).toEqual({ universeFile: "C:\\work\\worker\\research-universe-r1000-current.json", universeFiles: ["C:\\work\\worker\\research-universe-r1000-current.json"], out: null });
-    expect(yahooActionsRunOptions(["--universe", "worker/edgar-universe.json", "--out", "D:/research/registry-actions"], "C:/work")).toEqual({ universeFile: "C:\\work\\worker\\edgar-universe.json", universeFiles: ["C:\\work\\worker\\edgar-universe.json"], out: "D:\\research\\registry-actions" });
+    expect(yahooActionsRunOptions([], "C:/work")).toEqual({ universeFile: "C:\\work\\worker\\research-universe-r1000-current.json", universeFiles: ["C:\\work\\worker\\research-universe-r1000-current.json"], out: null, only: null, from: null });
+    expect(yahooActionsRunOptions(["--universe", "worker/edgar-universe.json", "--out", "D:/research/registry-actions"], "C:/work")).toEqual({ universeFile: "C:\\work\\worker\\edgar-universe.json", universeFiles: ["C:\\work\\worker\\edgar-universe.json"], out: "D:\\research\\registry-actions", only: null, from: null });
     expect(yahooActionsRunOptions(["--universe", "worker/edgar-universe.json,worker/research-universe-53.json"], "C:/work").universeFiles).toEqual(["C:\\work\\worker\\edgar-universe.json", "C:\\work\\worker\\research-universe-53.json"]);
+  });
+
+  it("bounds a single-ticker request without changing the default history window", () => {
+    expect(yahooActionsUrl("ROKU", 2027)).toContain("period1=0");
+    expect(yahooActionsUrl("ROKU", 2027, "2017-01-01")).toContain("period1=1483228800");
+    expect(yahooActionsRunOptions(["--only", "roku", "--from", "2017-01-01"], "C:/work")).toMatchObject({ only: "ROKU", from: "2017-01-01" });
+    expect(() => yahooActionsRunOptions(["--from", "yesterday"], "C:/work")).toThrow("YYYY-MM-DD");
   });
 
   it("deduplicates combined sources and excludes only the synthetic pre-split line", () => {
