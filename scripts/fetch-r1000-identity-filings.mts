@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { filingDocUrl, secGet } from "../worker/lib/edgar";
+import { r1000FilingEvidenceRequests } from "../worker/lib/r1000-edgar-scope";
 
 const root = "D:/research/alpha-engine/engine";
 const outputRoot = path.join(root, "r1000-identity-filings");
@@ -19,6 +20,12 @@ for (const row of [
   { cik: 842162, accessionNo: "0000950123-09-060340", kind: "relisting 8-K" },
   { cik: 1341766, accessionNo: "0001615774-16-008159", kind: "reporting resumption 10-Q" },
 ]) filings.set(`${row.cik}/${row.accessionNo}`, row);
+
+const requestIndex = process.argv.indexOf("--requests");
+if (requestIndex >= 0) {
+  const document = JSON.parse(readFileSync(path.resolve(process.argv[requestIndex + 1]), "utf8"));
+  for (const row of r1000FilingEvidenceRequests(document)) filings.set(`${row.cik}/${row.accessionNo}`, row);
+}
 
 function sha256(body: Buffer) {
   return createHash("sha256").update(body).digest("hex");

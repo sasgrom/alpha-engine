@@ -37,3 +37,12 @@ export function r1000ScopeDocumentSizes(filings: R1000ScopeFiling[], documentsBy
   }
   return { filings: filings.length, primaryBytes, optionalExhibitBytes, missingPrimaryDocuments, byForm };
 }
+
+export function r1000FilingEvidenceRequests(document: any) {
+  const rows = Array.isArray(document) ? document : document?.requests;
+  if (!Array.isArray(rows)) throw new Error("--requests needs an array or a requests array");
+  return rows.map(row => {
+    if (!row || !Number.isInteger(row.cik) || !/^\d{10}-\d{2}-\d{6}$/.test(row.accessionNo) || typeof row.kind !== "string") throw new Error("Invalid scoped filing request");
+    return { cik: row.cik as number, accessionNo: row.accessionNo as string, kind: row.kind as string };
+  });
+}

@@ -7,6 +7,7 @@
  * Usage: npx tsx worker/schwab-history-backfill.mts [--years 1] [--out <dir>] [--only TICKER] [--universe a.json,b.json] [--min-interval-ms 1000]
  */
 import "dotenv/config";
+import { createHash } from "node:crypto";
 import {
   existsSync,
   mkdirSync,
@@ -71,11 +72,23 @@ const complete = (file: string) => {
     return false;
   }
 };
+function writeRawAtomic(file: string, body: string) {
+  const temporary = `${file}.${process.pid}.tmp`;
+  try {
+    writeFileSync(temporary, body, { flag: "wx" });
+    renameSync(temporary, file);
+  } finally {
+    rmSync(temporary, { force: true });
+  }
+}
 const results: {
   ticker: string;
   status: "complete" | "resumed" | "failed";
   candles?: number;
   error?: string;
+  errorFile?: string;
+  rawBytes?: number;
+  rawSha256?: string;
 }[] = [];
 let transportFailures = 0;
 for (const [index, entry] of series.entries()) {
@@ -84,20 +97,15 @@ for (const [index, entry] of series.entries()) {
     results.push({ ticker: entry.ticker, status: "resumed" });
     continue;
   }
+  let body: string | null = null;
   try {
-    const body = await session.get(
+    body = await session.get(
       `pricehistory?symbol=${encodeURIComponent(entry.schwabSymbol)}&periodType=year&period=${years}&frequencyType=daily&frequency=1`
     );
     const candles = JSON.parse(body).candles;
     if (!Array.isArray(candles) || !candles.length)
       throw new Error(`No candles for ${entry.schwabSymbol}`);
-    const tmp = `${file}.${process.pid}.tmp`;
-    try {
-      writeFileSync(tmp, body);
-      renameSync(tmp, file);
-    } finally {
-      rmSync(tmp, { force: true });
-    }
+    writeRawAtomic(file, body);
     results.push({
       ticker: entry.ticker,
       status: "complete",
@@ -106,12 +114,19 @@ for (const [index, entry] of series.entries()) {
     transportFailures = 0;
   } catch (error) {
     const status = (error as { httpStatus?: number }).httpStatus;
-    results.push({
+    const result: (typeof results)[number] = {
       ticker: entry.ticker,
       status: "failed",
       error: String(error).slice(0, 240),
-    });
-    transportFailures = status === undefined ? transportFailures + 1 : 0;
+    };
+    if (body !== null) {
+      result.errorFile = path.join(out, `${entry.ticker}.empty-${Date.now()}.json`);
+      writeRawAtomic(result.errorFile, body);
+      result.rawBytes = Buffer.byteLength(body);
+      result.rawSha256 = createHash("sha256").update(body).digest("hex");
+    }
+    results.push(result);
+    transportFailures = status === undefined && body === null ? transportFailures + 1 : 0;
   }
   prog.item(
     index + 1,

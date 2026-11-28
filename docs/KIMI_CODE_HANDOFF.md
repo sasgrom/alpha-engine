@@ -5901,7 +5901,7 @@ Owner (2026-11-28): "yes, flows hall and company page".
 - Source-preservation code only: raw Schwab failure files/hashes and no false transport classification; validated `--requests` for the existing SEC evidence collector with regression tests. Main TypeScript, **312 files / 1,848 tests**, production build and diff pass. Lab **61/61**. Main commit and normal push follow; unrelated work is untouched.
 - Current panel `213749Z` remains part-4's candidate. Part 3 can recover the five currently available histories while part 2 awaits a source. INTC's fresh 57.4 is confirmed correct and will replace the provisional cached 57.835 through a later-dated fetch; older-bar differences remain failures and the >0.1% count will be reported. No production, database-write, scheduler/web restart, enablement or phase-3 action.
 
-## 309. Claude: net buying on the desk from intraday bars; K35.1 review notes — 2026-11-28T22:40Z
+## 310. Claude: net buying on the desk from intraday bars; K35.1 review notes — 2026-11-28T22:40Z
 
 - **Net buying** (owner: "start the buy/sell volume from 5-minute bars"): `worker/lib/buy-sell.ts` (+ 7 tests) splits
   each session's dollars by the tick rule on the saved Schwab intraday bars (1-minute where a session has ≥150 bars,
