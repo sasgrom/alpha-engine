@@ -31,6 +31,15 @@ registryActions ??= latestRegistryActions ? path.join(yahooRoot, latestRegistryA
 const registryActionsManifest = JSON.parse(readFileSync(path.join(registryActions, "manifest.json"), "utf8"));
 const actionCounts = registryActionsManifest.counts;
 if (!actionCounts || !Number.isInteger(actionCounts.tickers) || actionCounts.todo || actionCounts.ok + actionCounts.resumed !== actionCounts.tickers) throw new Error(`Registry Yahoo actions are incomplete: ${registryActions}`);
+const latestFolder = (root: string, file: string) => {
+  if (!existsSync(root)) return null;
+  const latest = readdirSync(root).filter(name => existsSync(path.join(root, name, file))).sort().at(-1);
+  return latest ? path.join(root, latest) : null;
+};
+const laterHistory = arg("--later-history") ?? latestFolder(`${evidenceRoot}/schwab-r1000-provisional`, "manifest.json");
+const fullHistory = arg("--full-history") ?? latestFolder(`${evidenceRoot}/schwab-r1000-full-history`, "_summary.json");
+const fullHistoryScope = arg("--full-history-scope") ?? `${evidenceRoot}/engine/r1000-k351/full-history-five-universe.json`;
+if (!fullHistory) throw new Error("No full-history Schwab archive is available");
 const env = {
   ...process.env,
   R1000_SCREEN: `${evidenceRoot}/engine/r1000-jump-screen/20261127T050053Z/jumps-screen.json`,
@@ -47,6 +56,14 @@ const env = {
   R1000_FABLE1_SP500_HISTORY: path.resolve(arg("--sp500-history") ?? "D:/research/alpha-engine/schwab-sp500/pricehistory"),
   R1000_FABLE1_REGISTRY_HISTORY: path.resolve(arg("--registry-history") ?? "D:/research/alpha-engine/schwab/pricehistory"),
   R1000_FABLE1_YAHOO_ACTIONS: path.resolve(registryActions),
+  R1000_FULL_HISTORY_SCHWAB: path.resolve(fullHistory),
+  R1000_FULL_HISTORY_SCOPE: path.resolve(fullHistoryScope),
+  R1000_CURRENT_YAHOO_TICKERS: "MSA",
+  R1000_STOOQ: path.resolve(arg("--stooq") ?? "D:/stooq daily 112826/d_us_txt.zip"),
+  R1000_STOOQ_FALLBACK: path.resolve(arg("--stooq-fallback") ?? "D:/stooq data 111126/data/daily/us"),
+  R1000_SOURCE_IDENTITY: path.resolve(arg("--source-identity") ?? `${evidenceRoot}/engine/r1000-k351/hr-source-identity-review.json`),
+  R1000_DELISTING_REVIEW: path.resolve(arg("--delisting-review") ?? `${evidenceRoot}/engine/r1000-k351/former-sp500-history-gaps-reviewed.json`),
+  ...(laterHistory ? { R1000_FABLE1_LATER_HISTORY: path.resolve(laterHistory) } : {}),
   ...(priorEntities ? { R1000_PRIOR_ENTITIES: path.resolve(priorEntities) } : {}),
   R1000_SECURITY_TYPES: path.resolve(securityTypesFile),
   ...(securityReviewFile ? { R1000_SECURITY_REVIEW: path.resolve(securityReviewFile) } : {}),
@@ -64,5 +81,8 @@ writeJsonAtomic(pointer, { schemaVersion: 1, updatedAt: new Date().toISOString()
   gates: { overlap: gates.overlap.pass, membership: gates.membership.pass, stooqContradictions: gates.stooqContradictions.pass,
     identity: gates.identity.pass, calendar: gates.calendar.pass, chain: gates.chain.pass, securityTypes: gates.securityTypes.pass,
     currentMemberReturns: gates.currentMemberReturns.pass, fable1Extensions: gates.fable1Extensions.pass, specialDistributions: gates.specialDistributions.pass,
+    fullHistory: gates.fullHistory.pass, currentYahooExtensions: gates.currentYahooExtensions.pass, provisionalBars: gates.provisionalBars.pass,
+    formerSP500History: gates.formerSP500History.pass, currentDelistings: gates.currentDelistings.pass,
+    sourceIdentity: gates.sourceIdentity.pass, sourceSegmentChoices: gates.sourceSegmentChoices.pass,
     splits: gates.splits.pass, schwabInvalidBars: gates.schwabInvalidBars.pass }, productionWrite: false, databaseWrite: false }, true);
 console.log(JSON.stringify({ panel, pointer, counts: manifest.counts }, null, 1));

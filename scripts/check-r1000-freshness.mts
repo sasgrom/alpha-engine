@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import { secGet } from "../worker/lib/edgar";
 import { listFilingsDetailed } from "../worker/lib/edgar-listing";
 import { writeJsonAtomic } from "../worker/lib/json-file";
-import { r1000CompanyFactsPeriod, r1000DeterministicSample, r1000LastCandle, r1000LatestFiling, r1000ReusablePanelFreshness } from "../worker/lib/r1000-freshness";
+import { r1000CompareSchwabBars, r1000CompanyFactsPeriod, r1000DeterministicSample, r1000LastCandle, r1000LatestFiling, r1000PanelCloseMatches, r1000ReusablePanelFreshness } from "../worker/lib/r1000-freshness";
 import { createSchwabSession } from "../worker/lib/schwab-paced";
 import { schwabDailyPriceHistoryPath } from "../worker/lib/schwab";
 import { schwabSymbol } from "../worker/lib/schwab-price-series";
@@ -20,6 +20,7 @@ const count = Number(arg("--count") ?? 20), seed = Number(arg("--seed") ?? 35);
 if (!Number.isInteger(count) || count < 1 || !Number.isInteger(seed)) throw new Error("--count must be positive and --seed an integer");
 const market = process.argv.includes("--market");
 const panelByCik = new Map<number, any>();
+const panelMarketById = new Map<string, { date: string; close: number }>();
 let panelPointer: any = null;
 let sampleUniverse = universe;
 if (market) {
@@ -31,6 +32,9 @@ if (market) {
   const memberIds = new Set(JSON.parse(members.stdout));
   sampleUniverse = entities.filter((row: any) => row.priceSource && memberIds.has(row.id));
   if (!sampleUniverse.length) throw new Error("The current panel has no priced members to sample");
+  const closes = spawnSync("python", ["-c", "import json,numpy as np,sys; z=np.load(sys.argv[1]); columns={str(value):i for i,value in enumerate(z['ids'].tolist())}; out={}; [(lambda finite,id_: out.update({id_: {'date':str(z['dates'][finite[-1]]),'close':float(z['close'][columns[id_],finite[-1]])}}) if len(finite) else None)(np.flatnonzero(np.isfinite(z['close'][columns[id_]])),id_) for id_ in json.loads(sys.argv[2])]; print(json.dumps(out))", path.join(panelPointer.panel, "px.npz"), JSON.stringify([...memberIds])], { encoding: "utf8", maxBuffer: 4 * 1024 * 1024 });
+  if (closes.error || closes.status !== 0) throw new Error(`Panel closes could not be read: ${closes.stderr}`);
+  for (const [id, value] of Object.entries(JSON.parse(closes.stdout))) panelMarketById.set(id, value as { date: string; close: number });
 }
 const sample = r1000DeterministicSample(sampleUniverse, count, seed);
 const scope = { sample: sample.map(row => row.cik), market, sampling: market ? "all-priced-members" : "universe", panel: panelPointer?.panel ?? null, universeSha256: sha(readFileSync(universeFile)) };
@@ -89,15 +93,24 @@ for (const company of sample) {
     };
     if (schwab) {
       const raw = await schwabGet(schwabDailyPriceHistoryPath(schwabSymbol(company.ticker), Date.now()));
-      const source = r1000LastCandle(JSON.parse(raw));
-      const cachedFile = ["D:/research/alpha-engine/schwab-r1000", "D:/research/alpha-engine/schwab-sp500", "D:/research/alpha-engine/schwab"]
-        .map(root => path.join(root, "pricehistory", `${company.ticker}.json`)).find(file => existsSync(file));
-      if (!cachedFile) throw new Error(`No cached Schwab history for ${company.ticker}`);
-      const cachedBody = readFileSync(cachedFile);
+      const freshCapturedAt = new Date().toISOString();
+      const freshPayload = JSON.parse(raw);
+      const source = r1000LastCandle(freshPayload);
+      const cachedSource = ["D:/research/alpha-engine/schwab-r1000", "D:/research/alpha-engine/schwab-sp500", "D:/research/alpha-engine/schwab"]
+        .map(root => ({ root, file: path.join(root, "pricehistory", `${company.ticker}.json`) })).find(row => existsSync(row.file));
+      if (!cachedSource) throw new Error(`No cached Schwab history for ${company.ticker}`);
+      const cachedBody = readFileSync(cachedSource.file);
       const cached = r1000LastCandle(JSON.parse(cachedBody.toString("utf8")));
-      result.schwab = { source, cached, cachedFile, sourceBodySha256: sha(raw), cachedBodySha256: sha(cachedBody), pass: Boolean(source && cached && source.date === cached.date && source.close === cached.close) };
+      const cachedManifestFile = path.join(cachedSource.root, "manifest.json");
+      const cachedManifestBody = readFileSync(cachedManifestFile);
+      const cachedManifest = JSON.parse(cachedManifestBody.toString("utf8"));
+      const cachedCapture = (Array.isArray(cachedManifest.tickers) ? cachedManifest.tickers : []).filter((row: any) => row.ticker === company.ticker && row.status === "complete" && typeof row.capturedAt === "string").sort((a: any, b: any) => a.capturedAt.localeCompare(b.capturedAt)).at(-1);
+      const comparison = r1000CompareSchwabBars(JSON.parse(cachedBody.toString("utf8")), freshPayload, typeof cachedCapture?.capturedAt === "string" ? cachedCapture.capturedAt : null, freshCapturedAt);
+      result.schwab = { ...comparison, source, cached, cachedFile: cachedSource.file, cachedManifestFile, cachedManifestSha256: sha(cachedManifestBody), sourceBodySha256: sha(raw), cachedBodySha256: sha(cachedBody), pass: comparison.pass };
       const entity = panelByCik.get(company.cik);
-      result.panel = { panel: panelPointer.panel, last: entity?.last ?? null, pass: Boolean(source && source.close !== null && entity?.last === source.date) };
+      const panelPrice = panelMarketById.get(String(entity?.id)) ?? null;
+      const comparisonToPanel = r1000PanelCloseMatches(panelPrice?.close ?? null, source?.close ?? null);
+      result.panel = { panel: panelPointer.panel, last: panelPrice?.date ?? null, close: panelPrice?.close ?? null, sourceClose: source?.close ?? null, ...comparisonToPanel, pass: Boolean(source && panelPrice?.date === source.date && comparisonToPanel.pass) };
     }
     result.pass = result.filing.pass && result.facts.pass && (!schwab || result.schwab.pass && result.panel.pass);
   } catch (error) {
@@ -107,7 +120,7 @@ for (const company of sample) {
   writeJsonAtomic(file, result, true);
   manifest.results.push({ ...result, checkpoint: { file, sha256: sha(readFileSync(file)) } });
   save();
-  console.log(`[freshness] ${company.ticker}: ${result.pass ? "pass" : "fail"}${result.error ? ` ${result.error}` : ""}`);
+  console.log(`[freshness] ${company.ticker}: ${result.pass ? "pass" : "fail"}${result.schwab?.status === "provisional bar replaced" ? " provisional bar replaced" : ""}${result.error ? ` ${result.error}` : ""}`);
 }
 if (schwab) {
   const pointer = JSON.parse(readFileSync("D:/research/alpha-engine/engine/r1000-panel/current.json", "utf8"));

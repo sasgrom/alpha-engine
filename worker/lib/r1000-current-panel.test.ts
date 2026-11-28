@@ -3,7 +3,10 @@ import { r1000PanelGatesPass } from "./r1000-current-panel";
 
 const gates = (overrides: Record<string, any> = {}) => ({
   overlap: { pass: true }, membership: { pass: true }, stooqContradictions: { pass: true }, identity: { pass: true },
-  calendar: { pass: true }, chain: { pass: true }, currentMemberReturns: { pass: true }, fable1Extensions: { pass: true }, specialDistributions: { pass: true }, splits: { pass: false }, schwabInvalidBars: { pass: false }, ...overrides,
+  calendar: { pass: true }, chain: { pass: true }, currentMemberReturns: { pass: true }, fable1Extensions: { pass: true }, specialDistributions: { pass: true },
+  fullHistory: { pass: true }, currentYahooExtensions: { pass: true }, provisionalBars: { pass: true },
+  formerSP500History: { pass: true }, currentDelistings: { pass: true }, sourceIdentity: { pass: true }, sourceSegmentChoices: { pass: true },
+  splits: { pass: false }, schwabInvalidBars: { pass: false }, ...overrides,
 });
 
 describe("K35 current panel gates", () => {
@@ -47,5 +50,23 @@ describe("K35 current panel gates", () => {
     const old = gates();
     delete old.specialDistributions;
     expect(r1000PanelGatesPass(old)).toBe(false);
+  });
+
+  it("requires complete current histories and proven provisional replacements", () => {
+    for (const key of ["fullHistory", "currentYahooExtensions", "provisionalBars"]) {
+      expect(r1000PanelGatesPass(gates({ [key]: { pass: false } }))).toBe(false);
+      const old = gates();
+      delete old[key];
+      expect(r1000PanelGatesPass(old)).toBe(false);
+    }
+  });
+
+  it("requires reviewed source choices and complete delisting evidence", () => {
+    for (const key of ["formerSP500History", "currentDelistings", "sourceIdentity", "sourceSegmentChoices"]) {
+      expect(r1000PanelGatesPass(gates({ [key]: { pass: false } }))).toBe(false);
+      const old = gates();
+      delete old[key];
+      expect(r1000PanelGatesPass(old)).toBe(false);
+    }
   });
 });

@@ -5941,3 +5941,22 @@ Owner (2026-11-28): "yes, flows hall and company page".
   since 2026-11-05): 68% chance of a rise (bar reading 44%, one concept).
 - Limits stated on the page: 11 windows, one hand-picked company, forecasts over-confident, influence is weight not
   proof, direction only. Not yet run on other companies; that is the next step before reading anything into it.
+
+## 312. Kimi: K35.1 source corrections verified; final evidence running — 2026-11-28T23:18Z
+
+- Main TypeScript, **312 files / 1,854 tests**, production build and diff check pass. Lab **76/76** and Python
+  compilation pass. Final builder commit is **`a4c6fab1f8313e4530f62969f791c4ceb7f337be`**; the lab tree is clean.
+- Interim `225410Z` was rejected without moving the pointer. Its five actual first-trade dates, MSA extension and INTC
+  provisional input passed, but TIGO's 2025-10-08 dividend return contradicted Stooq and the extension was incorrectly
+  scaling provider close/volume by the TRC anchor. The latter produced INTC **217.784439** rather than **57.4**. Only
+  TRC/TRO are now scaled; raw close/volume and the actual panel comparison have regression coverage. TIGO has a Yahoo
+  $2.00 dividend and corroborating adjusted return (2.2976% versus 2.2030%, within the stated 0.2pp tolerance).
+- GSAT/NKTR per-segment source choice, HR's reviewed source cutoff at 2022-07-21 (legal continuing-parent identity is
+  unchanged), the fresh read-only Stooq ZIP and the former-member/current-delisting evidence are now mandatory gates.
+  ANSS has a preserved SEC row with `exchange=null`, not a current active listing; no ETF history is substituted.
+- Reviewed gap file `former-sp500-history-gaps-reviewed.json` SHA-256
+  `c0d1de484f9111c9078ef3e1129c6cd59e97b5e4407085609fdf46a6728f2d28`; HR review `dd364cd3…93f`.
+  The real interim measurement is **2.238673 member-weight-days / 5,746 member-days** without 16-name prices after
+  2024-04-22; the final stamp will recompute it. MRO's exact last trading date is not stated in its 8-K. No new source
+  was contacted. The final build and all-member before-close audit are running; freshness, final hashes and acceptance
+  are not yet claimed. Phase-2 jobs stay disabled and phase 3 waits. No production, database-write or restart.
