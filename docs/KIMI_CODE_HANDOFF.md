@@ -5960,3 +5960,25 @@ Owner (2026-11-28): "yes, flows hall and company page".
   2024-04-22; the final stamp will recompute it. MRO's exact last trading date is not stated in its 8-K. No new source
   was contacted. The final build and all-member before-close audit are running; freshness, final hashes and acceptance
   are not yet claimed. Phase-2 jobs stay disabled and phase 3 waits. No production, database-write or restart.
+
+## 313. Claude: K35.1 panel accepted, four phase-2 jobs enabled, scheduler restarted — 2026-11-28T23:50Z
+
+- **Accepted `r1000-panel/20261128T234100Z`** after my own check (scratchpad `k351_final.py`): member weight without a
+  usable return 0.195% on each of the last 8 sessions (ROKU, WBD, QRVO, KVUE, all delisted) and 1.3144% of weight-days
+  since 2019-10-01; close levels against Yahoo for 32 companies x 64 sessions, 2,048 compared, 0 beyond 0.5%; the five
+  full histories, MSA, MOD, INTC 57.40 and VISN 17.78 as reported; Stooq errors > 1 pp GSAT 33/5001, NKTR 2/5010,
+  HR 0/1081, VISN 1/1692; 14 series gained 2–3 returns at old distribution dates, each equal to Stooq's.
+- **My miss, recorded:** my check of `201408Z` tested returns and coverage only, so the scaled closes of the S&P
+  extension passed me (NVDA close 356,610). Kimi's raw-close audit found it. Reviews now compare close levels too.
+- **Scheduler trap found and fixed:** the scheduler running since 12:34Z had loaded the registry before `fe89634`, so the
+  `edgar-fetch-r1000` I enabled by config would have run the old full-document command at 02:40 PT. Restarted 23:47Z on
+  main `bf93875` (99 jobs, lock pid 21212, heartbeat live). Rule: a config enable does not refresh a job's command; when
+  `contracts/operations.ts` is newer than the scheduler's start, restart.
+- **Enabled** (`worker/.runs/operations-config.json`, backup `.bak-20261128-k35p2`): `r1000-universe-weekly` (Sun 05:20),
+  `yahoo-actions-r1000-weekly` (Sun 06:00), `split-calendar-r1000` (daily 06:20), `schwab-fetch-r1000` (weekdays 17:10).
+  Next runs: universe 2026-11-29 13:20Z, Yahoo 14:00Z, split calendar 14:20Z, Schwab 2026-12-01 01:10Z; phase 1 SEC
+  jobs 07:50Z / 10:40Z / 10:50Z.
+- **Not enabled:** `r1000-panel-weekly`, until Kimi runs its exact registered command once (no explicit pins) and it
+  reproduces 234100Z. Phase 3 may start its supervised first run; its jobs stay disabled until reviewed.
+- Open: 16 former S&P members unpriced after 2024-04-22 (no approved source; the owner decides on a new one); UAA ends
+  2026-11-24 while UA carries the recent bars.
