@@ -12,7 +12,7 @@ import { useDesk, useDocumentTitle } from "../context";
 import { DevNotes } from "../DevNotes";
 import { fmtCap, fmtDate, fmtPct } from "../format";
 import { FlowTape, FlowTimeline, RotationDiagram } from "./charts";
-import { deflatorSince, quarterLabel, quarterSentence, standingOf, timesNormal, useFlowsCompany, useFlowsActivists, useFlowsFund, useFlowsInsiders, useFlowsOverview, useFlowsPoliticians, useFlowsTrading, weekLabel, type Who } from "./data";
+import { deflatorSince, fmtNet, quarterLabel, quarterSentence, standingOf, timesNormal, useFlowsCompany, useFlowsActivists, useFlowsFund, useFlowsInsiders, useFlowsOverview, useFlowsPoliticians, useFlowsTrading, weekLabel, type Who } from "./data";
 import { TradingLegend, TradingPanel, WeekTimeline } from "./map/TradingParts";
 import { TRADING_HUE } from "../charts/color";
 import type { StageSelection, StageTarget } from "./hall/stage";
@@ -294,6 +294,16 @@ export default function FlowsPage() {
       options={[{ value: "flow", label: "Where it went" }, { value: "outcome", label: "What it earned" }, { value: "held", label: "What is held" }, ...(view === "map" ? [{ value: "trading" as Mode, label: "How it trades" }] : [])]}
     />
   );
+  // the trading layer's tiles: trading against usual, or net buying where intraday bars exist (?tc=net)
+  const tradeColor: "volume" | "net" = params.get("tc") === "net" ? "net" : "volume";
+  const tradeColorSwitch = (
+    <Segmented<"volume" | "net">
+      label="Trading shown as"
+      value={tradeColor}
+      onChange={(next) => set({ tc: next === "net" ? "net" : null })}
+      options={[{ value: "volume", label: "Volume" }, { value: "net", label: "Net buying" }]}
+    />
+  );
   const inflation = (
     <label className="desk-check" style={{ fontSize: 12.5 }}>
       <input type="checkbox" checked={real} onChange={(event) => set({ real: event.target.checked ? "1" : null })} /> after inflation
@@ -326,7 +336,7 @@ export default function FlowsPage() {
       </div>
       <div className="desk-lib-panel-body">
         {tab === "quarter" && mode === "trading" && tradingFile.data && weekIndex >= 0 && (
-          <TradingPanel file={tradingFile.data} week={weekIndex} tickers={new Map(data.companies.map((entry) => [entry.cik, entry.ticker]))} focus={sector} onSector={(name) => nav.sector(name)} onCompany={(cik) => nav.company(cik)} />
+          <TradingPanel file={tradingFile.data} week={weekIndex} tickers={new Map(data.companies.map((entry) => [entry.cik, entry.ticker]))} focus={sector} onSector={(name) => nav.sector(name)} onCompany={(cik) => nav.company(cik)} colorBy={tradeColor} />
         )}
         {tab === "quarter" && mode === "trading" && !tradingFile.data && (
           <p className="desk-muted" style={{ fontSize: 12.5 }}>{tradingFile.isLoading ? "Loading the trading figures…" : "The trading file is not built yet (scripts/build-flow-trading.mts)."}</p>
@@ -362,7 +372,7 @@ export default function FlowsPage() {
           <h1>Money map</h1>
           <p>
             {tradingData ? (
-              <><strong>{weekLabel(tradingData.weeks[weekIndex].end)}</strong> · {tradingData.market.companies[weekIndex]} companies traded <strong>{fmtCap(tradingData.market.dollars[weekIndex] ?? 0)}</strong> · {timesNormal(tradingData.market.vsNormal[weekIndex])}</>
+              <><strong>{weekLabel(tradingData.weeks[weekIndex].end)}</strong> · {tradingData.market.companies[weekIndex]} companies traded <strong>{fmtCap(tradingData.market.dollars[weekIndex] ?? 0)}</strong> · {timesNormal(tradingData.market.vsNormal[weekIndex])}{tradingData.market.net?.[weekIndex] != null ? <> · net buying <strong>{fmtNet(tradingData.market.net[weekIndex])}</strong></> : null}</>
             ) : mode === "trading" ? (
               <>{tradingFile.isLoading ? "Loading the trading figures…" : "The trading file is not built yet"}</>
             ) : (
@@ -374,6 +384,7 @@ export default function FlowsPage() {
         <div className="desk-map-bar-controls">
           {modeSwitch}
           {mode === "outcome" && inflation}
+          {tradingData?.buySell && tradeColorSwitch}
           {viewSwitch}
           <button type="button" className="desk-icon-button" aria-pressed={panelOpen} onClick={togglePanel} aria-label={panelOpen ? "Hide the details" : "Show the details"} title={panelOpen ? "Hide the details" : "Details of the quarter and of what is selected"}>
             {panelOpen ? <PanelRightClose size={16} aria-hidden="true" /> : <PanelRightOpen size={16} aria-hidden="true" />}
@@ -388,7 +399,7 @@ export default function FlowsPage() {
             <WeekTimeline file={tradingData} selected={weekIndex} onSelect={(index) => set({ wk: index === tradingData.weeks.length - 1 ? null : tradingData.weeks[index].end })} palette={palette} hue={hue} />
           </div>
         </div>
-        <TradingLegend palette={palette} hue={hue} />
+        <TradingLegend palette={palette} hue={hue} colorBy={tradingData.buySell ? tradeColor : "volume"} buySell={tradingData.buySell ?? null} />
       </>
     ) : (
       <>
@@ -406,7 +417,7 @@ export default function FlowsPage() {
             data={data} row={row} mode={mode} deflator={deflator} palette={palette} dark={theme.resolved === "dark"}
             focus={sector} fund={fund} company={company}
             fundFile={fundFile.data ?? undefined} companyFile={companyFile.data ?? undefined} insiders={insiders.data} activists={activists.data} politicians={politicians.data}
-            trading={tradingData ? { file: tradingData, week: weekIndex, hue } : null}
+            trading={tradingData ? { file: tradingData, week: weekIndex, hue, colorBy: tradingData.buySell ? tradeColor : "volume" } : null}
             onPick={onMapPick} bar={bar} foot={foot} panel={panelOpen ? panel : null}
           />
         </Suspense>

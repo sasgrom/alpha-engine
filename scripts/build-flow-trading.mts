@@ -8,7 +8,9 @@
  *     confirmed by a shared industry ETF; lab src/research/flows/daily_flows.py) and its panel's entities for the CIKs;
  *   - ETF share counts: the daily quote archive D:/research/alpha-engine/schwab-sp500/quotes/<date>/<FUND>.json (SPY
  *     and the sector funds since 2026-11-11; capture time = file time) and the hourly
- *     D:/research/alpha-engine/etf-shares/shares.jsonl (51 funds since 2026-11-28).
+ *     D:/research/alpha-engine/etf-shares/shares.jsonl (51 funds since 2026-11-28);
+ *   - intraday bars for buy and sell: every weekly save D:/research/alpha-engine/schwab-minute/<date>/{1m,5m}/<TICKER>.json
+ *     (worker/schwab-minute-history.mts), merged per ticker, later saves winning; none saved = no buy/sell fields.
  * A missing input stops the build and the previous files stay.
  *
  *   npx tsx scripts/build-flow-trading.mts [--weeks 53]
@@ -19,6 +21,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, statSync } from "node
 import path from "node:path";
 import { getDb } from "../api/queries/connection";
 import type { FlowEtfFlow, FlowTradingCompany, FlowTradingFile, FlowTradingSector, FundFlowsOverview } from "../contracts/fund-flows";
+import { combineSplits, groupNet, mergeCandles, netShare, splitBySession, type Candle, type SessionSplit } from "../worker/lib/buy-sell";
 import { ETF_FUNDS } from "../worker/lib/etf-flows";
 import { etfWeekFlows, groupVsNormal, normalBefore, weeksOf, weekVolume, type ShareCapture } from "../worker/lib/flow-trading";
 import { writeJsonAtomic } from "../worker/lib/json-file";
@@ -29,6 +32,7 @@ const OUT = path.resolve("worker/.runs/desk-flows");
 const FLOWS_ROOT = "D:/research/alpha-engine/flows/daily";
 const QUOTES = "D:/research/alpha-engine/schwab-sp500/quotes";
 const SHARES = "D:/research/alpha-engine/etf-shares/shares.jsonl";
+const MINUTES = "D:/research/alpha-engine/schwab-minute";
 const SECTOR_FUND: Record<string, string> = {
   "Information Technology": "XLK", Financials: "XLF", "Health Care": "XLV", "Communication Services": "XLC", Industrials: "XLI",
   "Consumer Discretionary": "XLY", "Consumer Staples": "XLP", Energy: "XLE", Utilities: "XLU", "Real Estate": "XLRE", Materials: "XLB",
@@ -91,28 +95,68 @@ const dailyOf = (cik: number) => sessions.map((date) => bars.get(cik)?.get(date)
 const daily = new Map(wanted.map((cik) => [cik, dailyOf(cik)]));
 log(`${rows.length.toLocaleString("en-US")} bars, ${sessions.length} sessions ${sessions[0]}..${sessions.at(-1)}, ${weeks.length} weeks`);
 
+// --- buy and sell from the saved intraday bars (worker/lib/buy-sell.ts) --------------------------------------------
+const tickerOf = new Map<number, string>(companies.map((company) => [company.cik, company.ticker]));
+for (const [ticker, cik] of tickerCik) if (peerCiks.has(cik) && !tickerOf.has(cik)) tickerOf.set(cik, ticker);
+const minuteSaves = existsSync(MINUTES) ? readdirSync(MINUTES).filter((name) => /^\d{4}-\d{2}-\d{2}$/.test(name)).sort() : [];
+const sessionIndex = new Map(sessions.map((date, i) => [date, i]));
+const splits = new Map<number, (SessionSplit | null)[]>();
+let firstAny: string | null = null, firstOne: string | null = null;
+for (const cik of wanted) {
+  const ticker = tickerOf.get(cik);
+  if (!ticker || !minuteSaves.length) continue;
+  const read = (minutes: 1 | 5) => mergeCandles(minuteSaves.map((save) => {
+    const file = path.join(MINUTES, save, `${minutes}m`, `${ticker.replace(/[^A-Za-z0-9.-]/g, "_")}.json`);
+    return existsSync(file) ? (readJson<{ candles?: Candle[] }>(file).candles ?? []) : [];
+  }));
+  const combined = combineSplits(splitBySession(read(1), 1), splitBySession(read(5), 5));
+  if (!combined.size) continue;
+  const series: (SessionSplit | null)[] = sessions.map(() => null);
+  for (const [date, split] of combined) {
+    const i = sessionIndex.get(date);
+    if (i === undefined) continue;
+    series[i] = split;
+    if (!firstAny || date < firstAny) firstAny = date;
+    if (split.minutes === 1 && (!firstOne || date < firstOne)) firstOne = date;
+  }
+  splits.set(cik, series);
+}
+const buySell = splits.size ? {
+  from: firstAny, oneMinuteFrom: firstOne, companies: companies.filter((company) => splits.has(company.cik)).length,
+  method: "tick rule on intraday bars (1-minute where saved, else 5-minute): a bar's volume is buying when it closed above the previous bar, selling when below",
+} : null;
+log(buySell ? `buy/sell: ${buySell.companies} map companies from ${minuteSaves.length} intraday save(s), ${firstAny}.. (1-minute from ${firstOne})` : "buy/sell: no intraday saves found");
+const splitsOf = (ciks: number[]) => ciks.map((cik) => splits.get(cik)).filter((series): series is (SessionSplit | null)[] => Boolean(series));
+
 // --- companies, sectors, market -----------------------------------------------------------------------------------
 const companyRows: FlowTradingFile["companies"] = companies.map((company) => {
   const series = daily.get(company.cik)!;
   const per = weeks.map((week) => weekVolume(series, week.index));
-  return [company.cik, per.map((entry) => round(entry.dollars)), per.map((entry) => round(entry.vsNormal, 3))];
+  const own = splits.get(company.cik);
+  const row: FlowTradingFile["companies"][number] = [company.cik, per.map((entry) => round(entry.dollars)), per.map((entry) => round(entry.vsNormal, 3))];
+  if (buySell) row.push(weeks.map((week) => (own ? round(groupNet([own], week.index), 4) : null)));
+  return row;
 });
 const marketDollars = weeks.map((_, w) => companyRows.reduce((sum, row) => sum + (row[1][w] ?? 0), 0));
 const marketCount = weeks.map((_, w) => companyRows.filter((row) => row[1][w] !== null).length);
+const allSplits = splitsOf(companies.map((company) => company.cik));
 const market = {
   dollars: marketDollars.map((value) => round(value)),
   vsNormal: weeks.map((week) => round(groupVsNormal(companies.map((company) => ({ daily: daily.get(company.cik)! })), week.index), 3)),
+  ...(buySell ? { net: weeks.map((week) => round(groupNet(allSplits, week.index), 4)) } : {}),
   companies: marketCount,
 };
 const sectors: FlowTradingSector[] = overview.sectorNames.map((sector) => {
   const members = companies.filter((company) => company.sector === sector);
   const dollars = weeks.map((_, w) => members.reduce((sum, company) => sum + (companyRows.find((row) => row[0] === company.cik)![1][w] ?? 0), 0));
+  const memberSplits = splitsOf(members.map((company) => company.cik));
   return {
     sector,
     fund: SECTOR_FUND[sector] ?? "",
     dollars: dollars.map((value) => round(value)),
     share: dollars.map((value, w) => (marketDollars[w] > 0 ? round(value / marketDollars[w], 5) : null)),
     vsNormal: weeks.map((week) => round(groupVsNormal(members.map((company) => ({ daily: daily.get(company.cik)! })), week.index), 3)),
+    ...(buySell ? { net: weeks.map((week) => round(groupNet(memberSplits, week.index), 4)) } : {}),
   };
 });
 
@@ -154,7 +198,8 @@ const file: FlowTradingFile = {
   market,
   sectors,
   etf,
-  source: `Daily Schwab bars in the local prices table (${sessions[0]}..${sessions.at(-1)}); peers ${flowsStamp} (${peerQuarter}, sha256 ${sha(peersFile).slice(0, 12)}); ETF share counts from the daily quote archive and etf-shares.jsonl.`,
+  buySell,
+  source: `Daily Schwab bars in the local prices table (${sessions[0]}..${sessions.at(-1)}); peers ${flowsStamp} (${peerQuarter}, sha256 ${sha(peersFile).slice(0, 12)}); ETF share counts from the daily quote archive and etf-shares.jsonl${buySell ? `; buy/sell from ${minuteSaves.length} intraday save(s) under ${MINUTES} (${minuteSaves.at(-1)})` : ""}.`,
 };
 mkdirSync(path.join(OUT, "trading"), { recursive: true });
 writeJsonAtomic(path.join(OUT, "trading.json"), file);
@@ -168,13 +213,16 @@ const latestVs = (cik: number) => {
 let written = 0;
 for (const company of companies) {
   const series = daily.get(company.cik)!;
+  const own = splits.get(company.cik);
   const start = Math.max(0, sessions.length - 130);
   const days: FlowTradingCompany["days"] = [];
   for (let i = start; i < sessions.length; i++) {
     const usd = series[i];
     if (usd === null) continue;
     const normal = normalBefore(series, i);
-    days.push([sessions[i], Math.round(usd), normal ? round(usd / normal, 3) : null]);
+    const day: FlowTradingCompany["days"][number] = [sessions[i], Math.round(usd), normal ? round(usd / normal, 3) : null];
+    if (buySell) day.push(own ? round(netShare(own[i]), 4) : null);
+    days.push(day);
   }
   const entry = peers[company.ticker];
   let peerBlock: FlowTradingCompany["peers"] = null;
@@ -184,8 +232,9 @@ for (const company of companies) {
       .filter((peer) => peer.cik > 0);
     const members = list.map((peer) => daily.get(peer.cik)).filter((series): series is (number | null)[] => Boolean(series)).map((series) => ({ daily: series }));
     peerBlock = { quarter: peerQuarter, basis: entry.basis, funds: entry.funds, list, vsNormal: members.length ? round(groupVsNormal(members, weeks[latestWeek].index), 3) : null };
+    if (buySell) peerBlock.net = round(groupNet(splitsOf(list.map((peer) => peer.cik)), weeks[latestWeek].index), 4);
   }
-  const out: FlowTradingCompany = { schemaVersion: 1, builtAt, cik: company.cik, ticker: company.ticker, sector: company.sector ?? null, days, peers: peerBlock };
+  const out: FlowTradingCompany = { schemaVersion: 1, builtAt, cik: company.cik, ticker: company.ticker, sector: company.sector ?? null, days, buySell, peers: peerBlock };
   writeJsonAtomic(path.join(OUT, "trading", `${company.cik}.json`), out);
   written++;
 }

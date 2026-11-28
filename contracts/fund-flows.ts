@@ -394,6 +394,22 @@ export interface FlowTradingSeries {
   dollars: (number | null)[];
   /** Against normal per week (1 = usual), null without 10 earlier sessions. */
   vsNormal: (number | null)[];
+  /** Net buying per week (see FlowBuySell): (buy − sell) / (buy + sell) of the dollars traded, −1..+1; null without
+   *  intraday bars for most of the week. */
+  net?: (number | null)[];
+}
+/**
+ * Buy and sell, estimated from intraday bars (worker/lib/buy-sell.ts). Every share bought was also sold; "buying" is
+ * volume that traded on an up-move (tick rule), the usual reading of which side was in a hurry. 1-minute bars where
+ * Schwab still has them, 5-minute bars before. An estimate, not trade-by-trade data.
+ */
+export interface FlowBuySell {
+  /** First session with any intraday bars, and with 1-minute bars. */
+  from: string | null;
+  oneMinuteFrom: string | null;
+  /** Companies of the map with intraday bars. */
+  companies: number;
+  method: string;
 }
 export interface FlowTradingSector extends FlowTradingSeries {
   sector: string;
@@ -417,11 +433,14 @@ export interface FlowTradingFile {
   builtAt: string;
   latestSession: string;
   weeks: FlowTradingWeek[];
-  /** Per company of the money map, in the overview's order: [cik, dollars per week, against normal per week]. */
-  companies: [number, (number | null)[], (number | null)[]][];
+  /** Per company of the money map, in the overview's order: [cik, dollars per week, against normal per week, net
+   *  buying per week (optional, FlowTradingSeries.net)]. */
+  companies: [number, (number | null)[], (number | null)[], ((number | null)[])?][];
   market: FlowTradingSeries & { companies: number[] };
   sectors: FlowTradingSector[];
   etf: FlowEtfFlow[];
+  /** Present when intraday bars were read. */
+  buySell?: FlowBuySell | null;
   source: string;
 }
 export interface FlowTradingPeer {
@@ -438,8 +457,11 @@ export interface FlowTradingCompany {
   cik: number;
   ticker: string;
   sector: string | null;
-  /** The last sessions: date, dollar volume, against the 20 sessions before (1 = usual). */
-  days: [string, number, number | null][];
+  /** The last sessions: date, dollar volume, against the 20 sessions before (1 = usual), net buying −1..+1 (optional;
+   *  null without intraday bars that day). */
+  days: [string, number, number | null, (number | null)?][];
+  /** How the net buying was estimated, when present. */
+  buySell?: FlowBuySell | null;
   peers: {
     quarter: string;
     /** "confirmed": move together and share an industry ETF; "measured-only": the company sits in no industry ETF. */
@@ -448,5 +470,7 @@ export interface FlowTradingCompany {
     list: FlowTradingPeer[];
     /** Peers' combined latest week against normal. */
     vsNormal: number | null;
+    /** Peers' combined net buying in the latest week (optional). */
+    net?: number | null;
   } | null;
 }

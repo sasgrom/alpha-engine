@@ -1495,6 +1495,16 @@ the lab, `src/research/flows/`.
 - **Peers** come from the newest lab build `D:/research/alpha-engine/flows/daily/<stamp>/peers.json` (measured
   co-movement confirmed by a shared industry ETF); refresh them by rerunning `etf_holdings.py` and `daily_flows.py`
   in the lab after new N-PORT quarters.
+- **Net buying** (added 2026-11-28, owner: "start the buy/sell volume from 5-minute bars"): the same job reads every
+  weekly save under `D:/research/alpha-engine/schwab-minute/` (merged per ticker, a later save wins on the same bar)
+  and splits each session's dollars by the tick rule (`worker/lib/buy-sell.ts`): a bar's dollars are buying when it
+  closed above the previous bar, selling when below. 1-minute bars where a session has at least 150 of them, 5-minute
+  bars otherwise. Fields: per company and week `companies[i][3]`, `market.net`, `sectors[].net`, per company and day
+  `days[i][3]`, the peers' `net`, and `buySell` (first sessions, method). The desk shows it as the map's "Net buying"
+  colouring (`?tc=net`), the sector table and the company page's trading strip. Coverage: the map's companies from
+  2026-03-13 (1-minute from 2026-10-12); the history grows with each Saturday save. Quality (lab
+  `src/research/flows/agreement5m.py`, 18,296 stock-days): the 5-minute reading agrees with the 1-minute one at
+  Spearman 0.58 (same sign 71%); no 5-minute method tested beat 0.63. An estimate, not trade-by-trade data.
 
 ## 6. Daily review checklist
 

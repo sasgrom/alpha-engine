@@ -4,11 +4,11 @@
  * here is the ETF share counts. Figures come from scripts/build-flow-trading.mts (contracts/fund-flows.ts).
  */
 import { useState } from "react";
-import type { FlowTradingFile } from "@contracts/fund-flows";
-import { tradingColor, type ChartPalette } from "../../charts/color";
+import type { FlowBuySell, FlowTradingFile } from "@contracts/fund-flows";
+import { divergingColor, tradingColor, type ChartPalette } from "../../charts/color";
 import { useWidth } from "../../charts/scale";
 import { fmtCap } from "../../format";
-import { signedCap, timesNormal, weekLabel } from "../data";
+import { fmtNet, NET_LIMIT, signedCap, timesNormal, weekLabel } from "../data";
 
 export function WeekTimeline({ file, selected, onSelect, palette, hue, height = 52 }: { file: FlowTradingFile; selected: number; onSelect: (week: number) => void; palette: ChartPalette; hue: string; height?: number }) {
   const [ref, width] = useWidth<HTMLDivElement>();
@@ -54,7 +54,7 @@ export function WeekTimeline({ file, selected, onSelect, palette, hue, height = 
 }
 
 /** The week in numbers: the sectors' share of trading and their sector fund's money in or out, the busiest companies. */
-export function TradingPanel({ file, week, tickers, onSector, onCompany, focus }: { file: FlowTradingFile; week: number; tickers: Map<number, string>; onSector: (name: string) => void; onCompany: (cik: number) => void; focus: string | null }) {
+export function TradingPanel({ file, week, tickers, onSector, onCompany, focus, colorBy = "volume" }: { file: FlowTradingFile; week: number; tickers: Map<number, string>; onSector: (name: string) => void; onCompany: (cik: number) => void; focus: string | null; colorBy?: "volume" | "net" }) {
   const etf = new Map(file.etf.map((entry) => [entry.fund, entry]));
   const sectors = [...file.sectors].sort((a, b) => (b.share[week] ?? 0) - (a.share[week] ?? 0));
   const busiest = file.companies
@@ -63,10 +63,17 @@ export function TradingPanel({ file, week, tickers, onSector, onCompany, focus }
     .slice(0, 12);
   const funds = file.etf.filter((entry) => entry.group !== "sector" && (entry.dollars[week] ?? 0) !== 0);
   const anyEtf = file.etf.some((entry) => entry.dollars[week] !== null);
+  const hasNet = Boolean(file.buySell) && file.market.net?.[week] !== null && file.market.net?.[week] !== undefined;
+  // the panel is narrow: net buying takes the "vs usual" column's place when the map is coloured by it
+  const netColumn = hasNet && colorBy === "net";
+  const byNet = hasNet ? file.companies.filter((row) => row[3]?.[week] !== null && row[3]?.[week] !== undefined && (row[1][week] ?? 0) > 0) : [];
+  const netBought = byNet.filter((row) => (row[3]![week] ?? 0) > 0).sort((a, b) => (b[3]![week] ?? 0) - (a[3]![week] ?? 0)).slice(0, 6);
+  const netSold = byNet.filter((row) => (row[3]![week] ?? 0) < 0).sort((a, b) => (a[3]![week] ?? 0) - (b[3]![week] ?? 0)).slice(0, 6);
   return (
     <div className="desk-trading-panel" style={{ display: "grid", gap: 14 }}>
       <p className="desk-muted" style={{ margin: 0, fontSize: 12.5 }}>
-        {weekLabel(file.weeks[week].end)}: the covered companies traded <strong>{fmtCap(file.market.dollars[week] ?? 0)}</strong>, {timesNormal(file.market.vsNormal[week])}. Trading has no direction (every share bought was sold); money in and out shows only in the ETF share counts.
+        {weekLabel(file.weeks[week].end)}: the covered companies traded <strong>{fmtCap(file.market.dollars[week] ?? 0)}</strong>, {timesNormal(file.market.vsNormal[week])}
+        {hasNet ? <>, net buying <strong>{fmtNet(file.market.net![week])}</strong> (traded on up-moves minus down-moves, an estimate from intraday bars)</> : null}. Every share bought was also sold; real money into and out of funds shows only in the ETF share counts.
       </p>
       <div className="desk-table-wrap">
         <table className="desk-table" style={{ fontSize: 12 }}>
@@ -74,7 +81,9 @@ export function TradingPanel({ file, week, tickers, onSector, onCompany, focus }
             <tr>
               <th scope="col">Sector</th>
               <th scope="col" className="num" title="Share of all the covered companies' dollar volume">Share</th>
-              <th scope="col" className="num" title="The sector's dollar volume against its usual week">vs usual</th>
+              {netColumn
+                ? <th scope="col" className="num" title="Dollars traded on up-moves minus down-moves, as a share of the sector's dollars traded (estimate from intraday bars)">Net buying</th>
+                : <th scope="col" className="num" title="The sector's dollar volume against its usual week">vs usual</th>}
               <th scope="col" className="num" title="Money into (+) or out of (−) the sector's SPDR fund, from its share count">Fund flow</th>
             </tr>
           </thead>
@@ -86,7 +95,9 @@ export function TradingPanel({ file, week, tickers, onSector, onCompany, focus }
                 <tr key={entry.sector} aria-selected={focus === entry.sector}>
                   <th scope="row" style={{ whiteSpace: "normal" }}><button type="button" className="desk-link" style={{ border: "none", background: "transparent", padding: 0, font: "inherit", cursor: "pointer", textAlign: "left" }} onClick={() => onSector(entry.sector)}>{entry.sector}</button></th>
                   <td className="num">{entry.share[week] === null ? "—" : `${((entry.share[week] ?? 0) * 100).toFixed(1)}%`}</td>
-                  <td className="num">{entry.vsNormal[week] === null ? "—" : `${(entry.vsNormal[week] ?? 0).toFixed(2)}×`}</td>
+                  {netColumn
+                    ? <td className="num" data-way={!entry.net?.[week] ? undefined : (entry.net[week] ?? 0) > 0 ? "in" : "out"}>{fmtNet(entry.net?.[week])}</td>
+                    : <td className="num">{entry.vsNormal[week] === null ? "—" : `${(entry.vsNormal[week] ?? 0).toFixed(2)}×`}</td>}
                   <td className="num" data-way={flow === null || flow === 0 ? undefined : flow > 0 ? "in" : "out"} title={`${entry.fund}: ${signedCap(flow)}`}>{flow === null ? "—" : shortFlow(flow)}</td>
                 </tr>
               );
@@ -108,6 +119,23 @@ export function TradingPanel({ file, week, tickers, onSector, onCompany, focus }
           </ul>
         </div>
       )}
+      {hasNet && (
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+          {([["Most net buying", netBought], ["Most net selling", netSold]] as const).map(([title, list]) => (
+            <div key={title}>
+              <h3 style={{ margin: "0 0 6px", fontSize: 12.5, fontWeight: 600 }}>{title}</h3>
+              <ul style={{ display: "grid", gap: 3, margin: 0, padding: 0, listStyle: "none", fontSize: 12.5 }}>
+                {list.map(([cik, , , net]) => (
+                  <li key={cik} style={{ display: "flex", justifyContent: "space-between", gap: 8 }}>
+                    <button type="button" className="desk-link" style={{ border: "none", background: "transparent", padding: 0, font: "inherit", cursor: "pointer" }} onClick={() => onCompany(cik)}>{tickers.get(cik) ?? cik}</button>
+                    <span data-way={(net?.[week] ?? 0) > 0 ? "in" : "out"}>{fmtNet(net?.[week])}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      )}
       <div>
         <h3 style={{ margin: "0 0 6px", fontSize: 12.5, fontWeight: 600 }}>Traded most against usual</h3>
         <ul style={{ display: "grid", gap: 3, margin: 0, padding: 0, listStyle: "none", fontSize: 12.5 }}>
@@ -119,13 +147,28 @@ export function TradingPanel({ file, week, tickers, onSector, onCompany, focus }
           ))}
         </ul>
       </div>
-      <p className="desk-muted" style={{ margin: 0, fontSize: 11.5 }}>Dollar volume = shares traded × close, from the stored daily Schwab bars. Usual = the median day of the 20 sessions before the week. Fund flows = change in shares outstanding × price, as Schwab reported the counts between two captures; the session each change belongs to is still being measured.</p>
+      <p className="desk-muted" style={{ margin: 0, fontSize: 11.5 }}>Dollar volume = shares traded × close, from the stored daily Schwab bars. Usual = the median day of the 20 sessions before the week.{file.buySell ? ` Net buying: each intraday bar's dollars count as buying when it closed above the bar before, selling when below (1-minute bars from ${file.buySell.oneMinuteFrom ?? "—"}, 5-minute bars from ${file.buySell.from ?? "—"}); a company counts in a week when it has bars on half its sessions.` : ""} Fund flows = change in shares outstanding × price, as Schwab reported the counts between two captures; the session each change belongs to is still being measured.</p>
     </div>
   );
 }
 
-export function TradingLegend({ palette, hue }: { palette: ChartPalette; hue: string }) {
+export function TradingLegend({ palette, hue, colorBy = "volume", buySell = null }: { palette: ChartPalette; hue: string; colorBy?: "volume" | "net"; buySell?: FlowBuySell | null }) {
   const steps = [1, 1.41, 2, 2.83, 4];
+  if (colorBy === "net") {
+    const netSteps = [-1, -0.5, 0, 0.5, 1].map((step) => step * NET_LIMIT.week);
+    return (
+      <div className="desk-lib-legend">
+        <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
+          net selling {fmtNet(-NET_LIMIT.week)}
+          {netSteps.map((step) => <span key={step} aria-hidden="true" style={{ width: 14, height: 10, borderRadius: 2, background: divergingColor(step, NET_LIMIT.week, palette), display: "inline-block" }} />)}
+          net buying {fmtNet(NET_LIMIT.week)}
+        </span>
+        <span className="desk-lib-legend-note">
+          tiles: dollars traded on up-moves minus down-moves, as a share of the week's dollars traded · an estimate from intraday bars{buySell?.from ? ` (from ${buySell.from}; 1-minute bars from ${buySell.oneMinuteFrom ?? "—"}, 5-minute before)` : ""} · gray: about even, or no bars that week
+        </span>
+      </div>
+    );
+  }
   return (
     <div className="desk-lib-legend">
       <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>

@@ -7,6 +7,7 @@
 import { useState } from "react";
 import type { DeskCompany } from "@contracts/desk-snapshot";
 import { tradingColor, TRADING_HUE } from "../../charts/color";
+import { fmtNet, NET_LIMIT } from "../../flows/data";
 import { useWidth } from "../../charts/scale";
 import { CompanyLink, Delta } from "../../components";
 import { useDesk } from "../../context";
@@ -23,36 +24,52 @@ export function TradingStrip({ cik }: { cik: number }) {
   const days = (file.data?.days ?? []).slice(-60);
   if (file.isLoading || !days.length) return null;
   const hue = TRADING_HUE[theme.resolved === "dark" ? "dark" : "light"];
-  const height = 46, max = Math.max(1, ...days.map((day) => day[1]));
+  const hasNet = Boolean(file.data?.buySell) && days.some((day) => day[3] !== null && day[3] !== undefined);
+  const volumeHeight = 46, netHeight = hasNet ? 34 : 0, gap = hasNet ? 6 : 0, height = volumeHeight + gap + netHeight;
+  const max = Math.max(1, ...days.map((day) => day[1]));
   const band = width / days.length, bar = Math.max(1.5, band - 1.5);
   const latest = days[days.length - 1];
   const active = hover === null ? null : days[hover];
+  const mid = volumeHeight + gap + netHeight / 2, half = netHeight / 2 - 1;
   return (
     <div style={{ marginTop: 10 }}>
       <div className="desk-muted" style={{ fontSize: 12, display: "flex", justifyContent: "space-between", gap: 8, flexWrap: "wrap" }}>
-        <span>Trading, last {days.length} sessions · darker = more than its usual day</span>
-        <span>{fmtDate(latest[0], "short")}: {fmtCap(latest[1])} · {timesNormal(latest[2])}</span>
+        <span>Trading, last {days.length} sessions · darker = more than its usual day{hasNet ? " · below: net buying (blue) or selling (red)" : ""}</span>
+        <span>{fmtDate(latest[0], "short")}: {fmtCap(latest[1])} · {timesNormal(latest[2])}{hasNet ? ` · net ${fmtNet(latest[3])}` : ""}</span>
       </div>
       <div ref={ref} className="desk-chart" style={{ height, position: "relative" }} onMouseLeave={() => setHover(null)}>
         {width > 0 && (
-          <svg width={width} height={height} role="img" aria-label={`Dollar volume of the last ${days.length} sessions against the usual day`}>
+          <svg width={width} height={height} role="img" aria-label={`Dollar volume of the last ${days.length} sessions against the usual day${hasNet ? ", and net buying or selling per session" : ""}`}>
             {days.map((day, index) => {
-              const h = Math.max(1.5, (day[1] / max) * (height - 2));
+              const h = Math.max(1.5, (day[1] / max) * (volumeHeight - 2));
               const fill = tradingColor(day[2], palette, hue);
+              const net = day[3] ?? null;
+              const nh = net === null ? 0 : Math.max(1, (Math.min(1, Math.abs(net) / NET_LIMIT.day)) * half);
               return (
-                <rect key={day[0]} x={index * band} y={height - h} width={bar} height={h} rx={Math.min(2, bar / 2)} fill={fill === palette.mid ? palette.axis : fill} opacity={hover === null || hover === index ? 1 : 0.7} onMouseEnter={() => setHover(index)} />
+                <g key={day[0]} onMouseEnter={() => setHover(index)} opacity={hover === null || hover === index ? 1 : 0.7}>
+                  <rect x={index * band} y={0} width={band} height={height} fill="transparent" />
+                  <rect x={index * band} y={volumeHeight - h} width={bar} height={h} rx={Math.min(2, bar / 2)} fill={fill === palette.mid ? palette.axis : fill} />
+                  {hasNet && net !== null && <rect x={index * band} y={net >= 0 ? mid - nh : mid} width={bar} height={nh} rx={Math.min(2, bar / 2)} fill={net >= 0 ? palette.pos : palette.neg} />}
+                </g>
               );
             })}
+            {hasNet && <line x1={0} x2={width} y1={mid} y2={mid} stroke={palette.axis} strokeWidth={1} />}
           </svg>
         )}
         {active && hover !== null && (
-          <div className="desk-tooltip" style={{ left: Math.min(Math.max(0, hover * band - 70), Math.max(0, width - 200)), top: -6, transform: "translateY(-100%)" }}>
+          <div className="desk-tooltip" style={{ left: Math.min(Math.max(0, hover * band - 70), Math.max(0, width - 220)), top: -6, transform: "translateY(-100%)" }}>
             <strong>{fmtDate(active[0], "short")}</strong>
             <div className="row"><span>Traded</span><span>{fmtCap(active[1])}</span></div>
             <div className="row"><span>Against usual</span><span>{timesNormal(active[2])}</span></div>
+            {hasNet && <div className="row"><span>Net buying</span><span>{active[3] === null || active[3] === undefined ? "no intraday bars" : fmtNet(active[3])}</span></div>}
           </div>
         )}
       </div>
+      {hasNet && (
+        <p className="desk-muted" style={{ fontSize: 11.5, margin: "4px 0 0" }}>
+          Net buying = dollars traded on up-moves minus down-moves, as a share of the day's dollars traded. An estimate from {file.data?.buySell?.oneMinuteFrom ? `1-minute bars (from ${fmtDate(file.data.buySell.oneMinuteFrom, "short")}) and 5-minute bars before` : "5-minute bars"}; every share bought was also sold.
+        </p>
+      )}
     </div>
   );
 }
@@ -84,7 +101,7 @@ export function CompanyPeers({ cik, fallback }: { cik: number; fallback: DeskCom
   return (
     <div>
       <p className="desk-muted" style={{ fontSize: 12.5, marginTop: 0 }}>
-        {peers.basis === "confirmed" ? `Move with it beyond the market and share an industry fund (${peers.funds.join(", ")})` : "Move with it beyond the market (it sits in no industry fund, so the business check could not be made)"} · measured to {fmtDate(peers.quarter, "short")} · peers this week {timesNormal(peers.vsNormal)}
+        {peers.basis === "confirmed" ? `Move with it beyond the market and share an industry fund (${peers.funds.join(", ")})` : "Move with it beyond the market (it sits in no industry fund, so the business check could not be made)"} · measured to {fmtDate(peers.quarter, "short")} · peers this week {timesNormal(peers.vsNormal)}{peers.net !== null && peers.net !== undefined ? `, net buying ${fmtNet(peers.net)}` : ""}
       </p>
       {peers.list.slice(0, 8).map((peer) => {
         const company = byCik.get(peer.cik);

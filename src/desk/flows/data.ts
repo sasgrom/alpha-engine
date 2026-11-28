@@ -52,6 +52,15 @@ export function timesNormal(value: number | null | undefined): string {
   return `${value >= 10 ? value.toFixed(0) : value.toFixed(value >= 3 ? 1 : 2)}× normal`;
 }
 
+/** Net buying share (buy − sell over the dollars traded): 0.042 → "+4.2%"; null → "—". */
+export function fmtNet(value: number | null | undefined): string {
+  if (value === null || value === undefined) return "—";
+  const pct = Math.abs(value) * 100;
+  return `${value < 0 ? "−" : value > 0 ? "+" : ""}${pct.toFixed(pct >= 10 ? 0 : 1)}%`;
+}
+/** Colour scale of net buying: weekly, ±15% covers 90% of company-weeks (2026-03..11); daily ±30%. */
+export const NET_LIMIT = { week: 0.15, day: 0.3 } as const;
+
 export function useFlowsCompany(cik: number | null) {
   return trpc.desk.flowsCompany.useQuery({ cik: cik ?? 0 }, { ...LONG, enabled: !!cik });
 }

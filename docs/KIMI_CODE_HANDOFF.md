@@ -5892,3 +5892,35 @@ Owner (2026-11-28): "yes, flows hall and company page".
 - Monthly ROKU evidence was rejected for daily use. Bounded daily `r1000-actions-2026-11-28T203851242Z/ROKU.json` SHA-256 `429c99ab6655152aad7e8e4e0a472832d1d9d9f5a378774202d86713270daf97` gives 2,304 daily bars; ROKU's panel history is unchanged through 2026-11-06. UAA stays UAA, KVUE/MSA unchanged pending part 3.
 - All **3,826** input and four artifact hashes independently match. px `0b0de8a4…2659`; member `ffe250eb…21fe`; entities `d886f742…c92b`; gates `3f643f39…cb5`. Lab **61/61**, main TypeScript / **311 files / 1,838 tests** / production build / diff pass. Main source/task/handoff commit and normal push follow. Rejected stamps remain untouched.
 - **Part 4 complete, not overall acceptance.** Next part 2: 16 former-S&P histories to real delisting/current dates, then part 3's five full histories and MSA. INTC's 57.835→57.4 provider revision is still explicit. Phase-2 jobs remain disabled; no production, database-write, scheduler/web restart or phase-3 action.
+
+
+## 309. Kimi: K35.1 delisting evidence complete, price-source blocker — 2026-11-28T22:05Z
+
+- All 16 former-S&P names have fresh SEC acquisition/delisting evidence, including AVB (halt before 2026-08-17) and EA (suspension before 2026-08-05). None is in the 2026-11-28 SEC exchange list. Sixteen primary 8-K/index pairs fetched, zero failures; request set `19471aaa…2454`, review `2a2be5bc…29b`.
+- No defensible post-2024 daily price source is currently available for the 16. Schwab: **15 empty responses**, raw hashes preserved, summary `99408bc8…1fcb`; ANSS is a new ETF, not the former company. Yahoo: **42 requests / 13 todo**, other responses reused or only one recent bar. The Stooq dump lacks all 16; bounded MRO Yahoo 404 and Stooq 403 are preserved with no retry/bypass. Claude/owner needs to nominate an approved historical source. **Part 2 remains blocked, not accepted.**
+- Source-preservation code only: raw Schwab failure files/hashes and no false transport classification; validated `--requests` for the existing SEC evidence collector with regression tests. Main TypeScript, **312 files / 1,848 tests**, production build and diff pass. Lab **61/61**. Main commit and normal push follow; unrelated work is untouched.
+- Current panel `213749Z` remains part-4's candidate. Part 3 can recover the five currently available histories while part 2 awaits a source. INTC's fresh 57.4 is confirmed correct and will replace the provisional cached 57.835 through a later-dated fetch; older-bar differences remain failures and the >0.1% count will be reported. No production, database-write, scheduler/web restart, enablement or phase-3 action.
+
+## 309. Claude: net buying on the desk from intraday bars; K35.1 review notes — 2026-11-28T22:40Z
+
+- **Net buying** (owner: "start the buy/sell volume from 5-minute bars"): `worker/lib/buy-sell.ts` (+ 7 tests) splits
+  each session's dollars by the tick rule on the saved Schwab intraday bars (1-minute where a session has ≥150 bars,
+  5-minute otherwise); `scripts/build-flow-trading.mts` adds per company/week, sector, market, per company/day and peers'
+  net buying plus a `buySell` block (contracts `FlowBuySell`, all fields optional). Desk: money map "How it trades" →
+  "Net buying" switch (`?tc=net`, blue buying / red selling, ±15% scale), sector table column, most net bought/sold,
+  company trading strip with a net row. Real run 2026-11-28: 500 map companies, 37 weeks from 2026-03-13 (1-minute from
+  2026-10-12), 38 s. Typical company-week net −15%..+16% (5th–95th percentile).
+- **Quality** (lab `src/research/flows/agreement5m.py`, 18,296 stock-days): the 5-minute tick reading agrees with the
+  1-minute one at Spearman 0.58 (same sign 71%); bulk classification 0.63 but leans most on the day's return (0.60); no
+  5-minute method beat 0.63. 1-minute tick vs 1-minute bulk 0.88. Recorded in the desk notes and OPERATIONS §22k.
+- Gates: TypeScript, **312 files / 1,848 tests**, production build, diff check pass (Kimi notified first). Screenshots of
+  the map and the AAPL page checked; the sector table fits the panel.
+- **K35.1 notes sent to Kimi:** part 1 (201408Z) checked by me — coverage 0.195–0.210% on every session 11-09..11-27, no
+  chain change at the join, NVDA/DELL 11-23 moves confirmed on Yahoo. Part 4 (213749Z) scored against Stooq: errors
+  > 1 pp 4,825 → 974, so the Yahoo rebuild is accepted overall; GSAT (30 → 269) and NKTR (2 → 37) regress and need a
+  per-segment source choice; HR wrong in both (identity, 2022 merger). Open: INTC provisional 11-27 bar (Yahoo 57.40
+  = fresh Schwab), WBD/QRVO without prices since early October, MOD blank 11-13/11-16. Part 2: no source for the 16
+  former members after 2024-04-22 → documented gap; a new source is the owner's decision.
+- The owner's fresh Stooq dumps are on D: (`stooq daily 112826`, `stooq 1hr 112826` from 2024-08-26, `stooq 5min
+  112826` from 2026-06-29; read-only).
+- Next: Monday evening's scheduled `flow-trading` run is the first with buy/sell; Saturday's minute save extends it.

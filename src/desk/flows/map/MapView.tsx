@@ -10,7 +10,7 @@ import type { ChartPalette } from "../../charts/color";
 import { divergingColor, tradingColor } from "../../charts/color";
 import { fmtCap, fmtPct, personName } from "../../format";
 import { ACTIVIST_FUNDS, FAMOUS_FACES } from "../hall/famous";
-import { quarterLabel, timesNormal, weekLabel } from "../data";
+import { fmtNet, NET_LIMIT, quarterLabel, timesNormal, weekLabel } from "../data";
 import MoneyMap, { type MapPerson, type MapPick, type MapThread } from "./MoneyMap";
 import { buildMapPlan, initialsOf, placePeople, type Tile } from "./layout";
 
@@ -47,8 +47,9 @@ interface Props {
   insiders: FlowInsidersFile | null | undefined;
   activists: FlowActivistsFile | null | undefined;
   politicians: FlowPoliticiansFile | null | undefined;
-  /** The trading layer ("How it trades"): the file and the week shown, and the layer's own hue. */
-  trading?: { file: FlowTradingFile; week: number; hue: string } | null;
+  /** The trading layer ("How it trades"): the file and the week shown, the layer's own hue, and what the tiles show:
+   *  trading against usual (no direction) or net buying (blue buying, red selling). */
+  trading?: { file: FlowTradingFile; week: number; hue: string; colorBy?: "volume" | "net" } | null;
   onPick: (pick: MapPick) => void;
   bar: ReactNode;
   panel: ReactNode | null;
@@ -61,7 +62,7 @@ export default function MapView(props: Props) {
   const traded = useMemo(() => {
     if (!trading) return null;
     const w = trading.week;
-    return new Map(trading.file.companies.map(([cik, dollars, vs]) => [cik, { dollars: dollars[w], vs: vs[w] }]));
+    return new Map(trading.file.companies.map(([cik, dollars, vs, net]) => [cik, { dollars: dollars[w], vs: vs[w], net: net?.[w] ?? null }]));
   }, [trading]);
   const tradedSectors = useMemo(() => new Map((trading?.file.sectors ?? []).map((entry) => [entry.sector, entry])), [trading]);
   const [group, setGroup] = useState<Group>("famous");
@@ -88,7 +89,9 @@ export default function MapView(props: Props) {
     const out = new Map<number, string>();
     for (const tile of plan.tiles) {
       const flow = flows.get(tile.cik);
-      if (mode === "trading") {
+      if (mode === "trading" && trading?.colorBy === "net") {
+        out.set(tile.cik, divergingColor(traded?.get(tile.cik)?.net ?? null, NET_LIMIT.week, palette));
+      } else if (mode === "trading") {
         out.set(tile.cik, tradingColor(traded?.get(tile.cik)?.vs ?? null, palette, trading?.hue ?? palette.accent));
       } else if (mode === "held") {
         const held = flow?.held ?? 0, before = previousHeld.get(tile.cik) ?? 0;
@@ -101,7 +104,7 @@ export default function MapView(props: Props) {
       }
     }
     return out;
-  }, [plan, flows, previousHeld, mode, deflator, palette, traded, trading?.hue]);
+  }, [plan, flows, previousHeld, mode, deflator, palette, traded, trading?.hue, trading?.colorBy]);
 
   const streams = useMemo(() => (mode === "flow" ? row.rotation.filter((link) => link.from !== link.to).sort((a, b) => b.usd - a.usd).slice(0, 10) : []), [row, mode]);
 
@@ -236,7 +239,8 @@ export default function MapView(props: Props) {
     if (mode === "trading") {
       const entry = tradedSectors.get(name), w = trading?.week ?? -1;
       if (!entry || w < 0) return "";
-      const share = entry.share[w];
+      const share = entry.share[w], net = entry.net?.[w] ?? null;
+      if (trading?.colorBy === "net") return net === null ? "" : `net buying ${fmtNet(net)}`;
       return [share === null ? null : `${(share * 100).toFixed(1)}% of trading`, entry.vsNormal[w] === null ? null : timesNormal(entry.vsNormal[w])].filter(Boolean).join(" · ");
     }
     const sector = row.sectors.find((entry) => entry.sector === name);
@@ -254,7 +258,7 @@ export default function MapView(props: Props) {
     if (mode === "trading" && trading) {
       const week = trading.file.weeks[trading.week], value = traded?.get(tile.cik);
       lines.push(value?.dollars ? `${weekLabel(week.end)}: ${fmtCap(value.dollars)} traded · ${timesNormal(value.vs)}` : `${weekLabel(week.end)}: no trading stored`);
-      lines.push("Trading has no direction: every share bought was sold");
+      lines.push(value?.net !== null && value?.net !== undefined ? `net buying ${fmtNet(value.net)} of the dollars traded (estimate from intraday bars)` : "no intraday bars for net buying this week");
       if (entry) lines.push(entry.sector);
       lines.push("Click: who traded it in the 13F reports");
       return lines;
