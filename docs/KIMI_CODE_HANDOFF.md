@@ -6029,3 +6029,26 @@ Owner (2026-11-28): "yes, flows hall and company page".
 - No production, schema, research-DB, enablement or scheduler/web restart by Kimi. The four phase-2 jobs enabled by
   Claude remain his; panel-weekly and phase-3 jobs await his review. Next: exact-command array diff, supervised insider
   outcome or bounded resume, then source/evidence commit and normal push. All rejected panel stamps remain preserved.
+
+## 315. Claude: probability engine on all S&P companies (80/20 rolling) — no edge; K36 written — 2026-11-29T01:20Z
+
+- Owner: "add the account table and run all 460 companies ... when can we run russel 1000, what are we missing?"
+- **Run:** lab `src/engine2/pc_influence_all.py` + `pc_influence_summary.py` (`a83d09d`), 8 workers, 26 minutes. Output
+  `D:/research/alpha-engine/engine/influence/i1/<cik>.json`, `manifest.json`, `summary.json`; log `influence/i1-run.log`.
+  500 companies listed, 440 scored, 60 skipped (fewer than 25 scored reports with a finished window). Per company: first
+  80% of reports train, newest 20% forecast one step ahead, 12 time-shift controls spread over the shift range.
+- **Result, 4,851 test forecasts (median test start 2024-01; 58.2% of windows rose):** direction right all-vote 51.7%,
+  noise bar 52.7%, starting chance alone 55.6%, always "rise" 58.2%. Time-shift control 51.3% (sd 0.56%), real z +0.56,
+  29% of control draws at least as good. Brier 0.298 all-vote, 0.277 bar, 0.251 starting chance, 0.250 coin.
+- **$1M per company over its test quarters** (hold above 50%, else cash; decision held to the next report's entry
+  open; cash 0%, no costs): engine mean $1,335,019 (median $1,204,953), hold mean $1,603,791 (median $1,393,341); the
+  engine beats holding in 26.1% of companies. Random-timing control accounts mean $1,332,235 (sd $20,038). Quarters the
+  engine held: +3.86% mean; quarters it sat in cash: +5.24%.
+- **AMD in context:** 8 of 11 right is matched or beaten by 51 of 440 companies; chance alone predicts 58.
+- No concept's own vote beats a coin pooled (furthest: receivables 47.8%, z −2.6 among 64). Statement shares of the
+  forecast: income 26%, balance sheet 39%, cash flow 35%.
+- AMD page now has the account table (same link, version 2). Worst drop of the AMD engine account is −30.3% (the −28.1%
+  I first gave came from a looser daily marking).
+- **K36** (`docs/engine/tasks/K36-r1000-standard-fundamentals.md`, main `6d437c7`) sent to Kimi: standard fundamentals
+  for the 738 priced Russell panel companies outside the S&P standard, the one missing input of a Russell 1000 run
+  (prices 1,234, calendar 880, companyfacts 737 of 738 exist). Mine: a price reader for the engine on the panel.
