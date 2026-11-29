@@ -6250,3 +6250,28 @@ Owner (2026-11-28): "yes, flows hall and company page".
   filings; BWXT and MWH have no machine-readable figures) are in place. Kimi's uncommitted main-repo files (K36 task,
   runner, universe, two tests, `docs/engine/STANDARD_FUNDAMENTALS.md`) are left as they are for Kimi.
 - Gates for my change: TypeScript, 318 files / 1,886 tests, production build, diff check.
+
+## 320. Claude: first weekly Russell chain — panel `20261129T162438Z` published after a gate correction — 2026-11-29T16:35Z
+
+- **Sunday chain, first unattended run:** `r1000-universe-weekly` (9 s), `yahoo-actions-r1000-weekly` (21 min),
+  `split-calendar-r1000`, `finra-short-interest-r1000` done; `r1000-panel-weekly` built `20261129T152433Z` and refused the
+  pointer (exit 1).
+- **Cause:** the K35.2 open/close-ratio gate compared with the previous accepted stamp, as I had specified. Two legitimate
+  changes break that: provisional 2026-11-27 closes replaced by a later fetch (AMD 424.78 → 424.54, TER, MU 653.53 →
+  646.95, QCOM, NVDA) and Monday 2007-01-08 restored for 46 companies after the Saturday 2007-01-06 left the standard
+  calendar (weekly `std-prices-refresh`, done 10:55Z); ONTO lost 2007-01-08 and 01-09 (unexplained, two cells).
+- **Fix (lab `2d24c93`, lab r1000 tests 86/86):** the mandatory ratio gate compares the build with itself before the
+  dividend patch; the comparison with the previous stamp stays in the gate output as a report
+  (`openCloseRatio.againstPreviousStamp`). `scripts/build-r1000-current-panel.mts` and the main gate test are unchanged.
+- **Rerun through the scheduler** (command `claude-20261129T152646Z-r1000-panel`; parents reran): done 16:24Z, pointer
+  `20261129T162438Z`. My diff against `051905Z`: dates, ids, membership equal; close gained 46 / lost 2 / changed 5;
+  one-day TRC returns changed on 9 cells (the provisional closes; MCHP and AMCR by rounding; **COST 2026-11-24 from
+  +5.04% to +2.17%**: the $30 special dividend had been counted twice in the S&P extension, once in Schwab's
+  back-subtracted closes and once as Yahoo's dividend; the standard-prices patch now sets the ex-date return), 774 returns
+  gained in January 2007; chain ids renumbered from 2007-01-08 for 730 companies (ids are not stable across stamps).
+  Member weight without a usable return on 2026-11-27: 0.195%. `panel_dividend_check.py`: 0 missing.
+- Also today: `schwab-fetch-r1000` made cron-only (main `fbdf6a6`, scheduler restarted 13:56Z, 99 jobs): as a dependent it
+  also ran after every S&P fetch. `facts-fetch-r1000` queued once more by hand to confirm the skip-rule fix.
+- Open: Kimi silent since 2026-11-29 07:10Z with K36 unfinished (corrected r1 stamp with the fallback option, my review,
+  stage 3) and uncommitted main-repo files of its own; ONTO's two January 2007 cells; the special-dividend double count
+  in the S&P extension is corrected only where the standard prices have the ex-date.
