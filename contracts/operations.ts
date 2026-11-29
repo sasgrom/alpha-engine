@@ -130,7 +130,7 @@ export const OPERATION_JOBS: OperationJob[] = [
     destination: "Local D: only; no production write.", requirements: ["network", "driveD"], notes: "First run 2026-11-13: SNDK 8-for-1 on 2026-11-20. The daily bars job re-bases a series when Schwab re-bases its history; this calendar says which splits to expect. A failed fetch fails the job, so it shows on the desk's operations banner.",
   }),
   job({
-    id: "schwab-fetch-r1000", name: "Schwab Russell 1000 daily prices", group: "options", mode: "scheduled", cron: "10 17 * * 1-5", defaultEnabled: false, dependsOn: ["schwab-fetch-sp500"],
+    id: "schwab-fetch-r1000", name: "Schwab Russell 1000 daily prices", group: "options", mode: "scheduled", cron: "10 17 * * 1-5", defaultEnabled: false, dependsOn: [],
     ...npx("worker/schwab-fetch.mts", ["--price-series", "--universe", "research-universe-r1000-current.json", "--skip-market-series", "--skip-preferences", "--root", "D:/research/alpha-engine/schwab-r1000"]),
     purpose: "Capture chains, quotes, daily price history and instruments for the current Russell 1000 and still-listed former companies in a separate archive.",
     input: "Schwab Market Data Production; research-universe-r1000-current.json; local token file.", output: "D:/research/alpha-engine/schwab-r1000 with atomic per-ticker checkpoints and resume evidence.",
