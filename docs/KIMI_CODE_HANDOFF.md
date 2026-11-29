@@ -6220,3 +6220,33 @@ Owner (2026-11-28): "yes, flows hall and company page".
   pending Claude's r1 review. Optional Yahoo differences >=0.5pp are queued for after stage 3, not before.
 - No production, schema, research-DB, scheduler/web restart or job enablement by Kimi. FSDS-path edits and this documentation are
   uncommitted; the next full test/build gate will be announced before they are delivered.
+
+## 319. Claude: first unattended night of the Russell jobs — two failures fixed; K35.2 and K36 state — 2026-11-29T13:20Z
+
+- **Night of 2026-11-28/29, by data and job state:** `edgar-fetch-r1000` done (8.7 min, metadata only), `calendar-addendum-r1000`
+  done, `r1000-insiders-refresh` done (9.8 min), `std-prices-refresh` done (weekly; publishes the weekday-only calendar),
+  `std-guidance-refresh` done. **Failed:** `facts-fetch-r1000` and `std-fundamentals-refresh`.
+- **`facts-fetch-r1000` (exit 1):** 703 checked, 702 unchanged, 1 failed = Bank OZK, for which SEC has no companyfacts
+  (HTTP 404, known since K35). `worker/facts-fetch.mts` exited 1 on any failed company. Fixed to the owner's skip rule:
+  failures are written to `worker/.runs/facts-fetch-todo-<universe>.json` and the job is an error only when at least two
+  companies and more than 1% of those checked fail (`worker/lib/facts-exit.ts` + 2 tests). Applies to the three jobs that
+  use the script (50, S&P, r1000).
+- **`std-fundamentals-refresh` (preflight):** the lab had Kimi's uncommitted fundamentals files; Kimi's session stopped
+  about 07:10Z after announcing its final gates. I checked that `build.mts` and `statement-selection.mts` are byte for
+  byte the files of Kimi's passing default-off S&P control (`standard-control/v3.2-20261129T070223Z`, 500 of 500 company
+  files identical to the published build; sha256 `29dee477…`, `ee402a4e…`), ran their tests (6/6) and committed the six
+  files as lab `3f444f5`; queued one manual refresh (command id `claude-20261129T130938Z-std-fundamentals`).
+- **Statement-line fallback** (`STANDARD_STATEMENT_FALLBACK=1`): off by default; only the r1000 runner sets it. With it on,
+  the S&P control changed 47 of 500 companies (11 revenue values added, 76 values changed in revenue, gross profit and
+  operating expenses). Not to be enabled for the S&P standard without reviewing those cases
+  (`standard-control/v3.2-20261129T064820Z`).
+- **K35.2 accepted:** panel `20261129T051905Z` (670 missing dividends of 89 S&P-part companies patched into TRC from the
+  standard prices; TRO rebuilt from the patched TRC with each day's own open/close ratio; first candidate `040141Z`
+  rejected for writing close-to-close returns into TRO). My checks are in the mailbox note of 06:00.
+- **K36:** refreshed evidence build `standard-r1000/r1-20261129T055529Z` (712 companies; `checks.py` 577,632 shared-filing
+  comparisons, 11 differences; PIT audit 2,000 of 2,000) was blocked by six removed revenue values, which the fallback
+  restores. The corrected r1 stamp, my review of it and stage 3 are still to do. `fsds/extract-r1000` (71 quarters, my
+  extraction, no download: the raw ZIPs were on D: since 2026-11-12) and `edgar-filings-r1000` (40 of 42 approved
+  filings; BWXT and MWH have no machine-readable figures) are in place. Kimi's uncommitted main-repo files (K36 task,
+  runner, universe, two tests, `docs/engine/STANDARD_FUNDAMENTALS.md`) are left as they are for Kimi.
+- Gates for my change: TypeScript, 318 files / 1,886 tests, production build, diff check.
