@@ -32,7 +32,21 @@ if (market) {
   const memberIds = new Set(JSON.parse(members.stdout));
   sampleUniverse = entities.filter((row: any) => row.priceSource && memberIds.has(row.id));
   if (!sampleUniverse.length) throw new Error("The current panel has no priced members to sample");
-  const closes = spawnSync("python", ["-c", "import json,numpy as np,sys; z=np.load(sys.argv[1]); columns={str(value):i for i,value in enumerate(z['ids'].tolist())}; out={}; [(lambda finite,id_: out.update({id_: {'date':str(z['dates'][finite[-1]]),'close':float(z['close'][columns[id_],finite[-1]])}}) if len(finite) else None)(np.flatnonzero(np.isfinite(z['close'][columns[id_]])),id_) for id_ in json.loads(sys.argv[2])]; print(json.dumps(out))", path.join(panelPointer.panel, "px.npz"), JSON.stringify([...memberIds])], { encoding: "utf8", maxBuffer: 4 * 1024 * 1024 });
+  const closeReader = `
+import json,numpy as np,sys
+z=np.load(sys.argv[1])
+ids=z['ids'].tolist()
+dates=z['dates'].tolist()
+values=z['close']
+columns={str(value):i for i,value in enumerate(ids)}
+out={}
+for id_ in json.loads(sys.argv[2]):
+    column=columns[id_]
+    finite=np.flatnonzero(np.isfinite(values[:,column]))
+    if len(finite):
+        out[id_]={'date':str(dates[finite[-1]]),'close':float(values[finite[-1],column])}
+print(json.dumps(out))`;
+  const closes = spawnSync("python", ["-c", closeReader, path.join(panelPointer.panel, "px.npz"), JSON.stringify([...memberIds])], { encoding: "utf8", maxBuffer: 4 * 1024 * 1024 });
   if (closes.error || closes.status !== 0) throw new Error(`Panel closes could not be read: ${closes.stderr}`);
   for (const [id, value] of Object.entries(JSON.parse(closes.stdout))) panelMarketById.set(id, value as { date: string; close: number });
 }

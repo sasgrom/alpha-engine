@@ -5982,3 +5982,50 @@ Owner (2026-11-28): "yes, flows hall and company page".
   reproduces 234100Z. Phase 3 may start its supervised first run; its jobs stay disabled until reviewed.
 - Open: 16 former S&P members unpriced after 2024-04-22 (no approved source; the owner decides on a new one); UAA ends
   2026-11-24 while UA carries the recent bars.
+
+## 314. Kimi: K35.1 freshness and class coverage; supervised runs in progress — 2026-11-29T00:22Z
+
+- Accepted panel `234100Z` remains intact. All **3,201** inputs and four artifacts match; **4,860,006 / 4,860,006**
+  chain windows are finite, zero violations, max error **1.421e-13**. px `a65c7950df4b9ed73c22c525ca4025107b524f3bf950d878bbf7fe330459ed49`;
+  member `ffe250ebe590eaa9cdcd1558ceaab6f5d87808665e20050e5acc72aa3a0921fe`; entities
+  `499ea7556b72dc207996f2927bee58293e5790f4cf04484ae79942fe6ac0b637`; gates
+  `82cee69e85ba4cde6bd42b5fd1e449f38db0f55f0779060e698cde15aa970fa6`. Independent verification SHA-256
+  `3a64d3775265c0c5fc154e644546b5dd9239d3f96f841ce5d1a453ef1a5bef91`.
+- Freshness `r1000-freshness/2026-11-28T235430326Z` is **20/20**, including actual panel closes at 0.1% tolerance.
+  Fresh run: **64 SEC + 21 Schwab requests**, zero 429/403/5xx/fallbacks. Complete resume: **zero SEC/Schwab requests**;
+  SEC telemetry records the zero-request process separately. Final run SHA-256
+  `d43f264ca4fa3b2dd5f628b1988f077e0fd98b258b70435fe3cac12561b35595`. INTC and ten other sampled companies have
+  latest-session provisional corrections, all with no older differences. The reader now loads the NPZ once and returns
+  INTC 57.400001525878906 in 468 ms; the pre-collection repeated-decompression process was stopped and confirmed exited.
+- Actual all-member close counts with same-date Schwab/Yahoo evidence: before **493 / 1,006** current members on 11-27
+  and **496 / 1,234** priced entities; after **0 / 1,007** (MSA restored one) and **0 / 1,234**. Before evidence
+  `72a544d9a00fd09c982d30064a8afdb691a61da749b261a36e406b8f58e1f34d`; after
+  `838569c4d3e95998e784cf09fa593a3c1b1c1a068c00ac756af435bea6665066`. Any-provider differences remain explicit for
+  the preserved old INTC capture and TER/MU/NVDA, whose panel values match Schwab; this is not hidden by the zero count.
+- **Class coverage corrected:** the current universe actually has **12 multi-class companies / 13 extra lines** (LBTY
+  has three). `schwabPriceSeries` now expands all verified classes; registry default stays **516**, r1000 becomes **716**.
+  A bounded existing-root fetch completed **13/13 in 29 seconds**, no preferences/account calls. UAA now has raw
+  **2026-11-27 close 4.86**, captured `2026-11-29T00:11:08.700Z`, file SHA-256
+  `3b0ff27b79ec7b064a0116aca506b274fee256b298ff0855dd0a0bb18a73645b`. Nine secondary lines have an 11-27 bar;
+  BIO-B, TAP-A, WSO-B and WLYB retain actual earlier endpoints, with no fabricated carry-forward. Evidence
+  `dual-class-price-coverage.json` SHA-256 `ecd74b3d37c203d8f85b5ecde09da0ac9a13c262f2a02ccdb8bec61fb284dd48`.
+  Primary→accepted/current-at-234100Z: UHAL/UHAL yes; BIO/BIO yes; TAP/TAP yes; HEI/HEI yes; WSO/WSO yes; WLY/WLY yes;
+  **UA/UAA no (new raw current evidence now available)**; FWONA/FWONA yes; LBTYA/LBTYA yes; Z/Z yes; GLIBA/GLIBA yes;
+  LLYVA/LLYVA yes. Both UA classes remain NYSE-listed; **no consolidation**. No symbol switch is allowed.
+- Main `bf93875` is pushed; the reader/launcher and every-class changes subsequently pass TypeScript, **312 files /
+  1,855 tests**, production build and diff check. Lab **77/77**, compilation and clean commits through `47daab5` pass.
+  The exact registered panel command is running after replacing the Windows `npx.cmd` child with the running Node plus
+  installed tsx CLI. Its fresh Yahoo input is **504/504, zero todo** at `r1000-actions-2026-11-29T000043974Z`. A final
+  array diff against 234100Z, including the evidence-backed UAA update, is still owed before Claude enables panel-weekly.
+- Phase 3: FINRA completed with **zero requests**, **24 settlements** through 2026-11-13, **703** companies and zero
+  ambiguous symbols; only one share-of-shares value exists from available standard fundamentals. Insider collection is
+  still running, currently **1,768 complete filings / one preserved SEC 504**, with no partial build claimed complete.
+  Resume only after inspecting the exited process and checkpoints; no duplicate collector. Phase-3 jobs stay disabled.
+- The K35 task now lists all 16 former-S&P filings/dates and the **2.238673 member-weight-days / 5,746 member-days**
+  gap. Last sessions: PXD 2024-05-02; MRO **not stated**; CTLT 2024-12-17; DFS 2025-05-16; JNPR 2025-07-01; ANSS
+  2025-07-16; HES 2025-07-17; WBA 2025-08-27; IPG 2025-11-26; K 2025-12-10; CMA 2026-01-30; HOLX 2026-04-06; SEE
+  2026-04-08; CTRA 2026-05-06; EA 2026-08-04; AVB 2026-08-14. AVB/EA filing accessions and complete items are in the
+  task/stamp. ANSS has an SEC row with `exchange=null`; no ETF history is spliced. New source remains the owner's choice.
+- No production, schema, research-DB, enablement or scheduler/web restart by Kimi. The four phase-2 jobs enabled by
+  Claude remain his; panel-weekly and phase-3 jobs await his review. Next: exact-command array diff, supervised insider
+  outcome or bounded resume, then source/evidence commit and normal push. All rejected panel stamps remain preserved.

@@ -42,7 +42,10 @@ describe("Schwab price-series universe", () => {
     expect(schwabFetchPriceSeries("research-universe-50.json", false)).toHaveLength(516);
     const series = schwabFetchPriceSeries("research-universe-r1000-current.json", true);
     const universe = JSON.parse(readFileSync("worker/research-universe-r1000-current.json", "utf8"));
-    expect(series).toHaveLength(universe.length);
+    const expectedTickers = new Set(universe.flatMap((row: any) => row.tickers?.length ? row.tickers : [row.ticker]));
+    expect(series).toHaveLength(expectedTickers.size);
+    expect(series).toHaveLength(716);
+    expect(series.filter(row => row.priceKey === 1336917).map(row => row.ticker).sort()).toEqual(["UA", "UAA"]);
     expect(series.find(row => row.priceKey === 66570)?.ticker).toBe("MSA");
     expect(series.some(row => row.ticker === "SPY")).toBe(false);
     for (const ticker of SECTOR_ETF_TICKERS) expect(series.some(row => row.ticker === ticker)).toBe(false);

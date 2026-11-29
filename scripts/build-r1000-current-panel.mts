@@ -2,7 +2,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { writeJsonAtomic } from "../worker/lib/json-file";
-import { r1000PanelGatesPass } from "../worker/lib/r1000-current-panel";
+import { r1000PanelGatesPass, r1000TsxInvocation } from "../worker/lib/r1000-current-panel";
 
 const labRoot = path.resolve("../alpha-engine-lab");
 const arg = (name: string) => { const index = process.argv.indexOf(name); return index > -1 ? process.argv[index + 1] : null; };
@@ -21,7 +21,8 @@ const yahooRoot = `${evidenceRoot}/prices/yahoo`;
 const requestedRegistryActions = arg("--registry-actions");
 let registryActions = requestedRegistryActions ? path.resolve(requestedRegistryActions) : null;
 if (process.argv.includes("--refresh-registry-actions")) {
-  const collected = spawnSync(process.platform === "win32" ? "npx.cmd" : "npx", ["tsx", "worker/yahoo-r1000-actions.mts", "--universe", "worker/edgar-universe.json,worker/research-universe-53.json"], { encoding: "utf8", maxBuffer: 16 * 1024 * 1024 });
+  const invocation = r1000TsxInvocation("worker/yahoo-r1000-actions.mts", ["--universe", "worker/edgar-universe.json,worker/research-universe-53.json"]);
+  const collected = spawnSync(invocation.command, invocation.args, { encoding: "utf8", maxBuffer: 16 * 1024 * 1024 });
   if (collected.error) throw collected.error;
   if (collected.status !== 0) throw new Error(`Registry Yahoo actions failed: ${collected.stdout}\n${collected.stderr}`);
   registryActions = JSON.parse(collected.stdout.trim()).output;

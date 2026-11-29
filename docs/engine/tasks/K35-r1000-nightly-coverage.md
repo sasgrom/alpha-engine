@@ -298,3 +298,63 @@ _(Kimi appends results per phase here.)_
 - **Part 2 is blocked, not complete.** Claude has been asked for an already-approved historical source or owner approval for one. Alpha Vantage remains excluded by the registry quota. Current panel remains `213749Z`; no new pointer move and no source/coverage gate bypass. Part 3's five available histories can proceed while this source decision is pending.
 - Raw-preservation changes: Schwab stores raw no-candle responses with bytes/SHA-256 and does not count them as transport failures. The existing SEC evidence collector accepts validated `--requests` input through `r1000FilingEvidenceRequests`; two new regression tests cover wrapped/direct requests and malformed input. The runbook documents the bounded options and unchanged defaults.
 - Announced main TypeScript, **312 files / 1,848 tests**, production build and diff check pass. Lab **61/61** remains green. Main commit covers only this evidence/source-preservation work; other working-tree files stay untouched. No production, schema, research-DB, scheduler, web or phase-3 action.
+
+## K35.1 parts 2 and 3 — documented gap, full histories and final source review — Kimi, 2026-11-28T23:50Z
+
+- Claude's 2026-11-28 decision is to finish K35.1 without inventing the 16 missing histories. Final candidate **`r1000-panel/20261128T234100Z`**, builder **`5e8a9c0cb35eb6b5db73f920ccd07a5fa89ae4e4`**, has **1,405 companies / 9,294 sessions / 1,234 priced**. All required old and new gates pass. Independent verification matched **3,201 inputs**, all four artifacts, exact dates/ids/membership and zero identity switches; **4,860,006 / 4,860,006** chain windows are finite with zero violations and maximum error **1.421e-13**. Verification SHA-256 `3a64d3775265c0c5fc154e644546b5dd9239d3f96f841ce5d1a453ef1a5bef91`.
+- Full histories now start at actual Yahoo first-trade dates: **TIGO 2019-01-09** (1,983 bars), **JHX 2001-10-22** (6,316), **BMNR 2025-06-05** (373), **CRBG 2022-09-16** (1,054) and **FIGR 2025-09-11** (306), all through **2026-11-27**. CRBG does not retain Schwab's pre-listing 2022-09-15 bar. Full Schwab evidence remains in `schwab-r1000-full-history/2026-11-28T220747049Z-20y`; Yahoo's unadjusted daily bars/actions and actual listing dates govern the earlier history.
+- MSA's preserved recovery extends through **2026-11-27**, close **178.67999267578125**, one added session; November 26 is not a trading session. INTC's later capture replaces provisional **57.835** with **57.4** and volume **76,573,988** with **78,046,065** (float32 panel volume 78,046,064), with no older OHLCV difference. The actual panel return **0.05379107765742641** matches the dividend-aware raw reconstruction. Both capture dates and raw files are preserved. The fable1 join now scales only TRC/TRO; raw provider close/volume are no longer multiplied by that anchor. This fixed a broader bug, not only INTC.
+- GSAT and NKTR retain Schwab in their flagged reverse-split segments under Claude's per-segment Stooq rule. GSAT within-1pp counts are **4,538 Schwab / 4,251 Yahoo** (40 / 327 over 1pp); NKTR **4,653 / 4,618** (4 / 39 over). Ties retain Schwab. Raw-close verification found zero mismatches on retained Schwab observations. HR's legal identity continues through the merger, but **3,940** ambiguous pre-merger source bars are cut before **2022-07-21** because the current CIK is Legacy HTA and Legacy HR stopped before that day's open; no pre-cutoff close survives. The legal and vendor-source decisions remain distinct.
+- WBD's last session **2026-10-05** follows its 2026-10-06 acquisition/delisting 8-K `0001193125-26-415055`; QRVO's **2026-10-02** follows its 2026-10-05 8-K `0000950103-26-015180`. These are not continuing-price gaps. MOD's **2026-11-13 = 135.66** and **2026-11-16 = 130.55** raw bars now survive, with the same chain across each previous session, because newer Yahoo/Schwab raw closes agree. TIGO's 2025-10-08 **$2.00** and CRBG's 2023-06-15 **$0.85** cash distributions are corroborated by each company's own Yahoo adjusted return within **0.2 percentage points**, rather than being wrongly removed through Stooq's cash omission. The earlier loop-scope use of another company's Yahoo response is fixed and covered by a regression.
+- Fresh Stooq `D:/stooq daily 112826/d_us_txt.zip` is read without modifying or extracting the owner's ZIP. All **702** required panel symbols are in the primary archive; no old-directory fallback was needed. Raw file/entry lineage is explicit. There are **382** excluded unverified corrected days after source/identity decisions and **zero** remaining over-2% contradictions. Current missing member-return weight is **0.195415%** on each of the last five sessions, with only the evidenced ROKU/WBD/QRVO/KVUE endpoints on November 27.
+- Artifact SHA-256: px `a65c7950df4b9ed73c22c525ca4025107b524f3bf950d878bbf7fe330459ed49`; member `ffe250ebe590eaa9cdcd1558ceaab6f5d87808665e20050e5acc72aa3a0921fe`; entities `499ea7556b72dc207996f2927bee58293e5790f4cf04484ae79942fe6ac0b637`; gates `82cee69e85ba4cde6bd42b5fd1e449f38db0f55f0779060e698cde15aa970fa6`; manifest `12b55f97d5b5bf4b5f033da548a30f1f01450393e353a529b2b52fc4943e4b5d`.
+- The 16-name post-2024-04-22 gap is **2.238673 member-weight-days / 5,746 member-days**, about **0.1243%** of the panel's **1,801** total member-weight-days. No price is fabricated. ANSS retains its raw SEC row with `exchange=null`; the new ANSS ETF is not the former company. MRO's selected 8-K gives no exact last trading date and remains null, not an inferred date. All other dates below are derived from the cited opening halt/cessation and the panel's actual sessions.
+
+| Ticker | 8-K filing date | Accession | Last trading session |
+|---|---|---|---|
+| PXD | 2024-05-03 | 0001193125-24-130052 | 2024-05-02 |
+| MRO | 2024-11-22 | 0001104659-24-122113 | not stated |
+| CTLT | 2024-12-18 | 0001193125-24-280922 | 2024-12-17 |
+| DFS | 2025-05-19 | 0001193125-25-122107 | 2025-05-16 |
+| JNPR | 2025-07-02 | 0001193125-25-154400 | 2025-07-01 |
+| ANSS | 2025-07-17 | 0001140361-25-026141 | 2025-07-16 |
+| HES | 2025-07-18 | 0000950142-25-001950 | 2025-07-17 |
+| WBA | 2025-08-28 | 0001193125-25-190603 | 2025-08-27 |
+| IPG | 2025-11-26 | 0001193125-25-300704 | 2025-11-26 (before 11-28 cessation) |
+| K | 2025-12-11 | 0001193125-25-315130 | 2025-12-10 |
+| CMA | 2026-02-02 | 0001193125-26-032627 | 2026-01-30 |
+| HOLX | 2026-04-07 | 0001193125-26-144632 | 2026-04-06 |
+| SEE | 2026-04-09 | 0001193125-26-148959 | 2026-04-08 |
+| CTRA | 2026-05-07 | 0001104659-26-057278 | 2026-05-06 |
+| EA | 2026-08-04 | 0001140361-26-031157 | 2026-08-04 (before 08-05 suspension) |
+| AVB | 2026-08-17 | 0001104659-26-097833 | 2026-08-14 (before 08-17 halt) |
+
+Every entry has 2.01 and 3.01 in the hash-linked cached manifest; the complete item list, acceptance time, document/index bytes and SHA-256 are in the final stamp. AVB's filing also includes 3.03, 5.01, 5.02, 5.03, 7.01, 8.01 and 9.01; EA's includes 1.01, 1.02, 3.03, 5.01, 5.02, 5.03, 7.01, 8.01 and 9.01. Reviewed evidence `former-sp500-history-gaps-reviewed.json` SHA-256 `c0d1de484f9111c9078ef3e1129c6cd59e97b5e4407085609fdf46a6728f2d28`. A new source remains an owner decision; none was contacted.
+
+- Main **`bf93875`** passed TypeScript, **312 files / 1,854 tests**, production build and `git diff --check`, and was pushed normally. After the reader/launcher and class-coverage fixes, **312 files / 1,855 tests**, TypeScript and production build pass again. Lab **77/77** and changed-file compilation pass. The final source/evidence commit follows the exact-command reproduction; unrelated pre-existing generated reports and untracked files are untouched.
+- Freshness **`r1000-freshness/2026-11-28T235430326Z`** passed **20/20** fresh SEC filing/facts, Schwab OHLCV and actual panel-close checks; INTC's later-dated provisional replacement passed with no older differences. Panel and fresh SPY end 2026-11-27. Full resume reused all 20 hash-verified checkpoints and the unchanged benchmark with **zero SEC and zero Schwab requests**.
+- Offline close audits use actual same-date Schwab and Yahoo evidence, with **0.1%** tolerance. Before: **493 / 1,006** current members on 11-27 and **496 / 1,234** priced entities differed from every available source. After: **0 / 1,007** (MSA restored one latest-session company) and **0 / 1,234**. Before evidence `close-audit-213749Z-with-yahoo.json` SHA-256 `72a544d9a00fd09c982d30064a8afdb691a61da749b261a36e406b8f58e1f34d`; after `close-audit-234100Z.json` SHA-256 `838569c4d3e95998e784cf09fa593a3c1b1c1a068c00ac756af435bea6665066`. Every recorded raw input hash matches. The audit separately reports four current-member any-provider differences: the deliberately preserved old INTC bar, plus **TER, MU and NVDA**. Those three panel lines agree with Schwab, while Yahoo differs; this is not hidden by the zero all-provider-mismatch count.
+- Claude enabled `r1000-universe-weekly`, `schwab-fetch-r1000`, `yahoo-actions-r1000-weekly` and `split-calendar-r1000` at the 23:47Z scheduler restart. `r1000-panel-weekly` remains disabled pending the exact registered reproduction and Sunday parent-run evidence. Phase-3 supervised collection was authorized and run manually; its jobs remain disabled until Claude reviews them. No production, schema, research-DB, scheduler or web-restart action was performed by Kimi.
+
+### Class-coverage correction, 2026-11-29
+
+- The UAA stale endpoint was a collection omission, not a class consolidation. The universe has primary **UA** and classes **[UA,UAA]**, while the accepted panel line is **UAA**. The existing price-series helper now expands every verified `tickers` entry, deduplicated, with no change to the registry's **516**-series default. The current universe's **703** primary companies become **716** raw class lines. This is a source-scope correction, not an identity switch.
+- One bounded existing-root Schwab fetch completed **13/13** secondary class lines, **29 seconds**, no User Preference request and no database/production write. UAA now has raw **2026-11-27 close 4.86**, captured `2026-11-29T00:11:08.700Z`, file SHA-256 `3b0ff27b79ec7b064a0116aca506b274fee256b298ff0855dd0a0bb18a73645b`. The original longer UAA history remains preserved. Four secondary lines have no 11-27 bar and retain actual last dates: BIO-B 2026-11-09, TAP-A 2026-11-25, WSO-B 2026-11-20, WLYB 2026-11-19. No synthetic carry-forward is used.
+- The current file actually has **12 multi-class companies / 13 additional class lines**, including LBTY's three classes. The accepted identities and current status at accepted panel `234100Z` are:
+
+| Company / class lines | Universe primary | Accepted panel ticker | Accepted line through 11-27 |
+|---|---|---|---|
+| UHAL / UHAL-B | UHAL | UHAL | yes |
+| BIO / BIO-B | BIO | BIO | yes |
+| TAP / TAP-A | TAP | TAP | yes |
+| HEI / HEI-A | HEI | HEI | yes |
+| WSO / WSO-B | WSO | WSO | yes |
+| WLY / WLYB | WLY | WLY | yes |
+| UA / UAA | UA | UAA | no at 234100Z; new raw UAA evidence now reaches 11-27 |
+| FWONA / FWONK | FWONA | FWONA | yes |
+| LBTYA / LBTYB / LBTYK | LBTYA | LBTYA | yes |
+| Z / ZG | Z | Z | yes |
+| GLIBA / GLIBK | GLIBA | GLIBA | yes |
+| LLYVA / LLYVK | LLYVA | LLYVA | yes |
+
+Evidence: `dual-class-price-coverage.json` SHA-256 `ecd74b3d37c203d8f85b5ecde09da0ac9a13c262f2a02ccdb8bec61fb284dd48`; valid bounded scope `secondary-class-schwab-universe-rows.json` SHA-256 `ab4c770102e4b8f2e2371ba731c033868adeeee0e1315019456b3dc4d805685f`. The next registered build can use the newly captured UAA line; no class consolidation is claimed.

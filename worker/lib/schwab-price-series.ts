@@ -21,7 +21,7 @@ export function schwabSymbol(ticker: string): string {
 const universe = (file: string) =>
   JSON.parse(
     readFileSync(path.resolve(import.meta.dirname, "..", file), "utf8")
-  ) as { cik: number; ticker: string }[];
+  ) as { cik: number; ticker: string; tickers?: string[] }[];
 
 /**
  * Every series the Schwab daily price jobs cover: every registry company with a price series (the 53-name research
@@ -36,18 +36,20 @@ export function schwabPriceSeries(
   const byTicker = new Map<string, SchwabPriceSeries>();
   for (const file of files) {
     for (const company of universe(file)) {
-      if (
-        !company.cik ||
-        !company.ticker ||
-        company.ticker.endsWith("_PRE") ||
-        byTicker.has(company.ticker)
-      )
-        continue;
-      byTicker.set(company.ticker, {
-        ticker: company.ticker,
-        schwabSymbol: schwabSymbol(company.ticker),
-        priceKey: stooqPriceCik(company.cik, company.ticker),
-      });
+      for (const ticker of company.tickers?.length ? company.tickers : [company.ticker]) {
+        if (
+          !company.cik ||
+          !ticker ||
+          ticker.endsWith("_PRE") ||
+          byTicker.has(ticker)
+        )
+          continue;
+        byTicker.set(ticker, {
+          ticker,
+          schwabSymbol: schwabSymbol(ticker),
+          priceKey: stooqPriceCik(company.cik, ticker),
+        });
+      }
     }
   }
   if (includeMarketSeries) {

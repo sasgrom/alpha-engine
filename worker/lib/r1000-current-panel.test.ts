@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { r1000PanelGatesPass } from "./r1000-current-panel";
+import { r1000PanelGatesPass, r1000TsxInvocation } from "./r1000-current-panel";
 
 const gates = (overrides: Record<string, any> = {}) => ({
   overlap: { pass: true }, membership: { pass: true }, stooqContradictions: { pass: true }, identity: { pass: true },
@@ -68,5 +68,12 @@ describe("K35 current panel gates", () => {
       delete old[key];
       expect(r1000PanelGatesPass(old)).toBe(false);
     }
+  });
+
+  it("uses Node and the installed tsx CLI rather than a Windows command shim", () => {
+    const invocation = r1000TsxInvocation("worker/yahoo-r1000-actions.mts", ["--universe", "worker/edgar-universe.json,worker/research-universe-53.json"]);
+    expect(invocation.command).toBe(process.execPath);
+    expect(invocation.args[0].replaceAll("\\", "/").endsWith("node_modules/tsx/dist/cli.mjs")).toBe(true);
+    expect(invocation.args.slice(1)).toEqual(["worker/yahoo-r1000-actions.mts", "--universe", "worker/edgar-universe.json,worker/research-universe-53.json"]);
   });
 });
