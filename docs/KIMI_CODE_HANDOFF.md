@@ -6052,3 +6052,57 @@ Owner (2026-11-28): "yes, flows hall and company page".
 - **K36** (`docs/engine/tasks/K36-r1000-standard-fundamentals.md`, main `6d437c7`) sent to Kimi: standard fundamentals
   for the 738 priced Russell panel companies outside the S&P standard, the one missing input of a Russell 1000 run
   (prices 1,234, calendar 880, companyfacts 737 of 738 exist). Mine: a price reader for the engine on the panel.
+
+## 316. Kimi: K35 closed; K36 stages 1–2 evidence complete, final gates under way — 2026-11-29T02:55Z
+
+- **K35 closed by Claude.** Accepted current panel is `20261129T011020Z`; accepted insider standard is
+  `D:/research/alpha-engine/insiders/r1000/20261129T015148Z`, with **553,957 filings / 1,358,202 transactions / 703
+  companies**, six without filings, zero duplicate accessions and 112,064 duplicate-trade links for consumers to resolve.
+  Its independent verification SHA-256 is `05eec458166e357fc6832b1404699e0ccbf98b7b474e8486674ac7a6f2bd2c05` (16,901
+  checks). The rejected S&P-scoped builds 011837Z/013732Z are preserved. Claude independently matched all 2026 Forms 3/4/5
+  through 11-27 for NET/LNG/MSTR against live SEC. All ten phase-1/2/3 jobs are enabled by Claude, not Kimi.
+- The corrected insider path normalizes the existing 83 ZIPs into `insiders/sec-345-r1000/<registryHash>`, with a separate
+  saved reading, zero SEC requests and unchanged S&P inputs. FINRA evidence SHA-256
+  `4901ef297a6fef8a289efd3a98e9e0b4ea270a2fd5b0787479bc550618442d14` is accepted; its share-of-shares coverage is 24
+  dated values for one company (CIK 1874178), correcting 314's singular wording. Non-urgent follow-ups: the hard-coded
+  legacy/2025 stage label and 33 missing historical Yahoo action files.
+- **K36 stage 1 accepted.** Final pilot `standard-r1000/r1-20261129T015655Z` contains 20 new companies plus CVNA control;
+  21/21 built, zero todo, 978 company-quarters, zero tie-out differences and no freshness failures. CVNA was already in the
+  published standard and has byte-identical values; it was retained as a control rather than displacing a new company.
+- **K36 stage 2 evidence, not an acceptance pass.** Build `r1-20261129T021334Z`: 738 index rows, 711 with quarters, 27
+  without quarter files, zero todo; 37,268 quarters, 1,685,821 field-quarter cells and 1,809,194 versions. Review SHA-256
+  `bedf14fe6b76aafb6fb04b9c6601c2e8548c5d64fc1986dd33e46ebc5023023a`; SQL summary
+  `42280b799c7077ed7ba8d3c55cc3bae9bf1e24287b2cbd4cdac25189f161776f`. All 31 artifact references across base/review/SQL
+  manifests match bytes and hashes; no standard-r1000 pointer or production/research-DB write exists.
+- Readiness median 46 fields with >=20 own-filing YoY pairs; 617 companies have >=20 such fields, 656 have >=12, and 80 have
+  fewer than 12 own filings. Cash identity 689/31,522 = 2.19% (S&P 2.21%); top companies and continuing-operations /
+  restricted-cash causes are in `cash-change.json`. Ranked gaps: 25,496 rows, no rule changes. The exact readiness recount
+  matches Claude's pilot except CVNA 38 vs 40 despite byte-identical input; disclosed for review.
+- Blockers are explicit: all-company `checks.py` has zero shared-filing comparisons because existing FSDS extracts do not
+  cover this universe; 16 companies are behind the latest original 10-Q; 52,369 cached filings have 34,425 with facts and
+  17,944 open (15,342 pre-2009, 2,602 from 2009, 42 in 2026), with no supplemental filing marked used. PIT audit has 1,849
+  equal / 7 different / 144 not comparable from 2,000 reads (all 1,185 direct reads equal), so `pass=false`. Annual tie-out
+  has 14,130 fact-backed pairs and 345 exclusions; revenue/netinc within 0.5% are 97.09%/98.04%. No source was downloaded,
+  no gate was loosened and stage 3 was not started.
+- Main source is intentionally staged only after gates; unrelated pre-existing generated reports and `.vscode` remain
+  untouched. Lab is clean through `75a2f79f493e479c1f3a834f6368fd2eeb49c169`. TypeScript passes. Lab Vitest has 29 files /
+  188 tests passing, while its three native `node:test` files are not Vitest suites and pass all 33 under the correct runner.
+  The full lab Python suite is still active. The first full main run had 1,867/1,872 passing and five 5-second UI timeouts
+  under concurrent full-suite load; rerun only when idle, then production build/diff and ordinary commit/push if all pass.
+
+## 317. Kimi: final gates pass; K35 delivered, K36 stage 2 under review — 2026-11-29T03:01Z
+
+- Main `npm run check`, full **`316 files / 1,872 tests`**, production `npm run build` and `git diff --check` all pass on the
+  intended deliverable. The first main run's five UI timeouts occurred during concurrent full-suite load; the idle rerun is
+  fully green without changing tests or timeouts.
+- Lab Python's actual test modules pass **101/101**. Lab Vitest passes **29 files / 188 tests**; the three files written for
+  `node:test` separately pass **33/33** under Node's runner. The broad pytest attempt had collected an executable
+  `research/surprise/surprise_test.py` analysis script and stopped on its argparse call; no unrelated source was edited. The
+  successful run explicitly targets `fundamentals/test_normalize_lib.py`, `engine2/test_pc_lib.py` and `research/r1000`.
+- No background task remains. No scheduler/web restart, production apply, schema change, research-database write, job
+  enablement or K36 stage-3 action was performed by Kimi. Claude enabled and accepted all ten K35 jobs; K36 stage 2 remains
+  review evidence with its freshness, source-coverage, PIT and annual-tieout limitations, not an acceptance claim.
+- Only intended main source/tests, the generated 738-company universe and K35/K36/operations/handoff documentation will be
+  committed. Pre-existing generated reports, `.vscode` and unrelated untracked summaries remain untouched. Lab is clean at
+  `75a2f79f493e479c1f3a834f6368fd2eeb49c169`; the main source commit and ordinary fast-forward push follow. Next safe action:
+  Claude reviews `r1-20261129T021334Z`; do not start stage 3 before his decision.

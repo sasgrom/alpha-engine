@@ -2,7 +2,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { writeJsonAtomic } from "../worker/lib/json-file";
-import { r1000PanelGatesPass, r1000TsxInvocation } from "../worker/lib/r1000-current-panel";
+import { r1000PanelGatesPass, r1000PriorEntitiesSnapshot, r1000TsxInvocation } from "../worker/lib/r1000-current-panel";
 
 const labRoot = path.resolve("../alpha-engine-lab");
 const arg = (name: string) => { const index = process.argv.indexOf(name); return index > -1 ? process.argv[index + 1] : null; };
@@ -15,8 +15,11 @@ const reviewRoot = path.join(securityRoot, "review");
 const latestReview = existsSync(reviewRoot) ? readdirSync(reviewRoot).filter(file => /^history-review-.*\.json$/.test(file)).sort().at(-1) : undefined;
 const securityReviewFile = arg("--security-review") ?? (latestReview ? path.join(reviewRoot, latestReview) : null);
 const panelPointer = "D:/research/alpha-engine/engine/r1000-panel/current.json";
-const priorEntities = arg("--prior-entities") ?? (existsSync(panelPointer) ? panelPointer : null);
+const requestedPriorEntities = arg("--prior-entities") ?? (existsSync(panelPointer) ? panelPointer : null);
 const evidenceRoot = "D:/research/alpha-engine";
+const priorEntities = requestedPriorEntities && path.basename(requestedPriorEntities) === "current.json"
+  ? r1000PriorEntitiesSnapshot(requestedPriorEntities, `${evidenceRoot}/engine/r1000-panel/prior-entities`)
+  : requestedPriorEntities;
 const yahooRoot = `${evidenceRoot}/prices/yahoo`;
 const requestedRegistryActions = arg("--registry-actions");
 let registryActions = requestedRegistryActions ? path.resolve(requestedRegistryActions) : null;

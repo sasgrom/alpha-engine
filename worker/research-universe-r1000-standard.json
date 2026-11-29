@@ -1,0 +1,6689 @@
+{
+ "schemaVersion": 1,
+ "generatedAt": "2026-11-29T01:51:59.343Z",
+ "panel": {
+  "stamp": "20261129T011020Z",
+  "dir": "D:\\research\\alpha-engine\\engine\\r1000-panel\\20261129T011020Z",
+  "entities": "D:\\research\\alpha-engine\\engine\\r1000-panel\\20261129T011020Z\\entities.json"
+ },
+ "standard": {
+  "runId": "20261128T113626Z",
+  "rules": "v3.2",
+  "dir": "D:/research/alpha-engine/fundamentals/standard/v3.2-20261128T113626Z",
+  "index": "D:\\research\\alpha-engine\\fundamentals\\standard\\v3.2-20261128T113626Z\\index.json"
+ },
+ "counts": {
+  "panelCompanies": 1405,
+  "pricedPanelCompanies": 1234,
+  "standardCompanyFiles": 500,
+  "companies": 738
+ },
+ "inputs": [
+  {
+   "path": "D:\\research\\alpha-engine\\engine\\r1000-panel\\current.json",
+   "bytes": 860,
+   "sha256": "a45fb518b994e3ec4e95d52125befd963541faea0a1cc9eca890378eb1626c7a"
+  },
+  {
+   "path": "D:\\research\\alpha-engine\\engine\\r1000-panel\\20261129T011020Z\\entities.json",
+   "bytes": 1635662,
+   "sha256": "78ae95e2644eac6c8bc41f1bcd693d20cfd2459edb873f72f82860d46915e29f"
+  },
+  {
+   "path": "D:\\research\\alpha-engine\\fundamentals\\standard\\current.json",
+   "bytes": 384,
+   "sha256": "8b39cea7e60d4f69c2a050a57e270df33bcbbe4b20eba4faa22ea44713d5b250"
+  },
+  {
+   "path": "D:\\research\\alpha-engine\\fundamentals\\standard\\v3.2-20261128T113626Z\\index.json",
+   "bytes": 102087,
+   "sha256": "72a23aaf7d88a085707c9b61987e609922bb949139b766278e7d90449709821c"
+  }
+ ],
+ "companies": [
+  {
+   "cik": 3570,
+   "ticker": "LNG",
+   "name": "Cheniere Energy, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 4447,
+   "ticker": "HES",
+   "name": "HESS CORP",
+   "priceSource": "fable1",
+   "inSp500Panel": true,
+   "first": "2005-02-25",
+   "last": "2024-04-22"
+  },
+  {
+   "cik": 4457,
+   "ticker": "UHAL",
+   "name": "U-Haul Holding Co /NV/",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 5513,
+   "ticker": "UNM",
+   "name": "Unum Group",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 6201,
+   "ticker": "AAL",
+   "name": "American Airlines Group Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2013-12-09",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 6769,
+   "ticker": "APA",
+   "name": "APACHE CORP",
+   "priceSource": "fable1+schwab-yahoo",
+   "inSp500Panel": true,
+   "first": "2005-02-25",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 7431,
+   "ticker": "AWI",
+   "name": "ARMSTRONG WORLD INDUSTRIES INC",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 7536,
+   "ticker": "ARW",
+   "name": "ARROW ELECTRONICS, INC.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 7789,
+   "ticker": "ASB",
+   "name": "ASSOCIATED BANC-CORP",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 8858,
+   "ticker": "AVT",
+   "name": "AVNET INC",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 12208,
+   "ticker": "BIO",
+   "name": "BIO-RAD LABORATORIES, INC.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 12659,
+   "ticker": "HRB",
+   "name": "H&R BLOCK INC",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 14930,
+   "ticker": "BC",
+   "name": "BRUNSWICK CORP",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 15615,
+   "ticker": "MTZ",
+   "name": "MASTEC INC",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 16040,
+   "ticker": "CBT",
+   "name": "CABOT CORP",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 16058,
+   "ticker": "CACI",
+   "name": "CACI INTERNATIONAL INC /DE/",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2009-05-04",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 16732,
+   "ticker": "CPB",
+   "name": "CAMPBELL'S Co",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 17843,
+   "ticker": "CRS",
+   "name": "CARPENTER TECHNOLOGY CORP",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 18926,
+   "ticker": "LUMN",
+   "name": "Lumen Technologies, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 19584,
+   "ticker": "CHE",
+   "name": "CHEMED CORP",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 20212,
+   "ticker": "CHDN",
+   "name": "Churchill Downs Inc",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 21175,
+   "ticker": "CNA",
+   "name": "CNA FINANCIAL CORP",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 22356,
+   "ticker": "CBSH",
+   "name": "COMMERCE BANCSHARES INC /MO/",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 23217,
+   "ticker": "CAG",
+   "name": "CONAGRA BRANDS INC.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 24545,
+   "ticker": "TAP",
+   "name": "MOLSON COORS BEVERAGE CO",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 25232,
+   "ticker": "CUZ",
+   "name": "COUSINS PROPERTIES INC",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 25445,
+   "ticker": "CXT",
+   "name": "Crane NXT, Co.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2023-04-04",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 26324,
+   "ticker": "CW",
+   "name": "CURTISS WRIGHT CORP",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 28412,
+   "ticker": "CMA",
+   "name": "COMERICA INC",
+   "priceSource": "fable1",
+   "inSp500Panel": true,
+   "first": "2005-02-25",
+   "last": "2024-04-22"
+  },
+  {
+   "cik": 28917,
+   "ticker": "DDS",
+   "name": "DILLARD'S, INC.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2014-05-19",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 29644,
+   "ticker": "DCI",
+   "name": "DONALDSON Co INC",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 30625,
+   "ticker": "FLS",
+   "name": "FLOWSERVE CORP",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 30697,
+   "ticker": "WEN",
+   "name": "Wendy's Co",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 36377,
+   "ticker": "FHB",
+   "name": "FIRST HAWAIIAN, INC.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2016-08-04",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 36966,
+   "ticker": "FHN",
+   "name": "FIRST HORIZON CORP",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 37785,
+   "ticker": "FMC",
+   "name": "FMC CORP",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 37808,
+   "ticker": "FNB",
+   "name": "FNB CORP/PA/",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 39263,
+   "ticker": "CFR",
+   "name": "CULLEN/FROST BANKERS, INC.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 39911,
+   "ticker": "GAP",
+   "name": "GAP INC",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 40729,
+   "ticker": "ALLY",
+   "name": "Ally Financial Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2014-04-10",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 42582,
+   "ticker": "GT",
+   "name": "GOODYEAR TIRE & RUBBER CO /OH/",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 42888,
+   "ticker": "GGG",
+   "name": "GRACO INC",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 46195,
+   "ticker": "BOH",
+   "name": "BANK OF HAWAII CORP",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 46619,
+   "ticker": "HEI",
+   "name": "HEICO CORP",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 46765,
+   "ticker": "HP",
+   "name": "Helmerich & Payne, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 49600,
+   "ticker": "EGP",
+   "name": "EASTGROUP PROPERTIES INC",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 51644,
+   "ticker": "IPG",
+   "name": "INTERPUBLIC GROUP OF COMPANIES, INC.",
+   "priceSource": "fable1",
+   "inSp500Panel": true,
+   "first": "2005-02-25",
+   "last": "2024-04-22"
+  },
+  {
+   "cik": 52827,
+   "ticker": "RYN",
+   "name": "RAYONIER INC",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 55067,
+   "ticker": "K",
+   "name": "KELLANOVA",
+   "priceSource": "fable1",
+   "inSp500Panel": true,
+   "first": "2005-02-25",
+   "last": "2024-04-22"
+  },
+  {
+   "cik": 56047,
+   "ticker": "KEX",
+   "name": "KIRBY CORP",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 58492,
+   "ticker": "LEG",
+   "name": "LEGGETT & PLATT INC",
+   "priceSource": "fable1",
+   "inSp500Panel": true,
+   "first": "2005-02-25",
+   "last": "2026-08-26"
+  },
+  {
+   "cik": 59527,
+   "ticker": "LECO",
+   "name": "LINCOLN ELECTRIC HOLDINGS INC",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 59558,
+   "ticker": "LNC",
+   "name": "LINCOLN NATIONAL CORP",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 60519,
+   "ticker": "LPX",
+   "name": "LOUISIANA-PACIFIC CORP",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 63276,
+   "ticker": "MAT",
+   "name": "MATTEL INC /DE/",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 64996,
+   "ticker": "MCY",
+   "name": "MERCURY GENERAL CORP",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 66570,
+   "ticker": "MSA",
+   "name": "MSA Safety Inc",
+   "priceSource": "yahoo-recovered",
+   "inSp500Panel": false,
+   "first": "1990-01-02",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 67215,
+   "ticker": "DY",
+   "name": "DYCOM INDUSTRIES INC",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 67347,
+   "ticker": "MOD",
+   "name": "MODEXUS SOLUTIONS, INC.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 67716,
+   "ticker": "MDU",
+   "name": "MDU RESOURCES GROUP INC",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 70145,
+   "ticker": "NFG",
+   "name": "NATIONAL FUEL GAS CO",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 70318,
+   "ticker": "THC",
+   "name": "TENET HEALTHCARE CORP",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 70866,
+   "ticker": "VYX",
+   "name": "NCR Voyix Corp",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 71691,
+   "ticker": "NYT",
+   "name": "NEW YORK TIMES CO",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 74260,
+   "ticker": "ORI",
+   "name": "OLD REPUBLIC INTERNATIONAL CORP",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 74303,
+   "ticker": "OLN",
+   "name": "OLIN Corp",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 78128,
+   "ticker": "WTRG",
+   "name": "Essential Utilities, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 78239,
+   "ticker": "PVH",
+   "name": "PVH CORP. /DE/",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 80420,
+   "ticker": "POWL",
+   "name": "POWELL INDUSTRIES INC",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 82811,
+   "ticker": "RRX",
+   "name": "REGAL REXNORD CORP",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2021-10-05",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 84246,
+   "ticker": "RLI",
+   "name": "RLI CORP",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 85535,
+   "ticker": "RGLD",
+   "name": "ROYAL GOLD INC",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 85961,
+   "ticker": "R",
+   "name": "RYDER SYSTEM INC",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 88121,
+   "ticker": "SEB",
+   "name": "SEABOARD CORP /DE/",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 88205,
+   "ticker": "SPXC",
+   "name": "SPX Technologies, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 88941,
+   "ticker": "SMTC",
+   "name": "SEMTECH CORP",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 89089,
+   "ticker": "SCI",
+   "name": "SERVICE CORP INTERNATIONAL",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 89439,
+   "ticker": "MLI",
+   "name": "MUELLER INDUSTRIES INC",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 91388,
+   "ticker": "SFD",
+   "name": "SMITHFIELD FOODS INC",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2025-01-28",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 91767,
+   "ticker": "SON",
+   "name": "SONOCO PRODUCTS CO",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 96223,
+   "ticker": "JEF",
+   "name": "Jefferies Financial Group Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 96943,
+   "ticker": "TFX",
+   "name": "TELEFLEX INC",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 98362,
+   "ticker": "TKR",
+   "name": "TIMKEN CO",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 99780,
+   "ticker": "TRN",
+   "name": "TRINITY INDUSTRIES INC",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 101778,
+   "ticker": "MRO",
+   "name": "MARATHON OIL CORP",
+   "priceSource": "fable1",
+   "inSp500Panel": true,
+   "first": "2005-02-25",
+   "last": "2024-04-22"
+  },
+  {
+   "cik": 102729,
+   "ticker": "VMI",
+   "name": "VALMONT INDUSTRIES INC",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 103379,
+   "ticker": "VFC",
+   "name": "V F CORP",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 104889,
+   "ticker": "GHC",
+   "name": "Graham Holdings Co",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2013-11-29",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 105016,
+   "ticker": "WSO",
+   "name": "WATSCO INC",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 106640,
+   "ticker": "WHR",
+   "name": "WHIRLPOOL CORP /DE/",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 107140,
+   "ticker": "WLY",
+   "name": "JOHN WILEY & SONS, INC.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2022-04-01",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 108312,
+   "ticker": "WWD",
+   "name": "Woodward, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 109177,
+   "ticker": "SPB",
+   "name": "Spectrum Brands Holdings, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2010-03-18",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 109380,
+   "ticker": "ZION",
+   "name": "ZIONS BANCORPORATION, NATIONAL ASSOCIATION /UT/",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 109563,
+   "ticker": "AIT",
+   "name": "APPLIED INDUSTRIAL TECHNOLOGIES INC",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 110621,
+   "ticker": "RPM",
+   "name": "RPM INTERNATIONAL INC/DE/",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 203527,
+   "ticker": "VAR",
+   "name": "VARIAN MEDICAL SYSTEMS INC",
+   "priceSource": "fable1",
+   "inSp500Panel": true,
+   "first": "2005-02-25",
+   "last": "2021-04-16"
+  },
+  {
+   "cik": 215466,
+   "ticker": "CDE",
+   "name": "Coeur Mining, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 216228,
+   "ticker": "ITT",
+   "name": "ITT INC.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 275880,
+   "ticker": "PSN",
+   "name": "PARSONS CORP",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2019-05-08",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 313143,
+   "ticker": "HAE",
+   "name": "HAEMONETICS CORP",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 315213,
+   "ticker": "RHI",
+   "name": "ROBERT HALF INC.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 315852,
+   "ticker": "RRC",
+   "name": "RANGE RESOURCES CORP",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 317540,
+   "ticker": "COKE",
+   "name": "Coca-Cola Consolidated, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 350698,
+   "ticker": "AN",
+   "name": "AUTONATION, INC.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 350894,
+   "ticker": "SEIC",
+   "name": "SEI INVESTMENTS CO",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 354707,
+   "ticker": "HE",
+   "name": "HAWAIIAN ELECTRIC INDUSTRIES INC",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 354908,
+   "ticker": "FLIR",
+   "name": "Teledyne FLIR, LLC",
+   "priceSource": "fable1",
+   "inSp500Panel": true,
+   "first": "2005-02-25",
+   "last": "2021-05-14"
+  },
+  {
+   "cik": 355811,
+   "ticker": "GNTX",
+   "name": "GENTEX CORP",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 701985,
+   "ticker": "BBWI",
+   "name": "Bath & Body Works, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 704532,
+   "ticker": "ONTO",
+   "name": "ONTO INNOVATION INC.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 712515,
+   "ticker": "EA",
+   "name": "ELECTRONIC ARTS INC.",
+   "priceSource": "fable1",
+   "inSp500Panel": true,
+   "first": "2005-02-25",
+   "last": "2024-04-22"
+  },
+  {
+   "cik": 717423,
+   "ticker": "MUR",
+   "name": "MURPHY OIL CORP",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 717605,
+   "ticker": "HXL",
+   "name": "HEXCEL CORP /DE/",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 718877,
+   "ticker": "ATVI",
+   "name": "Activision Blizzard, Inc.",
+   "priceSource": "fable1",
+   "inSp500Panel": true,
+   "first": "2005-02-25",
+   "last": "2023-10-13"
+  },
+  {
+   "cik": 719413,
+   "ticker": "HL",
+   "name": "HECLA MINING CO/DE/",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 719739,
+   "ticker": "SIVB",
+   "name": "SVB FINANCIAL GROUP",
+   "priceSource": "fable1",
+   "inSp500Panel": true,
+   "first": "2005-02-25",
+   "last": "2024-04-22"
+  },
+  {
+   "cik": 720672,
+   "ticker": "SF",
+   "name": "STIFEL FINANCIAL CORP",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 723612,
+   "ticker": "CAR",
+   "name": "AVIS BUDGET GROUP, INC.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 730263,
+   "ticker": "THO",
+   "name": "THOR INDUSTRIES INC",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 730272,
+   "ticker": "RGEN",
+   "name": "REPLIGEN CORP",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 737758,
+   "ticker": "TTC",
+   "name": "TORO CO",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 743316,
+   "ticker": "MXIM",
+   "name": "MAXIM INTEGRATED PRODUCTS INC",
+   "priceSource": "fable1",
+   "inSp500Panel": true,
+   "first": "2005-02-25",
+   "last": "2021-09-01"
+  },
+  {
+   "cik": 743988,
+   "ticker": "XLNX",
+   "name": "XILINX INC",
+   "priceSource": "fable1",
+   "inSp500Panel": true,
+   "first": "2005-02-25",
+   "last": "2022-02-14"
+  },
+  {
+   "cik": 751364,
+   "ticker": "NNN",
+   "name": "NNN REIT, INC.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 751978,
+   "ticker": "VICR",
+   "name": "VICOR CORP",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 763901,
+   "ticker": "BPOP",
+   "name": "POPULAR, INC.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 764038,
+   "ticker": "SSB",
+   "name": "SouthState Bank Corp",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2014-06-30",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 764065,
+   "ticker": "CLF",
+   "name": "CLEVELAND-CLIFFS INC.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 766421,
+   "ticker": "ALK",
+   "name": "ALASKA AIR GROUP, INC.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 769520,
+   "ticker": "MIDD",
+   "name": "MIDDLEBY Corp",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 772406,
+   "ticker": "CRUS",
+   "name": "CIRRUS LOGIC, INC.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 775158,
+   "ticker": "OSK",
+   "name": "OSHKOSH CORP",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 776867,
+   "ticker": "WTM",
+   "name": "WHITE MOUNTAINS INSURANCE GROUP LTD",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 783280,
+   "ticker": "DRE",
+   "name": "DUKE REALTY CORP",
+   "priceSource": "fable1",
+   "inSp500Panel": true,
+   "first": "2005-02-25",
+   "last": "2022-10-03"
+  },
+  {
+   "cik": 785161,
+   "ticker": "EHC",
+   "name": "Encompass Health Corp",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 790051,
+   "ticker": "CSL",
+   "name": "CARLISLE COMPANIES INC",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 790816,
+   "ticker": "BDN",
+   "name": "BRANDYWINE REALTY TRUST",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 793952,
+   "ticker": "HOG",
+   "name": "HARLEY-DAVIDSON, INC.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 794170,
+   "ticker": "TOL",
+   "name": "Toll Brothers, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 794367,
+   "ticker": "M",
+   "name": "Macy's, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2007-06-01",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 795403,
+   "ticker": "WTS",
+   "name": "WATTS WATER TECHNOLOGIES INC",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 797721,
+   "ticker": "VSAT",
+   "name": "VIASAT INC",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 798941,
+   "ticker": "FCNCA",
+   "name": "FIRST CITIZENS BANCSHARES INC /DE/",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 802481,
+   "ticker": "PPC",
+   "name": "PILGRIMS PRIDE CORP",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 804753,
+   "ticker": "CERN",
+   "name": "CERNER Corp",
+   "priceSource": "fable1",
+   "inSp500Panel": true,
+   "first": "2005-02-25",
+   "last": "2022-09-08"
+  },
+  {
+   "cik": 812011,
+   "ticker": "MTN",
+   "name": "VAIL RESORTS INC",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 812074,
+   "ticker": "OI",
+   "name": "O-I Glass, Inc. /DE/",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 814453,
+   "ticker": "NWL",
+   "name": "NEWELL BRANDS INC.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 815094,
+   "ticker": "ABMD",
+   "name": "ABIOMED INC",
+   "priceSource": "fable1",
+   "inSp500Panel": true,
+   "first": "2005-02-25",
+   "last": "2023-01-03"
+  },
+  {
+   "cik": 816761,
+   "ticker": "TDC",
+   "name": "TERADATA CORP /DE/",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2007-10-01",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 818479,
+   "ticker": "XRAY",
+   "name": "DENTSPLY SIRONA Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 822818,
+   "ticker": "CLH",
+   "name": "CLEAN HARBORS INC",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 824142,
+   "ticker": "AAON",
+   "name": "AAON, INC.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 825542,
+   "ticker": "SMG",
+   "name": "SCOTTS MIRACLE-GRO CO",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 831641,
+   "ticker": "TTEK",
+   "name": "TETRA TECH INC",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 842162,
+   "ticker": "LEA",
+   "name": "LEAR CORP",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 849869,
+   "ticker": "SLGN",
+   "name": "SILGAN HOLDINGS INC",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 851205,
+   "ticker": "CGNX",
+   "name": "COGNEX CORP",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 851968,
+   "ticker": "MHK",
+   "name": "MOHAWK INDUSTRIES INC",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 853816,
+   "ticker": "LSTR",
+   "name": "LANDSTAR SYSTEM INC",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 855658,
+   "ticker": "LSCC",
+   "name": "LATTICE SEMICONDUCTOR CORP",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 858470,
+   "ticker": "CTRA",
+   "name": "Coterra Energy Inc.",
+   "priceSource": "fable1",
+   "inSp500Panel": true,
+   "first": "2005-02-25",
+   "last": "2024-04-22"
+  },
+  {
+   "cik": 859737,
+   "ticker": "HOLX",
+   "name": "HOLOGIC INC",
+   "priceSource": "fable1",
+   "inSp500Panel": true,
+   "first": "2005-02-25",
+   "last": "2024-04-22"
+  },
+  {
+   "cik": 860546,
+   "ticker": "CDP",
+   "name": "COPT DEFENSE PROPERTIES",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2023-09-15",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 860748,
+   "ticker": "KMPR",
+   "name": "KEMPER Corp",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2011-08-25",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 861884,
+   "ticker": "RS",
+   "name": "RELIANCE, INC.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 866291,
+   "ticker": "ALGM",
+   "name": "ALLEGRO MICROSYSTEMS, INC.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2020-10-29",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 868857,
+   "ticker": "ACM",
+   "name": "AECOM",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2007-05-10",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 871763,
+   "ticker": "MAN",
+   "name": "ManpowerGroup Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 873303,
+   "ticker": "SRPT",
+   "name": "Sarepta Therapeutics, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 874015,
+   "ticker": "IONS",
+   "name": "IONIS PHARMACEUTICALS INC",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 874238,
+   "ticker": "STRL",
+   "name": "STERLING INFRASTRUCTURE, INC.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 875357,
+   "ticker": "BOKF",
+   "name": "BOK FINANCIAL CORP",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 876437,
+   "ticker": "MTG",
+   "name": "MGIC INVESTMENT CORP",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 877890,
+   "ticker": "CTXS",
+   "name": "CITRIX SYSTEMS INC",
+   "priceSource": "fable1",
+   "inSp500Panel": true,
+   "first": "2005-02-25",
+   "last": "2022-11-02"
+  },
+  {
+   "cik": 879407,
+   "ticker": "ARWR",
+   "name": "ARROWHEAD PHARMACEUTICALS, INC.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 880266,
+   "ticker": "AGCO",
+   "name": "AGCO CORP /DE",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 883984,
+   "ticker": "ICUI",
+   "name": "ICU MEDICAL INC/DE",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 884614,
+   "ticker": "UGI",
+   "name": "UGI CORP /PA/",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 885550,
+   "ticker": "CACC",
+   "name": "CREDIT ACCEPTANCE CORP",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 885639,
+   "ticker": "KSS",
+   "name": "KOHLS Corp",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 887343,
+   "ticker": "COLB",
+   "name": "COLUMBIA BANKING SYSTEM, INC.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 887936,
+   "ticker": "FCN",
+   "name": "FTI CONSULTING, INC",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 888491,
+   "ticker": "OHI",
+   "name": "OMEGA HEALTHCARE INVESTORS INC",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 889331,
+   "ticker": "LFUS",
+   "name": "LITTELFUSE INC /DE",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 889900,
+   "ticker": "PTEN",
+   "name": "PATTERSON UTI ENERGY INC",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 891103,
+   "ticker": "MTCH",
+   "name": "Match Group, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2015-11-19",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 893949,
+   "ticker": "MD",
+   "name": "Pediatrix Medical Group, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 894315,
+   "ticker": "SITC",
+   "name": "SITE Centers Corp.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2018-10-12",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 895417,
+   "ticker": "ELS",
+   "name": "EQUITY LIFESTYLE PROPERTIES INC",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 895419,
+   "ticker": "WOLF",
+   "name": "WOLFSPEED, INC.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 896622,
+   "ticker": "ATR",
+   "name": "APTARGROUP, INC.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 897723,
+   "ticker": "SANM",
+   "name": "SANMINA CORP",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 898174,
+   "ticker": "RGA",
+   "name": "REINSURANCE GROUP OF AMERICA INC",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 899689,
+   "ticker": "VNO",
+   "name": "VORNADO REALTY TRUST",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 899866,
+   "ticker": "ALXN",
+   "name": "ALEXION PHARMACEUTICALS, INC.",
+   "priceSource": "fable1",
+   "inSp500Panel": true,
+   "first": "2005-02-25",
+   "last": "2021-07-28"
+  },
+  {
+   "cik": 906553,
+   "ticker": "BYD",
+   "name": "BOYD GAMING CORP",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 906709,
+   "ticker": "NKTR",
+   "name": "NEKTAR THERAPEUTICS",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 908255,
+   "ticker": "BWA",
+   "name": "BORGWARNER INC",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 908937,
+   "ticker": "SIRI",
+   "name": "SIRIUS XM HOLDINGS INC.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 910073,
+   "ticker": "FLG",
+   "name": "FLAGSTAR BANK, NATIONAL ASSOCIATION",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 910406,
+   "ticker": "HAIN",
+   "name": "HAIN CELESTIAL GROUP INC",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 912093,
+   "ticker": "VIAV",
+   "name": "VIAVI SOLUTIONS INC.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 912242,
+   "ticker": "MAC",
+   "name": "MACERICH CO",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 912593,
+   "ticker": "SUI",
+   "name": "SUN COMMUNITIES INC",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 912615,
+   "ticker": "URBN",
+   "name": "URBAN OUTFITTERS INC",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 912958,
+   "ticker": "TIGO",
+   "name": "MILLICOM INTERNATIONAL CELLULAR SA",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2019-01-09",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 913144,
+   "ticker": "RNR",
+   "name": "RENAISSANCERE HOLDINGS LTD",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 914475,
+   "ticker": "NBIX",
+   "name": "NEUROCRINE BIOSCIENCES INC",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 915389,
+   "ticker": "EMN",
+   "name": "EASTMAN CHEMICAL CO",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 915912,
+   "ticker": "AVB",
+   "name": "AVALONBAY COMMUNITIES INC",
+   "priceSource": "fable1",
+   "inSp500Panel": true,
+   "first": "2005-02-25",
+   "last": "2024-04-22"
+  },
+  {
+   "cik": 916540,
+   "ticker": "DAR",
+   "name": "DARLING INGREDIENTS INC.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 917251,
+   "ticker": "ADC",
+   "name": "AGREE REALTY CORP",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 917273,
+   "ticker": "RMBS",
+   "name": "RAMBUS INC",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 917520,
+   "ticker": "IART",
+   "name": "INTEGRA LIFESCIENCES HOLDINGS CORP",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 918646,
+   "ticker": "EXP",
+   "name": "EAGLE MATERIALS INC",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 920371,
+   "ticker": "SSD",
+   "name": "Simpson Manufacturing Co., Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 921082,
+   "ticker": "HIW",
+   "name": "HIGHWOODS PROPERTIES, INC.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 921638,
+   "ticker": "SSRM",
+   "name": "SSR MINING INC.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 921738,
+   "ticker": "PENN",
+   "name": "PENN Entertainment, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 921825,
+   "ticker": "FR",
+   "name": "FIRST INDUSTRIAL REALTY TRUST INC",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 922864,
+   "ticker": "AIV",
+   "name": "APARTMENT INVESTMENT & MANAGEMENT CO",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2021-03-16",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 924805,
+   "ticker": "FRHC",
+   "name": "Freedom Holding Corp.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2017-10-03",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 927003,
+   "ticker": "AEIS",
+   "name": "ADVANCED ENERGY INDUSTRIES INC",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 929008,
+   "ticker": "WCC",
+   "name": "WESCO INTERNATIONAL INC",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 929351,
+   "ticker": "STRZ",
+   "name": "STARZ ENTERTAINMENT CORP /CN/",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2025-05-07",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 931015,
+   "ticker": "PII",
+   "name": "Polaris Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 931148,
+   "ticker": "EAF",
+   "name": "GRAFTECH INTERNATIONAL LTD",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2018-04-19",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 933974,
+   "ticker": "AZTA",
+   "name": "Azenta, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 939767,
+   "ticker": "EXEL",
+   "name": "EXELIXIS, INC.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 944695,
+   "ticker": "THG",
+   "name": "HANOVER INSURANCE GROUP, INC.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 945394,
+   "ticker": "SVC",
+   "name": "Service Properties Trust",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 945841,
+   "ticker": "POOL",
+   "name": "POOL CORP",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 949870,
+   "ticker": "SAM",
+   "name": "BOSTON BEER CO INC",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1000694,
+   "ticker": "NVAX",
+   "name": "NOVAVAX INC",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1001082,
+   "ticker": "DISH",
+   "name": "DISH Network CORP",
+   "priceSource": "fable1",
+   "inSp500Panel": true,
+   "first": "2005-02-25",
+   "last": "2024-01-09"
+  },
+  {
+   "cik": 1001838,
+   "ticker": "SCCO",
+   "name": "SOUTHERN COPPER CORP/",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1003078,
+   "ticker": "MSM",
+   "name": "MSC INDUSTRIAL DIRECT CO INC",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1004434,
+   "ticker": "AMG",
+   "name": "AFFILIATED MANAGERS GROUP, INC.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1005284,
+   "ticker": "OLED",
+   "name": "UNIVERSAL DISPLAY CORP \\PA\\",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1012100,
+   "ticker": "SEE",
+   "name": "SEALED AIR CORP/DE",
+   "priceSource": "fable1",
+   "inSp500Panel": true,
+   "first": "2005-02-25",
+   "last": "2024-04-22"
+  },
+  {
+   "cik": 1013462,
+   "ticker": "ANSS",
+   "name": "ANSYS INC",
+   "priceSource": "fable1",
+   "inSp500Panel": true,
+   "first": "2005-02-25",
+   "last": "2024-04-22"
+  },
+  {
+   "cik": 1013857,
+   "ticker": "PEGA",
+   "name": "PEGASYSTEMS INC",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1015328,
+   "ticker": "WTFC",
+   "name": "WINTRUST FINANCIAL CORP",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1015820,
+   "ticker": "QGEN",
+   "name": "QIAGEN N.V.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1018963,
+   "ticker": "ATI",
+   "name": "ATI INC",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1019849,
+   "ticker": "PAG",
+   "name": "PENSKE AUTOMOTIVE GROUP, INC.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2007-07-02",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1021561,
+   "ticker": "NUS",
+   "name": "NU SKIN ENTERPRISES, INC.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1021635,
+   "ticker": "OGE",
+   "name": "OGE ENERGY CORP.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1021860,
+   "ticker": "NOV",
+   "name": "NOV Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1023128,
+   "ticker": "LAD",
+   "name": "LITHIA MOTORS INC",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1024305,
+   "ticker": "COTY",
+   "name": "COTY INC.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2013-06-13",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1025378,
+   "ticker": "WPC",
+   "name": "W. P. Carey Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1025996,
+   "ticker": "KRC",
+   "name": "KILROY REALTY CORP",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1029199,
+   "ticker": "EEFT",
+   "name": "EURONET WORLDWIDE, INC.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1031308,
+   "ticker": "BSY",
+   "name": "BENTLEY SYSTEMS INC",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1032033,
+   "ticker": "SLM",
+   "name": "SLM Corp",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1037976,
+   "ticker": "JLL",
+   "name": "JONES LANG LASALLE INC",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1038357,
+   "ticker": "PXD",
+   "name": "PIONEER NATURAL RESOURCES CO",
+   "priceSource": "fable1",
+   "inSp500Panel": true,
+   "first": "2005-02-25",
+   "last": "2024-04-22"
+  },
+  {
+   "cik": 1039399,
+   "ticker": "FORM",
+   "name": "FORMFACTOR INC",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1040971,
+   "ticker": "SLG",
+   "name": "SL GREEN REALTY CORP",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1042046,
+   "ticker": "AFG",
+   "name": "AMERICAN FINANCIAL GROUP INC",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2015-07-13",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1043219,
+   "ticker": "NLY",
+   "name": "ANNALY CAPITAL MANAGEMENT INC",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1043604,
+   "ticker": "JNPR",
+   "name": "JUNIPER NETWORKS INC",
+   "priceSource": "fable1",
+   "inSp500Panel": true,
+   "first": "2005-02-25",
+   "last": "2024-04-22"
+  },
+  {
+   "cik": 1045450,
+   "ticker": "EPR",
+   "name": "EPR PROPERTIES",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1046102,
+   "ticker": "RBA",
+   "name": "RB GLOBAL INC.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1046257,
+   "ticker": "INGR",
+   "name": "Ingredion Inc",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1046311,
+   "ticker": "CHH",
+   "name": "CHOICE HOTELS INTERNATIONAL INC /DE",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1047127,
+   "ticker": "AMKR",
+   "name": "AMKOR TECHNOLOGY, INC.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1048268,
+   "ticker": "IESC",
+   "name": "IES Holdings, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1048477,
+   "ticker": "BMRN",
+   "name": "BIOMARIN PHARMACEUTICAL INC",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1049502,
+   "ticker": "MKSI",
+   "name": "MKS INC",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1049521,
+   "ticker": "MRCY",
+   "name": "MERCURY SYSTEMS INC",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1050446,
+   "ticker": "MSTR",
+   "name": "Strategy Inc",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1050797,
+   "ticker": "COLM",
+   "name": "COLUMBIA SPORTSWEAR CO",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1051512,
+   "ticker": "TDS",
+   "name": "TELEPHONE & DATA SYSTEMS INC /DE/",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1055160,
+   "ticker": "MFA",
+   "name": "MFA FINANCIAL, INC.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1056696,
+   "ticker": "MANH",
+   "name": "MANHATTAN ASSOCIATES INC",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1057877,
+   "ticker": "IDA",
+   "name": "IDACORP INC",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1060822,
+   "ticker": "CRI",
+   "name": "CARTERS INC",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1060955,
+   "ticker": "ICLR",
+   "name": "ICON PLC",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1062579,
+   "ticker": "DOX",
+   "name": "AMDOCS LTD",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1065696,
+   "ticker": "LKQ",
+   "name": "LKQ CORP",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1068851,
+   "ticker": "PB",
+   "name": "PROSPERITY BANCSHARES INC",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1069157,
+   "ticker": "EWBC",
+   "name": "EAST WEST BANCORP INC",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1069258,
+   "ticker": "KTOS",
+   "name": "KRATOS DEFENSE & SECURITY SOLUTIONS, INC.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2007-09-17",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1069878,
+   "ticker": "TREX",
+   "name": "TREX CO INC",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1070494,
+   "ticker": "ACAD",
+   "name": "ACADIA PHARMACEUTICALS INC",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1077428,
+   "ticker": "TXCP",
+   "name": "TEXAS CAPITAL BANCSHARES INC/TX",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2026-11-09",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1082554,
+   "ticker": "UTHR",
+   "name": "UNITED THERAPEUTICS Corp",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1083301,
+   "ticker": "WULF",
+   "name": "TERAWULF INC.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2021-12-14",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1088856,
+   "ticker": "CORT",
+   "name": "CORCEPT THERAPEUTICS INC",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1089063,
+   "ticker": "DKS",
+   "name": "DICK'S SPORTING GOODS, INC.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1090425,
+   "ticker": "LAMR",
+   "name": "LAMAR ADVERTISING CO/NEW",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1093691,
+   "ticker": "PLUG",
+   "name": "PLUG POWER INC",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1096343,
+   "ticker": "MKL",
+   "name": "MARKEL GROUP INC.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1101215,
+   "ticker": "BFH",
+   "name": "BREAD FINANCIAL HOLDINGS, INC.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2022-04-04",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1101302,
+   "ticker": "ENTG",
+   "name": "ENTEGRIS INC",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1104506,
+   "ticker": "INSM",
+   "name": "INSMED Inc",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1109354,
+   "ticker": "BRKR",
+   "name": "BRUKER CORP",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1111928,
+   "ticker": "IPGP",
+   "name": "IPG PHOTONICS CORP",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-12-13",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1116942,
+   "ticker": "TTMI",
+   "name": "TTM TECHNOLOGIES INC",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1124198,
+   "ticker": "FLR",
+   "name": "FLUOR CORP",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1125376,
+   "ticker": "ENSG",
+   "name": "ENSIGN GROUP, INC",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2007-11-09",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1128928,
+   "ticker": "FLO",
+   "name": "FLOWERS FOODS INC",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1142417,
+   "ticker": "NXST",
+   "name": "NEXSTAR MEDIA GROUP, INC.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1144215,
+   "ticker": "AYI",
+   "name": "ACUITY INC. (DE)",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1144879,
+   "ticker": "APLD",
+   "name": "Applied Digital Corp.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2009-12-10",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1157601,
+   "ticker": "MDGL",
+   "name": "MADRIGAL PHARMACEUTICALS, INC.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2007-02-06",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1158114,
+   "ticker": "AAOI",
+   "name": "APPLIED OPTOELECTRONICS, INC.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2013-09-26",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1158449,
+   "ticker": "AAP",
+   "name": "ADVANCE AUTO PARTS INC",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1158463,
+   "ticker": "JBLU",
+   "name": "JETBLUE AIRWAYS CORP",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1159036,
+   "ticker": "HALO",
+   "name": "HALOZYME THERAPEUTICS, INC.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1159152,
+   "ticker": "JHX",
+   "name": "James Hardie Industries plc",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2001-10-22",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1166003,
+   "ticker": "XPO",
+   "name": "XPO, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1170010,
+   "ticker": "KMX",
+   "name": "CARMAX INC",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1177394,
+   "ticker": "SNX",
+   "name": "TD SYNNEX CORP",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1177609,
+   "ticker": "FIVE",
+   "name": "FIVE BELOW, INC",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2012-07-19",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1177702,
+   "ticker": "SAIA",
+   "name": "SAIA INC",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1178670,
+   "ticker": "ALNY",
+   "name": "ALNYLAM PHARMACEUTICALS, INC.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1179929,
+   "ticker": "MOH",
+   "name": "MOLINA HEALTHCARE, INC.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1180262,
+   "ticker": "HLF",
+   "name": "HERBALIFE LTD.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1181412,
+   "ticker": "SPCX",
+   "name": "SPACE EXPLORATION TECHNOLOGIES CORP",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2026-06-12",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1206264,
+   "ticker": "SGI",
+   "name": "SOMNIGROUP INTERNATIONAL INC.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1212545,
+   "ticker": "WAL",
+   "name": "WESTERN ALLIANCE BANCORPORATION",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1214816,
+   "ticker": "AXS",
+   "name": "AXIS CAPITAL HOLDINGS LTD",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1219601,
+   "ticker": "CCK",
+   "name": "CROWN HOLDINGS, INC.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1232524,
+   "ticker": "JAZZ",
+   "name": "Jazz Pharmaceuticals plc",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2007-06-01",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1236275,
+   "ticker": "QXO",
+   "name": "QXO, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2024-06-06",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1237831,
+   "ticker": "GMED",
+   "name": "GLOBUS MEDICAL INC",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2012-08-02",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1261333,
+   "ticker": "DOCU",
+   "name": "DOCUSIGN, INC.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2018-04-27",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1262823,
+   "ticker": "WLK",
+   "name": "WESTLAKE CORP",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1273813,
+   "ticker": "AGO",
+   "name": "ASSURED GUARANTY LTD",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1278021,
+   "ticker": "MKTX",
+   "name": "MARKETAXESS HOLDINGS INC",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1282637,
+   "ticker": "NEU",
+   "name": "NEWMARKET CORP",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1286139,
+   "ticker": "LZ",
+   "name": "LEGALZOOM.COM, INC.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2021-06-30",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1287865,
+   "ticker": "MPT",
+   "name": "MEDICAL PROPERTIES TRUST INC",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1288847,
+   "ticker": "FIVN",
+   "name": "Five9, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2014-04-04",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1289419,
+   "ticker": "MORN",
+   "name": "Morningstar, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1289460,
+   "ticker": "TXRH",
+   "name": "Texas Roadhouse, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1297989,
+   "ticker": "EXLS",
+   "name": "ExlService Holdings, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1298675,
+   "ticker": "CUBE",
+   "name": "CubeSmart",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1302215,
+   "ticker": "HLI",
+   "name": "HOULIHAN LOKEY, INC.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2015-08-13",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1306830,
+   "ticker": "CE",
+   "name": "Celanese Corp",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1307954,
+   "ticker": "HUN",
+   "name": "Huntsman CORP",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1308547,
+   "ticker": "DLB",
+   "name": "Dolby Laboratories, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1309108,
+   "ticker": "WEX",
+   "name": "WEX Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1311370,
+   "ticker": "LAZ",
+   "name": "Lazard, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1315098,
+   "ticker": "RBLX",
+   "name": "Roblox Corp",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2021-03-10",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1316835,
+   "ticker": "BLDR",
+   "name": "Builders FirstSource, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1321732,
+   "ticker": "PEN",
+   "name": "Penumbra Inc",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2015-09-18",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1324948,
+   "ticker": "RBC",
+   "name": "RBC Bearings INC",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1326380,
+   "ticker": "GME",
+   "name": "GameStop Corp.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1331875,
+   "ticker": "FNF",
+   "name": "Fidelity National Financial, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1333986,
+   "ticker": "EQH",
+   "name": "Equitable Holdings, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2018-05-10",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1334036,
+   "ticker": "CROX",
+   "name": "Crocs, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1336917,
+   "ticker": "UAA",
+   "name": "Under Armour, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1341766,
+   "ticker": "CELH",
+   "name": "Celsius Holdings, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2010-02-10",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1345105,
+   "ticker": "CPA",
+   "name": "Copa Holdings, S.A.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1352010,
+   "ticker": "EPAM",
+   "name": "EPAM Systems, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2012-02-08",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1357615,
+   "ticker": "KBR",
+   "name": "KBR, INC.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1359841,
+   "ticker": "HBI",
+   "name": "Hanesbrands Inc.",
+   "priceSource": "fable1",
+   "inSp500Panel": true,
+   "first": "2006-09-06",
+   "last": "2024-04-22"
+  },
+  {
+   "cik": 1360604,
+   "ticker": "HR",
+   "name": "Healthcare Realty Trust Inc",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2022-07-21",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1360901,
+   "ticker": "EVR",
+   "name": "Evercore Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1361538,
+   "ticker": "PRIM",
+   "name": "Primoris Services Corp",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2008-08-04",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1361658,
+   "ticker": "TNL",
+   "name": "Travel & Leisure Co.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2008-05-05",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1364250,
+   "ticker": "DEI",
+   "name": "Douglas Emmett Inc",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1364954,
+   "ticker": "CHGG",
+   "name": "CHEGG, INC",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2013-11-13",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1365135,
+   "ticker": "WU",
+   "name": "Western Union CO",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1366868,
+   "ticker": "GSAT",
+   "name": "Globalstar, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1368622,
+   "ticker": "AVAV",
+   "name": "AeroVironment Inc",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2007-01-23",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1370637,
+   "ticker": "ETSY",
+   "name": "ETSY INC",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2015-04-16",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1370946,
+   "ticker": "OC",
+   "name": "Owens Corning",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1378946,
+   "ticker": "PBCT",
+   "name": "People's United Financial, Inc.",
+   "priceSource": "fable1",
+   "inSp500Panel": true,
+   "first": "2005-02-25",
+   "last": "2022-04-04"
+  },
+  {
+   "cik": 1381668,
+   "ticker": "TFSL",
+   "name": "TFS Financial CORP",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2007-04-23",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1384905,
+   "ticker": "RNG",
+   "name": "RingCentral, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2013-09-27",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1385280,
+   "ticker": "CNK",
+   "name": "Cinemark Holdings, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2007-04-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1393584,
+   "ticker": "AMWL",
+   "name": "American Well Corp",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2020-09-17",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1393612,
+   "ticker": "DFS",
+   "name": "Discover Financial Services",
+   "priceSource": "fable1",
+   "inSp500Panel": true,
+   "first": "2007-06-14",
+   "last": "2024-04-22"
+  },
+  {
+   "cik": 1395942,
+   "ticker": "OPLN",
+   "name": "OPENLANE, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1397911,
+   "ticker": "LPLA",
+   "name": "LPL Financial Holdings Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2010-11-18",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1398659,
+   "ticker": "G",
+   "name": "Genpact LTD",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2007-08-02",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1402436,
+   "ticker": "SSNC",
+   "name": "SS&C Technologies Holdings Inc",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2010-03-31",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1404655,
+   "ticker": "HUBS",
+   "name": "HUBSPOT INC",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2014-10-09",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1408075,
+   "ticker": "GPK",
+   "name": "GRAPHIC PACKAGING HOLDING CO",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1408710,
+   "ticker": "FN",
+   "name": "Fabrinet",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2010-06-25",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1409493,
+   "ticker": "CIM",
+   "name": "CHIMERA INVESTMENT CORP",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2007-11-16",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1411207,
+   "ticker": "ALSN",
+   "name": "Allison Transmission Holdings Inc",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2012-03-15",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1411579,
+   "ticker": "AMC",
+   "name": "AMC ENTERTAINMENT HOLDINGS, INC.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2013-12-18",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1418091,
+   "ticker": "TWTR",
+   "name": "TWITTER, INC.",
+   "priceSource": "fable1",
+   "inSp500Panel": true,
+   "first": "2013-11-07",
+   "last": "2022-10-28"
+  },
+  {
+   "cik": 1418121,
+   "ticker": "APLE",
+   "name": "Apple Hospitality REIT, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2015-05-18",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1418819,
+   "ticker": "IRDM",
+   "name": "Iridium Communications Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2009-09-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1419612,
+   "ticker": "SEDG",
+   "name": "SOLAREDGE TECHNOLOGIES, INC.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2015-03-26",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1420800,
+   "ticker": "ENOV",
+   "name": "Enovis CORP",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2022-04-05",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1423689,
+   "ticker": "AGNC",
+   "name": "AGNC Investment Corp.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2008-05-15",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1425205,
+   "ticker": "IOVA",
+   "name": "IOVANCE BIOTHERAPEUTICS, INC.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2017-06-28",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1428439,
+   "ticker": "ROKU",
+   "name": "ROKU, INC",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2017-09-28",
+   "last": "2026-11-06"
+  },
+  {
+   "cik": 1433195,
+   "ticker": "APPF",
+   "name": "APPFOLIO INC",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2015-06-26",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1433270,
+   "ticker": "AR",
+   "name": "ANTERO RESOURCES Corp",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2013-10-10",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1433642,
+   "ticker": "HLNE",
+   "name": "Hamilton Lane INC",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2017-03-01",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1434588,
+   "ticker": "LOPE",
+   "name": "Grand Canyon Education, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2008-11-20",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1434621,
+   "ticker": "TREE",
+   "name": "LendingTree, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2008-08-21",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1437107,
+   "ticker": "WBD",
+   "name": "Warner Bros. Discovery, Inc.",
+   "priceSource": "fable1",
+   "inSp500Panel": true,
+   "first": "2008-09-18",
+   "last": "2026-10-05"
+  },
+  {
+   "cik": 1437578,
+   "ticker": "BFAM",
+   "name": "BRIGHT HORIZONS FAMILY SOLUTIONS INC.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1438133,
+   "ticker": "TNDM",
+   "name": "TANDEM DIABETES CARE INC",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2007-11-02",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1439222,
+   "ticker": "AGIO",
+   "name": "AGIOS PHARMACEUTICALS, INC.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2013-07-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1441816,
+   "ticker": "MDB",
+   "name": "MongoDB, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2017-10-19",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1443646,
+   "ticker": "BAH",
+   "name": "Booz Allen Hamilton Holding Corp",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2010-11-17",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1451505,
+   "ticker": "RIG",
+   "name": "Transocean Ltd.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1451809,
+   "ticker": "SITM",
+   "name": "SITIME Corp",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2019-11-21",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1455863,
+   "ticker": "COLD",
+   "name": "AMERICOLD REALTY TRUST",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2018-01-19",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1463101,
+   "ticker": "ENPH",
+   "name": "Enphase Energy, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2012-03-30",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1465128,
+   "ticker": "STWD",
+   "name": "STARWOOD PROPERTY TRUST, INC.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2009-08-12",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1467623,
+   "ticker": "DBX",
+   "name": "DROPBOX, INC.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2018-03-23",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1468174,
+   "ticker": "H",
+   "name": "Hyatt Hotels Corp",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1468642,
+   "ticker": "AUGO",
+   "name": "Aura Minerals Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2007-10-26",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1469367,
+   "ticker": "RUN",
+   "name": "Sunrun Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2015-08-05",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1472787,
+   "ticker": "FAF",
+   "name": "First American Financial Corp",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2010-06-02",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1474432,
+   "ticker": "P",
+   "name": "Everpure, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2015-10-07",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1475922,
+   "ticker": "PRI",
+   "name": "Primerica, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2010-04-01",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1477294,
+   "ticker": "ST",
+   "name": "Sensata Technologies Holding plc",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2010-03-11",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1477333,
+   "ticker": "NET",
+   "name": "Cloudflare, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2019-09-13",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1477449,
+   "ticker": "TDOC",
+   "name": "Teladoc Health, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2015-07-01",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1478320,
+   "ticker": "ADPT",
+   "name": "Adaptive Biotechnologies Corp",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2019-06-27",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1479094,
+   "ticker": "STAG",
+   "name": "STAG Industrial, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2011-06-13",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1482512,
+   "ticker": "HPP",
+   "name": "Hudson Pacific Properties, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2010-06-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1486159,
+   "ticker": "CHRD",
+   "name": "Chord Energy Corp",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2007-06-22",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1486957,
+   "ticker": "BWXT",
+   "name": "BWX Technologies, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1492633,
+   "ticker": "NLSN",
+   "name": "Nielsen Holdings plc",
+   "priceSource": "fable1",
+   "inSp500Panel": true,
+   "first": "2011-01-27",
+   "last": "2022-10-11"
+  },
+  {
+   "cik": 1492691,
+   "ticker": "KNX",
+   "name": "Knight-Swift Transportation Holdings Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1493594,
+   "ticker": "MTSI",
+   "name": "MACOM Technology Solutions Holdings, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2012-03-15",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1504008,
+   "ticker": "BKU",
+   "name": "BankUnited, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2011-01-28",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1506293,
+   "ticker": "PINS",
+   "name": "PINTEREST, INC.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2019-04-18",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1507079,
+   "ticker": "FND",
+   "name": "Floor & Decor Holdings, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2017-04-27",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1509991,
+   "ticker": "KOS",
+   "name": "Kosmos Energy Ltd.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1511737,
+   "ticker": "UI",
+   "name": "Ubiquiti Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2011-10-14",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1514991,
+   "ticker": "AMCX",
+   "name": "AMC Global Media Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2011-07-01",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1515673,
+   "ticker": "RARE",
+   "name": "Ultragenyx Pharmaceutical Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2014-01-31",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1516513,
+   "ticker": "DOCS",
+   "name": "Doximity, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2021-06-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1517228,
+   "ticker": "VISN",
+   "name": "Vistance Networks, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2013-12-03",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1517413,
+   "ticker": "FSLY",
+   "name": "Fastly, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2019-05-17",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1519751,
+   "ticker": "FBIN",
+   "name": "Fortune Brands Innovations, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2022-12-15",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1520006,
+   "ticker": "MTDR",
+   "name": "Matador Resources Co",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2012-02-02",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1520262,
+   "ticker": "ALKS",
+   "name": "Alkermes plc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1520697,
+   "ticker": "ACHC",
+   "name": "Acadia Healthcare Company, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2011-11-01",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1524358,
+   "ticker": "VAC",
+   "name": "MARRIOTT VACATIONS WORLDWIDE Corp",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2011-11-22",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1526520,
+   "ticker": "TRIP",
+   "name": "TripAdvisor, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2011-12-21",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1527166,
+   "ticker": "CG",
+   "name": "Carlyle Group Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2012-05-03",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1528396,
+   "ticker": "GWRE",
+   "name": "Guidewire Software, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2012-01-25",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1528849,
+   "ticker": "RH",
+   "name": "RH",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2012-11-02",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1530721,
+   "ticker": "CPRI",
+   "name": "Capri Holdings Ltd",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2011-12-15",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1530950,
+   "ticker": "POST",
+   "name": "Post Holdings, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2012-02-06",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1531152,
+   "ticker": "BJ",
+   "name": "BJ's Wholesale Club Holdings, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2018-06-28",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1534504,
+   "ticker": "PBF",
+   "name": "PBF Energy Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2013-01-02",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1535929,
+   "ticker": "VOYA",
+   "name": "Voya Financial, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2013-05-02",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1541401,
+   "ticker": "ESRT",
+   "name": "Empire State Realty Trust, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2013-10-02",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1552033,
+   "ticker": "TRU",
+   "name": "TransUnion",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2015-06-25",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1556593,
+   "ticker": "RITM",
+   "name": "Rithm Capital Corp.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2013-05-16",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1557860,
+   "ticker": "GLOB",
+   "name": "Globant S.A.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2014-07-18",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1560385,
+   "ticker": "FWONA",
+   "name": "Liberty Media Corp",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2023-08-04",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1562088,
+   "ticker": "DUOL",
+   "name": "Duolingo, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2021-07-28",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1562401,
+   "ticker": "AMH",
+   "name": "American Homes 4 Rent",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2013-08-01",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1567094,
+   "ticker": "CNH",
+   "name": "CNH Industrial N.V.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1567683,
+   "ticker": "CWEN",
+   "name": "Clearway Energy, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2018-09-17",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1568100,
+   "ticker": "PD",
+   "name": "PagerDuty, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2019-04-11",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1569650,
+   "ticker": "OZK",
+   "name": "Bank OZK",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1570585,
+   "ticker": "LBTYA",
+   "name": "Liberty Global Ltd.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1571123,
+   "ticker": "SAIC",
+   "name": "Science Applications International Corp",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2013-09-30",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1571283,
+   "ticker": "REXR",
+   "name": "Rexford Industrial Realty, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2013-07-19",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1573516,
+   "ticker": "MUSA",
+   "name": "Murphy USA Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2013-09-03",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1575515,
+   "ticker": "SFM",
+   "name": "Sprouts Farmers Market, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2013-08-01",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1575965,
+   "ticker": "GLPI",
+   "name": "Gaming & Leisure Properties, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2013-10-14",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1576280,
+   "ticker": "GH",
+   "name": "Guardant Health, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2018-10-04",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1576789,
+   "ticker": "WIX",
+   "name": "Wix.com Ltd.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2013-11-06",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1577526,
+   "ticker": "AI",
+   "name": "C3.ai, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2020-12-09",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1579091,
+   "ticker": "CART",
+   "name": "Maplebear Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2023-09-19",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1579298,
+   "ticker": "BURL",
+   "name": "Burlington Stores, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-12-08",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1579428,
+   "ticker": "AXSM",
+   "name": "Axsome Therapeutics, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2015-11-19",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1579877,
+   "ticker": "OUT",
+   "name": "OUTFRONT Media Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2014-11-20",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1579878,
+   "ticker": "FIG",
+   "name": "Figma, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2025-07-31",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1580864,
+   "ticker": "VRM",
+   "name": "Vroom, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2020-06-09",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1581068,
+   "ticker": "BRX",
+   "name": "Brixmor Property Group Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2013-10-30",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1582961,
+   "ticker": "DOCN",
+   "name": "DigitalOcean Holdings, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2021-03-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1583708,
+   "ticker": "S",
+   "name": "SentinelOne, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2021-06-30",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1584207,
+   "ticker": "OMF",
+   "name": "OneMain Holdings, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2013-10-16",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1584509,
+   "ticker": "ARMK",
+   "name": "Aramark",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2013-12-12",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1585364,
+   "ticker": "PRGO",
+   "name": "PERRIGO Co plc",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1585521,
+   "ticker": "ZM",
+   "name": "Zoom Communications, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2019-04-18",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1590364,
+   "ticker": "FTAI",
+   "name": "FTAI Aviation Ltd.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2015-05-15",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1590714,
+   "ticker": "ESI",
+   "name": "Element Solutions Inc",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2014-01-23",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1590895,
+   "ticker": "CZR",
+   "name": "Caesars Entertainment, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1590955,
+   "ticker": "PAYC",
+   "name": "Paycom Software, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2014-04-15",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1591698,
+   "ticker": "PCTY",
+   "name": "Paylocity Holding Corp",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2014-03-19",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1592386,
+   "ticker": "VIRT",
+   "name": "Virtu Financial, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2015-04-16",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1596783,
+   "ticker": "CTLT",
+   "name": "Catalent, Inc.",
+   "priceSource": "fable1",
+   "inSp500Panel": true,
+   "first": "2014-07-31",
+   "last": "2024-04-22"
+  },
+  {
+   "cik": 1597033,
+   "ticker": "SABR",
+   "name": "Sabre Corp",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2014-04-17",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1599298,
+   "ticker": "SMMT",
+   "name": "Summit Therapeutics Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2015-03-05",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1600033,
+   "ticker": "ELF",
+   "name": "e.l.f. Beauty, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2016-09-22",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1603923,
+   "ticker": "WFRD",
+   "name": "Weatherford International Corp",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2019-12-20",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1604028,
+   "ticker": "WMS",
+   "name": "ADVANCED DRAINAGE SYSTEMS, INC.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2014-07-25",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1604778,
+   "ticker": "QRVO",
+   "name": "Qorvo, Inc.",
+   "priceSource": "fable1",
+   "inSp500Panel": true,
+   "first": "2015-02-10",
+   "last": "2026-10-02"
+  },
+  {
+   "cik": 1604821,
+   "ticker": "NTRA",
+   "name": "Natera, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2015-07-02",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1607678,
+   "ticker": "VKTX",
+   "name": "Viking Therapeutics, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2015-04-29",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1609550,
+   "ticker": "INSP",
+   "name": "Inspire Medical Systems, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2018-05-03",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1611052,
+   "ticker": "PCOR",
+   "name": "PROCORE TECHNOLOGIES, INC.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2021-05-20",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1611647,
+   "ticker": "FRPT",
+   "name": "Freshpet, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2014-11-07",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1612042,
+   "ticker": "ASND",
+   "name": "Ascendis Pharma A/S",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2015-01-28",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1616707,
+   "ticker": "W",
+   "name": "Wayfair Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2014-10-02",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1616862,
+   "ticker": "AXTA",
+   "name": "Axalta Coating Systems Ltd.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2014-11-12",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1617406,
+   "ticker": "PK",
+   "name": "Park Hotels & Resorts Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2016-12-13",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1617640,
+   "ticker": "Z",
+   "name": "ZILLOW GROUP, INC.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2015-08-17",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1618673,
+   "ticker": "PFGC",
+   "name": "Performance Food Group Co",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2015-10-01",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1618732,
+   "ticker": "NTNX",
+   "name": "Nutanix, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2016-09-30",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1618756,
+   "ticker": "QSR",
+   "name": "Restaurant Brands International Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2014-12-10",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1618921,
+   "ticker": "WBA",
+   "name": "Walgreens Boots Alliance, Inc.",
+   "priceSource": "fable1",
+   "inSp500Panel": true,
+   "first": "2005-02-25",
+   "last": "2024-04-22"
+  },
+  {
+   "cik": 1622536,
+   "ticker": "TLN",
+   "name": "Talen Energy Corp",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2023-06-02",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1623925,
+   "ticker": "AM",
+   "name": "Antero Midstream Corp",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2017-05-04",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1626450,
+   "ticker": "CMRC",
+   "name": "Commerce.com, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2007-12-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1627223,
+   "ticker": "CC",
+   "name": "Chemours Co",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2015-06-19",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1628171,
+   "ticker": "RVMD",
+   "name": "Revolution Medicines, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2020-02-13",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1632127,
+   "ticker": "CABO",
+   "name": "Cable One, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2015-06-11",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1632790,
+   "ticker": "ENR",
+   "name": "ENERGIZER HOLDINGS, INC.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2015-06-12",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1632970,
+   "ticker": "AHR",
+   "name": "American Healthcare REIT, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1635088,
+   "ticker": "ROIV",
+   "name": "Roivant Sciences Ltd.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2020-12-08",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1635327,
+   "ticker": "FLUT",
+   "name": "Flutter Entertainment plc",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-12-19",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1636222,
+   "ticker": "WING",
+   "name": "Wingstop Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2015-06-12",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1636519,
+   "ticker": "MSGK",
+   "name": "MSG Knickerbockers Corp.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2026-10-27",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1637207,
+   "ticker": "PLNT",
+   "name": "Planet Fitness, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2015-08-06",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1639300,
+   "ticker": "OLLI",
+   "name": "Ollie's Bargain Outlet Holdings, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2015-07-16",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1639438,
+   "ticker": "CAVA",
+   "name": "CAVA GROUP, INC.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2023-06-15",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1639825,
+   "ticker": "PTON",
+   "name": "PELOTON INTERACTIVE, INC.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2019-09-26",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1639920,
+   "ticker": "SPOT",
+   "name": "Spotify Technology S.A.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2018-04-03",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1640147,
+   "ticker": "SNOW",
+   "name": "Snowflake Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2020-09-16",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1642896,
+   "ticker": "IOT",
+   "name": "Samsara Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2021-12-15",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1645113,
+   "ticker": "NVCR",
+   "name": "NovoCure Ltd",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2015-10-02",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1646972,
+   "ticker": "ACI",
+   "name": "Albertsons Companies, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2020-06-26",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1647088,
+   "ticker": "WSC",
+   "name": "WillScot Holdings Corp",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2015-11-05",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1647639,
+   "ticker": "UPST",
+   "name": "Upstart Holdings, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2020-12-16",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1650164,
+   "ticker": "TOST",
+   "name": "Toast, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2021-09-22",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1650372,
+   "ticker": "TEAM",
+   "name": "Atlassian Corp",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2015-12-10",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1650729,
+   "ticker": "SITE",
+   "name": "SiteOne Landscape Supply, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2016-05-12",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1653482,
+   "ticker": "GTLB",
+   "name": "Gitlab Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2007-05-29",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1655210,
+   "ticker": "BYND",
+   "name": "BEYOND MEAT, INC.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2019-05-02",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1657853,
+   "ticker": "HTZ",
+   "name": "HERTZ GLOBAL HOLDINGS, INC",
+   "priceSource": "yahoo-recovered",
+   "inSp500Panel": false,
+   "first": "2021-07-01",
+   "last": "2026-11-25"
+  },
+  {
+   "cik": 1658566,
+   "ticker": "PR",
+   "name": "Permian Resources Corp",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2022-09-02",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1660134,
+   "ticker": "OKTA",
+   "name": "Okta, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2017-04-07",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1665918,
+   "ticker": "USFD",
+   "name": "US Foods Holding Corp.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2016-05-26",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1668397,
+   "ticker": "MEDP",
+   "name": "Medpace Holdings, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2007-06-26",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1669162,
+   "ticker": "KNSL",
+   "name": "Kinsale Capital Group, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2016-07-28",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1670061,
+   "ticker": "ALM",
+   "name": "Almonty Industries Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2025-07-07",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1670592,
+   "ticker": "YETI",
+   "name": "YETI Holdings, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2018-10-25",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1671933,
+   "ticker": "TTD",
+   "name": "Trade Desk, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2016-09-21",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1673358,
+   "ticker": "YUMC",
+   "name": "Yum China Holdings, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2016-11-01",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1674168,
+   "ticker": "HGV",
+   "name": "Hilton Grand Vacations Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2016-12-14",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1674862,
+   "ticker": "ASH",
+   "name": "ASHLAND INC.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1674910,
+   "ticker": "VVV",
+   "name": "VALVOLINE INC",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2016-09-23",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1675149,
+   "ticker": "AA",
+   "name": "Alcoa Corp",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1679273,
+   "ticker": "LW",
+   "name": "Lamb Weston Holdings, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2016-11-01",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1681459,
+   "ticker": "FTI",
+   "name": "TechnipFMC plc",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1685040,
+   "ticker": "BHF",
+   "name": "Brighthouse Financial, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2017-08-07",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1688568,
+   "ticker": "DXC",
+   "name": "DXC Technology Co",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2017-03-16",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1689796,
+   "ticker": "JBGS",
+   "name": "JBG SMITH Properties",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2017-07-18",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1691421,
+   "ticker": "LMND",
+   "name": "Lemonade, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2020-07-02",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1691493,
+   "ticker": "NU",
+   "name": "Nu Holdings Ltd.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2021-12-09",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1692063,
+   "ticker": "SNDR",
+   "name": "Schneider National, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2017-04-06",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1699031,
+   "ticker": "GRAL",
+   "name": "GRAIL, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2024-06-25",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1702780,
+   "ticker": "OPTU",
+   "name": "Optimum Communications, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2017-06-22",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1703056,
+   "ticker": "ADT",
+   "name": "ADT Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2018-01-19",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1706946,
+   "ticker": "SPCE",
+   "name": "Virgin Galactic Holdings, Inc",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2017-09-29",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1707753,
+   "ticker": "ESTC",
+   "name": "Elastic N.V.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2018-10-05",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1709048,
+   "ticker": "GFS",
+   "name": "GLOBALFOUNDRIES Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2021-10-28",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1713683,
+   "ticker": "ZS",
+   "name": "Zscaler, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2018-03-16",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1717115,
+   "ticker": "TEM",
+   "name": "Tempus AI, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2024-06-14",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1718512,
+   "ticker": "GTES",
+   "name": "Gates Industrial Corp Ltd.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2018-01-25",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1720635,
+   "ticker": "NVT",
+   "name": "nVent Electric plc",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2018-05-01",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1722482,
+   "ticker": "AVTR",
+   "name": "Avantor, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2019-05-17",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1722684,
+   "ticker": "WH",
+   "name": "WYNDHAM HOTELS & RESORTS, INC.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2018-06-01",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1727263,
+   "ticker": "FTDR",
+   "name": "Frontdoor, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2018-10-01",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1734722,
+   "ticker": "PATH",
+   "name": "UiPath, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2021-04-21",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1736297,
+   "ticker": "ALAB",
+   "name": "Astera Labs, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2024-03-20",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1739104,
+   "ticker": "ELAN",
+   "name": "Elanco Animal Health Inc",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2018-09-20",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1740332,
+   "ticker": "REZI",
+   "name": "RESIDEO TECHNOLOGIES, INC.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2018-10-29",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1743881,
+   "ticker": "BBIO",
+   "name": "BridgeBio Pharma, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2019-06-27",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1745201,
+   "ticker": "VIK",
+   "name": "Viking Holdings Ltd",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2024-05-01",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1745431,
+   "ticker": "STNE",
+   "name": "StoneCo Ltd.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2018-10-25",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1749723,
+   "ticker": "NFE",
+   "name": "New Fortress Energy Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2019-01-31",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1755672,
+   "ticker": "CTVA",
+   "name": "Corteva, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2019-06-03",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1757073,
+   "ticker": "NVST",
+   "name": "Envista Holdings Corp",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2019-09-18",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1758730,
+   "ticker": "TW",
+   "name": "Tradeweb Markets Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2019-04-04",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1759509,
+   "ticker": "LYFT",
+   "name": "Lyft, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2019-03-29",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1764046,
+   "ticker": "CLVT",
+   "name": "CLARIVATE PLC",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2018-10-29",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1766502,
+   "ticker": "CHWY",
+   "name": "Chewy, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2019-06-14",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1768267,
+   "ticker": "CRNC",
+   "name": "Cerence Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2019-09-16",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1769628,
+   "ticker": "CRWV",
+   "name": "CoreWeave, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2025-03-28",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1770121,
+   "ticker": "SANA",
+   "name": "Sana Biotechnology, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2021-02-04",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1770450,
+   "ticker": "XRX",
+   "name": "Xerox Holdings Corp",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1770787,
+   "ticker": "TXG",
+   "name": "10x Genomics, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2019-09-12",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1771515,
+   "ticker": "GO",
+   "name": "Grocery Outlet Holding Corp.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2019-06-20",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1772016,
+   "ticker": "BRBR",
+   "name": "BELLRING BRANDS, INC.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2019-10-17",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1773383,
+   "ticker": "DT",
+   "name": "Dynatrace, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2019-08-01",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1777393,
+   "ticker": "CHPT",
+   "name": "ChargePoint Holdings, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2019-09-16",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1780232,
+   "ticker": "GFL",
+   "name": "GFL Environmental Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2020-03-03",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1780312,
+   "ticker": "ASTS",
+   "name": "AST SpaceMobile, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2019-11-01",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1783398,
+   "ticker": "UWMC",
+   "name": "UWM Holdings Corp",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2020-03-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1786352,
+   "ticker": "BILL",
+   "name": "BILL Holdings, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2019-12-12",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1786431,
+   "ticker": "REYN",
+   "name": "Reynolds Consumer Products Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2020-01-31",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1786842,
+   "ticker": "VNT",
+   "name": "Vontier Corp",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2020-10-09",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1787425,
+   "ticker": "XP",
+   "name": "XP Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2019-12-11",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1791863,
+   "ticker": "BEPC",
+   "name": "Brookfield Renewable Corp",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2020-07-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1791942,
+   "ticker": "JBS",
+   "name": "JBS N.V.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2025-06-13",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1792580,
+   "ticker": "OVV",
+   "name": "Ovintiv Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1794515,
+   "ticker": "GTM",
+   "name": "ZoomInfo Technologies Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2020-06-04",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1794669,
+   "ticker": "FOUR",
+   "name": "Shift4 Payments, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2020-06-05",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1795250,
+   "ticker": "SPHR",
+   "name": "Sphere Entertainment Co.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2023-04-21",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1795586,
+   "ticker": "CHYM",
+   "name": "Chime Financial, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2025-06-12",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1796209,
+   "ticker": "APG",
+   "name": "APi Group Corp",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2020-04-29",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1800227,
+   "ticker": "PPLI",
+   "name": "People Inc",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1800667,
+   "ticker": "FROG",
+   "name": "JFrog Ltd",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2020-09-16",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1801169,
+   "ticker": "OPEN",
+   "name": "Opendoor Technologies Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2020-06-18",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1801368,
+   "ticker": "MP",
+   "name": "MP Materials Corp. / DE",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2020-06-22",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1801661,
+   "ticker": "FIRY",
+   "name": "Firy Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2020-04-27",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1802768,
+   "ticker": "RPRX",
+   "name": "Royalty Pharma plc",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2020-06-16",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1803599,
+   "ticker": "CNXC",
+   "name": "Concentrix Corp",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2020-12-01",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1804745,
+   "ticker": "DRVN",
+   "name": "Driven Brands Holdings Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2021-01-15",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1805284,
+   "ticker": "RKT",
+   "name": "Rocket Companies, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2020-08-06",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1807794,
+   "ticker": "CRDO",
+   "name": "Credo Technology Group Holding Ltd",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2022-01-27",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1810806,
+   "ticker": "U",
+   "name": "Unity Software Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2020-09-18",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1811210,
+   "ticker": "LCID",
+   "name": "Lucid Group, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2020-09-18",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1811414,
+   "ticker": "QS",
+   "name": "QuantumScape Corp",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2020-08-17",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1818201,
+   "ticker": "CCC",
+   "name": "CCC Intelligent Solutions Holdings Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2025-10-31",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1818874,
+   "ticker": "SOFI",
+   "name": "SoFi Technologies, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2020-11-30",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1819928,
+   "ticker": "DV",
+   "name": "DoubleVerify Holdings, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2021-04-21",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1819994,
+   "ticker": "RKLB",
+   "name": "Rocket Lab Corp",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2020-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1820721,
+   "ticker": "ARRY",
+   "name": "Array Technologies, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2020-10-15",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1820953,
+   "ticker": "AFRM",
+   "name": "Affirm Holdings, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2021-01-13",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1821825,
+   "ticker": "OGN",
+   "name": "Organon & Co.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2021-06-03",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1822479,
+   "ticker": "SHC",
+   "name": "Sotera Health Co",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2020-11-20",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1823239,
+   "ticker": "MRVI",
+   "name": "MARAVAI LIFESCIENCES HOLDINGS, INC.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2020-11-20",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1823945,
+   "ticker": "OWL",
+   "name": "BLUE OWL CAPITAL INC.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2020-12-14",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1824920,
+   "ticker": "IONQ",
+   "name": "IonQ, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2021-01-04",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1826470,
+   "ticker": "WOOF",
+   "name": "Petco Health & Wellness Company, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2021-01-14",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1827090,
+   "ticker": "CERT",
+   "name": "Certara, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2020-12-11",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1828016,
+   "ticker": "PLTK",
+   "name": "Playtika Holding Corp.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2021-01-15",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1828108,
+   "ticker": "AUR",
+   "name": "Aurora Innovation, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2021-05-10",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1829311,
+   "ticker": "BMNR",
+   "name": "BITMINE IMMERSION TECHNOLOGIES, INC.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2025-06-05",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1830214,
+   "ticker": "DNA",
+   "name": "Ginkgo Bioworks Holdings, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2021-09-17",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1831097,
+   "ticker": "AGL",
+   "name": "agilon health, inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2021-04-15",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1831651,
+   "ticker": "SHLS",
+   "name": "Shoals Technologies Group, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2021-01-27",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1833756,
+   "ticker": "DRS",
+   "name": "Leonardo DRS, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2022-11-29",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1833835,
+   "ticker": "PSFE",
+   "name": "Paysafe Ltd",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2020-10-09",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1834488,
+   "ticker": "NABL",
+   "name": "N-able, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2021-07-20",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1834584,
+   "ticker": "CPNG",
+   "name": "Coupang, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2021-03-11",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1834622,
+   "ticker": "HAYW",
+   "name": "Hayward Holdings, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2021-03-12",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1835830,
+   "ticker": "KVYO",
+   "name": "Klaviyo, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2023-09-20",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1836833,
+   "ticker": "PL",
+   "name": "Planet Labs PBC",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2021-04-26",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1842022,
+   "ticker": "DTM",
+   "name": "DT Midstream, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2021-06-18",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1845097,
+   "ticker": "AMBP",
+   "name": "Ardagh Metal Packaging S.A.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2020-09-29",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1846576,
+   "ticker": "FIGS",
+   "name": "FIGS, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2021-05-27",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1849056,
+   "ticker": "OKLO",
+   "name": "Oklo Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2021-07-08",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1849253,
+   "ticker": "RYAN",
+   "name": "RYAN SPECIALTY HOLDINGS, INC.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2021-07-22",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1849635,
+   "ticker": "DJT",
+   "name": "Trump Media & Technology Group Corp.",
+   "priceSource": "yahoo-recovered",
+   "inSp500Panel": false,
+   "first": "2021-09-30",
+   "last": "2026-11-25"
+  },
+  {
+   "cik": 1852131,
+   "ticker": "NXT",
+   "name": "Nextpower Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2023-02-09",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1852244,
+   "ticker": "GXO",
+   "name": "GXO Logistics, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2021-07-22",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1853868,
+   "ticker": "FRVO",
+   "name": "Fervo Energy Co",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2026-05-13",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1856437,
+   "ticker": "VSXY",
+   "name": "Victoria's Secret & Co.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2021-08-03",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1856485,
+   "ticker": "SLVM",
+   "name": "Sylvamo Corp",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2021-10-01",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1856525,
+   "ticker": "CNM",
+   "name": "Core & Main, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2021-07-23",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1858985,
+   "ticker": "ONON",
+   "name": "On Holding AG",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2021-09-15",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1859392,
+   "ticker": "GLXY",
+   "name": "Galaxy Digital Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-12-01",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1861795,
+   "ticker": "DH",
+   "name": "Definitive Healthcare Corp.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2021-09-15",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1866581,
+   "ticker": "BROS",
+   "name": "Dutch Bros Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2021-09-15",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1867072,
+   "ticker": "KD",
+   "name": "Kyndryl Holdings, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2021-10-22",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1868159,
+   "ticker": "LINE",
+   "name": "Lineage, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2024-07-25",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1868941,
+   "ticker": "FLNC",
+   "name": "Fluence Energy, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2021-10-28",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1872195,
+   "ticker": "BLSH",
+   "name": "Bullish",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2025-08-13",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1873923,
+   "ticker": "ONL",
+   "name": "Orion Properties Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2021-11-15",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1876042,
+   "ticker": "CRCL",
+   "name": "Circle Internet Group, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2025-06-05",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1877322,
+   "ticker": "ESAB",
+   "name": "ESAB Corp",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2022-04-05",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1878848,
+   "ticker": "IREN",
+   "name": "IREN Ltd",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2021-11-17",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1880661,
+   "ticker": "TPG",
+   "name": "TPG Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2022-01-13",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1883685,
+   "ticker": "DKNG",
+   "name": "DraftKings Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2020-04-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1889539,
+   "ticker": "CRBG",
+   "name": "Corebridge Financial, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2022-09-16",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1897762,
+   "ticker": "INGM",
+   "name": "Ingram Micro Holding Corp",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2024-10-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1901440,
+   "ticker": "ULS",
+   "name": "UL Solutions Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2024-04-12",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1902733,
+   "ticker": "NCNO",
+   "name": "nCino, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2020-07-14",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1906324,
+   "ticker": "QDEL",
+   "name": "QuidelOrtho Corp",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1915657,
+   "ticker": "DINO",
+   "name": "HF Sinclair Corp",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1929561,
+   "ticker": "RXO",
+   "name": "RXO, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2022-10-27",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1934850,
+   "ticker": "FG",
+   "name": "F&G Annuities & Life, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2022-11-22",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1937926,
+   "ticker": "BAM",
+   "name": "Brookfield Asset Management Ltd.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2022-12-12",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1941365,
+   "ticker": "MBC",
+   "name": "MasterBrand, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2022-12-15",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1943896,
+   "ticker": "RBRK",
+   "name": "Rubrik, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2024-04-25",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1944013,
+   "ticker": "CR",
+   "name": "Crane Co",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2023-04-04",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1944558,
+   "ticker": "VTS",
+   "name": "Vitesse Energy, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2023-01-17",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1952976,
+   "ticker": "NLOP",
+   "name": "Net Lease Office Properties",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2024-01-22",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1957132,
+   "ticker": "SN",
+   "name": "SharkNinja, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2023-07-31",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1965040,
+   "ticker": "FTRE",
+   "name": "Fortrea Holdings Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2023-07-03",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1967649,
+   "ticker": "VSTS",
+   "name": "Vestis Corp",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2023-10-02",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1968915,
+   "ticker": "PHIN",
+   "name": "PHINIA INC.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2023-07-05",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1973832,
+   "ticker": "AU",
+   "name": "AngloGold Ashanti PLC",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1974138,
+   "ticker": "NATL",
+   "name": "NCR Atleos Corp",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2023-10-11",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1977102,
+   "ticker": "BIRK",
+   "name": "Birkenstock Holding plc",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2023-10-11",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1981792,
+   "ticker": "HHH",
+   "name": "Howard Hughes Holdings Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2023-08-14",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 1988894,
+   "ticker": "AS",
+   "name": "Amer Sports, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2024-02-01",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 2000178,
+   "ticker": "LOAR",
+   "name": "Loar Holdings Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2024-04-25",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 2009684,
+   "ticker": "SEG",
+   "name": "Seaport Entertainment Group Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2024-08-01",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 2011286,
+   "ticker": "AMTM",
+   "name": "Amentum Holdings, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2024-09-30",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 2015845,
+   "ticker": "ECG",
+   "name": "Everus Construction Group, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2024-11-01",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 2017206,
+   "ticker": "MRP",
+   "name": "Millrose Properties, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2025-02-07",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 2019410,
+   "ticker": "CAI",
+   "name": "Caris Life Sciences, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2025-06-18",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 2025410,
+   "ticker": "SARO",
+   "name": "StandardAero, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2024-10-02",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 2030781,
+   "ticker": "SAIL",
+   "name": "SailPoint, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2025-02-13",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 2040127,
+   "ticker": "KRMN",
+   "name": "Karman Holdings Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2025-02-13",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 2041385,
+   "ticker": "RAL",
+   "name": "Ralliant Corp",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2025-06-30",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 2042694,
+   "ticker": "PRMB",
+   "name": "Primo Brands Corp",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2024-11-11",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 2046386,
+   "ticker": "MDLN",
+   "name": "Medline Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2025-12-17",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 2054696,
+   "ticker": "NIQ",
+   "name": "NIQ Global Intelligence plc",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2025-07-23",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 2057463,
+   "ticker": "GLIBA",
+   "name": "Liberty Capital Corp/NV",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2025-07-15",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 2064124,
+   "ticker": "FIGR",
+   "name": "Figure Technology Solutions, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2025-09-11",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 2064953,
+   "ticker": "SOLS",
+   "name": "Solstice Advanced Materials Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2025-10-30",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 2065601,
+   "ticker": "CBC",
+   "name": "Central Bancompany, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 2065636,
+   "ticker": "MWH",
+   "name": "SOLV Energy, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-27",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 2067876,
+   "ticker": "VSNT",
+   "name": "Versant Media Group, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2026-01-05",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 2071778,
+   "ticker": "FRMI",
+   "name": "Fermi Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-12-28",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 2074176,
+   "ticker": "VNOM",
+   "name": "Viper Energy, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2014-06-18",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 2078416,
+   "ticker": "LLYVA",
+   "name": "Liberty Live Holdings, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2023-08-04",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 2080126,
+   "ticker": "FPS",
+   "name": "Forgent Power Solutions, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2026-02-05",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 2082866,
+   "ticker": "PNFP",
+   "name": "Pinnacle Financial Partners, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2006-11-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 2083785,
+   "ticker": "SUNB",
+   "name": "Sunbelt Rentals Holdings, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2014-07-02",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 2088281,
+   "ticker": "MFP",
+   "name": "Midera Food Processing, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2026-07-07",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 2088896,
+   "ticker": "XE",
+   "name": "X-Energy, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2026-04-24",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 2090312,
+   "ticker": "MBGL",
+   "name": "Mobility Global Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2026-07-01",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 2100805,
+   "ticker": "JAN",
+   "name": "Janus Living, Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2024-06-07",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 2107018,
+   "ticker": "DPC",
+   "name": "DPC Holdings PLC",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2026-06-25",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 2109150,
+   "ticker": "INIO",
+   "name": "INNIO N.V.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2026-06-04",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 2110105,
+   "ticker": "QNT",
+   "name": "Quantinuum Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2026-06-04",
+   "last": "2026-11-27"
+  },
+  {
+   "cik": 2127043,
+   "ticker": "JMKE",
+   "name": "Jersey Mike's Subs Inc.",
+   "priceSource": "schwab-yahoo",
+   "inSp500Panel": false,
+   "first": "2026-07-30",
+   "last": "2026-11-27"
+  }
+ ],
+ "productionWrite": false,
+ "databaseWrite": false
+}

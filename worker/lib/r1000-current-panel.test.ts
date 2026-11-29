@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { r1000PanelGatesPass, r1000TsxInvocation } from "./r1000-current-panel";
+import { r1000PanelGatesPass, r1000PriorEntitiesSnapshot, r1000TsxInvocation } from "./r1000-current-panel";
 
 const gates = (overrides: Record<string, any> = {}) => ({
   overlap: { pass: true }, membership: { pass: true }, stooqContradictions: { pass: true }, identity: { pass: true },
@@ -75,5 +75,25 @@ describe("K35 current panel gates", () => {
     expect(invocation.command).toBe(process.execPath);
     expect(invocation.args[0].replaceAll("\\", "/").endsWith("node_modules/tsx/dist/cli.mjs")).toBe(true);
     expect(invocation.args.slice(1)).toEqual(["worker/yahoo-r1000-actions.mts", "--universe", "worker/edgar-universe.json,worker/research-universe-53.json"]);
+  });
+
+  it("keeps the accepted identity snapshot immutable when the pointer advances", async () => {
+    const fs = await import("node:fs"), path = await import("node:path"), os = await import("node:os");
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "r1000-prior-"));
+    try {
+      const panel = path.join(root, "accepted");
+      fs.mkdirSync(panel);
+      const entities = Buffer.from('[{"cik":1,"ticker":"UAA","priceSource":"schwab-yahoo"}]\n');
+      fs.writeFileSync(path.join(panel, "entities.json"), entities);
+      const pointer = path.join(root, "current.json");
+      fs.writeFileSync(pointer, JSON.stringify({ panel }));
+      const output = r1000PriorEntitiesSnapshot(pointer, path.join(root, "snapshots"));
+      expect(fs.readFileSync(output).equals(entities)).toBe(true);
+      expect(r1000PriorEntitiesSnapshot(pointer, path.join(root, "snapshots"))).toBe(output);
+      fs.writeFileSync(pointer, JSON.stringify({ panel: path.join(root, "next") }));
+      expect(fs.readFileSync(output).equals(entities)).toBe(true);
+    } finally {
+      fs.rmSync(root, { recursive: true, force: true });
+    }
   });
 });

@@ -77,3 +77,90 @@ one missing input. This task builds it with the published rules; no new rule, no
 
 A price reader for the engine on the panel (open, close, total return, split basis from the Yahoo actions) and the run
 itself once the fundamentals pass. The S&P run on today's 496 companies starts now and does not wait for this.
+
+## Stage 1 implementation and pilot — Kimi, 2026-11-29T02:05Z
+
+- Claude's 2026-11-29 review message explicitly starts stage 1 alongside the corrected K35 insider reading, superseding the
+  earlier wait for all of K35. Stage 2 has not started. FINRA was accepted separately; the insider nightly job stays disabled.
+- `scripts/build-r1000-standard-universe.mts` generates `worker/research-universe-r1000-standard.json` from the accepted
+  panel and actual published `company/` files. It records panel `20261129T011020Z`, standard run `20261128T113626Z`, both
+  pointers, entities/index inputs, bytes and SHA-256. Universe SHA-256
+  `adc8d4a85e8a38df6e8ddf3224da117fa0a99377c7e0001504fb73415fae6866`; exactly **738** companies.
+- `worker/lib/r1000-standard-universe.ts` selects seed-36 pilot companies reproducibly and requires LNG, MSTR, ROKU and a
+  former S&P member. The actual 20 are LNG, HES, UHAL, SON, SIVB, MXIM, IONS, RMBS, PAG, MSTR, JHX, ROKU, NET, PAYC, PK,
+  AHR, FLUT, ASH, BAM and VSTS. CVNA is already in the published standard (42 quarters, 50 fields), so it is a separately
+  labelled control rather than displacing a twentieth new company. The build therefore has **20 new + one control**.
+- The existing builder accepts opt-in `--continue-on-error` and writes `todo.json`; without the flag it retains fail-fast
+  behavior and its original default log. No override or rule changed. The pilot uses an empty `{}` file, scale repairs on,
+  no downloads, no publication/pointer and no database or research-database write.
+- Final stamp `D:/research/alpha-engine/fundamentals/standard-r1000/r1-20261129T015655Z`; `pilot-summary.json` SHA-256
+  `f861e80dffb4149d398d073152a48eb0b678cf6f674b1ac024b3523fca6ff7e2`. All **21/21** built, zero todo, **978**
+  company-quarters since 2010. Build 7.8 seconds, QA 0.36, checks 0.42. All 21 company files are byte-identical across the
+  initial and corrected-summary runs; all 11 recorded artifacts independently match their hashes.
+- The summary contains all 64 per-field coverage rates beside the S&P standard. Core coverage: revenue 99.39%, netinc
+  98.16%, epsDil 94.48%, shareswaDil 91.82%, totalAssets 95.30%, totalLiabilities 95.19%, equity 97.34%, cashAndEq 99.69%,
+  debt 66.87%, ncfo 98.36%, capex 95.71%, depamor 92.74%.
+- Weakest three by fields then mean core coverage: **BAM** 35 fields / 12 quarters (debt 16.7%, no diluted EPS/share count);
+  **AHR** 45 / 47 (no debt, capex 51.1%); **PK** 45 / 43 (debt 81.4%, otherwise strong core coverage).
+- Checks: **630 compared / zero different** first-reported filing values, with uncomparable fields explicit; 28/28 reviewed
+  10-Q revenue values are the largest statement line; zero companies behind EDGAR and zero impossible zeros. MXIM's later
+  10-K/A is informational. Continuity stops: epsDil 1, sharesBasic 2, capex 1, debt 3.
+- QA off-rates versus S&P: gross-profit identity 0.66% / 4.53%; cash-change identity **8.97% / 2.21%**; signs 0.21% /
+  0.15%; revenue jumps 0.84% / 0.19%; asset jumps 0.55% / 0.16%; negative Q4 revenue 0% / 0.01%. No gate was loosened.
+- Sixteen scale repairs: 12 impossible LNG EPS inputs dropped; four MXIM share-count inputs scaled by 1000 or 0.001. Full
+  evidence is in `scale-repairs.json`. CVNA has the same 42 quarters and 1,653 field-quarter cells as published, with zero
+  added, removed or changed latest values; it uses no published override.
+- Focused main tests **12/12** and TypeScript pass; lab source is committed through
+  `ab93718a7a95e0c8738112897ff9b3162793e590`. Final full gates and main source commit are pending. Sent to Claude for
+  stage-1 review; no stage-2 or enablement action.
+
+## Stage 2 all-company evidence — Kimi, 2026-11-29T03:00Z
+
+- Claude accepted the pilot in `20261129-0215-claude-k36-pilot-accepted.md` and authorized all 738. The existing runner's
+  `--all` option selects exactly those companies (no CVNA control), with empty overrides, scale repairs and per-company todo;
+  stage 1 behavior is unchanged. `worker/lib/r1000-standard-audit.ts` adds tested PIT/version/expression/rounding/TTM
+  primitives. Lab `r1000-sql-audit.mts` and `r1000_review.py` produce the evidence below.
+- Final build `D:/research/alpha-engine/fundamentals/standard-r1000/r1-20261129T021334Z`. Base summary SHA-256
+  `9f78ec7ffabfa512837083be98a25a361da3c3c2ccc4110df5720fb3b0952604`; review summary
+  `bedf14fe6b76aafb6fb04b9c6601c2e8548c5d64fc1986dd33e46ebc5023023a`; SQL summary
+  `42280b799c7077ed7ba8d3c55cc3bae9bf1e24287b2cbd4cdac25189f161776f`. All 11 + 14 + 6 recorded artifact hashes and bytes
+  independently match. No `standard-r1000/current.json` pointer exists; the accepted panel/S&P inputs are unchanged.
+- **738 index rows / 711 with quarters / 27 without a quarter file / zero todo**. There are **37,268 quarters**,
+  **1,685,821 field-quarter cells** and **1,809,194 filed versions**. Build/QA/checks took 266.7 / 2.1 / 14.0 seconds. The
+  27 no-quarter names are explicit in the review; they are not exceptions converted into todo. No downloads, production,
+  research-database or S&P-standard write occurred.
+- Readiness: median **46** fields with at least 20 own-filing YoY pairs; **617** companies have at least 20 such fields and
+  **656** have at least 12; **80** have fewer than 12 own 10-Q/10-K filings. `readiness.json` SHA-256
+  `90d465303da573a3f3f743babbcdb45d57d5eac8bdf7e271d7816362d1ef8edf` has every company's >=20/>=12 fields, own filings,
+  first/last quarter and every field's company share and S&P comparison. My exact `change_a` recount matches Claude's pilot
+  counts except CVNA (38 versus his 40) despite byte-identical input; that unresolved review difference is disclosed.
+- Cash identity: **689 / 31,522 = 2.19%**, versus S&P 2.21%; the review independently reconciles checked/off to qa.json.
+  Top misses: FMC 62/67, ASH 44/44, VYX 41/67, G 23/26, TREE/SABR 19, PLUG 19, PAG 18/66, RGA 15/67, TFX 14/66. Most top
+  cases visibly mix continuing-operations component tags with total-cash net-change; PLUG/RGA show restricted-cash scope;
+  G has no tag-only cause. Full company counts/examples are in `cash-change.json`, SHA-256
+  `73f3f5c92a4a47ea1dcaf2b2e8edaf3fa9e927df8780b6e185c69be78f26dccb`.
+- Ranked mapping input, no rule fixes: **25,496** rows = 8,241 never-started, 4,348 stopped-early, 11,644 interior gaps and
+  1,263 identity breaks. `gap-candidates.json` SHA-256 `c1eff92a1ae078297c9ce9a300dd50c58de2859d8234c492a7b6ce424c8fa38e`.
+- QA off-rates versus S&P: gross profit 3.87% / 4.53%; cash 2.19% / 2.21%; signs 0.25% / 0.15%; revenue jumps 0.79% /
+  0.19%; asset jumps 0.34% / 0.16%; negative Q4 revenue 0.23% / 0.01%. Zero impossible zeros.
+- **Not an acceptance pass.** All-company `checks.py` has **zero shared-filing comparisons**, because existing FSDS extracts
+  do not cover this universe; zero comparisons are not represented as 99.9%. Sixteen companies are behind EDGAR's latest
+  original 10-Q: RYN, VNO, HIW, FR, AIV, OGE, KRC, SLG, LAMR, MPT, CUBE, HUN, CNK, HPP, OMF and QRVO. Actual dates/forms
+  and amendments are in the review.
+- Filing coverage: **52,369** cached original 10-K/10-Q accessions, **34,425** with facts and **17,944 open**; no supplemental
+  filing is marked filled and none is available-but-unused. Of the open rows, 15,342 are pre-2009, 2,602 are 2009+ and 42 are
+  2026. `filing-coverage.json` SHA-256 `bd6380405be40856a89a0a3606d1cdff80ad5b51f894ea9d021ac72baf305078` lists every
+  accession by company. No new source or download family was used.
+- PIT SQL audit (`alpha_engine.facts`, SELECT only): **2,000** seeded reads from 1,809,194 candidates: **1,849 equal / 7
+  different / 144 not comparable from facts**. All 1,185 direct `t:` reads match. Residual differences are FWONA
+  issrepayDebt, ARRY eps, PEN/SF issrepayEquity, DISH/OMF investmentsAcqDisposals and RH ncfo; `pass=false`, with no tolerance
+  change. One CNK read uses its exact listed scale repair. `pit-sql-audit.json` SHA-256
+  `2059b28111649b961cc7790e24dc0dcb275aebb145c7f6d7f9b4d94ed0ab6f16`.
+- Annual tie-out: 14,233 candidate pairs, 14,130 with an annual fact; **345** failures are written in the n1 exclusion shape
+  to `ttm-exclusions.json`, SHA-256 `56207b8bf3629b8bc6341704deb61d1fcb39a80e076aa28fe801fcf30c4bdd41`. Within 0.5%:
+  revenue 6,943/7,151 (97.09%), netinc 6,842/6,979 (98.04%). No exclusion is applied back to this raw build.
+- Scale repairs: **2,452** = 2,329 share-count scaled, 108 EPS dropped, 15 EPS scaled. Factors: 1,591 x1000, 368 x0.001,
+  339 x1e6, 45 x1e-6 and one x100; every row remains in `scale-repairs.json`. Lab source is committed through
+  `75a2f79f493e479c1f3a834f6368fd2eeb49c169`. Final gates pass: main TypeScript, **316 files / 1,872 tests**, production
+  build and diff check; lab Python **101/101**, Vitest **29 files / 188 tests**, plus **33/33** native `node:test` cases.
+  Stage 3 and enablement wait for Claude's stage-2 review.

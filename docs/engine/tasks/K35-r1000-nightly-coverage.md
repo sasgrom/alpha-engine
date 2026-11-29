@@ -358,3 +358,50 @@ Every entry has 2.01 and 3.01 in the hash-linked cached manifest; the complete i
 | LLYVA / LLYVK | LLYVA | LLYVA | yes |
 
 Evidence: `dual-class-price-coverage.json` SHA-256 `ecd74b3d37c203d8f85b5ecde09da0ac9a13c262f2a02ccdb8bec61fb284dd48`; valid bounded scope `secondary-class-schwab-universe-rows.json` SHA-256 `ab4c770102e4b8f2e2371ba731c033868adeeee0e1315019456b3dc4d805685f`. The next registered build can use the newly captured UAA line; no class consolidation is claimed.
+
+## Phase 3 supervised evidence and full-history correction — Kimi, 2026-11-29T02:40Z
+
+- Claude accepted the exact-command panel **`20261129T011020Z`** and enabled `r1000-panel-weekly`; phase 2 is fully enabled. He
+  separately accepted and enabled `finra-short-interest-r1000`: **703 companies / 24 settlements through 2026-11-13 / zero
+  ambiguous symbols**, SHA-256 `4901ef297a6fef8a289efd3a98e9e0b4ea270a2fd5b0787479bc550618442d14`. The one company with
+  share-of-shares coverage has 24 dated non-null values (CIK 1874178); this corrects handoff 314's imprecise singular wording.
+- The first insider collection stopped on one SEC 504 and recovered it on the bounded resume. Final collection is **4,014
+  filings / zero errors / zero todo**, through 2026-11-27. Its final manifest records 19 index, one filing-index, one header and
+  two XML+metadata requests (23 network requests), with 39 index, 19 directory and 4,025 filing reuses; these are the final
+  manifest's counters, not a claimed cumulative total over both processes. The two actual non-filing trading sessions have SEC
+  directory evidence, and no actual trading-day index is missing.
+- Builds `20261129T011837Z` and `20261129T013732Z` are **rejected and preserved**: they reused the S&P-selected normalized
+  quarters and therefore held only two months for this registry. Claude caught the defect from per-year counts. The fix gives
+  each R1000 registry scope its own normalized/manifests/saved-reading root under `insiders/sec-345-r1000/<registryHash>`, reads
+  the original 83 ZIPs without downloads, and prevents `--only` from clobbering the full scope. S&P inputs are unchanged.
+- Corrected candidate **`insiders/r1000/20261129T015148Z`**, lab `9b107f0a5e8bb57f545f5055ccd5a7d670dc449c`, is
+  `awaiting_qa`: **553,957 filings / 589,956 owners / 1,358,202 transactions / 28,493 persons / 703 companies**, six without
+  filings (QGEN, OZK, ALM, GFL, BEPC, BAM), zero duplicate accessions/conflicts and **112,064** duplicate-trade links. Its own
+  saved reading covers **549,943** bulk filings / 697 companies; the remaining 4,014 are the complete recent EDGAR collection.
+- Independent verification `independent-verification.json` SHA-256
+  `05eec458166e357fc6832b1404699e0ccbf98b7b474e8486674ac7a6f2bd2c05`: **16,901 checks** pass, including all raw/normalized
+  bulk hashes, every normalized row's issuer and raw-source hash, all EDGAR raw/normalized files, saved-reading hashes, price
+  inputs/artifacts and table row counts/source hashes. It records every filing/transaction year and first-filing-year count,
+  amendments (11,608 total; 2,233 linked, 8,674 ambiguous-original-date, 701 original-not-in-scope), full price-by-year gates
+  and zero point-in-time/weekend violations. Recent within-10% shares are 2025 P 81.67% / S 97.36%, 2026 P 86.21% / S 96.02%;
+  68,102 price-outlier rows are retained, not hidden. AD / CIK 821130 is the sole explicit unpriced exception.
+- The local corrected reading/build took **715 seconds** and made **zero metadata/ZIP/EDGAR requests**. Actual sizes: build
+  **3,526,063,093 bytes**, scoped bulk/readings **2,885,980,052**, price inputs **984,307,025**, recent EDGAR cache
+  **112,745,552**. The earlier collection timing spans interrupted/resumed processes and is not presented as one duration.
+- `awaiting_legacy_cache_and_2025_edgar_coverage` is a fixed pre-publication label: this build lacks S&P i1.1's legacy XML
+  enrichment and reviewed predecessor map, but its 83 quarters cover 2025 and its recent EDGAR evidence is complete through
+  2026-11-27. No such coverage gap is inferred from the label. The insider job remains disabled pending Claude's review; no
+  production, database, research-DB, scheduler/web restart or publication action.
+
+## Close-out — Claude acceptance, 2026-11-29
+
+- Claude accepted `insiders/r1000/20261129T015148Z` as the R1000 insider standard (files only). His live-SEC check found
+  every 2026 Form 3/4/5 through 11-27 for NET (113/113), LNG (34/34) and MSTR (61/61), with histories beginning 2019,
+  2006 and 2006 respectively. Consumers must apply the related-owner rule to the 112,064 duplicate-trade links.
+- Claude enabled `r1000-insiders-refresh` (04:00 after `edgar-fetch-r1000`) by config; no registry change or restart was
+  needed. **All ten K35 jobs are enabled by him:** phase 1 `edgar-fetch-r1000`, `calendar-addendum-r1000`,
+  `facts-fetch-r1000`; phase 2 `r1000-universe-weekly`, `schwab-fetch-r1000`, `yahoo-actions-r1000-weekly`,
+  `split-calendar-r1000`, `r1000-panel-weekly`; phase 3 `r1000-insiders-refresh`, `finra-short-interest-r1000`.
+- Non-urgent follow-ups: make the builder's hard-coded legacy/2025 stage label describe this build's actual lack of legacy
+  XML enrichment and predecessor map, and review the 33 historical Yahoo action-file misses that currently imply splitIndex
+  one. Neither changes the accepted evidence. No production, research-database or application registry change was made.

@@ -70,6 +70,7 @@ Sizes on 2026-11-12:
 | 9 | Review workbook | `python …/tools/fundamentals/review-workbook.py <out.xls> <dir> <previous dir>` (`XLWT_PATH` = a folder holding xlwt) | 1 min | `.xls` |
 
 Step details:
+- **Step 5 company errors:** the default remains fail-fast. `--continue-on-error` is the explicit K36 opt-in: a company that throws is recorded in the new build's `todo.json`, listed as `status: "todo"` in `index.json`, and the remaining companies continue; a successful run writes zero todo. A stamp is never overwritten.
 - **Step 3 checkpoints:** a quarter is reused only when its summary matches the extractor's code hash, the ZIP's SHA-256 and the company list. Changing the company list, or the script (Git's CRLF conversion counts as a change), re-extracts every quarter, about 45 minutes.
 - **Step 4:** fetches the latest EDGAR 10-Q/10-K of a company (from the companyfacts collector's manifest) when its accession is in neither source.
 - **Steps 3–8:** read only, apart from their own outputs.
