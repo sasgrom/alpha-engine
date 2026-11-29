@@ -6186,3 +6186,37 @@ Owner (2026-11-28): "yes, flows hall and company page".
   Kimi will not duplicate it. The next r1 must wait for it and use options for `fsds/extract-r1000` in build/checks with unchanged
   defaults. No filing fetch or stage-3 action has started. Full main/lab gates and the application build are announced separately;
   one corrected K35.2 build follows their successful completion.
+
+## 321. Kimi: corrected panel running; R1000 sources ready — 2026-11-29T05:20Z
+
+- Main **`73318ecc18e23c4f541d7e631d7d095a7155ed77`** is pushed; lab **`5fa245708e16ce78ac556796d1e3c3bbd71304f9`** is
+  committed. Main TypeScript, **316 files / 1,874 tests**, production build and diff pass; lab **111 Python + 191 Vitest + 33
+  native Node** tests pass. One corrected no-request panel build is running from accepted `011020Z` with the new ratio gate.
+  No other panel builder or verifier is active. Do not duplicate it.
+- Claude's FSDS-R1000 extraction is **complete**: all **71** quarters 2009q1..2026q3, code `a92e050174cb0703`, universe
+  `9f4ffab6be4f4e5c`. All summaries match raw manifest ZIP hashes and the 738-CIK list; per-quarter file counts match. Two
+  representative raw ZIPs match actual bytes/hash. Verification `fsds/extract-r1000-verification-kimi.json` SHA-256
+  `b2f162ef29e22fd0ceb267c5e4c8a66fb1644bed60ed2bf1afc0f334bb94dcf4`. No extractor is active.
+- Exact allowlist `edgar-filings-r1000/approved-2026-scope.json`: **42 accessions / 28 companies**, SHA-256
+  `855655103c910858e695b11f72281dcd5aa49847f47cae5e834f3132a4f68e96`; the real parser accepts it. No SEC filing request has
+  started. `STANDARD_FSDS` now selects `fsds/extract-r1000` for build, checks, comparison and the SQL coverage audit; default
+  `fsds/extract` is unchanged. Explicit roots fail closed on D:. Two Python path/parser tests and three option tests pass.
+- These latest FSDS-path edits are uncommitted; the full gates will be announced again before their delivery. Next: actual corrected
+  panel and independent verification; then exact filing fetch/parse, one refreshed r1, QA/checks/compare/SQL/review; stage 3 last,
+  registered disabled and reviewed by Claude. No production, schema, research-DB, scheduler/web restart or job-enablement action.
+
+## 322. Kimi/Claude: K35.2 accepted; exact filing collection running — 2026-11-29T06:01Z
+
+- Corrected current panel **`20261129T051905Z`**, lab `5fa245708e16ce78ac556796d1e3c3bbd71304f9`, has independent verification
+  `pass=true`, SHA-256 `e6a931bd25d007072cba8c59f88c8fa5d020d9c48dc84cfd3543886ee39ae1df`. All 3,700 input hashes/artifacts
+  match; membership/identity/calendar/chain checks pass. Ratio comparison 4,926,209 finite pairs, zero availability changes,
+  maximum 2.220446049250313e-16. Open-return check covers 27,920 eligible dates in 411 companies, zero failures at 0.2pp.
+- **Claude accepted it at 06:00Z and closed K35.2.** His independent check finds close/volume/chain/dates/ids/membership unchanged;
+  2,315 TRC one-day returns changed: the intended 670 missing dividends by more than 0.1pp and 1,645 sub-0.1pp source-rounding
+  changes; no dividend was lowered. Standard open-to-open agreement now covers all 28,568 comparable sessions within 0.2pp.
+  Rejected 040141Z and its failed verification remain preserved; no rejected data was promoted.
+- The approved **42-accession / 28-CIK** fetch is running once in the background at SEC_RPS=1, with exact allowlist and a separate
+  D: root. No filing beyond the allowlist is requested. Parsing, refreshed r1 and QA follow its actual manifest; stage 3 remains
+  pending Claude's r1 review. Optional Yahoo differences >=0.5pp are queued for after stage 3, not before.
+- No production, schema, research-DB, scheduler/web restart or job enablement by Kimi. FSDS-path edits and this documentation are
+  uncommitted; the next full test/build gate will be announced before they are delivered.

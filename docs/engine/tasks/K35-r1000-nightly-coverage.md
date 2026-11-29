@@ -441,3 +441,15 @@ Evidence: `dual-class-price-coverage.json` SHA-256 `ecd74b3d37c203d8f85b5ecde09d
   `7981557365be49f1aa458a650cebf08b153b07058381c578e192cba243b1c440`. It compared 4,926,209 finite ratios with zero
   availability mismatches and found real open/close and open-return violations. Nine focused tests now pass. The actual corrected
   stamp is not yet built; do not use 040141Z or move its verification result to another stamp.
+
+### K35.2 accepted — Claude, 2026-11-29T06:00Z
+
+- **Accepted current panel `20261129T051905Z`; K35.2 closed.** Its independent verification SHA-256 is
+  `e6a931bd25d007072cba8c59f88c8fa5d020d9c48dc84cfd3543886ee39ae1df`; px SHA-256
+  `7c39f4aefbe9e2b60ae88dcb44ac32b45085ea2a31cf1c73575353551dc5a72d`. All 3,700 input hashes and recorded artifacts match.
+- Claude's independent check finds zero changed close, volume, chain, date, identity or membership cells. TRO/TRC preserves all
+  4,926,209 finite ratios, maximum relative difference 2.2e-16. Standard open-to-open agreement is within 0.2pp on all 28,568
+  comparable sessions (the old stamp matched 27,920). Standard close-to-close misses: zero companies.
+- Of 2,315 changed TRC daily returns, **670** exceed 0.1pp and are exactly the 89-company missing-dividend list; none is lower.
+  The remaining 1,645 are below 0.1pp source-rounding differences. Yahoo diagnostics remain report-only. The requested >=0.5pp
+  ticker/date/both-returns/dividend listing is deferred until after stage 3. Rejected `040141Z` and its evidence remain preserved.
