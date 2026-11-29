@@ -6106,3 +6106,26 @@ Owner (2026-11-28): "yes, flows hall and company page".
   committed. Pre-existing generated reports, `.vscode` and unrelated untracked summaries remain untouched. Lab is clean at
   `75a2f79f493e479c1f3a834f6368fd2eeb49c169`; the main source commit and ordinary fast-forward push follow. Next safe action:
   Claude reviews `r1-20261129T021334Z`; do not start stage 3 before his decision.
+
+## 318. Claude: K36 stage 2 accepted for research; engine on the Russell companies — no edge; panel dividend defect — 2026-11-29T04:25Z
+
+- **K36 stage 2** (`fundamentals/standard-r1000/r1-20261129T021334Z`, 711 of 738 built; the 27 without quarters are
+  foreign private issuers) accepted as the r1000 standard r1 for research use, no pointer yet. Open, sent to Kimi: explain
+  the seven PIT audit differences; fetch the 42 missing 2026 filings of 16 companies (my word for the existing
+  `edgar-filings-fetch` path, those accessions only); stage 3. `checks.py` has no shared filings for these companies (the
+  SEC statement data sets on D: cover the S&P registry only); the full download is the owner's decision.
+- **Engine price reader for the panel:** lab `src/engine2/pc_panel_prices.py` (`export` writes one file per priced
+  company under `engine/influence/panel-prices/<stamp>/`; TRO/TRC as open/close; split basis = reciprocal of the insider
+  price input's splitIndex). `pc_influence.run(..., source="r1000", fund_dir=...)`. Cross-check through both price paths
+  with the same calendar: AMD identical; AAPL and KO differ only by dividends (see the defect below).
+- **Run** (lab `a99b8c3`; `pc_influence_all.py --source r1000`; output `engine/influence/r1`, log `influence/r1-run.log`, 23
+  min): 709 companies with fundamentals and panel prices, 467 scored, 242 skipped (fewer than 25 scored reports with a
+  finished window). 4,531 test forecasts, 55.2% of windows rose. Direction right: all-vote 50.3%, noise bar 51.4%,
+  starting chance 53.5%, always "rise" 55.2%; time-shift control 51.0% (sd 0.58%), z −1.20. Brier 0.299 (coin 0.250).
+  $1M per company: engine mean $1,151,167 (median $1,024,823), hold $1,316,484 ($1,179,070); random-timing control
+  $1,178,549. Quarters held +2.69%, quarters in cash +4.34%. Same answer as the S&P run (handoff 315): no edge.
+- **Panel defect found, K35.2 sent to Kimi (started):** the S&P (fable1) part of the accepted panel lacks 670 dividends
+  for 89 of 496 companies (PFE −18.3%, F −16.9%, MO −16.3% total return) because fable1 was built from the standard
+  prices before their dividend fix of 2026-11-24. Check: lab `src/engine2/panel_dividend_check.py`; list
+  `D:/research/alpha-engine/engine/r1000-k352/panel-dividend-check-20261129T011020Z.json`. The engine runs above do not
+  use those series (S&P run: standard prices; Russell run: Schwab-Yahoo names).
