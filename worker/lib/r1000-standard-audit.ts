@@ -29,6 +29,13 @@ export function standardNumbersEqual(a: number, b: number): boolean {
   return buildRound(a) === buildRound(b);
 }
 
+export function standardPlausibleFiling(ownEnd: string | undefined, spanEnd: string): boolean {
+  if (!ownEnd) return true;
+  const span = Math.round((Date.parse(`${ownEnd}T00:00:00Z`) - Date.parse(`${spanEnd}T00:00:00Z`)) / 86400000);
+  const years = Math.round(span / 365.25);
+  return years >= 0 && years <= 3 && Math.abs(span - years * 365.25) <= 12;
+}
+
 export function standardTtmAt(quarters: any[], versions: Map<number, StandardVersion[]>, endIndex: number, day: string): number | null {
   if (endIndex < 3) return null;
   const spanDays = (from: string, to: string) => Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86400000);

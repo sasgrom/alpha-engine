@@ -3,7 +3,7 @@ import { r1000PanelGatesPass, r1000PriorEntitiesSnapshot, r1000TsxInvocation } f
 
 const gates = (overrides: Record<string, any> = {}) => ({
   overlap: { pass: true }, membership: { pass: true }, stooqContradictions: { pass: true }, identity: { pass: true },
-  calendar: { pass: true }, chain: { pass: true }, currentMemberReturns: { pass: true }, fable1Extensions: { pass: true }, specialDistributions: { pass: true },
+  calendar: { pass: true }, chain: { pass: true }, currentMemberReturns: { pass: true }, fable1Extensions: { pass: true }, specialDistributions: { pass: true }, standardPriceDividends: { pass: true, openCloseRatio: { pass: true } },
   fullHistory: { pass: true }, currentYahooExtensions: { pass: true }, provisionalBars: { pass: true },
   formerSP500History: { pass: true }, currentDelistings: { pass: true }, sourceIdentity: { pass: true }, sourceSegmentChoices: { pass: true },
   splits: { pass: false }, schwabInvalidBars: { pass: false }, ...overrides,
@@ -68,6 +68,15 @@ describe("K35 current panel gates", () => {
       delete old[key];
       expect(r1000PanelGatesPass(old)).toBe(false);
     }
+  });
+
+  it("requires the standard-price dividend gate and preserved open/close ratios", () => {
+    expect(r1000PanelGatesPass(gates({ standardPriceDividends: { pass: false, openCloseRatio: { pass: true } } }))).toBe(false);
+    expect(r1000PanelGatesPass(gates({ standardPriceDividends: { pass: true, openCloseRatio: { pass: false } } }))).toBe(false);
+    expect(r1000PanelGatesPass(gates({ standardPriceDividends: { pass: true } }))).toBe(false);
+    const old = gates();
+    delete old.standardPriceDividends;
+    expect(r1000PanelGatesPass(old)).toBe(false);
   });
 
   it("uses Node and the installed tsx CLI rather than a Windows command shim", () => {

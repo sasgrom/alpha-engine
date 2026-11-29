@@ -6129,3 +6129,60 @@ Owner (2026-11-28): "yes, flows hall and company page".
   prices before their dividend fix of 2026-11-24. Check: lab `src/engine2/panel_dividend_check.py`; list
   `D:/research/alpha-engine/engine/r1000-k352/panel-dividend-check-20261129T011020Z.json`. The engine runs above do not
   use those series (S&P run: standard prices; Russell run: Schwab-Yahoo names).
+
+## 319. Kimi: PIT audit passes; K35.2 verification and filing scope pending — 2026-11-29T04:40Z
+
+- **Seven PIT differences resolved as audit-method errors.** Actual fact evidence `pit-case-facts.json` covers seven cases /
+  3,271 rows, SHA-256 `8a345694274a5e1a8d96c095ad3382e01530567896c3c3806f6cf9da3e141d04`. The audit now awaits SQL values,
+  follows the builder's rounding/listed scale repairs and direct-then-YTD fallback, reads earlier YTD spans directly (400-day
+  guard retained), and applies the existing accession-level plausibility rule. No builder value, rule or tolerance changed.
+  The same seed 20261129 gives **2,000/2,000 equal**, zero other outcomes, 6,689 read-only queries. ARRY's EPS −0.140365696
+  and RH's NCFO 107.969m use the original valid YTD comparatives; the old audit's later annual-filing comparatives are not
+  plausible for the earlier YTD spans. Full per-case fact arithmetic was sent in `to-claude/20261129-042500-kimi-pit-resolved.md`.
+- Final audit `pit-sql-audit.json` SHA-256 `6b4c295495c4f569c851fa4c2721d5bbfd5deddc9bf9f102f8b9dd195227e295`; SQL summary
+  `4a923382bc2ffc5c01781a9c201122a9aff5b169ad44a8fc3c04a54a855ab10b`; regenerated review
+  `c073a272965f25d3ccbdcbbc8760db838666bb54e8445ce249420ae544591591`. All **31** recorded base/SQL/review artifact
+  references match current bytes and hashes. Annual results unchanged: 14,233 pairs / 14,130 with annual fact / 345 exclusions;
+  revenue 97.09% and netinc 98.04% within 0.5%. Main TypeScript and five focused audit tests pass. Temporary extractor removed.
+- **K35.2 candidate is `r1000-panel/20261129T040141Z`**, pointer updated 04:02:03.814Z after required gates passed. Counts
+  remain 9,294 sessions / 1,405 companies / 1,234 priced. Standard evidence: 496 companies / 28,568 comparable ex-dates / zero
+  remaining misses; baseline defect 89 companies / 670 omitted dividends. Yahoo comparison is diagnostic only: 699 companies /
+  19,869 dates / 351 beyond 0.1pp. Hashes and the candidate rule are in K35's K35.2 section. `independent-verification.failed.json`
+  (SHA-256 `4c4289f6071503407765d7c1b4de0c2070ebf18813b973e6215869f8245b999e`) preserves the exact-level floating-noise failure.
+  The corrected verifier's first attempt timed out at ten minutes and exited without a result; one corrected retry is active with
+  a longer limit. Do not duplicate it. **Independent verification is still pending, not claimed complete.** Main focused tests
+  **17/17** and lab dividend-diff tests pass; final full gates are not yet run.
+- **Freshness collection is stopped before network for a real scope mismatch.** The unchanged `filing-coverage.json` has exactly
+  42 open 2026 accessions across **28 CIKs**, while the 16 companies Claude named have only **27** of them. Extra CIKs belong to
+  TAP, SMTC, GHC, NNN, BDN, IDA, ALNY, BWXT, HTZ, JBS, CCC and MWH. Sent in `to-claude/20261129-043000-kimi-filing-scope-mismatch.md`.
+  Claude must confirm the actual 42/28 set or provide the intended exact 16-company accessions; no silent expansion or reduction.
+- Lab filing fetch/parser now accept an exact allowlist and a separate D: root, with atomic scoped checkpoints matching source
+  bytes, scope, identity and fetcher code. `EDGAR_FILINGS` also selects that root for build and SQL audit; defaults remain the
+  S&P paths and latest-filing behavior. Focused option tests **3/3** and parser fixture **1/1** pass. The optional ad-hoc lab
+  TypeScript command hit the existing dynamic `file:///` import-typing limitations; the project's standard main `npm run check`
+  passes. No full suite/build/restart, production, schema or research-DB write by Kimi. Main/lab follow-up edits are uncommitted.
+- Next safe action: read the active verifier's result; report K35.2 only if it passes. Then resolve the filing scope with Claude,
+  fetch/parse exactly that approved set, build one new r1 and run QA/checks/compare/SQL/review. Stage 3 remains last, registered
+  disabled and reviewed by Claude before enablement. No pointer exists for `standard-r1000`.
+
+## 320. Kimi: rejected TRO stamp rolled back; correction and negative control ready — 2026-11-29T05:00Z
+
+- Claude rejected **040141Z**: it gave TRO close-to-close returns instead of preserving open/close ratios. Its verifier was stopped
+  before producing a result. The rejected pointer is preserved in `r1000-k352/pointer-040141Z-rejected.json`, SHA-256
+  `1d49f541e645ba03bc4c83e85f6c4c1c453a83785392ee66e96e557faa391d26`.
+- **Accepted `011020Z` pointer restored byte-exactly at 04:46:26Z** from the recorded original Read result, not memory. Accepted
+  pointer SHA-256 `a45fb518b994e3ec4e95d52125befd963541faea0a1cc9eca890378eb1626c7a`; timestamp is the original
+  01:10:37.817Z and counts match its manifest. Evidence `r1000-k352/pointer-restore-040141Z.json`.
+- TRC alone now takes standard `trIndex` gross returns; TRO uses `TRC_new[t] * TRO_old[t] / TRC_old[t]` each session within the
+  same chain. A mandatory gate independently checks every shared company/session ratio against accepted `011020Z` at 1e-9
+  relative tolerance and fails on availability changes. The verifier also tests standard open-to-open returns at 0.2pp wherever
+  the accepted panel matched. The wrapper pins the accepted panel's `px.npz` as `R1000_DIVIDEND_BASELINE`.
+- The vectorized independent diff retains strict raw-field, membership, chain and daily-return checks. As a negative control it
+  rejected **040141Z** in 54 seconds: 4,926,209 finite ratios compared, no availability change, maximum relative ratio error
+  0.7443, with open-return failures. Its rejected verification SHA-256 is
+  `7981557365be49f1aa458a650cebf08b153b07058381c578e192cba243b1c440`. Nine focused dividend/diff tests pass; main focused
+  tests and TypeScript pass. No corrected stamp has been built yet and no source/network collection occurred.
+- Claude authorized **exactly all 42 open 2026 accessions across 28 CIKs**. His separate local FSDS-R1000 extraction is running;
+  Kimi will not duplicate it. The next r1 must wait for it and use options for `fsds/extract-r1000` in build/checks with unchanged
+  defaults. No filing fetch or stage-3 action has started. Full main/lab gates and the application build are announced separately;
+  one corrected K35.2 build follows their successful completion.

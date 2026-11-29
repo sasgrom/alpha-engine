@@ -15,6 +15,11 @@ const reviewRoot = path.join(securityRoot, "review");
 const latestReview = existsSync(reviewRoot) ? readdirSync(reviewRoot).filter(file => /^history-review-.*\.json$/.test(file)).sort().at(-1) : undefined;
 const securityReviewFile = arg("--security-review") ?? (latestReview ? path.join(reviewRoot, latestReview) : null);
 const panelPointer = "D:/research/alpha-engine/engine/r1000-panel/current.json";
+const priorPointer = existsSync(panelPointer) ? JSON.parse(readFileSync(panelPointer, "utf8")) : null;
+const requestedDividendBaseline = arg("--dividend-baseline") ?? priorPointer?.panel;
+if (!requestedDividendBaseline) throw new Error("The dividend correction needs the accepted panel as --dividend-baseline");
+const dividendBaseline = path.resolve(requestedDividendBaseline);
+if (!existsSync(path.join(dividendBaseline, "px.npz"))) throw new Error(`The accepted dividend baseline has no px.npz: ${dividendBaseline}`);
 const requestedPriorEntities = arg("--prior-entities") ?? (existsSync(panelPointer) ? panelPointer : null);
 const evidenceRoot = "D:/research/alpha-engine";
 const priorEntities = requestedPriorEntities && path.basename(requestedPriorEntities) === "current.json"
@@ -55,6 +60,7 @@ const env = {
   R1000_FABLE1_JOIN: `${evidenceRoot}/engine/r1000-fable1-join/20261128T030114Z/fable1-matches.json`,
   R1000_UNPRICE_CIKS: "821130",
   R1000_SCHWAB_ROOT: schwabRoot,
+  R1000_DIVIDEND_BASELINE: dividendBaseline,
   R1000_SCHWAB_HISTORY_ROOT: path.resolve(arg("--history-root") ?? "D:/research/alpha-engine/schwab/history-r1000"),
   R1000_SPY_HISTORY: path.resolve(arg("--spy-history") ?? "D:/research/alpha-engine/schwab-sp500/pricehistory/SPY.json"),
   R1000_FABLE1_SP500_HISTORY: path.resolve(arg("--sp500-history") ?? "D:/research/alpha-engine/schwab-sp500/pricehistory"),
@@ -85,6 +91,7 @@ writeJsonAtomic(pointer, { schemaVersion: 1, updatedAt: new Date().toISOString()
   gates: { overlap: gates.overlap.pass, membership: gates.membership.pass, stooqContradictions: gates.stooqContradictions.pass,
     identity: gates.identity.pass, calendar: gates.calendar.pass, chain: gates.chain.pass, securityTypes: gates.securityTypes.pass,
     currentMemberReturns: gates.currentMemberReturns.pass, fable1Extensions: gates.fable1Extensions.pass, specialDistributions: gates.specialDistributions.pass,
+    standardPriceDividends: gates.standardPriceDividends.pass,
     fullHistory: gates.fullHistory.pass, currentYahooExtensions: gates.currentYahooExtensions.pass, provisionalBars: gates.provisionalBars.pass,
     formerSP500History: gates.formerSP500History.pass, currentDelistings: gates.currentDelistings.pass,
     sourceIdentity: gates.sourceIdentity.pass, sourceSegmentChoices: gates.sourceSegmentChoices.pass,

@@ -405,3 +405,39 @@ Evidence: `dual-class-price-coverage.json` SHA-256 `ecd74b3d37c203d8f85b5ecde09d
 - Non-urgent follow-ups: make the builder's hard-coded legacy/2025 stage label describe this build's actual lack of legacy
   XML enrichment and predecessor map, and review the 33 historical Yahoo action-file misses that currently imply splitIndex
   one. Neither changes the accepted evidence. No production, research-database or application registry change was made.
+
+## K35.2 standard-price dividend repair — Kimi, 2026-11-29T04:40Z
+
+- Claude found that fable1 inherited the old standard-price omission of **670 dividends across 89 of 496 companies**.
+  The correction uses each comparable standard ex-date's `trIndex` gross return for panel TRC/TRO, then reconstructs later
+  levels within the same chain. Close, volume, membership, dates and chain IDs are unchanged. No source or request was used.
+- Candidate `engine/r1000-panel/20261129T040141Z`, builder commit `2b4f6828ab2edb7d45a2f9760d49302d7312ad83`, moved the
+  pointer at 04:02:03.814Z after the wrapper's required gates passed. Counts remain **9,294 sessions / 1,405 companies /
+  1,234 priced**. Standard gate: 496 companies / 28,568 comparable ex-dates / zero remaining misses. Yahoo adjusted-return
+  comparison: 699 companies / 19,869 dates / 351 differences beyond 0.1pp; this is diagnostic, not the patch rule.
+- px SHA-256 `f354bf9897c1e76b7aad206bbaa94892525ff6fa149d71d1dcc3619d81550ab0`; member
+  `ffe250ebe590eaa9cdcd1558ceaab6f5d87808665e20050e5acc72aa3a0921fe`; entities
+  `58fade87006352837dc6f89e50604de576cb1e4d76e0149007030860c7bda286`; gates
+  `82b9ed0b4191948a530bfa065b1fdc1f2e5b767d07c07c78e55de2dc65834985`; manifest
+  `5dfea0e52ef40087440547d35d6708b33be3d752efe9ddfa066a2f8bc2c104d3`. The accepted `011020Z` and rejected `034513Z`
+  inputs and outputs remain preserved. Existing non-wrapper `splits` / `schwabInvalidBars` false statuses are unchanged.
+- Independent verification is **not yet complete**. The exact-level comparison failed on floating-point serialization noise;
+  `independent-verification.failed.json` SHA-256 `4c4289f6071503407765d7c1b4de0c2070ebf18813b973e6215869f8245b999e` is
+  preserved. Level tolerance is now 1e-12; daily-return and raw-field rules remain strict. The first corrected attempt hit
+  its ten-minute wrapper timeout, left no result and exited. One bounded retry is active with a longer limit; do not start
+  another verifier. Focused main tests 17/17 and the targeted lab dividend-diff tests pass. Claude has been notified; final
+  independent verification, full gates and delivery remain pending.
+
+### TRO rejection and correction, 2026-11-29T05:00Z
+
+- **040141Z is rejected**, not accepted: TRO received close-to-close returns. The running verifier was stopped and the accepted
+  **011020Z** pointer restored byte-exactly at 04:46:26Z (SHA-256 `a45fb518b994e3ec4e95d52125befd963541faea0a1cc9eca890378eb1626c7a`).
+  The rejected pointer is preserved separately in `r1000-k352/pointer-040141Z-rejected.json`; all rejected data remains intact.
+- The corrected rule patches **TRC only** and reconstructs TRO from patched TRC and the accepted day's own `TRO/TRC` ratio, with
+  no cross-chain return. Mandatory `openCloseRatio` checks all 1,405 identities and 9,294 sessions against accepted `011020Z` at
+  1e-9 relative tolerance, with availability changes refused. Standard open-to-open agreement is independently tested at 0.2pp
+  wherever the accepted panel already matched. The baseline is the accepted panel's immutable `px.npz`, not a moving pointer after publication.
+- The vectorized verifier rejected the old stamp as a negative control in 54 seconds. Its result SHA-256 is
+  `7981557365be49f1aa458a650cebf08b153b07058381c578e192cba243b1c440`. It compared 4,926,209 finite ratios with zero
+  availability mismatches and found real open/close and open-return violations. Nine focused tests now pass. The actual corrected
+  stamp is not yet built; do not use 040141Z or move its verification result to another stamp.

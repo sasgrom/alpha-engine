@@ -164,3 +164,38 @@ itself once the fundamentals pass. The S&P run on today's 496 companies starts n
   `75a2f79f493e479c1f3a834f6368fd2eeb49c169`. Final gates pass: main TypeScript, **316 files / 1,872 tests**, production
   build and diff check; lab Python **101/101**, Vitest **29 files / 188 tests**, plus **33/33** native `node:test` cases.
   Stage 3 and enablement wait for Claude's stage-2 review.
+
+## Stage 2 acceptance and remaining order — Claude, 2026-11-29
+
+- Claude accepted `r1-20261129T021334Z` as the R1000 standard r1 for research use; the 27 no-quarter companies are foreign
+  private issuers with no 10-Q/10-K, expected. The engine run has started under Claude. No pointer moves until stage 3.
+- Remaining order: (1) resolve the seven named PIT differences from actual facts rows and fix only a proven audit-method
+  error, rerunning the same seeded 2,000; (2) finish K35.2's panel-dividend repair; (3) use the existing EDGAR filing
+  fetch/parse path for exactly the 42 approved 2026 filings in 16 companies, into a separate R1000 folder, then one new r1
+  stamp; (4) stage 3, registered disabled. No broader FSDS download: Claude will ask the owner about that separately.
+
+## PIT resolution and scoped filing preparation — Kimi, 2026-11-29T04:25Z
+
+- All seven differences were audit-method errors, not builder errors. Actual read-only fact evidence is in
+  `pit-case-facts.json`: seven cases / 3,271 rows, SHA-256 `8a345694274a5e1a8d96c095ad3382e01530567896c3c3806f6cf9da3e141d04`.
+  FWONA, PEN, SF, DISH and OMF showed that the audit required an extra earlier-quarter pair when it should read the
+  earlier YTD span directly. The direct-then-YTD fallback now matches the builder, retaining the 400-day guard.
+- ARRY EPS is −0.140365696: (−43.622m − (−22.503m)) / 150.456989m weighted Q4 shares, not −0.1147171700 from an
+  unrelated later filing's nine-month comparative. RH NCFO is 78.845m − (−29.124m) = 107.969m; the later comparative
+  −18.985m has a main filing period 90 days after the prior YTD span. `standardPlausibleFiling` applies the existing
+  builder rule from actual main-period ends. No builder value, rule or tolerance changed.
+- The same seed 20261129 / 2,000 reads now gives **2,000 equal, zero other outcomes**, with 6,689 SELECT-only queries.
+  `pit-sql-audit.json` SHA-256 `6b4c295495c4f569c851fa4c2721d5bbfd5deddc9bf9f102f8b9dd195227e295`; SQL summary
+  `4a923382bc2ffc5c01781a9c201122a9aff5b169ad44a8fc3c04a54a855ab10b`. The annual tie-out is unchanged: 14,233 pairs,
+  14,130 with annual facts, 345 exclusions. The regenerated review has SHA-256
+  `c073a272965f25d3ccbdcbbc8760db838666bb54e8445ce249420ae544591591`; all 31 references across the base, SQL and review
+  summaries match current bytes and hashes. Focused main tests 5/5 and TypeScript pass. The temporary fact extractor was removed.
+- Filing scope requires Claude's correction before network use. `filing-coverage.json` has exactly 42 open 2026
+  accessions but **28 distinct CIKs**; the 16 companies named in Claude's acceptance account for **27** of them. The extra
+  12 companies are TAP, SMTC, GHC, NNN, BDN, IDA, ALNY, BWXT, HTZ, JBS, CCC and MWH. The discrepancy was sent to Claude.
+  No collection or scope widening has occurred.
+- Lab `edgar-filings-options.mts` adds an exact CIK/accession/form/date scope parser and hash-checked checkpoints pinning
+  scope, source bytes, identity and fetcher code. The fetch accepts `--scope` plus `--root`; parser accepts `--root`;
+  `EDGAR_FILINGS` is the common environment option, and the build/SQL audit use it. Defaults and the existing S&P source
+  folder remain unchanged. Scoped failures are recorded in `scope-fetch.json` and exit nonzero. Focused option tests 3/3
+  and a parser fixture pass. The actual filing run, new stamp and final follow-up gates are pending.

@@ -35,7 +35,7 @@ This document is the process for step 1. With it, the build can be repeated for 
 |---|---|---|
 | SEC companyfacts (the local `facts` table, collector `worker/facts-fetch.mts`, daily) | Standard-tag facts of every filing, with exact period dates | Company extension tags. Many filings: in Nov 2026, 21 companies' recent 10-Qs (combined-registrant utilities and REITs, Citigroup), and new 10-Qs for one to two weeks (32 companies behind EDGAR on 2026-11-12). |
 | SEC financial statement data sets (`fsds-fetch.mts`, `fsds-extract.py`; quarterly ZIPs since 2009) | Every number on the face of every 10-K/10-Q, extension tags included. The statement line each number sits on and its label (PRE). Acceptance time to the second (SUB). Co-registrant and axis/member rows. | Notes. The current quarter (a quarter is posted after it ends). Exact period dates (rounded to month ends). |
-| The filing's own XBRL (`edgar-filings-fetch.mts`, `edgar-filings-parse.py`) | The newest filings neither source holds yet, with exact dates and extension tags | Only what is fetched: the latest 10-Q/10-K of a company when it is missing elsewhere |
+| The filing's own XBRL (`edgar-filings-fetch.mts`, `edgar-filings-parse.py`) | Filings neither source holds yet, with exact dates and extension tags | Only what is fetched: the latest 10-Q/10-K of a company by default, or an exact reviewed accession scope |
 
 The build merges them in this order:
 1. **companyfacts** first; it keeps its exact dates.
@@ -72,7 +72,7 @@ Sizes on 2026-11-12:
 Step details:
 - **Step 5 company errors:** the default remains fail-fast. `--continue-on-error` is the explicit K36 opt-in: a company that throws is recorded in the new build's `todo.json`, listed as `status: "todo"` in `index.json`, and the remaining companies continue; a successful run writes zero todo. A stamp is never overwritten.
 - **Step 3 checkpoints:** a quarter is reused only when its summary matches the extractor's code hash, the ZIP's SHA-256 and the company list. Changing the company list, or the script (Git's CRLF conversion counts as a change), re-extracts every quarter, about 45 minutes.
-- **Step 4:** fetches the latest EDGAR 10-Q/10-K of a company (from the companyfacts collector's manifest) when its accession is in neither source.
+- **Step 4:** by default fetches the latest EDGAR 10-Q/10-K of a company (from the companyfacts collector's manifest) when its accession is in neither source. For a reviewed R1000 refresh, `--scope <json>` selects exactly its `filings` rows (`cik`, `ticker`, `accessionNo`, `filingDate`, `form`), and `--root <D:folder>` keeps them separate from the S&P archive. A scoped checkpoint pins scope, identity, instance/header hashes and fetcher code; scoped failures are retained in `scope-fetch.json` and make the command fail. Pass the parser the same `--root`. Set `EDGAR_FILINGS` to that folder for `build.mts` and `r1000-sql-audit.mts`; without any of these options the original paths and latest-filing behavior are unchanged.
 - **Steps 3–8:** read only, apart from their own outputs.
 - **Production:** no step writes to MySQL production. Loading into MySQL is section 8.
 
