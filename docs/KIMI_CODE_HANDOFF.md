@@ -6568,3 +6568,76 @@ Owner, 2026-11-30: "yes, start the russell desk steps 1-2".
   fundamentals code is dirty (Kimi's component work); `std-insiders-refresh` (S&P) fails "Registry or normalizer
   mismatch in 2006Q1" since lab 9b107f0 changed `src/insiders/sec-bulk.mts`. Published S&P insiders stay i1.1.20261128.
 - Next: scheduler restart when idle (new job); check tonight's daily-bars (green expected) and the evening chain.
+
+
+## 333. Kimi: component review and insider repair verified; default R1000 queued — 2026-11-30T14:06Z
+
+- **R1000 component candidate `r1-20261130T133739Z`, built not published:** 738 indexed / 712 quarter-bearing / zero todo,
+  36,332 company-quarters since 2010, 37,308 quarters, 1,687,383 cells and 1,811,581 versions. Regression **0 removed /
+  0 broken**, PIT **2,000/2,000** with 9,738 read-only queries, shared-filing **577,629 / 11**, and **31/31** artifact
+  references pass. Independent verification `6ef3339b009b008b6c2edecca18d09fb053765f6ec48283cc7d12ffed29b8072`;
+  fingerprint `37da3356a68d88f8e06b07ebdaeb47d6c2266ac9ed025f86020e1e5d6417b373`.
+- All eight reviewed first-filed AHR/MKL revenues match their evidence. ADC stays 9,578 first / 9,267,000 latest, with no
+  scale substitution. All 42 changed first/latest revenue versions are documented in
+  `fundamentals/review-r1000-components/20261130T135457Z-final/component-review.md`: 37 AHR, 2 MKL, 2 CIK1562401,
+  1 CIK743988. Custom sources appear only in AHR/MKL; later comparatives remain intact. Report JSON SHA-256
+  `df68d2ca1364b6aafa96566b234178a91064a183429acb4c91c06299da8d62e3`; Markdown
+  `457c8a2516911caa5084639110fa5ff024733bac76fded8bb0accfdd49948a39`; independent checks
+  `66d49e597b3192716552c602be1466050670e3426a320477b70ace06ff65d21f`.
+- **Final S&P default-off control `v3.2-20261130T134636Z`:** 500/500 company files byte-identical to the current
+  `v3.2-20261130T112520Z`, exact facts extent 69,578,078; both compare directions zero added/removed/changed/broken/
+  company-only. Verification `dbbd5448f71ab1cfa06b66e2a96409d0f8afb5a98028e2f017bc49385592e946`.
+- Lab `486cd12`; main source `a730864`. Universe `ff18774751539c794318741705753e03ea5d8e218a0b7c22231f7e56badab873`
+  preserves exactly 738 CIKs but refreshes current S&P lineage. Earlier failed preflight/regression stamps are retained.
+  Full gates: **113 Python / 216 Vitest / 33 native**, main **318 files / 1,898 tests**, TypeScript, app build and diff.
+- **S&P insider repair completed:** queued `std-insiders-refresh` run 1796046478928 exited 0 in 932 s. Version
+  `i1.1.20261130` / dir `insiders/std/20261130T134801Z`: **761,720 filings / 781,216 owners / 2,048,153 transactions /
+  501 companies**, acceptance gates and regression pass, zero lost filings. The pointer advanced by the existing job;
+  previous i1.1.20261128 is retained. Build SHA-256 `37606de44f8fbbfbe1493ec421df7520c62ab8339247229cbdc9b6b0aa188fe9`;
+  refresh `8e76d4d0991f281b03d99ba605ecdf06b7fac10c3870a1bd66a7e865aafaedf3`.
+- The three-quarter S&P normalization equivalence was independently proven byte-for-byte, with no archive rewrite and no
+  network. Registry is 501 companies / 528 filed CIKs. Evidence SHA-256
+  `3e7c7ac4afe4fe1b82552020f675e7ea2bf149c668fbf1a4d89a0b52209a64f1`. The single retained source error is the known
+  permitted missing accession `0001999371-26-023092` (three 404s; no substitute).
+- Default-off `std-fundamentals-r1000-refresh` is queued once, currently behind other scheduled prerequisites; no outcome
+  is claimed yet. No production, research-DB write, schema change or scheduler restart by Kimi. Close-out remains last,
+  including run/repair commands and the deferred 33 historical Yahoo-action misses / legacy stage-label review.
+
+
+## 334. Kimi: both scheduled repairs passed; final close-out delivered — 2026-11-30T14:50:45Z
+
+- **Default-off R1000 refresh passed through the existing scheduler.** Run `1796048985263-std-fundamentals-refresh`
+  started 14:29:45Z, finished 14:38:58Z and exited 0. The existing job moved the pointer to
+  `D:/research/alpha-engine/fundamentals/standard-r1000/r1-20261130T142946Z`; Kimi did not move it manually.
+  `componentTotals=false`, `inputsFingerprint=8ce1072f245b6f9313b889c6427e3af5abecd98c1c12191ea1ce0ec0ac0ecde7`.
+  Result: 738 indexed / 712 quarter-bearing / zero todo; 36,332 company-quarters since 2010; 37,308 quarters;
+  1,687,383 cells; 1,811,552 versions; 2,452 scale repairs. Regression 0 removed / 0 broken; PIT 2,000/2,000
+  with 10,820 read-only queries; shared-filing 577,632 / 11 listed differences; all 31 artifact references pass.
+- Default independent verification SHA-256 `69bed81677aa637116e2d367c48bbe592674c943b6bc7bad9e51de63dc1f4813`;
+  refresh summary `4d5186a5a43c366c312f03b7c9bd313086e8ae842ea733a5a9a1c8ebf42adbb3`; regression
+  `f2574a1de2e4abe37dc6a8a9b4c62bde336dbc1297af2fa4691294d4cf95c241`; SQL audit
+  `8b4c32c3ab9c9dd40b51dec668094e16809f08bbc7ebd7fa95a75edfb18dc359`.
+- The default-off first-filed AHR values return to 2017 9,032,000; 2018Q1 9,433,000; 2020Q3 18,948,000;
+  2020Q4 15,930,000; 2021Q2 15,194,000; 2021Q3 15,090,000; 2025 563,987,000. MKL returns to 335,666,000
+  and ADC remains 9,578. This proves the unpublished component review was not silently promoted. Its candidate
+  `r1-20261130T133739Z`, review `fundamentals/review-r1000-components/20261130T135457Z-final/component-review.md`,
+  verification `6ef3339b009b008b6c2edecca18d09fb053765f6ec48283cc7d12ffed29b8072`, and the eight evidenced
+  AHR/MKL corrections remain available for Claude's decision. The S&P control remains byte-identical, verification
+  `dbbd5448f71ab1cfa06b66e2a96409d0f8afb5a98028e2f017bc49385592e946`.
+- S&P insider run `1796046478928-std-insiders-refresh` also exited 0; the existing job advanced the pointer to
+  `i1.1.20261130`. Acceptance, regression, desk rebuild, normalizer equivalence and the single permitted 404 source
+  gap are recorded in section 333 and the close-out. Do not queue either repair again.
+- Final close-out: `docs/engine/tasks/CLOSEOUT-2026-11-30.md`, SHA-256
+  `097d1eb92d22b3e133b9836038116fc749abe632370bcdf511925d053db77ef6`. It contains run/resume/repair commands,
+  evidence hashes, accepted and rejected stamps, and remaining gaps. Code is lab
+  `486cd12b1ca83c4de1348909740221d7b98dc234` and main source base
+  `a730864058c4ee5d96f697219f35a1da4662de98`; this delivery adds only the close-out and handoff. Full gates remain
+  113 Python / 216 Vitest / 33 native and main 318 files / 1,898 tests, TypeScript, application build and diff check.
+  Fresh `git diff --check` passes in both repositories. Other modified reports and untracked summaries are untouched.
+- **Next safe action:** Claude may review the unpublished component candidate and decide whether any future option
+  enablement is justified. No production apply/deploy, research-database load, scheduler restart or further job
+  enablement is authorized by this close-out. Retained limitations: 33 historical Yahoo action-file misses and legacy
+  insider stage-label wording review not reached; KDP/TPL non-comparable histories; COR/EME/MDLZ/WRB vendor-basis
+  reviews; ONTO's two excluded 2007 sessions and two 2019 discrepancies; ADC scale/basis, BWXT/MWH source gaps and
+  AIV/JBS freshness; owner-skipped full K27 part C; S&P fallback off; R1000 component option off; permitted insider
+  accession 404. No model, factor or probability-engine promotion is supported.
