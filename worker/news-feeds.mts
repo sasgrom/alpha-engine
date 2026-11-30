@@ -4,7 +4,9 @@
  *   npx tsx worker/news-feeds.mts --set fast            wires, SEC current 8-Ks, market news (every few minutes)
  *   npx tsx worker/news-feeds.mts --set company [--batch 130]   per-company feeds for the followed companies
  *                                                       (lookup/followed.json) and the --batch other registry
- *                                                       tickers asked longest ago, plus the macro feeds
+ *                                                       tickers asked longest ago, plus the macro feeds;
+ *                                                       --batch 0 asks the followed companies only (the short
+ *                                                       passes during the session)
  *   [--dry-run] lists what would be asked; [--init] creates the empty archive once
  *
  * Archive D:\research\alpha-engine\news:
@@ -34,7 +36,7 @@ const arg = (name: string) => { const index = process.argv.indexOf(name); return
 const root = path.resolve(arg("--root") ?? "D:/research/alpha-engine/news");
 const set = arg("--set") ?? "fast", batch = Number(arg("--batch") ?? 130), dryRun = process.argv.includes("--dry-run");
 if (set !== "fast" && set !== "company") throw new Error("--set must be fast or company");
-if (!Number.isInteger(batch) || batch < 1 || batch > 600) throw new Error("--batch must be 1 to 600");
+if (!Number.isInteger(batch) || batch < 0 || batch > 600) throw new Error("--batch must be 0 to 600");
 if (process.argv.includes("--init") && !existsSync(path.join(root, "state"))) {
   if (!/^d:/i.test(realpathSync(path.parse(root).root))) throw new Error("The news archive must be on D:");
   for (const dir of ["raw", "items", "mentions", "state"]) mkdirSync(path.join(root, dir), { recursive: true });
