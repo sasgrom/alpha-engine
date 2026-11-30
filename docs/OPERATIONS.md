@@ -106,11 +106,9 @@ Open /workers → Delivery dry-runs
 
 ### Worker operational outbox
 
-**Off since 2026-11-13.** Owner: "no pushes to prod, it was just a temp dev online". Scheduled jobs push nothing. `OPERATIONAL_PUSH=1` in the scheduler's environment would be the explicit opt-in if a production site returns (`worker/lib/prod-push.ts`).
+Push only QA-passed operational outputs after successful scheduled jobs.
 
-Push only QA-passed operational outputs after successful scheduled jobs (when opted in).
-
-- **When:** With the opt-in, automatically after exit-ok for Schwab prices/context, FRED vintages and daily operations. One retry with backoff; failure marks the job error. Manual triggers do not auto-push; use this explicit backfill command instead.
+- **When:** Automatically after exit-ok for Schwab prices/context, FRED vintages and daily operations. One retry with backoff; failure marks the job error. Manual triggers do not auto-push; use this explicit backfill command instead.
 - **Input:** INGEST_URL, WORKER_KEY and local Schwab/FRED/operations artifacts.
 - **Output:** pricesDaily, macroPoints and whitelisted reportFile payloads; raw option chains never leave home.
 
@@ -155,7 +153,7 @@ schtasks /Run /TN AlphaEngine-Home-Server
 schtasks /Run /TN AlphaEngine-Operations-Scheduler
 ```
 
-Both installers create hidden `ONLOGON` processes: the production UI and the single cron engine. The scheduler's task also starts every 15 minutes as its watchdog (owner, 2026-11-13). A start while the scheduler runs ends at once (lock and log in use), and a dead scheduler is back within 15 minutes. The installer needs an elevated PowerShell, and it removes the interim second task `AlphaEngine-Operations-Watchdog`. `npm run dev` remains a manual development-only mode. `-DisableLegacyTasks` disables old Stocktwits, GDELT and Digest tasks when present and skips tasks that do not exist, so reruns are idempotent. GDELT remains frozen. Because the hidden launchers detach, Task Scheduler may show Ready rather than Running; verify the server with curl and the scheduler with its heartbeat/log. To inspect or stop the scheduler:
+Both installers create hidden `ONLOGON` processes: the production UI and the single cron engine. `npm run dev` remains a manual development-only mode. `-DisableLegacyTasks` disables old Stocktwits, GDELT and Digest tasks when present and skips tasks that do not exist, so reruns are idempotent. GDELT remains frozen. Because the hidden launchers detach, Task Scheduler may show Ready rather than Running; verify the server with curl and the scheduler with its heartbeat/log. To inspect or stop the scheduler:
 
 ```powershell
 schtasks /Query /TN AlphaEngine-Operations-Scheduler /V /FO LIST
@@ -202,27 +200,47 @@ Cloud cannot spawn jobs. Every mutation requires the owner admin role and `LOCAL
 | Complete EX-99 expectations cache | scheduled | 20 2 * * * | Local expectations cache only. |
 | Companyfacts local snapshot | scheduled | 0 3 * * * | Local MySQL through the local factsSnapshot ingest route; no production write. |
 | S&P 500 incremental companyfacts | scheduled | 30 23 * * * | Local MySQL and the D:-only raw cache; no production write and no research-universe expansion. |
+| EDGAR Russell 1000 filing cache | scheduled | 40 2 * * * | Local raw cache only. |
+| Russell 1000 release-calendar addendum | scheduled | 50 2 * * * | Local D: addendum only; no pinned-file or production write. |
+| Russell 1000 incremental companyfacts | scheduled | 50 23 * * * | Local MySQL and the existing D: raw cache; no production or research-database write. |
 | Canonical research series | scheduled | after facts-fetch-daily | Local MySQL. |
 | Schwab REST daily snapshot | scheduled | 45 16 * * 1-5; 0 4 * * * | Raw chains remain local; successful scheduled runs automatically push QA-passed daily OHLCV and daily-prices-schwab.json through /api/worker/ingest. |
 | Schwab normalized UI snapshot | scheduled | after schwab-fetch-daily | Normalized snapshot automatically pushed as schwab-market-data.json after exit-ok; raw chains and the local gzip stay local. |
 | Schwab Feature Lab materialization | scheduled | after schwab-snapshot | Local Feature Lab UI only; no production factor promotion. |
 | Schwab market context pack | scheduled | 10 * * * * | schwab-context.json automatically pushed through reportFile after successful scheduled runs; no accounts, orders or full-universe streaming. |
 | Schwab REST daily snapshot · S&P 500 and funds | scheduled | 10 16 * * 1-5; 30 4 * * * | Local only: no operational push, no normalized UI snapshot and no production write. |
-| Schwab daily bars into local prices | scheduled | after schwab-fetch-sp500 + schwab-fetch-daily | Local MySQL only; no production push (off since 2026-11-13). A split re-bases the stored history instead of stopping the chain. |
-| Upcoming stock splits (Yahoo calendar) | scheduled | 15 6 * * * | Local D: only (`prices\split-calendar\`). |
+| Schwab daily bars into local prices | scheduled | after schwab-fetch-sp500 + schwab-fetch-daily | Local MySQL only; no production push (off since 2026-11-13). |
+| Upcoming stock splits (Yahoo calendar) | scheduled | 15 6 * * * | Local D: only; no production write. |
+| Schwab Russell 1000 daily prices | scheduled | 10 17 * * 1-5 | Local D: market-data archive only; no orders, accounts, production or existing archive write. |
+| Yahoo Russell 1000 corporate actions | scheduled | 0 6 * * 0 | Local D: only; no prices for the app and no production write. |
+| Upcoming splits · Russell 1000 | scheduled | 20 6 * * * | Local D: only; no production write or registry-calendar replacement. |
+| Russell 1000 corrected panel | scheduled | 30 6 * * 0 | Local D: only; no production, scheduler or research-database write. |
 | Desk market snapshot | scheduled | after schwab-daily-bars | Local static UI artifact read by desk.snapshot; no production write and no push lane. |
 | Schwab live prices every 5 minutes | scheduled | 40,45,50,55 6 * * 1-5; */5 7-12 * * 1-5; 0,5,10,15,20 13 * * 1-5 | Local only: no production push and no write to the daily price history. |
-| Desk snapshot with live prices | scheduled | after schwab-intraday | Local static UI artifact read by desk.snapshot; no production write. |
+| Desk snapshot with live prices | scheduled | after schwab-intraday | Local static UI artifacts read by desk.snapshot and desk.intradayMarket; no production write. |
 | Prediction-market expectations daily | scheduled | 15 16 * * * | Local D: archive and local UI artifact only; no production writes or automatic reportFile push. |
 | Standard prices weekly gated refresh | scheduled | 0 2 * * 0 | Local D: artifacts and alpha_research only; no production write and no alpha_engine production mutation. |
-| FRED and ALFRED vintage refresh | scheduled | 30 5 * * * | Normalized vintage rows automatically pushed through macroPoints after exit-ok; raw FRED chunks stay local. |
-| Desk macro card | scheduled | after macro-fred-weekly | Local file read by dashboard.macro; no production write and no database write. |
+| FINRA short interest | scheduled | 25 6 * * * | Local D: archive and a local file read by company.shortInterest and the desk snapshot; no production write and no database write. |
+| FINRA short interest · Russell 1000 | scheduled | 25 6 * * * | Local D: archive and local r1000 file only; no production, standard-table or registry-file write. |
+| News: wires, SEC current 8-Ks and market feeds | scheduled | 2-59/5 * * * * | Local D: archive only; research input; no production write and no database write. |
+| News: GDELT knowledge-graph files (static, every 15 minutes) | scheduled | 6,21,36,51 * * * * | Local D: archive only; research input, not yet read by the news reader or the desk; no production write and no database write. |
+| News: per-company feeds and macro releases | scheduled | 10 */3 * * * | Local D: archive only; research input; no production write and no database write. |
+| News: the local model reads new items | scheduled | 4-59/10 * * * * | Local D: archive only; research input; no production write and no database write. |
+| Russell 1000 current universe | scheduled | 20 5 * * 0 | Local universe file and D: evidence only; no production, database or app-registry write. |
+| ETF share counts (money flows) | scheduled | 7 * * * * | Local D: archive only; research input; no production or database write. |
+| Schwab 1- and 5-minute history save | scheduled | 0 8 * * 6 | Local D: archive only; research input; no production or database write. |
+| News: company index for name resolution | scheduled | 50 5 * * 0 | Local D: only; no production write and no database write. |
+| Desk news files | scheduled | after news-extract | Local static files read by desk.news and desk.companyNews; no production write and no database write. |
+| News briefs for followed companies | scheduled | after desk-news | Local D: archive and local static files; no production write and no database write. |
+| Alpha Vantage analysts' EPS estimates | scheduled | 40 6 * * * | Local D: archive only; research input; no production write and no database write. |
 | Guidance standard daily gated refresh | scheduled | 25 2 * * * | Local D: artifacts only; no production write and no database write. |
 | Standard fundamentals daily gated refresh | scheduled | 12 3 * * * | Local D: artifacts only; no production write, no database write (the research database keeps v3.1). |
-| Insider standard daily gated refresh | scheduled | 35 3 * * * | Local D: artifacts only; no production write, no database write. |
+| Russell 1000 standard fundamentals gated refresh | scheduled | 12 4 * * * | Local D: artifacts and read-only alpha_engine queries only; no production, research-database or S&P-standard write. |
+| Insider standard daily gated refresh | scheduled | 35 3 * * 1-6 | Local D: artifacts only; no production write, no database write (the research tables are loaded by std-insiders-db-load on Sundays). |
+| Russell 1000 insider filings and price basis | scheduled | 0 4 * * * | Local D: artifacts only; no production, research-database or standard-table write. |
 | Insider standard weekly database load | scheduled | 10 4 * * 0 | Local D: artifacts and alpha_research only; no production write and no alpha_engine mutation. |
-| FINRA short interest | scheduled | 25 6 * * * | Local D: archive and a local file read by company.shortInterest and the desk snapshot; no production write and no database write. |
-| Desk company files | scheduled | after edgar-fetch-daily | Local files read by the desk procedures; no production write. |
+| FRED and ALFRED vintage refresh | scheduled | 30 5 * * * | Normalized vintage rows automatically pushed through macroPoints after exit-ok; raw FRED chunks stay local. |
+| Desk macro card | scheduled | after macro-fred-weekly | Local file read by dashboard.macro; no production write and no database write. |
 | OFAC daily event refresh | scheduled | 40 5 * * * | Local macro archive only; no production write. |
 | Macro manifest and availability QA | scheduled | 55 5 * * * | Local fail-closed QA gate only. |
 | Company macro exposure evidence | scheduled | after research-series | Local static evidence only; no production write. |
@@ -235,10 +253,19 @@ Cloud cannot spawn jobs. Every mutation requires the owner admin role and `LOCAL
 | Local morning brief | paused | 15 7 * * * | Local probation when INGEST_URL is set; no automatic reviewed production promotion is added by the scheduler. |
 | Daily operations health report | scheduled | 20 7 * * * | daily-operations.json and .md automatically pushed through reportFile after exit-ok and served from the fresher of DB/static. |
 | Data health and quarantine | scheduled | after research-series + schwab-daily-bars + edgar-exhibits-daily + schwab-feature-lab | Local read-only QA artifacts; no production write, schema change or retroactive data removal. |
+| Run log retention | scheduled | 20 3 * * * | Local worker/.runs only. |
 | Weekly coverage and drift report | scheduled | 45 7 * * 1 | weekly-coverage.json and .md automatically pushed through reportFile after exit-ok and exposed in Workers → Weekly coverage. |
 | Alpha Bridge captain executor | paused | */2 * * * * | Local command protocol only; no production transport. |
 | 13F holdings and full-book refresh | scheduled | 0 5 * * 1,4 | Local MySQL; production transfer is a separate reviewed manual job. |
 | Schwab token keepalive | scheduled | 0 2 */2 * * | Local credential store only. |
+| Money map: insiders | scheduled | after std-insiders-refresh | Local file read by the desk; no production write and no database write. |
+| Congress: House transaction reports | scheduled | 45 3 * * * | Local raw archive on D:; no production write and no database write. |
+| Congress: Senate transaction reports | scheduled | after congress-house-daily | Local raw archive on D:; no production write and no database write. |
+| Congress: parse new reports | scheduled | after congress-senate-daily | Local files on D:; no production write and no database write. |
+| Money map: politicians | scheduled | after congress-parse-daily | Local file read by the desk; no production write and no database write. |
+| Money map: how it trades | scheduled | after schwab-daily-bars | Local files read by the desk; no production write and no database write. |
+| Money map: activists (Schedule 13D) | scheduled | after edgar-fetch-daily | Local file read by the desk; no production write and no database write. |
+| Desk company files | scheduled | after edgar-fetch-daily | Local files read by the desk procedures; no production write. |
 | Read-only research reconciliation | manual | manual | Console/log only. |
 | Fundamental integrity and continuity audit | manual | manual | Read-only QA report; no repairs, deletions or silent interpolation. |
 | EDGAR coverage and continuity gap analysis | manual | after fundamental-integrity-audit | Read-only EDGAR remediation manifest. |
@@ -270,16 +297,6 @@ Cloud cannot spawn jobs. Every mutation requires the owner admin role and `LOCAL
 | GDELT collector and backfill | frozen | manual | None. |
 
 ## 5. Complete job documentation
-
-> **Retired on 2026-11-24 (handoff 237), with the classic view they fed:** the research factor materialization, the
-> six precomputed page-data jobs, the analytics and weekly evidence snapshot and the expectations static report
-> (sections 7 to 13, 21 and 22 of this list; the numbers of the other sections are unchanged). Their registry
-> entries and scripts are removed, except `scripts/materialize-research-factors.mts`, which stays until the factor
-> tables themselves are decided. The morning brief is paused, not removed.
->
-> **Also retired on 2026-11-24 (handoff 239), registry entries only:** the paused and manual jobs of the old tone,
-> cohort-extraction and Cboe option lanes (39. EDGAR local tone scoring; 52. Availability-anchored tone event study; 53. Tone IC and turnover evaluation; 65. EDGAR tone readiness audit; 43. Legacy Cboe option snapshot; 44. Offline DTE option features; 45. Offline option provider QA; 40. Quarterly cohort pack builder; 41. Cohort LLM extraction; 42. Independent extraction benchmark). Their scripts are still in the repository and can
-> be run by hand; none was scheduled.
 
 ### 1. Stocktwits hourly pulse
 
@@ -366,7 +383,58 @@ npx tsx worker/facts-fetch.mts --universe research-universe-50.json
 npx tsx worker/facts-fetch.mts --universe edgar-universe.json
 ```
 
-### 6. Canonical research series
+### 6. EDGAR Russell 1000 filing cache
+
+- **ID:** `edgar-fetch-r1000`
+- **Mode:** scheduled; **enabled by default:** no
+- **Cron:** 40 2 * * *
+- **Dependencies:** `edgar-fetch-daily`
+- **Purpose:** Incrementally cache panel-era Russell 1000 and still-listed former-company submission metadata through the existing collector and shared SEC budget, without downloading document bodies.
+- **Input:** SEC submissions and filing metadata; research-universe-r1000-current.json; shared per-CIK manifests.
+- **Output:** Atomic manifests and preserved existing raw EDGAR cache; no alternate cache, primary-document or production write.
+- **Destination:** Local raw cache only.
+- **Requirements:** network, driveD
+- **Operational note:** Disabled until Claude accepts phase 1. The r1000 scope starts 2019-01-01 and includes the six forms the addendum reads. --metadata-only preserves existing fetched flags and fallback names and downloads no primary or exhibit documents; the registry default is unchanged. Addendum inputs are submission metadata, not EX-99 contents; two item retries then todo and continue.
+
+```powershell
+npx tsx worker/edgar-fetch.mts --universe research-universe-r1000-current.json --from 2019-01-01 --forms 10-K,10-K/A,10-Q,10-Q/A,8-K,8-K/A --metadata-only
+```
+
+### 7. Russell 1000 release-calendar addendum
+
+- **ID:** `calendar-addendum-r1000`
+- **Mode:** scheduled; **enabled by default:** no
+- **Cron:** 50 2 * * *
+- **Dependencies:** `edgar-fetch-r1000`
+- **Purpose:** Add new Russell 1000 filings and quarters to a separate addendum without touching the pinned calendar or registry addendum.
+- **Input:** Pinned r1000 release calendar and the shared SEC cache.
+- **Output:** D:/research/alpha-engine/engine/events/addendum-r1000 with its own filings, quarters and manifest.
+- **Destination:** Local D: addendum only; no pinned-file or production write.
+- **Requirements:** driveD
+- **Operational note:** Disabled until Claude accepts phase 1. The registry --sets default remains 50,rest,six and its output path is unchanged.
+
+```powershell
+npx tsx scripts/build-calendar-addendum.mts --sets r1000 --out D:/research/alpha-engine/engine/events/addendum-r1000
+```
+
+### 8. Russell 1000 incremental companyfacts
+
+- **ID:** `facts-fetch-r1000`
+- **Mode:** scheduled; **enabled by default:** no
+- **Cron:** 50 23 * * *
+- **Dependencies:** `sp500-facts-daily`
+- **Purpose:** Collect relevant new SEC companyfacts for current Russell 1000 and still-listed former companies through the existing incremental collector.
+- **Input:** research-universe-r1000-current.json, recent financial/XBRL forms and amendments, shared per-CIK raw cache and manifests.
+- **Output:** Resumable raw snapshots and local factsSnapshot ingests with first-filed availability preserved.
+- **Destination:** Local MySQL and the existing D: raw cache; no production or research-database write.
+- **Requirements:** network, server, mysql, driveD
+- **Operational note:** Disabled until Claude accepts phase 1. Existing registry collection stays unchanged; two item attempts then todo and continue.
+
+```powershell
+npx tsx worker/facts-fetch.mts --universe research-universe-r1000-current.json
+```
+
+### 9. Canonical research series
 
 - **ID:** `research-series`
 - **Mode:** scheduled; **enabled by default:** yes
@@ -383,7 +451,7 @@ npx tsx worker/facts-fetch.mts --universe edgar-universe.json
 npx tsx scripts/build-research-series.mts --universe research-universe-50.json
 ```
 
-### 14. Schwab REST daily snapshot
+### 10. Schwab REST daily snapshot
 
 - **ID:** `schwab-fetch-daily`
 - **Mode:** scheduled; **enabled by default:** yes
@@ -400,7 +468,7 @@ npx tsx scripts/build-research-series.mts --universe research-universe-50.json
 npx tsx worker/schwab-fetch.mts --universe research-universe-50.json
 ```
 
-### 15. Schwab normalized UI snapshot
+### 11. Schwab normalized UI snapshot
 
 - **ID:** `schwab-snapshot`
 - **Mode:** scheduled; **enabled by default:** yes
@@ -417,7 +485,7 @@ npx tsx worker/schwab-fetch.mts --universe research-universe-50.json
 npx tsx worker/build-schwab-market-data.mts
 ```
 
-### 16. Schwab Feature Lab materialization
+### 12. Schwab Feature Lab materialization
 
 - **ID:** `schwab-feature-lab`
 - **Mode:** scheduled; **enabled by default:** yes
@@ -434,7 +502,7 @@ npx tsx worker/build-schwab-market-data.mts
 npx tsx worker/schwab-features.mts
 ```
 
-### 17. Schwab market context pack
+### 13. Schwab market context pack
 
 - **ID:** `schwab-context-hourly`
 - **Mode:** scheduled; **enabled by default:** yes
@@ -451,7 +519,7 @@ npx tsx worker/schwab-features.mts
 npx tsx worker/schwab-context.mts
 ```
 
-### 18. Schwab REST daily snapshot · S&P 500 and funds
+### 14. Schwab REST daily snapshot · S&P 500 and funds
 
 - **ID:** `schwab-fetch-sp500`
 - **Mode:** scheduled; **enabled by default:** yes
@@ -468,24 +536,109 @@ npx tsx worker/schwab-context.mts
 npx tsx worker/schwab-fetch.mts --price-series --exclude research-universe-50.json --skip-preferences --root D:/research/alpha-engine/schwab-sp500
 ```
 
-### 19. Schwab daily bars into local prices
+### 15. Schwab daily bars into local prices
 
 - **ID:** `schwab-daily-bars`
 - **Mode:** scheduled; **enabled by default:** yes
 - **Cron:** none
-- **Dependencies:** `schwab-fetch-sp500`, `schwab-fetch-daily`. The 50 research companies are only in the `schwab` archive (16:45); the others are in `schwab-sp500` (16:10). After the S&P fetch alone, the 50 stayed a session behind and showed "—" on the desk (2026-11-12). The bars are now stored after both fetches, about 16:50.
+- **Dependencies:** `schwab-fetch-sp500`, `schwab-fetch-daily`
 - **Purpose:** Store every completed official daily candle of both Schwab archives in local prices, so a day one run misses is filled by the next.
 - **Input:** pricehistory files of the schwab and schwab-sp500 archives (about one month each).
 - **Output:** Local prices rows (source schwab after each series' last Stooq bar, schwab-hist on dates the Stooq history covers) and worker/.runs/local-generated/schwab-daily-bars.json with inserts, conflicts and holes against SPY's sessions.
-- **Destination:** Local MySQL only; the operational pricesDaily push is unchanged.
+- **Destination:** Local MySQL only; no production push (off since 2026-11-13).
 - **Requirements:** mysql, driveD
-- **Operational note:** The app lets Schwab win on its dates, so raw Schwab bars never enter dates of the dividend-adjusted Stooq history (they are kept as schwab-hist). A stored close is never changed: a different close is a conflict and marks the job error; other field differences are listed. One window is the exception (since 2026-11-15): the newest five Schwab candles of a series are finalised by a later Schwab fetch, because an evening fetch can still carry a provisional close and volume, when the close moved by at most 0.5% and no older close moved; each correction is listed in the report.
+- **Operational note:** The app lets Schwab win on its dates, so raw Schwab bars never enter dates of the dividend-adjusted Stooq history (they are kept as schwab-hist). A stored close is never changed one by one: a different close is a conflict and marks the job error. One window is the exception: the newest five Schwab candles of a series are finalised by a later Schwab fetch (an evening fetch can still carry a provisional close and volume) when the close moved by at most 0.5% and no older close moved; each such correction is listed in the report. A split is the other exception: when Schwab re-bases a series' whole history by one factor, the stored history before the new basis is re-based in every source, the event goes to worker/.runs/price-adjustments.jsonl, and the run goes on.
 
 ```powershell
 npx tsx worker/schwab-daily-bars.mts
 ```
 
-### 20. Desk market snapshot
+### 16. Upcoming stock splits (Yahoo calendar)
+
+- **ID:** `split-calendar`
+- **Mode:** scheduled; **enabled by default:** yes
+- **Cron:** 15 6 * * *
+- **Dependencies:** none
+- **Purpose:** The daily split watch: the US stock splits Yahoo's split calendar lists for the next 60 days, with the companies of our price series flagged (owner's go, 2026-11-13).
+- **Input:** Yahoo's split calendar (one session cookie and crumb, at most eight requests two seconds apart) and the price-series list.
+- **Output:** D:\research\alpha-engine\prices\split-calendar\<date>.json and latest.json.
+- **Destination:** Local D: only; no production write.
+- **Requirements:** network, driveD
+- **Operational note:** First run 2026-11-13: SNDK 8-for-1 on 2026-11-20. The daily bars job re-bases a series when Schwab re-bases its history; this calendar says which splits to expect. A failed fetch fails the job, so it shows on the desk's operations banner.
+
+```powershell
+npx tsx worker/split-calendar.mts
+```
+
+### 17. Schwab Russell 1000 daily prices
+
+- **ID:** `schwab-fetch-r1000`
+- **Mode:** scheduled; **enabled by default:** no
+- **Cron:** 10 17 * * 1-5
+- **Dependencies:** none
+- **Purpose:** Capture chains, quotes, daily price history and instruments for the current Russell 1000 and still-listed former companies in a separate archive.
+- **Input:** Schwab Market Data Production; research-universe-r1000-current.json; local token file.
+- **Output:** D:/research/alpha-engine/schwab-r1000 with atomic per-ticker checkpoints and resume evidence.
+- **Destination:** Local D: market-data archive only; no orders, accounts, production or existing archive write.
+- **Requirements:** network, driveD
+- **Operational note:** Weekdays after the S&P fetch, 1,000 ms spacing. Disabled until Claude accepts phase 2. Two item retries then todo and continue.
+
+```powershell
+npx tsx worker/schwab-fetch.mts --price-series --universe research-universe-r1000-current.json --skip-market-series --skip-preferences --root D:/research/alpha-engine/schwab-r1000
+```
+
+### 18. Yahoo Russell 1000 corporate actions
+
+- **ID:** `yahoo-actions-r1000-weekly`
+- **Mode:** scheduled; **enabled by default:** no
+- **Cron:** 0 6 * * 0
+- **Dependencies:** none
+- **Purpose:** Refresh dividends and split events for the current Russell 1000 and still-listed former companies into a new dated archive with per-ticker resume checkpoints.
+- **Input:** Yahoo chart events only; research-universe-r1000-current.json.
+- **Output:** D:/research/alpha-engine/prices/yahoo/r1000-actions-<stamp>, manifest.json and todo.jsonl.
+- **Destination:** Local D: only; no prices for the app and no production write.
+- **Requirements:** network, driveD
+- **Operational note:** Generic client, 1.5 s spacing and at most two retries per ticker before todo. Disabled until Claude accepts phase 2.
+
+```powershell
+npx tsx worker/yahoo-r1000-actions.mts
+```
+
+### 19. Upcoming splits · Russell 1000
+
+- **ID:** `split-calendar-r1000`
+- **Mode:** scheduled; **enabled by default:** no
+- **Cron:** 20 6 * * *
+- **Dependencies:** none
+- **Purpose:** Flag upcoming splits for the Russell 1000 universe in a separate calendar without changing the registry calendar.
+- **Input:** Yahoo split calendar and the price-series universe including research-universe-r1000-current.json.
+- **Output:** D:/research/alpha-engine/prices/split-calendar-r1000/<date>.json and latest.json.
+- **Destination:** Local D: only; no production write or registry-calendar replacement.
+- **Requirements:** network, driveD
+- **Operational note:** Disabled until Claude accepts phase 2. Same polite request spacing and failure rules as the registry watch.
+
+```powershell
+npx tsx worker/split-calendar.mts --universe research-universe-r1000-current.json --out D:/research/alpha-engine/prices/split-calendar-r1000
+```
+
+### 20. Russell 1000 corrected panel
+
+- **ID:** `r1000-panel-weekly`
+- **Mode:** scheduled; **enabled by default:** no
+- **Cron:** 30 6 * * 0
+- **Dependencies:** `r1000-universe-weekly`, `yahoo-actions-r1000-weekly`
+- **Purpose:** Build a new-stamp Russell 1000 panel with corrected K31.5 rules and current fable1/S&P extensions; advance current.json only after all six gates, chain, common-equity, complete extensions, current-member coverage and the daily raw-price-basis audit pass.
+- **Input:** Accepted K31.5 builder/exclusions, current Schwab history merged with prior same-provider bars and completed SPY sessions, prior accepted instrument identities, current and registry Yahoo actions, daily unadjusted Yahoo evidence for every Schwab-Yahoo line, fable1/S&P history, dated common-equity classifications and hash-linked listing/OTC-cutoff reviews.
+- **Output:** A new r1000-panel stamp and current.json only on success; the previous pointer survives failure. The registry actions refresh is a separate dated D: archive.
+- **Destination:** Local D: only; no production, scheduler or research-database write.
+- **Requirements:** driveD
+- **Operational note:** Disabled until Claude accepts K35.1. Stamps are never overwritten and retention is the owner's.
+
+```powershell
+npx tsx scripts/build-r1000-current-panel.mts --root D:/research/alpha-engine/schwab-r1000 --refresh-registry-actions
+```
+
+### 21. Desk market snapshot
 
 - **ID:** `desk-snapshot`
 - **Mode:** scheduled; **enabled by default:** yes
@@ -496,30 +649,30 @@ npx tsx worker/schwab-daily-bars.mts
 - **Output:** public/reports/desk-snapshot.json and its dist copy: one row per index company with returns, range, fundamentals, earnings dates, option features, plus breadth, sectors and the registry check.
 - **Destination:** Local static UI artifact read by desk.snapshot; no production write and no push lane.
 - **Requirements:** mysql, driveD
-- **Operational note:** Stops without writing when a Schwab archive root is missing, so the previous snapshot stays in place. Option-derived fields reach only the owner and NDA reviewers. Reports registry rows that disagree with the GICS snapshot. During a session the snapshot carries the live prices of schwab-intraday as provisional closes (see 20a and 20b); this evening build replaces them with the official closes.
+- **Operational note:** Stops without writing when a Schwab archive root is missing, so the previous snapshot stays in place. Option-derived fields reach only the owner and NDA reviewers. Reports registry rows that disagree with the GICS snapshot.
 
 ```powershell
 npx tsx scripts/build-desk-snapshot.mts
 ```
 
-### 20a. Schwab live prices every 5 minutes
+### 22. Schwab live prices every 5 minutes
 
 - **ID:** `schwab-intraday`
 - **Mode:** scheduled; **enabled by default:** yes
-- **Cron:** 40,45,50,55 6 * * 1-5; */5 7-12 * * 1-5; 0,5,10,15,20 13 * * 1-5 (every five minutes from 06:40 through 13:20 Pacific, weekdays)
+- **Cron:** 40,45,50,55 6 * * 1-5; */5 7-12 * * 1-5; 0,5,10,15,20 13 * * 1-5
 - **Dependencies:** none
 - **Purpose:** Current prices of every price series (S&P 500 with both listings of dual-class companies, the research companies, SPY, the sector funds) every five minutes of a trading session, so the desk shows live prices and approximate five-minute paths; each run also keeps the Schwab access token fresh.
 - **Input:** Schwab Market Data Production: market hours and batched quotes (about three requests); the local token file; the price-series universe.
-- **Output:** D:\research\alpha-engine\schwab-intraday: `<session>\<HHMM>.json` (compact quotes, HHMM US Eastern), `.raw.json` only at 00/20/40 past the hour, `<session>\bars.json` (five-minute bars), `live.json` (the desk's live prices), `manifest.jsonl`.
+- **Output:** D:\research\alpha-engine\schwab-intraday: <session>\<HHMM>.json (compact quotes), .raw.json only at 00/20/40 past the hour, <session>\bars.json (five-minute bars), live.json, manifest.jsonl.
 - **Destination:** Local only: no production push and no write to the daily price history.
 - **Requirements:** network, driveD
-- **Operational note:** A holiday or a time outside the regular session ends the run without a snapshot. Bars come from consecutive snapshots: open and close are snapshot prices, high and low the day's running extremes when set inside the interval (else the interval's end prices), volume the change in the day's volume. Highs and lows are approximate. Compact snapshots are kept every five minutes, but raw responses are written only at the 20-minute marks; existing raw files are not removed by this change. Sessions accumulate on D: and are never pruned; the desk reads at most five. If another job holds the single execution lane, each intraday job is pending at most once and missed slots advance instead of piling up; a late snapshot keeps its true capturedAt. The refresh token itself still expires seven days after the last browser authorization. `--ignore-hours` with a separate `--root` takes a verification snapshot outside the session.
+- **Operational note:** A holiday or a time outside the regular session ends the run without a snapshot. Bars come from consecutive snapshots: open and close are snapshot prices, high and low the day's running extremes when set inside the interval (else the interval's end prices), volume the change in the day's volume. Highs and lows are approximate. Raw responses remain only at the 20-minute marks; compact snapshots are kept every five minutes. Sessions accumulate on D: and are never pruned; the desk reads at most five. If another job holds the single execution lane, each intraday job is pending at most once and missed slots advance instead of piling up; a late snapshot keeps its true capturedAt. The refresh token itself still expires seven days after the last browser authorization.
 
 ```powershell
 npx tsx worker/schwab-intraday.mts
 ```
 
-### 20b. Desk snapshot with live prices
+### 23. Desk snapshot with live prices
 
 - **ID:** `desk-snapshot-live`
 - **Mode:** scheduled; **enabled by default:** yes
@@ -527,16 +680,16 @@ npx tsx worker/schwab-intraday.mts
 - **Dependencies:** `schwab-intraday`
 - **Purpose:** Rebuild the desk snapshot after each live-price snapshot, with the session's current prices as provisional closes and the time they are as of; also rebuild the shared intraday market summary from the latest session bars.
 - **Input:** Everything desk-snapshot reads, plus D:\research\alpha-engine\schwab-intraday\live.json and the latest session's bars.json and compact snapshots.
-- **Output:** public/reports/desk-snapshot.json and desk-intraday-market.json with their dist copies. The desk shows live as-of times, breadth, SPY/equal weight, sector funds, movers and company paths; after the evening run the official closes replace provisional ones while the last intraday session remains named.
+- **Output:** public/reports/desk-snapshot.json and desk-intraday-market.json with their dist copies, marked with the prices' as-of time and the last session.
 - **Destination:** Local static UI artifacts read by desk.snapshot and desk.intradayMarket; no production write.
 - **Requirements:** mysql, driveD
-- **Operational note:** Live prices count only for a session newer than the stored closes: once the evening run stores the session's official closes, desk-snapshot replaces the provisional ones. The market summary is still rebuilt from the latest stored session bars after that transition, so closed-market views retain their last session. Nothing enters the daily price history.
+- **Operational note:** Live prices count only for a session newer than the stored closes: once the evening run stores the session's official closes, desk-snapshot replaces the provisional ones. The market summary is still rebuilt from the latest session bars, so closed-market views retain the named last session. Nothing enters the daily price history.
 
 ```powershell
 npx tsx scripts/build-desk-snapshot.mts
 ```
 
-### 22a. Prediction-market expectations daily
+### 24. Prediction-market expectations daily
 
 - **ID:** `prediction-markets-daily`
 - **Mode:** scheduled; **enabled by default:** yes
@@ -553,7 +706,7 @@ npx tsx scripts/build-desk-snapshot.mts
 npx tsx worker/prediction-markets-daily.mts --scheduled-style
 ```
 
-### 22b. Standard prices weekly gated refresh
+### 25. Standard prices weekly gated refresh
 
 - **ID:** `std-prices-refresh`
 - **Mode:** scheduled; **enabled by default:** yes
@@ -570,99 +723,330 @@ npx tsx worker/prediction-markets-daily.mts --scheduled-style
 npx tsx ../alpha-engine-lab/src/prices/std-prices-refresh.mts
 ```
 
-### 22b1. Guidance standard daily gated refresh (added 2026-11-24, owner's go)
+### 26. FINRA short interest
 
-- **ID:** `std-guidance-refresh` · **Cron:** 25 2 * * * · **Requirements:** network, mysql, driveD (it starts the local model server itself)
-- **Command:** `npx tsx ../alpha-engine-lab/src/research/guidance/std-guidance-refresh.mts` (`--limit N` releases a run, `--force`, `--no-publish`, `--no-desk`)
-- **Chain:** `npx tsx scripts/build-calendar-addendum.mts` (the quarters and releases since the pinned calendar: paired with their 10-Q or 10-K by the calendar's own rule, or placed one quarter after the last known period end until the report is filed), `guidance-pass2.py queue` and `run` into `guidance-pass2-new` (the local model; Ollama started and stopped for the run), `build_guidance_std.py` with `GUIDANCE_EXTRA`, `GUIDANCE_EXTRA_SESSIONS` and `GUIDANCE_VERSION`, the builder's gates, regression against the published build (no published statement missing, no count lower), pointer `D:/research/alpha-engine/guidance/std/current.json`, desk company files.
-- **Operational note:** the original extractions and the g1.2 rules are pinned; only releases are added. To stop a model run cleanly create an empty file `STOP` in `D:/research/alpha-engine/engine/lab/data/engine/guidance-pass2-new/`. Summary: `worker/.runs/local-generated/std-guidance-refresh.json`.
+- **ID:** `finra-short-interest`
+- **Mode:** scheduled; **enabled by default:** yes
+- **Cron:** 25 6 * * *
+- **Dependencies:** none
+- **Purpose:** Fetch FINRA's twice-monthly short interest files the archive lacks and write the desk's per-company history for every registry company.
+- **Input:** FINRA's public settlement files (the 15th and the last business day of a month, published about seven business days later), the archive and its manifest on D:, and the company registry.
+- **Output:** Raw files unchanged under D:/research/alpha-engine/shortint/finra/raw with manifest hashes, and worker/.runs/desk-short-interest.json (the newest 24 settlements).
+- **Destination:** Local D: archive and a local file read by company.shortInterest and the desk snapshot; no production write and no database write.
+- **Requirements:** network, mysql, driveD
+- **Operational note:** The owner's go of 2026-11-24. Daily, because the publication day is not fixed: a settlement that is not out yet answers 403 or 404 and is asked again the next day (at most a few requests a day, one a second). A stored file is never fetched again or rewritten; each file read is checked against its manifest hash. A missing archive folder stops the run and creates nothing.
 
-### 22b2. Standard fundamentals daily gated refresh (added 2026-11-24, owner's go)
+```powershell
+npx tsx worker/finra-short-interest.mts
+```
 
-- **ID:** `std-fundamentals-refresh` · **Cron:** 12 3 * * * · **Requirements:** network, mysql, driveD
-- **Command:** `npx tsx ../alpha-engine-lab/src/fundamentals/std-fundamentals-refresh.mts` (`--force` builds on unchanged inputs, `--no-publish` builds and compares only, `--no-desk` skips the desk rebuild)
-- **Chain:** the newest filings' own XBRL (`edgar-filings-fetch.mts`, `edgar-filings-parse.py`), an inputs fingerprint (facts table extent, fetched filings, data-set quarters, code, overrides), build into `standard/<rules>-<run id>`, `qa.mts`, `checks.py`, `compare.py` against the published build, regression (same companies, no fewer company-quarters, no last quarter stepping back, nothing removed or broken), pointer `D:/research/alpha-engine/fundamentals/standard/current.json`, desk company files.
-- **Operational note:** the rules stay those of the published build (v3.2); a rules change is a reviewed build by hand, after which the pointer is moved. Summary: `worker/.runs/local-generated/std-fundamentals-refresh.json`.
+### 27. FINRA short interest · Russell 1000
 
-### 22c. Insider standard daily gated refresh (added 2026-11-24, owner's go)
+- **ID:** `finra-short-interest-r1000`
+- **Mode:** scheduled; **enabled by default:** no
+- **Cron:** 25 6 * * *
+- **Dependencies:** none
+- **Purpose:** Keep the current Russell 1000 and former-listed tickers in a separate FINRA short-interest history without changing the registry file or loaded standards.
+- **Input:** The existing FINRA settlement archive, research-universe-r1000-current.json and optional new settlements.
+- **Output:** worker/.runs/r1000-short-interest.json with the newest 24 settlements and every common class.
+- **Destination:** Local D: archive and local r1000 file only; no production, standard-table or registry-file write.
+- **Requirements:** network, driveD
+- **Operational note:** Disabled until Claude accepts phase 3. Existing archive and registry collector behavior remain unchanged; missing settlements are not invented.
 
-- **ID:** `std-insiders-refresh` · **Cron:** 35 3 * * 1-6 (Monday to Saturday; on Sundays `std-insiders-db-load` runs the same refresh with a full build) · **Requirements:** network, mysql, driveD
-- **Command:** `npx tsx ../alpha-engine-lab/src/insiders/std-insiders-refresh.mts` (`--force` rebuilds on an unchanged day, `--no-desk` skips the desk rebuild)
-- **Chain:** form fetch through the last completed session (`edgar-insiders.mts`), build with the calendar extended by the app's SPY sessions since the weekly price refresh, the three acceptance commands, regression against the published build (no filing lost, no table smaller, a plausible number of new filings), staged load and swap (`--supersede-final` names the stored final build), independent live check, final status (`finalize-insiders.mts`), pointer `D:/research/alpha-engine/insiders/std/current.json`, desk company files.
-- **Incremental since 2026-11-25:** the nightly build carries every company whose fingerprint (its filings, owner groups, prices, sessions up to its latest filing, code) equals the published build's over as hard links, recomputes the rest and five carried ones as a check, writes no table files and removes its working spools; the Sunday `--load` build is full. Verified equivalent to a full build on 761,474 filings (handoff 253).
-- **Saved reading of the quarterly sets since 2026-11-25:** every build (nightly and Sunday) replays `D:/research/alpha-engine/insiders/sec-345/reading/<key>/` (2.1 GB: each company's filings from the 83 sets, enriched by the old XML cache and mapped, plus the accession index's input per quarter) instead of reading the sets again. The key hashes the quarters' normalized files, the old cache's manifests and file times, the issuer map, the registry and the reading code; any change makes a fresh reading under a new key (about 2 minutes, once), and old readings are kept. Every file's hash is checked before use; a damaged reading or a folder without its `reading.json` stops the build. `--no-saved-reading` reads as before. Measured 2026-11-24: a build with every company carried over 1.6 minutes (was 9), all recomputed 4 to 6 minutes; equivalent to the old code's build (handoff 254).
-- **Since the first runs (2026-11-24):** the nightly job publishes FILES only (about 10 minutes since the incremental build and the saved reading). The research database is loaded by `std-insiders-db-load` (the same script with `--load`, Sundays 04:10): the staged load of 3.6 million rows took about two and a half hours and would hold the lane through the start of live prices. Forms are read through the completed session before the last one, because the SEC publishes a filing's folder up to a day after its index lists it.
-- **Operational note:** a run with no new session and an unchanged price calendar ends as "unchanged". A failed step stops the chain; before the swap the stored build is untouched, and the pointer names the previous build until the new one is final. A full (Sunday) build folder is about 4.9 GB, a nightly incremental one about 0.5 GB of its own (2.4 GB when every company is recomputed), and nothing is pruned: free space on D: is checked (40 GiB) and retention is the owner's decision. Summary: `worker/.runs/local-generated/std-insiders-refresh.json`.
+```powershell
+npx tsx worker/finra-short-interest.mts --universe research-universe-r1000-current.json --out worker/.runs/r1000-short-interest.json
+```
 
-### 22d. FINRA short interest (added 2026-11-24, owner's go)
+### 28. News: wires, SEC current 8-Ks and market feeds
 
-- **ID:** `finra-short-interest` · **Cron:** 25 6 * * * · **Requirements:** network, mysql, driveD
-- **Command:** `npx tsx worker/finra-short-interest.mts` (`--no-fetch` rebuilds the desk file only, `--dry-run` writes nothing)
-- **Operational note:** asks only for settlement files the archive lacks (the 15th and the last business day of a month, published about seven business days later); a date not out yet is asked again the next day. Stored files are never rewritten and are checked against the manifest hash when read. Output `worker/.runs/desk-short-interest.json` feeds `company.shortInterest` and `scripts/build-desk-snapshot.mts`.
-- **Share of shares sold short** (since 2026-11-26): shares short over the company's share count known at the settlement date, from the desk statements files (fundamentals standard): the newest quarter filed on or before that date and at most 200 days old, its period-end shares outstanding, else its weighted average. All share classes, so not the float; none above 100%, none for the seven companies whose common stock trades under two symbols (Brown-Forman, Berkshire, Fox, Alphabet, Lennar, McCormick, News Corp; FINRA counts one class). 486 of 501 companies on 2026-11-26, median 3.0%. Shown on the company page's Ownership card (with the count and its date on hover) and in the Ownership page's short-interest table.
+- **ID:** `news-feeds-fast`
+- **Mode:** scheduled; **enabled by default:** yes
+- **Cron:** 2-59/5 * * * *
+- **Dependencies:** none
+- **Purpose:** Read the press wires, the SEC's current 8-K list and the market news feeds every five minutes and store every new item with our own first-seen time.
+- **Input:** Public RSS and Atom feeds (GlobeNewswire, PR Newswire, Seeking Alpha, MarketWatch, Benzinga, CNBC, Nasdaq earnings) and the SEC's current 8-K feed through secGet.
+- **Output:** D:/research/alpha-engine/news: raw answers gzipped, items/<UTC date>.jsonl (one row per new item: first-seen and published times, tags, story), state.
+- **Destination:** Local D: archive only; research input; no production write and no database write.
+- **Requirements:** network, driveD
+- **Operational note:** The owner's go of 2026-11-25 ("lets get everything we can"). The feeds hold only their latest 7 to 100 items (PR Newswire's 20 covered under an hour at night), so a run blocked behind a long job can miss items: each feed whose whole answer is new after an earlier fetch counts a gap in state/feeds.json. Copies of one story across outlets share a storyId (same address, same title, or the same words apart from filler words). A failed feed is counted and the run goes on; a missing archive stops it.
 
-### 22f. News feeds (added 2026-11-25, owner's go: "lets get everything we can, decide later based on value")
+```powershell
+npx tsx worker/news-feeds.mts --set fast
+```
 
-- **IDs:** `news-feeds-fast` · **Cron:** 2-59/5 * * * * · **Requirements:** network, driveD; `news-feeds-company` · **Cron:** 10 */3 * * * · **Requirements:** network, mysql, driveD
-- **Command:** `npx tsx worker/news-feeds.mts --set fast` / `--set company --batch 70` (`--dry-run` lists the requests; `--init` created the archive once)
-- **Fast set:** SEC current 8-Ks (through `secGet`), GlobeNewswire, PR Newswire, Seeking Alpha market currents, MarketWatch, Benzinga, CNBC, Nasdaq earnings. **Company set:** Google News, Nasdaq, Seeking Alpha and Yahoo Finance per registry ticker (70 a run, all 502 a day), plus the Fed, BLS and BEA feeds.
-- **Archive** `D:/research/alpha-engine/news`: `raw/<feed>/<UTC date>/` every answer gzipped as received; `items/<UTC date>.jsonl` one row per new item with `firstSeenAt` (when the news was available to us; use it, not `publishedAt`, for point-in-time work), tags (GlobeNewswire tickers and ISINs, SEC filer CIK and 8-K items, the company a per-company feed was asked for) and `storyId`; `mentions/` when a company feed returns an item already stored; `state/` (seen items 45 days, stories 7 days, company rotation, gaps).
-- **Duplicates** (owner: "everybody copies everyone"): an item joins an earlier story when it has the same canonical address, the same normalized title, or the same words apart from filler words (`sameStory`, at least 5 words, 80% shared). Strict on purpose: a missed copy costs a row, a false merge would hide news. SimHash was tried and rejected: on short titles it put two companies' identical headlines closer than true copies.
-- **Gaps:** a fast feed whose whole answer is new after an earlier fetch, and a company feed whose oldest item is newer than our previous ask for that company, are counted in `state/feeds.json` (`gaps`, `gapTickers`). Google News is paced at one request in 8 seconds (it answered 429 faster) and left alone for the rest of a run after a 429; Yahoo one in 3 seconds.
-- **English only** (owner, 2026-11-25: "just english, drop other news, no other languages"): `worker/lib/news-language.ts` decides per item: GlobeNewswire's language code in the address, else the `eld` detector (pinned 2.1.0, its large table) on the title and summary without tickers, numbers, symbols and the outlet name; foreign only with at least four real words, a lead over English of 0.09 or more, and a common word of that language (or a non-Latin script). A foreign item stays in the raw answer, is counted as `notEnglish` per feed in `state/feeds.json` and is not stored. The 105 items of 2026-11-25 it marks foreign were all checked by hand (none English); those stored before the rule are skipped by `news-extract` and `build-desk-news`, the items file itself is not rewritten.
-- **Investing.com** (fast set since 2026-11-26): eight feeds (stock market, company news, analyst ratings, earnings, insider trading, press releases, economy, economic indicators), 10 items each. Their times have no zone and are UTC (checked against GlobeNewswire and the SEC 8-K of the same news); the parser reads a zoneless time as UTC only for a feed marked so, and as unknown for any other feed (before, it took the machine's Pacific time, hence the hours-off times).
-- **Not yet:** Business Wire (its site answers 403 and no list of its feed codes could be read; its industry feeds work but none covers all news), Accesswire (403), Reddit (its public feeds answer 429 or a block page; its API needs an account of the owner's), the FNSPID history (resuming 2026-11-26 after 02:00 local, owner's wish).
-- **GDELT knowledge-graph files** (`gdelt-gkg-files`, since 2026-11-26; Claude's attempt under the owner's permission, AGENTS.md section 3; the old DOC-API collector stays frozen): **Cron:** 6,21,36,51 * * * * · **Requirements:** network, driveD · **Command:** `npx tsx worker/gdelt-gkg.mts --max-files 8` (`--dry-run` lists the slots it would fetch). Static files only: `lastupdate.txt`, then the English GKG file of every 15-minute slot since the last one stored, oldest first, eight a run, two seconds apart; the newest is checked against the size and MD5 that `lastupdate.txt` states. Archive `news/gdelt`: `raw/<UTC date>/<stamp>.gkg.csv.zip` as received; `records/<UTC date>.jsonl`, the articles whose organizations resolve to a company of our index (`CompanyIndex.resolve`, as the reader does), with our first-seen time, GDELT's time, title, tone, themes; `state.json` (last slot, slots answering 404 asked twice more, then gone). First file (01:15Z): 1,032 articles, 126 naming an index company, 64 a followed one; noise seen: the New York Times and Nasdaq named as sources, TV listings, store hours. Not yet read by the news reader or the desk: measured first. Raw files about 425 MB a day; their retention is the owner's decision.
+### 29. News: GDELT knowledge-graph files (static, every 15 minutes)
 
-### 22g. News reading by the local model (added 2026-11-25, owner's go: "run gemma as scheduled job")
+- **ID:** `gdelt-gkg-files`
+- **Mode:** scheduled; **enabled by default:** yes
+- **Cron:** 6,21,36,51 * * * *
+- **Dependencies:** none
+- **Purpose:** Store GDELT's 15-minute English GKG files and keep the articles that name a company of our index, with GDELT's tone, organizations and themes.
+- **Input:** data.gdeltproject.org/gdeltv2/lastupdate.txt and <stamp>.gkg.csv.zip (static files; never the DOC/query API).
+- **Output:** D:/research/alpha-engine/news/gdelt: raw/<UTC date>/<stamp>.gkg.csv.zip as received, records/<UTC date>.jsonl (articles naming an index company, with our first-seen time), state.json (last slot, slots not there).
+- **Destination:** Local D: archive only; research input, not yet read by the news reader or the desk; no production write and no database write.
+- **Requirements:** network, driveD
+- **Operational note:** Claude's GDELT attempt under the owner's permission of 2026-11-25 (AGENTS.md section 3); the old DOC-API collector stays frozen (gdelt-frozen). Two to nine requests a run, two seconds apart. Missed slots are caught up oldest first, eight a run; a slot answering 404 is asked twice more, then listed as gone. The newest file is checked against lastupdate.txt's size and MD5. About 4.4 MB a file, 425 MB a day of raw files: retention is the owner's decision.
 
-- **IDs:** `news-extract` · **Cron:** 4-59/10 * * * * · **Requirements:** gpu, driveD; `news-company-index` · **Cron:** 50 5 * * 0 · **Requirements:** network, mysql, driveD
-- **Command:** `npx tsx worker/news-extract.mts --minutes 3` (`--days N` reaches back further, default 2; `--limit N`; `--dry-run` counts what is left); `npx tsx worker/news-company-index.mts` (`--no-fetch` uses the latest stored SEC list).
-- **Model:** gemma4:12b in Ollama (models stay on C:; `num_ctx` 32768, temperature 0, thinking off, seed 7, the answer schema as the format). Chosen by the bake-off of 2026-11-25 on 300 hand-labelled items (`D:/research/alpha-engine/news/bakeoff`): subject 93.3%, event 79.3%, direction 79.7%, novelty 81.7%, all four 51.3%, about 0.9 s an item. The prompt is pinned by a test (`PROMPT_VERSION` b0f0bc360b718996); a change needs a new bake-off.
-- **What it reads:** items of the last two UTC days, one per story (copies are skipped), newest first, for three minutes a run (about 200 items; about 30,000 a day). The budget keeps the scheduler's single lane free for live prices.
-- **Output** `D:/research/alpha-engine/news/extract/<first-seen UTC date>.jsonl`, one row per item read: the label (subject and other companies as named, event type of 16, direction, novelty new/followup/noise, a fact of at most 20 words), the subject and each other company resolved to CIK and tickers by code (`worker/lib/news-companies.ts`, ties refused), model digest, prompt version, index build time, our extraction time, seconds and tokens. For point-in-time research the item's availability stays its `firstSeenAt`.
-- **Failure rules:** each answer is appended at once, so an interruption loses at most one item; an item without a valid answer is asked once more and then left, its rows kept as the record; three failed calls in a row fail the run (Ollama down); more than 20% unusable answers in a run fail it. The scheduler's preflight fails a GPU job when Ollama does not answer on port 11434.
-- **Company index:** the SEC's company list with tickers (kept as received in `news/lookup/<date>-company_tickers.json`), the K26 Russell 1000 identities with former names, and the registry; written atomically, and a missing source or fewer than 5,000 companies leaves the previous index in place.
-- **Desk files:** `desk-news` (no cron, `dependsOn: news-extract`, requirement driveD) runs `npx tsx scripts/build-desk-news.mts` after every reading run, in about a second: `worker/.runs/desk-news/days/<first-seen UTC date>.json` (stories: copies joined, companies tied with the reason — the model's subject or other company, the SEC filer, the wire's ticker tag, or the company feed that returned it — and the model's reading; today and yesterday rebuilt each run) and `company/<cik>.json` for every registry company (the last 30 days). The desk serves them through `desk.news` (News page, `/desk/news`) and `desk.companyNews` (the company page's News card); the model's readings reach only the owner and NDA reviewers, the server strips them for members.
-- **Followed first:** items tied to a followed company before reading (SEC filer, wire ticker tag, the company a feed was asked for, also through `mentions/`) are read before all others; the list is `news/lookup/followed.json`, written by `news-briefs`. `news-feeds-company` also asks every followed company on each pass, plus the 70 others in rotation (about 16 minutes a pass with 51 followed).
+```powershell
+npx tsx worker/gdelt-gkg.mts --max-files 8
+```
 
-### 22h. News briefs for followed companies (added 2026-11-25, owner's go on the brief plan)
+### 30. News: per-company feeds and macro releases
 
-- **ID:** `news-briefs` · **Cron:** none, `dependsOn: desk-news` (so every ten minutes) · **Requirements:** gpu, driveD
-- **Command:** `npx tsx worker/news-briefs.mts --minutes 4` (`--company TICKER`; `--now ISO` to replay a time; `--dry-run` prints the prompts; `--out DIR` writes a trial without touching the desk copy or the followed list; `--redo-morning` writes the day's morning brief again after a rule change, appended).
-- **Who:** the active watchlists of the owner and of reviewers who accepted the NDA (`user_universe` in alpha_engine, read only; when the database cannot be read the last `followed.json` is used). 51 companies on 2026-11-25. Members' follows get no brief: they never see one.
-- **When (New York time):** a morning brief each weekday from 08:45 of the news since the previous weekday's 16:00 close (Monday's covers the weekend; holidays are written like other days). It waits for the reader until 09:15 while followed stories are unread, then is written anyway with the unread count. Until 20:00 each run adds timed updates when new picked stories have come in (checked every ten minutes, written only when there is news); later news waits for the next morning.
-- **Picked:** SEC filings always; else stories about the company (the model's subject, the SEC filer, or the wire's ticker tag when the model names no other subject) that the reader calls new, or follow-ups of a material kind (results, outlook, analysts, deals, legal, management). Counted, not shown: stories published more than 6 hours before the window (first seen late), about other companies, noise, commentary, other follow-ups, unread. At most 30 a model call (filings, then new, then follow-ups, newest first).
-- **Writing and checks:** gemma4:12b (temperature 0, seed 7) gets the picked stories as S1… (time, outlet, kind, tone, headline, the feed summary) and the company's open stories of the last 72 hours as T1…; it answers a top line and up to 4 points (morning) or up to 3 updates, each citing its items and the thread it continues. Code checks every number and capitalised word of each part against the cited stories' own text (singular/plural, possessives, spelled-out EU/UK/US and small numbers allowed; ordinary words are those the day's summaries write in lower case). A part that fails shows the first source's headline, marked, with the reason; an invalid answer shows the headlines. The price line is written by code from the desk snapshot. The prompts are hashed into `promptVersion`.
-- **Output:** `D:/research/alpha-engine/news/briefs/<New York date>/<cik>.jsonl`, every version appended complete (`morning`, `update`, or `check` when new stories added nothing), with inputs, counts, model digest, Ollama version and prompt version; `worker/.runs/desk-news/briefs/<cik>.json` the latest, served by `desk.companyBrief` (the company page's News card) and `desk.briefs` (the Today page's card, “Briefs | Filings”) to the owner and NDA reviewers only, for 72 hours after the latest version.
-- **Picking rules p3 (stored as `pickVersion`):** also left out as commentary: question headlines, numbered lists and comparison pieces ("…may be the better…", "better buy", "X vs. Y"; p3, after a Fool comparison became "Chevron pays a bigger dividend today"), and results stories while the company is between reports (last report over 10 days ago, next over 14 days ahead, from the desk snapshot; a real early report still comes as an SEC filing); fund holdings, fund flows and insider trades (`insider_ownership`) are counted as holdings, since the company page shows them from the 13F and insider standards. The first versions of 2026-11-25 (p1, no `pickVersion`) were redone with `--redo-morning` and stay in the files.
-- **Article text** (since 2026-11-26, `worker/lib/news-article.ts`): each run first fetches, for at most 75 seconds (and never into the model's last three minutes), the pages of the stories a brief would pick now (each followed company's picks of the last 30 hours), newest first, one request per outlet every 1.5 s, and appends one record per try to `news/articles/<UTC date>.jsonl` (status, reason, text up to 20,000 characters, SHA-256). A text is used only when it has at least 600 characters, shares half of the headline's words and is not a short subscriber page; stored texts are judged again by the current rules. The model then reads the article's first 1,500 characters instead of the feed summary (marked "Article:"), and the checks read exactly that. Not asked: Google News links (a redirect page; 46% of followed stories in the measurement) and nasdaq.com (403); Seeking Alpha opinion pieces are paywalled teasers. Retried only after a network or server error, twice in all. Measured on 192 stories: 17% readable as first fetched, about 29% with Yahoo's large headers allowed; in the first runs 51 of 122 stories given to the model had article text. `counts.texts` in each brief.
-- **Known limits (trials of 2026-11-25; 20 of 51 companies with news, 1 part failed the check in the p2 run):** the text is headlines and feed summaries where no article could be read (Google News gives only the headline); the model can misattribute (a Seeking Alpha contributor's “rating upgrade” written as analysts') or join two true items wrongly (Costco's special dividend and a $30 membership offer) — the check catches neither.
+- **ID:** `news-feeds-company`
+- **Mode:** scheduled; **enabled by default:** yes
+- **Cron:** 10 */3 * * *
+- **Dependencies:** none
+- **Purpose:** Ask Google News, Nasdaq, Seeking Alpha and Yahoo Finance for every followed company (the news briefs' list) and the 70 other registry companies asked longest ago (all 502 within a day), plus the Fed, BLS and BEA release feeds.
+- **Input:** Per-company RSS feeds and the official macro release feeds; the company registry; news/lookup/followed.json.
+- **Output:** The same archive: new items, and mentions/<UTC date>.jsonl when a company's feed returns an item already stored.
+- **Destination:** Local D: archive only; research input; no production write and no database write.
+- **Requirements:** network, mysql, driveD
+- **Operational note:** The owner's go of 2026-11-25. Google News answers 429 when asked faster than about one request in 8 seconds, so it is paced that way and not asked again in a run after a 429 (Yahoo one in 3 seconds); with the 51 followed companies a run takes about 16 minutes. Google News and Seeking Alpha reach back weeks; Yahoo's 20 headlines cover about half a day for a large company, so a company whose whole answer is newer than our previous ask counts a gap (state/feeds.json gapTickers), which shows where to ask more often.
 
-### 22i. Money map: insiders and activists (added 2026-11-26, owner: "schedule the insiders and activists builders nightly")
+```powershell
+npx tsx worker/news-feeds.mts --set company --batch 70
+```
 
-- **IDs:** `flow-insiders` · **Cron:** none, `dependsOn: std-insiders-refresh` (Monday to Saturday after the insider refresh) · **Requirements:** driveD; `flow-activists` · **Cron:** none, `dependsOn: edgar-fetch-daily` · **Requirements:** driveD
-- **Commands:** `npx tsx scripts/build-flow-insiders.mts` (about 10 s) and `npx tsx scripts/build-flow-activists.mts` (about a minute). Outputs `worker/.runs/desk-flows/insiders.json` and `activists.json`, read by `desk.flowsInsiders` and `desk.flowsActivists` (the money map's Insiders and Activists groups).
-- **Insiders** read the insider standard's published build as files (`D:/research/alpha-engine/insiders/std/current.json`), not the research database (loaded only on Sundays). Consumer rules: open-market P and S lines, no flagged or duplicate lines, related owners' repeats counted once; a line that does not read is left out and named (`damagedLines`).
-- **Activists** read the 13D filings the nightly SEC fetch caches; the company is the cover's CUSIP, else the issuer's name against the folder; each accession once; a stake is new, raised, cut, unchanged or below 5% against the same filer's previous filing.
-- **Politicians (added 2026-11-26, owner: "go ahead with the politicians group on the map", then "schedule the politicians builder nightly"):** a nightly chain of four jobs:
-  - `congress-house-daily` (**Cron:** 45 3 * * *; network, driveD): `npx tsx worker/congress-house.mts --daily`, this year's and last year's House index read again (a changed index is stored as a new dated `YYYYFD-<stamp>.zip`, never written over), new PDFs, `summary-daily.json`; about 15 s.
-  - `congress-senate-daily` (after the House job; network, driveD): `npx tsx worker/congress-senate.mts --daily`, the whole eFD index paged at 3 s a request, new reports; about 4 minutes.
-  - `congress-parse-daily` (after the Senate job; driveD): `npx tsx worker/congress-parse.mts --no-combined`, new reports into their per-report checkpoints, no 50 MB combined trades file; about 10 s.
-  - `flow-politicians` (after the parse; driveD): `npx tsx scripts/build-flow-politicians.mts` (about 5 s) → `worker/.runs/desk-flows/politicians.json`, read by `desk.flowsPoliticians`.
-  - Skip rule: in `--daily` mode a report that fails is retried, recorded in `house-todo.jsonl` / `senate-todo.jsonl` and skipped; after five attempts it is not retried; it never fails the run, so the chain goes on. 403/429, three transport failures in a row and a missing D: still stop it.
-  - The builder's base is the accepted K34.1 file (`trades-resolution-20261126T134505Z.jsonl`, SHA-256 checked against its summary); reports parsed since are added from their checkpoints when the parser version is the accepted one (`house-text-v9-pdfplumber-0.11.11`, `senate-html-v1`), resolved with the K34.1 resolution, and counted in `newerReports` (not hand-checked). `--accepted-only` leaves them out. Rules: listed stock resolved to one company (House code `[ST]` or none; `[RS]` awards, options and private holdings left out), no exchanges, misprinted trade dates left out, a row re-filed in a later report of the same member counted once, amounts kept as the reported ranges `[low, high]`, quarters by trade date. Build of 2026-11-26: 48,244 trades in 59 quarters; 1,860 re-filed rows, 47 misprinted dates, 17 other asset codes, 277 exchanges left out.
-- **Data integrity finding (2026-11-26):** one flipped bit (a quote turned `#`, byte 1,914,146) in `companies/49071.jsonl` of the insider build `20261125T124740Z`; the previous build's copy is clean and the other 500 files read. The insider refresh now recomputes a carried file that does not read (lab `dcfa4aa`). A hardware check of the D: drive and the memory is the owner's call.
+### 31. News: the local model reads new items
 
-### 22e. Alpha Vantage analysts' EPS estimates (added 2026-11-25, owner's go)
+- **ID:** `news-extract`
+- **Mode:** scheduled; **enabled by default:** yes
+- **Cron:** 4-59/10 * * * *
+- **Dependencies:** none
+- **Purpose:** Let gemma4:12b read the news stored in the last two days, one item per story and newest first, for three minutes per run: subject, other companies, event type, direction, novelty and a one-line fact; code resolves the names to SEC identities.
+- **Input:** items/<UTC date>.jsonl of the news archive; the local Ollama model gemma4:12b; news/lookup/company-index.json.
+- **Output:** D:/research/alpha-engine/news/extract/<first-seen UTC date>.jsonl: one row per item read, with the model's digest, the prompt version and our extraction time.
+- **Destination:** Local D: archive only; research input; no production write and no database write.
+- **Requirements:** gpu, driveD
+- **Operational note:** The owner's go of 2026-11-25 ("run gemma as scheduled job"); the bake-off of 300 hand-labelled items chose gemma4:12b (subject 93.3%, event 79.3%, direction 79.7%, novelty 81.7%, about 0.9 s an item, so about 200 items a run and 30,000 a day). The three-minute budget keeps the scheduler's one lane free for live prices. The prompt is pinned by a test; changing it needs a new bake-off. An item without a valid answer is asked once more, then left with its rows as the record; three failed calls in a row (Ollama down) fail the run. Needs Ollama running on port 11434.
 
-- **ID:** `alpha-vantage-earnings` · **Cron:** 40 6 * * * · **Requirements:** network, mysql, driveD
-- **Command:** `npx tsx worker/alpha-vantage-earnings.mts` (`--limit N` at most 25, `--dry-run` lists today's tickers without a request; `--init` created the empty archive once)
-- **Source:** Alpha Vantage `EARNINGS` with the owner's free key `ALPHAVANTAGE_API_KEY` in `.env` (never printed or logged; errors never carry the URL). Per reported quarter: consensus EPS (`estimatedEPS`), reported EPS, surprise, report date and time of day; one request returns the whole history (IBM back to 1996). EPS only: no revenue estimates and no history of revisions.
-- **Limits:** 25 requests a day on the free key ([alphavantage.co/premium](https://www.alphavantage.co/premium/), [support](https://www.alphavantage.co/support/)); the collector waits 15 seconds between requests. The first pass over the 502 registry tickers takes 21 days (25 fetched by hand on 2026-11-25); after it, the oldest copies are asked again 25 a day.
-- **Operational note:** archive `D:/research/alpha-engine/estimates/alphavantage/earnings` (`raw/<TICKER>/<date>.json` as received, never rewritten; `manifest.json` with hashes and one line per run). A rate-limit notice stops the run without marking anything; a premium-only notice is an error; a ticker empty under both class separators (BRK.B / BRK-B) is asked again after 30 days; a CIK that no longer matches the stored one stops the run. Research input only; every use is checked first against our own reported EPS and release calendar.
+```powershell
+npx tsx worker/news-extract.mts --minutes 3
+```
 
-### 23. FRED and ALFRED vintage refresh
+### 32. Russell 1000 current universe
+
+- **ID:** `r1000-universe-weekly`
+- **Mode:** scheduled; **enabled by default:** no
+- **Cron:** 20 5 * * 0
+- **Dependencies:** none
+- **Purpose:** Rebuild the current Russell 1000 and still-listed former-company universe with exchange, N-PORT and Schwab common-equity evidence, joiner/leaver reports and count gates.
+- **Input:** K26 membership and companies; edgar-universe.json; SEC company_tickers_exchange.json through the shared client and D: cache; Schwab quotes fields=reference in a separate D: evidence archive.
+- **Output:** worker/research-universe-r1000-current.json and D:/research/alpha-engine/index-membership/russell1000/current-universe/<stamp>.json, including every excluded ticker and reason.
+- **Destination:** Local universe file and D: evidence only; no production, database or app-registry write.
+- **Requirements:** network, driveD
+- **Operational note:** Disabled until Claude accepts the universe. CIK uniqueness, exchange resolution, verified common equity and the same-quarter ±5% gate are mandatory; a failed gate keeps the previous file.
+
+```powershell
+npx tsx scripts/build-r1000-current-universe.mts
+```
+
+### 33. ETF share counts (money flows)
+
+- **ID:** `etf-shares-hourly`
+- **Mode:** scheduled; **enabled by default:** yes
+- **Cron:** 7 * * * *
+- **Dependencies:** none
+- **Purpose:** Capture the shares outstanding of 51 market, sector and industry ETFs every hour: a fund creates or cancels shares when money comes in or goes out, so the change times the price is a real daily money flow (owner's volume-flows plan, 2026-11-28). Hourly captures around the clock also show when each fund's count changes, which settles the trading day a count belongs to.
+- **Input:** Schwab Market Data Production: one batched quotes request (fields quote, fundamental, reference, regular) for the funds in worker/lib/etf-flows.ts; the local token file.
+- **Output:** D:/research/alpha-engine/etf-shares: <UTC date>/<HHMM>Z.raw.json as received, shares.jsonl (one compact row per fund and capture, append only), manifest.jsonl (SHA-256 and funds without a count).
+- **Destination:** Local D: archive only; research input; no production or database write.
+- **Requirements:** network, driveD
+- **Operational note:** About two seconds and one request. A fund without a count is recorded in the manifest and the run continues; an empty answer fails the run. Nothing is deleted.
+
+```powershell
+npx tsx worker/etf-shares.mts
+```
+
+### 34. Schwab 1- and 5-minute history save
+
+- **ID:** `schwab-minute-history-weekly`
+- **Mode:** scheduled; **enabled by default:** yes
+- **Cron:** 0 8 * * 6
+- **Dependencies:** none
+- **Purpose:** Save Schwab's rolling intraday history every Saturday before it rolls off: 1-minute bars reach back about 34 sessions and 5-minute bars about 180 (measured 2026-11-28), and the buy/sell split of volume needs bars of five minutes or less (daily bars only restate the day's move).
+- **Input:** Schwab Market Data Production pricehistory (frequencyType minute, regular session) for every daily price series plus the ETF funds, one request per symbol and bar size, 1 s apart; the local token file.
+- **Output:** D:/research/alpha-engine/schwab-minute/<date>/{1m,5m}/<TICKER>.json as received, manifest.jsonl (candles, first and last bar, SHA-256), todo.json.
+- **Destination:** Local D: archive only; research input; no production or database write.
+- **Requirements:** network, driveD
+- **Operational note:** About 1,110 requests and 18 minutes on Saturday morning, when no market-data job runs. A symbol that fails three attempts goes to todo.json and the run moves on; a rerun on the same date keeps the files already written. Weekly saves overlap by design. Nothing is deleted.
+
+```powershell
+npx tsx worker/schwab-minute-history.mts
+```
+
+### 35. News: company index for name resolution
+
+- **ID:** `news-company-index`
+- **Mode:** scheduled; **enabled by default:** yes
+- **Cron:** 50 5 * * 0
+- **Dependencies:** none
+- **Purpose:** Rebuild the index the news reader resolves company names with: the SEC's company list with tickers, the Russell 1000 identities with former names, and the registry.
+- **Input:** https://www.sec.gov/files/company_tickers.json through secGet (kept as received, one file a day at most); index-membership/russell1000/companies.json (K26); alpha_engine.companies (read only).
+- **Output:** D:/research/alpha-engine/news/lookup/company-index.json (atomic).
+- **Destination:** Local D: only; no production write and no database write.
+- **Requirements:** network, mysql, driveD
+- **Operational note:** Weekly, Sundays. A missing source or an index of fewer than 5,000 companies leaves the previous index in place.
+
+```powershell
+npx tsx worker/news-company-index.mts
+```
+
+### 36. Desk news files
+
+- **ID:** `desk-news`
+- **Mode:** scheduled; **enabled by default:** yes
+- **Cron:** none
+- **Dependencies:** `news-extract`
+- **Purpose:** Rebuild the stories behind the desk's News page and the company news cards after every reading run: copies joined, companies tied, the model's reading added.
+- **Input:** items/, extract/ and mentions/ of the news archive on D:; news/lookup/company-index.json; the desk snapshot's companies as the registry.
+- **Output:** worker/.runs/desk-news: days/<first-seen UTC date>.json (today and yesterday rebuilt each run) and company/<cik>.json for every registry company (the last 30 days).
+- **Destination:** Local static files read by desk.news and desk.companyNews; no production write and no database write.
+- **Requirements:** driveD
+- **Operational note:** About a second a run. A copy seen two or more days after its story is not joined to it. The model's readings reach only the owner and NDA reviewers (the server strips them for members).
+
+```powershell
+npx tsx scripts/build-desk-news.mts
+```
+
+### 37. News briefs for followed companies
+
+- **ID:** `news-briefs`
+- **Mode:** scheduled; **enabled by default:** yes
+- **Cron:** none
+- **Dependencies:** `desk-news`
+- **Purpose:** Write each followed company's morning brief of the news since the previous close (New York weekdays from 08:45) and add timed updates until 20:00 when new picked stories come in; the local model writes, code checks every number and name against the cited stories.
+- **Input:** The desk news day files (stories, ties, the reader's labels); the feed summaries in items/; news/lookup/company-index.json; the desk snapshot (names, the price line); the watchlists of the owner and of NDA reviewers (alpha_engine, read only; the last list when the database is unreachable); gemma4:12b in local Ollama.
+- **Output:** D:/research/alpha-engine/news/briefs/<New York date>/<cik>.jsonl (every version appended, complete); worker/.runs/desk-news/briefs/<cik>.json (the latest, read by desk.companyBrief and desk.briefs); news/lookup/followed.json (the list the reader and the company feeds take first).
+- **Destination:** Local D: archive and local static files; no production write and no database write.
+- **Requirements:** gpu, driveD
+- **Operational note:** The owner's go of 2026-11-25 ("preprocessed news brief … with an hourly add on update … short lived, 2-3 days max"); updates come when news does, checked every ten minutes, not on the hour. Picked: SEC filings, and stories about the company (subject, filer, or the wire's tag) that the reader calls new, or material follow-ups; old, commentary and noise are counted. The morning brief waits for the reader until 09:15 while followed stories are unread. A part that fails the check shows its headline, marked. Briefs show on the desk for 72 hours; the files stay. About 4 seconds a company. Needs Ollama on port 11434.
+
+```powershell
+npx tsx worker/news-briefs.mts --minutes 4
+```
+
+### 38. Alpha Vantage analysts' EPS estimates
+
+- **ID:** `alpha-vantage-earnings`
+- **Mode:** scheduled; **enabled by default:** yes
+- **Cron:** 40 6 * * *
+- **Dependencies:** none
+- **Purpose:** Fetch the analysts' consensus EPS per reported quarter (with the reported EPS, report date and time of day) for 25 registry companies a day: first every company without a stored answer, then the oldest copies again.
+- **Input:** Alpha Vantage's EARNINGS function with the owner's free key (ALPHAVANTAGE_API_KEY in .env, never printed), the company registry, and the archive's manifest on D:.
+- **Output:** Raw answers unchanged under D:/research/alpha-engine/estimates/alphavantage/earnings/raw/<TICKER>/<date>.json and manifest.json (symbol, SHA-256, bytes, quarters, quarters with an estimate, first and last quarter, and one line per run).
+- **Destination:** Local D: archive only; research input; no production write and no database write.
+- **Requirements:** network, mysql, driveD
+- **Operational note:** The owner's go of 2026-11-25. The free key allows 25 requests a day (alphavantage.co/premium and /support); one request returns a company's whole history, so the first pass over the 502 registry tickers takes 21 days (the first 25 were fetched by hand on 2026-11-25). One request every 15 seconds. A rate-limit notice stops the run without marking anything; a premium-only notice stops it with an error. A ticker that is empty under both class separators is asked again after 30 days. A stored answer is never rewritten; a missing archive folder stops the run and creates nothing.
+
+```powershell
+npx tsx worker/alpha-vantage-earnings.mts
+```
+
+### 39. Guidance standard daily gated refresh
+
+- **ID:** `std-guidance-refresh`
+- **Mode:** scheduled; **enabled by default:** yes
+- **Cron:** 25 2 * * *
+- **Dependencies:** none
+- **Purpose:** Add the earnings releases reported since the release calendar was built to the guidance standard: the local model reads the releases it has not read, the standard is rebuilt and published only after its gates and a regression against the published build pass.
+- **Input:** The pinned release calendar and the nightly SEC cache (through scripts/build-calendar-addendum.mts), the cached release exhibits, the original extractions on D:, the standard-price sessions and the app's completed SPY sessions since the weekly price refresh.
+- **Output:** The calendar addendum under D:/research/alpha-engine/engine/events/addendum, the new extraction in guidance-pass2-new, one build folder per changed day under D:/research/alpha-engine/guidance/std, the pointer current.json, rebuilt desk company files and worker/.runs/local-generated/std-guidance-refresh.json.
+- **Destination:** Local D: artifacts only; no production write and no database write.
+- **Requirements:** network, mysql, driveD
+- **Operational note:** The owner's go of 2026-11-24. Uses the local model on the GPU, but does not list the gpu requirement, whose preflight needs Ollama already running: Ollama is started for the run when it is not running and stopped again when this run started it; an Ollama the owner left running is not stopped. At most 60 releases a night (--limit), the rest the next night. A night with no new release and no new session ends as unchanged before the model or the build runs. Releases the model could not read are tried again the next night. The research database is not loaded (its guidance tables are keyed by version). Runs after the nightly SEC fetch.
+
+```powershell
+npx tsx ../alpha-engine-lab/src/research/guidance/std-guidance-refresh.mts
+```
+
+### 40. Standard fundamentals daily gated refresh
+
+- **ID:** `std-fundamentals-refresh`
+- **Mode:** scheduled; **enabled by default:** yes
+- **Cron:** 12 3 * * *
+- **Dependencies:** none
+- **Purpose:** Rebuild the standard fundamentals from the night's SEC facts under the published build's rules and publish the new build only when its QA and checks pass and a comparison with the published build finds nothing removed or broken.
+- **Input:** The local SEC facts table, SEC's financial statement data-set extracts and the newest filings' own XBRL on D:, and the published build.
+- **Output:** One dated build folder per changed day under D:/research/alpha-engine/fundamentals/standard, the pointer current.json, rebuilt desk company files and worker/.runs/local-generated/std-fundamentals-refresh.json.
+- **Destination:** Local D: artifacts only; no production write, no database write (the research database keeps v3.1).
+- **Requirements:** network, mysql, driveD
+- **Operational note:** The owner's go of 2026-11-24. A night with no new facts, filings or code ends as unchanged before building. A failed gate stops the chain and the pointer stays on the previous build. About 12 minutes and 64 MB a build; nothing is pruned. The orchestrator refuses to start when the lab's fundamentals code has uncommitted changes.
+
+```powershell
+npx tsx ../alpha-engine-lab/src/fundamentals/std-fundamentals-refresh.mts
+```
+
+### 41. Russell 1000 standard fundamentals gated refresh
+
+- **ID:** `std-fundamentals-r1000-refresh`
+- **Mode:** scheduled; **enabled by default:** no
+- **Cron:** 12 4 * * *
+- **Dependencies:** `facts-fetch-r1000`
+- **Purpose:** Refresh the accepted 738-company Russell standard with isolated roots and a complete input fingerprint, then publish only after QA, filing checks, comparison, regression, 2,000 point-in-time reads and independent artifact verification pass.
+- **Input:** The committed 738-company universe, local alpha_engine facts, exact 42-accession scope and two documented source gaps, R1000 FSDS summaries, empty overrides, lab code and the accepted r1 with its nine known defects.
+- **Output:** A new r1 stamp per changed run under D:/research/alpha-engine/fundamentals/standard-r1000, a separate current.json pointer, complete source and comparison evidence, and worker/.runs/local-generated/std-fundamentals-r1000-refresh.json.
+- **Destination:** Local D: artifacts and read-only alpha_engine queries only; no production, research-database or S&P-standard write.
+- **Requirements:** network, mysql, driveD
+- **Operational note:** Registered disabled until Claude reviews and enables it. The first publish validates and moves the pointer to the accepted r1; later builds write new stamps and publish only after every gate passes. BWXT and MWH are the only allowed source gaps. A failed gate leaves the previous pointer unchanged. The ordinary S&P refresh and desk files are unchanged. The orchestrator refuses uncommitted fundamentals code.
+
+```powershell
+npx tsx ../alpha-engine-lab/src/fundamentals/std-fundamentals-refresh.mts --r1000
+```
+
+### 42. Insider standard daily gated refresh
+
+- **ID:** `std-insiders-refresh`
+- **Mode:** scheduled; **enabled by default:** yes
+- **Cron:** 35 3 * * 1-6
+- **Dependencies:** none
+- **Purpose:** Read the SEC's Form 3, 4 and 5 filings through the last completed trading session, rebuild the insider standard and publish the new build as files only after its acceptance checks and a regression against the published build pass.
+- **Input:** The SEC's daily form indexes and filing documents since the last quarterly bulk set, the bulk sets and the reviewed predecessor map on D:, the standard-price calendar and prices, and the app's completed daily bars of SPY for the sessions since the weekly price refresh.
+- **Output:** One build folder per run under D:/research/alpha-engine/insiders/std, the pointer current.json, rebuilt desk company files and worker/.runs/local-generated/std-insiders-refresh.json.
+- **Destination:** Local D: artifacts only; no production write, no database write (the research tables are loaded by std-insiders-db-load on Sundays).
+- **Requirements:** network, mysql, driveD
+- **Operational note:** The owner's go of 2026-11-24. Forms are read through the completed session before the last one: the SEC publishes a filing's folder up to a day after its index lists it, so a form reaches the desk on the second morning after it is filed. Monday to Saturday: on Sundays std-insiders-db-load runs the same refresh with a full build. The build is incremental (companies without new filings are carried over as hard links) and replays the saved reading of the quarterly SEC sets in sec-345/reading/<key> instead of reading them again; measured 2026-11-24: 1.6 minutes for a build with every company carried over, 4 to 6 minutes when all are recomputed (after a code change or a standard-price change), about 10 minutes for the whole run with the form fetch and acceptance checks. A run with no new session and an unchanged price calendar ends as unchanged in seconds. A failed step stops the chain with an honest error; before the swap the stored build is untouched, and the pointer names the previous build until the new one is final. Every run keeps its own build folder and nothing is pruned, so D: grows with each build. The orchestrator refuses to start when the lab's insider code has uncommitted changes. Scheduled at 03:35 so its database load starts after the night's other loads.
+
+```powershell
+npx tsx ../alpha-engine-lab/src/insiders/std-insiders-refresh.mts
+```
+
+### 43. Russell 1000 insider filings and price basis
+
+- **ID:** `r1000-insiders-refresh`
+- **Mode:** scheduled; **enabled by default:** no
+- **Cron:** 0 4 * * *
+- **Dependencies:** `edgar-fetch-r1000`
+- **Purpose:** Read the SEC's daily insider forms for the current Russell 1000 universe and write a separate build using the corrected panel and component-aware Yahoo split evidence.
+- **Input:** SEC daily form indexes and documents, research-universe-r1000-current.json, the K31.5 panel and Yahoo split events, shared raw insider archives.
+- **Output:** D:/research/alpha-engine/insiders/r1000/<stamp> and r1000-price-input/<stamp>; no std_insider_* or S&P standard replacement.
+- **Destination:** Local D: artifacts only; no production, research-database or standard-table write.
+- **Requirements:** network, driveD
+- **Operational note:** Disabled until Claude accepts phase 3. Uses the existing SEC parser/builder with a separate registry and roots; no fork of the standard refresh.
+
+```powershell
+npx tsx ../alpha-engine-lab/src/insiders/r1000-insiders-refresh.mts
+```
+
+### 44. Insider standard weekly database load
+
+- **ID:** `std-insiders-db-load`
+- **Mode:** scheduled; **enabled by default:** yes
+- **Cron:** 10 4 * * 0
+- **Dependencies:** none
+- **Purpose:** Bring the research database's insider tables up to the published standard: the same gated refresh as every night, plus a staged load, an independent live check and the stored build's final status.
+- **Input:** As std-insiders-refresh, and the stored build's own folder for a second regression.
+- **Output:** A new build folder, an atomic swap of the std_insider_* research tables after a staged read-back, the pointer current.json and rebuilt desk company files.
+- **Destination:** Local D: artifacts and alpha_research only; no production write and no alpha_engine mutation.
+- **Requirements:** network, mysql, driveD
+- **Operational note:** Sundays only: the load of 3.6 million rows in batches of 500 took about two and a half hours on 2026-11-24 and holds the scheduler's one lane, which on a weekday would delay live prices. A stored final build is replaced only against a passed regression that names it; before the swap the stored tables are untouched.
+
+```powershell
+npx tsx ../alpha-engine-lab/src/insiders/std-insiders-refresh.mts --load
+```
+
+### 45. FRED and ALFRED vintage refresh
 
 - **ID:** `macro-fred-weekly`
 - **Mode:** scheduled; **enabled by default:** yes
@@ -673,13 +1057,30 @@ npx tsx ../alpha-engine-lab/src/prices/std-prices-refresh.mts
 - **Output:** Raw hashes, normalized first-to-current vintage rows and manifest-fred.json from 2000 onward.
 - **Destination:** Normalized vintage rows automatically pushed through macroPoints after exit-ok; raw FRED chunks stay local.
 - **Requirements:** network, driveD
-- **Operational note:** Daily since 2026-11-24 (it ran on Sundays only, so yields, VIX and credit spreads were up to a week old); the job keeps its old id. Its dependent `desk-macro` (`npx tsx scripts/build-desk-macro.mts`) then writes the Today page's macro card, `worker/.runs/desk-macro.json`. The full-vintage refresh preserves sourceHash and realtimeStart/End. Conflicting vintages are rejected with reasons rather than overwritten. Request spacing remains capped at 100 requests per minute.
+- **Operational note:** Daily since 2026-11-24 (it ran on Sundays only, so yields, VIX and credit spreads were up to a week old); the job keeps its old id. The full-vintage refresh preserves sourceHash and realtimeStart/End. Conflicting vintages are rejected with reasons rather than overwritten. Request spacing remains capped at 100 requests per minute.
 
 ```powershell
 npx tsx worker/macro-fred-fetch.mts --group all
 ```
 
-### 24. OFAC daily event refresh
+### 46. Desk macro card
+
+- **ID:** `desk-macro`
+- **Mode:** scheduled; **enabled by default:** yes
+- **Cron:** none
+- **Dependencies:** `macro-fred-weekly`
+- **Purpose:** Write the Today page's macro card from the macro archive: the newest published value of each of its eight FRED series.
+- **Input:** On D:, manifest-fred.json and the normalized vintage files of the card's series.
+- **Output:** worker/.runs/desk-macro.json.
+- **Destination:** Local file read by dashboard.macro; no production write and no database write.
+- **Requirements:** driveD
+- **Operational note:** Runs after every FRED refresh. A series that is not complete in the manifest, or whose newest value in force is not for the manifest's last observation, stops the build and leaves the previous file in place. --dry-run measures without writing.
+
+```powershell
+npx tsx scripts/build-desk-macro.mts
+```
+
+### 47. OFAC daily event refresh
 
 - **ID:** `macro-events-daily`
 - **Mode:** scheduled; **enabled by default:** yes
@@ -696,7 +1097,7 @@ npx tsx worker/macro-fred-fetch.mts --group all
 npx tsx worker/macro-events-fetch.mts --pages 1
 ```
 
-### 25. Macro manifest and availability QA
+### 48. Macro manifest and availability QA
 
 - **ID:** `macro-manifest-qa`
 - **Mode:** scheduled; **enabled by default:** yes
@@ -713,12 +1114,12 @@ npx tsx worker/macro-events-fetch.mts --pages 1
 npx tsx worker/macro-manifest-qa.mts
 ```
 
-### 26. Company macro exposure evidence
+### 49. Company macro exposure evidence
 
 - **ID:** `company-exposure-evidence`
 - **Mode:** scheduled; **enabled by default:** yes
 - **Cron:** none
-- **Dependencies:** `research-series` (it was `research-factors` until that job was retired on 2026-11-24; the builder reads the canonical series, not the factor points)
+- **Dependencies:** `research-series`
 - **Purpose:** Materialize debt, interest, fuel, oil and geography exposure only from aligned canonical SEC evidence.
 - **Input:** Local canonical series and the 50-name research universe.
 - **Output:** company-exposures.json and .md with availability, period alignment, missing and stale flags.
@@ -730,7 +1131,7 @@ npx tsx worker/macro-manifest-qa.mts
 npx tsx scripts/build-company-exposure.mts --universe research-universe-50.json
 ```
 
-### 27. Pilot SEC exposure evidence refresh
+### 50. Pilot SEC exposure evidence refresh
 
 - **ID:** `pilot-exposure-evidence`
 - **Mode:** scheduled; **enabled by default:** yes
@@ -747,26 +1148,24 @@ npx tsx scripts/build-company-exposure.mts --universe research-universe-50.json
 npx tsx scripts/build-pilot-exposure-evidence.mts
 ```
 
-### 28. Availability-anchored macro scenarios
+### 51. Availability-anchored macro scenarios
 
 - **ID:** `macro-scenarios`
 - **Mode:** scheduled; **enabled by default:** yes
 - **Cron:** none
-- **Dependencies:** `macro-manifest-qa`, `company-exposure-evidence`, `pilot-exposure-evidence`; additionally, a complete local exposure-history summary and the Macro Transmission Atlas artifact are required.
+- **Dependencies:** `macro-manifest-qa`, `company-exposure-evidence`, `pilot-exposure-evidence`
 - **Purpose:** Recompute rate, oil, USD and credit scenarios after QA and current SEC exposure evidence.
-- **Input:** Normalized FRED baselines, pilot evidence, company exposures, latest inline-XBRL exposure evidence and atlas records.
-- **Output:** macro-scenarios.json and .md with formulas, filing excerpts, measured atlas responses, provenance and computability status.
+- **Input:** Normalized FRED baselines, pilot evidence and company exposures.
+- **Output:** macro-scenarios.json and .md with formulas, provenance and computability status.
 - **Destination:** Local Scenario Lab only; no production write.
 - **Requirements:** driveD, review
-- **Operational note:** Rate shocks use scheduled latest-10-K maturities plus directly tagged floating debt minus cash when available; the legacy full-repricing bound is retained only as a fallback. Upper bounds and gross exposure are not profit forecasts. Missing or stale evidence remains historical-only or not computable. The cache-only `npx tsx scripts/build-exposure-history.mts` command is a manual prerequisite, not a new collector or scheduler entry.
+- **Operational note:** Upper bounds and gross exposure are not profit forecasts. Missing or stale evidence remains historical-only or not computable.
 
 ```powershell
-npx tsx scripts/build-exposure-history.mts
-npx tsx scripts/build-macro-transmission-atlas.mts
 npx tsx scripts/build-macro-scenarios.mts
 ```
 
-### 29. Historical macro shock calibration
+### 52. Historical macro shock calibration
 
 - **ID:** `shock-calibration`
 - **Mode:** scheduled; **enabled by default:** yes
@@ -783,7 +1182,7 @@ npx tsx scripts/build-macro-scenarios.mts
 npx tsx scripts/build-shock-calibration.mts
 ```
 
-### 30. OFAC first-release macro event study
+### 53. OFAC first-release macro event study
 
 - **ID:** `macro-event-study`
 - **Mode:** scheduled; **enabled by default:** yes
@@ -800,30 +1199,29 @@ npx tsx scripts/build-shock-calibration.mts
 npx tsx scripts/build-macro-event-study.mts
 ```
 
-### 31. Macro Transmission Atlas
+### 54. Macro Transmission Atlas
 
 - **ID:** `macro-transmission-atlas`
 - **Mode:** scheduled; **enabled by default:** yes
 - **Cron:** none
-- **Dependencies:** `macro-event-study`, `research-series` (in place of the retired `research-factors`); additionally, the local complete exposure-history summary is required and its hash is verified.
+- **Dependencies:** `macro-event-study`, `research-series`
 - **Purpose:** Estimate company-level macro transmission with point-in-time SEC exposure, market-model returns and frozen discovery-only OOS evaluation.
-- **Input:** First-release macro event observations, canonical series, daily company and SPY prices, and filing-anchored inline-XBRL exposure history.
+- **Input:** First-release macro event observations, canonical series, daily company and SPY prices.
 - **Output:** macro-transmission-atlas.json and .md with sector FE interactions, event-bootstrap CI95 and OOS metrics.
 - **Destination:** Local research artifact only; no production write or probability promotion.
 - **Requirements:** mysql, driveD, review
-- **Operational note:** Exposure must be available and non-stale at event eligibility. Inline fuel/oil flows use operating income from the same filing and period. Debt burden is a proxy, not a floating-rate share. OOS coefficients are never refit. The history builder is a manual cache-only prerequisite, not another collector.
+- **Operational note:** Exposure must be available and non-stale at event eligibility. Debt burden is a proxy, not a floating-rate share. OOS coefficients are never refit.
 
 ```powershell
-npx tsx scripts/build-exposure-history.mts
 npx tsx scripts/build-macro-transmission-atlas.mts
 ```
 
-### 32. Production UI rebuild
+### 55. Production UI rebuild
 
 - **ID:** `ui-production-build`
 - **Mode:** scheduled; **enabled by default:** yes
 - **Cron:** none
-- **Dependencies:** `schwab-daily-bars`, `schwab-feature-lab`. A child runs only after all of its parents have run since its last run. Until 2026-11-24 the first parent was `analytics-snapshot` (itself after `schwab-daily-bars`); that job and `expectations-report` were retired with the classic view, and no generated TypeScript is compiled into the client any more. The build still copies `public/` into `dist/public`, which the production server reads the report files from. The live prices need no build: the desk re-reads `desk-snapshot.json` whenever it changes.
+- **Dependencies:** `schwab-daily-bars`, `schwab-feature-lab`
 - **Purpose:** Compile newly generated static snapshots and the server into dist for normal production-mode operation.
 - **Input:** Current source and freshly generated report artifacts.
 - **Output:** dist/public and dist/boot.js.
@@ -835,10 +1233,10 @@ npx tsx scripts/build-macro-transmission-atlas.mts
 npm run build
 ```
 
-### 33. Local morning brief
+### 56. Local morning brief
 
 - **ID:** `daily-digest`
-- **Mode:** paused; **enabled by default:** no (paused on 2026-11-24: the owner paused the morning brief and the local model is stopped, so the job failed every morning; its only reader, the classic dashboard, is gone)
+- **Mode:** paused; **enabled by default:** no
 - **Cron:** 15 7 * * *
 - **Dependencies:** none
 - **Purpose:** Summarize the last 36 hours of actual local signals into a short owner brief.
@@ -846,13 +1244,13 @@ npm run build
 - **Output:** One morning digest with model and window metadata.
 - **Destination:** Local probation when INGEST_URL is set; no automatic reviewed production promotion is added by the scheduler.
 - **Requirements:** server, gpu, mysql
-- **Operational note:** SEC facts and crowd comments stay separate. An empty signal window exits successfully without generating filler.
+- **Operational note:** Paused on 2026-11-24: the owner paused the morning brief and the local model is stopped, so the job failed every morning; its only reader, the classic dashboard, is gone. SEC facts and crowd comments stay separate. An empty signal window exits successfully without generating filler.
 
 ```powershell
 npx tsx scripts/daily-digest.mts --hours 36
 ```
 
-### 34. Daily operations health report
+### 57. Daily operations health report
 
 - **ID:** `daily-operations-report`
 - **Mode:** scheduled; **enabled by default:** yes
@@ -869,7 +1267,7 @@ npx tsx scripts/daily-digest.mts --hours 36
 npx tsx scripts/build-daily-operations-report.mts
 ```
 
-### 35. Data health and quarantine
+### 58. Data health and quarantine
 
 - **ID:** `data-health`
 - **Mode:** scheduled; **enabled by default:** yes
@@ -886,7 +1284,24 @@ npx tsx scripts/build-daily-operations-report.mts
 npx tsx scripts/build-data-health.mts
 ```
 
-### 36. Weekly coverage and drift report
+### 59. Run log retention
+
+- **ID:** `run-log-retention`
+- **Mode:** scheduled; **enabled by default:** yes
+- **Cron:** 20 3 * * *
+- **Dependencies:** none
+- **Purpose:** Remove the scheduler's per-run log files older than 14 days.
+- **Input:** worker/.runs/<epoch ms>-<job id>.log files and their modification times.
+- **Output:** One line with the counts and megabytes removed and kept.
+- **Destination:** Local worker/.runs only.
+- **Requirements:** offline computation only
+- **Operational note:** Only files named like a run log are touched. The scheduler log, the server log, state files and run folders stay. --dry counts without deleting.
+
+```powershell
+npx tsx scripts/prune-run-logs.mts --days 14
+```
+
+### 60. Weekly coverage and drift report
 
 - **ID:** `weekly-coverage-report`
 - **Mode:** scheduled; **enabled by default:** yes
@@ -903,7 +1318,7 @@ npx tsx scripts/build-data-health.mts
 npx tsx scripts/build-weekly-coverage.mts
 ```
 
-### 37. Alpha Bridge captain executor
+### 61. Alpha Bridge captain executor
 
 - **ID:** `alpha-bridge-agent`
 - **Mode:** paused; **enabled by default:** no
@@ -920,7 +1335,7 @@ npx tsx scripts/build-weekly-coverage.mts
 npx tsx worker/alpha-bridge-agent.mts
 ```
 
-### 38. 13F holdings and full-book refresh
+### 62. 13F holdings and full-book refresh
 
 - **ID:** `13f-refresh`
 - **Mode:** scheduled; **enabled by default:** yes
@@ -937,7 +1352,7 @@ npx tsx worker/alpha-bridge-agent.mts
 npx tsx scripts/13f-refresh.mts --quarters 4
 ```
 
-### 46. Schwab token keepalive
+### 63. Schwab token keepalive
 
 - **ID:** `schwab-refresh-manual`
 - **Mode:** scheduled; **enabled by default:** yes
@@ -954,7 +1369,143 @@ npx tsx scripts/13f-refresh.mts --quarters 4
 npx tsx worker/schwab-refresh.mts
 ```
 
-### 47. Read-only research reconciliation
+### 64. Money map: insiders
+
+- **ID:** `flow-insiders`
+- **Mode:** scheduled; **enabled by default:** yes
+- **Cron:** none
+- **Dependencies:** `std-insiders-refresh`
+- **Purpose:** Rebuild the money map's Insiders group: per quarter, the largest open-market buyers and sellers of their own company's shares.
+- **Input:** The insider standard's published build as files (D:/research/alpha-engine/insiders/std/current.json), which the nightly gated refresh writes; the research database is not read.
+- **Output:** worker/.runs/desk-flows/insiders.json, read by desk.flowsInsiders.
+- **Destination:** Local file read by the desk; no production write and no database write.
+- **Requirements:** driveD
+- **Operational note:** The owner's request of 2026-11-26. Runs after every insider refresh (Monday to Saturday), in about ten seconds. Consumer rules of the standard: open-market P and S lines, no flagged or duplicate lines, related owners' repeats counted once. A line that does not read is left out and named in the file and the log (damagedLines), never guessed at.
+
+```powershell
+npx tsx scripts/build-flow-insiders.mts
+```
+
+### 65. Congress: House transaction reports
+
+- **ID:** `congress-house-daily`
+- **Mode:** scheduled; **enabled by default:** yes
+- **Cron:** 45 3 * * *
+- **Dependencies:** none
+- **Purpose:** Collect the House members' new periodic transaction reports: this year's and last year's index read again, new PDFs downloaded.
+- **Input:** The House Clerk's public yearly index (YYYYFD.zip) and PTR PDFs, one request a second.
+- **Output:** D:/research/alpha-engine/people/congress/house: a changed index as a new dated ZIP beside the old one (never written over), new PDFs, the year manifests and summary-daily.json.
+- **Destination:** Local raw archive on D:; no production write and no database write.
+- **Requirements:** network, driveD
+- **Operational note:** The owner's request of 2026-11-26 ("schedule the politicians builder nightly"). A report that fails gets its retries, goes to house-todo.jsonl and is skipped; after five attempts it is not retried; it never fails the run (the collector skip rule). About 15 s when nothing is new.
+
+```powershell
+npx tsx worker/congress-house.mts --daily
+```
+
+### 66. Congress: Senate transaction reports
+
+- **ID:** `congress-senate-daily`
+- **Mode:** scheduled; **enabled by default:** yes
+- **Cron:** none
+- **Dependencies:** `congress-house-daily`
+- **Purpose:** Collect the senators' new periodic transaction reports from the Senate's public eFD search.
+- **Input:** Senate eFD public search (the statutory agreement accepted in memory) and the report pages, one request every 3 s.
+- **Output:** D:/research/alpha-engine/people/congress/senate: the index pages of the run, new report HTML (or PDF and images for paper filings), the manifest and summary.json.
+- **Destination:** Local raw archive on D:; no production write and no database write.
+- **Requirements:** network, driveD
+- **Operational note:** Runs after the House job. About 4 minutes (the whole index is paged each night). A report that fails is retried on later nights up to five attempts and stays in senate-todo.jsonl; it never fails the run; 403/429 or three transport failures in a row still stop it.
+
+```powershell
+npx tsx worker/congress-senate.mts --daily
+```
+
+### 67. Congress: parse new reports
+
+- **ID:** `congress-parse-daily`
+- **Mode:** scheduled; **enabled by default:** yes
+- **Cron:** none
+- **Dependencies:** `congress-senate-daily`
+- **Purpose:** Parse the new House PDFs and Senate pages into their per-report checkpoints with the accepted parsers.
+- **Input:** The stored reports on D: and the company index (D:/research/alpha-engine/news/lookup/company-index.json); no network.
+- **Output:** One parsed JSON per new report under house/<year>/parsed and senate/parsed; no combined trades file (a reviewed run writes that).
+- **Destination:** Local files on D:; no production write and no database write.
+- **Requirements:** driveD
+- **Operational note:** Reports already parsed by the same parser version are skipped, so a night without news takes about 10 s. Scanned paper filings are listed, not read.
+
+```powershell
+npx tsx worker/congress-parse.mts --no-combined
+```
+
+### 68. Money map: politicians
+
+- **ID:** `flow-politicians`
+- **Mode:** scheduled; **enabled by default:** yes
+- **Cron:** none
+- **Dependencies:** `congress-parse-daily`
+- **Purpose:** Rebuild the money map's Politicians group: per quarter, the members of Congress with the largest stock trades in our companies.
+- **Input:** The accepted Congress trades (K34.1 resolution file, its SHA-256 checked) plus the reports parsed since, resolved the same way.
+- **Output:** worker/.runs/desk-flows/politicians.json, read by desk.flowsPoliticians (newerReports counts what is not in the accepted file).
+- **Destination:** Local file read by the desk; no production write and no database write.
+- **Requirements:** driveD
+- **Operational note:** The owner's request of 2026-11-26. Listed stock only, amounts as the reported ranges, re-filed rows counted once, restricted-stock awards left out. About 5 s.
+
+```powershell
+npx tsx scripts/build-flow-politicians.mts
+```
+
+### 69. Money map: how it trades
+
+- **ID:** `flow-trading`
+- **Mode:** scheduled; **enabled by default:** yes
+- **Cron:** none
+- **Dependencies:** `schwab-daily-bars`
+- **Purpose:** Rebuild the money map's trading layer and the company pages' trading strip and measured peers after the evening prices: dollar volume per company, sector and market, week by week against each company's usual day, and the ETF money flows from share counts (owner's request of 2026-11-28).
+- **Input:** Local MySQL prices (Schwab daily bars, read only); worker/.runs/desk-flows/overview.json; the newest lab volume-flows peers (D:/research/alpha-engine/flows/daily/<stamp>/peers.json); the daily quote archive and etf-shares.jsonl for ETF share counts.
+- **Output:** worker/.runs/desk-flows/trading.json and trading/<cik>.json, read by desk.flowsTrading and desk.flowsTradingCompany.
+- **Destination:** Local files read by the desk; no production write and no database write.
+- **Requirements:** mysql, driveD
+- **Operational note:** About 20 s. Trading has no direction (a daily bar cannot split buying from selling); the only real money in and out is the ETF share counts. Peers are measured quarterly in the lab (daily_flows.py), not by this job.
+
+```powershell
+npx tsx scripts/build-flow-trading.mts
+```
+
+### 70. Money map: activists (Schedule 13D)
+
+- **ID:** `flow-activists`
+- **Mode:** scheduled; **enabled by default:** yes
+- **Cron:** none
+- **Dependencies:** `edgar-fetch-daily`
+- **Purpose:** Rebuild the money map's Activists group: the Schedule 13D stakes of more than 5% in our companies, per quarter, new, raised, cut or below 5%.
+- **Input:** The 13D filings the nightly SEC fetch keeps under worker/cache/edgar (no download), the CUSIP map of index-membership and the flows overview's companies.
+- **Output:** worker/.runs/desk-flows/activists.json, read by desk.flowsActivists.
+- **Destination:** Local file read by the desk; no production write and no database write.
+- **Requirements:** driveD
+- **Operational note:** The owner's request of 2026-11-26. Runs after the nightly SEC fetch, in about a minute. A filing's company is its cover's CUSIP, else the issuer's name against the folder it sits in; each accession is counted once.
+
+```powershell
+npx tsx scripts/build-flow-activists.mts
+```
+
+### 71. Desk company files
+
+- **ID:** `desk-company-statements`
+- **Mode:** scheduled; **enabled by default:** yes
+- **Cron:** none
+- **Dependencies:** `edgar-fetch-daily`
+- **Purpose:** Rebuild the per-company files behind the desk from the research standards and the nightly SEC cache: statements, guidance history, splits and dividends, holders, insiders, and the filings list with the Today page's feed.
+- **Input:** On D:, the standards' own files (fundamentals, guidance, daily prices, 13F holders, insiders, adjusted earnings), the release calendar, and the manifests the nightly SEC fetch keeps beside the cached documents. The research database is not read.
+- **Output:** worker/.runs/desk-company: one file per company and kind, the cross-company files (insiders-market, guidance-market, screen, filings-latest) and index.json with the versions used and a content hash.
+- **Destination:** Local files read by the desk procedures; no production write.
+- **Requirements:** driveD
+- **Operational note:** Runs after the nightly SEC fetch so the filings list and the Today feed carry yesterday's filings; the standards themselves change only when a new build is accepted. A missing or incomplete source stops the build and leaves the previous files in place. --dry-run measures without writing.
+
+```powershell
+npx tsx scripts/build-desk-company.mts
+```
+
+### 72. Read-only research reconciliation
 
 - **ID:** `research-reconciliation`
 - **Mode:** manual; **enabled by default:** no
@@ -971,7 +1522,7 @@ npx tsx worker/schwab-refresh.mts
 npx tsx scripts/research-reconciliation.mts
 ```
 
-### 48. Fundamental integrity and continuity audit
+### 73. Fundamental integrity and continuity audit
 
 - **ID:** `fundamental-integrity-audit`
 - **Mode:** manual; **enabled by default:** no
@@ -988,7 +1539,7 @@ npx tsx scripts/research-reconciliation.mts
 npx tsx scripts/fundamental-integrity-audit.mts
 ```
 
-### 49. EDGAR coverage and continuity gap analysis
+### 74. EDGAR coverage and continuity gap analysis
 
 - **ID:** `edgar-gap-analysis`
 - **Mode:** manual; **enabled by default:** no
@@ -1005,7 +1556,7 @@ npx tsx scripts/fundamental-integrity-audit.mts
 npx tsx scripts/edgar-gap-analysis.mts
 ```
 
-### 50. Schwab fundamental gap mapping
+### 75. Schwab fundamental gap mapping
 
 - **ID:** `schwab-fundamental-gap-map`
 - **Mode:** manual; **enabled by default:** no
@@ -1022,7 +1573,7 @@ npx tsx scripts/edgar-gap-analysis.mts
 npx tsx scripts/schwab-fundamental-gap-map.mts
 ```
 
-### 51. Per-company EDGAR remediation and Schwab fallback
+### 76. Per-company EDGAR remediation and Schwab fallback
 
 - **ID:** `remediate-company`
 - **Mode:** manual; **enabled by default:** no
@@ -1039,7 +1590,7 @@ npx tsx scripts/schwab-fundamental-gap-map.mts
 npx tsx scripts/remediate-company.mts
 ```
 
-### 54. DoltHub historical option export
+### 77. DoltHub historical option export
 
 - **ID:** `dolthub-export`
 - **Mode:** manual; **enabled by default:** no
@@ -1056,7 +1607,7 @@ npx tsx scripts/remediate-company.mts
 npx tsx worker/dolthub-export.mts
 ```
 
-### 55. DoltHub export validation
+### 78. DoltHub export validation
 
 - **ID:** `dolthub-validate`
 - **Mode:** manual; **enabled by default:** no
@@ -1073,7 +1624,7 @@ npx tsx worker/dolthub-export.mts
 npx tsx worker/dolthub-export-validate.mts
 ```
 
-### 56. Historical option feature materialization
+### 79. Historical option feature materialization
 
 - **ID:** `dolthub-features`
 - **Mode:** manual; **enabled by default:** no
@@ -1090,7 +1641,7 @@ npx tsx worker/dolthub-export-validate.mts
 npx tsx worker/dolthub-features.mts
 ```
 
-### 57. Preregistered option hypothesis research
+### 80. Preregistered option hypothesis research
 
 - **ID:** `dolthub-research`
 - **Mode:** manual; **enabled by default:** no
@@ -1107,7 +1658,7 @@ npx tsx worker/dolthub-features.mts
 npx tsx worker/dolthub-research.mts
 ```
 
-### 58. Expected-move calibration
+### 81. Expected-move calibration
 
 - **ID:** `expected-move-calibration`
 - **Mode:** manual; **enabled by default:** no
@@ -1124,7 +1675,7 @@ npx tsx worker/dolthub-research.mts
 npx tsx worker/dolthub-expected-move.mts
 ```
 
-### 59. Volatility-target historical replay
+### 82. Volatility-target historical replay
 
 - **ID:** `volatility-target-replay`
 - **Mode:** manual; **enabled by default:** no
@@ -1141,7 +1692,7 @@ npx tsx worker/dolthub-expected-move.mts
 npx tsx worker/dolthub-vol-target.mts
 ```
 
-### 60. Stooq price archive import
+### 83. Stooq price archive import
 
 - **ID:** `price-archive-import`
 - **Mode:** manual; **enabled by default:** no
@@ -1152,13 +1703,13 @@ npx tsx worker/dolthub-vol-target.mts
 - **Output:** Upserted daily bars with missing-ticker reporting.
 - **Destination:** Local MySQL; no browser storage credential required.
 - **Requirements:** mysql, driveD, review
-- **Operational note:** Not UI-runnable because the operator must supply and review a real file path. The factor materialization that used to follow it was retired on 2026-11-24.
+- **Operational note:** Not UI-runnable because the operator must supply and review a real file path. Run research-factors afterward.
 
 ```powershell
 npx tsx scripts/import-research-prices-file.mts --file D:\path\to\prices.zip
 ```
 
-### 61. Signals production dry-run
+### 84. Signals production dry-run
 
 - **ID:** `signals-dry-review`
 - **Mode:** manual; **enabled by default:** no
@@ -1175,7 +1726,7 @@ npx tsx scripts/import-research-prices-file.mts --file D:\path\to\prices.zip
 npx tsx scripts/push-local-signals.mts --source edgar --dry
 ```
 
-### 62. Facts production dry-run
+### 85. Facts production dry-run
 
 - **ID:** `facts-dry-review`
 - **Mode:** manual; **enabled by default:** no
@@ -1192,7 +1743,7 @@ npx tsx scripts/push-local-signals.mts --source edgar --dry
 npx tsx scripts/push-local-facts.mts --universe research-universe-50.json --dry
 ```
 
-### 63. Reviewed signals production push
+### 86. Reviewed signals production push
 
 - **ID:** `signals-production-push`
 - **Mode:** blocked; **enabled by default:** no
@@ -1209,7 +1760,7 @@ npx tsx scripts/push-local-facts.mts --universe research-universe-50.json --dry
 npx tsx scripts/push-local-signals.mts --source edgar
 ```
 
-### 64. Reviewed facts production push
+### 87. Reviewed facts production push
 
 - **ID:** `facts-production-push`
 - **Mode:** blocked; **enabled by default:** no
@@ -1226,7 +1777,7 @@ npx tsx scripts/push-local-signals.mts --source edgar
 npx tsx scripts/push-local-facts.mts --universe research-universe-50.json
 ```
 
-### 66. Independent-universe and macro-regime validation
+### 88. Independent-universe and macro-regime validation
 
 - **ID:** `macro-regime-validation`
 - **Mode:** manual; **enabled by default:** no
@@ -1243,7 +1794,7 @@ npx tsx scripts/push-local-facts.mts --universe research-universe-50.json
 npx tsx scripts/macro-validation.mts
 ```
 
-### 67. Sector-neutral portfolio evaluation
+### 89. Sector-neutral portfolio evaluation
 
 - **ID:** `sector-portfolio-evaluation`
 - **Mode:** manual; **enabled by default:** no
@@ -1260,7 +1811,7 @@ npx tsx scripts/macro-validation.mts
 npx tsx scripts/sector-portfolio-eval.mts
 ```
 
-### 68. Sector volatility-target holdout evaluation
+### 90. Sector volatility-target holdout evaluation
 
 - **ID:** `sector-vol-target-evaluation`
 - **Mode:** manual; **enabled by default:** no
@@ -1277,7 +1828,7 @@ npx tsx scripts/sector-portfolio-eval.mts
 npx tsx scripts/sector-vol-target-eval.mts
 ```
 
-### 69. Frozen research protocol validation
+### 91. Frozen research protocol validation
 
 - **ID:** `research-protocol-check`
 - **Mode:** manual; **enabled by default:** no
@@ -1294,7 +1845,7 @@ npx tsx scripts/sector-vol-target-eval.mts
 npx tsx scripts/validate-research-protocol.mts
 ```
 
-### 70. 13F top-300 universe rebuild
+### 92. 13F top-300 universe rebuild
 
 - **ID:** `13f-top300-universe`
 - **Mode:** manual; **enabled by default:** no
@@ -1311,7 +1862,7 @@ npx tsx scripts/validate-research-protocol.mts
 npx tsx scripts/build-13f-top300.mts
 ```
 
-### 71. Research coverage expansion
+### 93. Research coverage expansion
 
 - **ID:** `coverage-expansion`
 - **Mode:** blocked; **enabled by default:** no
@@ -1328,7 +1879,7 @@ npx tsx scripts/build-13f-top300.mts
 Not scheduled — design a 300+ point-in-time universe with departed/delisted names first
 ```
 
-### 72. signals.note migration gate
+### 94. signals.note migration gate
 
 - **ID:** `signals-note-migration`
 - **Mode:** blocked; **enabled by default:** no
@@ -1345,7 +1896,7 @@ Not scheduled — design a 300+ point-in-time universe with departed/delisted na
 Manual reviewed DDL only after backup and restore evidence
 ```
 
-### 73. Schwab OAuth browser authorization
+### 95. Schwab OAuth browser authorization
 
 - **ID:** `schwab-oauth-callback`
 - **Mode:** manual; **enabled by default:** no
@@ -1362,7 +1913,7 @@ Manual reviewed DDL only after backup and restore evidence
 npx tsx worker/schwab-callback.mts
 ```
 
-### 74. Optional ORATS option lane
+### 96. Optional ORATS option lane
 
 - **ID:** `options-orats-optional`
 - **Mode:** blocked; **enabled by default:** no
@@ -1379,7 +1930,7 @@ npx tsx worker/schwab-callback.mts
 Not active — optional worker/options-orats.mts lane requires separately reviewed credentials
 ```
 
-### 75. Legacy cloud ad-hoc job queue
+### 97. Legacy cloud ad-hoc job queue
 
 - **ID:** `cloud-adhoc-jobs`
 - **Mode:** blocked; **enabled by default:** no
@@ -1396,7 +1947,7 @@ Not active — optional worker/options-orats.mts lane requires separately review
 No home cron — legacy /jobs actions require a separate deliberate review
 ```
 
-### 76. MySQL backup and restore gate
+### 98. MySQL backup and restore gate
 
 - **ID:** `mysql-backup-restore`
 - **Mode:** manual; **enabled by default:** no
@@ -1413,7 +1964,7 @@ No home cron — legacy /jobs actions require a separate deliberate review
 npx tsx scripts/prod-backup.mts --full --source-env DATABASE_URL --restore-target SCRATCH_DATABASE_URL
 ```
 
-### 77. Selective AAPL/SPY streaming
+### 99. Selective AAPL/SPY streaming
 
 - **ID:** `schwab-selective-stream`
 - **Mode:** blocked; **enabled by default:** no
@@ -1430,7 +1981,7 @@ npx tsx scripts/prod-backup.mts --full --source-env DATABASE_URL --restore-targe
 Not implemented — M5 only after REST/UI review
 ```
 
-### 78. GDELT collector and backfill
+### 100. GDELT collector and backfill
 
 - **ID:** `gdelt-frozen`
 - **Mode:** frozen; **enabled by default:** no
@@ -1446,71 +1997,6 @@ Not implemented — M5 only after REST/UI review
 ```powershell
 Frozen — no automated or manual GDELT requests
 ```
-
-### 22j. Russell 1000 current universe (added 2026-11-28, K35)
-
-- **ID:** `r1000-universe-weekly` · **Cron:** Sunday 05:20 · **Enabled by default:** no; Claude enables it after acceptance.
-- **Command:** `npx tsx scripts/build-r1000-current-universe.mts` (`SEC_RPS=1` for SEC collection).
-- **Purpose:** Rebuild the current Russell 1000 universe outside the app registry, plus still-listed former members, with one row per CIK and every current common-share class. Later registry joiners drop out automatically; delisted companies leave with the reason recorded and their raw data retained.
-- **Input:** K26 `membership.json` newest quarter and `companies.json`, `worker/edgar-universe.json`, and the SEC `company_tickers_exchange.json` fetched through `secGet` and cached on D:. The same job collects Schwab `quotes?fields=reference` for every K26 candidate into `index-membership/russell1000/security-types/<stamp>.json`, with the exact raw responses and hashes under its `raw/` folder. `worker/r1000-security-types.mts --raw <raw-folder>` replays saved answers without new requests.
-- **Output:** `worker/research-universe-r1000-current.json` (atomic, only after every gate passes) and `D:/research/alpha-engine/index-membership/russell1000/current-universe/<stamp>.json` plus the 10-company review file. Evidence includes source hashes, counts, joiners/leavers and every excluded ticker with its reason.
-- **Gates:** unique CIKs, every ticker resolves in the SEC exchange file and is verified common equity by Schwab (`assetSubType=COE`, or no subtype with a REIT description on a national exchange), nonempty output, and within ±5% of the previous count unless a new N-PORT quarter explains the change. Preferreds, notes, warrants, receipts and unresolved symbols are refused. OTC common lines require an explicit hand-reviewed exception. A failed gate leaves the previous worker file in place. The corrected 2026-11-28 file has 703 companies and SHA-256 `dbb8fa9224007ab024c9d57cb2c3808c5502755937c9db19f08399a993a985ae`.
-- **Destination:** Local universe file and D: evidence only; no production, database, app-registry, scheduler or web change.
-- **Phase 1 jobs, enabled by Claude after accepting commit `c5d254b` (no scheduler restart needed):** `edgar-fetch-r1000` (02:40, after `edgar-fetch-daily`) runs `npx tsx worker/edgar-fetch.mts --universe research-universe-r1000-current.json --from 2019-01-01 --forms 10-K,10-K/A,10-Q,10-Q/A,8-K,8-K/A --metadata-only`; `calendar-addendum-r1000` (02:50, after `edgar-fetch-r1000`) runs `npx tsx scripts/build-calendar-addendum.mts --sets r1000 --out D:/research/alpha-engine/engine/events/addendum-r1000`; `facts-fetch-r1000` (23:50, after `sp500-facts-daily`) runs `npx tsx worker/facts-fetch.mts --universe research-universe-r1000-current.json`.
-- **Phase 1 behavior:** the collectors and their registry defaults are unchanged. The calendar's default sets remain `50,rest,six` and its default output remains `events/addendum`; only the r1000 invocation uses `--sets r1000` and the separate `events/addendum-r1000` manifest. Pinned calendars are never rewritten. SEC traffic uses the shared budget and per-item todo/continue rule. The r1000 EDGAR scope starts 2019-01-01 and includes 10-K/10-Q and amendments for quarter pairing plus 8-K/8-K/A item codes; the addendum reads submission metadata and does not open primary documents or EX-99 files. `scripts/estimate-r1000-edgar-scope.mts --companies 20` measures this scope using only submissions and filing index metadata, with resumable D: checkpoints and no document downloads. `--metadata-only` preserves existing `fetched` flags and fallback document names, adds no primary or exhibit downloads, and leaves the default collector unchanged; acceptance times and item codes already come from submissions. Raw documents can be added later only for a research use that needs them.
-- **Phase 2 jobs (Claude accepted `20261128T234100Z`, then accepted the exact-command reproduction `20261129T011020Z` and enabled all five phase-2 jobs, including `r1000-panel-weekly`, on 2026-11-29; the scheduler restarted 23:47Z on 2026-11-28 and needs no restart for these unchanged commands):** `schwab-fetch-r1000` (weekdays 17:10, after `schwab-fetch-sp500`) runs `worker/schwab-fetch.mts --price-series --universe research-universe-r1000-current.json --skip-market-series --skip-preferences --root D:/research/alpha-engine/schwab-r1000`; `yahoo-actions-r1000-weekly` (Sunday 06:00) runs `worker/yahoo-r1000-actions.mts`; `split-calendar-r1000` (06:20 daily) adds the r1000 universe to `worker/split-calendar.mts` with output `prices/split-calendar-r1000`; `r1000-panel-weekly` (Sunday 06:30) runs `scripts/build-r1000-current-panel.mts --root D:/research/alpha-engine/schwab-r1000 --refresh-registry-actions`; the latter option creates a separate dated registry-actions archive before the build, covering `worker/edgar-universe.json` plus `worker/research-universe-53.json`, deduplicated and excluding only synthetic `*_PRE` lines. `--registry-actions <folder>` pins a complete existing archive for a manual reproduction.
-- **Phase 2 behavior:** Schwab remains market-data only, in a new archive; Yahoo preserves corporate actions and raw daily research evidence with 1.5-second spacing and at most two retries before todo. Registry prices, actions and split-calendar outputs are unchanged. The panel builder uses K31.5 chain/calendar/instrument rules plus the same common-equity gate as the universe and advances `r1000-panel/current.json` only when overlap, membership, Stooq, identity, calendar, chain and security-type checks all pass. It uses the latest dated metadata snapshot, or an explicit `--security-types <file>`, and follows the fresh-universe job. New r1000 sessions supplement the existing `schwab/history-r1000` archive by session: newer bars replace duplicate dates and an invalid newer bar cannot be masked by an older valid one; both files' hashes enter the manifest. When a scoped universe has multiple verified common classes, the Schwab price-series fetch includes every class, not only the company's primary ticker; the current 703-company r1000 universe therefore covers 716 class lines, with no change to the registry default. Completed SPY sessions from `schwab-sp500/pricehistory/SPY.json` extend the standard-price calendar, with the source and added dates recorded in the calendar gate. Prior accepted instrument identities are preferred when their valid common history is available (`--prior-entities <file>` overrides the pointer), so another share class cannot silently replace an accepted series. After fable1's last session, the same company's raw registry Schwab bars and complete Yahoo actions extend the series. Every 2026-10-27..2026-11-10 overlap return differing by more than 0.2 percentage points is listed and the extension starts a new chain ID; no comparable overlap or an omitted session also breaks the chain. The `fable1Extensions` evidence must cover all 497 stale names and the last-five-session member weight without a usable return must be at most 2% on every date, or the pointer stays unchanged. KVUE's last real bar remains 2026-10-30 before its acquisition/delisting evidence; no later prices are inferred. Absence from today's SEC exchange file does not erase a delisted company's listed history: `--security-review <file>` (or the latest `security-types/review/history-review-*.json`) supplies hash-linked evidence for that history and for an OTC line's `listedThrough` cutoff. Unreviewed missing metadata and non-common lines still cannot supply prices. AMC/BWXT and the documented invalid-Schwab-ticker qualifications remain explicit; a failed gate leaves the previous pointer in place.
-- **Phase 2 raw-basis gate:** every Schwab-Yahoo line is compared with daily unadjusted Yahoo closes between Yahoo split events. Nonconstant ratios are listed by segment, with affected current member weight and historical member-weight-days. A flagged segment is rebuilt from Yahoo raw closes, dividends and split factors, with chain IDs at source-basis boundaries, or its missing evidence becomes unusable rather than retaining known-bad arithmetic. A fable1 extension scales only TRC/TRO to the old anchor; provider close and volume stay on their raw basis. Provider-specific screen exclusions are waived on replaced Yahoo sessions or where same-day raw Yahoo/Schwab closes corroborate each other, including outside a flagged segment; retained-Schwab segments do not lose a differing-day exclusion merely because Yahoo was initially selected. Independently contradicted corrected days and the following returns remain excluded and listed. Non-daily Yahoo answers are not valid price evidence. All 699 lines need usable daily comparisons and every flag needs a resolution before the pointer moves. The earlier monthly ROKU response is retained as raw evidence but not used for daily prices; bounded daily ROKU evidence is in `prices/yahoo/r1000-actions-2026-11-28T203851242Z`.
-- **K35.2 standard-dividend gate:** after all existing source/identity/Stooq filtering, every panel company with a read-only `prices/std/daily/<cik>.csv` is checked on each comparable standard ex-dividend return. The standard `trIndex` gross return replaces only TRC; TRO is rebuilt from patched TRC times the accepted panel's own `TRO/TRC` for that day, so the open/close ratio never changes. Later levels are reconstructed only within the same chain; chain IDs, close, volume, membership and all unrelated returns must remain unchanged. Empty standard bars carry events to the next valid index row. Each company/date/dividend/before/after return and level is recorded in `standardPriceDividends`. The gate requires zero TRC misses beyond 0.1 percentage point and preserves every shared company/session's open/close ratio within 1e-9 relative to the accepted baseline (`--dividend-baseline`, defaulting to the current accepted stamp). The independent verifier also compares standard open-to-open returns within 0.2 percentage points wherever the accepted panel already matched. Schwab-Yahoo lines are separately compared with their own Yahoo adjusted-close dividend returns, with both directions reported as diagnostics. Missing/nonconsecutive/broken-chain comparisons stay explicit and unpatched. The wrapper requires the dividend and ratio gates before moving the pointer; no new source or request is needed.
-- **Reviewed source and identity gates:** GSAT and NKTR compare Schwab/Yahoo returns per flagged segment against Stooq; the source with more days within one percentage point wins, ties retain Schwab, and both counts and raw evidence are recorded. The independent Stooq input defaults to the read-only `D:/stooq daily 112826/d_us_txt.zip`, with the November 11 directory as explicit fallback; ZIP entries are read without extraction and their lineage enters the gate. HR's legal identity continues through the 2022 merger, but the ambiguous Legacy-HR vendor history is cut before 2022-07-21 under the reviewed `--source-identity` file. The five added lines use actual Yahoo first-trade dates and their completed full Schwab histories. MSA extends from its preserved recovery through the current Yahoo file. TIGO's 2025-10-08 Stooq disagreement is retained only with a positive Yahoo cash dividend and an adjusted-return match within 0.2 percentage points. The 16 former-S&P names remain a documented post-2024-04-22 price gap, with all filing/accession/item and last-trading evidence in the stamp; no new source or ANSS ETF substitution is allowed without the owner. WBD/QRVO have separate validated delisting endpoints.
-- **K35.1 evidence options:** `worker/yahoo-r1000-actions.mts` accepts comma-separated `--universe` files plus `--out`, `--only` and `--from` for bounded, sequential corporate-action/raw-history evidence, without changing its default request. `worker/schwab-history-backfill.mts` preserves raw empty/no-candle responses with bytes and SHA-256, and does not count them as transport failures. `scripts/fetch-r1000-identity-filings.mts --requests <json>` adds a validated scoped set of primary filings to the existing cached evidence collector; its default screen set is unchanged. The panel accepts explicitly pinned `--full-history`, `--full-history-scope`, `--later-history`, `--source-identity`, `--delisting-review`, `--stooq` and `--stooq-fallback` evidence. Defaults reference the completed five-name Schwab archive, reviewed K35.1 files and read-only Stooq ZIP. These are local research evidence only, with no app/production price write. Raw-response paths, actual dates and the unresolved source gap are in the K35 task file.
-- **Phase 2 freshness:** `SEC_RPS=4 npx tsx scripts/check-r1000-freshness.mts --count 20 --seed 35 --market` draws from all priced members in the latest panel, not only the 703-company universe, and compares fresh SEC submissions/companyfacts, every overlapping cached/fresh Schwab OHLCV field, and the actual panel close against fresh Schwab with a stated 0.1% tolerance. The cached capture time is the latest complete matching-ticker row in that archive's root manifest; missing provenance fails. `provisional bar replaced` requires the same latest session, a cached capture on that session's New York date, a later-New-York-date fresh capture and no older differences. Both values, raw hashes, capture timestamps and the panel difference are retained; older changes remain failures. `--resume <run-folder>` verifies the matching checkpoints and reuses the benchmark only when the panel stamp, panel date and passing benchmark date are unchanged; the manifest's `schwabRequests` is zero on that complete resume. A changed panel or failed benchmark requires a fresh benchmark response.
-- **Phase 3 jobs, both accepted and enabled by Claude on 2026-11-29:** `finra-short-interest-r1000` (06:25 daily) runs `worker/finra-short-interest.mts --universe research-universe-r1000-current.json --out worker/.runs/r1000-short-interest.json`; `r1000-insiders-refresh` (04:00, after `edgar-fetch-r1000`) runs `../alpha-engine-lab/src/insiders/r1000-insiders-refresh.mts` into `insiders/r1000` and `insiders/r1000-price-input`. Claude accepted full-history build `insiders/r1000/20261129T015148Z` after independently confirming every 2026 Form 3/4/5 through 11-27 for NET, LNG and MSTR against live SEC submissions.
-- **Phase 3 behavior:** the SEC insider parser and builder use a separate registry and roots, the gated `r1000-panel/current.json` close and component-aware split indices from each ticker's latest valid Yahoo action file (a failed current attempt cannot replace older valid evidence); no `std_insider_*` table, S&P standard or research-database write. R1000 normalized quarters and saved readings live under `insiders/sec-345-r1000/<registryHash>`, isolated from the S&P reading and from every `--only` scope; the original 83 ZIPs in `insiders/sec-345` are read-only inputs. The no-fetch path disables metadata and ZIP downloads and fails if a local ZIP is absent. FINRA reads and hash-checks the existing archive and writes only the r1000 file, preserving every verified common-share class. A failed filing is preserved in the manifest and todo file and retried before later days on the next run. Only named document failures within 1% of in-scope filings may build, marked `complete_with_todo`; a larger share or a missing actual trading-day index fails. An evidenced SEC non-filing day with no listed index is not a missing index. Only a company with accepted `priceSource=null` (currently AD, CIK 821130) may use an explicit empty price series; missing files for priced companies fail. These rules do not promote an awaiting-QA build.
-
-- **`schwab-fetch-r1000` is cron-only since 2026-11-29 (Claude):** it no longer depends on `schwab-fetch-sp500`. A dependent also runs after every completion of its parent, and the S&P fetch has a 04:30 catch-up every day; on Sundays and Mondays that starts a new UTC-date folder, so the 716-ticker fetch (28 minutes, 0.33 GB with chains) ran again on an unchanged session. Weekdays 17:10 PT is its only trigger now.
-- **Companyfacts jobs and the skip rule (2026-11-29):** `worker/facts-fetch.mts` writes companies that still fail after the second attempt to `worker/.runs/facts-fetch-todo-<universe>.json` and exits with an error only when at least two companies and more than 1% of those checked failed. Bank OZK (no companyfacts at SEC) is the standing entry of the r1000 todo.
-
-### 22k. Volume flows: ETF share counts and minute history (added 2026-11-28, Claude)
-
-The owner asked for volume flows per company, peers, sector and the market, ideally split into buying and selling.
-A daily bar cannot split volume (its estimate is the day's price move restated; agreement with 1-minute bars 0.35),
-so two collectors build the history that can: real ETF money flows and minute bars. Research code and results are in
-the lab, `src/research/flows/`.
-
-- **ID:** `etf-shares-hourly` · **Cron:** every hour at :07 · **Enabled by default:** yes.
-- **Command:** `npx tsx worker/etf-shares.mts`
-- **What it does:** one batched Schwab quote request for the 51 funds of `worker/lib/etf-flows.ts` (market, the eleven
-  sector SPDRs, industry funds). `fundamental.sharesOutstanding` changes in whole creation units (SPY: 50,000 shares)
-  when money enters or leaves; change × the regular-session price is the dollar flow. Schwab's `closePrice` after the
-  session equals the regular close; `lastPrice` includes after-hours trades.
-- **Output:** `D:/research/alpha-engine/etf-shares/<UTC date>/<HHMM>Z.raw.json`, `shares.jsonl`, `manifest.jsonl`.
-- **ID:** `schwab-minute-history-weekly` · **Cron:** Saturday 08:00 · **Enabled by default:** yes.
-- **Command:** `npx tsx worker/schwab-minute-history.mts [--date YYYY-MM-DD] [--only TICKER]`
-- **What it does:** saves Schwab's 1-minute (about 34 sessions back) and 5-minute (about 180 sessions) bars for every
-  daily price series and the ETF funds before they roll off. First save 2026-11-28 (1,110 files, 0 failures).
-- **Output:** `D:/research/alpha-engine/schwab-minute/<date>/{1m,5m}/<TICKER>.json`, `manifest.jsonl`, `todo.json`.
-- **Both:** market data only, D: only, nothing deleted; a failing symbol is recorded and skipped.
-- **ID:** `flow-trading` · **Runs after:** `schwab-daily-bars` · **Enabled by default:** yes.
-- **Command:** `npx tsx scripts/build-flow-trading.mts`
-- **What it does:** the desk's display (owner, 2026-11-28: "flows hall and company page"). Dollar volume per company,
-  sector and market, week by week, against each company's usual day (median of the 20 sessions before the week);
-  ETF money flows per week from the share counts; each company's last 130 sessions and its measured peers.
-- **Output:** `worker/.runs/desk-flows/trading.json` and `trading/<cik>.json`, read by `desk.flowsTrading` and
-  `desk.flowsTradingCompany` (the money map's "How it trades" and the company page's Peers card and trading strip).
-- **Peers** come from the newest lab build `D:/research/alpha-engine/flows/daily/<stamp>/peers.json` (measured
-  co-movement confirmed by a shared industry ETF); refresh them by rerunning `etf_holdings.py` and `daily_flows.py`
-  in the lab after new N-PORT quarters.
-- **Net buying** (added 2026-11-28, owner: "start the buy/sell volume from 5-minute bars"): the same job reads every
-  weekly save under `D:/research/alpha-engine/schwab-minute/` (merged per ticker, a later save wins on the same bar)
-  and splits each session's dollars by the tick rule (`worker/lib/buy-sell.ts`): a bar's dollars are buying when it
-  closed above the previous bar, selling when below. 1-minute bars where a session has at least 150 of them, 5-minute
-  bars otherwise. Fields: per company and week `companies[i][3]`, `market.net`, `sectors[].net`, per company and day
-  `days[i][3]`, the peers' `net`, and `buySell` (first sessions, method). The desk shows it as the map's "Net buying"
-  colouring (`?tc=net`), the sector table and the company page's trading strip. Coverage: the map's companies from
-  2026-03-13 (1-minute from 2026-10-12); the history grows with each Saturday save. Quality (lab
-  `src/research/flows/agreement5m.py`, 18,296 stock-days): the 5-minute reading agrees with the 1-minute one at
-  Spearman 0.58 (same sign 71%); no 5-minute method tested beat 0.63. An estimate, not trade-by-trade data.
 
 ## 6. Daily review checklist
 

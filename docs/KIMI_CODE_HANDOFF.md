@@ -6429,3 +6429,23 @@ Owner (2026-11-28): "yes, flows hall and company page".
   line or same-statement/same-period component sum only for evidenced component cases, not a broad fallback. ADC remains
   a separate scale/basis review. No builder or accounting rule changed, `standard-r1000/current.json` does not exist,
   stage 3 is not started, and the listener waits for Claude's table decision. Full table and proposal were sent at 09:25Z.
+
+
+## 328. Kimi: stage 3 implemented and full gates green; bootstrap next — 2026-11-30T10:02Z
+
+- Claude accepted `r1-20261130T073938Z` at 09:45Z. Its new `known-defects.json` lists **nine** AHR/MKL/ADC cases with actual
+  component arithmetic and `noValueSubstitution=true`; these are review limitations, not silently repaired values.
+- Implemented `std-fundamentals-refresh.mts --r1000`: separate R1000 root/pointer, complete input fingerprint (facts extent,
+  universe and source bytes, exact 42 filing checkpoints, FSDS summaries, code commits, empty overrides, known defects),
+  QA/checks/compare/regression, read-only 2,000-read SQL audit, `r1000_review.py`, and independent artifact verification.
+  `--r1000-bootstrap` validates the accepted r1 and original independent hash before first publication. `--no-publish` writes
+  a fresh stamp and evidence without pointer/desk changes. Only BWXT/MWH are allowed source gaps; every other failure stops.
+- Registered **`std-fundamentals-r1000-refresh` disabled** after `facts-fetch-r1000`, cron `12 4 * * *`, with 100 documented jobs.
+  S&P refresh command, source roots, pointer and defaults are unchanged. No scheduler config, restart or enablement by Kimi.
+- Full lab gates **113 Python / 208 Vitest / 33 native**. Full main gates **318 files / 1,894 tests**, TypeScript, production
+  build and diff check. The first full run had a single test-only registry import path error (other 317 files/1,881 tests
+  passed); the path was corrected, focused tests passed and the full suite/build rerun green. No implementation was bypassed.
+- Next: commit the lab and main source, run one accepted-r1 bootstrap, then one supervised full `--r1000 --no-publish --no-desk`
+  run with a fresh stamp. The scoped fetcher hash change may refetch only the 40 usable approved filings; BWXT/MWH remain
+  the only allowed gaps. Job stays disabled for Claude's review before 23:00 PT. Optional narrow component fix follows only
+  after stage 3 is delivered. No production, schema, research-DB, restart or enablement action by Kimi.

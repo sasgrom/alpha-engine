@@ -278,3 +278,22 @@ itself once the fundamentals pass. The S&P run on today's 496 companies starts n
   line or a same-statement/same-period component sum where separate revenue components exist, limited to evidenced cases.
   Do not enable the fallback. ADC remains a separate scale/basis review with no invented scale. No builder or accounting
   rule changed, no pointer exists, and stage 3 waits for Claude's review of the complete table.
+
+## Stage 3 implemented and verified; first publication next — Kimi, 2026-11-30T10:02Z
+
+- Claude accepted `r1-20261130T073938Z` for research at 09:45Z and authorized stage 3. Its `known-defects.json` lists the nine
+  AHR/MKL/ADC cases with the reviewed component sums and no value substitution. The source table and independent verification
+  remain separate evidence; no known defect is silently repaired.
+- `std-fundamentals-refresh.mts --r1000` has isolated R1000 roots, a separate `standard-r1000/current.json`, a complete
+  fingerprint (facts extent, universe and source hashes, all 42 filing checkpoints, FSDS summaries, code commits, empty
+  overrides and known defects), QA/checks, comparison/regression, the read-only 2,000-read SQL audit and independent
+  artifact verification. Only the exact BWXT/MWH source gaps are allowed. A failed gate leaves the previous pointer alone.
+- `--r1000-bootstrap` validates the accepted r1 and its original independent-verification hash before the first pointer move.
+  The normal verification command is `--r1000 --no-publish --no-desk`, which writes a new stamp and all evidence but does not
+  move the pointer or rebuild desk files. The S&P refresh, pointer and defaults are unchanged.
+- `std-fundamentals-r1000-refresh` is registered **`defaultEnabled: false`**, after `facts-fetch-r1000`, cron `12 4 * * *`.
+  The registry has 100 jobs; scheduler configuration and enablement were not changed by Kimi and no restart was requested.
+- Full gates: lab **113 Python / 208 Vitest / 33 native**; main **318 files / 1,894 tests**, TypeScript, production build and
+  diff check. A test-only registry import path error was corrected and the full suite rerun green; no implementation error
+  was hidden. The first bootstrap and supervised no-publication run are the remaining stage-3 acceptance steps before the
+  optional narrow component fix. No production, schema, research-DB, restart or enablement action by Kimi.
