@@ -440,6 +440,12 @@ npx tsx C:/dev/alpha-engine-lab/src/insiders/insider-acceptance.mts finalize D:/
 npx tsx worker/.runs/k20-g1-compare.mts D:/research/alpha-engine/insiders/std/20261116T163802Z D:/research/alpha-engine/insiders/std/20261116T223552Z
 ```
 
+## 12.1 Reviewed registry-scoped normalizer equivalence — 2026-11-30
+
+`9b107f0` isolated the Russell bulk output by registry without changing `normalizeBulkQuarter`. For the stored S&P registry (`cc2747062cef0c52a2f19d4511c7b22829d176f010ec786560bf192393aff320`, 501 companies / 528 filed CIKs) and the reviewed predecessor map, a separate scratch normalization under HEAD reproduced 2006Q1, 2006Q2 and 2006Q3 byte-for-byte, including the counts. It used existing raw ZIPs with downloads disabled and did not rewrite the S&P archive.
+
+Evidence: `D:/research/alpha-engine/insiders/sec-345-equivalence-20261130T132110Z/equivalence-verification.json`, SHA-256 `3e7c7ac4afe4fe1b82552020f675e7ea2bf149c668fbf1a4d89a0b52209a64f1`. `sameInsiderCode` accepts `8c2a260`'s manifests only at `9b107f0` or when `sec-bulk.mts` is unchanged after that review; a later normalizer change fails the guard again. The regression test also checks the evidence hash.
+
 ## 13. Final acceptance and live evidence — 2026-11-17
 
 Claude accepted artifact `20261116T223552Z` in `20261116-231625-claude-i11-accepted.md`, conditional on the staged
