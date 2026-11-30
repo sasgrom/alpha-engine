@@ -46,6 +46,13 @@ describe("which tickers a run asks for", () => {
     expect(pickTickers(registry, m, "2026-11-25", 25).map(row => row.ticker)).toEqual(["AAA", "CCC", "DDD", "BBB"]);
   });
 
+  it("asks the Russell companies outside the S&P scope only after every other company has an answer", () => {
+    const m = manifest({ BBB: stored(2, "BBB", "2026-11-20") });
+    const later = new Set([1]);
+    expect(pickTickers(registry, m, "2026-11-25", 2, later).map(row => row.ticker)).toEqual(["CCC", "DDD"]);
+    expect(pickTickers(registry, m, "2026-11-25", 25, later).map(row => row.ticker)).toEqual(["CCC", "DDD", "AAA", "BBB"]);
+  });
+
   it("does not ask again on the same day, and leaves an empty ticker alone for 30 days", () => {
     const m = manifest({ AAA: stored(1, "AAA", "2026-11-25"), BBB: { cik: 2, ticker: "BBB", symbol: null, files: [], empty: ["2026-11-10"] }, CCC: { cik: 3, ticker: "CCC", symbol: null, files: [], empty: ["2026-10-01"] } });
     expect(pickTickers(registry, m, "2026-11-25", 25).map(row => row.ticker)).toEqual(["CCC", "DDD"]);

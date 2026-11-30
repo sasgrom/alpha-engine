@@ -172,9 +172,9 @@ export default function CompanyPage() {
             className="desk-button desk-follow"
             style={{ height: 30, marginBottom: 8 }}
             aria-pressed={watch.ciks.has(company.cik)}
-            disabled={watch.busy || watch.isLoading || russellOther}
+            disabled={watch.busy || watch.isLoading}
             onClick={() => (watch.ciks.has(company.cik) ? watch.unfollow(company.cik) : watch.follow(company))}
-            title={russellOther ? "Following covers the registry companies (S&P 500 and research); the other Russell 1000 companies are not in it yet" : watch.error ?? undefined}
+            title={watch.error ?? undefined}
           >
             {watch.ciks.has(company.cik) ? <><Check size={14} aria-hidden="true" /> Following</> : <><Plus size={14} aria-hidden="true" /> Follow</>}
           </button>

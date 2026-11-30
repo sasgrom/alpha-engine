@@ -7,6 +7,7 @@
 import { writeFileSync } from "node:fs";
 import { sql } from "drizzle-orm";
 import { getDb } from "../api/queries/connection";
+import { russellOtherCompanies } from "../worker/lib/schwab-price-series";
 
 /** Hand-tuned GDELT query names; new companies fall back to a cleaned name. */
 const QUERY_OVERRIDES: Record<string, string> = {
@@ -23,7 +24,9 @@ const db = getDb();
 const [rows]: any = await db.execute(
   sql`SELECT cik, ticker, name FROM companies WHERE inUniverse = 1 AND removedAt IS NULL ORDER BY ticker`
 );
-const universe = rows.map((r: any) => ({
+// worker/universe.json keeps the S&P scope: the Russell companies outside it joined the registry on 2026-11-30
+const russellOthers = new Set(russellOtherCompanies().map((company) => company.cik));
+const universe = rows.filter((r: any) => !russellOthers.has(Number(r.cik))).map((r: any) => ({
   cik: r.cik,
   ticker: r.ticker,
   name: r.name,

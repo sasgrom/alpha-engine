@@ -75,7 +75,10 @@ export function allCompanies(snapshot: DeskSnapshot | null | undefined): DeskCom
   return snapshot ? [...snapshot.companies, ...(snapshot.others ?? [])] : [];
 }
 
-/** A Russell 1000 company outside the S&P 500: on the desk by search and its own page, not in the S&P views or the registry. */
+/**
+ * A Russell 1000 company outside the S&P 500: on the desk by search and its own page, not in the S&P views. In the
+ * registry since 2026-11-30, so it can be followed.
+ */
 export function isRussellOther(snapshot: DeskSnapshot | null | undefined, cik: number): boolean {
   return Boolean(snapshot?.others?.some((company) => company.cik === cik));
 }

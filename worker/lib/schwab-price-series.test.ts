@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { schwabDailyBarSeries, schwabFetchPriceSeries, schwabPriceSeries, schwabSymbol } from "./schwab-price-series";
+import { indexScopeCiks, russellOtherCompanies, schwabDailyBarSeries, schwabFetchPriceSeries, schwabPriceSeries, schwabSymbol } from "./schwab-price-series";
 import { SECTOR_ETF_TICKERS } from "./stooq-price-load";
 
 describe("Schwab price-series universe", () => {
@@ -49,6 +49,18 @@ describe("Schwab price-series universe", () => {
     // the registry keeps its own key for a company in both lists (RIVN is a research company and a Russell member)
     expect(daily.find(row => row.ticker === "RIVN")).toEqual(registry.find(row => row.ticker === "RIVN"));
     expect(schwabFetchPriceSeries("research-universe-50.json", false)).toHaveLength(registry.length);
+  });
+
+  it("tells the Russell companies outside the S&P scope apart by the universe files, not by the registry", () => {
+    const others = russellOtherCompanies();
+    const scope = indexScopeCiks();
+    const russell = JSON.parse(readFileSync(new URL("../research-universe-r1000-current.json", import.meta.url), "utf8")) as { cik: number }[];
+    expect(others.length).toBe(new Set(russell.map((row) => Number(row.cik)).filter((cik) => !scope.has(cik))).size);
+    expect(new Set(others.map((row) => row.cik)).size).toBe(others.length);
+    for (const row of others) expect(scope.has(row.cik)).toBe(false);
+    expect(others.find((row) => row.ticker === "LNG")).toMatchObject({ cik: 3570, name: "Cheniere Energy, Inc." });
+    // RIVN is a research company and a Russell member: it keeps the S&P scope
+    expect(others.some((row) => row.ticker === "RIVN")).toBe(false);
   });
 
   it("uses the provider's class-share symbol without changing the registry ticker", () => {

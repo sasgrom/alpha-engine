@@ -21,7 +21,7 @@ export function schwabSymbol(ticker: string): string {
 const universe = (file: string) =>
   JSON.parse(
     readFileSync(path.resolve(import.meta.dirname, "..", file), "utf8")
-  ) as { cik: number; ticker: string; tickers?: string[] }[];
+  ) as { cik: number; ticker: string; tickers?: string[]; name?: string }[];
 
 /**
  * Every series the Schwab daily price jobs cover: every registry company with a price series (the 53-name research
@@ -64,8 +64,36 @@ export function schwabPriceSeries(
   return [...byTicker.values()];
 }
 
-/** The Russell 1000 companies outside the S&P 500 (weekly job r1000-universe-weekly), price series for the desk only. */
+/** The Russell 1000 companies outside the S&P 500 (weekly job r1000-universe-weekly). */
 export const RUSSELL_OTHERS_UNIVERSE = "research-universe-r1000-current.json";
+
+/** The companies of the S&P 500 snapshot and the research source (research-53): the S&P scope of the jobs. */
+export function indexScopeCiks(): Set<number> {
+  return new Set(
+    universe("research-universe-53.json")
+      .concat(universe("edgar-universe.json"))
+      .map((company) => Number(company.cik))
+      .filter((cik) => cik > 0)
+  );
+}
+
+/**
+ * The Russell 1000 companies outside the S&P scope: the desk's `others`, one row per company with its listed ticker.
+ * Since 2026-11-30 they are registry companies too (owner: "Add the Russell companies"), so being in `companies` no
+ * longer tells them apart: a job that keeps the S&P scope leaves these out by this list.
+ */
+export function russellOtherCompanies(): { cik: number; ticker: string; name: string | null }[] {
+  const scope = indexScopeCiks();
+  const seen = new Set<number>();
+  const rows: { cik: number; ticker: string; name: string | null }[] = [];
+  for (const company of universe(RUSSELL_OTHERS_UNIVERSE)) {
+    const cik = Number(company.cik);
+    if (!cik || !company.ticker || scope.has(cik) || seen.has(cik)) continue;
+    seen.add(cik);
+    rows.push({ cik, ticker: company.ticker, name: company.name ?? null });
+  }
+  return rows;
+}
 
 /**
  * The series worker/schwab-daily-bars.mts stores: every series of schwabPriceSeries() plus the Russell 1000 companies
@@ -76,9 +104,8 @@ export const RUSSELL_OTHERS_UNIVERSE = "research-universe-r1000-current.json";
 export function schwabDailyBarSeries(): SchwabPriceSeries[] {
   const series = schwabPriceSeries();
   const known = new Set(series.map((row) => row.ticker));
-  const knownCiks = new Set(universe("research-universe-53.json").concat(universe("edgar-universe.json")).map((company) => Number(company.cik)));
-  for (const company of universe(RUSSELL_OTHERS_UNIVERSE)) {
-    if (!company.cik || !company.ticker || known.has(company.ticker) || knownCiks.has(Number(company.cik))) continue;
+  for (const company of russellOtherCompanies()) {
+    if (known.has(company.ticker)) continue;
     known.add(company.ticker);
     series.push({ ticker: company.ticker, schwabSymbol: schwabSymbol(company.ticker), priceKey: stooqPriceCik(company.cik, company.ticker) });
   }

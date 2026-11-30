@@ -22,6 +22,7 @@ import { getDb } from "../api/queries/connection";
 import { ALPHA_VANTAGE_URL, classifyAnswer, DAILY_LIMIT, pickTickers, SPACING_MS, symbolsFor, type Manifest } from "./lib/alpha-vantage-earnings";
 import { writeJsonAtomic } from "./lib/json-file";
 import { startProgress } from "./lib/progress";
+import { russellOtherCompanies } from "./lib/schwab-price-series";
 
 const arg = (name: string) => { const index = process.argv.indexOf(name); return index > -1 ? process.argv[index + 1] : null; };
 const root = path.resolve(arg("--root") ?? "D:/research/alpha-engine/estimates/alphavantage/earnings");
@@ -45,7 +46,9 @@ const [companies] = await client.query("SELECT cik, ticker FROM companies WHERE 
 await client.end();
 const registry = companies.map(row => ({ cik: Number(row.cik), ticker: String(row.ticker).trim().toUpperCase() }));
 const today = new Date().toISOString().slice(0, 10);
-const todo = pickTickers(registry, manifest, today, limit);
+// the Russell companies outside the S&P scope joined the registry on 2026-11-30: they get their first answers only after
+// every S&P and research company has one
+const todo = pickTickers(registry, manifest, today, limit, new Set(russellOtherCompanies().map(row => row.cik)));
 const prog = startProgress("alpha-vantage-earnings", `${registry.length} registry tickers · ${Object.values(manifest.tickers).filter(entry => entry.files.length).length} stored · today ${todo.length}${dryRun ? " · dry run" : ""}`);
 if (dryRun) {
   prog.done(`dry run · would ask: ${todo.map(row => row.ticker).join(", ")}`);

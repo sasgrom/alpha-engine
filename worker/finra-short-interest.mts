@@ -7,7 +7,8 @@
  * a file already there is never fetched again or rewritten. FINRA publishes a settlement about seven business days
  * later, so a date that answers 403 or 404 is simply not out yet and is asked again on a later run. Public CDN, one
  * request a second, a generic client name, no account. The desk file (worker/.runs/desk-short-interest.json) holds
- * the newest --keep settlements for every registry company FINRA lists.
+ * the newest --keep settlements for every registry company of the S&P scope FINRA lists (the Russell companies outside
+ * it: --universe research-universe-r1000-current.json --out worker/.runs/r1000-short-interest.json).
  *
  * A missing archive folder stops the run (the D: drive may be away): nothing is created in its place.
  */
@@ -19,6 +20,7 @@ import { getDb } from "../api/queries/connection";
 import { buildDeskShortInterest, FINRA_SHORT_INTEREST_URL, parseFinraShortInterest, r1000FinraCompanies, shareCountsFromStatements, shortInterestCandidates, type ShareCount } from "./lib/finra-short-interest";
 import { writeJsonAtomic } from "./lib/json-file";
 import { startProgress } from "./lib/progress";
+import { russellOtherCompanies } from "./lib/schwab-price-series";
 
 const arg = (name: string) => { const index = process.argv.indexOf(name); return index > -1 ? process.argv[index + 1] : null; };
 const root = path.resolve(arg("--root") ?? "D:/research/alpha-engine/shortint/finra");
@@ -80,20 +82,24 @@ const files = names.map((name) => {
   if (createHash("sha256").update(body).digest("hex") !== entry.sha256) throw new Error(`${name} does not match its manifest hash; the desk file was not rebuilt`);
   return parseFinraShortInterest(body.toString("utf8"));
 });
+// The registry run keeps the S&P scope: the Russell companies outside it joined the registry on 2026-11-30 and have
+// their own run (--universe research-universe-r1000-current.json, worker/.runs/r1000-short-interest.json).
+const russellOthers = new Set(universeFile ? [] : russellOtherCompanies().map((row) => row.cik));
 const companies = universeFile
   ? r1000FinraCompanies(JSON.parse(readFileSync(path.resolve("worker", universeFile), "utf8")))
   : await (async () => {
     const client = getDb().$client.promise();
     const [rows] = await client.query("SELECT cik, ticker FROM companies WHERE ticker IS NOT NULL AND ticker <> ''") as [Array<{ cik: number; ticker: string }>, unknown];
     await client.end();
-    return rows;
+    return rows.filter((row) => !russellOthers.has(Number(row.cik)));
   })();
-// share counts from the desk's statements files (fundamentals standard); a company without one gets no share of shares
-const statementsDir = path.resolve("worker/.runs/desk-company/statements");
+// share counts from the desk's statements files (fundamentals standard; the Russell companies' folder second); a company
+// without one gets no share of shares
+const statementsDirs = [path.resolve("worker/.runs/desk-company/statements"), path.resolve("worker/.runs/desk-company-r1000/statements")];
 const shareCounts = new Map<number, ShareCount[]>();
 for (const row of companies) {
-  const file = path.join(statementsDir, `${Number(row.cik)}.json`);
-  if (existsSync(file)) shareCounts.set(Number(row.cik), shareCountsFromStatements(JSON.parse(readFileSync(file, "utf8"))));
+  const file = statementsDirs.map((dir) => path.join(dir, `${Number(row.cik)}.json`)).find((candidate) => existsSync(candidate));
+  if (file) shareCounts.set(Number(row.cik), shareCountsFromStatements(JSON.parse(readFileSync(file, "utf8"))));
 }
 const result = buildDeskShortInterest({ files, companies: companies.map((row) => ({ cik: Number(row.cik), ticker: String(row.ticker) })), builtAt: new Date().toISOString(), shareCounts });
 if (!dryRun) writeJsonAtomic(out, result);

@@ -6677,3 +6677,41 @@ Owner, 2026-11-30: "yes, start the russell desk steps 1-2".
   `b272e0020e9e7e9f4d995c1683d171d1de265fe4b8e349f4cad717b45635cda3`.
 - No production, database write, schema change or model promotion. Next is K38, including Claude's optional MKL/AHR
   component corrections only after K38's own items. K39 must wait for Claude's scoped S&P price-export lab commit.
+
+
+## 336. Claude: Russell companies join the registry; S&P price-build scope; component candidate not enabled — 2026-11-30T23:30Z
+
+- **Owner, 2026-11-30: "Add the Russell companies".** `scripts/seed-r1000-companies.mts --apply` inserted the 702
+  Russell 1000 companies outside the S&P scope into `alpha_engine.companies`: two INSERT IGNORE batches (500 + 202),
+  every row read back, registry 502 -> 1,204, no ticker conflicts. RIVN was already a registry company. Name, SIC,
+  fiscal year end and the exchange of the listed ticker come from the SEC submissions files on D:
+  (`engine/events/sec-submissions`). `sector` and `industry` stay NULL (GICS only), so the desk snapshot keeps them in
+  `others`. Summary: `worker/.runs/local-generated/seed-r1000-companies.json`.
+- **Never identify these companies by registry absence again.** `worker/lib/schwab-price-series.ts` now has
+  `indexScopeCiks()` (research-53 + edgar-universe) and `russellOtherCompanies()` (the r1000 universe outside that
+  scope). Rules by job:
+  - Alpha Vantage asks them only after every other registry ticker has an answer (`pickTickers(..., later)`). Dry run:
+    25 S&P tickers today.
+  - The FINRA registry run excludes them; their own r1000 run stays. Dry run "501 of 502 companies", as before. Share
+    counts also fall back to `desk-company-r1000/statements`.
+  - `export-worker-universe.mts` excludes them.
+  - The news rotation includes them. Never-asked companies sort first, so the rotating slots go to them for about
+    30 hours. After that a non-followed company is asked about every 2.15 days instead of daily (batch 70 every 3 h;
+    followed companies every pass). The job's purpose text "(all 502 within a day)" is now out of date.
+  - The 13F refresh maps their CUSIPs from now on (intended).
+  - Follow works for them: `universe.add` checks the registry, and the company page no longer disables the button.
+- **Lab b07eb22, a trap from this morning's Russell Stooq load.** `export-app-prices.mts` exported every key of
+  `alpha_engine.prices`, so Sunday's `std-prices-refresh` would have built 702 extra companies and changed
+  `std_price_companies`, the S&P insider standard's registry. The refresh now exports only
+  `standardPriceScope(loaded companies, schwabPriceSeries() keys)`. Live check: prices keys 1,219, scope 517 = loaded
+  517, all 702 left out are Russell companies outside the scope, none other.
+- **Component candidate `r1-20261130T133739Z` is not enabled** (review file
+  `fundamentals/review-r1000-components/20261130T2335Z-claude-review.md`):
+  - My morning "regression" verdict on MKL 2020-03-31 was wrong. The printed total of 335,666,000 is right; Products
+    + Services (598,155,000) is Markel Ventures only.
+  - The option adds a cross-basis AHR Q4 2020 later version of 1,126,750,000 (GAHR III reverse merger, 2021-10-01).
+  - Rule: a component sum never replaces a printed total.
+- **To do:** new `docs/TODO.md` with the owner's parked items. First item: the low short-selling share as an engine
+  input (owner: "lets put it for later, record in todo, so we dont forget").
+- Gates: main TypeScript, 319 files / 1,904 tests, build, `git diff --check` pass; lab price test 9/9.
+- Next: scheduler restart when idle (Kimi's K37 changed `desk-company-r1000`); Kimi on K38.
