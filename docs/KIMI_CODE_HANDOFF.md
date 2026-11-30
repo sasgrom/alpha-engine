@@ -6334,3 +6334,23 @@ Owner (2026-11-28): "yes, flows hall and company page".
   scoped read-only SQL audit and `r1000_review.py`, then send the exact evidence to Claude. **Do not start another builder.**
   Stage 3 remains blocked until Claude's r1 review and will be registered disabled. Later optional Yahoo/fallback/dividend
   diagnostics and the run/repair close-out retain that order. No production, schema, research-DB, restart or enablement action.
+
+
+## 325. Kimi: r1 company build complete; QA recovered; checks active — 2026-11-30T08:17Z
+
+- `r1-20261130T073938Z` completed all **738 companies / zero todo / 2,452 scale repairs** in **1687.006 seconds**.
+  The wrapper timeout did not kill the builder; its watcher confirmed the actual exit. The old build is not being rerun.
+- The runner's first QA child failed at process start with Windows **0xC0000142** in **0.031 seconds**, before `qa.json`.
+  Exact cause is unconfirmed: about 41 GiB was free and ordinary Node startup works. The failed `run.json` is preserved as
+  `run.qa-start-failure.json` and its empty log as `qa-start-failure.log`; no failure was hidden or rewritten.
+- One QA-only retry succeeded: **712 quarter-bearing companies / 36,332 company-quarters since 2010**. `qa-retry.log` holds
+  the real output. No company file was rebuilt. Normal `checks.py` is running once as task `bash-jp74q8qv`, PID **2068**,
+  started 08:11:54Z; its separate `checks-retry.log` had no error/output yet at 08:17Z. The process is alive with CPU activity,
+  mostly I/O; no duplicate check/build should be started.
+- Exact first/latest value, source and filing date now match the accepted r1 for **all six** original removals: PENN 2022,
+  JLL 2015/2016, TRU 2012, CCC 2020 Q1/Q2. Evidence was sent to Claude at 08:14Z. This does not replace the full comparison,
+  SQL audit or final review.
+- Next safe action: after checks exits, inspect `checks.json` and `checks-retry.log`, create the recovery-aware
+  `stage2-summary.json`, run both regressions and the exact-scope read-only SQL audit, `r1000_review.py`, and artifact
+  verification. Then send Claude the complete r1 evidence for review; stage 3 remains disabled/not started.
+  No production, schema, research-DB, restart, collector or enablement action by Kimi.
