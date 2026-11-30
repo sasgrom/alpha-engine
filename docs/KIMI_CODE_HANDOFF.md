@@ -6479,3 +6479,34 @@ Owner (2026-11-28): "yes, flows hall and company page".
   tie-outs. Undecidable means basis or missing evidence, not correctness. No rule or pointer changed.
 - Next in the owner's order: special-dividend and ONTO audit, then the R1000-only component option with an S&P-neutral
   default-off control, then close-out. No component code has been started.
+
+## 330. Claude: portfolio tests under the owner's rule; stage 3 accepted and enabled; DTB3 — 2026-11-30T11:15Z
+
+- **Stage 3 accepted.** `r1-20261130T102812Z`: all 712 company files are byte-identical (SHA-256 per file) to the
+  accepted `r1-20261130T073938Z`; compare file 0 changed / 0 removed / 0 broken; no publish, no DB write, no pointer move.
+  `std-fundamentals-r1000-refresh` enabled in `worker/.runs/operations-config.json` (`12 4 * * *`; backup
+  `.bak-20261130-r1000refresh`). Scheduler restarted when idle at 03:07 PT (11:07Z): one scheduler, 100 registered jobs,
+  lock taken over from pid 18996. First scheduled run 04:12 PT today.
+- **FRED `DTB3`** (3-month Treasury bill) added to `worker/lib/macro-sources.ts` (rates group, channel
+  `treasury_bill_3m`), test updated (23 series). Fetched once by hand: `npx tsx worker/macro-fred-fetch.mts --series DTB3`,
+  94,673 vintage rows (2000-01-03 → 2026-11-25), errors 0, manifest 23/23 complete. Local only; no production sync.
+  The daily `macro-fred-weekly` job keeps it current from now on.
+- **Portfolio tests** (owner's rule: $10M, size weights, quarterly, 10% cap; cash in bills, owner's request): lab
+  `src/engine2/portfolio/` commits f942a8f, d66eea9, d0eedf8, 62be94d; findings `docs/findings-portfolio-2026-11-30.md`
+  (886e8c7); results `D:/research/alpha-engine/engine/portfolio/`. Each test's rules were committed before it ran.
+  - Pooled engine p5: R and N equal random selections (S&P and Russell); the ceiling F +1.2 to +3.1%/yr, beats all 200
+    random lists. Holding the left-out weight in bills loses in every case, F included.
+  - Custom list (fewest wrong buy calls in falling markets, chosen point in time): no list passes, most worse than random
+    (S&P R best fifth $19.31M vs pool $26.61M, 94% of random lists at or above). The lists exclude AAPL/AMZN/GOOGL/META/TSLA
+    in all 29 quarters.
+  - Smaller companies (Russell outside the S&P): insider buying = random (48%; cluster 96%); low short-sale share passes
+    the pre-set bar (lowest fifth $25.96M vs index $19.90M, 2%; leave out the most-shorted fifth +0.99%/yr t 1.8, 3%), but
+    post-hoc the lowest-fifth lead rests on five names (without them +1.0%/yr t 0.4): weak candidate.
+  - Hourly Stooq bars vs 1-minute net buying: weekly Spearman 0.43 (needed 0.5) → no net-buying history before 2026-03;
+    the net-buying portfolio test was not run.
+- **Peers rebuilt on the accepted panel:** lab `daily_flows.py --panel .../20261129T162438Z` →
+  `D:/research/alpha-engine/flows/daily/20261130T105711Z` (latest quarter: 874 of 922 companies' peers unchanged, the rest
+  reorderings and newly measured names). The evening `flow-trading` job picks it up as the newest build.
+- Gates: `npm run check` clean, `npm test -- --run` 318 files / 1,895 tests, `npm run build` passes, `git diff --check` clean.
+- Next: check the 04:12 PT Russell refresh's first scheduled run; Russell on the desk (company pages from the Russell
+  standard: statements carry over, the other parts have gaps, see the morning report); morning report to the owner.

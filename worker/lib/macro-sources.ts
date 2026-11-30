@@ -17,6 +17,7 @@ export const MACRO_SERIES: MacroSeriesDefinition[] = [
   { seriesId: "DFF", group: "rates", channel: "effective_federal_funds" },
   { seriesId: "FEDFUNDS", group: "rates", channel: "effective_federal_funds_monthly", notes: "Monthly effective federal funds rate; distinct from DFF daily observations." },
   { seriesId: "MORTGAGE30US", group: "rates", channel: "mortgage_30y" },
+  { seriesId: "DTB3", group: "rates", channel: "treasury_bill_3m", notes: "3-month Treasury bill, secondary market, discount basis; the cash rate of the research portfolio tests." },
   { seriesId: "DCOILWTICO", group: "oil", channel: "wti_spot" },
   { seriesId: "DCOILBRENTEU", group: "oil", channel: "brent_spot" },
   { seriesId: "DTWEXBGS", group: "usd", channel: "fed_broad_dollar" },

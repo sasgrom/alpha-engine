@@ -68,7 +68,7 @@ Includes ICE BofA investment-grade and high-yield OAS. FRED currently notes that
 npx tsx worker/macro-fred-fetch.mts --group volatility
 ```
 
-Includes the CBOE VIX close (`VIXCLS`) as a separate `volatility` / `vix_close` channel. It is not silently included in rates. The registry now expects **22 series** for a complete manifest, QA and Daily Operations coverage. The four Event Study series (`DGS10`, `DCOILWTICO`, `DTWEXBGS`, `BAMLH0A0HYM2`) and Shock Calibration inputs are unchanged.
+Includes the CBOE VIX close (`VIXCLS`) as a separate `volatility` / `vix_close` channel. It is not silently included in rates. The registry now expects **23 series** for a complete manifest, QA and Daily Operations coverage (22 until 2026-11-30, when `DTB3`, the 3-month Treasury bill on the secondary market, was added to the rates group as the cash rate of the research portfolio tests; first fetch 94,673 vintage rows from 2000, manifest 23/23 complete). The four Event Study series (`DGS10`, `DCOILWTICO`, `DTWEXBGS`, `BAMLH0A0HYM2`) and Shock Calibration inputs are unchanged.
 
 ### Inflation
 
