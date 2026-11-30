@@ -47,7 +47,7 @@ const pilot = {
   productionWrite: false, databaseWrite: false, pointerMoved: false,
 };
 writeJsonAtomic(pilotFile, pilot, true);
-const env = { ...process.env, STANDARD_DIR: standardDir, STANDARD_OVERRIDES: overrides };
+const env = { ...process.env, STANDARD_DIR: standardDir, STANDARD_OVERRIDES: overrides, ...(all ? { STANDARD_STATEMENT_FALLBACK: "1" } : {}) };
 const timings: Record<string, number> = {};
 const run = (name: string, command: string, args: string[]) => {
   const started = Date.now();

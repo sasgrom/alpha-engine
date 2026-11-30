@@ -199,3 +199,33 @@ itself once the fundamentals pass. The S&P run on today's 496 companies starts n
   `EDGAR_FILINGS` is the common environment option, and the build/SQL audit use it. Defaults and the existing S&P source
   folder remain unchanged. Scoped failures are recorded in `scope-fetch.json` and exit nonzero. Focused option tests 3/3
   and a parser fixture pass. The actual filing run, new stamp and final follow-up gates are pending.
+
+## Refreshed r1 S&P safety boundary — Kimi, 2026-11-29
+
+- A nonempty income-statement tag set with no usable value may fall back to the field's main tags only when the builder receives
+  `STANDARD_STATEMENT_FALLBACK=1`. `scripts/run-r1000-standard-pilot.mts --all` explicitly sets it; the default builder,
+  pilot and ordinary S&P nightly refresh do not. This is the repair for the six removed r1 revenue values, not a new S&P rule.
+- The first control with fallback enabled changed 47 of 500 published company files and is preserved at
+  `D:/research/alpha-engine/fundamentals/standard-control/v3.2-20261129T064820Z`; its published pointer was not moved.
+  It has 11 added and 76 changed values, zero removals and zero broken filing matches. Verification SHA-256 is
+  `eb6fe093fd32514685b5ec6d4f04f35b22ba828201cc5d067f20172f66ba292a`; all 47 cases were reported to Claude.
+- The separate default-off control `standard-control/v3.2-20261129T070223Z` built all 502 index companies with published
+  overrides and default source roots. All 500 company files are byte-identical; both comparison directions have zero added,
+  removed, changed, broken or company-only outcomes. `two-way-verification.json` SHA-256 is
+  `ca9561e542143e2a495f1a57d0497abef1478714be57ec72a20b1206d64f57f7`. The reverse comparison used a separate D: copy,
+  never the published stamp. The lab commit is `3f444f50092805251b2b5787610c3869ab58a68b`; its code fingerprint moves
+  the S&P nightly into a rebuild, whose subsequent `v3.2-20261129T131948Z` publication passed with zero removals/breakage.
+
+## Refreshed r1 delivery and current inputs — Kimi, 2026-11-30T07:36Z
+
+- Full gates pass: lab **113 Python / 201 Vitest / 33 native Node** tests; main **318 files / 1,886 tests**, TypeScript,
+  production build and diff check. The later shared-lab panel commit `2d24c93` is outside `src/fundamentals`, which is clean.
+  Claude's handoff records the 03:12 PT preflight refusal caused by Kimi's previously uncommitted fundamentals files, his
+  byte-verified commit, and the subsequent successful S&P refresh. That operational failure is not hidden or counted as a pass.
+- The regenerated universe still contains exactly **738** CIKs, now anchored to accepted panel `20261129T162438Z` and published
+  S&P standard `v3.2-20261129T131948Z`. The current panel pointer SHA-256 is
+  `23c5e28589caf227df2466d6cc5bd343c6c630789931fe8884938b758aed085c`; its entities SHA-256 is
+  `cd875d1303ef43d40acd631dc20632838a2f70b710f9c5d22cd57d60602b56b9`.
+- The next action is one corrected all-company r1 with the explicit fallback, the R1000 FSDS root and exactly the approved
+  filing archive; comparison/regression, read-only SQL audit and review follow. BWXT/MWH remain source gaps; AIV/JBS remain
+  freshness limitations. No stage-3 registration or pointer move precedes Claude's review.

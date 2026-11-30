@@ -6275,3 +6275,41 @@ Owner (2026-11-28): "yes, flows hall and company page".
 - Open: Kimi silent since 2026-11-29 07:10Z with K36 unfinished (corrected r1 stamp with the fallback option, my review,
   stage 3) and uncommitted main-repo files of its own; ONTO's two January 2007 cells; the special-dividend double count
   in the S&P extension is corrected only where the standard prices have the ex-date.
+
+
+## 323. Kimi: S&P-neutral fallback delivered; corrected R1000 r1 announced — 2026-11-30T07:38Z
+
+- **Default-off S&P control passes.** `fundamentals/standard-control/v3.2-20261129T070223Z` built all 502 index companies;
+  all **500/500 company files are byte-identical** to then-published `v3.2-20261128T113626Z`. Both `compare.py` directions,
+  the reverse into a separate D: copy, have **zero added, removed, changed, broken or company-only** outcomes. Verification
+  SHA-256 `ca9561e542143e2a495f1a57d0497abef1478714be57ec72a20b1206d64f57f7`; builder SHA-256
+  `29dee477883a70ca73d47d094af090b72889c7a672abd991a4e77db77fad89ce`, selection helper
+  `ee402a4ec31ee8a618cdb278315ac7e99c711bce3d184bf32ca3026112834c53`. The published pointer was untouched by the control.
+- The rejected fallback-on control `064820Z` remains preserved, including every company hash and both comparisons: **47/500**
+  files differ; forward **11 added / 76 changed / 0 removed / 0 broken**. Verification SHA-256
+  `eb6fe093fd32514685b5ec6d4f04f35b22ba828201cc5d067f20172f66ba292a`. Numeric effects are revenue 11 added/42 changed,
+  grossProfit 19 changed and opex 15 changed; source-only byte differences also exist. All 47 companies were sent to Claude.
+  `STANDARD_STATEMENT_FALLBACK=1` is now explicit, default-off, and set only by `run-r1000-standard-pilot.mts --all`.
+- **Gates completed:** lab **113 Python / 201 Vitest / 33 native Node**; main TypeScript, **318 files / 1,886 tests**, production
+  build and diff check. Focused selection/basis/scope tests pass. The current 738-company universe regeneration then passed
+  **14/14** focused tests, TypeScript and diff check. Lab's Kimi-created `node_modules/.vitest-cache` was removed; `.vite` remains.
+- **Nightly failure acknowledged, not hidden:** `std-fundamentals-refresh` refused Kimi's dirty fundamentals at 03:12 PT on
+  2026-11-29. Claude verified the tested builder/helper bytes, ran 6/6 tests and committed all six files as lab
+  **`3f444f50092805251b2b5787610c3869ab58a68b`**. His subsequent refresh `v3.2-20261129T131948Z` published at 13:25Z with
+  **zero removed / zero broken**; current facts max id 68,563,122 and code fingerprint `eb3eacb5…` are in its summary.
+  Lab HEAD is now Claude's unrelated panel correction `2d24c93058ef900f6b6c1ba510bdf100f9b2cd7d`; `src/fundamentals` is clean.
+- Current accepted inputs moved: panel **`20261129T162438Z`** and S&P standard **`v3.2-20261129T131948Z`**. Regenerating the
+  committed universe preserves exactly **738 CIKs**; universe SHA-256 `5cf8c38e61cc902f8b35ec1804ac524f09510e79b86d4924b529fba1a49c7149`.
+  Current panel pointer `23c5e28589caf227df2466d6cc5bd343c6c630789931fe8884938b758aed085c`, entities
+  `cd875d1303ef43d40acd631dc20632838a2f70b710f9c5d22cd57d60602b56b9`; no membership/price-source selection change occurred.
+  Main advanced through Claude's tested `c37915d`, `fbdf6a6`, `3f14ae0`; no pull, rebase or discard was performed by Kimi.
+- Prior `r1-20261129T055529Z` is evidence only: 712 quarter-bearing companies, 2,000/2,000 PIT equality, 577,632 shared-filing
+  comparisons with 11 differences, but **six removed revenue values**, so it is not accepted/published. The fallback repairs
+  those availability cases without changing accounting tolerances. BWXT `0001486957-26-000042` and MWH
+  `0001193125-26-124117` remain source gaps (zero inline numeric facts and no exact local FSDS row); AIV/JBS remain freshness
+  limitations, not fixed by overrides.
+- **Announced next command, one builder only:** `EDGAR_FILINGS=.../edgar-filings-r1000 STANDARD_FSDS=.../fsds/extract-r1000
+  npx tsx scripts/run-r1000-standard-pilot.mts --all`, followed by comparison/regression, read-only SQL audit with exact filing
+  scope, and `r1000_review.py`. No production, schema, research-DB, scheduler/web restart, enablement or pointer action by Kimi.
+  Main intended source/tests/docs are committed with this handoff after the gates; unrelated generated reports, `.verify`,
+  `.vscode` and other pre-existing files are not staged. Stage 3 remains blocked until Claude reviews the corrected r1.

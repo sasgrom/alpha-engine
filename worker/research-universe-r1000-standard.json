@@ -1,16 +1,16 @@
 {
  "schemaVersion": 1,
- "generatedAt": "2026-11-29T01:51:59.343Z",
+ "generatedAt": "2026-11-30T07:36:08.822Z",
  "panel": {
-  "stamp": "20261129T011020Z",
-  "dir": "D:\\research\\alpha-engine\\engine\\r1000-panel\\20261129T011020Z",
-  "entities": "D:\\research\\alpha-engine\\engine\\r1000-panel\\20261129T011020Z\\entities.json"
+  "stamp": "20261129T162438Z",
+  "dir": "D:\\research\\alpha-engine\\engine\\r1000-panel\\20261129T162438Z",
+  "entities": "D:\\research\\alpha-engine\\engine\\r1000-panel\\20261129T162438Z\\entities.json"
  },
  "standard": {
-  "runId": "20261128T113626Z",
+  "runId": "20261129T131948Z",
   "rules": "v3.2",
-  "dir": "D:/research/alpha-engine/fundamentals/standard/v3.2-20261128T113626Z",
-  "index": "D:\\research\\alpha-engine\\fundamentals\\standard\\v3.2-20261128T113626Z\\index.json"
+  "dir": "D:/research/alpha-engine/fundamentals/standard/v3.2-20261129T131948Z",
+  "index": "D:\\research\\alpha-engine\\fundamentals\\standard\\v3.2-20261129T131948Z\\index.json"
  },
  "counts": {
   "panelCompanies": 1405,
@@ -21,23 +21,23 @@
  "inputs": [
   {
    "path": "D:\\research\\alpha-engine\\engine\\r1000-panel\\current.json",
-   "bytes": 860,
-   "sha256": "a45fb518b994e3ec4e95d52125befd963541faea0a1cc9eca890378eb1626c7a"
+   "bytes": 894,
+   "sha256": "23c5e28589caf227df2466d6cc5bd343c6c630789931fe8884938b758aed085c"
   },
   {
-   "path": "D:\\research\\alpha-engine\\engine\\r1000-panel\\20261129T011020Z\\entities.json",
-   "bytes": 1635662,
-   "sha256": "78ae95e2644eac6c8bc41f1bcd693d20cfd2459edb873f72f82860d46915e29f"
+   "path": "D:\\research\\alpha-engine\\engine\\r1000-panel\\20261129T162438Z\\entities.json",
+   "bytes": 2262899,
+   "sha256": "cd875d1303ef43d40acd631dc20632838a2f70b710f9c5d22cd57d60602b56b9"
   },
   {
    "path": "D:\\research\\alpha-engine\\fundamentals\\standard\\current.json",
    "bytes": 384,
-   "sha256": "8b39cea7e60d4f69c2a050a57e270df33bcbbe4b20eba4faa22ea44713d5b250"
+   "sha256": "1fc01de1355e8f408cf6fcb710bd1d45072e6c4da6ce72a405d96af64cd8ca05"
   },
   {
-   "path": "D:\\research\\alpha-engine\\fundamentals\\standard\\v3.2-20261128T113626Z\\index.json",
+   "path": "D:\\research\\alpha-engine\\fundamentals\\standard\\v3.2-20261129T131948Z\\index.json",
    "bytes": 102087,
-   "sha256": "72a23aaf7d88a085707c9b61987e609922bb949139b766278e7d90449709821c"
+   "sha256": "a09b87a26264d7d1710888e870ffbe7f1f44135a33cee0597a54dedc23e6a24e"
   }
  ],
  "companies": [

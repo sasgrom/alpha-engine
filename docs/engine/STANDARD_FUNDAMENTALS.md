@@ -112,6 +112,7 @@ Step details:
 - **Revenue:**
   - It takes the largest revenue tag, because some companies use plain `Revenues` for net revenue (C.H. Robinson since 2018).
   - It takes that largest only among the tags the filing prints on its income statement. A bigger "revenue" in the notes (Republic Services' revenue before eliminations, utilities' revenue including pass-through taxes, Hasbro) is not the statement's revenue.
+  - **Default:** when a filing prints some of the field's tags but none gives a usable value, no main-list tag is substituted. `STANDARD_STATEMENT_FALLBACK=1` explicitly permits the main list in that case; an empty printed set always uses the main list. Only the K36 all-company runner sets this option. The ordinary S&P refresh does not.
 - **Banks:**
   - Revenue = net interest income + non-interest income (`derive`, `compete`).
   - It may replace only a tag listed in `parts` (fee or lease revenue), never a bank's own total line.

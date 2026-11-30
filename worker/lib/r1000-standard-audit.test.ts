@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type {} from "../../../alpha-engine-lab/src/fundamentals/r1000-sql-audit.mts";
+import "../../../alpha-engine-lab/src/fundamentals/standard-basis-audit.test.mts";
 import { evaluateStandardExpression, latestStandardVersion, standardNumbersEqual, standardPlausibleFiling, standardTtmAt } from "./r1000-standard-audit";
 
 describe("Russell standard SQL audit primitives", () => {
