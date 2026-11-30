@@ -11,7 +11,12 @@
  * on instead of failing the chain (a split used to stop it for up to a month).
  * Local only: nothing here enters the operational push lane.
  *
- * Usage: npx tsx worker/schwab-daily-bars.mts [--history-dir <dir>] [--root <dir>]... [--dry-run]
+ * Since 2026-12-01 the series include the Russell 1000 companies outside the S&P 500 (research-universe-r1000-current.json,
+ * the schwab-r1000 archive), so the desk can show them; they are price series only, not registry companies.
+ * A close conflict that a second source settles is accepted with --accept-close TICKER:DATE:CLOSE (repeatable): the
+ * stored bar is replaced only when Schwab's candle has exactly that close, and the acceptance is listed in the summary.
+ *
+ * Usage: npx tsx worker/schwab-daily-bars.mts [--history-dir <dir>] [--root <dir>]... [--accept-close T:D:C]... [--dry-run]
  */
 import "dotenv/config";
 import { appendFileSync, existsSync, readdirSync, readFileSync } from "node:fs";
@@ -21,17 +26,25 @@ import { getDb } from "../api/queries/connection";
 import type { PriceBar } from "../api/services/prices";
 import { completeOfficialDailyBar, latestCompletedSchwabDailyDate, officialDailyBars } from "./lib/schwab-daily";
 import { basisChange, declaredDistribution, distributionShift, missingSessions, planSchwabBars, splitAtStooqEnd } from "./lib/schwab-daily-bars";
-import { schwabPriceSeries } from "./lib/schwab-price-series";
+import { schwabDailyBarSeries } from "./lib/schwab-price-series";
 import { writeJsonAtomic } from "./lib/json-file";
 
 const args = process.argv.slice(2);
 const values = (name: string) => args.flatMap((value, index) => (args[index - 1] === name ? [value] : []));
 const historyDir = values("--history-dir")[0] ?? null;
-const roots = values("--root").length ? values("--root") : ["D:/research/alpha-engine/schwab", "D:/research/alpha-engine/schwab-sp500"];
+const roots = values("--root").length ? values("--root") : ["D:/research/alpha-engine/schwab", "D:/research/alpha-engine/schwab-sp500", "D:/research/alpha-engine/schwab-r1000"];
 const dryRun = args.includes("--dry-run");
 const generatedAt = new Date().toISOString();
 const latestDate = latestCompletedSchwabDailyDate(new Date());
-const series = new Map(schwabPriceSeries().map((entry) => [entry.ticker, entry]));
+const series = new Map(schwabDailyBarSeries().map((entry) => [entry.ticker, entry]));
+// reviewed close corrections: ticker -> date -> the close a second source confirmed
+const acceptedCloses = new Map<string, Map<string, number>>();
+for (const item of values("--accept-close").flatMap((value) => value.split(","))) {
+  const match = item.trim().match(/^([A-Z0-9./-]+):(\d{4}-\d{2}-\d{2}):(\d+(?:\.\d+)?)$/);
+  if (!match) throw new Error(`--accept-close expects TICKER:YYYY-MM-DD:CLOSE, got "${item}"`);
+  const [, ticker, date, close] = match;
+  acceptedCloses.set(ticker, (acceptedCloses.get(ticker) ?? new Map()).set(date, Number(close)));
+}
 const number = (value: unknown) => (value === null || value === undefined ? null : Number(value));
 
 const files: { ticker: string; file: string }[] = [];
@@ -130,7 +143,7 @@ try {
         // the newest five candles of the series' own Schwab rows may be finalised by this fetch (provisional evening closes)
         const dates = part.map((bar) => bar.date).sort();
         const window = source === "schwab" ? { from: dates[Math.max(0, dates.length - 5)], maxCloseMove: 0.005 } : null;
-        const plan = planSchwabBars(stored, part, window);
+        const plan = planSchwabBars(stored, part, window, acceptedCloses.get(ticker));
         if (!dryRun) {
           for (let offset = 0; offset < plan.insert.length; offset += 500) {
             const slice = plan.insert.slice(offset, offset + 500);
@@ -187,7 +200,8 @@ try {
     enriched,
     closeConflicts: conflicts,
     distributions: { rule: "a special cash distribution Schwab took off the history is recognised when every earlier close moved by one amount that Schwab's own quote declares with that ex-date; the stored (traded) closes stay", list: distributions },
-    corrections: { rule: "a later Schwab fetch finalises the newest five Schwab candles of a series when the close moved by at most 0.5% and no older close moved", count: corrections.length, list: corrections },
+    corrections: { rule: "a later Schwab fetch finalises the newest five Schwab candles of a series when the close moved by at most 0.5% and no older close moved; a larger move only when --accept-close names the confirmed close", count: corrections.length, list: corrections },
+    acceptedCloses: [...acceptedCloses].flatMap(([ticker, dates]) => [...dates].map(([date, close]) => ({ ticker, date, close }))),
     basisChanges,
     fieldDifferences: { count: differences.length, first: differences.slice(0, 50) },
     holes: { calendar: "SPY Schwab sessions", from, calendarSessions: calendar.length, seriesWithHoles: holes.length, list: holes },

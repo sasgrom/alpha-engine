@@ -6,7 +6,7 @@ import { DESK_PERIODS, type DeskCompany } from "@contracts/desk-snapshot";
 import { PriceChart, type ImpliedCone } from "../charts/PriceChart";
 import { Card, CompanyLink, Delta, Notice, RangeBar, Segmented, Shimmer, TickerMark } from "../components";
 import { useDesk, useDocumentTitle } from "../context";
-import { findCompany, impliedMoveFor, peersOf, periodLabel, searchCompanies, useDeskSnapshot, useWatchlist } from "../data";
+import { allCompanies, findCompany, impliedMoveFor, isRussellOther, peersOf, periodLabel, searchCompanies, useDeskSnapshot, useWatchlist } from "../data";
 import { DevNotes } from "../DevNotes";
 import { daysBetween, fmtCap, fmtClock, fmtCompact, fmtDate, fmtNum, fmtPct, fmtPrice, localToday, relativeDay } from "../format";
 import { useDeskIntraday } from "../intraday";
@@ -50,7 +50,7 @@ function NotFound({ ticker, companies }: { ticker: string; companies: DeskCompan
   const suggestions = searchCompanies(companies, ticker, 6);
   return (
     <Notice title={`No company in the index matches “${ticker}”`}>
-      <p style={{ margin: "0 0 12px" }}>The desk covers the S&amp;P 500 and the research companies.</p>
+      <p style={{ margin: "0 0 12px" }}>The desk covers the Russell 1000 (the S&amp;P 500 and the other Russell 1000 companies) and the research companies.</p>
       {suggestions.length > 0 && (
         <p style={{ margin: "0 0 12px" }}>
           Did you mean{" "}
@@ -128,9 +128,10 @@ export default function CompanyPage() {
   }
   if (snapshot.error) return <Notice title="The market snapshot could not be loaded">{snapshot.error.message}</Notice>;
   if (!snapshot.data) return <Notice title="Company pages are not ready yet">They are prepared after each market close. Please check back shortly.</Notice>;
-  if (!company) return <NotFound ticker={ticker} companies={snapshot.data.companies} />;
+  if (!company) return <NotFound ticker={ticker} companies={allCompanies(snapshot.data)} />;
 
   const data = snapshot.data;
+  const russellOther = isRussellOther(data, company.cik);
   const today = localToday();
   const peers = peersOf(data, company, 6);
   const daysToReport = company.nextEarnings ? daysBetween(data.session, company.nextEarnings) : null;
@@ -161,6 +162,7 @@ export default function CompanyPage() {
               <span>{company.sector}</span>
               {company.industry && <><span>·</span><span>{company.industry}</span></>}
               {company.research && <span className="desk-badge accent">Research company</span>}
+              {russellOther && <span className="desk-badge" title="A Russell 1000 company outside the S&P 500: prices, statements and filings; not in the S&P views. Its sector is mapped from the SEC industry code (SIC), not GICS.">Russell 1000</span>}
             </div>
           </div>
         </div>
@@ -170,9 +172,9 @@ export default function CompanyPage() {
             className="desk-button desk-follow"
             style={{ height: 30, marginBottom: 8 }}
             aria-pressed={watch.ciks.has(company.cik)}
-            disabled={watch.busy || watch.isLoading}
+            disabled={watch.busy || watch.isLoading || russellOther}
             onClick={() => (watch.ciks.has(company.cik) ? watch.unfollow(company.cik) : watch.follow(company))}
-            title={watch.error ?? undefined}
+            title={russellOther ? "Following covers the registry companies (S&P 500 and research); the other Russell 1000 companies are not in it yet" : watch.error ?? undefined}
           >
             {watch.ciks.has(company.cik) ? <><Check size={14} aria-hidden="true" /> Following</> : <><Plus size={14} aria-hidden="true" /> Follow</>}
           </button>

@@ -12,6 +12,7 @@ import { useReviewer } from "@/hooks/useReviewer";
 import { trpc, VIEW_AS_KEY } from "@/providers/trpc";
 import { CHART_PALETTE } from "./charts/color";
 import { CommandPalette } from "./CommandPalette";
+import { allCompanies } from "./data";
 import { DeskContext, type DeskContextValue } from "./context";
 import { libraryDestinations, type PaletteDestination } from "./destinations";
 import { fmtClock, fmtDate, initials } from "./format";
@@ -304,7 +305,7 @@ export default function DeskShell({ children }: { children: ReactNode }) {
         </footer>
         {searchOpen && (
           <CommandPalette
-            companies={snapshot.data?.companies ?? []}
+            companies={allCompanies(snapshot.data)}
             destinations={destinations}
             onClose={() => setSearchOpen(false)}
             onTheme={chooseTheme}

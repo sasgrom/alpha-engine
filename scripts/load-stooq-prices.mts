@@ -13,6 +13,10 @@ import { writeJsonAtomic } from "../worker/lib/json-file";
 // Usage:
 //   npx tsx scripts/load-stooq-prices.mts                                  first load from the 2026-10-27 zip (default)
 //   npx tsx scripts/load-stooq-prices.mts --dir "<dump>/data/daily/us" --refresh [--dry-run]
+//   npx tsx scripts/load-stooq-prices.mts --file "<dump>.zip" --universe research-universe-r1000-current.json --only [--dry-run]
+// --universe <worker file> (repeatable) adds the companies of another universe file. With --only, only those companies
+// are written (registry companies in the file keep their own series and are skipped); SPY is read from the archive for
+// the session calendar but never written, and every stored Stooq bar is still checked afterwards for accidental change.
 // A newer dump re-adjusts whole histories for later splits and dividends. With --refresh such a series is replaced
 // when the stored bars differ from the dump by one factor; any other difference is held for review and left unchanged.
 const argValue = (name: string) => (process.argv.includes(name) ? process.argv[process.argv.indexOf(name) + 1] : null);
@@ -21,6 +25,9 @@ const ARCHIVE = DIR ?? argValue("--file") ?? "D:/stooq data 102726/d_us_txt.zip"
 const REFRESH = process.argv.includes("--refresh");
 const DRY_RUN = process.argv.includes("--dry-run");
 // --accept T1,T2: held series the owner reviewed and accepted in the archive's version (record the decision in the summary)
+const EXTRA_UNIVERSES = process.argv.flatMap((value, index) => (process.argv[index - 1] === "--universe" ? [value] : []));
+const ONLY = process.argv.includes("--only");
+if (ONLY && !EXTRA_UNIVERSES.length) throw new Error("--only needs at least one --universe file");
 const ACCEPT = new Set((argValue("--accept") ?? "").split(",").map((ticker) => ticker.trim().toUpperCase()).filter(Boolean));
 const sha256 = (data: string | Buffer) => createHash("sha256").update(data).digest("hex");
 const number = (value: unknown) => (value === null || value === undefined ? null : Number(value));
@@ -50,9 +57,25 @@ async function main() {
     const edgar = JSON.parse(readFileSync("worker/edgar-universe.json", "utf8")) as { cik: number; ticker: string }[];
     const research = JSON.parse(readFileSync("worker/research-universe-50.json", "utf8")) as { cik: number; ticker: string }[];
     const wanted = new Map<string, number>();
-    for (const company of [...edgar, ...research]) wanted.set(company.ticker, stooqPriceCik(company.cik, company.ticker));
+    // the registry's price series (S&P snapshot, research 50 and 53 incl. RIVN/ENLT) are never rewritten by an --only load
+    const research53 = JSON.parse(readFileSync("worker/research-universe-53.json", "utf8")) as { cik: number; ticker: string }[];
+    const registryTickers = new Set([...edgar, ...research, ...research53].map((company) => company.ticker));
+    const registryCiks = new Set([...edgar, ...research, ...research53].map((company) => Number(company.cik)));
+    if (!ONLY) {
+      for (const company of [...edgar, ...research]) wanted.set(company.ticker, stooqPriceCik(company.cik, company.ticker));
+      for (const ticker of SECTOR_ETF_TICKERS) wanted.set(ticker, ETF_CIK_BY_TICKER[ticker]);
+    }
     wanted.set("SPY", 0);
-    for (const ticker of SECTOR_ETF_TICKERS) wanted.set(ticker, ETF_CIK_BY_TICKER[ticker]);
+    const extraSkipped: string[] = [];
+    for (const file of EXTRA_UNIVERSES) {
+      for (const company of JSON.parse(readFileSync(path.join("worker", file), "utf8")) as { cik: number; ticker: string }[]) {
+        if (!company.cik || !company.ticker || wanted.has(company.ticker)) continue;
+        if (ONLY && (registryTickers.has(company.ticker) || registryCiks.has(Number(company.cik)))) { extraSkipped.push(company.ticker); continue; }
+        wanted.set(company.ticker, stooqPriceCik(company.cik, company.ticker));
+      }
+    }
+    // with --only, SPY is the calendar reference: read, compared, never written
+    const referenceOnly = new Set(ONLY ? ["SPY"] : []);
     const requestedTickers = new Set(wanted.keys());
     const startedAt = new Date().toISOString();
     const archive = await openArchive();
@@ -100,8 +123,8 @@ async function main() {
       const cik = wanted.get(ticker)!;
       const comparison = compareArchiveBars(await storedBars(db, cik), item.bars, { accept: REFRESH && ACCEPT.has(ticker) });
       comparisons.set(ticker, comparison);
-      const accepted = comparison.kind === "new" || comparison.kind === "identical" || (REFRESH && (comparison.kind === "readjusted" || comparison.kind === "corrected" || Boolean(comparison.accepted)));
-      const rows = accepted || (REFRESH && comparison.kind === "revised") ? comparison.rows : [];
+      const accepted = !referenceOnly.has(ticker) && (comparison.kind === "new" || comparison.kind === "identical" || (REFRESH && (comparison.kind === "readjusted" || comparison.kind === "corrected" || Boolean(comparison.accepted))));
+      const rows = accepted || (REFRESH && comparison.kind === "revised" && !referenceOnly.has(ticker)) ? comparison.rows : [];
       if (!DRY_RUN && rows.length) await upsertBars(cik, ticker, rows, "stooq");
       const updated = rows.length - Math.min(rows.length, comparison.kind === "new" ? rows.length : comparison.newDates);
       rowsInserted += rows.length - updated;
@@ -155,7 +178,7 @@ async function main() {
       schemaVersion: 2,
       generatedAt: new Date().toISOString(),
       loadStartedAt: startedAt,
-      mode: { refresh: REFRESH, dryRun: DRY_RUN, acceptedByOwner: [...ACCEPT].sort() },
+      mode: { refresh: REFRESH, dryRun: DRY_RUN, acceptedByOwner: [...ACCEPT].sort(), universes: EXTRA_UNIVERSES, only: ONLY, referenceOnly: [...referenceOnly], skippedAsRegistry: extraSkipped },
       archive: identity,
       keyConvention: "SPY keeps cik=0; sector ETFs use -1001 through -1011. Second listings GOOG/FOX/NWS use -2001/-2002/-2003 because the bar key is (cik,date,source); primary listings retain the shared SEC CIK. Negative keys are local price-series identifiers, not SEC CIKs, and require no schema change",
       adjustmentPolicy: "Stooq bars are adjusted for splits and dividends as of the archive date, and a newer archive may also carry dividend adjustments an older one lacked. With --refresh a stored series is replaced by the archive when the stored closes differ from it by one factor (a split or dividend after the stored archive's date), by dividend steps (archive price never above the stored one, the ratio only rising towards the present, no one-day step above 15%), or not at all (corrected: open/high/low/volume only). Any other difference is held: the series keeps its stored bars and receives no new dates until reviewed. Stored dates missing from the archive are kept, never deleted",
@@ -184,11 +207,12 @@ async function main() {
         `Bars after ${archiveLastDate || "the archive date"} need a newer archive or the Schwab daily bars`,
       ],
     };
-    const output = argValue("--summary") ?? (DRY_RUN ? `worker/.runs/local-generated/price-load-stooq-${archiveLastDate}.dry-run.json` : DIR ? `research/engine/price-load-stooq-${archiveLastDate}.summary.json` : "research/engine/price-load-stooq-2026-10-27.summary.json");
+    const output = argValue("--summary") ?? (DRY_RUN ? `worker/.runs/local-generated/price-load-stooq-${archiveLastDate}${ONLY ? ".only" : ""}.dry-run.json` : ONLY ? `research/engine/price-load-stooq-${archiveLastDate}.${EXTRA_UNIVERSES.map((file) => file.replace(/\.json$/, "")).join("+")}.summary.json` : DIR ? `research/engine/price-load-stooq-${archiveLastDate}.summary.json` : "research/engine/price-load-stooq-2026-10-27.summary.json");
     writeJsonAtomic(output, summary, true);
     console.log(JSON.stringify({ output, mode: summary.mode, archiveLastDate, requested: summary.requested, matched: summary.matched, unmatched: unmatched.length, duplicates: duplicates.length, sp500Share: summary.sp500.share, classes: summary.classes, held, rowsInserted, rowsUpdated, existingBars: summary.existingBars, readbackMismatches: readbackMismatches.length, storedOnlySeries: summary.storedOnlyDates.length, quality: { gaps: gaps.length, nonPositive: nonPositive.length, highLow: highLow.length, duplicateDates: duplicateDates.length, largeMoves: largeMoves.length, missingGics: missingGics.length } }, null, 2));
-    const differing = !REFRESH && perTicker.some((row) => !row.accepted);
-    if (!DRY_RUN && (readbackMismatches.length || missingOriginalIds || unexpectedlyChanged || differing || summary.sp500.share < 0.98 || !chosen.has("SPY") || SECTOR_ETF_TICKERS.some((ticker) => !chosen.has(ticker)))) throw new Error("Stooq load post-checks failed; inspect the summary");
+    const differing = !REFRESH && perTicker.some((row) => !row.accepted && !referenceOnly.has(row.ticker));
+    const coverageFailed = ONLY ? false : summary.sp500.share < 0.98 || SECTOR_ETF_TICKERS.some((ticker) => !chosen.has(ticker));
+    if (!DRY_RUN && (readbackMismatches.length || missingOriginalIds || unexpectedlyChanged || differing || coverageFailed || !chosen.has("SPY"))) throw new Error("Stooq load post-checks failed; inspect the summary");
   } finally {
     await db.$client.end();
   }

@@ -33,7 +33,12 @@ const pick = (bar: PriceBar) => ({ open: bar.open, high: bar.high, low: bar.low,
  * both left as stored (the same rule as officialBarEnrichment). With a correction window, a recent bar whose close
  * moved by a small amount takes the later fetch's values instead (a correction, not a conflict).
  */
-export function planSchwabBars(stored: PriceBar[], candidates: PriceBar[], window: SchwabCorrectionWindow | null = null): SchwabBarPlan {
+/**
+ * accepted: reviewed close corrections of one series, date -> the official close a second source confirmed (the
+ * --accept-close option of worker/schwab-daily-bars.mts). A stored close that differs is replaced only when the
+ * candidate's close equals that confirmed value; any other difference stays a conflict.
+ */
+export function planSchwabBars(stored: PriceBar[], candidates: PriceBar[], window: SchwabCorrectionWindow | null = null, accepted: ReadonlyMap<string, number> = new Map()): SchwabBarPlan {
   const byDate = new Map(stored.map((bar) => [bar.date, bar]));
   const plan: SchwabBarPlan = { insert: [], enrich: [], corrections: [], unchanged: 0, closeConflicts: [], fieldDifferences: [] };
   // a history-wide adjustment (split, spin-off, special dividend) also moves older closes: then nothing is a correction
@@ -44,6 +49,11 @@ export function planSchwabBars(stored: PriceBar[], candidates: PriceBar[], windo
     const recent = window !== null && !olderMoved && candidate.date >= window.from;
     const differs = (["open", "high", "low", "close", "volume"] as const).some((field) => before[field] !== null && candidate[field] !== null && !same(before[field], candidate[field]));
     if (recent && differs && before.close !== null && candidate.close !== null && before.close > 0 && Math.abs(candidate.close / before.close - 1) <= window!.maxCloseMove) {
+      plan.corrections.push({ date: candidate.date, before: pick(before), after: pick(candidate) });
+      continue;
+    }
+    const confirmed = accepted.get(candidate.date);
+    if (differs && confirmed !== undefined && candidate.close !== null && same(candidate.close, confirmed)) {
       plan.corrections.push({ date: candidate.date, before: pick(before), after: pick(candidate) });
       continue;
     }

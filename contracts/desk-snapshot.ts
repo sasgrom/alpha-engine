@@ -182,4 +182,10 @@ export interface DeskSnapshot {
   breadth: DeskBreadth;
   sectors: DeskSector[];
   companies: DeskCompany[];
+  /**
+   * The Russell 1000 members outside the S&P 500 (since 2026-12-01): price series and research files only, not registry
+   * companies. Search and the company page reach them; the S&P views (map, breadth, sectors, screens) read `companies`
+   * only and leave them out. Absent in older snapshots.
+   */
+  others?: DeskCompany[];
 }

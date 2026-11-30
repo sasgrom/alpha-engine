@@ -70,10 +70,20 @@ export function periodLabel(period: DeskPeriod): string {
   return DESK_PERIOD_LABELS[period];
 }
 
+/** Every company a page can open: the S&P 500 and research companies, then the other Russell 1000 companies. */
+export function allCompanies(snapshot: DeskSnapshot | null | undefined): DeskCompany[] {
+  return snapshot ? [...snapshot.companies, ...(snapshot.others ?? [])] : [];
+}
+
+/** A Russell 1000 company outside the S&P 500: on the desk by search and its own page, not in the S&P views or the registry. */
+export function isRussellOther(snapshot: DeskSnapshot | null | undefined, cik: number): boolean {
+  return Boolean(snapshot?.others?.some((company) => company.cik === cik));
+}
+
 export function findCompany(snapshot: DeskSnapshot | null | undefined, ticker: string | undefined): DeskCompany | null {
   if (!snapshot || !ticker) return null;
   const wanted = ticker.toUpperCase().replace(/[^A-Z0-9]/g, "");
-  return snapshot.companies.find((company) => company.ticker.toUpperCase().replace(/[^A-Z0-9]/g, "") === wanted) ?? null;
+  return allCompanies(snapshot).find((company) => company.ticker.toUpperCase().replace(/[^A-Z0-9]/g, "") === wanted) ?? null;
 }
 
 export function movers(companies: DeskCompany[], period: DeskPeriod, count = 6): { gainers: DeskCompany[]; losers: DeskCompany[] } {

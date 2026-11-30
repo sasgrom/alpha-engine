@@ -21,6 +21,18 @@ describe("Schwab daily bars into local prices", () => {
     expect(volume.enrich).toEqual([]);
   });
 
+  it("replaces a conflicting close only when a reviewed second source confirms the candidate (2026-11-27 INTC half day)", () => {
+    const stored = [bar("2026-11-25", 54.47), bar("2026-11-27", 57.835)];
+    const fresh = [bar("2026-11-25", 54.47), bar("2026-11-27", 57.4)];
+    const window = { from: "2026-11-25", maxCloseMove: 0.005 };
+    expect(planSchwabBars(stored, fresh, window).closeConflicts).toEqual([{ date: "2026-11-27", stored: 57.835, candidate: 57.4 }]);
+    const accepted = planSchwabBars(stored, fresh, window, new Map([["2026-11-27", 57.4]]));
+    expect(accepted.closeConflicts).toEqual([]);
+    expect(accepted.corrections.map((row) => [row.date, row.before.close, row.after.close])).toEqual([["2026-11-27", 57.835, 57.4]]);
+    // a confirmed value the candidate does not match changes nothing
+    expect(planSchwabBars(stored, fresh, window, new Map([["2026-11-27", 57.5]])).closeConflicts).toHaveLength(1);
+  });
+
   it("takes a later fetch's final values for a recent provisional bar of the same source (2026-11-12 AAPL case)", () => {
     const stored = [bar("2026-11-10", 350), bar("2026-11-11", 352), bar("2026-11-12", 354.838, 31_000_000)];
     const fresh = [bar("2026-11-10", 350), bar("2026-11-11", 352), bar("2026-11-12", 354.88, 31_874_926), bar("2026-11-13", 356.27)];

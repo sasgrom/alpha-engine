@@ -461,6 +461,13 @@ export const OPERATION_JOBS: OperationJob[] = [
     destination: "Local file read by the desk; no production write and no database write.", requirements: ["driveD"], notes: "The owner's request of 2026-11-26. Runs after the nightly SEC fetch, in about a minute. A filing's company is its cover's CUSIP, else the issuer's name against the folder it sits in; each accession is counted once.",
   }),
   job({
+    id: "desk-company-r1000", name: "Desk company files · Russell 1000 outside the S&P 500", group: "research", mode: "scheduled", cron: null, defaultEnabled: true, dependsOn: ["edgar-fetch-daily", "std-fundamentals-r1000-refresh"],
+    ...npx("scripts/build-desk-company.mts", ["--source-pointer", "D:/research/alpha-engine/fundamentals/standard-r1000/current.json", "--calendar-files", "filings-r1000.jsonl", "--no-insiders", "--out", "worker/.runs/desk-company-r1000"]),
+    purpose: "Rebuild the per-company files of the Russell 1000 companies outside the S&P 500 (statements and the filings list) into their own folder, which the desk reads after the S&P folder.",
+    input: "The published Russell standard fundamentals (standard-r1000/current.json), the Russell release calendar (filings-r1000.jsonl) and the nightly SEC cache's manifests.", output: "worker/.runs/desk-company-r1000 (statements/, filings/, index.json and the across-company files, which nothing reads).",
+    destination: "Local files read by the desk procedures; no production write.", requirements: ["driveD"], notes: "Added 2026-12-01 (owner: Russell 1000 on the desk). No insiders until the Russell insider build passes its gates; no guidance, holders or actions (no Russell rows in those standards; no standard price files, so no splits and no per-share yearly figures).",
+  }),
+  job({
     id: "desk-company-statements", name: "Desk company files", group: "research", mode: "scheduled", cron: null, defaultEnabled: true, dependsOn: ["edgar-fetch-daily"],
     ...npx("scripts/build-desk-company.mts"), purpose: "Rebuild the per-company files behind the desk from the research standards and the nightly SEC cache: statements, guidance history, splits and dividends, holders, insiders, and the filings list with the Today page's feed.",
     input: "On D:, the standards' own files (fundamentals, guidance, daily prices, 13F holders, insiders, adjusted earnings), the release calendar, and the manifests the nightly SEC fetch keeps beside the cached documents. The research database is not read.", output: "worker/.runs/desk-company: one file per company and kind, the cross-company files (insiders-market, guidance-market, screen, filings-latest) and index.json with the versions used and a content hash.",

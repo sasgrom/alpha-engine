@@ -266,6 +266,7 @@ Cloud cannot spawn jobs. Every mutation requires the owner admin role and `LOCAL
 | Money map: how it trades | scheduled | after schwab-daily-bars | Local files read by the desk; no production write and no database write. |
 | Money map: activists (Schedule 13D) | scheduled | after edgar-fetch-daily | Local file read by the desk; no production write and no database write. |
 | Desk company files | scheduled | after edgar-fetch-daily | Local files read by the desk procedures; no production write. |
+| Desk company files · Russell 1000 outside the S&P 500 | scheduled | after edgar-fetch-daily + std-fundamentals-r1000-refresh | worker/.runs/desk-company-r1000, read after the S&P folder; statements and filings only; no production write. |
 | Read-only research reconciliation | manual | manual | Console/log only. |
 | Fundamental integrity and continuity audit | manual | manual | Read-only QA report; no repairs, deletions or silent interpolation. |
 | EDGAR coverage and continuity gap analysis | manual | after fundamental-integrity-audit | Read-only EDGAR remediation manifest. |
@@ -543,14 +544,15 @@ npx tsx worker/schwab-fetch.mts --price-series --exclude research-universe-50.js
 - **Cron:** none
 - **Dependencies:** `schwab-fetch-sp500`, `schwab-fetch-daily`
 - **Purpose:** Store every completed official daily candle of both Schwab archives in local prices, so a day one run misses is filled by the next.
-- **Input:** pricehistory files of the schwab and schwab-sp500 archives (about one month each).
+- **Input:** pricehistory files of the schwab, schwab-sp500 and (since 2026-12-01) schwab-r1000 archives (about one month each). The Russell 1000 companies outside the S&P 500 are price series only (their listed ticker; other share classes are skipped), not registry companies; their Stooq history was loaded once with `scripts/load-stooq-prices.mts --universe research-universe-r1000-current.json --only` (2,750,915 rows to 2026-11-27).
 - **Output:** Local prices rows (source schwab after each series' last Stooq bar, schwab-hist on dates the Stooq history covers) and worker/.runs/local-generated/schwab-daily-bars.json with inserts, conflicts and holes against SPY's sessions.
 - **Destination:** Local MySQL only; no production push (off since 2026-11-13).
 - **Requirements:** mysql, driveD
-- **Operational note:** The app lets Schwab win on its dates, so raw Schwab bars never enter dates of the dividend-adjusted Stooq history (they are kept as schwab-hist). A stored close is never changed one by one: a different close is a conflict and marks the job error. One window is the exception: the newest five Schwab candles of a series are finalised by a later Schwab fetch (an evening fetch can still carry a provisional close and volume) when the close moved by at most 0.5% and no older close moved; each such correction is listed in the report. A split is the other exception: when Schwab re-bases a series' whole history by one factor, the stored history before the new basis is re-based in every source, the event goes to worker/.runs/price-adjustments.jsonl, and the run goes on.
+- **Operational note:** The app lets Schwab win on its dates, so raw Schwab bars never enter dates of the dividend-adjusted Stooq history (they are kept as schwab-hist). A stored close is never changed one by one: a different close is a conflict and marks the job error. One window is the exception: the newest five Schwab candles of a series are finalised by a later Schwab fetch (an evening fetch can still carry a provisional close and volume) when the close moved by at most 0.5% and no older close moved; each such correction is listed in the report. A split is the other exception: when Schwab re-bases a series' whole history by one factor, the stored history before the new basis is re-based in every source, the event goes to worker/.runs/price-adjustments.jsonl, and the run goes on. A larger close difference that a second source settles is accepted by hand with `--accept-close TICKER:DATE:CLOSE`: the stored bar is replaced only when Schwab's candle has exactly that close, and the summary lists it (first use 2026-11-30: INTC 57.4 and MU 646.95 on the 2026-11-27 half day, confirmed by the Stooq dump; the stored values were after-hours prices).
 
 ```powershell
 npx tsx worker/schwab-daily-bars.mts
+npx tsx worker/schwab-daily-bars.mts --accept-close INTC:2026-11-27:57.4 --dry-run
 ```
 
 ### 16. Upcoming stock splits (Yahoo calendar)

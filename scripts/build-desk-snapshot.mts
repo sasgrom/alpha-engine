@@ -6,6 +6,9 @@
  *   - the Schwab archives on D: — instruments (fundamentals) and the latest quotes folder of the S&P 500 root and
  *     of the research root (never the token file);
  *   - public/reports/schwab-features.json (option features of the research companies), when present;
+ *   - the Russell 1000 members outside the S&P 500 (worker/research-universe-r1000-current.json, sectors from the
+ *     accepted Russell panel's entities, Schwab fundamentals from the schwab-r1000 archive, their FINRA short interest
+ *     and desk company files): built the same way into `others`, which only search and the company page read;
  *   - during a session, the intraday prices (D:\research\alpha-engine\schwab-intraday\live.json, every five minutes):
  *     a session newer than the stored closes gets the live price as its provisional close, and the snapshot says so
  *     (live.asOf); once the session's official closes are stored the live file is ignored. The same run also builds
@@ -30,6 +33,10 @@ import type { LivePrices } from "../worker/lib/schwab-intraday";
 import type { DeskLive, DeskOptions } from "../contracts/desk-snapshot";
 
 const SCHWAB_ROOTS = ["D:/research/alpha-engine/schwab-sp500", "D:/research/alpha-engine/schwab"];
+// the Russell 1000 companies outside the S&P 500: their own Schwab archive never overrides a registry ticker's fields
+const RUSSELL_ROOT = "D:/research/alpha-engine/schwab-r1000";
+const RUSSELL = path.resolve("worker/research-universe-r1000-current.json");
+const RUSSELL_PANEL = "D:/research/alpha-engine/engine/r1000-panel/current.json";
 const LIVE_FILE = "D:/research/alpha-engine/schwab-intraday/live.json";
 const OUT = path.resolve("public/reports/desk-snapshot.json");
 const DIST_OUT = path.resolve("dist/public/reports/desk-snapshot.json");
@@ -54,7 +61,8 @@ const fundamentals = new Map<string, DeskFundamentals>();
 const quoteDates: string[] = [];
 let instrumentFiles = 0;
 let quoteFiles = 0;
-for (const root of SCHWAB_ROOTS) {
+for (const root of [...SCHWAB_ROOTS, RUSSELL_ROOT]) {
+  const russellRoot = root === RUSSELL_ROOT;
   const instrumentsDir = path.join(root, "instruments");
   const quotesDir = path.join(root, "quotes");
   if (!existsSync(instrumentsDir) || !existsSync(quotesDir)) {
@@ -74,6 +82,7 @@ for (const root of SCHWAB_ROOTS) {
     const instrument = readJson(path.join(instrumentsDir, file));
     const symbol = instrument?.instruments?.[0]?.symbol ?? file.replace(/\.json$/, "");
     const key = normalizeTicker(symbol);
+    if (russellRoot && fundamentals.has(key)) continue;
     fundamentals.set(key, schwabFundamentals(instrument, quotes.get(key) ?? null));
     instrumentFiles++;
     if (quotes.has(key)) quoteFiles++;
@@ -125,12 +134,24 @@ const priceRows = await select<{ cik: number; ticker: string; date: string; clos
 // Earnings dates and insider trades come from the desk's company files (scripts/build-desk-company.mts), which cover
 // every company and follow the nightly SEC cache and the insider standard. The app's events and insider_trades tables
 // are not read: they held about 50 companies and ended on 2026-11-05. A company without a file has neither.
-const deskCompanyDir = path.resolve("worker/.runs/desk-company");
+// The Russell companies outside the S&P 500 have their own folder (the same builder, the Russell standards).
+const deskCompanyDirs = [path.resolve("worker/.runs/desk-company"), path.resolve("worker/.runs/desk-company-r1000")];
 const deskCompanyFile = <T,>(kind: string, cik: number): T | null => {
-  const file = path.join(deskCompanyDir, kind, `${cik}.json`);
-  return existsSync(file) ? (JSON.parse(readFileSync(file, "utf8")) as T) : null;
+  for (const dir of deskCompanyDirs) {
+    const file = path.join(dir, kind, `${cik}.json`);
+    if (existsSync(file)) return JSON.parse(readFileSync(file, "utf8")) as T;
+  }
+  return null;
 };
-const eventRows = companyRows.flatMap((company) =>
+// --- the Russell 1000 companies outside the S&P 500 -----------------------------------------------------------------
+const registryCiks = new Set(companyRows.map((row) => Number(row.cik)));
+const panelDir = existsSync(RUSSELL_PANEL) ? String(readJson(RUSSELL_PANEL).panel ?? "") : "";
+if (!panelDir || !existsSync(path.join(panelDir, "entities.json"))) throw new Error(`Russell panel not reachable: ${RUSSELL_PANEL} — the previous snapshot is kept`);
+const panelSector = new Map<number, string | null>((readJson(path.join(panelDir, "entities.json")) as { cik: number | null; sector?: string | null }[]).filter((entity) => entity.cik).map((entity) => [Number(entity.cik), entity.sector ?? null]));
+const russellRows = (readJson(RUSSELL) as { cik: number; ticker: string; name?: string }[])
+  .filter((row) => row.cik && row.ticker && !registryCiks.has(Number(row.cik)))
+  .map((row) => ({ cik: Number(row.cik), ticker: row.ticker, name: row.name ?? null, sector: panelSector.get(Number(row.cik)) ?? null, industry: null as string | null }));
+const eventRows = [...companyRows, ...russellRows].flatMap((company) =>
   (deskCompanyFile<{ filings: { earnings: boolean; period: string | null; filed: string }[] }>("filings", Number(company.cik))?.filings ?? [])
     .filter((filing) => filing.earnings).map((filing) => ({ cik: Number(company.cik), date: filing.period ?? filing.filed })));
 // Short interest: FINRA's settlement files for every company (worker/finra-short-interest.mts). The app's
@@ -142,7 +163,14 @@ const shortRows: Array<ShortInterestRow & { cik: number }> = existsSync(shortFil
       points.filter((point) => point.date >= shortSince).map((point) => ({ cik: Number(cik), date: point.date, shares: point.shares, pctFloat: null, pctShares: point.shareOfShares ?? null, daysToCover: point.daysToCover })))
   : [];
 const insiderSince = new Date(Date.now() - 150 * 86_400_000).toISOString().slice(0, 10);
-const insiderTradeRows = companyRows.flatMap((company) =>
+const russellShortFile = path.resolve("worker/.runs/r1000-short-interest.json");
+if (existsSync(russellShortFile)) {
+  for (const [cik, points] of Object.entries((JSON.parse(readFileSync(russellShortFile, "utf8")) as DeskShortInterestFile).companies)) {
+    if (registryCiks.has(Number(cik))) continue;
+    shortRows.push(...points.filter((point) => point.date >= shortSince).map((point) => ({ cik: Number(cik), date: point.date, shares: point.shares, pctFloat: null, pctShares: point.shareOfShares ?? null, daysToCover: point.daysToCover })));
+  }
+}
+const insiderTradeRows = [...companyRows, ...russellRows].flatMap((company) =>
   (deskCompanyFile<{ trades: { date: string | null; filed: string; owner: string | null; code: string; shares: number | null; price: number | null; plan: boolean }[] }>("insiders", Number(company.cik))?.trades ?? [])
     .filter((trade) => trade.filed >= insiderSince).map((trade) => ({ cik: Number(company.cik), date: trade.date ?? trade.filed, code: trade.code, insider: trade.owner, shares: trade.shares, price: trade.price, plan: trade.plan })));
 const group = <T extends { cik: number }>(rows: T[]) => {
@@ -232,6 +260,36 @@ const snapshot = buildDeskSnapshot({
   },
 });
 
+// the Russell companies outside the S&P 500: the same per-company build on the same closes and session calendar; only
+// their company entries are kept (`others`), so the S&P views' breadth and sectors stay the S&P's
+const russellPriced = russellRows.filter((row) => (closes.get(row.cik)?.length ?? 0) > 0);
+const russellBuild = russellPriced.length
+  ? buildDeskSnapshot({
+      generatedAt: snapshot.generatedAt,
+      codeVersion,
+      companies: russellPriced.map((row) => ({
+        cik: row.cik,
+        ticker: fetchedTicker.get(row.cik)?.ticker ?? row.ticker,
+        registryTicker: row.ticker,
+        name: registryName(row.name, row.ticker),
+        sector: row.sector,
+        industry: null,
+        research: false,
+      })),
+      closes,
+      benchmark: benchmarkCloses ? { ticker: "SPY", closes: benchmarkCloses } : null,
+      live,
+      fundamentals,
+      options,
+      events,
+      shortInterest,
+      insiderRows,
+      inputs: snapshot.inputs,
+    })
+  : null;
+if (russellBuild && russellBuild.session !== snapshot.session) console.warn(`[desk-snapshot] the Russell companies reach session ${russellBuild.session}, the S&P ${snapshot.session}`);
+const output = { ...snapshot, others: russellBuild?.companies ?? [] };
+
 let intradayMarket: ReturnType<typeof buildIntradayMarket> | null = null;
 const intradayRoot = defaultIntradayRoot(), latestIntradaySession = listIntradaySessions(intradayRoot).at(-1);
 if (latestIntradaySession) {
@@ -241,12 +299,12 @@ if (latestIntradaySession) {
 
 const covered = snapshot.companies.filter((company) => company.marketCap !== null).length;
 if (registryIssues.length) console.warn(`[desk-snapshot] registry: ${registryIssues.length} rows disagree with the GICS snapshot, e.g. ${registryIssues.slice(0, 3).join("; ")} — run scripts/remediate-registry-tickers.mts`);
-const summary = `[desk-snapshot] session ${snapshot.session} (previous ${snapshot.previousSession})${snapshot.live ? ` · live prices as of ${snapshot.live.asOf} for ${snapshot.live.quotes} series` : " · official closes"} · ${snapshot.companies.length} companies, ${covered} with market cap, ${snapshot.companies.filter((company) => company.options).length} with option features · breadth ${snapshot.breadth.advancers} up / ${snapshot.breadth.decliners} down · ${snapshot.inputs.companiesWithoutPrices.length} without prices · code ${codeVersion}${intradayMarket ? ` · intraday ${intradayMarket.coverage.measured}/${intradayMarket.coverage.expected}` : ""}`;
+const summary = `[desk-snapshot] session ${snapshot.session} (previous ${snapshot.previousSession})${snapshot.live ? ` · live prices as of ${snapshot.live.asOf} for ${snapshot.live.quotes} series` : " · official closes"} · ${snapshot.companies.length} companies, ${covered} with market cap, ${snapshot.companies.filter((company) => company.options).length} with option features · breadth ${snapshot.breadth.advancers} up / ${snapshot.breadth.decliners} down · ${snapshot.inputs.companiesWithoutPrices.length} without prices · ${output.others.length} of ${russellRows.length} Russell companies outside the S&P · code ${codeVersion}${intradayMarket ? ` · intraday ${intradayMarket.coverage.measured}/${intradayMarket.coverage.expected}` : ""}`;
 if (dryRun) {
   console.log(`${summary} · dry run, nothing written`);
 } else {
-  writeJsonAtomic(OUT, snapshot);
-  if (existsSync(path.dirname(path.dirname(DIST_OUT)))) writeJsonAtomic(DIST_OUT, snapshot);
+  writeJsonAtomic(OUT, output);
+  if (existsSync(path.dirname(path.dirname(DIST_OUT)))) writeJsonAtomic(DIST_OUT, output);
   if (intradayMarket) {
     writeJsonAtomic(INTRADAY_MARKET_OUT, intradayMarket);
     if (existsSync(path.dirname(path.dirname(DIST_INTRADAY_MARKET_OUT)))) writeJsonAtomic(DIST_INTRADAY_MARKET_OUT, intradayMarket);

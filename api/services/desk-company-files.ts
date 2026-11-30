@@ -14,8 +14,18 @@ export function deskCompanyRoot(): string {
   return path.resolve(process.cwd(), "worker/.runs/desk-company");
 }
 
+/** The Russell 1000 companies outside the S&P 500 (since 2026-12-01): the same builder's files in their own folder. */
+export function deskCompanyRussellRoot(): string {
+  return path.resolve(process.cwd(), "worker/.runs/desk-company-r1000");
+}
+
+/** A per-company file (<kind>/<cik>.json) missing from the main folder is read from the Russell folder; the
+ * across-company files (screen, insiders-market, filings-latest, guidance-market, index) stay the main folder's. */
+const PER_COMPANY = /^[a-z-]+[\\/]\d+\.json$/;
+
 export function readDeskCompanyFile<T extends { schemaVersion: number }>(relative: string, root: string = deskCompanyRoot()): T | null {
-  const file = path.join(root, relative);
+  let file = path.join(root, relative);
+  if (!existsSync(file) && root === deskCompanyRoot() && PER_COMPANY.test(relative)) file = path.join(deskCompanyRussellRoot(), relative);
   if (!existsSync(file)) return null;
   const { mtimeMs, size } = statSync(file);
   const hit = cache.get(file);

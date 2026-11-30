@@ -6,7 +6,7 @@
  */
 import { existsSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
-import { DESK_SNAPSHOT_SCHEMA_VERSION, type DeskSnapshot } from "@contracts/desk-snapshot";
+import { DESK_SNAPSHOT_SCHEMA_VERSION, type DeskCompany, type DeskSnapshot } from "@contracts/desk-snapshot";
 import { env } from "../lib/env";
 
 let cache: { file: string; mtimeMs: number; size: number; snapshot: DeskSnapshot } | null = null;
@@ -30,5 +30,6 @@ export function readDeskSnapshot(file: string = deskSnapshotFile()): DeskSnapsho
 
 export function deskSnapshotFor(snapshot: DeskSnapshot, presentation: boolean): DeskSnapshot {
   if (presentation) return snapshot;
-  return { ...snapshot, companies: snapshot.companies.map((company) => ({ ...company, options: null })) };
+  const withoutOptions = (company: DeskCompany) => ({ ...company, options: null });
+  return { ...snapshot, companies: snapshot.companies.map(withoutOptions), ...(snapshot.others ? { others: snapshot.others.map(withoutOptions) } : {}) };
 }

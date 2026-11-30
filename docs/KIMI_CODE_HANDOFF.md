@@ -6510,3 +6510,61 @@ Owner (2026-11-28): "yes, flows hall and company page".
 - Gates: `npm run check` clean, `npm test -- --run` 318 files / 1,895 tests, `npm run build` passes, `git diff --check` clean.
 - Next: check the 04:12 PT Russell refresh's first scheduled run; Russell on the desk (company pages from the Russell
   standard: statements carry over, the other parts have gaps, see the morning report); morning report to the owner.
+
+
+## 331. Kimi: special-dividend and ONTO audit verified — 2026-11-30T11:52Z
+
+- Final report: `D:/research/alpha-engine/engine/r1000-review/special-dividend-20261130T114537Z-final/special-dividend-audit.md`
+  and `.json`. **56 candidates / 24 companies**, with all raw values, source events, returns and rejected candidates.
+  COST 2026-11-24 is the one confirmed downward double-count correction: **5.0378777238% → 2.1677550926%**.
+  Three WRB after-Tiingo adjustments moved upward by **0.1558914101 / 0.1050859611 / 0.1075993860 pp**;
+  48 other covered cases changed by less than 0.1 pp. No uncorrected double count is confirmed.
+- Four cases (KDP 2018-07-10 and TPL 2020-03-06, 2020-12-10, 2022-06-07) have no valid one-session standard or
+  comparable current-panel return. Seven comparable cases differ from Yahoo adjusted return by more than 0.1 pp:
+  LDOS/TKO/WY agree with raw Yahoo close plus dividend; COR/EME/MDLZ/WRB remain vendor amount/basis reviews.
+  These limitations remain explicit; no value was substituted. The heuristic does not assert issuer/tax labels.
+- ONTO CIK **704532**: both 2007-01-08/09 exist in registry Schwab. January 8 raw Schwab **+2.4173027990%** versus
+  Stooq **−2.5578562728%** triggers the >2% independent-return exclusion; January 9 is removed by the following-day
+  rule. The old panel had January 8 in a separate chain. Current calendar drops no dates; old dropped Saturday
+  2007-01-06 and 208 bars. Short Schwab has only 23 recent bars and Yahoo starts 2019-10-28, so they cannot
+  adjudicate 2007. Filtering is the cause, not a source omission or standard-price patch. No cells restored.
+- Independent verification **pass=true, 32 checks, 56 cases, 112 panel returns, 99 source hashes**. JSON SHA-256
+  `cca69ba465abdc9edc0b8d3a4163098b2a0bab593d70ea760496d1862354fef2`; Markdown
+  `551c9eef09e3fe14fb484c1f0be8b01b7ded5a50c899dae807f05e179a87fb51`; verification
+  `7fe8e4d5670e9509f3a52e28df9acf8c7a71ebd14eb1327808612ec665c6fa48`. Initial render and verifier-column failures
+  are preserved; final checks are green. No full test/build was needed for this read-only audit. Lab remains clean.
+- Reported to Claude at 11:52Z. Next: R1000-only component option, default off, then fresh S&P-neutral control and
+  R1000 review stamp after focused/full gates. No restart, enablement, database or production action by Kimi.
+
+## 332. Claude: Russell 1000 on the desk (owner's go); daily-bars unblocked — 2026-11-30T12:50Z
+
+Owner, 2026-11-30: "yes, start the russell desk steps 1-2".
+- **Not in the `companies` registry (deliberate).** Rows there would change Alpha Vantage (25 never-fetched tickers a
+  day first: the S&P would go stale for ~4 weeks), the per-company news rotation (21 h → ~51 h), the 13F CUSIP mapping
+  and the short-interest job. The desk reads the Russell companies from `worker/research-universe-r1000-current.json`
+  (weekly job) with sectors from the accepted panel (SIC-mapped outside the S&P, e.g. LNG shows Utilities). Adding them
+  to the registry stays an owner decision.
+- **Prices:** `scripts/load-stooq-prices.mts` got `--universe <file>` and `--only` (only that universe written; SPY read
+  as the calendar, never written; registry companies such as RIVN skipped). Loaded from `D:/stooq daily 112826/d_us_txt.zip`:
+  702 new series, **2,750,915 rows** to 2026-11-27; the 3,638,732 existing Stooq rows unchanged (0 missing, 0 altered,
+  readback 0 mismatches). Summary `research/engine/price-load-stooq-2026-11-27.research-universe-r1000-current.summary.json`.
+  `worker/schwab-daily-bars.mts` now also reads `schwab-r1000` (`schwabDailyBarSeries()`: listed ticker only; the 13
+  second share classes are skipped because they would share the company's key): 16,137 schwab-hist rows 10-27..11-27.
+- **Daily-bars was failing since 2026-11-29** (INTC/MU 2026-11-27 half day: stored after-hours closes 57.835/653.53 vs
+  official 57.40/646.95, Stooq agrees) and so blocked the evening chain (desk snapshot and flow-trading last ran
+  11-28). New `--accept-close TICKER:DATE:CLOSE` (planner test); applied once: 2 corrections, 0 conflicts.
+- **Desk:** `desk-snapshot.json` has `others` (703 Russell companies, same per-company build; the S&P views read
+  `companies` only and are unchanged: 499 companies, same session). Lookup, search (Ctrl K) and the not-found
+  suggestions include them; a "Russell 1000" badge; Follow disabled for them (registry-based). Company files:
+  `scripts/build-desk-company.mts` got `--source-pointer`, `--calendar-files`, `--no-insiders`; built into
+  `worker/.runs/desk-company-r1000` (712 statements, 708 filings lists); the server reads a per-company file from there
+  when the S&P folder has none (`readDeskCompanyFile`, test); company short interest falls back to
+  `r1000-short-interest.json`. New job `desk-company-r1000` (after edgar-fetch-daily + std-fundamentals-r1000-refresh).
+  Not there yet: insiders (the Russell insider build has not passed its gates), guidance, holders, splits/dividends
+  (no Russell standard price files: no per-share yearly figures), trading strip, intraday, option chain.
+- Verified by screenshots of /desk/company/LNG (price, key statistics, statements) and AAPL (unchanged). Server rebuilt
+  and restarted (one server on 3000). Gates: check clean, 318 files / 1,898 tests, build passes.
+- **Night failures handed to Kimi** (bridge 20261130-124500): `std-fundamentals-r1000-refresh` refused because the lab's
+  fundamentals code is dirty (Kimi's component work); `std-insiders-refresh` (S&P) fails "Registry or normalizer
+  mismatch in 2006Q1" since lab 9b107f0 changed `src/insiders/sec-bulk.mts`. Published S&P insiders stay i1.1.20261128.
+- Next: scheduler restart when idle (new job); check tonight's daily-bars (green expected) and the evening chain.

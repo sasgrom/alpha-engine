@@ -64,6 +64,27 @@ export function schwabPriceSeries(
   return [...byTicker.values()];
 }
 
+/** The Russell 1000 companies outside the S&P 500 (weekly job r1000-universe-weekly), price series for the desk only. */
+export const RUSSELL_OTHERS_UNIVERSE = "research-universe-r1000-current.json";
+
+/**
+ * The series worker/schwab-daily-bars.mts stores: every series of schwabPriceSeries() plus the Russell 1000 companies
+ * outside the S&P 500 (since 2026-12-01). A company in both lists keeps its registry series. Of a Russell company with
+ * several share classes only the listed (primary) ticker is stored: the other classes have no price key of their own,
+ * so their candles would land on the company's key as close conflicts (BIO-B, FWONK, 2026-11-30).
+ */
+export function schwabDailyBarSeries(): SchwabPriceSeries[] {
+  const series = schwabPriceSeries();
+  const known = new Set(series.map((row) => row.ticker));
+  const knownCiks = new Set(universe("research-universe-53.json").concat(universe("edgar-universe.json")).map((company) => Number(company.cik)));
+  for (const company of universe(RUSSELL_OTHERS_UNIVERSE)) {
+    if (!company.cik || !company.ticker || known.has(company.ticker) || knownCiks.has(Number(company.cik))) continue;
+    known.add(company.ticker);
+    series.push({ ticker: company.ticker, schwabSymbol: schwabSymbol(company.ticker), priceKey: stooqPriceCik(company.cik, company.ticker) });
+  }
+  return series;
+}
+
 export function schwabFetchPriceSeries(universeFile: string, skipMarketSeries: boolean) {
   const files = universeFile === "research-universe-50.json" ? undefined : [universeFile];
   return schwabPriceSeries(files, !skipMarketSeries);

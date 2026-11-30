@@ -26,6 +26,14 @@
  *                                           [--insiders <insider standard build folder>] [--calendar <release calendar folder>]
  *                                           [--exhibits <EDGAR exhibit cache>] [--adjusted <adjusted-eps build folder>]
  *                                           [--out <folder>] [--quarters 40] [--dry-run]
+ *                                           [--calendar-files <name,name>] [--no-insiders]
+ *
+ * The Russell 1000 companies outside the S&P 500 (since 2026-12-01) are built by the same code into their own folder,
+ * which the server and the snapshot read after this one (job desk-company-r1000):
+ *   --source-pointer D:/research/alpha-engine/fundamentals/standard-r1000/current.json --calendar-files filings-r1000.jsonl
+ *   --no-insiders --out worker/.runs/desk-company-r1000
+ * --no-insiders: no insider files (the Russell insider build has not passed its gates yet); the other inputs have no
+ * Russell rows, so those companies get no guidance, holders or actions files (no standard price file: no splits).
  *
  * Defaults: D:\research\alpha-engine\fundamentals\standard\v3.2 (share counts and per-share figures back on their scale,
  * docs/engine/STANDARD_FUNDAMENTALS.md section 10), D:\research\alpha-engine\guidance\std\20261123T033803Z (g1.2 final),
@@ -49,7 +57,10 @@ import { publishedStandardDir } from "../worker/lib/published-standard";
 
 const arg = (name: string) => { const i = process.argv.indexOf(name); return i > -1 ? process.argv[i + 1] : null; };
 // the standard fundamentals are refreshed on a schedule (lab std-fundamentals-refresh.mts); its pointer names the published build
-const source = path.resolve(arg("--source") ?? publishedStandardDir("D:/research/alpha-engine/fundamentals/standard/current.json", "D:/research/alpha-engine/fundamentals/standard/v3.2"));
+// --source-pointer: another standard's pointer (the Russell standard: D:/research/alpha-engine/fundamentals/standard-r1000/current.json)
+const sourcePointer = arg("--source-pointer");
+if (sourcePointer && !existsSync(sourcePointer)) throw new Error(`${sourcePointer} is not there (is the D: drive away?); nothing was changed`);
+const source = path.resolve(arg("--source") ?? (sourcePointer ? publishedStandardDir(sourcePointer, "") : publishedStandardDir("D:/research/alpha-engine/fundamentals/standard/current.json", "D:/research/alpha-engine/fundamentals/standard/v3.2")));
 // the guidance standard is refreshed on a schedule (lab std-guidance-refresh.mts); its pointer names the published build
 const guidanceDir = path.resolve(arg("--guidance") ?? publishedStandardDir("D:/research/alpha-engine/guidance/std/current.json", "D:/research/alpha-engine/guidance/std/20261123T033803Z"));
 const pricesDir = path.resolve(arg("--prices") ?? "D:/research/alpha-engine/prices/std/daily");
@@ -116,8 +127,10 @@ for await (const line of createInterface({ input: createReadStream(holdersFile, 
 if (holdersRead !== holdersBuild.companyQuarterRows) throw new Error(`13F company quarters read ${holdersRead}, the manifest says ${holdersBuild.companyQuarterRows}; nothing was changed`);
 
 // The release calendar: the 10-K, 10-Q and 8-K filings of the research 50, of the other index companies and of the six added later.
-const calendarFiles = ["filings-50.jsonl", "filings-rest.jsonl", "filings-six.jsonl"].map((name) => path.join(calendarDir, name));
-if (calendarFiles.slice(0, 2).some((file) => !existsSync(file))) throw new Error(`Release calendar not found at ${calendarDir}; nothing was changed`);
+const calendarNames = arg("--calendar-files")?.split(",").map((name) => name.trim()).filter(Boolean) ?? null;
+const calendarFiles = (calendarNames ?? ["filings-50.jsonl", "filings-rest.jsonl", "filings-six.jsonl"]).map((name) => path.join(calendarDir, name));
+// the default list has an optional third file; a named list must exist in full
+if ((calendarNames ? calendarFiles : calendarFiles.slice(0, 2)).some((file) => !existsSync(file))) throw new Error(`Release calendar not found at ${calendarDir}; nothing was changed`);
 const filingRows = new Map<number, CalendarFilingRow[]>();
 let filingsAsOf: string | null = null;
 // each calendar file ends on the day it was built; a company's later filings come from the nightly cache (below)
@@ -165,18 +178,20 @@ function withCachedExhibits(cik: number, rows: CalendarFilingRow[]): CalendarFil
   });
 }
 
-// The insider standard: one file of filings per company; only a build marked final is read.
+// The insider standard: one file of filings per company; only a build marked final is read (--no-insiders: none).
+const noInsiders = process.argv.includes("--no-insiders");
 const insidersFinalFile = path.join(insidersDir, "finalization.json");
 const insidersCompanies = path.join(insidersDir, "companies");
-if (!existsSync(insidersFinalFile) || !existsSync(insidersCompanies)) throw new Error(`Insider standard not found at ${insidersDir}; nothing was changed`);
-const insidersFinal = JSON.parse(readFileSync(insidersFinalFile, "utf8")) as { status: string; buildVersion: string; rowsVersions?: string[] };
+if (!noInsiders && (!existsSync(insidersFinalFile) || !existsSync(insidersCompanies))) throw new Error(`Insider standard not found at ${insidersDir}; nothing was changed`);
+const insidersFinal = noInsiders ? null : (JSON.parse(readFileSync(insidersFinalFile, "utf8")) as { status: string; buildVersion: string; rowsVersions?: string[] });
 // an incremental build carries unchanged companies over: their rows keep the version of the build that computed them
-const insiderRowVersions = new Set([insidersFinal.buildVersion, ...(insidersFinal.rowsVersions ?? [])]);
-if (insidersFinal.status !== "final") throw new Error(`Insider standard at ${insidersDir} is ${insidersFinal.status}, not final; nothing was changed`);
+const insiderRowVersions = new Set(insidersFinal ? [insidersFinal.buildVersion, ...(insidersFinal.rowsVersions ?? [])] : []);
+if (insidersFinal && insidersFinal.status !== "final") throw new Error(`Insider standard at ${insidersDir} is ${insidersFinal.status}, not final; nothing was changed`);
 /** Only the filings of the last years are kept, slimmed to what the page uses. */
 const INSIDER_YEARS = 6;
 const insiderSince = new Date(Date.now() - INSIDER_YEARS * 365.25 * 86_400_000).toISOString().slice(0, 10);
 async function insiderFilings(cik: number): Promise<InsiderFilingDoc[] | null> {
+  if (!insidersFinal) return null;
   const file = path.join(insidersCompanies, `${cik}.jsonl`);
   if (!existsSync(file)) return null;
   const filings: InsiderFilingDoc[] = [];
@@ -302,9 +317,9 @@ hash.update(`screen|${stable(screenFile)}|`);
 if (!dryRun) writeJsonAtomic(path.join(out, "screen.json"), screenFile);
 const summary: DeskCompanyIndex = {
   schemaVersion: DESK_COMPANY_SCHEMA_VERSION, standard, standardGeneratedAt: index.generatedAt, guidanceVersion: guidanceBuild.guidanceVersion, pricesAsOf,
-  holdersVersion: holdersBuild.buildVersion, holdersPeriod, insidersVersion: insidersFinal.buildVersion, insidersAsOf, filingsAsOf, builtAt,
+  holdersVersion: holdersBuild.buildVersion, holdersPeriod, insidersVersion: insidersFinal?.buildVersion ?? null, insidersAsOf, filingsAsOf, builtAt,
   contentHash: hash.digest("hex"), companies,
 };
 if (!dryRun) writeJsonAtomic(path.join(out, "index.json"), summary, true);
 const empty = companies.filter((company) => company.quarters === 0).length;
-console.log(`[desk-company] ${dryRun ? "dry run · " : ""}${companies.length} companies · statements from ${standard} (${quarters} quarters, ${empty} without own quarters, ${outOfScale} share or per-share figures marked out of scale) · guidance ${guidanceBuild.guidanceVersion} for ${withGuidance} (adjusted earnings ${adjustedVersion ?? "not read"} for ${adjustedActuals.size} companies) · splits and dividends for ${withActions} (prices to ${pricesAsOf}) · holders ${holdersBuild.buildVersion} for ${withHolders} (to ${holdersPeriod}) · insiders ${insidersFinal.buildVersion} for ${withInsiders} (filings to ${insidersAsOf}) · filings for ${withFilings} (calendar to ${calendarAsOf}, with ${filingsFromCache} later ones from the nightly cache to ${filingsAsOf}) · ${(bytes / 1_048_576).toFixed(1)} MB · hash ${summary.contentHash.slice(0, 12)} · ${out}`);
+console.log(`[desk-company] ${dryRun ? "dry run · " : ""}${companies.length} companies · statements from ${standard} (${quarters} quarters, ${empty} without own quarters, ${outOfScale} share or per-share figures marked out of scale) · guidance ${guidanceBuild.guidanceVersion} for ${withGuidance} (adjusted earnings ${adjustedVersion ?? "not read"} for ${adjustedActuals.size} companies) · splits and dividends for ${withActions} (prices to ${pricesAsOf}) · holders ${holdersBuild.buildVersion} for ${withHolders} (to ${holdersPeriod}) · insiders ${insidersFinal?.buildVersion ?? "not read"} for ${withInsiders} (filings to ${insidersAsOf}) · filings for ${withFilings} (calendar to ${calendarAsOf}, with ${filingsFromCache} later ones from the nightly cache to ${filingsAsOf}) · ${(bytes / 1_048_576).toFixed(1)} MB · hash ${summary.contentHash.slice(0, 12)} · ${out}`);

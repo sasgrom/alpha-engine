@@ -1,5 +1,9 @@
-import { describe, expect, it } from "vitest";
-import { latestWatchlistFilings } from "./desk-company-files";
+import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { DESK_COMPANY_SCHEMA_VERSION } from "@contracts/desk-company";
+import { latestWatchlistFilings, readDeskCompanyFile } from "./desk-company-files";
 
 const file = {
   filings: [
@@ -21,5 +25,24 @@ describe("the watchlist's filings feed", () => {
   it("is empty without the file or without followed companies in it", () => {
     expect(latestWatchlistFilings(null, [1], 5)).toEqual([]);
     expect(latestWatchlistFilings(file, [9], 5)).toEqual([]);
+  });
+});
+
+describe("the company files of the Russell companies outside the S&P 500", () => {
+  afterEach(() => vi.restoreAllMocks());
+  const write = (file: string, value: unknown) => { mkdirSync(path.dirname(file), { recursive: true }); writeFileSync(file, JSON.stringify(value)); };
+
+  it("reads a per-company file from the Russell folder only when the main folder has none, never an across-company file", () => {
+    const cwd = mkdtempSync(path.join(tmpdir(), "desk-company-"));
+    vi.spyOn(process, "cwd").mockReturnValue(cwd);
+    const main = path.join(cwd, "worker/.runs/desk-company"), russell = path.join(cwd, "worker/.runs/desk-company-r1000");
+    write(path.join(main, "statements/1.json"), { schemaVersion: DESK_COMPANY_SCHEMA_VERSION, from: "main" });
+    write(path.join(russell, "statements/1.json"), { schemaVersion: DESK_COMPANY_SCHEMA_VERSION, from: "russell" });
+    write(path.join(russell, "statements/2.json"), { schemaVersion: DESK_COMPANY_SCHEMA_VERSION, from: "russell" });
+    write(path.join(russell, "screen.json"), { schemaVersion: DESK_COMPANY_SCHEMA_VERSION, from: "russell" });
+    expect(readDeskCompanyFile<{ schemaVersion: number; from: string }>("statements/1.json")?.from).toBe("main");
+    expect(readDeskCompanyFile<{ schemaVersion: number; from: string }>("statements/2.json")?.from).toBe("russell");
+    expect(readDeskCompanyFile("statements/3.json")).toBeNull();
+    expect(readDeskCompanyFile("screen.json")).toBeNull();
   });
 });

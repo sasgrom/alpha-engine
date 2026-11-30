@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { schwabFetchPriceSeries, schwabPriceSeries, schwabSymbol } from "./schwab-price-series";
+import { schwabDailyBarSeries, schwabFetchPriceSeries, schwabPriceSeries, schwabSymbol } from "./schwab-price-series";
 import { SECTOR_ETF_TICKERS } from "./stooq-price-load";
 
 describe("Schwab price-series universe", () => {
@@ -31,6 +31,24 @@ describe("Schwab price-series universe", () => {
     expect(series.some(row => row.ticker === "SPY")).toBe(false);
     for (const ticker of SECTOR_ETF_TICKERS)
       expect(series.some(row => row.ticker === ticker)).toBe(false);
+  });
+
+  it("stores daily bars for the registry series plus the Russell 1000 companies outside the S&P 500", () => {
+    const registry = schwabPriceSeries();
+    const daily = schwabDailyBarSeries();
+    const russell = JSON.parse(readFileSync(new URL("../research-universe-r1000-current.json", import.meta.url), "utf8")) as { cik: number; ticker: string; tickers?: string[] }[];
+    const tickers = new Set(daily.map(row => row.ticker));
+    expect(tickers.size).toBe(daily.length);
+    for (const row of registry) expect(tickers.has(row.ticker)).toBe(true);
+    for (const row of russell) expect(tickers.has(row.ticker)).toBe(true);
+    // one series per Russell company: its listed ticker only, never a second class on the same key
+    const russellKeys = daily.filter(row => !registry.some(entry => entry.ticker === row.ticker)).map(row => row.priceKey);
+    expect(new Set(russellKeys).size).toBe(russellKeys.length);
+    expect(tickers.has("BIO-B")).toBe(false);
+    expect(tickers.has("FWONK")).toBe(false);
+    // the registry keeps its own key for a company in both lists (RIVN is a research company and a Russell member)
+    expect(daily.find(row => row.ticker === "RIVN")).toEqual(registry.find(row => row.ticker === "RIVN"));
+    expect(schwabFetchPriceSeries("research-universe-50.json", false)).toHaveLength(registry.length);
   });
 
   it("uses the provider's class-share symbol without changing the registry ticker", () => {
