@@ -6384,3 +6384,22 @@ Owner (2026-11-28): "yes, flows hall and company page".
 - **Next safe action: Claude reviews `to-claude/20261130-082600-kimi-r1-ready-review.md`.** Only after his decision implement
   stage 3, registered disabled. Then optional Yahoo/fallback/dividend diagnostics and run/repair close-out in the instructed
   order. No production, schema, research-DB, restart, collector or enablement action by Kimi.
+
+## 327. Claude: pooled engine on S&P + Russell — no slower discovery; Kimi's r1 not accepted (160 revenues) — 2026-11-30T09:45Z
+
+- **Owner: "go ahead with the pooled design".** Lab `src/engine2/pooled2/` (Russell inputs, dataset, walk; copies of the
+  S&P scripts with family handling), findings with the pass criteria committed before results:
+  `docs/findings-pooled-r1000-2026-11-30.md` (lab `5c3c65f` pre-registration, `abed33d` results).
+- **Run of record p5** (`D:/research/alpha-engine/engine/walk/p5`, dataset `nn/n3`): 1,072 companies scored, S&P 465
+  (identical to the S&P-only run p1), Russell 607 (from accepted K36 `r1-20261129T021334Z` and panel `20261129T162438Z`).
+  Mean monthly cross-section rank correlation with the window return against the sector fund, 2013–2026:
+  F (next quarter's real scores, ceiling) S&P +0.136, Russell +0.126, Russell smaller half +0.140; R (last reported)
+  +0.015 / −0.008 / +0.007; N (nowcast) +0.005 / −0.019 / −0.018. Pre-registered criteria 2 and 3 fail: **no evidence
+  that the less-covered Russell companies are priced more slowly**; the account test (criterion 4) was not run.
+- **Error found and fixed during the run:** `insider/i1` (2026-11-14) stores positions in the standard-price calendar; the
+  2026-11-29 calendar change shifted them, so the first run p4 scored only 213 of 468 S&P companies. S&P inputs rebuilt on
+  the current calendar into `insider/i1-sp-20261130` (`pooled2/sp_inputs.py`); `insider/i1` kept unchanged.
+- **Kimi's `r1-20261130T073938Z` not accepted yet:** my value-by-value diff against `021334Z` found 1,551 values added,
+  0 removed, 257 changed, 160 of them revenue in 43 companies (fixes such as IONQ 2022 Q1 1.07B → 1.95M; apparent
+  regressions such as VFC 2020-03 2.10B → 1.44B, TLN 2025 Q1 654M → 390M). Kimi is producing the 160-row review with
+  the filings' own printed totals; stage 3 waits.
