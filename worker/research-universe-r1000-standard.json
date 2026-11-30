@@ -1,16 +1,16 @@
 {
  "schemaVersion": 1,
- "generatedAt": "2026-11-30T07:36:08.822Z",
+ "generatedAt": "2026-11-30T13:15:48.816Z",
  "panel": {
   "stamp": "20261129T162438Z",
   "dir": "D:\\research\\alpha-engine\\engine\\r1000-panel\\20261129T162438Z",
   "entities": "D:\\research\\alpha-engine\\engine\\r1000-panel\\20261129T162438Z\\entities.json"
  },
  "standard": {
-  "runId": "20261129T131948Z",
+  "runId": "20261130T112520Z",
   "rules": "v3.2",
-  "dir": "D:/research/alpha-engine/fundamentals/standard/v3.2-20261129T131948Z",
-  "index": "D:\\research\\alpha-engine\\fundamentals\\standard\\v3.2-20261129T131948Z\\index.json"
+  "dir": "D:/research/alpha-engine/fundamentals/standard/v3.2-20261130T112520Z",
+  "index": "D:\\research\\alpha-engine\\fundamentals\\standard\\v3.2-20261130T112520Z\\index.json"
  },
  "counts": {
   "panelCompanies": 1405,
@@ -32,12 +32,12 @@
   {
    "path": "D:\\research\\alpha-engine\\fundamentals\\standard\\current.json",
    "bytes": 384,
-   "sha256": "1fc01de1355e8f408cf6fcb710bd1d45072e6c4da6ce72a405d96af64cd8ca05"
+   "sha256": "317ef41d9dc58330b37763e706f1df0e89203ff0df61e3b3c06547827e3ffc34"
   },
   {
-   "path": "D:\\research\\alpha-engine\\fundamentals\\standard\\v3.2-20261129T131948Z\\index.json",
+   "path": "D:\\research\\alpha-engine\\fundamentals\\standard\\v3.2-20261130T112520Z\\index.json",
    "bytes": 102087,
-   "sha256": "a09b87a26264d7d1710888e870ffbe7f1f44135a33cee0597a54dedc23e6a24e"
+   "sha256": "7415c71d150d357630345c06cd69ee8d5a5da8d7e3cf5070b45cbd2041735eab"
   }
  ],
  "companies": [
