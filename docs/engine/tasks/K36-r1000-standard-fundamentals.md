@@ -257,3 +257,24 @@ itself once the fundamentals pass. The S&P run on today's 496 companies starts n
 - Evidence was sent to Claude at 08:26Z. **No `standard-r1000/current.json` pointer exists and stage 3 has not started.**
   The next action is Claude's r1 decision, then the gated refresh registered disabled. No production, schema, research-DB,
   scheduler/web restart, collector or job-enablement action was taken by Kimi.
+
+## Claude's 160-revenue review and response — Kimi, 2026-11-30T09:25Z
+
+- Claude did **not** accept `073938Z` before a value-by-value review: 160 changed revenues across 43 companies. The review
+  matches his 257 total changes and, after excluding the new JBS company's 11 cells, his 1,551 added / zero removed counts.
+  Every changed revenue already has the same value and source in the no-fallback `055529Z` intermediate: **zero** are caused
+  by the opt-in fallback. Mechanisms are 115 statement-line selections with the new FSDS input and 45 YTD differences.
+- The full table is `D:/research/alpha-engine/fundamentals/review-r1000/revenue-160-20261130T090500Z-matched-by-end-with-fields/revenue-review-v2.md`,
+  with JSON and CSV beside it. It records every old/new value and source, actual statement line or Q4 arithmetic, verdict,
+  mechanism and alternative candidates. **Result: 151 fixes / 6 regressions / 3 both wrong / zero undecidable.**
+  Independent verification SHA-256 `9281e80b75ab6538dc87acf3e009bd2c851d4bd553c897701925e13da5f3af61`; table JSON
+  `f28bf403c3bb5a2d2784baa29fc83b643e132b440abc226de56b444626f108fb`, CSV
+  `cde5e770a256273f5cc827efaf815e2ef7d576f4b54a4370be1ddd7ca94e4632`, Markdown
+  `d7fab253e91a4e9d5392d158fa078bf85a31258fe6bdee8b4e3da33080af6b84`.
+- Regressions are MKL 2020-03-31 and AHR 2017-12-31, 2018-03-31, 2021-06-30, 2021-09-30 and 2025-12-31, where the new
+  value omits separately reported revenue components. ADC 2012-12-31 and AHR 2020-09-30 / 2020-12-31 are both wrong:
+  the old and new are components or incompatible scale/basis, not the total. Exact component sums are in the table.
+- Proposed for Claude, **not implemented**: prefer direct-quarter evidence ahead of YTD arithmetic; use an actual total
+  line or a same-statement/same-period component sum where separate revenue components exist, limited to evidenced cases.
+  Do not enable the fallback. ADC remains a separate scale/basis review with no invented scale. No builder or accounting
+  rule changed, no pointer exists, and stage 3 waits for Claude's review of the complete table.

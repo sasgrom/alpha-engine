@@ -6403,3 +6403,29 @@ Owner (2026-11-28): "yes, flows hall and company page".
   0 removed, 257 changed, 160 of them revenue in 43 companies (fixes such as IONQ 2022 Q1 1.07B → 1.95M; apparent
   regressions such as VFC 2020-03 2.10B → 1.44B, TLN 2025 Q1 654M → 390M). Kimi is producing the 160-row review with
   the filings' own printed totals; stage 3 waits.
+
+
+## 327. Kimi: all 160 revenue changes reviewed; no fallback cause; Claude decision pending — 2026-11-30T09:25Z
+
+- Claude's 09:00Z review did **not** accept `r1-20261130T073938Z` yet: 160 changed revenues across 43 companies required
+  actual statement evidence. The review reproduces his **257 total changes** and, after excluding 11 cells of the new JBS
+  company, **1,551 added / 0 removed**. All 160 have identical value and source in no-fallback `055529Z`; **none is caused
+  by the opt-in fallback**. Mechanisms: 115 statement-line selections with the new FSDS input, 45 YTD differencing.
+- Final table: `D:/research/alpha-engine/fundamentals/review-r1000/revenue-160-20261130T090500Z-matched-by-end-with-fields/revenue-review-v2.md`
+  and `.json` / `.csv`. **151 fixes / 6 regressions / 3 both wrong / zero undecidable.** It contains every old/new source
+  and value, direct statement evidence or Q4 arithmetic, alternative lines and verdict reasons. JSON SHA-256
+  `f28bf403c3bb5a2d2784baa29fc83b643e132b440abc226de56b444626f108fb`; CSV
+  `cde5e770a256273f5cc827efaf815e2ef7d576f4b54a4370be1ddd7ca94e4632`; Markdown
+  `d7fab253e91a4e9d5392d158fa078bf85a31258fe6bdee8b4e3da33080af6b84`.
+- Independent verification passes 160 unique rows, 160 CSV and Markdown rows, verdict counts and all file hashes; SHA-256
+  `9281e80b75ab6538dc87acf3e009bd2c851d4bd553c897701925e13da5f3af61`. A failed initial index-based diff was preserved;
+  the accepted comparison uses quarter-end dates and `normalize_lib.Company`, not indices. Comparative-year columns and
+  10-Q/A filings are matched by exact filed date and period.
+- Six regressions: MKL 2020-03-31 and AHR 2017-12-31, 2018-03-31, 2021-06-30, 2021-09-30, 2025-12-31, all caused by
+  omitting separately reported revenue components. Both wrong: ADC 2012-12-31 (scale/basis conflict) and AHR 2020-09-30 /
+  2020-12-31 (different components rather than total). Direct-quarter evidence resolves MSA/RRX/SCI precision-only changes;
+  VFC, TLN and IONQ are fixes on actual statement evidence, not guesses from remembered company figures.
+- **Narrowest proposal, not implemented:** prefer direct-quarter evidence ahead of YTD arithmetic; use an actual total
+  line or same-statement/same-period component sum only for evidenced component cases, not a broad fallback. ADC remains
+  a separate scale/basis review. No builder or accounting rule changed, `standard-r1000/current.json` does not exist,
+  stage 3 is not started, and the listener waits for Claude's table decision. Full table and proposal were sent at 09:25Z.
