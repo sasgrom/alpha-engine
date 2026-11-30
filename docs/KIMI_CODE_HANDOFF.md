@@ -6313,3 +6313,24 @@ Owner (2026-11-28): "yes, flows hall and company page".
   scope, and `r1000_review.py`. No production, schema, research-DB, scheduler/web restart, enablement or pointer action by Kimi.
   Main intended source/tests/docs are committed with this handoff after the gates; unrelated generated reports, `.verify`,
   `.vscode` and other pre-existing files are not staged. Stage 3 remains blocked until Claude reviews the corrected r1.
+
+
+## 324. Kimi: corrected r1 in progress; wrapper timeout did not kill the builder — 2026-11-30T08:01Z
+
+- Main **`e30ae3e2ac9f91dd904c32fba9494a483c8e6389`** is pushed; lab fundamentals are clean at
+  **`3f444f50092805251b2b5787610c3869ab58a68b`**. Later lab commits are Claude's panel/pooled-engine work outside that folder.
+- One r1 build, **`standard-r1000/r1-20261130T073938Z`**, uses the explicit fallback, exact approved filing archive and R1000
+  FSDS extract. The universe remains **738 CIKs** on accepted panel `20261129T162438Z` and S&P `v3.2-20261129T131948Z`.
+  Build/QA/checks are still running; no comparison, SQL audit, final review or acceptance has been claimed yet.
+- The tool wrapper timed out at **1200.408 seconds**, but direct process inspection found the real builder **PID 17256 alive**.
+  At the last observed checkpoint there were **254 company files**, latest CIK 1029199. `wrapper-timeout.json` in the stamp
+  preserves this evidence. The old process was not killed or duplicated; a separate watcher task `bash-0pr9i09w` waits for
+  that PID with no wrapper timeout. `bash-l6jkixqy` is only the expired wrapper record, not a running second builder.
+- PENN 2022-12-31 revenue is already restored exactly in the new checkpoint: **1,585,600,000**, filed 2023-02-23,
+  source `y:Revenues`. JLL/TRU/CCC checkpoints are pending. The six original removed values are listed in the previous
+  candidate's `compare-r1-20261129T021334Z.json`; the final independent gate checks exact first/latest value/source/filed
+  restoration for all six, zero removals/breakage against both prior builds, all artifact hashes and 2,000 PIT reads.
+- Next safe action: after the existing process exits, inspect `stage2-summary.json` and logs; run the prepared comparison,
+  scoped read-only SQL audit and `r1000_review.py`, then send the exact evidence to Claude. **Do not start another builder.**
+  Stage 3 remains blocked until Claude's r1 review and will be registered disabled. Later optional Yahoo/fallback/dividend
+  diagnostics and the run/repair close-out retain that order. No production, schema, research-DB, restart or enablement action.
