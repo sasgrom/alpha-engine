@@ -6641,3 +6641,39 @@ Owner, 2026-11-30: "yes, start the russell desk steps 1-2".
   reviews; ONTO's two excluded 2007 sessions and two 2019 discrepancies; ADC scale/basis, BWXT/MWH source gaps and
   AIV/JBS freshness; owner-skipped full K27 part C; S&P fallback off; R1000 component option off; permitted insider
   accession 404. No model, factor or probability-engine promotion is supported.
+
+
+## 335. Kimi: K37 Russell insiders published and served on the desk — 2026-11-30T23:16:34Z
+
+- **First publication is the accepted `20261129T015148Z`, not a newer stamp.** Its pinned independent verification
+  SHA-256 `05eec458166e357fc6832b1404699e0ccbf98b7b474e8486674ac7a6f2bd2c05` and original build hash were checked
+  before finalization. Fresh artifact acceptance read all **703 companies / 1,406 company and stats files**, all rows,
+  persons and the global accession list; counts remain **553,957 filings / 589,956 owners / 1,358,202 transactions /
+  28,493 persons**, zero lost filings and six explicit no-filing companies. Pointer
+  `D:/research/alpha-engine/insiders/r1000/current.json` now names `r1000.20261129`; previous builds remain intact.
+- The existing Russell refresh now uses the S&P refresh's shared regression, file-finalization and pointer helpers.
+  Later full builds require terminal SEC collection, no accession conflicts, PIT/coverage gates, exact reviewed six
+  no-filing CIKs, all company artifacts and zero lost filings / no lower counts. `--only` requires `--no-publish`.
+  Lab commit `bbf82d1acf3cdfb61cf9755bbe61a015ef719d2f`; the real bootstrap ran only after that clean commit.
+- `scripts/build-desk-company.mts --insiders-pointer <current.json>` follows the Russell pointer. The Russell job also
+  uses `--no-insider-market`: no Russell across-company market file is written, and the S&P Ownership file cannot be
+  replaced. `desk-company-r1000` now depends on `r1000-insiders-refresh`; existing enablement is retained. Claude must
+  restart the scheduler when idle for the changed dependency/arguments; Kimi did not restart it or the web server.
+- **Desk acceptance:** 712 statement files overall; 675 of the 703 Russell universe companies have statements. Of 697
+  filing-bearing insider companies, 23 lack a statement file, so the expected and actual insider-card count is **674**.
+  QGEN, OZK, ALM, GFL, BEPC and BAM are the six no-filing Russell companies. LNG's generated file has 217 trades / 12
+  open-market lines. The rebuilt snapshot has 703 `others` and LNG's insider summary. A real Hono `app.request` through
+  `desk.companyInsiders` with test authentication returned HTTP 200 and LNG's actual file; no credentials, network
+  listener or second server were used.
+- **S&P neutrality:** all **2,854 files / 138,208,303 bytes** in `worker/.runs/desk-company` are byte-identical before
+  and after (zero added/removed/changed). The S&P folder was not rebuilt by K37.
+- Full gates: **113 Python / 220 lab Vitest / 33 native**; main **319 files / 1,902 tests**, TypeScript, application
+  build and `git diff --check` all pass. Focused HTTP test also passed. Generated reports remain uncommitted.
+- Consolidated evidence `D:/research/alpha-engine/insiders/r1000-k37/20261130T230434Z/verification.json`, SHA-256
+  `b19d0e98c27228f81ab9c999cee28e60d3ee192b5711f219ea50c617a88eb464`, `pass=true`. Pointer SHA-256
+  `6a1dfad27cfdcaa7af349da4727790f19318fd37e0d2c18966ebc44608595372`; finalization
+  `52a92706d69f2ec683d994405c9ee94a9a6e23a34a3bbdfd97d1c7469cb0c02e`; artifact acceptance
+  `76edc9ec0d317ecda3979ca4b9051cbe0d36acd3c5ba0045025ef631e42d6df8`; HTTP
+  `b272e0020e9e7e9f4d995c1683d171d1de265fe4b8e349f4cad717b45635cda3`.
+- No production, database write, schema change or model promotion. Next is K38, including Claude's optional MKL/AHR
+  component corrections only after K38's own items. K39 must wait for Claude's scoped S&P price-export lab commit.

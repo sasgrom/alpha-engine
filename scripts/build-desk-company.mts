@@ -27,13 +27,15 @@
  *                                           [--exhibits <EDGAR exhibit cache>] [--adjusted <adjusted-eps build folder>]
  *                                           [--out <folder>] [--quarters 40] [--dry-run]
  *                                           [--calendar-files <name,name>] [--no-insiders]
+ *                                           [--insiders-pointer <current.json>] [--no-insider-market]
  *
  * The Russell 1000 companies outside the S&P 500 (since 2026-12-01) are built by the same code into their own folder,
  * which the server and the snapshot read after this one (job desk-company-r1000):
  *   --source-pointer D:/research/alpha-engine/fundamentals/standard-r1000/current.json --calendar-files filings-r1000.jsonl
- *   --no-insiders --out worker/.runs/desk-company-r1000
- * --no-insiders: no insider files (the Russell insider build has not passed its gates yet); the other inputs have no
- * Russell rows, so those companies get no guidance, holders or actions files (no standard price file: no splits).
+ *   --insiders-pointer D:/research/alpha-engine/insiders/r1000/current.json --no-insider-market
+ *   --out worker/.runs/desk-company-r1000
+ * --no-insider-market suppresses the unused across-company file; the server falls back per company only, so it cannot
+ * replace the S&P insiders-market.json. Other inputs have no Russell rows yet: no guidance, holders or actions files.
  *
  * Defaults: D:\research\alpha-engine\fundamentals\standard\v3.2 (share counts and per-share figures back on their scale,
  * docs/engine/STANDARD_FUNDAMENTALS.md section 10), D:\research\alpha-engine\guidance\std\20261123T033803Z (g1.2 final),
@@ -53,6 +55,7 @@ import {
   type AdjustedEpsActual, type CachedFilingEntry, type CalendarFilingRow, type GuidanceStatementRow, type InsiderFilingDoc, type StandardCompanyDoc, type StandardField, type StandardPriceRow, type ThirteenFCompanyQuarter,
 } from "../worker/lib/desk-company";
 import { writeJsonAtomic } from "../worker/lib/json-file";
+import { deskCompanyInsiderArgs } from "../worker/lib/desk-company-input";
 import { publishedStandardDir } from "../worker/lib/published-standard";
 
 const arg = (name: string) => { const i = process.argv.indexOf(name); return i > -1 ? process.argv[i + 1] : null; };
@@ -66,7 +69,11 @@ const guidanceDir = path.resolve(arg("--guidance") ?? publishedStandardDir("D:/r
 const pricesDir = path.resolve(arg("--prices") ?? "D:/research/alpha-engine/prices/std/daily");
 const holdersDir = path.resolve(arg("--holders") ?? "D:/research/alpha-engine/fund-books/std-k16.6");
 // the insider standard is refreshed on a schedule (lab std-insiders-refresh.mts); its pointer names the published build
-const insidersDir = path.resolve(arg("--insiders") ?? publishedStandardDir("D:/research/alpha-engine/insiders/std/current.json", "D:/research/alpha-engine/insiders/std/20261116T223552Z"));
+const insiderArgs = deskCompanyInsiderArgs(process.argv);
+if (insiderArgs.pointer && !existsSync(insiderArgs.pointer)) throw new Error(`${insiderArgs.pointer} is not there (is the D: drive away?); nothing was changed`);
+const insidersDir = path.resolve(insiderArgs.explicitDir ?? (insiderArgs.pointer
+  ? publishedStandardDir(insiderArgs.pointer, "")
+  : publishedStandardDir("D:/research/alpha-engine/insiders/std/current.json", "D:/research/alpha-engine/insiders/std/20261116T223552Z")));
 const calendarDir = path.resolve(arg("--calendar") ?? "D:/research/alpha-engine/engine/events");
 // The adjusted earnings per share the releases print (scripts/build-adjusted-eps.mts), beside the adjusted guidance;
 // a read that is missing stops the build (below).
@@ -301,10 +308,10 @@ for (const input of insiderInputs) {
   companies[input.at].insiderTrades = insiders.tradeCount;
   if (!dryRun) writeJsonAtomic(path.join(out, "insiders", `${input.cik}.json`), insiders);
 }
-// The same lines across companies, for the Ownership page: recent totals, purchases, buying windows, net buyers and sellers.
-const insiderMarket = insidersAsOf ? buildDeskInsiderMarket({ companies: insiderInputs, asOf: insidersAsOf, builtAt }) : null;
+// The S&P Ownership page reads only the main folder. The Russell run suppresses this unused across-company file.
+const insiderMarket = insiderArgs.writeMarket && insidersAsOf ? buildDeskInsiderMarket({ companies: insiderInputs, asOf: insidersAsOf, builtAt }) : null;
 hash.update(`insiders-market|${insiderMarket ? stable(insiderMarket) : "null"}|`);
-if (insiderMarket && !dryRun) writeJsonAtomic(path.join(out, "insiders-market.json"), insiderMarket);
+if (insiderMarket && insiderArgs.writeMarket && !dryRun) writeJsonAtomic(path.join(out, "insiders-market.json"), insiderMarket);
 const guidanceMarket = buildDeskGuidanceMarket({ companies: guided, standard, builtAt });
 hash.update(`guidance-market|${guidanceMarket ? stable(guidanceMarket) : "null"}|`);
 if (guidanceMarket && !dryRun) writeJsonAtomic(path.join(out, "guidance-market.json"), guidanceMarket);

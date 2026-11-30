@@ -265,8 +265,8 @@ Cloud cannot spawn jobs. Every mutation requires the owner admin role and `LOCAL
 | Money map: politicians | scheduled | after congress-parse-daily | Local file read by the desk; no production write and no database write. |
 | Money map: how it trades | scheduled | after schwab-daily-bars | Local files read by the desk; no production write and no database write. |
 | Money map: activists (Schedule 13D) | scheduled | after edgar-fetch-daily | Local file read by the desk; no production write and no database write. |
+| Desk company files · Russell 1000 outside the S&P 500 | scheduled | after edgar-fetch-daily + std-fundamentals-r1000-refresh + r1000-insiders-refresh | Local files read by the desk procedures; no production write. |
 | Desk company files | scheduled | after edgar-fetch-daily | Local files read by the desk procedures; no production write. |
-| Desk company files · Russell 1000 outside the S&P 500 | scheduled | after edgar-fetch-daily + std-fundamentals-r1000-refresh | worker/.runs/desk-company-r1000, read after the S&P folder; statements and filings only; no production write. |
 | Read-only research reconciliation | manual | manual | Console/log only. |
 | Fundamental integrity and continuity audit | manual | manual | Read-only QA report; no repairs, deletions or silent interpolation. |
 | EDGAR coverage and continuity gap analysis | manual | after fundamental-integrity-audit | Read-only EDGAR remediation manifest. |
@@ -1020,12 +1020,12 @@ npx tsx ../alpha-engine-lab/src/insiders/std-insiders-refresh.mts
 - **Mode:** scheduled; **enabled by default:** no
 - **Cron:** 0 4 * * *
 - **Dependencies:** `edgar-fetch-r1000`
-- **Purpose:** Read the SEC's daily insider forms for the current Russell 1000 universe and write a separate build using the corrected panel and component-aware Yahoo split evidence.
-- **Input:** SEC daily form indexes and documents, research-universe-r1000-current.json, the K31.5 panel and Yahoo split events, shared raw insider archives.
-- **Output:** D:/research/alpha-engine/insiders/r1000/<stamp> and r1000-price-input/<stamp>; no std_insider_* or S&P standard replacement.
+- **Purpose:** Read the SEC's daily insider forms for the current Russell 1000 universe, build with the corrected panel and component-aware Yahoo split evidence, then publish only after artifact gates and a regression against the published Russell build pass.
+- **Input:** SEC daily form indexes and documents, research-universe-r1000-current.json, the K31.5 panel and Yahoo split events, shared raw insider archives, and insiders/r1000/current.json.
+- **Output:** D:/research/alpha-engine/insiders/r1000/<stamp>, finalization.json and refresh-regression.json for accepted builds, the separate pointer insiders/r1000/current.json, and r1000-price-input/<stamp>; no std_insider_* or S&P standard replacement.
 - **Destination:** Local D: artifacts only; no production, research-database or standard-table write.
 - **Requirements:** network, driveD
-- **Operational note:** Disabled until Claude accepts phase 3. Uses the existing SEC parser/builder with a separate registry and roots; no fork of the standard refresh.
+- **Operational note:** Uses the existing SEC parser/builder and the S&P refresh's shared regression/finalization/pointer helpers with a separate registry and roots. Zero lost filings and no lower counts are mandatory; the six reviewed companies without filings remain explicit. --bootstrap publishes only the independently accepted 20261129T015148Z after checking its pinned evidence hash. --only requires --no-publish. Existing enablement is retained; no scheduler restart is part of a code change.
 
 ```powershell
 npx tsx ../alpha-engine-lab/src/insiders/r1000-insiders-refresh.mts
@@ -1490,7 +1490,24 @@ npx tsx scripts/build-flow-trading.mts
 npx tsx scripts/build-flow-activists.mts
 ```
 
-### 71. Desk company files
+### 71. Desk company files · Russell 1000 outside the S&P 500
+
+- **ID:** `desk-company-r1000`
+- **Mode:** scheduled; **enabled by default:** yes
+- **Cron:** none
+- **Dependencies:** `edgar-fetch-daily`, `std-fundamentals-r1000-refresh`, `r1000-insiders-refresh`
+- **Purpose:** Rebuild the per-company files of the Russell 1000 companies outside the S&P 500 (statements, insider transactions and the filings list) into their own folder, which the desk reads after the S&P folder.
+- **Input:** The published Russell standard fundamentals and insiders, the Russell release calendar (filings-r1000.jsonl) and the nightly SEC cache's manifests.
+- **Output:** worker/.runs/desk-company-r1000 (statements/, insiders/, filings/, index.json and the other across-company files, which nothing reads). No Russell insiders-market.json is written.
+- **Destination:** Local files read by the desk procedures; no production write.
+- **Requirements:** driveD
+- **Operational note:** Added 2026-12-01 (owner: Russell 1000 on the desk). K37 follows the gated Russell insider pointer. --no-insider-market is deliberate: api/services/desk-company-files.ts falls back per company only, and the S&P Ownership page keeps the S&P market file. No guidance, holders or actions yet (no Russell rows in those standards; no standard price files, so no splits and no per-share yearly figures).
+
+```powershell
+npx tsx scripts/build-desk-company.mts --source-pointer D:/research/alpha-engine/fundamentals/standard-r1000/current.json --calendar-files filings-r1000.jsonl --insiders-pointer D:/research/alpha-engine/insiders/r1000/current.json --no-insider-market --out worker/.runs/desk-company-r1000
+```
+
+### 72. Desk company files
 
 - **ID:** `desk-company-statements`
 - **Mode:** scheduled; **enabled by default:** yes
@@ -1507,7 +1524,7 @@ npx tsx scripts/build-flow-activists.mts
 npx tsx scripts/build-desk-company.mts
 ```
 
-### 72. Read-only research reconciliation
+### 73. Read-only research reconciliation
 
 - **ID:** `research-reconciliation`
 - **Mode:** manual; **enabled by default:** no
@@ -1524,7 +1541,7 @@ npx tsx scripts/build-desk-company.mts
 npx tsx scripts/research-reconciliation.mts
 ```
 
-### 73. Fundamental integrity and continuity audit
+### 74. Fundamental integrity and continuity audit
 
 - **ID:** `fundamental-integrity-audit`
 - **Mode:** manual; **enabled by default:** no
@@ -1541,7 +1558,7 @@ npx tsx scripts/research-reconciliation.mts
 npx tsx scripts/fundamental-integrity-audit.mts
 ```
 
-### 74. EDGAR coverage and continuity gap analysis
+### 75. EDGAR coverage and continuity gap analysis
 
 - **ID:** `edgar-gap-analysis`
 - **Mode:** manual; **enabled by default:** no
@@ -1558,7 +1575,7 @@ npx tsx scripts/fundamental-integrity-audit.mts
 npx tsx scripts/edgar-gap-analysis.mts
 ```
 
-### 75. Schwab fundamental gap mapping
+### 76. Schwab fundamental gap mapping
 
 - **ID:** `schwab-fundamental-gap-map`
 - **Mode:** manual; **enabled by default:** no
@@ -1575,7 +1592,7 @@ npx tsx scripts/edgar-gap-analysis.mts
 npx tsx scripts/schwab-fundamental-gap-map.mts
 ```
 
-### 76. Per-company EDGAR remediation and Schwab fallback
+### 77. Per-company EDGAR remediation and Schwab fallback
 
 - **ID:** `remediate-company`
 - **Mode:** manual; **enabled by default:** no
@@ -1592,7 +1609,7 @@ npx tsx scripts/schwab-fundamental-gap-map.mts
 npx tsx scripts/remediate-company.mts
 ```
 
-### 77. DoltHub historical option export
+### 78. DoltHub historical option export
 
 - **ID:** `dolthub-export`
 - **Mode:** manual; **enabled by default:** no
@@ -1609,7 +1626,7 @@ npx tsx scripts/remediate-company.mts
 npx tsx worker/dolthub-export.mts
 ```
 
-### 78. DoltHub export validation
+### 79. DoltHub export validation
 
 - **ID:** `dolthub-validate`
 - **Mode:** manual; **enabled by default:** no
@@ -1626,7 +1643,7 @@ npx tsx worker/dolthub-export.mts
 npx tsx worker/dolthub-export-validate.mts
 ```
 
-### 79. Historical option feature materialization
+### 80. Historical option feature materialization
 
 - **ID:** `dolthub-features`
 - **Mode:** manual; **enabled by default:** no
@@ -1643,7 +1660,7 @@ npx tsx worker/dolthub-export-validate.mts
 npx tsx worker/dolthub-features.mts
 ```
 
-### 80. Preregistered option hypothesis research
+### 81. Preregistered option hypothesis research
 
 - **ID:** `dolthub-research`
 - **Mode:** manual; **enabled by default:** no
@@ -1660,7 +1677,7 @@ npx tsx worker/dolthub-features.mts
 npx tsx worker/dolthub-research.mts
 ```
 
-### 81. Expected-move calibration
+### 82. Expected-move calibration
 
 - **ID:** `expected-move-calibration`
 - **Mode:** manual; **enabled by default:** no
@@ -1677,7 +1694,7 @@ npx tsx worker/dolthub-research.mts
 npx tsx worker/dolthub-expected-move.mts
 ```
 
-### 82. Volatility-target historical replay
+### 83. Volatility-target historical replay
 
 - **ID:** `volatility-target-replay`
 - **Mode:** manual; **enabled by default:** no
@@ -1694,7 +1711,7 @@ npx tsx worker/dolthub-expected-move.mts
 npx tsx worker/dolthub-vol-target.mts
 ```
 
-### 83. Stooq price archive import
+### 84. Stooq price archive import
 
 - **ID:** `price-archive-import`
 - **Mode:** manual; **enabled by default:** no
@@ -1711,7 +1728,7 @@ npx tsx worker/dolthub-vol-target.mts
 npx tsx scripts/import-research-prices-file.mts --file D:\path\to\prices.zip
 ```
 
-### 84. Signals production dry-run
+### 85. Signals production dry-run
 
 - **ID:** `signals-dry-review`
 - **Mode:** manual; **enabled by default:** no
@@ -1728,7 +1745,7 @@ npx tsx scripts/import-research-prices-file.mts --file D:\path\to\prices.zip
 npx tsx scripts/push-local-signals.mts --source edgar --dry
 ```
 
-### 85. Facts production dry-run
+### 86. Facts production dry-run
 
 - **ID:** `facts-dry-review`
 - **Mode:** manual; **enabled by default:** no
@@ -1745,7 +1762,7 @@ npx tsx scripts/push-local-signals.mts --source edgar --dry
 npx tsx scripts/push-local-facts.mts --universe research-universe-50.json --dry
 ```
 
-### 86. Reviewed signals production push
+### 87. Reviewed signals production push
 
 - **ID:** `signals-production-push`
 - **Mode:** blocked; **enabled by default:** no
@@ -1762,7 +1779,7 @@ npx tsx scripts/push-local-facts.mts --universe research-universe-50.json --dry
 npx tsx scripts/push-local-signals.mts --source edgar
 ```
 
-### 87. Reviewed facts production push
+### 88. Reviewed facts production push
 
 - **ID:** `facts-production-push`
 - **Mode:** blocked; **enabled by default:** no
@@ -1779,7 +1796,7 @@ npx tsx scripts/push-local-signals.mts --source edgar
 npx tsx scripts/push-local-facts.mts --universe research-universe-50.json
 ```
 
-### 88. Independent-universe and macro-regime validation
+### 89. Independent-universe and macro-regime validation
 
 - **ID:** `macro-regime-validation`
 - **Mode:** manual; **enabled by default:** no
@@ -1796,7 +1813,7 @@ npx tsx scripts/push-local-facts.mts --universe research-universe-50.json
 npx tsx scripts/macro-validation.mts
 ```
 
-### 89. Sector-neutral portfolio evaluation
+### 90. Sector-neutral portfolio evaluation
 
 - **ID:** `sector-portfolio-evaluation`
 - **Mode:** manual; **enabled by default:** no
@@ -1813,7 +1830,7 @@ npx tsx scripts/macro-validation.mts
 npx tsx scripts/sector-portfolio-eval.mts
 ```
 
-### 90. Sector volatility-target holdout evaluation
+### 91. Sector volatility-target holdout evaluation
 
 - **ID:** `sector-vol-target-evaluation`
 - **Mode:** manual; **enabled by default:** no
@@ -1830,7 +1847,7 @@ npx tsx scripts/sector-portfolio-eval.mts
 npx tsx scripts/sector-vol-target-eval.mts
 ```
 
-### 91. Frozen research protocol validation
+### 92. Frozen research protocol validation
 
 - **ID:** `research-protocol-check`
 - **Mode:** manual; **enabled by default:** no
@@ -1847,7 +1864,7 @@ npx tsx scripts/sector-vol-target-eval.mts
 npx tsx scripts/validate-research-protocol.mts
 ```
 
-### 92. 13F top-300 universe rebuild
+### 93. 13F top-300 universe rebuild
 
 - **ID:** `13f-top300-universe`
 - **Mode:** manual; **enabled by default:** no
@@ -1864,7 +1881,7 @@ npx tsx scripts/validate-research-protocol.mts
 npx tsx scripts/build-13f-top300.mts
 ```
 
-### 93. Research coverage expansion
+### 94. Research coverage expansion
 
 - **ID:** `coverage-expansion`
 - **Mode:** blocked; **enabled by default:** no
@@ -1881,7 +1898,7 @@ npx tsx scripts/build-13f-top300.mts
 Not scheduled — design a 300+ point-in-time universe with departed/delisted names first
 ```
 
-### 94. signals.note migration gate
+### 95. signals.note migration gate
 
 - **ID:** `signals-note-migration`
 - **Mode:** blocked; **enabled by default:** no
@@ -1898,7 +1915,7 @@ Not scheduled — design a 300+ point-in-time universe with departed/delisted na
 Manual reviewed DDL only after backup and restore evidence
 ```
 
-### 95. Schwab OAuth browser authorization
+### 96. Schwab OAuth browser authorization
 
 - **ID:** `schwab-oauth-callback`
 - **Mode:** manual; **enabled by default:** no
@@ -1915,7 +1932,7 @@ Manual reviewed DDL only after backup and restore evidence
 npx tsx worker/schwab-callback.mts
 ```
 
-### 96. Optional ORATS option lane
+### 97. Optional ORATS option lane
 
 - **ID:** `options-orats-optional`
 - **Mode:** blocked; **enabled by default:** no
@@ -1932,7 +1949,7 @@ npx tsx worker/schwab-callback.mts
 Not active — optional worker/options-orats.mts lane requires separately reviewed credentials
 ```
 
-### 97. Legacy cloud ad-hoc job queue
+### 98. Legacy cloud ad-hoc job queue
 
 - **ID:** `cloud-adhoc-jobs`
 - **Mode:** blocked; **enabled by default:** no
@@ -1949,7 +1966,7 @@ Not active — optional worker/options-orats.mts lane requires separately review
 No home cron — legacy /jobs actions require a separate deliberate review
 ```
 
-### 98. MySQL backup and restore gate
+### 99. MySQL backup and restore gate
 
 - **ID:** `mysql-backup-restore`
 - **Mode:** manual; **enabled by default:** no
@@ -1966,7 +1983,7 @@ No home cron — legacy /jobs actions require a separate deliberate review
 npx tsx scripts/prod-backup.mts --full --source-env DATABASE_URL --restore-target SCRATCH_DATABASE_URL
 ```
 
-### 99. Selective AAPL/SPY streaming
+### 100. Selective AAPL/SPY streaming
 
 - **ID:** `schwab-selective-stream`
 - **Mode:** blocked; **enabled by default:** no
@@ -1983,7 +2000,7 @@ npx tsx scripts/prod-backup.mts --full --source-env DATABASE_URL --restore-targe
 Not implemented — M5 only after REST/UI review
 ```
 
-### 100. GDELT collector and backfill
+### 101. GDELT collector and backfill
 
 - **ID:** `gdelt-frozen`
 - **Mode:** frozen; **enabled by default:** no

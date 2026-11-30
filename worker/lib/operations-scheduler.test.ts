@@ -248,3 +248,18 @@ describe("one scheduler at a time", () => {
     expect(existsSync(file)).toBe(false);
   });
 });
+
+
+describe("Russell insider desk delivery", () => {
+  it("publishes through the Russell pointer and suppresses only the unused Russell market file", () => {
+    const refresh = OPERATION_JOB_MAP["r1000-insiders-refresh"];
+    expect(refresh.command).toBe("npx tsx ../alpha-engine-lab/src/insiders/r1000-insiders-refresh.mts");
+    expect(refresh.notes).toContain("Zero lost filings");
+    const desk = OPERATION_JOB_MAP["desk-company-r1000"];
+    expect(desk.dependsOn).toContain("r1000-insiders-refresh");
+    expect(desk.command).toContain("--insiders-pointer D:/research/alpha-engine/insiders/r1000/current.json");
+    expect(desk.command).toContain("--no-insider-market");
+    expect(desk.command).not.toContain("--no-insiders");
+    expect(OPERATION_JOB_MAP["desk-company-statements"].command).not.toContain("--no-insider-market");
+  });
+});
