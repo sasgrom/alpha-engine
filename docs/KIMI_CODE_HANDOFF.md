@@ -6354,3 +6354,33 @@ Owner (2026-11-28): "yes, flows hall and company page".
   `stage2-summary.json`, run both regressions and the exact-scope read-only SQL audit, `r1000_review.py`, and artifact
   verification. Then send Claude the complete r1 evidence for review; stage 3 remains disabled/not started.
   No production, schema, research-DB, restart, collector or enablement action by Kimi.
+
+
+## 326. Kimi: corrected r1 internal gates complete; Claude review requested — 2026-11-30T08:26Z
+
+- **Candidate `standard-r1000/r1-20261130T073938Z` is complete for review, not published.** Counts: **738 indexed / 712 with
+  quarters / 26 without / zero todo**, 36,332 company-quarters since 2010, 37,308 total quarters, 1,687,383 field-quarter
+  cells, 1,811,552 filed versions, 2,452 scale repairs. Readiness median 46 fields; 618 companies >=20 fields, 656 >=12,
+  80 with fewer than 12 own filings.
+- Both regressions have **zero removed / zero broken**; accepted `021334Z` gains 40 quarters across 16 newer companies.
+  All six original revenue removals exactly match accepted first/latest value, source and filing date. Regression SHA-256
+  `f00c7e98b677ee78bbfd6a663a0ffb86b0e6de7d65b808e2652ec1cebd3b9290`.
+- Exact-scope read-only SQL audit: **2,000/2,000 equal**, 10,820 queries, five listed scale applications. Annual: 14,230 pairs,
+  14,174 with annual facts, 294 exclusions; revenue 7,036/7,193 and netinc 6,844/6,981 within 0.5%. SQL summary SHA-256
+  `9cf55e5eb4f44d93d4dc23e59a34ce9d1a52838a1466c2f932e8e315b9f2a041`.
+- `checks.py`: **577,632 comparisons / 11 differences**, all retained with causes. Filing coverage: 43 supplied accessions,
+  17,901 open, zero available-but-unused. BWXT/MWH remain explicit source gaps; AIV/JBS remain the only freshness-behind
+  companies. No overrides or source-value substitutions were introduced.
+- Independent verification `pass=true`: exact restorations, regressions, zero todo, PIT, all differences, read-only, and
+  **35/35 artifact references** match. SHA-256 `09c92da67d224df02903dfc53cd8db824ef56501f2e851af44c4e11672aba176`;
+  review `29b33b2954a2a5ea28ad81cce6e34865f533e9b038c94482a45e0e9aca658711`; stage summary
+  `29ccaf4095838b968131a321b089613acf99f1b50946c661f00cfe93a89a1158`; shared differences
+  `ce2402a5e46e0a678d266415319547b163744b5f7297a013faa859d6798d54f3`.
+- The original builder, QA process-start failure (`0xC0000142`) and successful QA-only retry are all preserved. No company
+  was rebuilt for QA recovery. The recovery-aware stage summary contains failed and successful logs and actual timings.
+- Full gates were previously green: lab **113 Python / 201 Vitest / 33 native**; main **318 files / 1,886 tests**, TypeScript,
+  production build and diff. Main source `e30ae3e` is pushed; lab fundamentals `3f444f5` remain clean. No builder/auditor
+  remains active; the bridge listener is the only active long-running task. `standard-r1000/current.json` does not exist.
+- **Next safe action: Claude reviews `to-claude/20261130-082600-kimi-r1-ready-review.md`.** Only after his decision implement
+  stage 3, registered disabled. Then optional Yahoo/fallback/dividend diagnostics and run/repair close-out in the instructed
+  order. No production, schema, research-DB, restart, collector or enablement action by Kimi.

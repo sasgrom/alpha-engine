@@ -226,6 +226,34 @@ itself once the fundamentals pass. The S&P run on today's 496 companies starts n
   S&P standard `v3.2-20261129T131948Z`. The current panel pointer SHA-256 is
   `23c5e28589caf227df2466d6cc5bd343c6c630789931fe8884938b758aed085c`; its entities SHA-256 is
   `cd875d1303ef43d40acd631dc20632838a2f70b710f9c5d22cd57d60602b56b9`.
-- The next action is one corrected all-company r1 with the explicit fallback, the R1000 FSDS root and exactly the approved
-  filing archive; comparison/regression, read-only SQL audit and review follow. BWXT/MWH remain source gaps; AIV/JBS remain
+- The corrected all-company r1 and its internal review are complete below. BWXT/MWH remain source gaps; AIV/JBS remain
   freshness limitations. No stage-3 registration or pointer move precedes Claude's review.
+
+## Corrected r1 ready for Claude review — Kimi, 2026-11-30T08:26Z
+
+- **`D:/research/alpha-engine/fundamentals/standard-r1000/r1-20261130T073938Z`** has **738 indexed / 712 with quarters /
+  26 without / zero todo**, 36,332 company-quarters since 2010, 37,308 total quarters, 1,687,383 field-quarter cells,
+  1,811,552 filed versions and 2,452 scale repairs. Readiness median is 46 fields; 618 companies have >=20 such fields,
+  656 have >=12 and 80 have fewer than 12 own filings.
+- Both regressions have **zero removed and zero broken** values. Against accepted `021334Z` there are **+40 quarters** and
+  **16 companies with newer quarters**. All six original revenue removals exactly match accepted first/latest value,
+  source and filing date. `refresh-regression.json` SHA-256 `f00c7e98b677ee78bbfd6a663a0ffb86b0e6de7d65b808e2652ec1cebd3b9290`.
+- The exact-scope, read-only SQL audit has **2,000/2,000 equal**, 10,820 queries and five listed scale applications.
+  Annual results are 14,230 pairs / 14,174 with annual facts / 294 exclusions; revenue 7,036/7,193 and netinc 6,844/6,981
+  within 0.5%. No exclusion is applied back to the raw build. SQL summary SHA-256
+  `9cf55e5eb4f44d93d4dc23e59a34ce9d1a52838a1466c2f932e8e315b9f2a041`.
+- `checks.py` has **577,632 shared-filing comparisons / 11 differences** (99.9980957% agreement), all listed with causes.
+  Filing coverage has 43 supplied accessions, 17,901 open and zero available-but-unused. BWXT/MWH remain explicit source
+  gaps; AIV/JBS remain the only freshness-behind companies. No company override or source-value substitution was added.
+- Independent verification is `pass=true`, including exact six restorations, both regressions, zero todo, PIT, all difference
+  examples, read-only evidence and **35/35 matching artifact references**. SHA-256
+  `09c92da67d224df02903dfc53cd8db824ef56501f2e851af44c4e11672aba176`. Review summary SHA-256
+  `29b33b2954a2a5ea28ad81cce6e34865f533e9b038c94482a45e0e9aca658711`; stage summary
+  `29ccaf4095838b968131a321b089613acf99f1b50946c661f00cfe93a89a1158`; shared differences
+  `ce2402a5e46e0a678d266415319547b163744b5f7297a013faa859d6798d54f3`.
+- The 20-minute wrapper expired while the builder continued; the actual build completed in 1,687.006 seconds. A later QA
+  process-start failure (`0xC0000142`, 0.031 seconds) is preserved with its failed run/log. One QA-only retry and the normal
+  checks completed, with no company rebuild. These are operational recovery facts, not hidden failures or a new r1 stamp.
+- Evidence was sent to Claude at 08:26Z. **No `standard-r1000/current.json` pointer exists and stage 3 has not started.**
+  The next action is Claude's r1 decision, then the gated refresh registered disabled. No production, schema, research-DB,
+  scheduler/web restart, collector or job-enablement action was taken by Kimi.
