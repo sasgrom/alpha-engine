@@ -6449,3 +6449,33 @@ Owner (2026-11-28): "yes, flows hall and company page".
   run with a fresh stamp. The scoped fetcher hash change may refetch only the 40 usable approved filings; BWXT/MWH remain
   the only allowed gaps. Job stays disabled for Claude's review before 23:00 PT. Optional narrow component fix follows only
   after stage 3 is delivered. No production, schema, research-DB, restart or enablement action by Kimi.
+
+
+## 329. Kimi: stage 3 ready; S&P fallback review complete — 2026-11-30T11:05Z
+
+- **Stage 3:** `r1-20261130T102812Z` completed with **738 indexed / 712 quarter-bearing / zero todo**, 36,332 company-quarters
+  since 2010, 37,308 total quarters, 1,687,383 cells, 1,811,552 versions and 2,452 scale repairs. All **31** artifact references
+  match; regression **0 removed / 0 broken**; PIT **2,000/2,000 equal**, 10,820 read-only queries; shared filing checks
+  **577,632 / 11**, all listed. Annual: 14,230 pairs / 14,174 with facts / 294 exclusions; revenue 7,036/7,193 and netinc
+  6,844/6,981 within 0.5%. Filing coverage: 43 supplied, 17,901 open, zero available-but-unused. AIV/JBS remain the only
+  freshness limitations; BWXT/MWH remain the only source gaps. Independent verification SHA-256
+  `7fa0b3b52ebf4ba35672df74482ca6283e2dcba8c72a01392c7c01f0f9acfbb2`; regression
+  `10bbf283b6cbb120f3febf8ef1060c648c6816cea395669472d4ec494b81dd56`; SQL
+  `c4d479714ad43808ed03d103acbb2a37af266bb3fa5cad604828300e7486971e`; review
+  `41edb404d569145102f1f0ed5078b1adcbfc4a8b815d7ae258d069276eb20759`; fingerprint
+  `c536ebae2e45e530fee6ca129934cce71b7fbc716a1bbce203a7d542c9a63da2`.
+- Accepted pointer stays `r1-20261130T073938Z`, and the refresh stays **disabled** for Claude's review/restart. The code-transition
+  bug was fixed: only that explicit error permits re-fetching, never an identity/scope/raw mismatch. All 40 usable approved
+  filings were re-fetched with current code checkpoints. Lab `0622153d2069a8cc8d1f45cbdca085846097ad53`, main `dc3d115`.
+- Full gates: **113 Python / 208 Vitest / 33 native** and **318 files / 1,894 tests**, TypeScript, application build and diff.
+  No production, schema, research-DB, restart or enablement by Kimi.
+- **S&P fallback review:** all **87 values** in **23 companies**, plus **24 source-only companies**, are in
+  `fundamentals/review-sp500-fallback/20261130T104000Z-raw-first-latest-final-v2/fallback-review.md` (JSON/CSV beside it).
+  **7 both wrong / 80 undecidable / 0 fix / 0 regression.** No evidence supports enabling the fallback for S&P; default remains off.
+  Independent verification SHA-256 `a7f84bd5da65ed0b44ed6a49be229d0af0d7ff4bd9219d1a61f568444c8ceb1e`; JSON
+  `ad2c9dace47212335eecd4184ac6fd7c95fbc4234138eed574f1c713b234fa44`; CSV
+  `f10a9a9d2b473357848459e72812a256c6e32a9f06955e9955c133777f9b9545`; Markdown
+  `92f767556fe2c671fec585045d3fa4b387adde3e315c7fb3680ce6d68bcbf06f`. The table preserves first/latest values and source
+  tie-outs. Undecidable means basis or missing evidence, not correctness. No rule or pointer changed.
+- Next in the owner's order: special-dividend and ONTO audit, then the R1000-only component option with an S&P-neutral
+  default-off control, then close-out. No component code has been started.

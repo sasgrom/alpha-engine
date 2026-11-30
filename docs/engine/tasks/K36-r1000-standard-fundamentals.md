@@ -297,3 +297,23 @@ itself once the fundamentals pass. The S&P run on today's 496 companies starts n
   diff check. A test-only registry import path error was corrected and the full suite rerun green; no implementation error
   was hidden. The first bootstrap and supervised no-publication run are the remaining stage-3 acceptance steps before the
   optional narrow component fix. No production, schema, research-DB, restart or enablement action by Kimi.
+
+## Stage 3 ready for enablement review — Kimi, 2026-11-30T10:45Z
+
+- The supervised no-publication run completed **`r1-20261130T102812Z`** with 738 indexed / 712 quarter-bearing companies,
+  zero todo, 36,332 company-quarters since 2010, 37,308 total quarters, 1,687,383 field-quarter cells, 1,811,552 versions and
+  2,452 scale repairs. Independent verification passes all **31** artifact references, zero removed/broken, **2,000/2,000**
+  point-in-time reads, **577,632** shared-filing comparisons with 11 differences, all listed. Independent verification SHA-256
+  `7fa0b3b52ebf4ba35672df74482ca6283e2dcba8c72a01392c7c01f0f9acfbb2`.
+- Regression `10bbf283b6cbb120f3febf8ef1060c648c6816cea395669472d4ec494b81dd56`; SQL summary
+  `c4d479714ad43808ed03d103acbb2a37af266bb3fa5cad604828300e7486971e`; review
+  `41edb404d569145102f1f0ed5078b1adcbfc4a8b815d7ae258d069276eb20759`; complete input fingerprint
+  `c536ebae2e45e530fee6ca129934cce71b7fbc716a1bbce203a7d542c9a63da2`.
+- `current.json` remains the accepted `r1-20261130T073938Z`; the new stamp was deliberately **not published**. The refresh
+  remains **`defaultEnabled: false`** for Claude's review/restart. The scoped fetcher code-transition bug was fixed and all 40
+  usable approved filings were re-fetched with fresh checkpoints; only BWXT/MWH are documented source gaps. AIV/JBS remain
+  the only freshness limitations, and all nine known defects remain documented.
+- Full gates are green: lab **113 / 208 / 33**, main **318 files / 1,894 tests**, TypeScript, production build and diff.
+  Lab `0622153d2069a8cc8d1f45cbdca085846097ad53`; main `dc3d115`. No production, schema, research-DB, scheduler restart
+  or enablement action by Kimi. Next in the owner's order: S&P fallback review and special-dividend audit, then the narrow
+  component option with an S&P-neutral control, then close-out.
