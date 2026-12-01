@@ -6814,3 +6814,70 @@ Owner, 2026-11-30: "yes, start the russell desk steps 1-2".
   - K38: the 4 differing Russell PIT reads and the S&P compare.
   - The Google News 429.
   - The console lists the three new manual jobs after the next server or scheduler restart.
+
+## 338. Claude: Claude Haiku 5.5 reads the earnings filings — three test rounds, rules v4, Russell full run started — 2026-12-01
+
+### Owner's decisions (2026-12-01)
+
+- **The money:** $100 of promotional API credits, renewed monthly. Spend limit $100, no auto-reload.
+- **No news for now.** First the releases and filings, after several test rounds checked against my own independent
+  reading, then a full re-run for all companies.
+- **The key:** `ANTHROPIC_RESEARCH_API_KEY` in `.env`, added by the owner; the code passes it explicitly.
+  - Deliberately not `ANTHROPIC_API_KEY`, and no `ant auth login`: both become the machine's default credential, and
+    Claude Code follows the same resolution, so this session could otherwise spend the promo credits.
+- **The SDK:** the official `anthropic` Python package, installed by the owner (global Python 3.12). Installing it was
+  blocked for me by the session's permission check.
+
+### Code
+
+- **Location:** lab `src/engine/release_read/`: `read.py`, `instructions.txt` (v4), `schema.json`.
+- **Commits:** lab b29c264 (v1), 4724175 (v3), a3f9b78 (v4 and batch mode).
+- **What it does:** one request per earnings filing, all exhibits together. It returns:
+  - `is_earnings_release`;
+  - up to four reported figures: revenue, GAAP diluted EPS, adjusted EPS (a REIT's FFO per share), net income before
+    preferred dividends;
+  - every numeric forecast, in the guidance standard's statement format plus `scope`.
+- **Checks on every answer:**
+  - the quote is in the text, exactly, or loosely when only a footnote mark or a row split differs;
+  - every number is printed in its quote;
+  - "flat to …" ranges averaged into a point are rejected.
+- **Text preparation:** agreements filed with a release ("IN WITNESS WHEREOF") are left out. Text is capped at 180,000
+  characters, because MetLife's supplement crossed the 100,000-token prompt that costs five times as much.
+- **Setting:** C = adaptive thinking at medium effort. With thinking off, round 1 gave 72% precision and about half
+  the recall.
+
+### Test rounds
+
+48 filings in all. The references were written by 18 reader agents, which never saw Haiku's answers.
+
+| Round | Haiku 5.5, setting C | Statements matched (recall / precision) | Reported figures agree |
+|---|---|---|---|
+| 1 (16 filings, refs under v1 rules) | v4 | 76 (refs over-inclusive: repeats, bridge lines) / 84%, sign conventions | 47 of 47 |
+| 2 (16, refs under v2) | v3 → v4 | 90 → 96 of 104 (92%) / 96% | 54 → 53 of 54 |
+| 3 (16, refs under v3) | v3 → v4 | 44 → 51 of 59 (86%) / 96% | 48 → 50 of 52 |
+
+- **Adjudicated misses:** dense operational tables (Delta 2008, PDC 2020), MetLife's targets in its slide supplement,
+  and Manpower's outlook slide, whose cells come out in scrambled order (skipped, as it should be).
+- **Reported-figure misses left:** Helmerich & Payne's unlabeled revenue row, Ryan's net income in a summary table, and
+  one rounded figure.
+- **Folders:** `D:/research/alpha-engine/engine/release-read/rounds/r1..r3/`, holding sample, texts, reference,
+  `haiku-*.jsonl`, `compare-*.json` and `review-*.md`.
+
+### Full run `full-1` (`D:/research/alpha-engine/engine/release-read/full/full-1/`)
+
+- **Queue:** 87,384 earnings filings, 2003–2026. S&P: 39,201, from the g1.2 list. Russell: 48,183, every filing in
+  each quarter's list; the calendar's first pick can be another 8-K, as Lamar's purchase agreement was.
+- **Cost:** about $0.0017 per filing at batch prices (plumbing test of 16 filings: 0 errors, 15 of 16 cache hits).
+  Estimate: Russell about $72 in December, S&P about $63 in January.
+- **Commands** (`python -I read.py …`, from the lab folder):
+  - `submit --run full-1 --index r1000 [--since/--until] --batches N --max-usd X`
+  - `collect --run full-1`
+  - `status --run full-1`
+- **Files:** `batches.jsonl`, `results.jsonl`, `collected.jsonl`, `submit-wave*.log`.
+- **Wave 1:** 4 batches of 1,500 Russell filings from 2019 on, $85 cap for the run.
+- **Next:**
+  - collect wave 1 and check quality, cache hits and cost per filing;
+  - submit the remaining Russell waves;
+  - the S&P with January's credit;
+  - then build a guidance standard g2 and a reported-figures table from `results.jsonl`, compared with g1.2, XBRL and
+    the K12.1 flash figures.
