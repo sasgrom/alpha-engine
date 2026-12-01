@@ -1556,3 +1556,33 @@ simple dependencies and the factors for and against; v1 displays, v2 adds Claude
   reader's prompt is fixed by its bake-off). First pass flagged 741 of 132,189 distinct titles; a reading of 126
   flagged headlines led to the tightened rule now in the file, which is not yet re-measured, tested or used
   anywhere. Held on 2026-12-01 14:20 PT while the owner updates the GPU driver.
+
+
+## 346. Claude: rumor mark on news stories (a rule on the outlet's wording) — 2026-12-01
+
+Owner (2026-12-01): rumors are one of the factor families of the Company Outlook; "ok" to flag them now. The handoff
+345 note on the uncommitted rule is closed by this section.
+- **Why a rule and not the model:** the reader's prompt is fixed by its bake-off (`worker/lib/news-extract.ts`), and
+  a rule also covers every story already stored.
+- **The rule:** `worker/lib/news-unconfirmed.ts`, `unconfirmedMark(title, text)`.
+  - Marks: unnamed sources, another outlet's report ("WSJ reports", "- report"), "reportedly", "is said to", talks,
+    a deal being weighed, takeover speculation, rumors, leaked documents.
+  - "Reportedly", unnamed sources and "said to" count in the title or the text; the other kinds in the title only.
+  - A title that confirms or denies is not marked. The outlet an aggregator appends to a title is ignored.
+- **Measured on the archive** (132,204 distinct titles, 2026-11-25 to 12-01): 913 marked (0.69%).
+  - Two hand readings by Claude of flagged headlines (126, then 131, about 12 per kind) set the limits. In the
+    second, about nine in ten marked headlines were unconfirmed reports. "Leak" was mostly data breaches and now
+    means leaked documents only; "consider buying" was stock advice and is excluded.
+  - A reading of 120 unflagged deal and business headlines found two clear misses and four doubtful ones. So the
+    rule catches roughly half of all unconfirmed reports: a headline that states the news as fact carries no mark.
+  - One labeller, small samples: these are estimates, not a bake-off.
+- **Wiring:**
+  - `DeskNewsStory.unconfirmed` (optional; `contracts/desk-news.ts`), set by `buildStories`.
+  - Withheld from members with the model's reading (`api/services/desk-news.ts`).
+  - An "Unconfirmed" badge in the story list, with the matched words in its tooltip.
+  - `scripts/build-desk-news.mts --rebuild` rebuilds every covered day; run once: 7 days, 115,785 stories, 607
+    marked. AMD's file: 5 marked of 400 listed.
+- **Gates:** `npm run check`; 323 files / 1,937 tests with `--maxWorkers=6`; build; `git diff --check`.
+  - The default full run failed six unrelated tests twice, each at the 5-second timeout, while the owner's GPU
+    driver installer was running; all six pass alone and in the six-worker run.
+- **Web server restarted** after this commit, so that the new server code withholds the mark from members.

@@ -37,7 +37,8 @@ export function readNewsDay(date: string, root = deskNewsRoot()): DeskNewsDay | 
 }
 
 const when = (story: DeskNewsStory) => story.publishedAt ?? story.firstSeenAt;
-const withoutReading = (story: DeskNewsStory): DeskNewsStory => (story.reading ? { ...story, reading: null } : story);
+// our own readings: the model's label and the rumor mark
+const withoutReading = (story: DeskNewsStory): DeskNewsStory => (story.reading || story.unconfirmed ? { ...story, reading: null, unconfirmed: null } : story);
 
 /** The News page: stories published in the window (newest first), filtered, with counts over the matching ones. */
 export function newsPage(query: DeskNewsQuery, readings: boolean, now = new Date(), root = deskNewsRoot()): DeskNewsPage {

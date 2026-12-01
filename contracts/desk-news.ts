@@ -42,6 +42,16 @@ export interface NewsReading {
   fact: string;
 }
 
+/** A rumor mark: the outlet's own wording says the news is not announced or confirmed (worker/lib/news-unconfirmed.ts).
+ * A rule on the headline (and, for the strong hedges, the text), not a model reading; it misses a report whose
+ * headline states the news as fact. Our own research product: the owner and NDA reviewers only. */
+export interface NewsUnconfirmed {
+  kind: string;
+  /** The words that matched, lower case. */
+  phrase: string;
+  where: "title" | "text";
+}
+
 export interface DeskNewsStory {
   /** The story id (the id of its first item). */
   id: string;
@@ -61,6 +71,8 @@ export interface DeskNewsStory {
   secItems: string[];
   /** null while the model has not read the story (or could not). */
   reading: NewsReading | null;
+  /** The rumor mark of the headline item; null when it has none, absent in files built before 2026-12-01. */
+  unconfirmed?: NewsUnconfirmed | null;
 }
 
 export interface DeskNewsDay {

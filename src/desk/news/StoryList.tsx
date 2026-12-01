@@ -72,6 +72,7 @@ export function StoryRow({ story, known, focus, now }: { story: DeskNewsStory; k
           )}
           {late && <span className="desk-muted">{late}</span>}
           {reading && <span className="desk-badge" style={{ height: 19 }}>{NEWS_EVENT_LABELS[reading.eventType] ?? reading.eventType}</span>}
+          {story.unconfirmed && <span className="desk-badge" style={{ height: 19 }} title={`The outlet's own wording marks this as not announced or confirmed: “${story.unconfirmed.phrase}” (${story.unconfirmed.kind}, in the ${story.unconfirmed.where})`}>Unconfirmed</span>}
           {direction && (
             <span className={`desk-news-direction ${direction.className}`}>
               <direction.Icon size={13} aria-hidden="true" />{direction.label}

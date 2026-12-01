@@ -5,9 +5,11 @@
  */
 import type { DeskNewsStory, NewsCompanyTie, NewsReading, NewsTie } from "../../contracts/desk-news";
 import type { CompanyEntry } from "./news-companies";
+import { itemText } from "./news-extract";
+import { unconfirmedMark } from "./news-unconfirmed";
 
 export interface ArchiveItem {
-  id: string; feed: string; publisher: string; url: string; title: string; publishedAt: string | null; firstSeenAt: string;
+  id: string; feed: string; publisher: string; url: string; title: string; summary?: string | null; publishedAt: string | null; firstSeenAt: string;
   query?: { ticker?: string; cik?: number } | null; tickers?: string[]; ciks?: number[]; secItems?: string[];
   storyId: string; copyOfEarlierStory: boolean;
 }
@@ -80,11 +82,13 @@ export function buildStories(input: StoryInputs): DeskNewsStory[] {
       return { cik, ticker: entry?.tickers[0] ?? null, name: entry?.names[0] ?? null, ties: TIE_ORDER.filter(kind => kinds.has(kind)), registry: input.registry.has(cik) };
     }).sort((a, b) => TIE_ORDER.indexOf(a.ties[0]) - TIE_ORDER.indexOf(b.ties[0]) || a.cik - b.cik);
     const published = head.publishedAt && head.publishedAt <= head.firstSeenAt ? head.publishedAt : head.publishedAt ? head.firstSeenAt : null;
+    const title = cleanTitle(head.title, head.publisher);
     stories.push({
-      id: storyId, title: cleanTitle(head.title, head.publisher), url: head.url, publisher: head.publisher, feed: head.feed,
+      id: storyId, title, url: head.url, publisher: head.publisher, feed: head.feed,
       publishedAt: published, firstSeenAt: head.firstSeenAt,
       sources: copies.slice(0, MAX_SOURCES).map(item => ({ publisher: item.publisher, feed: item.feed, url: item.url, firstSeenAt: item.firstSeenAt })),
       copies: copies.length, companies, secItems: head.secItems ?? [], reading,
+      unconfirmed: unconfirmedMark(title, itemText({ title: head.title, summary: head.summary })),
     });
   }
   return stories.sort((a, b) => (b.publishedAt ?? b.firstSeenAt).localeCompare(a.publishedAt ?? a.firstSeenAt) || a.id.localeCompare(b.id));

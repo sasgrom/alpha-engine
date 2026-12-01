@@ -17,7 +17,7 @@ function root() {
   mkdirSync(path.join(dir, "days"));
   mkdirSync(path.join(dir, "company"));
   writeFileSync(path.join(dir, "days", "2026-11-25.json"), JSON.stringify({ schemaVersion: DESK_NEWS_SCHEMA_VERSION, date: "2026-11-25", builtAt: "2026-11-25T12:00:00Z", stories: [
-    story("a", "2026-11-25T11:00:00.000Z", { copies: 2 }),
+    story("a", "2026-11-25T11:00:00.000Z", { copies: 2, unconfirmed: { kind: "reportedly", phrase: "reportedly", where: "title" } }),
     story("b", "2026-11-25T10:00:00.000Z", { publisher: "Benzinga", companies: [{ cik: 9, ticker: "PRIV", name: "Private", ties: ["subject"], registry: false }], reading: { subject: "Private", eventType: "mna_deal", direction: "negative", novelty: "followup", fact: "x" } }),
     story("old", "2026-11-20T10:00:00.000Z"),
   ] }));
@@ -49,6 +49,8 @@ describe("desk news service", () => {
     const page = newsPage({ ...base, event: "mna_deal" }, false, now, dir);
     expect(page.readings).toBe(false);
     expect(page.stories.map(row => [row.id, row.reading])).toEqual([["a", null], ["b", null]]);
+    expect(page.stories[0].unconfirmed).toBeNull();
+    expect(newsPage(base, true, now, dir).stories[0].unconfirmed?.kind).toBe("reportedly");
     expect(page.events).toEqual([]);
     expect(page.companies[0]).toMatchObject({ positive: 0, negative: 0 });
     expect(companyNews(1, false, dir)?.stories[0].reading).toBeNull();

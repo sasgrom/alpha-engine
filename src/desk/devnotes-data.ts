@@ -41,6 +41,7 @@ export const DEV_NOTES = {
       "Business Wire, Accesswire, Reddit and Investing.com: their feeds answer empty, refuse us or carry wrong times. GDELT is not attempted yet.",
       "English only (owner, 25 November 2026): items in other languages are not stored (about 0.5% of the first day, mostly press-wire translations). A short foreign headline (under four real words) can slip through; an English rewrite of a story by another outlet with other words stays a separate story.",
       "A copy seen two or more days after its story is not joined to it.",
+      "Rumors: the “Unconfirmed” mark is a rule on the outlet's own wording (sources say, reportedly, is said to, in talks). About nine in ten marked stories are unconfirmed reports, but it catches only about half of them: a report whose headline states the news as fact carries no mark.",
       "Company feeds ask every followed company each pass (every three hours) and the other registry companies in turn (70 a pass), so a company nobody follows can be up to a day late from those feeds; the wires and the SEC are read every five minutes.",
     ],
     better: [

@@ -48,6 +48,18 @@ describe("desk news stories", () => {
     expect(companyStories(stories, 2)).toEqual([]);
   });
 
+  it("marks a story whose own wording says it is not confirmed", () => {
+    const stories = buildStories(inputs([
+      item("a"),
+      item("r", { title: "Acme is said to near a deal for Globex - Yahoo Finance", publisher: "Yahoo Finance" }),
+      item("s", { title: "Acme sells bonds", summary: "The sale was led by Globex, people familiar with the matter said." }),
+    ]));
+    const marks = new Map(stories.map(story => [story.id, story.unconfirmed]));
+    expect(marks.get("a")).toBeNull();
+    expect(marks.get("r")).toEqual({ kind: "said to", phrase: "is said to", where: "title" });
+    expect(marks.get("s")).toEqual({ kind: "unnamed sources", phrase: "people familiar with", where: "text" });
+  });
+
   it("drops the outlet Google News appends to a title", () => {
     expect(cleanTitle("AbbVie raises its dividend by 5.2% this year - Yahoo Finance", "Yahoo Finance")).toBe("AbbVie raises its dividend by 5.2% this year");
     expect(cleanTitle("Short - Reuters", "Reuters")).toBe("Short - Reuters");

@@ -1,12 +1,13 @@
 /**
  * The desk's news files from the news archive on D: (research input; no production write, no database).
  *
- *   npx tsx scripts/build-desk-news.mts [--days 30]
+ *   npx tsx scripts/build-desk-news.mts [--days 30] [--rebuild]
  *
  * worker/.runs/desk-news/days/<UTC date>.json   the stories first seen that day (copies joined, companies tied, the
  *                                               model's reading); today and yesterday are rebuilt every run, older
  *                                               days only when their file is missing (a copy seen two or more days
- *                                               after its story is not joined to it)
+ *                                               after its story is not joined to it); --rebuild rebuilds every
+ *                                               covered day (after a change to what a story carries)
  * worker/.runs/desk-news/company/<cik>.json     every registry company's stories of the last --days days
  * The registry is the desk snapshot's companies. A missing archive stops the run and leaves the previous files.
  */
@@ -23,6 +24,7 @@ const news = "D:/research/alpha-engine/news";
 const out = path.resolve("worker/.runs/desk-news");
 const days = Number(arg("--days") ?? 30);
 if (!Number.isInteger(days) || days < 2 || days > 120) throw new Error("--days must be 2 to 120");
+const rebuildAll = process.argv.includes("--rebuild");
 for (const dir of ["items", "lookup"]) if (!existsSync(path.join(news, dir))) throw new Error(`The news archive is not complete at ${news} (no ${dir}); nothing was written`);
 if (!/^d:/i.test(realpathSync(news))) throw new Error("The news archive must resolve to D:");
 const snapshotFile = path.resolve("public/reports/desk-snapshot.json");
@@ -42,7 +44,7 @@ const dates = Array.from({ length: days }, (_, i) => new Date(today.getTime() - 
 const dayFile = (date: string) => path.join(out, "days", `${date}.json`);
 let rebuilt = 0;
 for (const [i, date] of dates.entries()) {
-  if (i >= 2 && existsSync(dayFile(date))) continue;
+  if (i >= 2 && !rebuildAll && existsSync(dayFile(date))) continue;
   if (!existsSync(path.join(news, "items", `${date}.jsonl`))) continue;
   const next = new Date(Date.parse(`${date}T00:00:00Z`) + 86_400_000).toISOString().slice(0, 10);
   const items: ArchiveItem[] = [];
