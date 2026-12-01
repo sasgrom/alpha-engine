@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canonicalUrl, companyGap, feedTags, normalizeTitle, parseFeed, sameStory, StoryIndex } from "./news-feeds";
+import { canonicalUrl, companyGap, feedTags, normalizeTitle, parseFeed, pickCompaniesForFeed, rawCompanyAnswer, sameStory, StoryIndex } from "./news-feeds";
 
 const RSS = `<?xml version="1.0"?><rss version="2.0" xmlns:dc="http://purl.org/dc/elements/1.1/"><channel><title>x</title>
 <item>
@@ -62,6 +62,34 @@ describe("gaps in per-company feeds", () => {
     expect(companyGap(items(later.slice(0, 9)), "2026-11-25T09:00:00.000Z")).toBe(false);
     expect(companyGap(items([...later, null]), "2026-11-25T09:00:00.000Z")).toBe(false);
     expect(companyGap(items(later), null)).toBe(false);
+  });
+});
+
+describe("companies per feed", () => {
+  const registry = ["AAA", "BBB", "CCC", "DDD", "EEE"].map((ticker, i) => ({ cik: i + 1, ticker }));
+
+  it("asks the followed companies, then the others this feed answered longest ago", () => {
+    const answeredAt = { AAA: "2026-11-30T10:00:00.000Z", BBB: "2026-11-30T08:00:00.000Z", CCC: "2026-11-29T08:00:00.000Z", EEE: "2026-11-30T09:00:00.000Z" };
+    const picked = pickCompaniesForFeed(registry, new Set([1]), answeredAt, 2).map(company => company.ticker);
+    expect(picked).toEqual(["AAA", "DDD", "CCC"]); // followed AAA; DDD never answered; CCC oldest; BBB and EEE wait
+    expect(pickCompaniesForFeed(registry, new Set(), {}, 3).map(company => company.ticker)).toEqual(["AAA", "BBB", "CCC"]);
+    expect(pickCompaniesForFeed(registry, new Set([5]), answeredAt, 0).map(company => company.ticker)).toEqual(["EEE"]);
+  });
+
+  it("puts the companies a refusing feed missed first in its next pass", () => {
+    // one pass of three: Google News answered AAA, then refused (HTTP 429); the other feeds answered all three
+    const pass = "2026-12-01T01:37:52.000Z", before = "2026-11-30T23:10:00.000Z";
+    const google = { AAA: pass, BBB: before, CCC: before, DDD: "2026-11-30T21:10:00.000Z", EEE: "2026-11-30T21:10:00.000Z" };
+    const yahoo = { AAA: pass, BBB: pass, CCC: pass, DDD: "2026-11-30T21:10:00.000Z", EEE: "2026-11-30T21:10:00.000Z" };
+    expect(pickCompaniesForFeed(registry, new Set(), google, 3).map(company => company.ticker)).toEqual(["DDD", "EEE", "BBB"]);
+    expect(pickCompaniesForFeed(registry, new Set(), yahoo, 3).map(company => company.ticker)).toEqual(["DDD", "EEE", "AAA"]);
+  });
+
+  it("reads the company and the run's time from a raw answer's file name", () => {
+    expect(rawCompanyAnswer("2026-12-01", "013752123-BRK-B.xml.gz")).toEqual({ ticker: "BRK-B", at: "2026-12-01T01:37:52.123Z" });
+    expect(rawCompanyAnswer("2026-12-01", "013752123.xml.gz")).toBeNull(); // a feed-wide answer
+    expect(rawCompanyAnswer("2026-12-01", "notes.txt")).toBeNull();
+    expect(rawCompanyAnswer("latest", "013752123-AAPL.xml.gz")).toBeNull();
   });
 });
 

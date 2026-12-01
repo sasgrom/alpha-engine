@@ -1475,3 +1475,50 @@ moved no published pointer and loaded nothing into a database.
   - rerun `figures.py build` and `g2_input.py` plus the builder for the final r1 and g2;
   - retry the EQT 2020 answer cut at 16K tokens.
 - **Still open:** Kimi's K39, K40, K43 and K45; the bridge pruning; the Google News 429.
+
+## 344. Claude: adjusted EPS against Alpha Vantage (its split basis is inconsistent); DV taken over; Google News 429 fixed per feed — 2026-12-01
+
+**Adjusted EPS against Alpha Vantage** (lab 40294c0 `src/engine/release_read/figures_av_check.py`; results in the
+figures build's README, `av-check.json` and `av-differences.jsonl`):
+- **Agreement:** 3,499 adjusted figures of the 173 S&P companies Alpha Vantage covers so far (tickers A–F, 2020
+  onward).
+  - 86.1% equal to the cent and 97 close.
+  - 142 differ where Alpha Vantage carries GAAP.
+  - 248 differ otherwise, mostly definitions: for REITs Alpha Vantage is near GAAP, and the reader takes FFO or AFFO by
+    its rules.
+- **Defect in Alpha Vantage:** its EPS is NOT always on today's share basis, as the consensus study c1 assumed.
+  - Of 278 filings of companies that split later: 220 are on today's basis, 27 are as reported (CVNA, CRWD, DECK,
+    CTAS, ETR, BKNG) and 31 are partly adjusted or otherwise off (APH).
+  - Its cent rounding on today's basis also loses precision after big splits (ANET).
+  - **c1's rerun (around December 15) must decide each row's basis against the printed release EPS before scaling.**
+- **A reader error:** Amcor prints EPS in US cents (17.8), which the reader gave as dollars.
+
+**DV (DoubleVerify) was taken over and delisted** (the open item of 337). From the local EDGAR manifest:
+- 8-K 0001104659-26-092934, 2026-08-10, item 1.01: the merger agreement.
+- 8-K 0001104659-26-120260, 2026-10-29, item 5.07: the shareholder vote.
+- 8-K 0001104659-26-132642, 2026-11-30, items 1.02, 2.01, 3.01, 3.03 and 5.01: the deal closed, a delisting notice,
+  a change in control.
+- Schwab: the last trade was 2026-11-27 at 13.61 on 21.2 million shares; no trade since.
+- DV is still in `worker/research-universe-r1000-current.json`. The weekly universe job (Sunday 05:20) should drop it
+  with a reason; check its output then.
+
+**Google News 429 fixed per feed** (`worker/news-feeds.mts`, `worker/lib/news-feeds.ts`, 3 new tests):
+- **The problem:** Google News refused (HTTP 429) in 32 of the 40 company runs of 2026-11-26 to 12-01, some after
+  about 20 companies (AMT, ANET, AMD).
+  - The collector rightly stops asking Google for the rest of the run.
+  - But the one company rotation was updated by the other three feeds, so the companies Google missed went to the
+    back of the line and missed Google News again.
+- **The fix:** each per-company feed keeps its own `answeredAt` (in `state/feeds.json`) and asks the companies it
+  answered longest ago, with the followed companies first, as before.
+  - The first run seeds it from the raw answers on D:.
+  - Requests per run are unchanged (dry run: 1,007), so a run takes no longer. Google News now opens each run with
+    the companies it missed.
+- **Second defect fixed:** the gap check compared each answer with the last ask of ANY feed. That was this run's own
+  start for every feed after the first one for a company, so their gaps could never show. It now uses the feed's own
+  previous answer, so the counted gaps will rise: they were hidden, not new.
+- **Gates:** `npm run check`, 322 files / 1,932 tests, build, `git diff --check`; collector dry run.
+- **Takes effect at the next scheduled company run**, since the job starts the script fresh and no restart is
+  needed.
+
+**Next:** check the first company run on the new code (its log under `worker/.runs/*-news-feeds-company.log` and the
+google-news `answeredAt` in `state/feeds.json`).

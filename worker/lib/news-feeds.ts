@@ -59,6 +59,36 @@ export function companyGap(items: FeedItem[], previousAsk: string | null): boole
   return times.length === items.length && times.every(time => time > previousAsk);
 }
 
+/**
+ * The companies one per-company feed asks in a pass: every followed company, then the `batch` others that THIS feed
+ * answered longest ago (never answered first; ties by ticker), each group in that order.
+ *
+ * With one rotation for all feeds, a company the other feeds answered went to the back of the line even when Google
+ * News had refused it (HTTP 429 cut 32 of the 40 company runs of 2026-11-26..12-01 short, some after 20 companies),
+ * so the companies late in a pass missed Google News again and again. Per feed, the ones a feed missed open its next
+ * pass.
+ */
+export function pickCompaniesForFeed<T extends { cik: number; ticker: string }>(
+  registry: readonly T[], followed: ReadonlySet<number>, answeredAt: Readonly<Record<string, string>>, batch: number,
+): T[] {
+  const last = (company: T) => answeredAt[company.ticker] ?? "";
+  const order = (a: T, b: T) => last(a).localeCompare(last(b)) || a.ticker.localeCompare(b.ticker);
+  return [
+    ...registry.filter(company => followed.has(company.cik)).sort(order),
+    ...registry.filter(company => !followed.has(company.cik)).sort(order).slice(0, batch),
+  ];
+}
+
+/**
+ * A raw per-company answer's file, raw/<feed>/<UTC day>/<HHMMSSmmm>-<ticker>.xml.gz: the company and the run's start
+ * time. It seeds a feed's own record of answers (`answeredAt`) the first time; null for feed-wide answers.
+ */
+export function rawCompanyAnswer(day: string, fileName: string): { ticker: string; at: string } | null {
+  const match = /^(\d{2})(\d{2})(\d{2})(\d{3})-([A-Z0-9._-]+)\.xml\.gz$/.exec(fileName);
+  if (!match || !/^\d{4}-\d{2}-\d{2}$/.test(day)) return null;
+  return { ticker: match[5], at: `${day}T${match[1]}:${match[2]}:${match[3]}.${match[4]}Z` };
+}
+
 export interface FeedItem {
   guid: string; url: string | null; title: string; summary: string; publishedAt: string | null;
   categories: { domain: string | null; value: string }[]; publisher: string | null; contributor: string | null;
