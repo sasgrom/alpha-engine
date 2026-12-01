@@ -5768,3 +5768,4 @@ plus business composition; "check into etfs").
   Jobs remain disabled; no scheduler/web restart, production, schema or research-DB action. Next: Claude's acceptance,
   then supervised first-night collection and 20-company freshness checks; Claude owns enablement/restarts.
 
+End of sections 1–300. Section 301 onward: `docs/KIMI_CODE_HANDOFF.md`.

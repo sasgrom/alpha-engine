@@ -5,7 +5,8 @@
  *   npx tsx scripts/check-handoff-archive.mts <commit before the split>
  *
  * - docs/archive/KIMI_CODE_HANDOFF-1-300.md, from its "## 1. " heading on, must equal the original from "## 1. " up to
- *   "## 301. ".
+ *   "## 301. ", followed only by the closing line ARCHIVE_FOOTER (the verbatim part ends with the blank line that
+ *   separated section 300 from 301; the footer keeps the file from ending on a blank line).
  * - docs/KIMI_CODE_HANDOFF.md, from its "## 301. " heading on, must begin with the original from "## 301. " to its end;
  *   sections written after the split follow it.
  * Exit code 1 when either check fails.
@@ -13,6 +14,7 @@
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 
+const ARCHIVE_FOOTER ="End of sections 1–300. Section 301 onward: `docs/KIMI_CODE_HANDOFF.md`.\n";
 const commit = process.argv[2];
 if (!commit) throw new Error("usage: npx tsx scripts/check-handoff-archive.mts <commit before the split>");
 const lf = (text: string) => text.replace(/\r\n/g, "\n");
@@ -34,7 +36,7 @@ const result = {
   originalBytes: Buffer.byteLength(original),
   sections1to300Bytes: Buffer.byteLength(archived),
   sections301onBytes: Buffer.byteLength(kept),
-  archiveEqualsSections1to300: archiveBody === archived,
+  archiveEqualsSections1to300: archiveBody === archived + ARCHIVE_FOOTER,
   handoffKeepsSections301on: handoffTail.startsWith(kept),
   bytesWrittenAfterSplit: Buffer.byteLength(handoffTail) - Buffer.byteLength(kept),
 };
