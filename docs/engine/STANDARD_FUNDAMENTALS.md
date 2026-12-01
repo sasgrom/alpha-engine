@@ -383,3 +383,18 @@ else; `SCALE_REPAIR=0` builds without it):
 one value per company, field, quarter and filing date, so the loader's append stops on any changed value and refuses
 to replace a final build. Loading v3.2 there needs tables keyed by build version, a change for the owner to approve
 with the research code that reads them.
+
+
+## 11. v3.3 review rules, opt-in and unpublished (2026-11-30)
+
+`STANDARD_RULES_V33=1` enables the v3.3 rules in `build.mts`. The ordinary S&P and Russell scheduled commands do not set it and remain v3.2. For a reviewed candidate, `std-fundamentals-refresh.mts --rules-v33 --force --no-publish --no-desk` is mandatory; the option is rejected without both no-publication flags. S&P candidates go to `fundamentals/standard-control/v3.3-<stamp>`, Russell candidates to `standard-r1000/r1-v3.3-<stamp>`. The option is fingerprinted. No v3.3 pointer or desk publication is permitted by the runner.
+
+The rules and their evidence are:
+
+- **Annual amount on a quarterly context.** A direct revenue fact is set aside only when its own filing's annual product and service facts add exactly to that amount. This catches L3Harris Q4 2025 (ending 2026-01-02), whose Q4-dated row carries $21.865bn, the annual product-plus-service total. No replacement value is invented; the quarter stays missing until a supported calculation exists.
+- **Registrant transition.** The predecessor history continues through the successor's first own filing, not merely the successor's first comparative. Overlapping successor comparatives become later versions of the predecessor quarter. ExxonMobil therefore retains CIK 34088's Q2 2025 through Q1 2026 and merges the new registrant's later comparatives instead of losing those quarters.
+- **Split-year Q4 weighted shares.** When the existing restated-basis guard identifies a split-sized change, the earlier weighted-share YTD figure is put on the later filing's share basis by the measured ratio before the day-weighted Q4 subtraction. This fills NFLX, NOW and KLAC's Q4 shares and permits their existing net-income-to-common identity to derive Q4 EPS. It is not a split adjustment of the stored historical values.
+- **Year-shifted later versions.** For revenue, net income and EPS only, a later 10-K version is refused when the filing's fiscal year does not cover the quarter and the value equals the next fiscal year's corresponding quarter value known before that filing. First-filed values are retained, and the next year's own later versions remain intact. Every removal is listed in `v33-repairs.json`.
+- **Listed-class per-share facts.** Only the exact FSDS `ClassOfStock` axis of the reviewed listed class is read: Visa Class A, Hershey Common Stock, KKR Common Stock, Berkshire Equivalent Class B and Constellation Class A. Classes are never added together. Berkshire has no filed diluted Class B EPS/share count in this source, so those cells remain missing. Class facts are tie-out readable by `checks.py` and `compare.py`.
+
+A full-value removal is accepted by the review runner only when it names a recorded annual-mislabel repair; all other removals and every broken filing match stop the run. `v33-repairs.json` and each changed company file carry accessions, source values and rule evidence. QA, filing checks, comparison and 2,000 PIT reads are required for both candidate universes. v3.3 is not a model, factor or production promotion.

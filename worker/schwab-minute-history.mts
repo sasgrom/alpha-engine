@@ -5,6 +5,8 @@
  * Schwab keeps 1-minute bars for about 34 sessions and 5-minute bars for about 180 (measured 2026-11-28), so the
  * buy/sell split from minute bars only gets a history if the window is saved before it rolls off. One request per
  * symbol and bar size, 1 s apart, for every daily price series plus the ETF funds of worker/lib/etf-flows.ts.
+ * The daily price series are schwabDailyBarSeries(): the S&P 500 and research companies and, since 2026-11-30 (Kimi's
+ * K41), the Russell 1000 companies outside the S&P 500, about 1,260 symbols and 40-45 minutes a run.
  * Regular session only. Market data only.
  *
  * Output on D: (never deleted): <root>/<date>/{1m,5m}/<SYMBOL>.json as received, manifest.jsonl (candles, first and
@@ -17,7 +19,7 @@ import { appendFileSync, existsSync, mkdirSync, realpathSync, renameSync, statfs
 import path from "node:path";
 import { ETF_FUNDS } from "./lib/etf-flows";
 import { createSchwabSession } from "./lib/schwab-paced";
-import { schwabPriceSeries, schwabSymbol } from "./lib/schwab-price-series";
+import { schwabDailyBarSeries, schwabSymbol } from "./lib/schwab-price-series";
 
 const arg = (name: string) => { const i = process.argv.indexOf(name); return i > -1 ? process.argv[i + 1] : null; };
 const day = arg("--date") ?? new Date().toISOString().slice(0, 10);
@@ -33,7 +35,7 @@ const log = (line: string) => console.log(`[schwab-minute ${new Date().toISOStri
 
 const only = arg("--only")?.toUpperCase() ?? null;
 const series = new Map<string, string>();
-for (const s of schwabPriceSeries()) series.set(s.ticker, s.schwabSymbol);
+for (const s of schwabDailyBarSeries()) series.set(s.ticker, s.schwabSymbol);
 for (const fund of ETF_FUNDS) if (!series.has(fund.ticker)) series.set(fund.ticker, schwabSymbol(fund.ticker));
 const symbols = [...series.entries()].filter(([ticker]) => !only || ticker === only).sort(([a], [b]) => a.localeCompare(b));
 if (only && !symbols.length) throw new Error(`Unknown ticker ${only}`);
