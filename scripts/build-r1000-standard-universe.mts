@@ -10,7 +10,9 @@ const panelPointerFile = path.resolve(arg("--panel") ?? "D:/research/alpha-engin
 const standardPointerFile = path.resolve(arg("--standard") ?? "D:/research/alpha-engine/fundamentals/standard/current.json");
 const panelPointer = JSON.parse(readFileSync(panelPointerFile, "utf8"));
 const standardPointer = JSON.parse(readFileSync(standardPointerFile, "utf8"));
-if (standardPointer.rules !== "v3.2" || typeof standardPointer.dir !== "string") throw new Error("The published S&P standard is not v3.2");
+// the S&P standard only names the companies the Russell universe leaves out; its rules (v3.2, or v3.3 after the
+// owner's switch) do not change which companies those are
+if (!["v3.2", "v3.3"].includes(standardPointer.rules) || typeof standardPointer.dir !== "string") throw new Error("The published S&P standard is neither v3.2 nor v3.3");
 const panel = path.resolve(panelPointer.panel);
 const panelEntitiesFile = path.join(panel, "entities.json");
 const standardIndexFile = path.join(standardPointer.dir, "index.json");
