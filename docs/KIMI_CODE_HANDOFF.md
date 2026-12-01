@@ -6881,3 +6881,34 @@ Owner, 2026-11-30: "yes, start the russell desk steps 1-2".
   - the S&P with January's credit;
   - then build a guidance standard g2 and a reported-figures table from `results.jsonl`, compared with g1.2, XBRL and
     the K12.1 flash figures.
+- **Update 2026-12-01:**
+  - The credit resets on Dec 11–12, not monthly on the 1st, and unused credit does not roll over.
+  - The Russell run is complete: all waves processed, collection under way.
+  - The leftover credit went to the S&P filings from 2023 on (7,830), then 2021–2022 (owner's go).
+  - The rest of the S&P (2003–2020, about 27,000 filings, about $47) goes after the reset.
+  - The Console showed $89.02 spent before the 2021–2022 part; my usage-priced figures ran about 4% higher than the
+    Console.
+
+## 339. Claude: K38 review — v3.3 had a per-share tolerance defect; fixed, candidates rebuilt, all checks pass — 2026-12-01
+
+Full record: `D:/research/alpha-engine/fundamentals/review-v33/20261201-claude-review.md`.
+
+- **Defect.** Rule (d) refused a later version equal to the next year's figure within `next < 1 ? 1e-6 : 1`, so any two
+  EPS values within a dollar passed. False refusals: 145 in the S&P candidate and 124 in the Russell one. Example:
+  American Express Q2 2013 EPS 1.28 refused against 1.45, after which the build fell back to a derived 1.289. Fixed in
+  lab c1d4544: per-share values must agree to the cent, and a test covers it.
+- **Rebuilt candidates:** S&P `standard-control/v3.3-20261201T065009Z`, Russell `standard-r1000/r1-v3.3-20261201T070402Z`.
+  - Year-shift refusals: 231 S&P and 314 Russell, all exact copies.
+  - Regression: S&P removed 1 (the authorized LHX annual amount); 0 broken in either.
+  - Full diff (lab 19e6af4 `src/research/k38/v33_full_diff.py`): 1,475 and 444 changed cells, 0 unexplained.
+  - Point-in-time dates of all changed cells: 0 problems.
+  - Russell SQL audit: 1,998 of 2,000 equal. The 2 Dynatrace EBITDA reads equal the published v3.2 build, so they are
+    the audit's reconstruction noise. Kimi's 4 earlier misses were noise of the same kind.
+  - Rules-off pilot: 13 of 13 company files byte-identical to the published build.
+- **Open:**
+  - The listed-class EPS (856 cells: V, HSY, KKR, BRK-B, STZ) is to be checked against the release reader's 2023–2026
+    diluted EPS.
+  - The switch needs the owner's OK. It also needs two changes:
+    - the runner must allow publishing under v3.3;
+    - the Russell PIT gate must stop failing on noise that v3.2 builds share.
+  - Until then the nightly refreshes stay on v3.2.
