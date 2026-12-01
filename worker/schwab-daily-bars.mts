@@ -15,6 +15,9 @@
  * the schwab-r1000 archive), so the desk can show them; they are price series only, not registry companies.
  * A close conflict that a second source settles is accepted with --accept-close TICKER:DATE:CLOSE (repeatable): the
  * stored bar is replaced only when Schwab's candle has exactly that close, and the acceptance is listed in the summary.
+ * A special distribution that Schwab takes off the history is recognised when its quote declares the amount, or when a
+ * reviewer confirmed it from a second source and listed it in worker/accepted-distributions.json (the quote names only
+ * the regular dividend when both share an ex-date); every run reads that list, so the scheduled command is unchanged.
  *
  * Usage: npx tsx worker/schwab-daily-bars.mts [--history-dir <dir>] [--root <dir>]... [--accept-close T:D:C]... [--dry-run]
  */
@@ -25,7 +28,7 @@ import { sql } from "drizzle-orm";
 import { getDb } from "../api/queries/connection";
 import type { PriceBar } from "../api/services/prices";
 import { completeOfficialDailyBar, latestCompletedSchwabDailyDate, officialDailyBars } from "./lib/schwab-daily";
-import { basisChange, declaredDistribution, distributionShift, missingSessions, planSchwabBars, splitAtStooqEnd } from "./lib/schwab-daily-bars";
+import { acceptedDistribution, basisChange, declaredDistribution, distributionShift, missingSessions, planSchwabBars, splitAtStooqEnd, type AcceptedDistribution } from "./lib/schwab-daily-bars";
 import { schwabDailyBarSeries } from "./lib/schwab-price-series";
 import { writeJsonAtomic } from "./lib/json-file";
 
@@ -46,6 +49,8 @@ for (const item of values("--accept-close").flatMap((value) => value.split(","))
   acceptedCloses.set(ticker, (acceptedCloses.get(ticker) ?? new Map()).set(date, Number(close)));
 }
 const number = (value: unknown) => (value === null || value === undefined ? null : Number(value));
+// special distributions a reviewer confirmed from a second source when the quote names only the regular dividend
+const acceptedDistributions = JSON.parse(readFileSync(path.resolve("worker/accepted-distributions.json"), "utf8")) as AcceptedDistribution[];
 
 const files: { ticker: string; file: string }[] = [];
 const notes: string[] = [];
@@ -125,8 +130,10 @@ try {
         const shift = distributionShift(already, bars);
         if (shift) {
           const quote = latestQuote(ticker);
-          const declared = declaredDistribution(shift, quote);
-          const event = { kind: "distribution", ticker, priceKey: entry.priceKey, ...shift, declared, quote: quote ? { divExDate: quote.divExDate, divPayAmount: quote.divPayAmount, divAmount: quote.divAmount } : null, storedKept: declared, detectedAt: generatedAt, dryRun };
+          const byQuote = declaredDistribution(shift, quote);
+          const reviewed = byQuote ? null : acceptedDistribution(ticker, shift, acceptedDistributions);
+          const declared = byQuote || reviewed !== null;
+          const event = { kind: "distribution", ticker, priceKey: entry.priceKey, ...shift, declared, declaredBy: byQuote ? "quote" : reviewed ? "accepted" : null, ...(reviewed ? { accepted: reviewed } : {}), quote: quote ? { divExDate: quote.divExDate, divPayAmount: quote.divPayAmount, divAmount: quote.divAmount } : null, storedKept: declared, detectedAt: generatedAt, dryRun };
           if (declared) {
             shiftedBefore = shift.exDate;
             if (!dryRun) appendFileSync("worker/.runs/price-adjustments.jsonl", JSON.stringify(event) + "\n");
@@ -199,7 +206,7 @@ try {
     insertedHistory,
     enriched,
     closeConflicts: conflicts,
-    distributions: { rule: "a special cash distribution Schwab took off the history is recognised when every earlier close moved by one amount that Schwab's own quote declares with that ex-date; the stored (traded) closes stay", list: distributions },
+    distributions: { rule: "a special cash distribution Schwab took off the history is recognised when every earlier close moved by one amount that Schwab's own quote declares with that ex-date, or that worker/accepted-distributions.json lists after review against a second source; the stored (traded) closes stay", list: distributions },
     corrections: { rule: "a later Schwab fetch finalises the newest five Schwab candles of a series when the close moved by at most 0.5% and no older close moved; a larger move only when --accept-close names the confirmed close", count: corrections.length, list: corrections },
     acceptedCloses: [...acceptedCloses].flatMap(([ticker, dates]) => [...dates].map(([date, close]) => ({ ticker, date, close }))),
     basisChanges,
@@ -213,7 +220,7 @@ try {
   };
   writeJsonAtomic(`worker/.runs/local-generated/schwab-daily-bars${historyDir ? ".backfill" : ""}.json`, summary, true);
   for (const event of basisChanges) console.log(`basis change: ${event.ticker} ×${event.ratio} before ${event.firstNewBasisDate} (${event.dates} stored dates moved)${event.dryRun ? " — dry run, nothing re-based" : `; re-based ${JSON.stringify(event.rebased)}`}`);
-  console.log(JSON.stringify({ files: files.length, series: perSeries.length, inserted, insertedHistory, enriched, corrected: corrections.length, closeConflicts: conflicts.length, distributions: distributions.map((event) => `${event.ticker} ${event.amount} ex ${event.exDate}${event.declared ? "" : " (not declared: conflicts)"}`), basisChanges: basisChanges.length, fieldDifferences: differences.length, seriesWithHoles: holes.length, skipped: skipped.length, errors: errors.length, latestCompletedDate: latestDate, dryRun }, null, 2));
+  console.log(JSON.stringify({ files: files.length, series: perSeries.length, inserted, insertedHistory, enriched, corrected: corrections.length, closeConflicts: conflicts.length, distributions: distributions.map((event) => `${event.ticker} ${event.amount} ex ${event.exDate}${event.declared ? (event.declaredBy === "accepted" ? " (accepted after review)" : "") : " (not declared: conflicts)"}`), basisChanges: basisChanges.length, fieldDifferences: differences.length, seriesWithHoles: holes.length, skipped: skipped.length, errors: errors.length, latestCompletedDate: latestDate, dryRun }, null, 2));
   if (errors.length || conflicts.length) process.exitCode = 1;
 } finally {
   await db.$client.end();

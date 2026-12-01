@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { basisChange, declaredDistribution, distributionShift, missingSessions, planSchwabBars, splitAtStooqEnd } from "./schwab-daily-bars";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { acceptedDistribution, basisChange, declaredDistribution, distributionShift, missingSessions, planSchwabBars, splitAtStooqEnd, type AcceptedDistribution } from "./schwab-daily-bars";
+
+const ACCEPTED_DISTRIBUTIONS = JSON.parse(readFileSync(path.resolve("worker/accepted-distributions.json"), "utf8")) as AcceptedDistribution[];
 import { schwabPriceSeries, schwabSymbol } from "./schwab-price-series";
 
 const bar = (date: string, close: number, volume: number | null = 1000, open: number | null = close) => ({ date, open, high: close + 1, low: close - 1, close, adjClose: null, volume });
@@ -148,5 +152,27 @@ describe("a special cash distribution Schwab took off the history", () => {
     expect(declaredDistribution(shift, { divExDate: "2026-11-20T00:00:00Z", divPayAmount: 30.0 })).toBe(false);
     expect(declaredDistribution(shift, { divExDate: "2026-11-30T00:00:00Z", divPayAmount: 30.0 })).toBe(false);
     expect(declaredDistribution(shift, null)).toBe(false);
+  });
+
+  it("accepts a reviewed special distribution that the quote does not name", () => {
+    // RLI: $0.18 regular and $3.00 special, both ex 2026-11-30; Schwab's quote names only the $0.18
+    const shift = { amount: 3, exDate: "2026-11-30", lastShifted: "2026-11-27", dates: 20 };
+    const entry = { ticker: "RLI", exDate: "2026-11-30", amount: 3, evidence: "Yahoo dividends 3.18 ex 2026-11-30", acceptedAt: "2026-12-01" };
+    expect(declaredDistribution(shift, { divExDate: "2026-11-30T00:00:00Z", divPayAmount: 0.18, divAmount: 0.72 })).toBe(false);
+    expect(acceptedDistribution("RLI", shift, [entry])).toBe(entry);
+    expect(acceptedDistribution("RLIX", shift, [entry])).toBeNull();
+    expect(acceptedDistribution("RLI", { ...shift, amount: 3.18 }, [entry])).toBeNull();
+    expect(acceptedDistribution("RLI", { ...shift, exDate: "2026-12-07", lastShifted: "2026-12-04" }, [entry])).toBeNull();
+    expect(acceptedDistribution("RLI", shift, [])).toBeNull();
+  });
+
+  it("lists only reviewed distributions with their evidence", () => {
+    for (const entry of ACCEPTED_DISTRIBUTIONS) {
+      expect(entry.ticker).toMatch(/^[A-Z0-9.-]+$/);
+      expect(entry.exDate).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(entry.amount).toBeGreaterThan(0);
+      expect(entry.evidence.length).toBeGreaterThan(40);
+    }
+    expect(ACCEPTED_DISTRIBUTIONS.map((entry) => `${entry.ticker} ${entry.exDate} ${entry.amount}`)).toContain("RLI 2026-11-30 3");
   });
 });

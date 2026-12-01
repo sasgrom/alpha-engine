@@ -211,7 +211,7 @@ Cloud cannot spawn jobs. Every mutation requires the owner admin role and `LOCAL
 | Schwab REST daily snapshot · S&P 500 and funds | scheduled | 10 16 * * 1-5; 30 4 * * * | Local only: no operational push, no normalized UI snapshot and no production write. |
 | Schwab daily bars into local prices | scheduled | after schwab-fetch-sp500 + schwab-fetch-daily | Local MySQL only; no production push (off since 2026-11-13). |
 | Upcoming stock splits (Yahoo calendar) | scheduled | 15 6 * * * | Local D: only; no production write. |
-| Schwab Russell 1000 daily prices | scheduled | 10 17 * * 1-5 | Local D: market-data archive only; no orders, accounts, production or existing archive write. |
+| Schwab Russell 1000 daily prices | scheduled | 35 16 * * 1-5 | Local D: market-data archive only; no orders, accounts, production or existing archive write. |
 | Yahoo Russell 1000 corporate actions | scheduled | 0 6 * * 0 | Local D: only; no prices for the app and no production write. |
 | Upcoming splits · Russell 1000 | scheduled | 20 6 * * * | Local D: only; no production write or registry-calendar replacement. |
 | Russell 1000 corrected panel | scheduled | 30 6 * * 0 | Local D: only; no production, scheduler or research-database write. |
@@ -544,12 +544,12 @@ npx tsx worker/schwab-fetch.mts --price-series --exclude research-universe-50.js
 - **Mode:** scheduled; **enabled by default:** yes
 - **Cron:** none
 - **Dependencies:** `schwab-fetch-sp500`, `schwab-fetch-daily`
-- **Purpose:** Store every completed official daily candle of both Schwab archives in local prices, so a day one run misses is filled by the next.
-- **Input:** pricehistory files of the schwab and schwab-sp500 archives (about one month each).
+- **Purpose:** Store every completed official daily candle of the three Schwab archives (research 50, S&P 500, Russell 1000) in local prices, so a day one run misses is filled by the next.
+- **Input:** pricehistory files of the schwab, schwab-sp500 and schwab-r1000 archives (about one month each).
 - **Output:** Local prices rows (source schwab after each series' last Stooq bar, schwab-hist on dates the Stooq history covers) and worker/.runs/local-generated/schwab-daily-bars.json with inserts, conflicts and holes against SPY's sessions.
 - **Destination:** Local MySQL only; no production push (off since 2026-11-13).
 - **Requirements:** mysql, driveD
-- **Operational note:** The app lets Schwab win on its dates, so raw Schwab bars never enter dates of the dividend-adjusted Stooq history (they are kept as schwab-hist). A stored close is never changed one by one: a different close is a conflict and marks the job error. One window is the exception: the newest five Schwab candles of a series are finalised by a later Schwab fetch (an evening fetch can still carry a provisional close and volume) when the close moved by at most 0.5% and no older close moved; each such correction is listed in the report. A split is the other exception: when Schwab re-bases a series' whole history by one factor, the stored history before the new basis is re-based in every source, the event goes to worker/.runs/price-adjustments.jsonl, and the run goes on. A conflict confirmed by a second source is settled by hand with --accept-close TICKER:YYYY-MM-DD:CLOSE (repeatable; first use 2026-11-30 for INTC and MU 2026-11-27, whose after-hours closes had been stored), e.g. npx tsx worker/schwab-daily-bars.mts --accept-close INTC:2026-11-27:57.4 --dry-run. Since 2026-11-30 the run also stores the Russell 1000 companies outside the S&P 500 (schwab-r1000 archive, schwabDailyBarSeries()).
+- **Operational note:** The app lets Schwab win on its dates, so raw Schwab bars never enter dates of the dividend-adjusted Stooq history (they are kept as schwab-hist). A stored close is never changed one by one: a different close is a conflict and marks the job error. One window is the exception: the newest five Schwab candles of a series are finalised by a later Schwab fetch (an evening fetch can still carry a provisional close and volume) when the close moved by at most 0.5% and no older close moved; each such correction is listed in the report. A split is the other exception: when Schwab re-bases a series' whole history by one factor, the stored history before the new basis is re-based in every source, the event goes to worker/.runs/price-adjustments.jsonl, and the run goes on. A conflict confirmed by a second source is settled by hand with --accept-close TICKER:YYYY-MM-DD:CLOSE (repeatable; first use 2026-11-30 for INTC and MU 2026-11-27, whose after-hours closes had been stored), e.g. npx tsx worker/schwab-daily-bars.mts --accept-close INTC:2026-11-27:57.4 --dry-run. A special distribution Schwab takes off the history is recognised when its quote declares the amount; when the quote names only the regular dividend of the same ex-date, a reviewer confirms the special one from a second source and lists it in worker/accepted-distributions.json, which every run reads (first entry RLI $3.00 ex 2026-11-30, confirmed by Yahoo's dividends; without it the run failed with 20 conflicts). Since 2026-11-30 the run also stores the Russell 1000 companies outside the S&P 500 (schwab-r1000 archive, schwabDailyBarSeries()).
 
 ```powershell
 npx tsx worker/schwab-daily-bars.mts
@@ -576,14 +576,14 @@ npx tsx worker/split-calendar.mts
 
 - **ID:** `schwab-fetch-r1000`
 - **Mode:** scheduled; **enabled by default:** no
-- **Cron:** 10 17 * * 1-5
+- **Cron:** 35 16 * * 1-5
 - **Dependencies:** none
 - **Purpose:** Capture chains, quotes, daily price history and instruments for the current Russell 1000 and still-listed former companies in a separate archive.
 - **Input:** Schwab Market Data Production; research-universe-r1000-current.json; local token file.
 - **Output:** D:/research/alpha-engine/schwab-r1000 with atomic per-ticker checkpoints and resume evidence.
 - **Destination:** Local D: market-data archive only; no orders, accounts, production or existing archive write.
 - **Requirements:** network, driveD
-- **Operational note:** Weekdays after the S&P fetch, 1,000 ms spacing. Disabled until Claude accepts phase 2. Two item retries then todo and continue.
+- **Operational note:** Weekdays at 16:35, after the S&P fetch (16:10) and before the research-50 fetch (16:45): the scheduler runs one job at a time in queue order, so schwab-daily-bars, which follows the other two, stores the Russell session's bars the same evening. (At 17:10, until 2026-12-01, it ran after them and the Russell bars reached the desk a session late.) Not a dependency of schwab-daily-bars on purpose: a failed Russell fetch must not stop the S&P bars. 1,000 ms spacing; two item retries, then todo and continue.
 
 ```powershell
 npx tsx worker/schwab-fetch.mts --price-series --universe research-universe-r1000-current.json --skip-market-series --skip-preferences --root D:/research/alpha-engine/schwab-r1000

@@ -170,7 +170,31 @@ export function distributionShift(stored: PriceBar[], candidates: PriceBar[]): D
  */
 export function declaredDistribution(shift: DistributionShift, quote: { divExDate?: string | null; divPayAmount?: number | null; divAmount?: number | null } | null): boolean {
   const exDate = quote?.divExDate ? String(quote.divExDate).slice(0, 10) : null;
+  if (!exDate || !exDateFits(shift, exDate)) return false;
+  return [quote!.divPayAmount, quote!.divAmount].some((value) => typeof value === "number" && Math.abs(value - shift.amount) <= 0.01);
+}
+
+/** An ex-date after the last shifted session and at most four days after the first unshifted one. */
+function exDateFits(shift: DistributionShift, exDate: string): boolean {
   const latest = new Date(Date.parse(`${shift.exDate}T00:00:00Z`) + 4 * 86_400_000).toISOString().slice(0, 10);
-  if (!exDate || exDate <= shift.lastShifted || exDate > latest) return false;
-  return [quote.divPayAmount, quote.divAmount].some((value) => typeof value === "number" && Math.abs(value - shift.amount) <= 0.01);
+  return exDate > shift.lastShifted && exDate <= latest;
+}
+
+/** A special distribution reviewed against a second source (worker/accepted-distributions.json). */
+export interface AcceptedDistribution {
+  ticker: string;
+  exDate: string;
+  amount: number;
+  evidence: string;
+  acceptedAt: string;
+}
+
+/**
+ * Whether a shift is a distribution already reviewed: the quote can declare only the regular dividend when a special
+ * one shares its ex-date (RLI: $0.18 regular and $3.00 special, both ex 2026-11-30; the quote names $0.18), so a
+ * reviewer confirms the special one from a second source and lists it. Same ticker, the same amount within a cent,
+ * the same ex-date window as declaredDistribution.
+ */
+export function acceptedDistribution(ticker: string, shift: DistributionShift, accepted: readonly AcceptedDistribution[]): AcceptedDistribution | null {
+  return accepted.find((entry) => entry.ticker === ticker && Math.abs(entry.amount - shift.amount) <= 0.01 && exDateFits(shift, entry.exDate)) ?? null;
 }

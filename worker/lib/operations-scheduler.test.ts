@@ -263,3 +263,19 @@ describe("Russell insider desk delivery", () => {
     expect(OPERATION_JOB_MAP["desk-company-statements"].command).not.toContain("--no-insider-market");
   });
 });
+
+describe("Russell daily prices in the evening chain", () => {
+  // weekday evening minute of a job's first cron entry
+  const minute = (id: string) => {
+    const [m, h] = OPERATION_JOB_MAP[id].cron!.split(";")[0].trim().split(/\s+/);
+    return Number(h) * 60 + Number(m);
+  };
+
+  it("fetches the Russell prices before the fetch that releases schwab-daily-bars, without making it a parent", () => {
+    // the queue runs one job at a time in order: a Russell fetch queued after the research-50 fetch reached the desk a
+    // session late (2026-11-30)
+    expect(minute("schwab-fetch-r1000")).toBeGreaterThan(minute("schwab-fetch-sp500"));
+    expect(minute("schwab-fetch-r1000")).toBeLessThan(minute("schwab-fetch-daily"));
+    expect(OPERATION_JOB_MAP["schwab-daily-bars"].dependsOn).toEqual(["schwab-fetch-sp500", "schwab-fetch-daily"]);
+  });
+});
