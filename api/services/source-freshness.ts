@@ -3,7 +3,7 @@
  * desk itself serves, with the last run of the job that refreshes it (worker/lib/source-freshness.ts judges the age).
  * Read only; small files, kept while their modification time and size are unchanged.
  */
-import { existsSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { loadOperationsState } from "../../worker/lib/operations-scheduler";
 import { sortSources, sourceFreshness, type SourceInput, type SourceRow } from "../../worker/lib/source-freshness";
@@ -25,10 +25,38 @@ function readJson<T>(relative: string, root: string): T | null {
 
 interface RefreshSummary { status?: string; finishedAt?: string; startedAt?: string; error?: string; note?: string }
 type Runs = Record<string, { status?: string | null; endedAt?: string | null; error?: string | null } | undefined>;
+type DeskIndex = { builtAt: string; filingsAsOf: string; insidersAsOf: string; insidersVersion: string; guidanceVersion: string; standard: string; standardGeneratedAt: string; holdersPeriod: string; holdersVersion: string; pricesAsOf: string };
 
-/** The rows' inputs from what is on disk. `runs` are the scheduler's last runs by job id. */
-export function sourceInputs(root: string, runs: Runs, snapshotSession: string | null): SourceInput[] {
-  const index = readJson<{ builtAt: string; filingsAsOf: string; insidersAsOf: string; insidersVersion: string; guidanceVersion: string; standard: string; standardGeneratedAt: string; holdersPeriod: string; holdersVersion: string; pricesAsOf: string }>("worker/.runs/desk-company/index.json", root);
+/** The research archive on D: (the Russell quotes and panel); a test passes its own folder. */
+export const RESEARCH_ROOT = "D:/research/alpha-engine";
+
+/** The newest YYYY-MM-DD folder under `dir` and how many files it holds; nulls when the folder cannot be read. */
+function newestDayFolder(dir: string): { day: string | null; files: number | null } {
+  try {
+    const day = readdirSync(dir).filter((name) => /^\d{4}-\d{2}-\d{2}$/.test(name)).sort().at(-1) ?? null;
+    return { day, files: day ? readdirSync(path.join(dir, day)).length : null };
+  } catch { return { day: null, files: null }; } // D: away: the row says unknown
+}
+
+/** The last session most Russell companies on the desk reach, and how many reach it. */
+function russellSession(others: { lastDate: string | null }[]): { day: string | null; detail: string | null } {
+  const counts = new Map<string, number>();
+  for (const company of others) if (company.lastDate) counts.set(company.lastDate, (counts.get(company.lastDate) ?? 0) + 1);
+  const [day, n] = [...counts.entries()].sort((a, b) => b[1] - a[1] || b[0].localeCompare(a[0]))[0] ?? [null, 0];
+  return { day, detail: day ? `${n} of ${others.length} companies at ${day}` : null };
+}
+
+/**
+ * The rows' inputs from what is on disk. `runs` are the scheduler's last runs by job id; `others` the desk snapshot's
+ * Russell 1000 companies outside the S&P 500 (their closes); `research` the D: archive.
+ */
+export function sourceInputs(root: string, runs: Runs, snapshotSession: string | null, others: { lastDate: string | null }[] = [], research: string = RESEARCH_ROOT): SourceInput[] {
+  const index = readJson<DeskIndex>("worker/.runs/desk-company/index.json", root);
+  const russell = readJson<DeskIndex>("worker/.runs/desk-company-r1000/index.json", root);
+  const russellShort = readJson<{ asOf: string }>("worker/.runs/r1000-short-interest.json", root);
+  const panel = readJson<{ updatedAt: string; panel: string }>("engine/r1000-panel/current.json", research);
+  const quotes = newestDayFolder(path.join(research, "schwab-r1000", "quotes"));
+  const closes = russellSession(others);
   const guidance = readJson<{ asOf: string }>("worker/.runs/desk-company/guidance-market.json", root);
   const macro = readJson<{ archiveGeneratedAt: string; series: { seriesId: string; date: string }[] }>("worker/.runs/desk-macro.json", root);
   const short = readJson<{ asOf: string; settlements: string[] }>("worker/.runs/desk-short-interest.json", root);
@@ -50,10 +78,19 @@ export function sourceInputs(root: string, runs: Runs, snapshotSession: string |
     { id: "short-interest", label: "Short interest (FINRA)", newest: short?.asOf ?? null, what: "newest settlement", arrives: "twice a month, about seven business days after settlement; checked daily 06:25", maxAgeDays: 30, run: run("finra-short-interest") },
     { id: "macro", label: "Macro (FRED daily series)", newest: dailyMacro, what: "newest daily observation", arrives: "daily 05:30", maxAgeDays: 6, run: run("desk-macro") ?? run("macro-fred-weekly") },
     { id: "prediction-markets", label: "Prediction markets (Kalshi, Polymarket)", newest: markets?.asOf ?? null, what: "last capture", arrives: "daily 16:15", maxAgeDays: 2, run: run("prediction-markets-daily") },
+    // the Russell 1000 companies outside the S&P 500 (since 2026-11-30): their own jobs and files
+    { id: "r1000-filings", label: "Russell 1000 · SEC filings", newest: russell?.filingsAsOf ?? null, what: "newest filing on the Russell pages", arrives: "nightly 02:40, then the Russell desk files", maxAgeDays: 4, run: run("desk-company-r1000") ?? run("edgar-fetch-r1000") },
+    { id: "r1000-insiders", label: "Russell 1000 · insider forms", newest: russell?.insidersAsOf ?? null, what: "newest form in the published Russell standard", arrives: "nightly 04:00, gated refresh", maxAgeDays: 5, run: refresh("r1000-insiders-refresh"), detail: russell?.insidersVersion ?? null },
+    { id: "r1000-fundamentals", label: "Russell 1000 · fundamentals", newest: russell?.standardGeneratedAt ?? null, what: "day the Russell standard was built", arrives: "nightly 04:12, gated refresh", maxAgeDays: 4, run: refresh("std-fundamentals-r1000-refresh"), detail: russell?.standard ?? null },
+    { id: "r1000-prices", label: "Russell 1000 · closes on the desk", newest: closes.day, what: "last session of most Russell companies", arrives: "with the S&P closes", maxAgeDays: 4, run: run("schwab-daily-bars"), detail: closes.detail },
+    { id: "r1000-quotes", label: "Russell 1000 · Schwab quotes (market values)", newest: quotes.day, what: "newest quote day", arrives: "weekdays 17:10", maxAgeDays: 4, run: run("schwab-fetch-r1000"), detail: quotes.files !== null ? `${quotes.files} quote files` : null },
+    { id: "r1000-short-interest", label: "Russell 1000 · short interest (FINRA)", newest: russellShort?.asOf ?? null, what: "newest settlement", arrives: "twice a month; checked daily 06:25", maxAgeDays: 30, run: run("finra-short-interest-r1000") },
+    { id: "r1000-panel", label: "Russell 1000 · research price panel", newest: panel?.updatedAt ?? null, what: "day the panel was rebuilt", arrives: "Sundays 06:30, gated weekly build", maxAgeDays: 9, run: run("r1000-panel-weekly"), detail: panel?.panel ? path.basename(panel.panel) : null },
   ];
 }
 
 export function readSourceFreshness(now: Date = new Date(), root: string = process.cwd()): { checkedAt: string; sources: SourceRow[] } {
   const state = loadOperationsState();
-  return { checkedAt: now.toISOString(), sources: sortSources(sourceFreshness(sourceInputs(root, (state.lastRuns ?? {}) as Runs, readDeskSnapshot()?.session ?? null), now.toISOString())) };
+  const snapshot = readDeskSnapshot();
+  return { checkedAt: now.toISOString(), sources: sortSources(sourceFreshness(sourceInputs(root, (state.lastRuns ?? {}) as Runs, snapshot?.session ?? null, snapshot?.others ?? []), now.toISOString())) };
 }

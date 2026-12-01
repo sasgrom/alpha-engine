@@ -33,9 +33,31 @@ describe("the sources table's inputs", () => {
     expect(rows.fundamentals).toMatchObject({ newest: "2026-11-23", detail: "v3.2" });
   });
 
+  it("judges the Russell 1000 layers by their own files: desk index, closes, quotes, short interest and panel", () => {
+    const research = path.join(root, "research");
+    write("worker/.runs/desk-company-r1000/index.json", { builtAt: "2026-11-30T23:09:56Z", filingsAsOf: "2026-11-27", insidersAsOf: "2026-11-27", insidersVersion: "r1000.20261129", standard: "r1 of 2026-11-30", standardGeneratedAt: "2026-11-30T14:34:56Z", guidanceVersion: "g1.2.20261128", holdersPeriod: "2026-09-30", holdersVersion: "k16.6", pricesAsOf: null });
+    write("worker/.runs/r1000-short-interest.json", { asOf: "2026-11-13" });
+    write("research/engine/r1000-panel/current.json", { updatedAt: "2026-11-29T16:24:57Z", panel: "D:/research/alpha-engine/engine/r1000-panel/20261129T162438Z" });
+    write("research/schwab-r1000/quotes/2026-11-28/A.json", {});
+    write("research/schwab-r1000/quotes/2026-11-29/A.json", {});
+    write("research/schwab-r1000/quotes/2026-11-29/B.json", {});
+    const others = [{ lastDate: "2026-11-27" }, { lastDate: "2026-11-27" }, { lastDate: "2026-11-27" }, { lastDate: "2026-11-20" }];
+    const runs = { "desk-company-r1000": { status: "done", endedAt: "2026-11-30T15:04:01Z" }, "schwab-fetch-r1000": { status: "error", endedAt: "2026-11-30T01:20:00Z", error: "Process exited with code 1" } };
+    const rows = Object.fromEntries(sourceFreshness(sourceInputs(root, runs, "2026-11-27", others, research), "2026-11-30").map((row) => [row.id, row]));
+    expect(rows["r1000-filings"]).toMatchObject({ newest: "2026-11-27", ageDays: 3, state: "current", run: { status: "done" } });
+    expect(rows["r1000-insiders"]).toMatchObject({ newest: "2026-11-27", detail: "r1000.20261129" });
+    expect(rows["r1000-fundamentals"]).toMatchObject({ newest: "2026-11-30", detail: "r1 of 2026-11-30", state: "current" });
+    // the session most Russell companies reach, not the newest of any one company
+    expect(rows["r1000-prices"]).toMatchObject({ newest: "2026-11-27", detail: "3 of 4 companies at 2026-11-27" });
+    // a failed fetch marks the quotes row failed, whatever the folder's date
+    expect(rows["r1000-quotes"]).toMatchObject({ newest: "2026-11-29", detail: "2 quote files", state: "failed" });
+    expect(rows["r1000-short-interest"]).toMatchObject({ newest: "2026-11-13", ageDays: 17, state: "current" });
+    expect(rows["r1000-panel"]).toMatchObject({ newest: "2026-11-29", detail: "20261129T162438Z", state: "current" });
+  });
+
   it("says unknown for every source when nothing is built", () => {
-    const rows = sourceFreshness(sourceInputs(path.join(root, "empty"), {}, null), "2026-11-24");
+    const rows = sourceFreshness(sourceInputs(path.join(root, "empty"), {}, null, [], path.join(root, "empty-research")), "2026-11-24");
     expect(new Set(rows.map((row) => row.state))).toEqual(new Set(["unknown"]));
-    expect(rows).toHaveLength(10);
+    expect(rows).toHaveLength(17);
   });
 });
