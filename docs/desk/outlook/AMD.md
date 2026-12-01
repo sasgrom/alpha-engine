@@ -86,7 +86,6 @@ Notes on the counts:
 - **W6 The console cycle sets Gaming revenue.** Console sales are not collected. To do: Sony's and Microsoft's quarterly console units (Sony states them in its quarterly results, filed with the SEC on form 6-K), and AMD's own Gaming revenue line as a series.
 - **W7 Supply limits what can be shipped in a ramp.** TSMC's monthly sales are not collected. To do: read them from TSMC's monthly form 6-K at the SEC (a source we already use), about the 10th of each month.
 - **M1 Clusters of analyst downgrades or upgrades before a report lean the reaction.** Analysts' ratings, price targets and estimate revisions are held only as news since 2026-11-25. To do: a history source for ratings and targets (a new source, the owner's choice), or wait for our own news history to grow.
-- **M2 When options price a larger move than usual, the move comes in smaller.** Not yet tested: the option history (2019 on) has to be joined to each report day to give the move priced in before each of the last 30 reports.
 - **M7 Heavy trading with net buying before a report precedes a positive reaction.** The buy and sell split starts on 2026-03-13, so only three reports have it. The record builds with each report.
 - **M8 A crowd already loud and bullish leaves less room for a rise.** Stocktwits readings start on 2026-11-05, after the last report. The first test is the report of February 2027.
 - **M9 The balance of new business, contract and legal news leans the guidance.** News is collected since 2026-11-25 only. The record builds with each report; reading the older news archive is a later option.
@@ -220,7 +219,7 @@ guidance or consensus), the *reaction* (the stock on the report day), or the *pr
 There are 33 theses. At the usual 5% level one or two would pass by chance alone. Each test therefore carries a
 time-shift control, and a pass counts as a candidate until the forward record confirms it.
 
-## 6. First results (built 2026-12-01)
+## 6. Results of the first theses (built 2026-12-01)
 
 Each record is the rank correlation of the thesis's reading before each report with what followed, over AMD's own
 history. The control is the same reading moved in time by every whole number of reports; the percentage is the share
@@ -228,8 +227,8 @@ of those shifts at least as strong. "Held" means 5% or fewer; "leaned" means 20%
 
 | Thesis | Today | Record at AMD |
 |---|---|---|
-| W1 Customers' data-center spending leads Data Center revenue | for | revenue growth on the year: +0.34 over 66, control 11%: leaned the stated way; revenue against the guided midpoint: +0.38 over 25, control 50%: not beyond the control |
-| W2 Intel reads the same market a week earlier | pending | revenue against the guided midpoint: -0.03 over 21, control 85%: not beyond the control; the report-day reaction: -0.14 over 48, control 28%: not beyond the control |
+| W1 Customers' data-center spending leads Data Center revenue | for | Data Center revenue growth on the year: +0.20 over 13, control 83%: not beyond the control; revenue growth on the year: +0.34 over 66, control 11%: leaned the stated way; revenue against the guided midpoint: +0.38 over 25, control 50%: not beyond the control |
+| W2 Intel reads the same market a week earlier | pending | revenue against the guided midpoint: -0.03 over 21, control 85%: not beyond the control; the report-day reaction: -0.09 over 51, control 46%: not beyond the control |
 | W3 The chip cycle shows first in equipment and memory | for | revenue growth on the year: +0.55 over 64, control 2%: held; the stock's stretch before the report: -0.09 over 64, control 65%: not beyond the control |
 | W4 Export rules cut China sales and force charges | against | no history yet |
 | W5 The PC market sets Client revenue | for | revenue growth on the year: +0.47 over 66, control 3%: held |
@@ -250,8 +249,8 @@ of those shifts at least as strong. "Held" means 5% or fewer; "leaned" means 20%
 | R4 A change of tone in the release precedes the next surprise | neutral | EPS against consensus: +0.10 over 62, control 31%: not beyond the control; revenue against the guided midpoint: -0.12 over 23, control 64%: not beyond the control |
 | R5 Unscheduled 8-Ks between reports mark material news | neutral | context |
 | R6 A report date later than last year's precedes a weaker report | pending | EPS against consensus: +0.24 over 66, control 14%: leaned the other way; the report-day reaction: +0.21 over 66, control 5%: ran the other way |
-| M1 Clusters of analyst downgrades or upgrades before a report lean the reaction | against | no history yet |
-| M2 When options price a larger move than usual, the move comes in smaller | neutral | no history yet |
+| M1 Clusters of analyst downgrades or upgrades before a report lean the reaction | neutral | no history yet |
+| M2 When options price a larger move than usual, the move comes in smaller | neutral | the report-day move against the move options priced: +0.22 over 28, control 22%: not beyond the control |
 | M3 Insiders selling outside a plan between reports precede a weaker reaction | neutral | the report-day reaction: +0.02 over 69, control 78%: not beyond the control |
 | M4 Funds opening and closing positions lean the next stretch | against | the report-day reaction: +0.39 over 19, control 17%: leaned the stated way |
 | M5 Named investors and politicians | neutral | context |
@@ -262,17 +261,62 @@ of those shifts at least as strong. "Held" means 5% or fewer; "leaned" means 20%
 | M10 Rumors | neutral | context |
 | M11 A strong run into the report leaves less room on a beat | for | the report-day reaction: -0.06 over 70, control 67%: not beyond the control |
 
-**What the first run says:**
-- **Three theses hold, and all three speak to the figure:** the chip cycle and the PC market track AMD's revenue
-  growth, and the guided gross margin tracks the reported one.
+**What the first theses say:**
+- **Three hold, and all three speak to the figure:** the chip cycle and the PC market track AMD's revenue growth, and
+  the guided gross margin tracks the reported one.
 - **Five lean the stated way:** customers' spending, the season, the EPS beat habit, funds' entries and exits, and
   the short-sale share.
 - **One runs the other way:** a later report date went with a better reaction, not a worse one.
-- **Nothing aimed at the surprise or at the report-day reaction beats its control yet.** On the report day itself,
-  the size of the EPS surprise and the reaction do move together (rank correlation +0.36 over 70 reports).
-- **Nine theses have a reading but no record:** their data starts in 2026 (news, analysts, rumors, Stocktwits,
-  the buy and sell split, options).
-- With about 27 tests, one or two "held" would be expected by chance.
+- **Nothing aimed at the surprise or at the report-day reaction beats its control.** On the report day itself, the
+  size of the EPS surprise and the reaction do move together (rank correlation +0.36 over 70 reports).
+- **Options (M2), now tested on the option history:** Over 28 reports with option history, the report-day move was 0.68 times the move options had priced on average; it was smaller than priced in 20 of them.
 
 **Found on the way:** for the quarter to 2026-09-26 Alpha Vantage gives reported EPS of 1.84; the release printed
 2.09 (non-GAAP). The outlook uses the release's figure where we hold it.
+
+## 7. Round two: the corrected theses (written 2026-12-01, before their tests)
+
+The first run left the surprise and the reaction unexplained. Each thesis below corrects an earlier one and says
+what the earlier test could not see. They were committed to the lab (d2483a8) before any of them was computed.
+
+- **W9. Nvidia's quarter, reported after AMD guides, tells where AMD's quarter lands.** Corrects W2. The broad peers test asked whether any earlier peer's news moves any company; it could not see which peer shares the buyers. Nvidia sells to the same data-center customers and reports about three weeks after AMD gives its guidance. Measured by: nvidia's revenue against its own guided midpoint, in the report it gives between AMD's guidance and AMD's report.
+- **W10. How the market took the customers' and rivals' reports carries over to AMD's.** Corrects W2. A peer's reaction is the market's own reading of the shared demand, which a revenue figure cannot give. Measured by: the average report-day move (beyond the S&P 500) of Microsoft, Alphabet, Meta, Amazon, Intel, Nvidia and Micron at their reports since AMD's last one.
+- **W11. Customers' spending that speeds up after AMD guides lifts the landing.** Corrects W1. The level of customers' spending held for the figure but not for the surprise: everyone knows the level when AMD guides. What can still surprise is the change after the guide. Measured by: the year-on-year growth of the customers' capital spending as it stood before AMD's report, less as it stood when AMD gave its guidance.
+- **B9. A rising Data Center share lifts gross margin.** Corrects B2, which tested the company's own guided margin. This asks the mix itself: Data Center rose from 48% of revenue in 2025 to 64% in the third quarter of 2026. Measured by: the change in Data Center's share of revenue in the last reported quarter, from the segment lines of each release.
+- **R7. The bigger the step the company guides, the further revenue lands above it.** Corrects R1, which showed the habit (revenue above the guided midpoint in 24 of 25 reports) but not its size. A company in a ramp guides with more caution. Measured by: the guided revenue for the quarter against the revenue of the quarter before.
+- **M12. The stock's own stretch before the report already carries the surprise.** Corrects M11, which asked whether a run-up hurts the reaction. Across the market about half of the news is priced while the quarter runs; this asks whether AMD's stretch tells the size of its surprise. Measured by: the stock's move from the last report to now, beyond the S&P 500.
+- **M13. The reaction to one report is partly taken back at the next.** Corrects the reaction entry of the ledger, which found no drift after a report across the market. This asks the company's own pattern from one report to the next. Measured by: the report-day move at the last report, beyond the S&P 500.
+
+| Thesis | Today | Record at AMD |
+|---|---|---|
+| W9 Nvidia's quarter, reported after AMD guides, tells where AMD's quarter lands | pending | revenue against the guided midpoint: -0.16 over 25, control 58%: not beyond the control; EPS against consensus: +0.16 over 53, control 31%: not beyond the control |
+| W10 How the market took the customers' and rivals' reports carries over to AMD's | pending | the report-day reaction: -0.08 over 69, control 59%: not beyond the control; EPS against consensus: -0.05 over 69, control 66%: not beyond the control |
+| W11 Customers' spending that speeds up after AMD guides lifts the landing | neutral | revenue against the guided midpoint: -0.08 over 25, control 75%: not beyond the control; EPS against consensus: +0.16 over 67, control 17%: leaned the stated way |
+| B9 A rising Data Center share lifts gross margin | for | the change in gross margin: -0.08 over 14, control 62%: not beyond the control |
+| R7 The bigger the step the company guides, the further revenue lands above it | for | revenue against the guided midpoint: +0.21 over 24, control 39%: not beyond the control; EPS against consensus: +0.05 over 24, control 78%: not beyond the control |
+| M12 The stock's own stretch before the report already carries the surprise | against | EPS against consensus: +0.03 over 69, control 79%: not beyond the control; revenue against the guided midpoint: -0.08 over 25, control 71%: not beyond the control |
+| M13 The reaction to one report is partly taken back at the next | neutral | the report-day reaction: -0.17 over 69, control 15%: leaned the stated way |
+
+**What round two says:**
+- **None of the seven beats its control.** Two lean the stated way: customers' spending that speeds up after the
+  guide goes with a larger EPS surprise (W11), and a reaction is partly taken back at the next report (M13).
+- **Nvidia's quarter does not tell AMD's landing** (W9), and neither do the peers' own reactions (W10).
+- **The stock's stretch before the report does not carry AMD's surprise** (M12).
+- **The size of the guided step does not tell how far revenue lands above it** (R7).
+- **The Data Center share** (B9) has only 17 quarters of segment lines so far.
+
+**New data built for round two:**
+- **Segment revenue** for 17 quarters (2022-06-25 to 2026-09-26), read from each
+  release's segment table and accepted only where the segments add up to the revenue as first filed. The two layouts
+  AMD has used are both read; the segments before mid-2022 were different ones and are not read.
+- **The move options priced** before 28 reports: the at-the-money straddle of the first expiry after
+  the report, over the close, on the last option snapshot before it.
+- **Fed, CPI and jobs days** on the road ahead, from the closing days of the prediction markets we collect.
+
+**Today, over all 40 theses:** 14 for, 7 against, 17 neutral, 2 to do.
+
+**Where this leaves AMD.** What can be read ahead of an AMD report is the figure: revenue follows its industry, and
+the company's own guidance is accurate and cautious (revenue above the guided midpoint in 24 of 25 reports). What
+cannot yet be read is how far it lands above the guide or how the stock takes it. The sources not yet tested are the
+ones whose history starts in 2026 (news, analysts, rumors, the crowd, the buy and sell split) and the drivers not
+collected (TSMC's monthly sales, console and PC units, export rules).

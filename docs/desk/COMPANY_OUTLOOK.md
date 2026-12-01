@@ -103,8 +103,19 @@ go (AGENTS.md section 6).
    cards for the Research ledger (section 3) are **not written yet**; the ledger's ideas are in AMD's file as
    company-level theses with their tests.
 3. The builder and the page for AMD — **done 2026-12-01** (`/desk/company/AMD/outlook`, owner only).
-4. CVX, then JPM.
-5. v2: design and test, a separate plan.
+4. Round two on AMD — **done 2026-12-01** (owner: "go on with the corrected theses, not done items, full build on
+   amd"):
+   - seven corrected theses for the surprise and the reaction, committed before their tests (lab d2483a8);
+   - the re-examination of the Research ledger (lab `src/outlook/ledger.json`; shown on the page);
+   - segment revenue read from the releases, the move options priced before each report, Fed, CPI and jobs days;
+   - the nightly job `desk-outlook-refresh` (05:40) with a daily copy of each file for the forward test.
+   - Result: none of the corrected theses beats its control (`docs/desk/outlook/AMD.md` section 7).
+5. CVX, then JPM.
+6. v2: design and test, a separate plan.
+
+**Still to do for AMD** (each is on the page under "Not held yet"): TSMC's monthly sales and Sony's console units
+from their SEC filings; PC unit shipments and the export-rule notices (new sources: the owner's go); a history of
+analysts' ratings and targets; the change in short interest between reports.
 
 ## 6. How it is built
 
@@ -127,4 +138,10 @@ go (AGENTS.md section 6).
 5. **The page:** `src/desk/pages/company/Outlook.tsx`, served by `desk.companyOutlook` (owner only). A click on a
    past week sets `?asof=` and the page reads as of that day.
 
-Nothing here is scheduled: the build is run by hand while the pilot covers one company.
+**Nightly:** the job `desk-outlook-refresh` (05:40, `scripts/refresh-desk-outlook.mts`) runs steps 2 to 4 for every
+company that has a thesis file, and the build keeps the day's copy under
+`D:/research/alpha-engine/outlook/o1/daily/<date>/`. It refuses an uncommitted lab `src/outlook`; a company whose
+build fails is skipped and the job ends in error.
+
+**A corrected thesis** carries `round: 2`, the id it corrects and its ledger entry; it is committed to the lab before
+its test is run, so the order is on record.

@@ -41,7 +41,8 @@ export const DEV_NOTES = {
       "Drivers without data are listed on the page under “Not held yet”, each with what has to be done.",
       "News, analyst items, rumors, Stocktwits and the buy and sell split of trading have no history before November 2026 (trading: March 2026), so their theses show a reading but no record yet.",
       "The records are in-sample: the theses were written before their tests, but on the company's whole history. The forward record starts with the next report.",
-      "Fed and CPI days are not on the road ahead: no macro calendar is held.",
+      "Fed, CPI and jobs days on the road ahead are the closing days of the prediction markets we collect; a day no market covers is not shown.",
+      "Segment lines are read from the releases from mid-2022 on (the segments before that were different ones).",
       "No write-up and no likelihood scenarios: that is version two.",
     ],
     better: [

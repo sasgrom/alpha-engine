@@ -1621,3 +1621,33 @@ news, focus on this task".
 - **Not done:** the re-examination cards for the Research ledger; CVX and JPM; a schedule for the build; daily
   copies of the file for the forward test of version two.
 - **Unverified:** the first company news run on the Google News fix (15:10); left aside at the owner's word.
+
+
+## 348. Claude: Company Outlook round two on AMD — corrected theses, ledger re-examination, segment and option data, nightly job — 2026-12-01
+
+Owner (2026-12-01): "go on with the corrected theses, not done items, full build on amd".
+- **Corrected theses, written before their tests** (lab d2483a8, then the code in 36d00d5): W9 Nvidia's landing,
+  W10 the peers' own reactions, W11 customers' spending that speeds up after the guide, B9 the Data Center share,
+  R7 the size of the guided step, M12 the stretch before the report, M13 the reaction reversed at the next report.
+  - **Result: none beats its control.** W11 (with the EPS surprise) and M13 lean the stated way. Details:
+    `docs/desk/outlook/AMD.md` section 7.
+- **The ledger re-examined:** lab `src/outlook/ledger.json` holds, for each tested signal, what the broad test
+  asked, what it could not see and the question asked of one company; a thesis points to its entry by `ledger`.
+  The page shows each entry with the company's theses and their verdicts.
+- **New data, all from sources already held:**
+  - Segment revenue from each release's segment table (`outlook_lib.release_segments`): accepted only where the
+    segments add up to the revenue as first filed. AMD: 17 quarters, 2022-06 to 2026-09.
+  - The move options priced before a report (`implied_move`, option history on D:): 28 AMD reports. The report-day
+    move was 0.68 times the priced move on average, smaller than priced in 20 of 28.
+  - Fed, CPI and jobs days ahead: the closing days of the Kalshi markets in the newest prediction-market files.
+- **Nightly job `desk-outlook-refresh`** (05:40; `scripts/refresh-desk-outlook.mts`; OPERATIONS.md regenerated, 106
+  jobs): signals export, build, the day's copy under `outlook/o1/daily/<date>/`, the checked copy for the desk.
+  Refuses an uncommitted lab `src/outlook`.
+- **Page:** a "corrects W2" mark on corrected theses; "The tested signals, re-examined"; "How it earns its money"
+  (the segment mix by quarter); macro days on the road ahead.
+- **Today on AMD, 40 theses:** 14 for, 7 against, 17 neutral, 2 to do.
+- **Gates:** `npm run check`; 328 files / 1,954 tests (`--maxWorkers=6`); build; `git diff --check`; lab tests (7).
+- **Web server and scheduler restarted** after this commit (new job in the registry).
+- **Still to do for AMD:** TSMC's monthly sales and Sony's console units from their SEC filings (not fetched: TSMC
+  and Sony are outside our filing cache); PC unit shipments and export-rule notices (new sources: the owner's go);
+  analysts' ratings history; the change in short interest between reports. Then CVX and JPM.

@@ -7,9 +7,15 @@ const report = (end: string, pub: string, R: string, landing: number, reaction: 
 });
 
 export const COMPANY_OUTLOOK: CompanyOutlook = {
-  schemaVersion: 1, cik: 320193, ticker: "AAPL", name: "Apple", builtAt: "2026-11-10T12:00:00Z", asOf: "2026-11-10", written: "2026-11-01",
+  schemaVersion: 1, cik: 320193, ticker: "AAPL", name: "Apple", builtAt: "2026-11-10T12:00:00Z", asOf: "2026-11-10", written: "2026-11-01", written2: "2026-11-08",
+  segmentSeries: [{ end: "2026-06-27", values: { Products: 70e9, Services: 30e9 } }, { end: "2026-09-26", values: { Products: 60e9, Services: 40e9 } }],
+  ledger: [
+    { id: "foresight", title: "What next quarter's figures would be worth", broad: "Asked what knowing the next figures would earn.", blind: "It measured the prize, not a way to reach it.",
+      corrected: "Which outside numbers track this company's own figures.", theses: ["W1", "M9"] },
+    { id: "short-interest", title: "Short interest", broad: "Asked whether the level predicts returns: no.", blind: "The change at one company was not tested.", corrected: "To do at company level.", theses: [] },
+  ],
   sources: { "10-K": { label: "Annual report for 2025", accession: "0000320193-25-000079" } },
-  segments: [],
+  segments: [{ name: "Products", share2025: 0.7, shareLastQuarter: 0.6 }, { name: "Services", share2025: 0.3, shareLastQuarter: 0.4 }],
   notHeld: [{ what: "Revenue consensus", toDo: "A source with revenue estimates is the owner's choice." }],
   period: { quarterEnd: "2026-12-26", nextReport: "2027-01-28", nextReportBasis: "history", lastReport: "2026-10-29", guidedRevenue: 123e9, guidedMargin: 47, consensusEps: null, beats: { above: 3, of: 4 }, options: null },
   reports: [report("2026-06-27", "2026-07-30T16:30:00", "2026-07-31", 0.02, 0.03), report("2026-09-26", "2026-10-29T16:30:00", "2026-10-30", 0.041, -0.02)],
@@ -39,7 +45,7 @@ export const COMPANY_OUTLOOK: CompanyOutlook = {
     },
     {
       id: "M9", stage: "market", family: "news", title: "The balance of new business news leans the guidance", why: "Our own thesis.", source: "own", measuredBy: "New stories about the company, by direction", speaksTo: ["surprise"],
-      direction: 1, todo: "News is collected since 2026-11-25 only.", status: "reading",
+      direction: 1, todo: "News is collected since 2026-11-25 only.", status: "reading", round: 2, corrects: "W1", ledger: ["foresight"],
       history: [{ end: "2026-12-26", at: "2026-11-09", value: 0, sign: 0, pct: null, sentence: "2 stories: 1 positive, 1 negative." }],
       reading: { end: "2026-12-26", at: "2026-11-09", value: 0, sign: 0, pct: null, sentence: "2 stories: 1 positive, 1 negative." },
       records: [], facts: [],

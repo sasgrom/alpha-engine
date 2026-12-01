@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { COMPANY_OUTLOOK } from "./outlook-fixture";
-import { daysFrom, leanOf, pastCalls, quarterOpenOn, readingOn, stageCounts, weekOf } from "./outlook-logic";
+import { daysFrom, leanOf, pastCalls, quarterOpenOn, readingOn, stageCounts, strongestVerdict, weekOf } from "./outlook-logic";
 
 const thesis = (id: string) => COMPANY_OUTLOOK.theses.find((row) => row.id === id)!;
 
@@ -40,6 +40,13 @@ describe("company outlook logic", () => {
     expect(calls.map((call) => call.sign)).toEqual([1, -1]);
     expect(calls.map((call) => call.outcome)).toEqual([0.08, 0.08]);
     expect(pastCalls(thesis("M9"), COMPANY_OUTLOOK.reports).every((call) => call.sign === null && call.outcome === null)).toBe(true);
+  });
+
+  it("names a thesis by its strongest record", () => {
+    const record = (verdict: string) => ({ target: "x", targetLabel: "x", n: 20, rho: 0.1, control: null, verdict });
+    expect(strongestVerdict({ ...thesis("W1"), records: [record("not beyond the control"), record("leaned the stated way")] })).toBe("leaned the stated way");
+    expect(strongestVerdict({ ...thesis("W1"), records: [record("leaned the stated way"), record("held"), record("too few reports")] })).toBe("held");
+    expect(strongestVerdict(thesis("M9"))).toBe("no record yet");
   });
 
   it("maps a day to its week and counts days", () => {

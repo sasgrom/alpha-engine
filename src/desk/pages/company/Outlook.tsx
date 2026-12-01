@@ -16,7 +16,7 @@ import { useDesk, useDocumentTitle } from "../../context";
 import { findCompany, useDeskSnapshot } from "../../data";
 import { DevNotes } from "../../DevNotes";
 import { fmtCap, fmtDate, fmtPct, fmtPrice } from "../../format";
-import { LEAN_WORDS, STAGE_WORDS, daysFrom, leanOf, pastCalls, quarterOpenOn, readingOn, stageCounts, weekOf, type Lean } from "../../outlook-logic";
+import { LEAN_WORDS, STAGE_WORDS, daysFrom, leanOf, pastCalls, quarterOpenOn, readingOn, stageCounts, strongestVerdict, weekOf, type Lean } from "../../outlook-logic";
 import { CompanyViews } from "./ViewSwitch";
 import "./Outlook.css";
 
@@ -44,6 +44,7 @@ function PeriodAhead({ file, day, open }: { file: CompanyOutlook; day: string; o
     );
   }
   const period = file.period;
+  const corrected = file.theses.filter((thesis) => thesis.round === 2).length;
   const toReport = period.nextReport ? daysFrom(file.asOf, period.nextReport) : null;
   return (
     <div className="desk-kpis desk-ol-kpis">
@@ -51,7 +52,7 @@ function PeriodAhead({ file, day, open }: { file: CompanyOutlook; day: string; o
       <Kpi label="Guided revenue" value={period.guidedRevenue ? fmtCap(period.guidedRevenue) : "—"} note={period.guidedMargin ? `gross margin about ${period.guidedMargin.toFixed(0)}%` : "the company's midpoint"} />
       <Kpi label="EPS against consensus" value={`${period.beats.above} of ${period.beats.of}`} note="beats in the last reports" />
       <Kpi label="Last report" value={fmtDate(period.lastReport, "short")} note={`${daysFrom(period.lastReport, file.asOf)} days ago`} />
-      <Kpi label="Theses" value={String(file.theses.length)} note={`written ${fmtDate(file.written, "short")}, before their tests`} />
+      <Kpi label="Theses" value={String(file.theses.length)} note={corrected > 0 ? `${corrected} of them corrected after the first tests; each written before its test` : `written ${fmtDate(file.written, "short")}, before their tests`} />
     </div>
   );
 }
@@ -170,7 +171,7 @@ function Timeline({ file, bars, day, onPick, palette }: { file: CompanyOutlook; 
               <text className="desk-axis-text" x={LABELS + pastWidth + 8} y={height - 5}>Ahead to the report</text>
               {file.ahead.map((event, index) => {
                 const x = xAhead(event.date);
-                const top = 16 + (index % 9) * 15;
+                const top = 16 + index * 14;
                 const left = x > LABELS + pastWidth + (plot - pastWidth) / 2;
                 return (
                   <g key={`${event.date}-${event.label}`}>
@@ -262,7 +263,7 @@ function ThesisCard({ thesis, entry, file, open, onToggle, live }: { thesis: Out
     <article id={`thesis-${thesis.id}`} className={`desk-ol-card ${lean}${open ? " open" : ""}`}>
       <button type="button" className="desk-ol-card-head" aria-expanded={open} onClick={onToggle}>
         <LeanMark lean={lean} />
-        <span className="desk-ol-card-title"><span className="desk-ol-id">{thesis.id}</span>{thesis.title}</span>
+        <span className="desk-ol-card-title"><span className="desk-ol-id">{thesis.id}</span>{thesis.title}{thesis.round === 2 && <span className="desk-ol-round">corrects {thesis.corrects}</span>}</span>
         {open ? <ChevronDown size={16} aria-hidden="true" /> : <ChevronRight size={16} aria-hidden="true" />}
       </button>
       <p className="desk-ol-sentence">
@@ -297,6 +298,78 @@ function ThesisCard({ thesis, entry, file, open, onToggle, live }: { thesis: Out
         </div>
       )}
     </article>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// how the company earns its money: each quarter's revenue by segment, as the releases print it
+// ---------------------------------------------------------------------------
+const SEGMENT_INK = [0.86, 0.56, 0.34, 0.18];
+
+function Segments({ file }: { file: CompanyOutlook }) {
+  const quarters = (file.segmentSeries ?? []).slice(-20);
+  const names = file.segments.map((segment) => segment.name);
+  if (quarters.length < 2 || !names.length) return null;
+  const last = quarters.at(-1)!;
+  const total = (row: { values: Record<string, number> }) => names.reduce((sum, name) => sum + (row.values[name] ?? 0), 0);
+  return (
+    <Card className="desk-span-12" title="How it earns its money" subtitle={`Each quarter's revenue by segment, read from the releases and checked to add up to reported revenue (${quarters.length} quarters).`}>
+      <div className="desk-ol-seg">
+        <div className="desk-ol-seg-bars" role="img" aria-label={`Share of revenue by segment, quarter by quarter: ${names.map((name) => `${name} ${((last.values[name] / total(last)) * 100).toFixed(0)}%`).join(", ")} in the newest quarter`}>
+          {quarters.map((row) => (
+            <div key={row.end} className="desk-ol-seg-col" title={`Quarter to ${fmtDate(row.end, "short")}: ${names.map((name) => `${name} ${fmtCap(row.values[name])}`).join(", ")}`}>
+              {names.map((name, index) => <span key={name} style={{ flexGrow: row.values[name] ?? 0, opacity: SEGMENT_INK[index % SEGMENT_INK.length] }} />)}
+              <em>{row.end.slice(5, 7) <= "03" || row === quarters[0] ? row.end.slice(0, 4) : ""}</em>
+            </div>
+          ))}
+        </div>
+        <ul className="desk-ol-seg-legend">
+          {names.map((name, index) => (
+            <li key={name}><i style={{ opacity: SEGMENT_INK[index % SEGMENT_INK.length] }} /><span>{name}</span><strong>{((last.values[name] / total(last)) * 100).toFixed(0)}%</strong><span className="desk-muted">{fmtCap(last.values[name])}</span></li>
+          ))}
+          <li className="desk-muted">newest quarter, to {fmtDate(last.end, "short")}</li>
+        </ul>
+      </div>
+    </Card>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// the tested signals of the Research ledger, re-examined for this company
+// ---------------------------------------------------------------------------
+function Ledger({ file, end, day, onOpen }: { file: CompanyOutlook; end: string; day: string; onOpen: (id: string) => void }) {
+  const entries = file.ledger ?? [];
+  if (!entries.length) return null;
+  const byId = new Map(file.theses.map((thesis) => [thesis.id, thesis]));
+  return (
+    <Card className="desk-span-12" title="The tested signals, re-examined" subtitle={`What each broad test asked, what it could not see, and what is asked of ${file.ticker} instead. A broad verdict closes nothing here: each idea gets a company thesis and its own test.`}>
+      <div className="desk-ol-ledger">
+        {entries.map((entry) => (
+          <section key={entry.id}>
+            <h3>{entry.title}</h3>
+            <dl>
+              <dt>The broad test</dt><dd>{entry.broad}</dd>
+              <dt>It could not see</dt><dd>{entry.blind}</dd>
+              <dt>Asked here</dt><dd>{entry.corrected}</dd>
+            </dl>
+            <div className="desk-ol-ledger-theses">
+              {entry.theses.length === 0 && <span className="desk-muted">No company thesis yet.</span>}
+              {entry.theses.map((id) => {
+                const thesis = byId.get(id);
+                if (!thesis) return null;
+                const lean = leanOf(thesis, readingOn(thesis, end, day));
+                const verdict = strongestVerdict(thesis);
+                return (
+                  <button key={id} type="button" onClick={() => onOpen(id)} title={thesis.title}>
+                    <span className={`desk-ol-dot ${lean}`} aria-hidden="true" /><strong>{id}</strong><span>{verdict}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+        ))}
+      </div>
+    </Card>
   );
 }
 
@@ -394,6 +467,8 @@ export default function CompanyOutlookPage() {
             {shown.map((thesis) => <ThesisCard key={thesis.id} thesis={thesis} entry={readingOn(thesis, open.end, day)} file={file} open={opened.has(thesis.id)} onToggle={() => toggle(thesis.id)} live={live} />)}
           </div>
         </Card>
+        <Ledger file={file} end={open.end} day={day} onOpen={openThesis} />
+        <Segments file={file} />
         <Card className="desk-span-12" title="Not held yet" subtitle="Data the theses need and we do not collect, with what has to be done for each">
           <ul className="desk-ol-gaps">
             {todo.map((thesis) => <li key={thesis.id}><strong>{thesis.id} · {thesis.title}.</strong> {thesis.todo}</li>)}

@@ -68,7 +68,17 @@ export interface OutlookThesis {
   facts: string[];
   items: OutlookItem[];
   events?: { at: string; items: string[]; accession: string }[];
+  /** 1 for the first theses; 2 for a thesis written after the first tests to correct an earlier one. */
+  round?: number;
+  /** The thesis this one corrects. */
+  corrects?: string | null;
+  /** The entries of the Research ledger this thesis re-examines at company level. */
+  ledger?: string[];
 }
+
+/** A tested signal of the Research ledger, re-examined: what the broad test asked, what it could not see, the question
+ * asked of one company instead, and the company theses that ask it. */
+export interface OutlookLedgerEntry { id: string; title: string; broad: string; blind: string; corrected: string; theses: string[] }
 
 /** One published quarter with the outcomes the theses are tested against. */
 export interface OutlookReport {
@@ -95,6 +105,14 @@ export interface OutlookReport {
   reaction: number | null;
   /** The same, over the stretch from the previous report to the day before this one. */
   before: number | null;
+  gmChg?: number | null;
+  absReaction?: number | null;
+  /** The first segment's share of revenue and its growth on the year, from the release's segment lines. */
+  dcShare?: number | null;
+  dcYoy?: number | null;
+  /** The move the options priced for the report (straddle over the close), and the move made against it. */
+  impliedMove?: number | null;
+  moveRatio?: number | null;
 }
 
 export interface OutlookStrips {
@@ -114,6 +132,11 @@ export interface CompanyOutlook {
   asOf: string;
   /** The day the theses were written (before any test). */
   written: string;
+  /** The day the corrected theses of round two were written (before their tests). */
+  written2?: string | null;
+  /** Segment revenue of each quarter, read from the release and checked to add up to reported revenue. */
+  segmentSeries?: { end: string; values: Record<string, number> }[];
+  ledger?: OutlookLedgerEntry[];
   sources: Record<string, { label: string; accession: string }>;
   segments: { name: string; share2025: number; shareLastQuarter: number }[];
   notHeld: { what: string; toDo: string }[];

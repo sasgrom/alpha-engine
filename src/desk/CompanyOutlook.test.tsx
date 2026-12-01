@@ -40,6 +40,24 @@ describe("the company outlook, for the owner", () => {
     expect(gaps.at(-1)).toContain("Revenue consensus.");
   });
 
+  it("marks a corrected thesis, re-examines the tested signals and shows the segment mix", async () => {
+    desk = await mountDesk("admin", "/desk/company/AAPL/outlook", "The chain");
+    await waitUntil(() => text().includes("The tested signals, re-examined"));
+    expect(text()).toContain("Theses41 of them corrected after the first tests");
+    expect(card("M9").querySelector(".desk-ol-round")?.textContent).toBe("corrects W1");
+    const entries = [...desk.host.querySelectorAll(".desk-ol-ledger section")];
+    expect(entries.map((entry) => entry.querySelector("h3")?.textContent)).toEqual(["What next quarter's figures would be worth", "Short interest"]);
+    expect(entries[0].textContent).toContain("It could not seeIt measured the prize, not a way to reach it.");
+    expect([...entries[0].querySelectorAll("button")].map((button) => button.textContent)).toEqual(["W1held", "M9no record yet"]);
+    expect(entries[1].textContent).toContain("No company thesis yet.");
+    // a chip opens its thesis below
+    await act(async () => { entries[0].querySelector("button")!.dispatchEvent(new MouseEvent("click", { bubbles: true })); });
+    expect(card("W1").textContent).toContain("Measured by");
+    // the segment mix of the newest quarter
+    const legend = [...desk.host.querySelectorAll(".desk-ol-seg-legend li")].map((item) => item.textContent);
+    expect(legend.slice(0, 2)).toEqual(["Products60%$60.00B", "Services40%$40.00B"]);
+  });
+
   it("opens a card from the chain: the company's own words, the past readings and the stories", async () => {
     desk = await mountDesk("admin", "/desk/company/AAPL/outlook", "The chain");
     await waitUntil(() => text().includes("Customers' spending leads revenue"));

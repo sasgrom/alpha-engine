@@ -59,6 +59,15 @@ export function pastCalls(thesis: OutlookThesis, reports: OutlookReport[], count
   return rows.map((row) => ({ ...row, high: row.outcome === null || middle === null ? null : row.outcome > middle }));
 }
 
+const VERDICT_ORDER = ["held", "ran the other way", "leaned the stated way", "leaned the other way", "within chance", "not beyond the control", "too few reports", "no variation"];
+
+/** The verdict that says most about a thesis: its strongest record first (a thesis may be tested against several outcomes). */
+export function strongestVerdict(thesis: OutlookThesis): string {
+  const verdicts = thesis.records.map((record) => record.verdict);
+  if (!verdicts.length) return "no record yet";
+  return verdicts.reduce((best, verdict) => (VERDICT_ORDER.indexOf(verdict) >= 0 && (VERDICT_ORDER.indexOf(best) < 0 || VERDICT_ORDER.indexOf(verdict) < VERDICT_ORDER.indexOf(best)) ? verdict : best));
+}
+
 /** The strip column of a day: the last week on or before it; -1 before the first week. */
 export function weekOf(weeks: string[], day: string): number {
   let index = -1;
