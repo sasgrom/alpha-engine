@@ -7039,3 +7039,46 @@ first):**
 - The owner reviews the trial's usage and agreement, and decides how to read the rest: the session, or the Batch API
   after the reset (about $43).
 - After that: guidance standard g2 and the reported-figures table.
+
+## 342. Claude: session-transport trial STOPPED by the owner; the rest of the S&P goes to the Batch API after the reset — 2026-12-01
+
+**Pilot:** 40 filings the API had already read, read again in the session. These readings are not added to the dataset.
+- **Try 1** broke the quote rule:
+  - NOC quoted without the row words, so 5 statements were lost.
+  - SRE missed its capital-plan totals.
+  - Fix: the quote rule is repeated at the top of the subagent prompt (lab cc35972).
+- **Try 2** also repeated the table and parts rules.
+  - The session then listed about 10% more segment lines (API-found-of-session 0.844).
+  - Fix: those two reminders were dropped (lab 02d5694).
+  - The gate then moved to company-level core guidance (`companyCore`). This change was made after try 2's results
+    were in. The overall numbers are still reported.
+- **Try 3 passed:** invalid 0, `companyCore` 0.946 / 0.958, overall 0.953 / 0.918 (281 of 306 matched), none rejected
+  by the checks.
+
+**Main set, stopped after 14 waves** (05:52–06:29 PT, 37 minutes):
+- **Chunks:** 112 of the 786 were handed out.
+- **Filings:** 368 answered, all accepted by the checks; none skipped.
+- **Refused:** 2 answers were refused once (CIK 1389170 and 1070750, chunk 00033). Those two filings are left for the
+  API.
+- **Pace:** about 600 filings per hour with 8 subagents.
+- **Cost on the owner's usage meter:** about 2% of the weekly Claude Code limit per 10–11 waves (about 270 filings).
+  The rest would use about two weeks of the subscription.
+  - The owner: "not worth, we can wait 11 days and still complete faster".
+- **The stop followed the runbook:**
+  - Sent from this session through cross-session messaging.
+  - No new subagents were started and the last wave ended.
+  - Then `ingest` (06:29:02) and `status` ran.
+  - Afterwards every chunk of the last wave was complete, the answer count held, and no answer was waiting.
+- **Runbook:** `SESSION_RUNBOOK.md` now opens with a status line, "stopped, do not resume" (lab 5e653bc).
+
+**State for the Batch API run after the December 11–12 reset:**
+- **Session readings:** the 368 stay in `results.jsonl` (`transport: claude-code-session`, usd 0).
+  - `submit` skips them, because `finished` covers every row without an error.
+  - Filings the session refused are recorded only in `session-main/`, so the API reads them.
+- **Left:** 25,778 S&P filings (2003 – April 2020), about $42 at the run's estimator.
+- **Folders:** `full-1/session-pilot/` and `full-1/session-main/` stay as they are (inputs, answers, compare files).
+
+**Next:**
+- After the reset: `submit` the rest of the S&P, then `collect`.
+- Also retry the EQT 2020 answer (cut at 16K tokens).
+- Then guidance standard g2 and the reported-figures table.
