@@ -1491,6 +1491,14 @@ figures build's README, `av-check.json` and `av-differences.jsonl`):
     CTAS, ETR, BKNG) and 31 are partly adjusted or otherwise off (APH).
   - Its cent rounding on today's basis also loses precision after big splits (ANET).
   - **c1's rerun (around December 15) must decide each row's basis against the printed release EPS before scaling.**
+  - **Impact on c1 so far is negligible** (lab `src/engine2/consensus/av_basis_check.py`, output
+    `engine/consensus/c1/av-basis-check.json`, read-only):
+    - 1,612 of c1's 10,143 rows belong to companies that split later: 1,037 are on today's basis, 70 as reported and
+      505 undecided.
+    - The decision against GAAP EPS misfires where GAAP and adjusted EPS diverge (AFL 2008), so 70 is an upper
+      bound.
+    - Rescaling those 70 moves the reaction-vs-SUE rank correlation from 0.2631 to 0.2617. c1's verdicts stand; the
+      defect matters for EPS levels, not for ranks.
 - **A reader error:** Amcor prints EPS in US cents (17.8), which the reader gave as dollars.
 
 **DV (DoubleVerify) was taken over and delisted** (the open item of 337). From the local EDGAR manifest:
