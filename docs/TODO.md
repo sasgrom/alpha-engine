@@ -22,3 +22,16 @@ item only when it is done (say where) or when the owner drops it.
   - Verdict: a weak candidate, not tradable on its own.
   - The input to carry: the 60-session short share, as one input of the pooled engine, measured the same way through
     the portfolio harness with random lists as the control.
+- **Discretionary insider selling before the report as an engine input** (owner, 2026-11-30: "add insider selling to
+  the todo").
+  - Evidence: lab `docs/findings-insiders-surprise-2026-11-30.md` (`src/engine2/consensus/insiders_surprise.py`,
+    `insiders_posthoc.py`).
+  - Signal: owner groups that sold in the open market outside a 10b5-1 plan, in Form 4s public between the previous
+    report and the day before this one.
+  - Result on 32,418 S&P releases, 2006–2026: rank correlation with the report's reaction −0.029 (t −5.1).
+  - About 0.2% per report: +0.35% mean reaction with no such sellers, +0.15% with three or more.
+  - Placebo passed: sellers under a 10b5-1 plan only show no relation to the reaction (+0.003).
+  - Negative in every year 2007–2020, mixed 2021–2026.
+  - Verdict: a weak candidate, not tradable alone.
+  - The input to carry: the count of non-plan selling groups in the quarter, as one input of the pooled engine beside
+    the short share, with the post-2021 weakness in view.
