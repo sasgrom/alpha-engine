@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useParams } from "react-router";
 import { Check, Download, Plus, Search } from "lucide-react";
 import { trpc } from "@/providers/trpc";
-import { DESK_PERIODS, type DeskCompany } from "@contracts/desk-snapshot";
+import { DESK_PERIODS, type DeskCompany, type DeskSectorSource } from "@contracts/desk-snapshot";
 import { PriceChart, type ImpliedCone } from "../charts/PriceChart";
 import { Card, CompanyLink, Delta, Notice, RangeBar, Segmented, Shimmer, TickerMark } from "../components";
 import { useDesk, useDocumentTitle } from "../context";
@@ -35,6 +35,14 @@ const RANGES: { value: Range; label: string }[] = [
   { value: "5Y", label: "5Y" },
   { value: "ALL", label: "Max" },
 ];
+
+/** Where a Russell company's sector and industry come from (scripts/build-russell-sectors.mts). */
+const SECTOR_SOURCE_NOTE: Record<DeskSectorSource | "none", string> = {
+  sp400: "Its sector and industry are GICS, from the S&P 400 list.",
+  yahoo: "Its sector is Yahoo's, mapped to the GICS sectors; the industry is Yahoo's.",
+  sic: "Its sector is mapped from the SEC industry code (SIC), not GICS.",
+  none: "Its sector is not known.",
+};
 
 function Stat({ label, value, title }: { label: string; value: React.ReactNode; title?: string }) {
   return (
@@ -162,7 +170,7 @@ export default function CompanyPage() {
               <span>{company.sector}</span>
               {company.industry && <><span>·</span><span>{company.industry}</span></>}
               {company.research && <span className="desk-badge accent">Research company</span>}
-              {russellOther && <span className="desk-badge" title="A Russell 1000 company outside the S&P 500: prices, statements and filings; not in the S&P views. Its sector is mapped from the SEC industry code (SIC), not GICS.">Russell 1000</span>}
+              {russellOther && <span className="desk-badge" title={`A Russell 1000 company outside the S&P 500: prices, statements and filings; not in the S&P views. ${SECTOR_SOURCE_NOTE[company.sectorSource ?? "none"]}`}>Russell 1000</span>}
             </div>
           </div>
         </div>

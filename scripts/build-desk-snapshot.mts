@@ -7,8 +7,10 @@
  *     of the research root (never the token file);
  *   - public/reports/schwab-features.json (option features of the research companies), when present;
  *   - the Russell 1000 members outside the S&P 500 (worker/research-universe-r1000-current.json, sectors from the
- *     accepted Russell panel's entities, Schwab fundamentals from the schwab-r1000 archive, their FINRA short interest
- *     and desk company files): built the same way into `others`, which only search and the company page read;
+ *     published Russell sector build — GICS from the S&P 400 list, else Yahoo's mapped to GICS, see
+ *     scripts/build-russell-sectors.mts — and the accepted Russell panel's SIC-mapped sector where the build has none,
+ *     Schwab fundamentals from the schwab-r1000 archive, their FINRA short interest and desk company files): built the
+ *     same way into `others`, which only search and the company page read;
  *   - during a session, the intraday prices (D:\research\alpha-engine\schwab-intraday\live.json, every five minutes):
  *     a session newer than the stored closes gets the live price as its provisional close, and the snapshot says so
  *     (live.asOf); once the session's official closes are stored the live file is ignored. The same run also builds
@@ -30,13 +32,15 @@ import { defaultIntradayRoot, listIntradaySessions, readStoredIntradaySession } 
 import type { DeskShortInterestFile } from "../worker/lib/finra-short-interest";
 import { writeJsonAtomic } from "../worker/lib/json-file";
 import type { LivePrices } from "../worker/lib/schwab-intraday";
-import type { DeskLive, DeskOptions } from "../contracts/desk-snapshot";
+import { readRussellSectors } from "../worker/lib/russell-sectors";
+import type { DeskLive, DeskOptions, DeskSectorSource } from "../contracts/desk-snapshot";
 
 const SCHWAB_ROOTS = ["D:/research/alpha-engine/schwab-sp500", "D:/research/alpha-engine/schwab"];
 // the Russell 1000 companies outside the S&P 500: their own Schwab archive never overrides a registry ticker's fields
 const RUSSELL_ROOT = "D:/research/alpha-engine/schwab-r1000";
 const RUSSELL = path.resolve("worker/research-universe-r1000-current.json");
 const RUSSELL_PANEL = "D:/research/alpha-engine/engine/r1000-panel/current.json";
+const RUSSELL_SECTORS = "D:/research/alpha-engine/sectors/russell-sectors/current.json";
 const LIVE_FILE = "D:/research/alpha-engine/schwab-intraday/live.json";
 const OUT = path.resolve("public/reports/desk-snapshot.json");
 const DIST_OUT = path.resolve("dist/public/reports/desk-snapshot.json");
@@ -148,9 +152,17 @@ const registryCiks = new Set(companyRows.map((row) => Number(row.cik)));
 const panelDir = existsSync(RUSSELL_PANEL) ? String(readJson(RUSSELL_PANEL).panel ?? "") : "";
 if (!panelDir || !existsSync(path.join(panelDir, "entities.json"))) throw new Error(`Russell panel not reachable: ${RUSSELL_PANEL} — the previous snapshot is kept`);
 const panelSector = new Map<number, string | null>((readJson(path.join(panelDir, "entities.json")) as { cik: number | null; sector?: string | null }[]).filter((entity) => entity.cik).map((entity) => [Number(entity.cik), entity.sector ?? null]));
+// the published sector build (null before the first publication); a broken pointer stops the build
+const russellSectors = readRussellSectors(RUSSELL_SECTORS);
 const russellRows = (readJson(RUSSELL) as { cik: number; ticker: string; name?: string }[])
   .filter((row) => row.cik && row.ticker && !registryCiks.has(Number(row.cik)))
-  .map((row) => ({ cik: Number(row.cik), ticker: row.ticker, name: row.name ?? null, sector: panelSector.get(Number(row.cik)) ?? null, industry: null as string | null }));
+  .map((row) => ({ cik: Number(row.cik), ticker: row.ticker, name: row.name ?? null, ...russellSector(Number(row.cik)) }));
+function russellSector(cik: number): { sector: string | null; industry: string | null; sectorSource?: DeskSectorSource } {
+  const built = russellSectors?.get(cik);
+  if (built) return { sector: built.sector, industry: built.industry, sectorSource: built.source };
+  const sic = panelSector.get(cik) ?? null;
+  return sic ? { sector: sic, industry: null, sectorSource: "sic" } : { sector: null, industry: null };
+}
 const eventRows = [...companyRows, ...russellRows].flatMap((company) =>
   (deskCompanyFile<{ filings: { earnings: boolean; period: string | null; filed: string }[] }>("filings", Number(company.cik))?.filings ?? [])
     .filter((filing) => filing.earnings).map((filing) => ({ cik: Number(company.cik), date: filing.period ?? filing.filed })));
@@ -274,7 +286,8 @@ const russellBuild = russellPriced.length
         registryTicker: row.ticker,
         name: registryName(row.name, row.ticker),
         sector: row.sector,
-        industry: null,
+        industry: row.industry,
+        ...(row.sectorSource ? { sectorSource: row.sectorSource } : {}),
         research: false,
       })),
       closes,
@@ -299,8 +312,10 @@ if (latestIntradaySession) {
 }
 
 const covered = snapshot.companies.filter((company) => company.marketCap !== null).length;
+const sectorSources = Object.entries(output.others.reduce<Record<string, number>>((counts, company) => ({ ...counts, [company.sectorSource ?? "none"]: (counts[company.sectorSource ?? "none"] ?? 0) + 1 }), {}))
+  .map(([source, count]) => `${count} ${source}`).join(", ");
 if (registryIssues.length) console.warn(`[desk-snapshot] registry: ${registryIssues.length} rows disagree with the GICS snapshot, e.g. ${registryIssues.slice(0, 3).join("; ")} — run scripts/remediate-registry-tickers.mts`);
-const summary = `[desk-snapshot] session ${snapshot.session} (previous ${snapshot.previousSession})${snapshot.live ? ` · live prices as of ${snapshot.live.asOf} for ${snapshot.live.quotes} series` : " · official closes"} · ${snapshot.companies.length} companies, ${covered} with market cap, ${snapshot.companies.filter((company) => company.options).length} with option features · breadth ${snapshot.breadth.advancers} up / ${snapshot.breadth.decliners} down · ${snapshot.inputs.companiesWithoutPrices.length} without prices · ${output.others.length} of ${russellRows.length} Russell companies outside the S&P · code ${codeVersion}${intradayMarket ? ` · intraday ${intradayMarket.coverage.measured}/${intradayMarket.coverage.expected}` : ""}`;
+const summary = `[desk-snapshot] session ${snapshot.session} (previous ${snapshot.previousSession})${snapshot.live ? ` · live prices as of ${snapshot.live.asOf} for ${snapshot.live.quotes} series` : " · official closes"} · ${snapshot.companies.length} companies, ${covered} with market cap, ${snapshot.companies.filter((company) => company.options).length} with option features · breadth ${snapshot.breadth.advancers} up / ${snapshot.breadth.decliners} down · ${snapshot.inputs.companiesWithoutPrices.length} without prices · ${output.others.length} of ${russellRows.length} Russell companies outside the S&P (sectors: ${sectorSources || "none"}) · code ${codeVersion}${intradayMarket ? ` · intraday ${intradayMarket.coverage.measured}/${intradayMarket.coverage.expected}` : ""}`;
 if (dryRun) {
   console.log(`${summary} · dry run, nothing written`);
 } else {

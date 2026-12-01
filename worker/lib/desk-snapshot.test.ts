@@ -217,7 +217,7 @@ describe("aggregates and assembly", () => {
       codeVersion: "test",
       companies: [
         { cik: 1, ticker: "UP", registryTicker: "UP-PA", name: "Up Inc", sector: "Tech", industry: null, research: true },
-        { cik: 2, ticker: "DN", registryTicker: "DN", name: "Down Co", sector: "Energy", industry: null, research: false },
+        { cik: 2, ticker: "DN", registryTicker: "DN", name: "Down Co", sector: "Energy", industry: "Oil & Gas Midstream", sectorSource: "yahoo", research: false },
         { cik: 3, ticker: "OLD", registryTicker: "OLD", name: "Behind Corp", sector: null, industry: null, research: true },
         { cik: 4, ticker: "NONE", registryTicker: "NONE", name: "No Prices", sector: "Tech", industry: null, research: false },
       ],
@@ -239,6 +239,9 @@ describe("aggregates and assembly", () => {
     expect(up1.nextEarningsBasis).toBe("history");
     expect(snapshot.companies[2]).toMatchObject({ sector: "Other", lastDate: "2026-11-06" });
     expect(snapshot.companies[2].returns.d1).toBeNull();
+    // a Russell company's sector source travels with it; registry companies carry none
+    expect(snapshot.companies[1]).toMatchObject({ sector: "Energy", industry: "Oil & Gas Midstream", sectorSource: "yahoo" });
+    expect("sectorSource" in up1).toBe(false);
     expect(snapshot.breadth).toMatchObject({ measured: 2, advancers: 1, decliners: 1, newHighs: 1, newLows: 1 });
     expect(snapshot.benchmark?.returns.d1).toBeGreaterThan(0);
     expect(snapshot.live).toBeNull();

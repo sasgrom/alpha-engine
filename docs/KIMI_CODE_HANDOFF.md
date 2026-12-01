@@ -6715,3 +6715,102 @@ Owner, 2026-11-30: "yes, start the russell desk steps 1-2".
   input (owner: "lets put it for later, record in todo, so we dont forget").
 - Gates: main TypeScript, 319 files / 1,904 tests, build, `git diff --check` pass; lab price test 9/9.
 - Next: scheduler restart when idle (Kimi's K37 changed `desk-company-r1000`); Kimi on K38.
+
+## 337. Claude: Kimi's queue closed; Russell sectors reviewed and published (K42); evening chain order; RLI special dividend — 2026-12-01T02:35Z
+
+- **Kimi's credits ended on 2026-11-30.** His last message was at 23:55Z. Where each task of the last-day queue
+  (`docs/engine/tasks/K37-K46-last-day-queue.md`) stands:
+
+  | Task | State |
+  |---|---|
+  | K37 | Done and accepted. |
+  | K38 | Opt-in v3.3 rules in lab 508f8ed, off by default; the 13-company pilot was reviewed. S&P candidate `standard-control/v3.3-20261130T235734Z`: built, not published. Russell candidate `standard-r1000/r1-v3.3-20261130T235734Z`: failed the PIT audit (1,995 equal, 4 different, 1 not comparable). `STANDARD_FUNDAMENTALS.md` section 11 is uncommitted. |
+  | K41 | Only the minute-save universe change, uncommitted. One run is done (1,257 symbols). No trading files yet. |
+  | K42 | Fetch done; the review was wrong; reviewed and finished here. |
+  | K44 | Done by Claude (main 2d39dd4). |
+  | K39, K40, K43, K45, K46 | Not started. |
+
+- **K42, Russell sectors.**
+  - **The bug.** Kimi's collector spread the Yahoo profile over the target row, so Yahoo's mapped sector overwrote the
+    registry's GICS sector. His 100% agreement therefore compared Yahoo with itself.
+  - **What changed.**
+    - `readYahooAssetProfile` now returns only `yahooSector` and `yahooIndustry`, with a regression test.
+    - The collector `worker/yahoo-sector-profiles.mts` is fetch-only.
+    - Note `SUPERSEDED.md` was added to Kimi's folder `sectors/yahoo-profiles/20261130T224926Z`. Its raw answers are
+      valid.
+  - **Measured on 2026-12-01.** All figures are agreement with GICS:
+
+    | Method | S&P 500 | Russell members of the S&P 400 list |
+    |---|---|---|
+    | SIC map of the panel | 78.2% (K26) | 80.3% |
+    | Yahoo, sector map only | 95.6% | 89.6% |
+    | Yahoo + 3 industry rules | 96.8% (leave-one-out the same) | 92.0% |
+
+    The industry rules are in `worker/lib/yahoo-sector-profiles.ts`. Each is confirmed on companies with known GICS and
+    never contradicted:
+    - Packaging & Containers → Materials (10 of 10);
+    - REIT - Mortgage → Financials (3 of 3);
+    - Education & Training Services → Consumer Discretionary (LOPE; the list shows DUOL and GHC there).
+
+    The remaining misses are single companies in mixed Yahoo industries: payment processors and payroll or
+    defence-IT firms that Yahoo files under Technology. No industry rule fixes them without breaking others.
+  - **Sources per company** (`worker/lib/russell-sectors.ts`, in order):
+    1. GICS from Wikipedia's S&P 400 list, when the listed name matches. The name check accepts the same letters
+       spaced differently, e.g. "EXL Service" and "ExlService".
+    2. Otherwise Yahoo mapped to GICS, with Yahoo's industry.
+    3. Otherwise none, and the desk keeps the panel's SIC sector.
+  - **New code and jobs.**
+    - `worker/sp400-gics-list.mts` fetches the list: `sectors/sp400-wikipedia/20261201T020802Z`, 400 rows, sha256
+      12af501a….
+    - `scripts/build-russell-sectors.mts --publish` builds the sectors. Gates: hashes, list size, at most 1% of
+      companies without a sector, at least 94% on the S&P 500, at least 88% on the S&P 400 members, rules never
+      contradicted.
+    - Published `sectors/russell-sectors/20261201T020911Z`, pointer `current.json`.
+    - Counts: 703 companies; 336 from the list, 366 from Yahoo (7 by an industry rule). NIQ has no Yahoo profile and
+      no list entry, so it keeps its SIC sector.
+    - 140 Russell companies change sector on the desk. Examples: LNG Utilities → Energy, AGNC and NLY → Financials,
+      TOST and WEX → Financials.
+    - Registry: three manual jobs, `yahoo-sector-profiles` → `sp400-gics-list` → `russell-sectors`. Rerun when the
+      Russell universe changes.
+  - **The desk.**
+    - `scripts/build-desk-snapshot.mts` reads the pointer through `readRussellSectors`. With no pointer it uses SIC
+      sectors; with a pointer whose file changed it stops and keeps the previous snapshot.
+    - `others` entries carry `sectorSource` (`sp400` / `yahoo` / `sic`) and the industry (GICS sub-industry or
+      Yahoo's).
+    - The company page's Russell badge names the source.
+    - The run log prints the sources: "364 yahoo, 336 sp400, 1 sic" (701 priced Russell companies).
+- **Evening chain order (main 7eae35b).**
+  - **The defect.** `schwab-fetch-r1000` ran at 17:10, after `schwab-daily-bars` (about 17:02), so the Russell bars
+    reached the desk a session late. During a session, the live price was joined to a close two sessions old.
+  - **The fix.**
+    - The fetch now runs at 16:35, between the S&P fetch (16:10) and the research-50 fetch (16:45). The queue runs
+      one job at a time in order, so `daily-bars` follows both.
+    - It is deliberately not a parent of `daily-bars`, so a failed Russell fetch cannot stop the S&P bars.
+    - A test pins the order.
+    - The machine config row (which overrides the registry's cron) was changed the same way. Backup:
+      `worker/.runs/operations-config.json.bak-20261201-r1000-cron`. The scheduler reloaded it on its next tick:
+      next run 2026-12-02T00:35Z. No restart is needed.
+- **RLI special dividend (main 7eae35b).**
+  - **The defect.** After the 11-30 Russell fetch, every daily-bars run would have failed with 20 close conflicts and
+    blocked the evening chain until those dates left Schwab's month. Schwab took $3.00 off RLI's history before
+    2026-11-30, and its quote names only the regular $0.18.
+  - **Evidence.** Yahoo lists a $3.18 dividend ex 2026-11-30 (0.18 + 3.00). The open of 68.43 = 71.61 − 3.18.
+    Evidence file: `D:/research/alpha-engine/prices/distribution-checks/20261201/RLI-yahoo-chart.json`.
+  - **The fix.** New reviewed list `worker/accepted-distributions.json`, read by every run. RLI is its first entry.
+- **Run by hand after the fixes (scheduler busy with news-extract, so no job was duplicated).**
+  - `schwab-daily-bars`: 701 Russell bars of 2026-11-30 inserted, 0 conflicts, RLI "accepted after review".
+  - `build-desk-snapshot`: S&P and Russell both at session 2026-11-30.
+  - My two dry runs of daily-bars rewrote `worker/.runs/local-generated/schwab-daily-bars.json`. That is by design;
+    the real run wrote the final one.
+- **For a look later.**
+  - DV (DoubleVerify) made no trade on 2026-11-30: Schwab quote volume 0, last trade 11-27, price pinned at 13.62.
+    Check whether it was delisted.
+  - The first batch-200 news run (01:39Z, 22 min) stored 11,304 items, but Google News answered HTTP 429 at "V"
+    and 201 of 1,007 requests were skipped.
+- **Gates:** TypeScript, 322 files / 1,925 tests, build and `git diff --check` all pass.
+- **Next:**
+  - Kimi's uncommitted leftovers (`worker/schwab-minute-history.mts`, `STANDARD_FUNDAMENTALS.md` section 11), after
+    review.
+  - K38: the 4 differing Russell PIT reads and the S&P compare.
+  - The Google News 429.
+  - The console lists the three new manual jobs after the next server or scheduler restart.

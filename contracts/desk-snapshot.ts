@@ -60,6 +60,8 @@ export interface DeskInsiderSummary {
   sellUsd: number;
 }
 
+export type DeskSectorSource = "sp400" | "yahoo" | "sic";
+
 export interface DeskCompany {
   /** The traded common share (the ticker its stored prices were fetched under). */
   ticker: string;
@@ -70,6 +72,12 @@ export interface DeskCompany {
   /** GICS sector; "Other" for research companies outside the S&P 500 classification. */
   sector: string;
   industry: string | null;
+  /**
+   * Where the sector of a Russell 1000 company outside the S&P 500 (`others`) comes from: "sp400" = GICS from the
+   * S&P 400 list (industry = GICS sub-industry); "yahoo" = Yahoo's profile mapped to GICS (industry = Yahoo's);
+   * "sic" = the SEC industry code mapped to GICS (no industry). Absent for the S&P 500 and research companies (GICS).
+   */
+  sectorSource?: DeskSectorSource;
   /** One of the research companies (full filings, events and option features). */
   research: boolean;
   /** Latest stored close and its date (equals the snapshot session unless the series is behind). */

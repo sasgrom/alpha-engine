@@ -143,6 +143,24 @@ export const OPERATION_JOBS: OperationJob[] = [
     destination: "Local D: only; no prices for the app and no production write.", requirements: ["network", "driveD"], notes: "Generic client, 1.5 s spacing and at most two retries per ticker before todo. Disabled until Claude accepts phase 2.",
   }),
   job({
+    id: "yahoo-sector-profiles", name: "Yahoo sector profiles · S&P 500 and Russell 1000", group: "research", mode: "manual", cron: null, defaultEnabled: false, dependsOn: [],
+    ...npx("worker/yahoo-sector-profiles.mts"), purpose: "Fetch Yahoo's profile sector and industry for the S&P 500 snapshot and the Russell 1000 companies outside it, the second source of the Russell sectors.",
+    input: "Yahoo quoteSummary assetProfile; api/services/gics-snapshot.ts; research-universe-r1000-current.json.", output: "D:/research/alpha-engine/sectors/yahoo-profiles/<stamp>: one raw answer per ticker with its hash, manifest.json and todo.jsonl.",
+    destination: "Local D: only; no database or production write.", requirements: ["network", "driveD"], notes: "About 1,220 tickers, 1 s apart, two retries, then todo and continue (20 minutes). Run when the Russell universe changes (June reconstitution, quarterly additions), then russell-sectors. An existing folder resumes without asking again. First run 2026-11-30 (Kimi, K42): 1,216 of 1,218; FISV and NIQ have no Yahoo profile.",
+  }),
+  job({
+    id: "sp400-gics-list", name: "S&P 400 GICS list (Wikipedia)", group: "research", mode: "manual", cron: null, defaultEnabled: false, dependsOn: [],
+    ...npx("worker/sp400-gics-list.mts"), purpose: "Save Wikipedia's list of S&P MidCap 400 members with their GICS sector and sub-industry, the first source of the Russell sectors (most Russell 1000 companies outside the S&P 500 are members).",
+    input: "https://en.wikipedia.org/wiki/List_of_S%26P_400_companies (one request, generic client name).", output: "D:/research/alpha-engine/sectors/sp400-wikipedia/<stamp>: page.html and manifest.json (hash, rows, sector counts).",
+    destination: "Local D: only; no database or production write.", requirements: ["network", "driveD"], notes: "Fails, keeping the page for diagnosis, when the constituents table is missing or does not hold about 400 rows. The same kind of source as the S&P 500 GICS snapshot. Run with yahoo-sector-profiles, then russell-sectors.",
+  }),
+  job({
+    id: "russell-sectors", name: "Russell 1000 sectors for the desk", group: "research", mode: "manual", cron: null, defaultEnabled: false, dependsOn: ["yahoo-sector-profiles", "sp400-gics-list"],
+    ...npx("scripts/build-russell-sectors.mts", ["--publish"]), purpose: "Give each Russell 1000 company outside the S&P 500 a GICS sector: from the S&P 400 list where it is a member, otherwise Yahoo's sector mapped to GICS with three industry rules; check the mapping wherever GICS is known.",
+    input: "The newest complete yahoo-profiles and sp400-wikipedia folders; research-universe-r1000-current.json; the S&P 500 GICS snapshot; the Russell panel's SIC-mapped sectors (for comparison).", output: "D:/research/alpha-engine/sectors/russell-sectors/<stamp> (sectors.json, validation.json, review.md, manifest.json) and, when every gate passes, the pointer current.json that the desk snapshot reads.",
+    destination: "Local D: only; the desk snapshot's `others` carry the sector and its source.", requirements: ["driveD", "review"], notes: "Gates: raw hashes, list size, at most 1% of companies without a sector, Yahoo's mapping at least 94% right on the S&P 500 and 88% on the Russell companies in the S&P 400 list, every industry rule confirmed and never contradicted. First publication 2026-12-01: 336 from the S&P 400 list, 366 from Yahoo, NIQ keeps the SIC-mapped sector; Yahoo 96.8% on the S&P 500 and 92.0% on the Russell S&P 400 members, the SIC map 80.3% on the same companies. A broken pointer stops the desk snapshot; no pointer means SIC-mapped sectors.",
+  }),
+  job({
     id: "split-calendar-r1000", name: "Upcoming splits · Russell 1000", group: "research", mode: "scheduled", cron: "20 6 * * *", defaultEnabled: false, dependsOn: [],
     ...npx("worker/split-calendar.mts", ["--universe", "research-universe-r1000-current.json", "--out", "D:/research/alpha-engine/prices/split-calendar-r1000"]),
     purpose: "Flag upcoming splits for the Russell 1000 universe in a separate calendar without changing the registry calendar.",

@@ -14,6 +14,7 @@ import {
   type DeskOptions,
   type DeskReturns,
   type DeskSector,
+  type DeskSectorSource,
   type DeskShortInterest,
   type DeskSnapshot,
   type DeskSnapshotInputs,
@@ -422,6 +423,8 @@ export interface DeskCompanyInput {
   name: string;
   sector: string | null;
   industry: string | null;
+  /** Only for the Russell companies outside the S&P 500 (contracts/desk-snapshot.ts). */
+  sectorSource?: DeskSectorSource;
   research: boolean;
 }
 
@@ -471,6 +474,7 @@ export function buildDeskSnapshot(input: DeskBuildInput): DeskSnapshot {
       name: company.name,
       sector: company.sector ?? "Other",
       industry: company.industry,
+      ...(company.sectorSource ? { sectorSource: company.sectorSource } : {}),
       research: company.research,
       close: metrics.close,
       lastDate: metrics.lastDate,

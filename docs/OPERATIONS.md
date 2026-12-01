@@ -213,6 +213,9 @@ Cloud cannot spawn jobs. Every mutation requires the owner admin role and `LOCAL
 | Upcoming stock splits (Yahoo calendar) | scheduled | 15 6 * * * | Local D: only; no production write. |
 | Schwab Russell 1000 daily prices | scheduled | 35 16 * * 1-5 | Local D: market-data archive only; no orders, accounts, production or existing archive write. |
 | Yahoo Russell 1000 corporate actions | scheduled | 0 6 * * 0 | Local D: only; no prices for the app and no production write. |
+| Yahoo sector profiles · S&P 500 and Russell 1000 | manual | manual | Local D: only; no database or production write. |
+| S&P 400 GICS list (Wikipedia) | manual | manual | Local D: only; no database or production write. |
+| Russell 1000 sectors for the desk | manual | after yahoo-sector-profiles + sp400-gics-list | Local D: only; the desk snapshot's `others` carry the sector and its source. |
 | Upcoming splits · Russell 1000 | scheduled | 20 6 * * * | Local D: only; no production write or registry-calendar replacement. |
 | Russell 1000 corrected panel | scheduled | 30 6 * * 0 | Local D: only; no production, scheduler or research-database write. |
 | Desk market snapshot | scheduled | after schwab-daily-bars | Local static UI artifact read by desk.snapshot; no production write and no push lane. |
@@ -606,7 +609,58 @@ npx tsx worker/schwab-fetch.mts --price-series --universe research-universe-r100
 npx tsx worker/yahoo-r1000-actions.mts
 ```
 
-### 19. Upcoming splits · Russell 1000
+### 19. Yahoo sector profiles · S&P 500 and Russell 1000
+
+- **ID:** `yahoo-sector-profiles`
+- **Mode:** manual; **enabled by default:** no
+- **Cron:** none
+- **Dependencies:** none
+- **Purpose:** Fetch Yahoo's profile sector and industry for the S&P 500 snapshot and the Russell 1000 companies outside it, the second source of the Russell sectors.
+- **Input:** Yahoo quoteSummary assetProfile; api/services/gics-snapshot.ts; research-universe-r1000-current.json.
+- **Output:** D:/research/alpha-engine/sectors/yahoo-profiles/<stamp>: one raw answer per ticker with its hash, manifest.json and todo.jsonl.
+- **Destination:** Local D: only; no database or production write.
+- **Requirements:** network, driveD
+- **Operational note:** About 1,220 tickers, 1 s apart, two retries, then todo and continue (20 minutes). Run when the Russell universe changes (June reconstitution, quarterly additions), then russell-sectors. An existing folder resumes without asking again. First run 2026-11-30 (Kimi, K42): 1,216 of 1,218; FISV and NIQ have no Yahoo profile.
+
+```powershell
+npx tsx worker/yahoo-sector-profiles.mts
+```
+
+### 20. S&P 400 GICS list (Wikipedia)
+
+- **ID:** `sp400-gics-list`
+- **Mode:** manual; **enabled by default:** no
+- **Cron:** none
+- **Dependencies:** none
+- **Purpose:** Save Wikipedia's list of S&P MidCap 400 members with their GICS sector and sub-industry, the first source of the Russell sectors (most Russell 1000 companies outside the S&P 500 are members).
+- **Input:** https://en.wikipedia.org/wiki/List_of_S%26P_400_companies (one request, generic client name).
+- **Output:** D:/research/alpha-engine/sectors/sp400-wikipedia/<stamp>: page.html and manifest.json (hash, rows, sector counts).
+- **Destination:** Local D: only; no database or production write.
+- **Requirements:** network, driveD
+- **Operational note:** Fails, keeping the page for diagnosis, when the constituents table is missing or does not hold about 400 rows. The same kind of source as the S&P 500 GICS snapshot. Run with yahoo-sector-profiles, then russell-sectors.
+
+```powershell
+npx tsx worker/sp400-gics-list.mts
+```
+
+### 21. Russell 1000 sectors for the desk
+
+- **ID:** `russell-sectors`
+- **Mode:** manual; **enabled by default:** no
+- **Cron:** none
+- **Dependencies:** `yahoo-sector-profiles`, `sp400-gics-list`
+- **Purpose:** Give each Russell 1000 company outside the S&P 500 a GICS sector: from the S&P 400 list where it is a member, otherwise Yahoo's sector mapped to GICS with three industry rules; check the mapping wherever GICS is known.
+- **Input:** The newest complete yahoo-profiles and sp400-wikipedia folders; research-universe-r1000-current.json; the S&P 500 GICS snapshot; the Russell panel's SIC-mapped sectors (for comparison).
+- **Output:** D:/research/alpha-engine/sectors/russell-sectors/<stamp> (sectors.json, validation.json, review.md, manifest.json) and, when every gate passes, the pointer current.json that the desk snapshot reads.
+- **Destination:** Local D: only; the desk snapshot's `others` carry the sector and its source.
+- **Requirements:** driveD, review
+- **Operational note:** Gates: raw hashes, list size, at most 1% of companies without a sector, Yahoo's mapping at least 94% right on the S&P 500 and 88% on the Russell companies in the S&P 400 list, every industry rule confirmed and never contradicted. First publication 2026-12-01: 336 from the S&P 400 list, 366 from Yahoo, NIQ keeps the SIC-mapped sector; Yahoo 96.8% on the S&P 500 and 92.0% on the Russell S&P 400 members, the SIC map 80.3% on the same companies. A broken pointer stops the desk snapshot; no pointer means SIC-mapped sectors.
+
+```powershell
+npx tsx scripts/build-russell-sectors.mts --publish
+```
+
+### 22. Upcoming splits · Russell 1000
 
 - **ID:** `split-calendar-r1000`
 - **Mode:** scheduled; **enabled by default:** no
@@ -623,7 +677,7 @@ npx tsx worker/yahoo-r1000-actions.mts
 npx tsx worker/split-calendar.mts --universe research-universe-r1000-current.json --out D:/research/alpha-engine/prices/split-calendar-r1000
 ```
 
-### 20. Russell 1000 corrected panel
+### 23. Russell 1000 corrected panel
 
 - **ID:** `r1000-panel-weekly`
 - **Mode:** scheduled; **enabled by default:** no
@@ -640,7 +694,7 @@ npx tsx worker/split-calendar.mts --universe research-universe-r1000-current.jso
 npx tsx scripts/build-r1000-current-panel.mts --root D:/research/alpha-engine/schwab-r1000 --refresh-registry-actions
 ```
 
-### 21. Desk market snapshot
+### 24. Desk market snapshot
 
 - **ID:** `desk-snapshot`
 - **Mode:** scheduled; **enabled by default:** yes
@@ -657,7 +711,7 @@ npx tsx scripts/build-r1000-current-panel.mts --root D:/research/alpha-engine/sc
 npx tsx scripts/build-desk-snapshot.mts
 ```
 
-### 22. Schwab live prices every 5 minutes
+### 25. Schwab live prices every 5 minutes
 
 - **ID:** `schwab-intraday`
 - **Mode:** scheduled; **enabled by default:** yes
@@ -674,7 +728,7 @@ npx tsx scripts/build-desk-snapshot.mts
 npx tsx worker/schwab-intraday.mts
 ```
 
-### 23. Desk snapshot with live prices
+### 26. Desk snapshot with live prices
 
 - **ID:** `desk-snapshot-live`
 - **Mode:** scheduled; **enabled by default:** yes
@@ -691,7 +745,7 @@ npx tsx worker/schwab-intraday.mts
 npx tsx scripts/build-desk-snapshot.mts
 ```
 
-### 24. Prediction-market expectations daily
+### 27. Prediction-market expectations daily
 
 - **ID:** `prediction-markets-daily`
 - **Mode:** scheduled; **enabled by default:** yes
@@ -708,7 +762,7 @@ npx tsx scripts/build-desk-snapshot.mts
 npx tsx worker/prediction-markets-daily.mts --scheduled-style
 ```
 
-### 25. Standard prices weekly gated refresh
+### 28. Standard prices weekly gated refresh
 
 - **ID:** `std-prices-refresh`
 - **Mode:** scheduled; **enabled by default:** yes
@@ -725,7 +779,7 @@ npx tsx worker/prediction-markets-daily.mts --scheduled-style
 npx tsx ../alpha-engine-lab/src/prices/std-prices-refresh.mts
 ```
 
-### 26. FINRA short interest
+### 29. FINRA short interest
 
 - **ID:** `finra-short-interest`
 - **Mode:** scheduled; **enabled by default:** yes
@@ -742,7 +796,7 @@ npx tsx ../alpha-engine-lab/src/prices/std-prices-refresh.mts
 npx tsx worker/finra-short-interest.mts
 ```
 
-### 27. FINRA short interest · Russell 1000
+### 30. FINRA short interest · Russell 1000
 
 - **ID:** `finra-short-interest-r1000`
 - **Mode:** scheduled; **enabled by default:** no
@@ -759,7 +813,7 @@ npx tsx worker/finra-short-interest.mts
 npx tsx worker/finra-short-interest.mts --universe research-universe-r1000-current.json --out worker/.runs/r1000-short-interest.json
 ```
 
-### 28. News: wires, SEC current 8-Ks and market feeds
+### 31. News: wires, SEC current 8-Ks and market feeds
 
 - **ID:** `news-feeds-fast`
 - **Mode:** scheduled; **enabled by default:** yes
@@ -776,7 +830,7 @@ npx tsx worker/finra-short-interest.mts --universe research-universe-r1000-curre
 npx tsx worker/news-feeds.mts --set fast
 ```
 
-### 29. News: GDELT knowledge-graph files (static, every 15 minutes)
+### 32. News: GDELT knowledge-graph files (static, every 15 minutes)
 
 - **ID:** `gdelt-gkg-files`
 - **Mode:** scheduled; **enabled by default:** yes
@@ -793,7 +847,7 @@ npx tsx worker/news-feeds.mts --set fast
 npx tsx worker/gdelt-gkg.mts --max-files 8
 ```
 
-### 30. News: per-company feeds and macro releases
+### 33. News: per-company feeds and macro releases
 
 - **ID:** `news-feeds-company`
 - **Mode:** scheduled; **enabled by default:** yes
@@ -810,7 +864,7 @@ npx tsx worker/gdelt-gkg.mts --max-files 8
 npx tsx worker/news-feeds.mts --set company --batch 200
 ```
 
-### 31. News: followed companies during the session
+### 34. News: followed companies during the session
 
 - **ID:** `news-feeds-followed`
 - **Mode:** scheduled; **enabled by default:** yes
@@ -827,7 +881,7 @@ npx tsx worker/news-feeds.mts --set company --batch 200
 npx tsx worker/news-feeds.mts --set company --batch 0
 ```
 
-### 32. News: the local model reads new items
+### 35. News: the local model reads new items
 
 - **ID:** `news-extract`
 - **Mode:** scheduled; **enabled by default:** yes
@@ -844,7 +898,7 @@ npx tsx worker/news-feeds.mts --set company --batch 0
 npx tsx worker/news-extract.mts --minutes 3
 ```
 
-### 33. Russell 1000 current universe
+### 36. Russell 1000 current universe
 
 - **ID:** `r1000-universe-weekly`
 - **Mode:** scheduled; **enabled by default:** no
@@ -861,7 +915,7 @@ npx tsx worker/news-extract.mts --minutes 3
 npx tsx scripts/build-r1000-current-universe.mts
 ```
 
-### 34. ETF share counts (money flows)
+### 37. ETF share counts (money flows)
 
 - **ID:** `etf-shares-hourly`
 - **Mode:** scheduled; **enabled by default:** yes
@@ -878,7 +932,7 @@ npx tsx scripts/build-r1000-current-universe.mts
 npx tsx worker/etf-shares.mts
 ```
 
-### 35. Schwab 1- and 5-minute history save
+### 38. Schwab 1- and 5-minute history save
 
 - **ID:** `schwab-minute-history-weekly`
 - **Mode:** scheduled; **enabled by default:** yes
@@ -895,7 +949,7 @@ npx tsx worker/etf-shares.mts
 npx tsx worker/schwab-minute-history.mts
 ```
 
-### 36. News: company index for name resolution
+### 39. News: company index for name resolution
 
 - **ID:** `news-company-index`
 - **Mode:** scheduled; **enabled by default:** yes
@@ -912,7 +966,7 @@ npx tsx worker/schwab-minute-history.mts
 npx tsx worker/news-company-index.mts
 ```
 
-### 37. Desk news files
+### 40. Desk news files
 
 - **ID:** `desk-news`
 - **Mode:** scheduled; **enabled by default:** yes
@@ -929,7 +983,7 @@ npx tsx worker/news-company-index.mts
 npx tsx scripts/build-desk-news.mts
 ```
 
-### 38. News briefs for followed companies
+### 41. News briefs for followed companies
 
 - **ID:** `news-briefs`
 - **Mode:** scheduled; **enabled by default:** yes
@@ -946,7 +1000,7 @@ npx tsx scripts/build-desk-news.mts
 npx tsx worker/news-briefs.mts --minutes 4
 ```
 
-### 39. Alpha Vantage analysts' EPS estimates
+### 42. Alpha Vantage analysts' EPS estimates
 
 - **ID:** `alpha-vantage-earnings`
 - **Mode:** scheduled; **enabled by default:** yes
@@ -963,7 +1017,7 @@ npx tsx worker/news-briefs.mts --minutes 4
 npx tsx worker/alpha-vantage-earnings.mts
 ```
 
-### 40. Guidance standard daily gated refresh
+### 43. Guidance standard daily gated refresh
 
 - **ID:** `std-guidance-refresh`
 - **Mode:** scheduled; **enabled by default:** yes
@@ -980,7 +1034,7 @@ npx tsx worker/alpha-vantage-earnings.mts
 npx tsx ../alpha-engine-lab/src/research/guidance/std-guidance-refresh.mts
 ```
 
-### 41. Standard fundamentals daily gated refresh
+### 44. Standard fundamentals daily gated refresh
 
 - **ID:** `std-fundamentals-refresh`
 - **Mode:** scheduled; **enabled by default:** yes
@@ -997,7 +1051,7 @@ npx tsx ../alpha-engine-lab/src/research/guidance/std-guidance-refresh.mts
 npx tsx ../alpha-engine-lab/src/fundamentals/std-fundamentals-refresh.mts
 ```
 
-### 42. Russell 1000 standard fundamentals gated refresh
+### 45. Russell 1000 standard fundamentals gated refresh
 
 - **ID:** `std-fundamentals-r1000-refresh`
 - **Mode:** scheduled; **enabled by default:** no
@@ -1014,7 +1068,7 @@ npx tsx ../alpha-engine-lab/src/fundamentals/std-fundamentals-refresh.mts
 npx tsx ../alpha-engine-lab/src/fundamentals/std-fundamentals-refresh.mts --r1000
 ```
 
-### 43. Insider standard daily gated refresh
+### 46. Insider standard daily gated refresh
 
 - **ID:** `std-insiders-refresh`
 - **Mode:** scheduled; **enabled by default:** yes
@@ -1031,7 +1085,7 @@ npx tsx ../alpha-engine-lab/src/fundamentals/std-fundamentals-refresh.mts --r100
 npx tsx ../alpha-engine-lab/src/insiders/std-insiders-refresh.mts
 ```
 
-### 44. Russell 1000 insider filings and price basis
+### 47. Russell 1000 insider filings and price basis
 
 - **ID:** `r1000-insiders-refresh`
 - **Mode:** scheduled; **enabled by default:** no
@@ -1048,7 +1102,7 @@ npx tsx ../alpha-engine-lab/src/insiders/std-insiders-refresh.mts
 npx tsx ../alpha-engine-lab/src/insiders/r1000-insiders-refresh.mts
 ```
 
-### 45. Insider standard weekly database load
+### 48. Insider standard weekly database load
 
 - **ID:** `std-insiders-db-load`
 - **Mode:** scheduled; **enabled by default:** yes
@@ -1065,7 +1119,7 @@ npx tsx ../alpha-engine-lab/src/insiders/r1000-insiders-refresh.mts
 npx tsx ../alpha-engine-lab/src/insiders/std-insiders-refresh.mts --load
 ```
 
-### 46. FRED and ALFRED vintage refresh
+### 49. FRED and ALFRED vintage refresh
 
 - **ID:** `macro-fred-weekly`
 - **Mode:** scheduled; **enabled by default:** yes
@@ -1082,7 +1136,7 @@ npx tsx ../alpha-engine-lab/src/insiders/std-insiders-refresh.mts --load
 npx tsx worker/macro-fred-fetch.mts --group all
 ```
 
-### 47. Desk macro card
+### 50. Desk macro card
 
 - **ID:** `desk-macro`
 - **Mode:** scheduled; **enabled by default:** yes
@@ -1099,7 +1153,7 @@ npx tsx worker/macro-fred-fetch.mts --group all
 npx tsx scripts/build-desk-macro.mts
 ```
 
-### 48. OFAC daily event refresh
+### 51. OFAC daily event refresh
 
 - **ID:** `macro-events-daily`
 - **Mode:** scheduled; **enabled by default:** yes
@@ -1116,7 +1170,7 @@ npx tsx scripts/build-desk-macro.mts
 npx tsx worker/macro-events-fetch.mts --pages 1
 ```
 
-### 49. Macro manifest and availability QA
+### 52. Macro manifest and availability QA
 
 - **ID:** `macro-manifest-qa`
 - **Mode:** scheduled; **enabled by default:** yes
@@ -1133,7 +1187,7 @@ npx tsx worker/macro-events-fetch.mts --pages 1
 npx tsx worker/macro-manifest-qa.mts
 ```
 
-### 50. Company macro exposure evidence
+### 53. Company macro exposure evidence
 
 - **ID:** `company-exposure-evidence`
 - **Mode:** scheduled; **enabled by default:** yes
@@ -1150,7 +1204,7 @@ npx tsx worker/macro-manifest-qa.mts
 npx tsx scripts/build-company-exposure.mts --universe research-universe-50.json
 ```
 
-### 51. Pilot SEC exposure evidence refresh
+### 54. Pilot SEC exposure evidence refresh
 
 - **ID:** `pilot-exposure-evidence`
 - **Mode:** scheduled; **enabled by default:** yes
@@ -1167,7 +1221,7 @@ npx tsx scripts/build-company-exposure.mts --universe research-universe-50.json
 npx tsx scripts/build-pilot-exposure-evidence.mts
 ```
 
-### 52. Availability-anchored macro scenarios
+### 55. Availability-anchored macro scenarios
 
 - **ID:** `macro-scenarios`
 - **Mode:** scheduled; **enabled by default:** yes
@@ -1184,7 +1238,7 @@ npx tsx scripts/build-pilot-exposure-evidence.mts
 npx tsx scripts/build-macro-scenarios.mts
 ```
 
-### 53. Historical macro shock calibration
+### 56. Historical macro shock calibration
 
 - **ID:** `shock-calibration`
 - **Mode:** scheduled; **enabled by default:** yes
@@ -1201,7 +1255,7 @@ npx tsx scripts/build-macro-scenarios.mts
 npx tsx scripts/build-shock-calibration.mts
 ```
 
-### 54. OFAC first-release macro event study
+### 57. OFAC first-release macro event study
 
 - **ID:** `macro-event-study`
 - **Mode:** scheduled; **enabled by default:** yes
@@ -1218,7 +1272,7 @@ npx tsx scripts/build-shock-calibration.mts
 npx tsx scripts/build-macro-event-study.mts
 ```
 
-### 55. Macro Transmission Atlas
+### 58. Macro Transmission Atlas
 
 - **ID:** `macro-transmission-atlas`
 - **Mode:** scheduled; **enabled by default:** yes
@@ -1235,7 +1289,7 @@ npx tsx scripts/build-macro-event-study.mts
 npx tsx scripts/build-macro-transmission-atlas.mts
 ```
 
-### 56. Production UI rebuild
+### 59. Production UI rebuild
 
 - **ID:** `ui-production-build`
 - **Mode:** scheduled; **enabled by default:** yes
@@ -1252,7 +1306,7 @@ npx tsx scripts/build-macro-transmission-atlas.mts
 npm run build
 ```
 
-### 57. Local morning brief
+### 60. Local morning brief
 
 - **ID:** `daily-digest`
 - **Mode:** paused; **enabled by default:** no
@@ -1269,7 +1323,7 @@ npm run build
 npx tsx scripts/daily-digest.mts --hours 36
 ```
 
-### 58. Daily operations health report
+### 61. Daily operations health report
 
 - **ID:** `daily-operations-report`
 - **Mode:** scheduled; **enabled by default:** yes
@@ -1286,7 +1340,7 @@ npx tsx scripts/daily-digest.mts --hours 36
 npx tsx scripts/build-daily-operations-report.mts
 ```
 
-### 59. Data health and quarantine
+### 62. Data health and quarantine
 
 - **ID:** `data-health`
 - **Mode:** scheduled; **enabled by default:** yes
@@ -1303,7 +1357,7 @@ npx tsx scripts/build-daily-operations-report.mts
 npx tsx scripts/build-data-health.mts
 ```
 
-### 60. Run log retention
+### 63. Run log retention
 
 - **ID:** `run-log-retention`
 - **Mode:** scheduled; **enabled by default:** yes
@@ -1320,7 +1374,7 @@ npx tsx scripts/build-data-health.mts
 npx tsx scripts/prune-run-logs.mts --days 14
 ```
 
-### 61. Weekly coverage and drift report
+### 64. Weekly coverage and drift report
 
 - **ID:** `weekly-coverage-report`
 - **Mode:** scheduled; **enabled by default:** yes
@@ -1337,7 +1391,7 @@ npx tsx scripts/prune-run-logs.mts --days 14
 npx tsx scripts/build-weekly-coverage.mts
 ```
 
-### 62. Alpha Bridge captain executor
+### 65. Alpha Bridge captain executor
 
 - **ID:** `alpha-bridge-agent`
 - **Mode:** paused; **enabled by default:** no
@@ -1354,7 +1408,7 @@ npx tsx scripts/build-weekly-coverage.mts
 npx tsx worker/alpha-bridge-agent.mts
 ```
 
-### 63. 13F holdings and full-book refresh
+### 66. 13F holdings and full-book refresh
 
 - **ID:** `13f-refresh`
 - **Mode:** scheduled; **enabled by default:** yes
@@ -1371,7 +1425,7 @@ npx tsx worker/alpha-bridge-agent.mts
 npx tsx scripts/13f-refresh.mts --quarters 4
 ```
 
-### 64. Schwab token keepalive
+### 67. Schwab token keepalive
 
 - **ID:** `schwab-refresh-manual`
 - **Mode:** scheduled; **enabled by default:** yes
@@ -1388,7 +1442,7 @@ npx tsx scripts/13f-refresh.mts --quarters 4
 npx tsx worker/schwab-refresh.mts
 ```
 
-### 65. Money map: insiders
+### 68. Money map: insiders
 
 - **ID:** `flow-insiders`
 - **Mode:** scheduled; **enabled by default:** yes
@@ -1405,7 +1459,7 @@ npx tsx worker/schwab-refresh.mts
 npx tsx scripts/build-flow-insiders.mts
 ```
 
-### 66. Congress: House transaction reports
+### 69. Congress: House transaction reports
 
 - **ID:** `congress-house-daily`
 - **Mode:** scheduled; **enabled by default:** yes
@@ -1422,7 +1476,7 @@ npx tsx scripts/build-flow-insiders.mts
 npx tsx worker/congress-house.mts --daily
 ```
 
-### 67. Congress: Senate transaction reports
+### 70. Congress: Senate transaction reports
 
 - **ID:** `congress-senate-daily`
 - **Mode:** scheduled; **enabled by default:** yes
@@ -1439,7 +1493,7 @@ npx tsx worker/congress-house.mts --daily
 npx tsx worker/congress-senate.mts --daily
 ```
 
-### 68. Congress: parse new reports
+### 71. Congress: parse new reports
 
 - **ID:** `congress-parse-daily`
 - **Mode:** scheduled; **enabled by default:** yes
@@ -1456,7 +1510,7 @@ npx tsx worker/congress-senate.mts --daily
 npx tsx worker/congress-parse.mts --no-combined
 ```
 
-### 69. Money map: politicians
+### 72. Money map: politicians
 
 - **ID:** `flow-politicians`
 - **Mode:** scheduled; **enabled by default:** yes
@@ -1473,7 +1527,7 @@ npx tsx worker/congress-parse.mts --no-combined
 npx tsx scripts/build-flow-politicians.mts
 ```
 
-### 70. Money map: how it trades
+### 73. Money map: how it trades
 
 - **ID:** `flow-trading`
 - **Mode:** scheduled; **enabled by default:** yes
@@ -1490,7 +1544,7 @@ npx tsx scripts/build-flow-politicians.mts
 npx tsx scripts/build-flow-trading.mts
 ```
 
-### 71. Money map: activists (Schedule 13D)
+### 74. Money map: activists (Schedule 13D)
 
 - **ID:** `flow-activists`
 - **Mode:** scheduled; **enabled by default:** yes
@@ -1507,7 +1561,7 @@ npx tsx scripts/build-flow-trading.mts
 npx tsx scripts/build-flow-activists.mts
 ```
 
-### 72. Desk company files · Russell 1000 outside the S&P 500
+### 75. Desk company files · Russell 1000 outside the S&P 500
 
 - **ID:** `desk-company-r1000`
 - **Mode:** scheduled; **enabled by default:** yes
@@ -1524,7 +1578,7 @@ npx tsx scripts/build-flow-activists.mts
 npx tsx scripts/build-desk-company.mts --source-pointer D:/research/alpha-engine/fundamentals/standard-r1000/current.json --calendar-files filings-r1000.jsonl --insiders-pointer D:/research/alpha-engine/insiders/r1000/current.json --no-insider-market --out worker/.runs/desk-company-r1000
 ```
 
-### 73. Desk company files
+### 76. Desk company files
 
 - **ID:** `desk-company-statements`
 - **Mode:** scheduled; **enabled by default:** yes
@@ -1541,7 +1595,7 @@ npx tsx scripts/build-desk-company.mts --source-pointer D:/research/alpha-engine
 npx tsx scripts/build-desk-company.mts
 ```
 
-### 74. Read-only research reconciliation
+### 77. Read-only research reconciliation
 
 - **ID:** `research-reconciliation`
 - **Mode:** manual; **enabled by default:** no
@@ -1558,7 +1612,7 @@ npx tsx scripts/build-desk-company.mts
 npx tsx scripts/research-reconciliation.mts
 ```
 
-### 75. Fundamental integrity and continuity audit
+### 78. Fundamental integrity and continuity audit
 
 - **ID:** `fundamental-integrity-audit`
 - **Mode:** manual; **enabled by default:** no
@@ -1575,7 +1629,7 @@ npx tsx scripts/research-reconciliation.mts
 npx tsx scripts/fundamental-integrity-audit.mts
 ```
 
-### 76. EDGAR coverage and continuity gap analysis
+### 79. EDGAR coverage and continuity gap analysis
 
 - **ID:** `edgar-gap-analysis`
 - **Mode:** manual; **enabled by default:** no
@@ -1592,7 +1646,7 @@ npx tsx scripts/fundamental-integrity-audit.mts
 npx tsx scripts/edgar-gap-analysis.mts
 ```
 
-### 77. Schwab fundamental gap mapping
+### 80. Schwab fundamental gap mapping
 
 - **ID:** `schwab-fundamental-gap-map`
 - **Mode:** manual; **enabled by default:** no
@@ -1609,7 +1663,7 @@ npx tsx scripts/edgar-gap-analysis.mts
 npx tsx scripts/schwab-fundamental-gap-map.mts
 ```
 
-### 78. Per-company EDGAR remediation and Schwab fallback
+### 81. Per-company EDGAR remediation and Schwab fallback
 
 - **ID:** `remediate-company`
 - **Mode:** manual; **enabled by default:** no
@@ -1626,7 +1680,7 @@ npx tsx scripts/schwab-fundamental-gap-map.mts
 npx tsx scripts/remediate-company.mts
 ```
 
-### 79. DoltHub historical option export
+### 82. DoltHub historical option export
 
 - **ID:** `dolthub-export`
 - **Mode:** manual; **enabled by default:** no
@@ -1643,7 +1697,7 @@ npx tsx scripts/remediate-company.mts
 npx tsx worker/dolthub-export.mts
 ```
 
-### 80. DoltHub export validation
+### 83. DoltHub export validation
 
 - **ID:** `dolthub-validate`
 - **Mode:** manual; **enabled by default:** no
@@ -1660,7 +1714,7 @@ npx tsx worker/dolthub-export.mts
 npx tsx worker/dolthub-export-validate.mts
 ```
 
-### 81. Historical option feature materialization
+### 84. Historical option feature materialization
 
 - **ID:** `dolthub-features`
 - **Mode:** manual; **enabled by default:** no
@@ -1677,7 +1731,7 @@ npx tsx worker/dolthub-export-validate.mts
 npx tsx worker/dolthub-features.mts
 ```
 
-### 82. Preregistered option hypothesis research
+### 85. Preregistered option hypothesis research
 
 - **ID:** `dolthub-research`
 - **Mode:** manual; **enabled by default:** no
@@ -1694,7 +1748,7 @@ npx tsx worker/dolthub-features.mts
 npx tsx worker/dolthub-research.mts
 ```
 
-### 83. Expected-move calibration
+### 86. Expected-move calibration
 
 - **ID:** `expected-move-calibration`
 - **Mode:** manual; **enabled by default:** no
@@ -1711,7 +1765,7 @@ npx tsx worker/dolthub-research.mts
 npx tsx worker/dolthub-expected-move.mts
 ```
 
-### 84. Volatility-target historical replay
+### 87. Volatility-target historical replay
 
 - **ID:** `volatility-target-replay`
 - **Mode:** manual; **enabled by default:** no
@@ -1728,7 +1782,7 @@ npx tsx worker/dolthub-expected-move.mts
 npx tsx worker/dolthub-vol-target.mts
 ```
 
-### 85. Stooq price archive import
+### 88. Stooq price archive import
 
 - **ID:** `price-archive-import`
 - **Mode:** manual; **enabled by default:** no
@@ -1745,7 +1799,7 @@ npx tsx worker/dolthub-vol-target.mts
 npx tsx scripts/import-research-prices-file.mts --file D:\path\to\prices.zip
 ```
 
-### 86. Signals production dry-run
+### 89. Signals production dry-run
 
 - **ID:** `signals-dry-review`
 - **Mode:** manual; **enabled by default:** no
@@ -1762,7 +1816,7 @@ npx tsx scripts/import-research-prices-file.mts --file D:\path\to\prices.zip
 npx tsx scripts/push-local-signals.mts --source edgar --dry
 ```
 
-### 87. Facts production dry-run
+### 90. Facts production dry-run
 
 - **ID:** `facts-dry-review`
 - **Mode:** manual; **enabled by default:** no
@@ -1779,7 +1833,7 @@ npx tsx scripts/push-local-signals.mts --source edgar --dry
 npx tsx scripts/push-local-facts.mts --universe research-universe-50.json --dry
 ```
 
-### 88. Reviewed signals production push
+### 91. Reviewed signals production push
 
 - **ID:** `signals-production-push`
 - **Mode:** blocked; **enabled by default:** no
@@ -1796,7 +1850,7 @@ npx tsx scripts/push-local-facts.mts --universe research-universe-50.json --dry
 npx tsx scripts/push-local-signals.mts --source edgar
 ```
 
-### 89. Reviewed facts production push
+### 92. Reviewed facts production push
 
 - **ID:** `facts-production-push`
 - **Mode:** blocked; **enabled by default:** no
@@ -1813,7 +1867,7 @@ npx tsx scripts/push-local-signals.mts --source edgar
 npx tsx scripts/push-local-facts.mts --universe research-universe-50.json
 ```
 
-### 90. Independent-universe and macro-regime validation
+### 93. Independent-universe and macro-regime validation
 
 - **ID:** `macro-regime-validation`
 - **Mode:** manual; **enabled by default:** no
@@ -1830,7 +1884,7 @@ npx tsx scripts/push-local-facts.mts --universe research-universe-50.json
 npx tsx scripts/macro-validation.mts
 ```
 
-### 91. Sector-neutral portfolio evaluation
+### 94. Sector-neutral portfolio evaluation
 
 - **ID:** `sector-portfolio-evaluation`
 - **Mode:** manual; **enabled by default:** no
@@ -1847,7 +1901,7 @@ npx tsx scripts/macro-validation.mts
 npx tsx scripts/sector-portfolio-eval.mts
 ```
 
-### 92. Sector volatility-target holdout evaluation
+### 95. Sector volatility-target holdout evaluation
 
 - **ID:** `sector-vol-target-evaluation`
 - **Mode:** manual; **enabled by default:** no
@@ -1864,7 +1918,7 @@ npx tsx scripts/sector-portfolio-eval.mts
 npx tsx scripts/sector-vol-target-eval.mts
 ```
 
-### 93. Frozen research protocol validation
+### 96. Frozen research protocol validation
 
 - **ID:** `research-protocol-check`
 - **Mode:** manual; **enabled by default:** no
@@ -1881,7 +1935,7 @@ npx tsx scripts/sector-vol-target-eval.mts
 npx tsx scripts/validate-research-protocol.mts
 ```
 
-### 94. 13F top-300 universe rebuild
+### 97. 13F top-300 universe rebuild
 
 - **ID:** `13f-top300-universe`
 - **Mode:** manual; **enabled by default:** no
@@ -1898,7 +1952,7 @@ npx tsx scripts/validate-research-protocol.mts
 npx tsx scripts/build-13f-top300.mts
 ```
 
-### 95. Research coverage expansion
+### 98. Research coverage expansion
 
 - **ID:** `coverage-expansion`
 - **Mode:** blocked; **enabled by default:** no
@@ -1915,7 +1969,7 @@ npx tsx scripts/build-13f-top300.mts
 Not scheduled — design a 300+ point-in-time universe with departed/delisted names first
 ```
 
-### 96. signals.note migration gate
+### 99. signals.note migration gate
 
 - **ID:** `signals-note-migration`
 - **Mode:** blocked; **enabled by default:** no
@@ -1932,7 +1986,7 @@ Not scheduled — design a 300+ point-in-time universe with departed/delisted na
 Manual reviewed DDL only after backup and restore evidence
 ```
 
-### 97. Schwab OAuth browser authorization
+### 100. Schwab OAuth browser authorization
 
 - **ID:** `schwab-oauth-callback`
 - **Mode:** manual; **enabled by default:** no
@@ -1949,7 +2003,7 @@ Manual reviewed DDL only after backup and restore evidence
 npx tsx worker/schwab-callback.mts
 ```
 
-### 98. Optional ORATS option lane
+### 101. Optional ORATS option lane
 
 - **ID:** `options-orats-optional`
 - **Mode:** blocked; **enabled by default:** no
@@ -1966,7 +2020,7 @@ npx tsx worker/schwab-callback.mts
 Not active — optional worker/options-orats.mts lane requires separately reviewed credentials
 ```
 
-### 99. Legacy cloud ad-hoc job queue
+### 102. Legacy cloud ad-hoc job queue
 
 - **ID:** `cloud-adhoc-jobs`
 - **Mode:** blocked; **enabled by default:** no
@@ -1983,7 +2037,7 @@ Not active — optional worker/options-orats.mts lane requires separately review
 No home cron — legacy /jobs actions require a separate deliberate review
 ```
 
-### 100. MySQL backup and restore gate
+### 103. MySQL backup and restore gate
 
 - **ID:** `mysql-backup-restore`
 - **Mode:** manual; **enabled by default:** no
@@ -2000,7 +2054,7 @@ No home cron — legacy /jobs actions require a separate deliberate review
 npx tsx scripts/prod-backup.mts --full --source-env DATABASE_URL --restore-target SCRATCH_DATABASE_URL
 ```
 
-### 101. Selective AAPL/SPY streaming
+### 104. Selective AAPL/SPY streaming
 
 - **ID:** `schwab-selective-stream`
 - **Mode:** blocked; **enabled by default:** no
@@ -2017,7 +2071,7 @@ npx tsx scripts/prod-backup.mts --full --source-env DATABASE_URL --restore-targe
 Not implemented — M5 only after REST/UI review
 ```
 
-### 102. GDELT collector and backfill
+### 105. GDELT collector and backfill
 
 - **ID:** `gdelt-frozen`
 - **Mode:** frozen; **enabled by default:** no
