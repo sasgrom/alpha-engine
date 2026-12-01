@@ -1552,3 +1552,7 @@ simple dependencies and the factors for and against; v1 displays, v2 adds Claude
 - **Pilot order:** AMD, then CVX, then JPM. **Audience:** the owner only.
 - **Next:** the owner's review of AMD's theses; then the re-examination cards for the Research ledger and AMD's tests
   in the lab; then the builder and the page.
+- **Uncommitted, in progress:** `worker/lib/news-unconfirmed.ts`, a rumor flag as a rule on the item's wording (the
+  reader's prompt is fixed by its bake-off). First pass flagged 741 of 132,189 distinct titles; a reading of 126
+  flagged headlines led to the tightened rule now in the file, which is not yet re-measured, tested or used
+  anywhere. Held on 2026-12-01 14:20 PT while the owner updates the GPU driver.
