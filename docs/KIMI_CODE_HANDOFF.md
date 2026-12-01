@@ -6980,3 +6980,62 @@ Full record: `D:/research/alpha-engine/fundamentals/review-v33/20261201-claude-r
 - The owner's decision on the v3.3 switch.
 - Guidance standard g2 and a reported-figures table from `full-1`.
 - The rest of the S&P after the credit reset.
+
+## 341. Claude: fundamentals SWITCHED to v3.3; the API leftover went on 2020; Haiku vs the local reader; session-transport trial ready — 2026-12-01
+
+**v3.3 switch (owner: "go ahead with both"):** run by hand after the night's scheduled runs (03:12 S&P and 04:43 Russell
+cron, both v3.2 and both complete).
+- **S&P** `standard/v3.3-20261201T125614Z`:
+  - 365 repairs, the same as the reviewed candidate.
+  - Removed: exactly the authorized LHX annual amount. Broken: nothing. Company-quarters 30,779 → 30,781.
+  - The desk files were rebuilt and read "v3.3 of 2026-12-01".
+- **Russell** `standard-r1000/r1-v3.3-20261201T130934Z`:
+  - 402 repairs. Removed or broken: nothing.
+  - The gate listed 1 read: BILL `depamor` Q4 FY2022, 12.06M against the audit's 37.4M, equal to the published v3.2
+    build.
+  - The verification passes all eight checks.
+- **Commands and logs:** logs are in `fundamentals/review-v33/switch-*-20261201.log`. The scheduled commands now follow
+  v3.3 (`refreshRules`). Tonight's runs are the first unattended v3.3 refreshes.
+- **Unattended lineage proven:** the 04:43 Russell cron ran after the 03:30 S&P publish had moved the S&P pointer, and
+  the new universe-lineage rule let it through.
+
+**Batch API leftover, spent on 2020 (lab 77f2e71 adds `submit --newest N`):**
+- Two batches: 1,100 filings (the 15 cut-off retries with 48K tokens, all read now, plus 1,085 of 2020) for $2.02, and
+  328 filings for $0.47.
+- S&P 2020: 1,411 of 1,928 read (April 13 – December 23). 515 are left, plus 1 EQT answer cut at 16K tokens.
+- Run total: $98.60 computed, which puts the Console at about $99.29. No API spending until the December 11–12 reset.
+
+**Haiku against the local reader** (qwen3.5:9b, which made g1.2). Both were scored with the same matcher against the
+same independent references of test rounds 2–3, 16 S&P filings:
+
+| | Haiku | qwen3.5:9b |
+|---|---|---|
+| Reference statements found | 76 of 82 (93%) | 39 of 82 (48%) |
+| Own statements that agree with the reference | 76 of 78 (97%) | 39 of 51 (76%) |
+| Metric right on the matched statements | 73 of 76 | 24 of 39 |
+
+- Round 1, with the older reference: Haiku 44%, the local reader 25%.
+- On the 11,623 S&P filings both read since 2021: 75,200 statements against 54,001; "other" 31% against 55%.
+- Time: Haiku did 3,808 filings in 11 minutes. The local first pass took about 5½ days, plus about 3 days of 128K
+  reruns.
+
+**Cost to finish the S&P (2003 – April 2020): about $43** for 26,146 filings, at the run's own estimator (within 1%
+of the actual bills over 45 batches). The cross-check at the Russell per-filing prices of the same years gives $38.
+
+**Session transport (owner: run the rest from a fresh Claude Code chat on Haiku 5.5, medium effort; a 10% trial
+first):**
+- **Code:** lab 490cfba, `src/engine/release_read/session.py` and `SESSION_RUNBOOK.md`.
+- **Prepared:**
+  - pilot: 40 API-read filings in 14 chunks (agreement check);
+  - main: the newest 2,615 unread S&P filings in 786 chunks (`full-1/session-main/`).
+- **Checks:** every answer is checked by the API run's code before `ingest` appends it to `results.jsonl`
+  (`transport: claude-code-session`, usd 0). Refused answers come back at most three times.
+- **Self-test:** in a throwaway folder, answers rebuilt from the API's gave identical accepted statements, a broken
+  answer was refused and re-dispatched alone, and the pilot comparison read 100%.
+- **The owner starts the trial in a new chat with the paste-in message.** Do not run `read.py collect` or `submit` in
+  another session while it runs, since both append to `results.jsonl`.
+
+**Next:**
+- The owner reviews the trial's usage and agreement, and decides how to read the rest: the session, or the Batch API
+  after the reset (about $43).
+- After that: guidance standard g2 and the reported-figures table.
