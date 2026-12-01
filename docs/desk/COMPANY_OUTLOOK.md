@@ -1,0 +1,104 @@
+# Company Outlook — design record
+
+A second view of the desk's company page: everything known today that bears on the company's next report, on a
+timeline, with simple dependencies and the factors for and against. Owner's request of 2026-12-01. **Status: design
+agreed in two rounds; no page code yet.** Company files: `docs/desk/outlook/<TICKER>.md`.
+
+## 1. The owner's decisions (2026-12-01)
+
+- **The request:** "design a new view or page as a template for each company that will collect all analytics as a
+  timeline similar to one we have in flow view ... show to the user all the factors that may influence company
+  performance in the next forecasted period, provide simple to understand dependencies, positive and negative
+  factors. each company will be different in its own way, company specific schema has to be built for each."
+- **Two versions:** v1 displays the signals and analytics. v2 adds Claude's analysis: a write-up and likelihood
+  scenarios, designed and tested separately.
+- **Target:** the next report's results against expectations; the price reaction is shown as history.
+- **Every factor we have goes in:** "macro, rumors, analytics voice, fundamentals engine, releases, twits, news
+  analysis, money flows, holdings, and all the signals from the research tab that we tested".
+- **Refuted ideas are re-examined, not dropped:** "we will treat refuted ideas as not failed but rather not
+  correctly applied, critically review, make corrected thesis and test design, previous test showed me that broad
+  all company tests were not carefully designed trying to establish general dependence rather than trying to
+  discover what actually works for each specific company."
+- **Pilot:** AMD, then CVX, then JPM, one by one.
+- **Placement:** a second view on the company page. **Audience:** the owner only.
+- **Display:** "comprehensive collection with simple to understand ui, we can always change that."
+- **Analysts:** start with what we hold. **Rumor flag in the news reader:** yes, now.
+- **Reading historical news with API credits:** perhaps in a month, "only if that helps and proves to be useful".
+
+## 2. The design
+
+**The chain.** Every factor sits at one of four stages:
+
+World (macro, industry, customers, rivals) → Business (segments, costs, balance sheet) → Results (the report,
+guidance) → Market's view (analysts, options, flows, holders, crowd).
+
+**The company file is a list of theses.** A thesis is one sentence with:
+- its stage and its reason (the company's own words, or our own test);
+- the data series that measures it, or "not collected";
+- what it speaks to: the figure, the surprise against expectations, the report-day reaction, or the price before
+  the report.
+
+**Every factor is one card:**
+- today's reading in a plain sentence, with its age;
+- for, against or neutral, and how unusual the reading is against the company's own history;
+- its record at this company: tested or not, result, sample, control;
+- its sources.
+
+**Three levels:** one screen (the chain with counts for and against, and the timeline) → a stage's cards → one
+card's chart, test and sources. The counts are unweighted.
+
+**The timeline:**
+- the price with report markers and outcomes (surprise, reaction);
+- one strip per factor family, by week, blue for and red against, grey where we were not yet collecting;
+- the road ahead of today, to the next report: peers' reports, Fed and CPI days, other dated events;
+- a click on any date shows the whole page as known that day.
+
+**The as-of file.** The builder writes one file per company of dated items; the page filters it to the chosen day.
+The same file is v2's input. Daily copies are kept from the first day, because Claude's knowledge of history up to
+mid-2026 makes a replay on past quarters unfair; the clean test is forward.
+
+## 3. Re-examining the tested signals
+
+For each entry of the Research ledger (`src/desk/evidence.ts`): what the broad test asked, what it could not see,
+the corrected thesis for this company, and its test.
+
+What the earlier tests did not cover: company-specific drivers aimed at the company's own figures. Both the pooled
+tests and the 440-company run used one generic factor list and the price as the only target.
+
+**Safeguards against chance** (one company has about 50 to 100 reports):
+- a thesis is written before its test;
+- every test has a time-shift control;
+- companies sharing a mechanism are tested together (oil producers, banks);
+- a pass is a candidate until the forward record confirms it.
+
+## 4. Factor families and what we hold
+
+| Family | Held | History |
+|---|---|---|
+| Macro | FRED rates, oil, dollar, credit; scenarios; prediction markets; sanctions list | decades; markets since 2026-11 |
+| Customers, rivals, peers | all Russell 1000 statements; report calendar; measured peers | 2006 on |
+| Fundamentals | statements as first filed; classic factors; balance-sheet exposure | 2006 on |
+| Engine | the factor-influence run per company | test quarters 2024 on |
+| Releases and guidance | guidance, reported figures, adjusted EPS, reactions | 2003 on; Haiku figures 2020 on |
+| Filings | 8-K events with item numbers; filing tone; report dates | 1994 on |
+| Capital actions | buybacks, dividends, splits, debt | 2000 on |
+| Analysts | consensus EPS per quarter; analyst news | consensus long; news since 2026-11-25 |
+| News and rumors | stories read by the local model; rumor flag to add | since 2026-11-25 |
+| Crowd | Stocktwits, hourly | since 2026-11-05 |
+| Money flows | volume against usual; buy and sell split; ETF share creations | 2025-08; 2026-03; 2026-11 |
+| Short side | daily short-sale share; short interest | 2018-08 on |
+| Holders | 13F funds, named investors, activists, insiders (Form 4), politicians | 2006 on |
+| Options | daily chains; option history | 2026-10-31; 2019 on |
+| Price behaviour | momentum, reversal, 52-week range, overheating guard, seasons | 2000 on |
+
+**Not held:** analysts' ratings, targets and estimate revisions; revenue consensus; earnings-call transcripts;
+segment revenue as a series; industry unit data; suppliers' monthly sales. A new outside source needs the owner's
+go (AGENTS.md section 6).
+
+## 5. Steps
+
+1. AMD: inventory and thesis file — **draft done 2026-12-01, awaiting the owner's review.**
+2. Re-examination cards for the ledger; AMD's tests in the lab.
+3. The builder and the page for AMD.
+4. CVX, then JPM.
+5. v2: design and test, a separate plan.

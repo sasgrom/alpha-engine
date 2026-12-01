@@ -1530,3 +1530,25 @@ figures build's README, `av-check.json` and `av-differences.jsonl`):
 
 **Next:** check the first company run on the new code (its log under `worker/.runs/*-news-feeds-company.log` and the
 google-news `answeredAt` in `state/feeds.json`).
+
+
+## 345. Claude: Company Outlook — design agreed with the owner in two rounds; AMD inventory and thesis draft — 2026-12-01
+
+Owner (2026-12-01): a per-company view that collects every factor bearing on the next report on a timeline, with
+simple dependencies and the factors for and against; v1 displays, v2 adds Claude's write-up and scenarios.
+- **Design record with the owner's decisions:** `docs/desk/COMPANY_OUTLOOK.md`. No page code yet ("create plan,
+  first discuss, then code").
+- **The owner's stance on earlier tests:** refuted ideas are "not failed but rather not correctly applied"; each
+  gets a corrected, company-specific thesis and test. The safeguards against chance are in section 3 of the record.
+- **AMD's file, a draft for the owner's review:** `docs/desk/outlook/AMD.md`.
+  - What the company says about its business, quoted from the 10-K of 2026-02-04 and the release of 2026-11-03.
+  - Counts of what we hold for AMD, by family (read-only counts from the standards' files and the app database).
+  - 33 theses, written before any test.
+- **Found on the way:**
+  - The consensus we hold is EPS only, one final figure per quarter; there is no revenue consensus and no revision
+    history.
+  - Analyst news and all other news start on 2026-11-25; Stocktwits readings start on 2026-11-05.
+  - Segment revenue is not held as a series.
+- **Pilot order:** AMD, then CVX, then JPM. **Audience:** the owner only.
+- **Next:** the owner's review of AMD's theses; then the re-examination cards for the Research ledger and AMD's tests
+  in the lab; then the builder and the page.
