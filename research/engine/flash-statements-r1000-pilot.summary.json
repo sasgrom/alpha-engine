@@ -1,0 +1,4641 @@
+{
+ "schemaVersion": 1,
+ "generatedAt": "2026-11-26T02:28:24.849Z",
+ "codeCommit": "0acbbda466064f7402573539312f65f35d69520d",
+ "codeHash": "7f76b2c2d5f3b2facd14dd24f93d94030132f861c861125f88f342c3e3195866",
+ "run": {
+  "expectedReleases": 1509,
+  "cacheHits": 0,
+  "processedThisRun": 1509,
+  "exhibits": 1845,
+  "duplicateExhibits": 0,
+  "missingExhibitReleases": 57,
+  "processedReleases": 1509,
+  "errors": 0
+ },
+ "coverage": {
+  "overall": {
+   "releases": 1509,
+   "income": 1340,
+   "balance": 1245,
+   "cashflow": 1026,
+   "periodTotal": 1134,
+   "periodMatched": 1113,
+   "periodUnpaired": 206,
+   "incomeShare": 0.8880053015241882,
+   "balanceShare": 0.8250497017892644,
+   "cashflowShare": 0.679920477137177,
+   "periodShare": 0.9814814814814815
+  },
+  "byYear": {
+   "2009": {
+    "releases": 78,
+    "income": 63,
+    "balance": 55,
+    "cashflow": 36,
+    "periodTotal": 48,
+    "periodMatched": 43,
+    "periodUnpaired": 15,
+    "incomeShare": 0.8076923076923077,
+    "balanceShare": 0.7051282051282052,
+    "cashflowShare": 0.46153846153846156,
+    "periodShare": 0.8958333333333334
+   },
+   "2010": {
+    "releases": 82,
+    "income": 68,
+    "balance": 59,
+    "cashflow": 44,
+    "periodTotal": 57,
+    "periodMatched": 53,
+    "periodUnpaired": 11,
+    "incomeShare": 0.8292682926829268,
+    "balanceShare": 0.7195121951219512,
+    "cashflowShare": 0.5365853658536586,
+    "periodShare": 0.9298245614035088
+   },
+   "2011": {
+    "releases": 81,
+    "income": 71,
+    "balance": 64,
+    "cashflow": 51,
+    "periodTotal": 58,
+    "periodMatched": 56,
+    "periodUnpaired": 13,
+    "incomeShare": 0.8765432098765432,
+    "balanceShare": 0.7901234567901234,
+    "cashflowShare": 0.6296296296296297,
+    "periodShare": 0.9655172413793104
+   },
+   "2012": {
+    "releases": 83,
+    "income": 75,
+    "balance": 68,
+    "cashflow": 55,
+    "periodTotal": 61,
+    "periodMatched": 60,
+    "periodUnpaired": 14,
+    "incomeShare": 0.9036144578313253,
+    "balanceShare": 0.8192771084337349,
+    "cashflowShare": 0.6626506024096386,
+    "periodShare": 0.9836065573770492
+   },
+   "2013": {
+    "releases": 82,
+    "income": 71,
+    "balance": 66,
+    "cashflow": 53,
+    "periodTotal": 60,
+    "periodMatched": 59,
+    "periodUnpaired": 11,
+    "incomeShare": 0.8658536585365854,
+    "balanceShare": 0.8048780487804879,
+    "cashflowShare": 0.6463414634146342,
+    "periodShare": 0.9833333333333333
+   },
+   "2014": {
+    "releases": 94,
+    "income": 78,
+    "balance": 70,
+    "cashflow": 55,
+    "periodTotal": 69,
+    "periodMatched": 66,
+    "periodUnpaired": 9,
+    "incomeShare": 0.8297872340425532,
+    "balanceShare": 0.7446808510638298,
+    "cashflowShare": 0.5851063829787234,
+    "periodShare": 0.9565217391304348
+   },
+   "2015": {
+    "releases": 87,
+    "income": 77,
+    "balance": 72,
+    "cashflow": 60,
+    "periodTotal": 66,
+    "periodMatched": 65,
+    "periodUnpaired": 11,
+    "incomeShare": 0.8850574712643678,
+    "balanceShare": 0.8275862068965517,
+    "cashflowShare": 0.6896551724137931,
+    "periodShare": 0.9848484848484849
+   },
+   "2016": {
+    "releases": 84,
+    "income": 76,
+    "balance": 71,
+    "cashflow": 60,
+    "periodTotal": 66,
+    "periodMatched": 66,
+    "periodUnpaired": 10,
+    "incomeShare": 0.9047619047619048,
+    "balanceShare": 0.8452380952380952,
+    "cashflowShare": 0.7142857142857143,
+    "periodShare": 1
+   },
+   "2017": {
+    "releases": 82,
+    "income": 76,
+    "balance": 72,
+    "cashflow": 60,
+    "periodTotal": 64,
+    "periodMatched": 64,
+    "periodUnpaired": 12,
+    "incomeShare": 0.926829268292683,
+    "balanceShare": 0.8780487804878049,
+    "cashflowShare": 0.7317073170731707,
+    "periodShare": 1
+   },
+   "2018": {
+    "releases": 79,
+    "income": 70,
+    "balance": 66,
+    "cashflow": 57,
+    "periodTotal": 61,
+    "periodMatched": 61,
+    "periodUnpaired": 9,
+    "incomeShare": 0.8860759493670886,
+    "balanceShare": 0.8354430379746836,
+    "cashflowShare": 0.7215189873417721,
+    "periodShare": 1
+   },
+   "2019": {
+    "releases": 83,
+    "income": 74,
+    "balance": 69,
+    "cashflow": 60,
+    "periodTotal": 64,
+    "periodMatched": 64,
+    "periodUnpaired": 10,
+    "incomeShare": 0.891566265060241,
+    "balanceShare": 0.8313253012048193,
+    "cashflowShare": 0.7228915662650602,
+    "periodShare": 1
+   },
+   "2020": {
+    "releases": 82,
+    "income": 74,
+    "balance": 70,
+    "cashflow": 60,
+    "periodTotal": 64,
+    "periodMatched": 64,
+    "periodUnpaired": 10,
+    "incomeShare": 0.9024390243902439,
+    "balanceShare": 0.8536585365853658,
+    "cashflowShare": 0.7317073170731707,
+    "periodShare": 1
+   },
+   "2021": {
+    "releases": 87,
+    "income": 77,
+    "balance": 70,
+    "cashflow": 63,
+    "periodTotal": 66,
+    "periodMatched": 65,
+    "periodUnpaired": 11,
+    "incomeShare": 0.8850574712643678,
+    "balanceShare": 0.8045977011494253,
+    "cashflowShare": 0.7241379310344828,
+    "periodShare": 0.9848484848484849
+   },
+   "2022": {
+    "releases": 86,
+    "income": 74,
+    "balance": 71,
+    "cashflow": 63,
+    "periodTotal": 64,
+    "periodMatched": 61,
+    "periodUnpaired": 10,
+    "incomeShare": 0.8604651162790697,
+    "balanceShare": 0.8255813953488372,
+    "cashflowShare": 0.7325581395348837,
+    "periodShare": 0.953125
+   },
+   "2023": {
+    "releases": 83,
+    "income": 77,
+    "balance": 75,
+    "cashflow": 65,
+    "periodTotal": 68,
+    "periodMatched": 68,
+    "periodUnpaired": 9,
+    "incomeShare": 0.927710843373494,
+    "balanceShare": 0.9036144578313253,
+    "cashflowShare": 0.7831325301204819,
+    "periodShare": 1
+   },
+   "2024": {
+    "releases": 87,
+    "income": 82,
+    "balance": 78,
+    "cashflow": 67,
+    "periodTotal": 68,
+    "periodMatched": 68,
+    "periodUnpaired": 14,
+    "incomeShare": 0.9425287356321839,
+    "balanceShare": 0.896551724137931,
+    "cashflowShare": 0.7701149425287356,
+    "periodShare": 1
+   },
+   "2025": {
+    "releases": 86,
+    "income": 81,
+    "balance": 77,
+    "cashflow": 62,
+    "periodTotal": 67,
+    "periodMatched": 67,
+    "periodUnpaired": 14,
+    "incomeShare": 0.9418604651162791,
+    "balanceShare": 0.8953488372093024,
+    "cashflowShare": 0.7209302325581395,
+    "periodShare": 1
+   },
+   "2026": {
+    "releases": 83,
+    "income": 76,
+    "balance": 72,
+    "cashflow": 55,
+    "periodTotal": 63,
+    "periodMatched": 63,
+    "periodUnpaired": 13,
+    "incomeShare": 0.9156626506024096,
+    "balanceShare": 0.8674698795180723,
+    "cashflowShare": 0.6626506024096386,
+    "periodShare": 1
+   }
+  },
+  "byCompany": {
+   "AAL": {
+    "releases": 91,
+    "income": 57,
+    "balance": 50,
+    "cashflow": 27,
+    "periodTotal": 52,
+    "periodMatched": 50,
+    "periodUnpaired": 5,
+    "incomeShare": 0.6263736263736264,
+    "balanceShare": 0.5494505494505495,
+    "cashflowShare": 0.2967032967032967,
+    "periodShare": 0.9615384615384616
+   },
+   "ARW": {
+    "releases": 77,
+    "income": 71,
+    "balance": 69,
+    "cashflow": 70,
+    "periodTotal": 68,
+    "periodMatched": 68,
+    "periodUnpaired": 3,
+    "incomeShare": 0.922077922077922,
+    "balanceShare": 0.8961038961038961,
+    "cashflowShare": 0.9090909090909091,
+    "periodShare": 1
+   },
+   "AVT": {
+    "releases": 79,
+    "income": 74,
+    "balance": 73,
+    "cashflow": 73,
+    "periodTotal": 74,
+    "periodMatched": 66,
+    "periodUnpaired": 0,
+    "incomeShare": 0.9367088607594937,
+    "balanceShare": 0.9240506329113924,
+    "cashflowShare": 0.9240506329113924,
+    "periodShare": 0.8918918918918919
+   },
+   "AWI": {
+    "releases": 72,
+    "income": 71,
+    "balance": 71,
+    "cashflow": 71,
+    "periodTotal": 46,
+    "periodMatched": 43,
+    "periodUnpaired": 25,
+    "incomeShare": 0.9861111111111112,
+    "balanceShare": 0.9861111111111112,
+    "cashflowShare": 0.9861111111111112,
+    "periodShare": 0.9347826086956522
+   },
+   "BC": {
+    "releases": 73,
+    "income": 69,
+    "balance": 69,
+    "cashflow": 69,
+    "periodTotal": 67,
+    "periodMatched": 67,
+    "periodUnpaired": 2,
+    "incomeShare": 0.9452054794520548,
+    "balanceShare": 0.9452054794520548,
+    "cashflowShare": 0.9452054794520548,
+    "periodShare": 1
+   },
+   "BIO": {
+    "releases": 73,
+    "income": 63,
+    "balance": 63,
+    "cashflow": 63,
+    "periodTotal": 62,
+    "periodMatched": 62,
+    "periodUnpaired": 1,
+    "incomeShare": 0.863013698630137,
+    "balanceShare": 0.863013698630137,
+    "cashflowShare": 0.863013698630137,
+    "periodShare": 1
+   },
+   "CACI": {
+    "releases": 83,
+    "income": 73,
+    "balance": 66,
+    "cashflow": 63,
+    "periodTotal": 69,
+    "periodMatched": 66,
+    "periodUnpaired": 4,
+    "incomeShare": 0.8795180722891566,
+    "balanceShare": 0.7951807228915663,
+    "cashflowShare": 0.7590361445783133,
+    "periodShare": 0.9565217391304348
+   },
+   "CAG": {
+    "releases": 77,
+    "income": 71,
+    "balance": 70,
+    "cashflow": 67,
+    "periodTotal": 71,
+    "periodMatched": 71,
+    "periodUnpaired": 0,
+    "incomeShare": 0.922077922077922,
+    "balanceShare": 0.9090909090909091,
+    "cashflowShare": 0.8701298701298701,
+    "periodShare": 1
+   },
+   "CBSH": {
+    "releases": 73,
+    "income": 71,
+    "balance": 70,
+    "cashflow": 0,
+    "periodTotal": 71,
+    "periodMatched": 71,
+    "periodUnpaired": 0,
+    "incomeShare": 0.9726027397260274,
+    "balanceShare": 0.958904109589041,
+    "cashflowShare": 0,
+    "periodShare": 1
+   },
+   "CHDN": {
+    "releases": 73,
+    "income": 72,
+    "balance": 72,
+    "cashflow": 63,
+    "periodTotal": 72,
+    "periodMatched": 69,
+    "periodUnpaired": 0,
+    "incomeShare": 0.9863013698630136,
+    "balanceShare": 0.9863013698630136,
+    "cashflowShare": 0.863013698630137,
+    "periodShare": 0.9583333333333334
+   },
+   "CHE": {
+    "releases": 72,
+    "income": 69,
+    "balance": 69,
+    "cashflow": 69,
+    "periodTotal": 69,
+    "periodMatched": 69,
+    "periodUnpaired": 0,
+    "incomeShare": 0.9583333333333334,
+    "balanceShare": 0.9583333333333334,
+    "cashflowShare": 0.9583333333333334,
+    "periodShare": 1
+   },
+   "CNA": {
+    "releases": 77,
+    "income": 75,
+    "balance": 1,
+    "cashflow": 64,
+    "periodTotal": 73,
+    "periodMatched": 72,
+    "periodUnpaired": 2,
+    "incomeShare": 0.974025974025974,
+    "balanceShare": 0.012987012987012988,
+    "cashflowShare": 0.8311688311688312,
+    "periodShare": 0.9863013698630136
+   },
+   "CPB": {
+    "releases": 76,
+    "income": 72,
+    "balance": 71,
+    "cashflow": 48,
+    "periodTotal": 72,
+    "periodMatched": 72,
+    "periodUnpaired": 0,
+    "incomeShare": 0.9473684210526315,
+    "balanceShare": 0.9342105263157895,
+    "cashflowShare": 0.631578947368421,
+    "periodShare": 1
+   },
+   "CRS": {
+    "releases": 132,
+    "income": 69,
+    "balance": 69,
+    "cashflow": 69,
+    "periodTotal": 39,
+    "periodMatched": 39,
+    "periodUnpaired": 30,
+    "incomeShare": 0.5227272727272727,
+    "balanceShare": 0.5227272727272727,
+    "cashflowShare": 0.5227272727272727,
+    "periodShare": 1
+   },
+   "HRB": {
+    "releases": 74,
+    "income": 64,
+    "balance": 65,
+    "cashflow": 65,
+    "periodTotal": 62,
+    "periodMatched": 62,
+    "periodUnpaired": 2,
+    "incomeShare": 0.8648648648648649,
+    "balanceShare": 0.8783783783783784,
+    "cashflowShare": 0.8783783783783784,
+    "periodShare": 1
+   },
+   "LNG": {
+    "releases": 73,
+    "income": 70,
+    "balance": 70,
+    "cashflow": 0,
+    "periodTotal": 2,
+    "periodMatched": 2,
+    "periodUnpaired": 68,
+    "incomeShare": 0.958904109589041,
+    "balanceShare": 0.958904109589041,
+    "cashflowShare": 0,
+    "periodShare": 1
+   },
+   "MTZ": {
+    "releases": 74,
+    "income": 71,
+    "balance": 69,
+    "cashflow": 72,
+    "periodTotal": 19,
+    "periodMatched": 19,
+    "periodUnpaired": 52,
+    "incomeShare": 0.9594594594594594,
+    "balanceShare": 0.9324324324324325,
+    "cashflowShare": 0.972972972972973,
+    "periodShare": 1
+   },
+   "TAP": {
+    "releases": 75,
+    "income": 73,
+    "balance": 73,
+    "cashflow": 73,
+    "periodTotal": 72,
+    "periodMatched": 72,
+    "periodUnpaired": 1,
+    "incomeShare": 0.9733333333333334,
+    "balanceShare": 0.9733333333333334,
+    "cashflowShare": 0.9733333333333334,
+    "periodShare": 1
+   },
+   "UHAL": {
+    "releases": 13,
+    "income": 13,
+    "balance": 13,
+    "cashflow": 0,
+    "periodTotal": 2,
+    "periodMatched": 2,
+    "periodUnpaired": 11,
+    "incomeShare": 1,
+    "balanceShare": 1,
+    "cashflowShare": 0,
+    "periodShare": 1
+   },
+   "UNM": {
+    "releases": 72,
+    "income": 72,
+    "balance": 72,
+    "cashflow": 0,
+    "periodTotal": 72,
+    "periodMatched": 71,
+    "periodUnpaired": 0,
+    "incomeShare": 1,
+    "balanceShare": 1,
+    "cashflowShare": 0,
+    "periodShare": 0.9861111111111112
+   }
+  },
+  "companiesWithoutStatements": [],
+  "companiesWithoutIncome": [],
+  "companiesWithoutBalance": [],
+  "companiesWithoutCashflow": [
+   "CBSH",
+   "LNG",
+   "UHAL",
+   "UNM"
+  ]
+ },
+ "naming": {
+  "overall": {
+   "dataRows": 90549,
+   "namedRows": 45135,
+   "values": 116808,
+   "residual": 61252,
+   "share": 0.49845939767418745
+  },
+  "byStatementByYear": {
+   "2009": {
+    "balance": {
+     "dataRows": 1312,
+     "namedRows": 25,
+     "share": 0.019054878048780487
+    },
+    "cashflow": {
+     "dataRows": 810,
+     "namedRows": 0,
+     "share": 0
+    },
+    "income": {
+     "dataRows": 1403,
+     "namedRows": 0,
+     "share": 0
+    }
+   },
+   "2010": {
+    "balance": {
+     "dataRows": 1426,
+     "namedRows": 240,
+     "share": 0.16830294530154277
+    },
+    "cashflow": {
+     "dataRows": 1033,
+     "namedRows": 51,
+     "share": 0.049370764762826716
+    },
+    "income": {
+     "dataRows": 1438,
+     "namedRows": 83,
+     "share": 0.057719054242002785
+    }
+   },
+   "2011": {
+    "balance": {
+     "dataRows": 1545,
+     "namedRows": 748,
+     "share": 0.4841423948220065
+    },
+    "cashflow": {
+     "dataRows": 1312,
+     "namedRows": 296,
+     "share": 0.22560975609756098
+    },
+    "income": {
+     "dataRows": 1516,
+     "namedRows": 353,
+     "share": 0.2328496042216359
+    }
+   },
+   "2012": {
+    "balance": {
+     "dataRows": 1573,
+     "namedRows": 1171,
+     "share": 0.7444373808010172
+    },
+    "cashflow": {
+     "dataRows": 1431,
+     "namedRows": 600,
+     "share": 0.4192872117400419
+    },
+    "income": {
+     "dataRows": 1617,
+     "namedRows": 725,
+     "share": 0.4483611626468769
+    }
+   },
+   "2013": {
+    "balance": {
+     "dataRows": 1634,
+     "namedRows": 1181,
+     "share": 0.7227662178702571
+    },
+    "cashflow": {
+     "dataRows": 1474,
+     "namedRows": 745,
+     "share": 0.505427408412483
+    },
+    "income": {
+     "dataRows": 1486,
+     "namedRows": 761,
+     "share": 0.5121130551816958
+    }
+   },
+   "2014": {
+    "balance": {
+     "dataRows": 1872,
+     "namedRows": 1294,
+     "share": 0.6912393162393162
+    },
+    "cashflow": {
+     "dataRows": 1534,
+     "namedRows": 666,
+     "share": 0.43415906127770537
+    },
+    "income": {
+     "dataRows": 1691,
+     "namedRows": 775,
+     "share": 0.4583086930810171
+    }
+   },
+   "2015": {
+    "balance": {
+     "dataRows": 1904,
+     "namedRows": 1341,
+     "share": 0.7043067226890757
+    },
+    "cashflow": {
+     "dataRows": 1664,
+     "namedRows": 644,
+     "share": 0.3870192307692308
+    },
+    "income": {
+     "dataRows": 1730,
+     "namedRows": 925,
+     "share": 0.5346820809248555
+    }
+   },
+   "2016": {
+    "balance": {
+     "dataRows": 1867,
+     "namedRows": 1274,
+     "share": 0.6823781467595073
+    },
+    "cashflow": {
+     "dataRows": 1759,
+     "namedRows": 626,
+     "share": 0.3558840250142126
+    },
+    "income": {
+     "dataRows": 1684,
+     "namedRows": 921,
+     "share": 0.5469121140142518
+    }
+   },
+   "2017": {
+    "balance": {
+     "dataRows": 1940,
+     "namedRows": 1314,
+     "share": 0.677319587628866
+    },
+    "cashflow": {
+     "dataRows": 1820,
+     "namedRows": 725,
+     "share": 0.3983516483516483
+    },
+    "income": {
+     "dataRows": 1671,
+     "namedRows": 921,
+     "share": 0.5511669658886894
+    }
+   },
+   "2018": {
+    "balance": {
+     "dataRows": 1712,
+     "namedRows": 1077,
+     "share": 0.6290887850467289
+    },
+    "cashflow": {
+     "dataRows": 1682,
+     "namedRows": 684,
+     "share": 0.40665873959571935
+    },
+    "income": {
+     "dataRows": 1460,
+     "namedRows": 693,
+     "share": 0.47465753424657536
+    }
+   },
+   "2019": {
+    "balance": {
+     "dataRows": 1852,
+     "namedRows": 1179,
+     "share": 0.6366090712742981
+    },
+    "cashflow": {
+     "dataRows": 1735,
+     "namedRows": 716,
+     "share": 0.41268011527377524
+    },
+    "income": {
+     "dataRows": 1552,
+     "namedRows": 846,
+     "share": 0.5451030927835051
+    }
+   },
+   "2020": {
+    "balance": {
+     "dataRows": 1943,
+     "namedRows": 1309,
+     "share": 0.6737004632012352
+    },
+    "cashflow": {
+     "dataRows": 1688,
+     "namedRows": 691,
+     "share": 0.4093601895734597
+    },
+    "income": {
+     "dataRows": 1623,
+     "namedRows": 946,
+     "share": 0.5828712261244609
+    }
+   },
+   "2021": {
+    "balance": {
+     "dataRows": 1884,
+     "namedRows": 1307,
+     "share": 0.6937367303609342
+    },
+    "cashflow": {
+     "dataRows": 1738,
+     "namedRows": 624,
+     "share": 0.35903337169159955
+    },
+    "income": {
+     "dataRows": 1694,
+     "namedRows": 847,
+     "share": 0.5
+    }
+   },
+   "2022": {
+    "balance": {
+     "dataRows": 2048,
+     "namedRows": 1345,
+     "share": 0.65673828125
+    },
+    "cashflow": {
+     "dataRows": 1715,
+     "namedRows": 789,
+     "share": 0.46005830903790085
+    },
+    "income": {
+     "dataRows": 1587,
+     "namedRows": 871,
+     "share": 0.5488342785129174
+    }
+   },
+   "2023": {
+    "balance": {
+     "dataRows": 2032,
+     "namedRows": 1397,
+     "share": 0.6875
+    },
+    "cashflow": {
+     "dataRows": 1767,
+     "namedRows": 830,
+     "share": 0.46972269383135257
+    },
+    "income": {
+     "dataRows": 1649,
+     "namedRows": 898,
+     "share": 0.5445724681625227
+    }
+   },
+   "2024": {
+    "balance": {
+     "dataRows": 2257,
+     "namedRows": 1500,
+     "share": 0.664599025254763
+    },
+    "cashflow": {
+     "dataRows": 1824,
+     "namedRows": 834,
+     "share": 0.45723684210526316
+    },
+    "income": {
+     "dataRows": 1779,
+     "namedRows": 969,
+     "share": 0.5446880269814502
+    }
+   },
+   "2025": {
+    "balance": {
+     "dataRows": 2320,
+     "namedRows": 1536,
+     "share": 0.6620689655172414
+    },
+    "cashflow": {
+     "dataRows": 1714,
+     "namedRows": 809,
+     "share": 0.4719953325554259
+    },
+    "income": {
+     "dataRows": 1752,
+     "namedRows": 949,
+     "share": 0.5416666666666666
+    }
+   },
+   "2026": {
+    "balance": {
+     "dataRows": 2252,
+     "namedRows": 1490,
+     "share": 0.6616341030195382
+    },
+    "cashflow": {
+     "dataRows": 1530,
+     "namedRows": 694,
+     "share": 0.45359477124183006
+    },
+    "income": {
+     "dataRows": 1614,
+     "namedRows": 900,
+     "share": 0.5576208178438662
+    }
+   }
+  },
+  "byStatementByCompany": {
+   "AAL": {
+    "balance": {
+     "dataRows": 1948,
+     "namedRows": 1712,
+     "share": 0.8788501026694046
+    },
+    "cashflow": {
+     "dataRows": 475,
+     "namedRows": 261,
+     "share": 0.5494736842105263
+    },
+    "income": {
+     "dataRows": 1575,
+     "namedRows": 597,
+     "share": 0.379047619047619
+    }
+   },
+   "ARW": {
+    "balance": {
+     "dataRows": 2089,
+     "namedRows": 1824,
+     "share": 0.8731450454763044
+    },
+    "cashflow": {
+     "dataRows": 2111,
+     "namedRows": 1271,
+     "share": 0.6020843202273803
+    },
+    "income": {
+     "dataRows": 1378,
+     "namedRows": 1022,
+     "share": 0.7416545718432511
+    }
+   },
+   "AVT": {
+    "balance": {
+     "dataRows": 1446,
+     "namedRows": 0,
+     "share": 0
+    },
+    "cashflow": {
+     "dataRows": 2030,
+     "namedRows": 0,
+     "share": 0
+    },
+    "income": {
+     "dataRows": 1302,
+     "namedRows": 134,
+     "share": 0.10291858678955453
+    }
+   },
+   "AWI": {
+    "balance": {
+     "dataRows": 568,
+     "namedRows": 295,
+     "share": 0.5193661971830986
+    },
+    "cashflow": {
+     "dataRows": 726,
+     "namedRows": 205,
+     "share": 0.28236914600550966
+    },
+    "income": {
+     "dataRows": 569,
+     "namedRows": 278,
+     "share": 0.48857644991212656
+    }
+   },
+   "BC": {
+    "balance": {
+     "dataRows": 2038,
+     "namedRows": 1592,
+     "share": 0.7811579980372915
+    },
+    "cashflow": {
+     "dataRows": 2810,
+     "namedRows": 1055,
+     "share": 0.37544483985765126
+    },
+    "income": {
+     "dataRows": 1999,
+     "namedRows": 827,
+     "share": 0.4137068534267134
+    }
+   },
+   "BIO": {
+    "balance": {
+     "dataRows": 1443,
+     "namedRows": 1190,
+     "share": 0.8246708246708246
+    },
+    "cashflow": {
+     "dataRows": 1437,
+     "namedRows": 762,
+     "share": 0.5302713987473904
+    },
+    "income": {
+     "dataRows": 1078,
+     "namedRows": 814,
+     "share": 0.7551020408163265
+    }
+   },
+   "CACI": {
+    "balance": {
+     "dataRows": 1358,
+     "namedRows": 1127,
+     "share": 0.8298969072164949
+    },
+    "cashflow": {
+     "dataRows": 1796,
+     "namedRows": 1332,
+     "share": 0.7416481069042317
+    },
+    "income": {
+     "dataRows": 1272,
+     "namedRows": 855,
+     "share": 0.6721698113207547
+    }
+   },
+   "CAG": {
+    "balance": {
+     "dataRows": 1575,
+     "namedRows": 1137,
+     "share": 0.7219047619047619
+    },
+    "cashflow": {
+     "dataRows": 2811,
+     "namedRows": 1102,
+     "share": 0.392031305585201
+    },
+    "income": {
+     "dataRows": 1308,
+     "namedRows": 583,
+     "share": 0.44571865443425074
+    }
+   },
+   "CBSH": {
+    "balance": {
+     "dataRows": 2841,
+     "namedRows": 2053,
+     "share": 0.7226328757479761
+    },
+    "cashflow": {
+     "dataRows": 0,
+     "namedRows": 0,
+     "share": null
+    },
+    "income": {
+     "dataRows": 2558,
+     "namedRows": 1558,
+     "share": 0.6090695856137608
+    }
+   },
+   "CHDN": {
+    "balance": {
+     "dataRows": 2399,
+     "namedRows": 1605,
+     "share": 0.6690287619841601
+    },
+    "cashflow": {
+     "dataRows": 2122,
+     "namedRows": 928,
+     "share": 0.43732327992459946
+    },
+    "income": {
+     "dataRows": 2116,
+     "namedRows": 830,
+     "share": 0.39224952741020797
+    }
+   },
+   "CHE": {
+    "balance": {
+     "dataRows": 2259,
+     "namedRows": 1810,
+     "share": 0.8012394864984507
+    },
+    "cashflow": {
+     "dataRows": 2456,
+     "namedRows": 1678,
+     "share": 0.6832247557003257
+    },
+    "income": {
+     "dataRows": 1773,
+     "namedRows": 1131,
+     "share": 0.637901861252115
+    }
+   },
+   "CNA": {
+    "balance": {
+     "dataRows": 18,
+     "namedRows": 6,
+     "share": 0.3333333333333333
+    },
+    "cashflow": {
+     "dataRows": 721,
+     "namedRows": 4,
+     "share": 0.005547850208044383
+    },
+    "income": {
+     "dataRows": 1414,
+     "namedRows": 496,
+     "share": 0.3507779349363508
+    }
+   },
+   "CPB": {
+    "balance": {
+     "dataRows": 955,
+     "namedRows": 0,
+     "share": 0
+    },
+    "cashflow": {
+     "dataRows": 1629,
+     "namedRows": 0,
+     "share": 0
+    },
+    "income": {
+     "dataRows": 1274,
+     "namedRows": 119,
+     "share": 0.09340659340659341
+    }
+   },
+   "CRS": {
+    "balance": {
+     "dataRows": 1957,
+     "namedRows": 1647,
+     "share": 0.8415942769545223
+    },
+    "cashflow": {
+     "dataRows": 2140,
+     "namedRows": 950,
+     "share": 0.4439252336448598
+    },
+    "income": {
+     "dataRows": 1145,
+     "namedRows": 794,
+     "share": 0.6934497816593886
+    }
+   },
+   "HRB": {
+    "balance": {
+     "dataRows": 1991,
+     "namedRows": 417,
+     "share": 0.209442491210447
+    },
+    "cashflow": {
+     "dataRows": 2056,
+     "namedRows": 188,
+     "share": 0.0914396887159533
+    },
+    "income": {
+     "dataRows": 1575,
+     "namedRows": 237,
+     "share": 0.15047619047619049
+    }
+   },
+   "LNG": {
+    "balance": {
+     "dataRows": 2163,
+     "namedRows": 1507,
+     "share": 0.6967175219602404
+    },
+    "cashflow": {
+     "dataRows": 0,
+     "namedRows": 0,
+     "share": null
+    },
+    "income": {
+     "dataRows": 1720,
+     "namedRows": 991,
+     "share": 0.5761627906976744
+    }
+   },
+   "MTZ": {
+    "balance": {
+     "dataRows": 921,
+     "namedRows": 679,
+     "share": 0.7372421281216069
+    },
+    "cashflow": {
+     "dataRows": 658,
+     "namedRows": 276,
+     "share": 0.4194528875379939
+    },
+    "income": {
+     "dataRows": 1271,
+     "namedRows": 925,
+     "share": 0.7277734067663257
+    }
+   },
+   "TAP": {
+    "balance": {
+     "dataRows": 2351,
+     "namedRows": 1744,
+     "share": 0.741811994895789
+    },
+    "cashflow": {
+     "dataRows": 2252,
+     "namedRows": 1012,
+     "share": 0.4493783303730018
+    },
+    "income": {
+     "dataRows": 1940,
+     "namedRows": 1120,
+     "share": 0.5773195876288659
+    }
+   },
+   "UHAL": {
+    "balance": {
+     "dataRows": 489,
+     "namedRows": 383,
+     "share": 0.7832310838445807
+    },
+    "cashflow": {
+     "dataRows": 0,
+     "namedRows": 0,
+     "share": null
+    },
+    "income": {
+     "dataRows": 382,
+     "namedRows": 5,
+     "share": 0.013089005235602094
+    }
+   },
+   "UNM": {
+    "balance": {
+     "dataRows": 2564,
+     "namedRows": 0,
+     "share": 0
+    },
+    "cashflow": {
+     "dataRows": 0,
+     "namedRows": 0,
+     "share": null
+    },
+    "income": {
+     "dataRows": 1297,
+     "namedRows": 67,
+     "share": 0.051657671549730146
+    }
+   }
+  }
+ },
+ "periods": {
+  "overall": {
+   "releases": 1509,
+   "income": 1340,
+   "balance": 1245,
+   "cashflow": 1026,
+   "periodTotal": 1134,
+   "periodMatched": 1113,
+   "periodUnpaired": 206,
+   "incomeShare": 0.8880053015241882,
+   "balanceShare": 0.8250497017892644,
+   "cashflowShare": 0.679920477137177,
+   "periodShare": 0.9814814814814815
+  },
+  "mismatches": [
+   {
+    "ticker": "UNM",
+    "releaseAccession": "0001157523-11-000544",
+    "expectedPeriodEnd": "2010-11-19",
+    "actualPeriodEnd": "2010-12-31",
+    "deltaDays": 42
+   },
+   {
+    "ticker": "AAL",
+    "releaseAccession": "0001193125-14-134458",
+    "expectedPeriodEnd": "2014-03-31",
+    "actualPeriodEnd": null,
+    "deltaDays": null
+   },
+   {
+    "ticker": "AAL",
+    "releaseAccession": "0001193125-14-263660",
+    "expectedPeriodEnd": "2014-06-30",
+    "actualPeriodEnd": null,
+    "deltaDays": null
+   },
+   {
+    "ticker": "AWI",
+    "releaseAccession": "0000950170-22-006132",
+    "expectedPeriodEnd": "2022-03-31",
+    "actualPeriodEnd": "2022-12-31",
+    "deltaDays": 275
+   },
+   {
+    "ticker": "AWI",
+    "releaseAccession": "0000950170-22-013027",
+    "expectedPeriodEnd": "2022-06-30",
+    "actualPeriodEnd": "2022-12-31",
+    "deltaDays": 184
+   },
+   {
+    "ticker": "AWI",
+    "releaseAccession": "0000950170-22-019940",
+    "expectedPeriodEnd": "2022-09-30",
+    "actualPeriodEnd": "2022-12-31",
+    "deltaDays": 92
+   },
+   {
+    "ticker": "AVT",
+    "releaseAccession": "0000950123-09-030007",
+    "expectedPeriodEnd": "2009-06-27",
+    "actualPeriodEnd": null,
+    "deltaDays": null
+   },
+   {
+    "ticker": "AVT",
+    "releaseAccession": "0000950123-09-054523",
+    "expectedPeriodEnd": "2009-10-03",
+    "actualPeriodEnd": null,
+    "deltaDays": null
+   },
+   {
+    "ticker": "AVT",
+    "releaseAccession": "0000950123-10-005928",
+    "expectedPeriodEnd": "2010-01-02",
+    "actualPeriodEnd": null,
+    "deltaDays": null
+   },
+   {
+    "ticker": "AVT",
+    "releaseAccession": "0000950123-10-040075",
+    "expectedPeriodEnd": "2010-04-03",
+    "actualPeriodEnd": null,
+    "deltaDays": null
+   },
+   {
+    "ticker": "AVT",
+    "releaseAccession": "0000950123-11-040558",
+    "expectedPeriodEnd": "2011-04-02",
+    "actualPeriodEnd": null,
+    "deltaDays": null
+   },
+   {
+    "ticker": "AVT",
+    "releaseAccession": "0000950134-09-000837",
+    "expectedPeriodEnd": "2008-12-27",
+    "actualPeriodEnd": null,
+    "deltaDays": null
+   },
+   {
+    "ticker": "AVT",
+    "releaseAccession": "0000950134-09-008198",
+    "expectedPeriodEnd": "2009-03-28",
+    "actualPeriodEnd": null,
+    "deltaDays": null
+   },
+   {
+    "ticker": "AVT",
+    "releaseAccession": "0001193125-12-024312",
+    "expectedPeriodEnd": "2011-12-31",
+    "actualPeriodEnd": null,
+    "deltaDays": null
+   },
+   {
+    "ticker": "CACI",
+    "releaseAccession": "0001144204-09-055110",
+    "expectedPeriodEnd": "2009-09-30",
+    "actualPeriodEnd": null,
+    "deltaDays": null
+   },
+   {
+    "ticker": "CACI",
+    "releaseAccession": "0001157523-10-000379",
+    "expectedPeriodEnd": "2009-12-31",
+    "actualPeriodEnd": null,
+    "deltaDays": null
+   },
+   {
+    "ticker": "CACI",
+    "releaseAccession": "0001157523-10-002430",
+    "expectedPeriodEnd": "2010-03-31",
+    "actualPeriodEnd": null,
+    "deltaDays": null
+   },
+   {
+    "ticker": "CHDN",
+    "releaseAccession": "0000020212-13-000005",
+    "expectedPeriodEnd": "2012-12-31",
+    "actualPeriodEnd": null,
+    "deltaDays": null
+   },
+   {
+    "ticker": "CHDN",
+    "releaseAccession": "0000020212-14-000006",
+    "expectedPeriodEnd": "2013-12-31",
+    "actualPeriodEnd": null,
+    "deltaDays": null
+   },
+   {
+    "ticker": "CHDN",
+    "releaseAccession": "0000020212-15-000010",
+    "expectedPeriodEnd": "2014-12-31",
+    "actualPeriodEnd": null,
+    "deltaDays": null
+   },
+   {
+    "ticker": "CNA",
+    "releaseAccession": "0000021175-21-000060",
+    "expectedPeriodEnd": "2021-03-31",
+    "actualPeriodEnd": "2020-12-31",
+    "deltaDays": -90
+   }
+  ]
+ },
+ "grades": {
+  "overall": {
+   "gradable": 39754,
+   "matches": 38584,
+   "mismatches": 1170,
+   "notGradable": 14747,
+   "total": 54501,
+   "matchShare": 0.9705689993459777
+  },
+  "byYear": {
+   "2009": {
+    "gradable": 21,
+    "matches": 21,
+    "mismatches": 0,
+    "notGradable": 4,
+    "total": 25,
+    "matchShare": 1
+   },
+   "2010": {
+    "gradable": 353,
+    "matches": 349,
+    "mismatches": 4,
+    "notGradable": 87,
+    "total": 440,
+    "matchShare": 0.9886685552407932
+   },
+   "2011": {
+    "gradable": 1392,
+    "matches": 1356,
+    "mismatches": 36,
+    "notGradable": 261,
+    "total": 1653,
+    "matchShare": 0.9741379310344828
+   },
+   "2012": {
+    "gradable": 2314,
+    "matches": 2278,
+    "mismatches": 36,
+    "notGradable": 675,
+    "total": 2989,
+    "matchShare": 0.9844425237683665
+   },
+   "2013": {
+    "gradable": 2488,
+    "matches": 2408,
+    "mismatches": 80,
+    "notGradable": 656,
+    "total": 3144,
+    "matchShare": 0.9678456591639871
+   },
+   "2014": {
+    "gradable": 2468,
+    "matches": 2420,
+    "mismatches": 48,
+    "notGradable": 689,
+    "total": 3157,
+    "matchShare": 0.9805510534846029
+   },
+   "2015": {
+    "gradable": 2444,
+    "matches": 2381,
+    "mismatches": 63,
+    "notGradable": 1062,
+    "total": 3506,
+    "matchShare": 0.9742225859247136
+   },
+   "2016": {
+    "gradable": 2644,
+    "matches": 2615,
+    "mismatches": 29,
+    "notGradable": 850,
+    "total": 3494,
+    "matchShare": 0.9890317700453858
+   },
+   "2017": {
+    "gradable": 2513,
+    "matches": 2465,
+    "mismatches": 48,
+    "notGradable": 1099,
+    "total": 3612,
+    "matchShare": 0.9808993235177079
+   },
+   "2018": {
+    "gradable": 2043,
+    "matches": 2013,
+    "mismatches": 30,
+    "notGradable": 914,
+    "total": 2957,
+    "matchShare": 0.9853157121879589
+   },
+   "2019": {
+    "gradable": 2350,
+    "matches": 2297,
+    "mismatches": 53,
+    "notGradable": 962,
+    "total": 3312,
+    "matchShare": 0.9774468085106383
+   },
+   "2020": {
+    "gradable": 2410,
+    "matches": 2393,
+    "mismatches": 17,
+    "notGradable": 1201,
+    "total": 3611,
+    "matchShare": 0.9929460580912863
+   },
+   "2021": {
+    "gradable": 2468,
+    "matches": 2455,
+    "mismatches": 13,
+    "notGradable": 922,
+    "total": 3390,
+    "matchShare": 0.9947325769854133
+   },
+   "2022": {
+    "gradable": 2673,
+    "matches": 2549,
+    "mismatches": 124,
+    "notGradable": 945,
+    "total": 3618,
+    "matchShare": 0.953610175832398
+   },
+   "2023": {
+    "gradable": 2873,
+    "matches": 2743,
+    "mismatches": 130,
+    "notGradable": 922,
+    "total": 3795,
+    "matchShare": 0.9547511312217195
+   },
+   "2024": {
+    "gradable": 2754,
+    "matches": 2615,
+    "mismatches": 139,
+    "notGradable": 1250,
+    "total": 4004,
+    "matchShare": 0.9495279593318809
+   },
+   "2025": {
+    "gradable": 2790,
+    "matches": 2654,
+    "mismatches": 136,
+    "notGradable": 1229,
+    "total": 4019,
+    "matchShare": 0.9512544802867383
+   },
+   "2026": {
+    "gradable": 2756,
+    "matches": 2572,
+    "mismatches": 184,
+    "notGradable": 1019,
+    "total": 3775,
+    "matchShare": 0.9332365747460087
+   }
+  },
+  "byCompany": {
+   "AAL": {
+    "gradable": 2366,
+    "matches": 2330,
+    "mismatches": 36,
+    "notGradable": 653,
+    "total": 3019,
+    "matchShare": 0.9847844463229078
+   },
+   "ARW": {
+    "gradable": 4013,
+    "matches": 3999,
+    "mismatches": 14,
+    "notGradable": 898,
+    "total": 4911,
+    "matchShare": 0.9965113381510092
+   },
+   "AVT": {
+    "gradable": 186,
+    "matches": 176,
+    "mismatches": 10,
+    "notGradable": 64,
+    "total": 250,
+    "matchShare": 0.946236559139785
+   },
+   "AWI": {
+    "gradable": 629,
+    "matches": 621,
+    "mismatches": 8,
+    "notGradable": 310,
+    "total": 939,
+    "matchShare": 0.9872813990461049
+   },
+   "BC": {
+    "gradable": 3326,
+    "matches": 3251,
+    "mismatches": 75,
+    "notGradable": 476,
+    "total": 3802,
+    "matchShare": 0.9774503908598917
+   },
+   "BIO": {
+    "gradable": 2896,
+    "matches": 2781,
+    "mismatches": 115,
+    "notGradable": 499,
+    "total": 3395,
+    "matchShare": 0.9602900552486188
+   },
+   "CACI": {
+    "gradable": 3438,
+    "matches": 3426,
+    "mismatches": 12,
+    "notGradable": 518,
+    "total": 3956,
+    "matchShare": 0.9965095986038395
+   },
+   "CAG": {
+    "gradable": 2307,
+    "matches": 2276,
+    "mismatches": 31,
+    "notGradable": 515,
+    "total": 2822,
+    "matchShare": 0.9865626354573038
+   },
+   "CBSH": {
+    "gradable": 4344,
+    "matches": 3696,
+    "mismatches": 648,
+    "notGradable": 490,
+    "total": 4834,
+    "matchShare": 0.850828729281768
+   },
+   "CHDN": {
+    "gradable": 3032,
+    "matches": 2988,
+    "mismatches": 44,
+    "notGradable": 734,
+    "total": 3766,
+    "matchShare": 0.9854881266490765
+   },
+   "CHE": {
+    "gradable": 4988,
+    "matches": 4967,
+    "mismatches": 21,
+    "notGradable": 513,
+    "total": 5501,
+    "matchShare": 0.9957898957497995
+   },
+   "CNA": {
+    "gradable": 744,
+    "matches": 736,
+    "mismatches": 8,
+    "notGradable": 169,
+    "total": 913,
+    "matchShare": 0.989247311827957
+   },
+   "CPB": {
+    "gradable": 90,
+    "matches": 90,
+    "mismatches": 0,
+    "notGradable": 37,
+    "total": 127,
+    "matchShare": 1
+   },
+   "CRS": {
+    "gradable": 1724,
+    "matches": 1710,
+    "mismatches": 14,
+    "notGradable": 2307,
+    "total": 4031,
+    "matchShare": 0.9918793503480279
+   },
+   "HRB": {
+    "gradable": 757,
+    "matches": 756,
+    "mismatches": 1,
+    "notGradable": 273,
+    "total": 1030,
+    "matchShare": 0.9986789960369881
+   },
+   "LNG": {
+    "gradable": 99,
+    "matches": 99,
+    "mismatches": 0,
+    "notGradable": 3278,
+    "total": 3377,
+    "matchShare": 1
+   },
+   "MTZ": {
+    "gradable": 548,
+    "matches": 524,
+    "mismatches": 24,
+    "notGradable": 1994,
+    "total": 2542,
+    "matchShare": 0.9562043795620438
+   },
+   "TAP": {
+    "gradable": 4151,
+    "matches": 4112,
+    "mismatches": 39,
+    "notGradable": 631,
+    "total": 4782,
+    "matchShare": 0.9906046735726332
+   },
+   "UHAL": {
+    "gradable": 46,
+    "matches": 46,
+    "mismatches": 0,
+    "notGradable": 342,
+    "total": 388,
+    "matchShare": 1
+   },
+   "UNM": {
+    "gradable": 70,
+    "matches": 0,
+    "mismatches": 70,
+    "notGradable": 46,
+    "total": 116,
+    "matchShare": 0
+   }
+  },
+  "mismatchPatterns": [
+   {
+    "pattern": "income|value_mismatch|IncomeTaxExpenseBenefit",
+    "count": 36,
+    "example": {
+     "valueId": "12208|0000012208-11-000057|income|12208\\000001220811000057.ex-bio-8k8022011xex991.htm|0|15|0",
+     "ticker": "BIO",
+     "releaseAccession": "0000012208-11-000057",
+     "rowLabel": "Provision for income taxes",
+     "releaseValue": -17797000,
+     "comparisons": [
+      {
+       "concept": "IncomeTaxExpenseBenefit",
+       "factValue": 17797000,
+       "factAccession": "0000012208-11-000059",
+       "factFiled": "2011-08-04",
+       "match": false
+      }
+     ]
+    }
+   },
+   {
+    "pattern": "income|value_mismatch|ProfitLoss",
+    "count": 32,
+    "example": {
+     "valueId": "12208|0000012208-13-000004|income|12208\\000001220813000004.ex-bio-8k2262013xex991.htm|9|16|2",
+     "ticker": "BIO",
+     "releaseAccession": "0000012208-13-000004",
+     "rowLabel": "Net income including noncontrolling interests",
+     "releaseValue": 169303000,
+     "comparisons": [
+      {
+       "concept": "ProfitLoss",
+       "factValue": 163847000,
+       "factAccession": "0000012208-13-000007",
+       "factFiled": "2013-03-18",
+       "match": false
+      }
+     ]
+    }
+   },
+   {
+    "pattern": "income|value_mismatch|GainLossOnInvestments",
+    "count": 31,
+    "example": {
+     "valueId": "5513|0000005513-17-000069|income|5513\\000000551317000069.ex-unm06302017exhibit992.htm|8|13|0",
+     "ticker": "UNM",
+     "releaseAccession": "0000005513-17-000069",
+     "rowLabel": "Large Case Market",
+     "releaseValue": 8400000,
+     "comparisons": [
+      {
+       "concept": "GainLossOnInvestments",
+       "factValue": 8100000,
+       "factAccession": "0000005513-17-000071",
+       "factFiled": "2017-07-28",
+       "match": false
+      }
+     ]
+    }
+   },
+   {
+    "pattern": "income|value_mismatch|NetIncomeLoss",
+    "count": 30,
+    "example": {
+     "valueId": "12208|0000012208-13-000004|income|12208\\000001220813000004.ex-bio-8k2262013xex991.htm|9|18|2",
+     "ticker": "BIO",
+     "releaseAccession": "0000012208-13-000004",
+     "rowLabel": "Net income attributable to Bio-Rad",
+     "releaseValue": 169234000,
+     "comparisons": [
+      {
+       "concept": "NetIncomeLoss",
+       "factValue": 163778000,
+       "factAccession": "0000012208-13-000007",
+       "factFiled": "2013-03-18",
+       "match": false
+      }
+     ]
+    }
+   },
+   {
+    "pattern": "income|value_mismatch|ComprehensiveIncomeNetOfTaxAttributableToNoncontrollingInterest,NetIncomeLossAttributableToNoncontrollingInterest",
+    "count": 29,
+    "example": {
+     "valueId": "22356|0000022356-14-000038|income|22356\\000002235614000038.ex-cbsh09302014ex991.htm|8|21|1",
+     "ticker": "CBSH",
+     "releaseAccession": "0000022356-14-000038",
+     "rowLabel": "Net impairment losses recognized in earnings",
+     "releaseValue": -371000,
+     "comparisons": [
+      {
+       "concept": "ComprehensiveIncomeNetOfTaxAttributableToNoncontrollingInterest",
+       "factValue": 836000,
+       "factAccession": "0000022356-14-000042",
+       "factFiled": "2014-11-06",
+       "match": false
+      },
+      {
+       "concept": "NetIncomeLossAttributableToNoncontrollingInterest",
+       "factValue": 836000,
+       "factAccession": "0000022356-14-000042",
+       "factFiled": "2014-11-06",
+       "match": false
+      }
+     ]
+    }
+   },
+   {
+    "pattern": "income|value_mismatch|NoninterestExpense",
+    "count": 29,
+    "example": {
+     "valueId": "22356|0000022356-12-000033|income|22356\\000002235612000033.ex-cbsh6302012ex991.htm|7|34|1",
+     "ticker": "CBSH",
+     "releaseAccession": "0000022356-12-000033",
+     "rowLabel": "Total non-interest expense",
+     "releaseValue": 150650000,
+     "comparisons": [
+      {
+       "concept": "NoninterestExpense",
+       "factValue": 156340000,
+       "factAccession": "0000022356-12-000041",
+       "factFiled": "2012-08-06",
+       "match": false
+      }
+     ]
+    }
+   },
+   {
+    "pattern": "income|value_mismatch|BrokerageCommissionsRevenue",
+    "count": 28,
+    "example": {
+     "valueId": "22356|0000022356-15-000017|income|22356\\000002235615000017.ex-cbsh3312015ex991.htm|9|13|1",
+     "ticker": "CBSH",
+     "releaseAccession": "0000022356-15-000017",
+     "rowLabel": "Capital market fees",
+     "releaseValue": 3002000,
+     "comparisons": [
+      {
+       "concept": "BrokerageCommissionsRevenue",
+       "factValue": 3188000,
+       "factAccession": "0000022356-15-000025",
+       "factFiled": "2015-05-07",
+       "match": false
+      }
+     ]
+    }
+   },
+   {
+    "pattern": "balance|value_mismatch|Assets,LiabilitiesAndStockholdersEquity",
+    "count": 27,
+    "example": {
+     "valueId": "6201|0000006201-19-000006|balance|6201\\000000620119000006.ex-a8kerexhibit991q4-18.htm|55|27|0",
+     "ticker": "AAL",
+     "releaseAccession": "0000006201-19-000006",
+     "rowLabel": "Total assets",
+     "releaseValue": 60792000000,
+     "comparisons": [
+      {
+       "concept": "Assets",
+       "factValue": 60580000000,
+       "factAccession": "0000006201-19-000009",
+       "factFiled": "2019-02-25",
+       "match": false
+      },
+      {
+       "concept": "LiabilitiesAndStockholdersEquity",
+       "factValue": 60580000000,
+       "factAccession": "0000006201-19-000009",
+       "factFiled": "2019-02-25",
+       "match": false
+      }
+     ]
+    }
+   },
+   {
+    "pattern": "income|value_mismatch|EquipmentExpense",
+    "count": 27,
+    "example": {
+     "valueId": "22356|0000022356-22-000003|income|22356\\000002235622000003.ex-cbsh12312021ex991.htm|2|26|0",
+     "ticker": "CBSH",
+     "releaseAccession": "0000022356-22-000003",
+     "rowLabel": "Equipment",
+     "releaseValue": 4691000,
+     "comparisons": [
+      {
+       "concept": "EquipmentExpense",
+       "factValue": 18089000,
+       "factAccession": "0000022356-22-000014",
+       "factFiled": "2022-02-23",
+       "match": false
+      }
+     ]
+    }
+   },
+   {
+    "pattern": "income|value_mismatch|IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest",
+    "count": 27,
+    "example": {
+     "valueId": "6201|0000006201-18-000026|income|6201\\000000620118000026.ex-a8kerexhibit991q2-18.htm|28|14|0",
+     "ticker": "AAL",
+     "releaseAccession": "0000006201-18-000026",
+     "rowLabel": "Other",
+     "releaseValue": 1328000000,
+     "comparisons": [
+      {
+       "concept": "IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest",
+       "factValue": 769000000,
+       "factAccession": "0000006201-18-000027",
+       "factFiled": "2018-07-26",
+       "match": false
+      }
+     ]
+    }
+   },
+   {
+    "pattern": "income|value_mismatch|InformationTechnologyAndDataProcessing",
+    "count": 27,
+    "example": {
+     "valueId": "22356|0000022356-22-000003|income|22356\\000002235622000003.ex-cbsh12312021ex991.htm|2|28|0",
+     "ticker": "CBSH",
+     "releaseAccession": "0000022356-22-000003",
+     "rowLabel": "Data processing and software",
+     "releaseValue": 25777000,
+     "comparisons": [
+      {
+       "concept": "InformationTechnologyAndDataProcessing",
+       "factValue": 101792000,
+       "factAccession": "0000022356-22-000014",
+       "factFiled": "2022-02-23",
+       "match": false
+      }
+     ]
+    }
+   },
+   {
+    "pattern": "income|value_mismatch|InterestAndDividendIncomeOperating",
+    "count": 27,
+    "example": {
+     "valueId": "22356|0000022356-22-000003|income|22356\\000002235622000003.ex-cbsh12312021ex991.htm|2|3|0",
+     "ticker": "CBSH",
+     "releaseAccession": "0000022356-22-000003",
+     "rowLabel": "Interest income",
+     "releaseValue": 210479000,
+     "comparisons": [
+      {
+       "concept": "InterestAndDividendIncomeOperating",
+       "factValue": 848290000,
+       "factAccession": "0000022356-22-000014",
+       "factFiled": "2022-02-23",
+       "match": false
+      }
+     ]
+    }
+   },
+   {
+    "pattern": "income|value_mismatch|InterestIncomeExpenseAfterProvisionForLoanLoss",
+    "count": 27,
+    "example": {
+     "valueId": "22356|0000022356-22-000003|income|22356\\000002235622000003.ex-cbsh12312021ex991.htm|2|7|0",
+     "ticker": "CBSH",
+     "releaseAccession": "0000022356-22-000003",
+     "rowLabel": "Net interest income after credit losses",
+     "releaseValue": 214711000,
+     "comparisons": [
+      {
+       "concept": "InterestIncomeExpenseAfterProvisionForLoanLoss",
+       "factValue": 901750000,
+       "factAccession": "0000022356-22-000014",
+       "factFiled": "2022-02-23",
+       "match": false
+      }
+     ]
+    }
+   },
+   {
+    "pattern": "income|value_mismatch|InterestIncomeExpenseNet",
+    "count": 27,
+    "example": {
+     "valueId": "22356|0000022356-22-000003|income|22356\\000002235622000003.ex-cbsh12312021ex991.htm|2|5|0",
+     "ticker": "CBSH",
+     "releaseAccession": "0000022356-22-000003",
+     "rowLabel": "Net interest income",
+     "releaseValue": 207657000,
+     "comparisons": [
+      {
+       "concept": "InterestIncomeExpenseNet",
+       "factValue": 835424000,
+       "factAccession": "0000022356-22-000014",
+       "factFiled": "2022-02-23",
+       "match": false
+      }
+     ]
+    }
+   },
+   {
+    "pattern": "income|value_mismatch|LaborAndRelatedExpense",
+    "count": 27,
+    "example": {
+     "valueId": "22356|0000022356-22-000003|income|22356\\000002235622000003.ex-cbsh12312021ex991.htm|2|24|0",
+     "ticker": "CBSH",
+     "releaseAccession": "0000022356-22-000003",
+     "rowLabel": "Salaries and employee benefits",
+     "releaseValue": 132640000,
+     "comparisons": [
+      {
+       "concept": "LaborAndRelatedExpense",
+       "factValue": 525248000,
+       "factAccession": "0000022356-22-000014",
+       "factFiled": "2022-02-23",
+       "match": false
+      }
+     ]
+    }
+   },
+   {
+    "pattern": "income|value_mismatch|MarketingExpense",
+    "count": 27,
+    "example": {
+     "valueId": "22356|0000022356-22-000003|income|22356\\000002235622000003.ex-cbsh12312021ex991.htm|2|29|0",
+     "ticker": "CBSH",
+     "releaseAccession": "0000022356-22-000003",
+     "rowLabel": "Marketing",
+     "releaseValue": 5395000,
+     "comparisons": [
+      {
+       "concept": "MarketingExpense",
+       "factValue": 21856000,
+       "factAccession": "0000022356-22-000014",
+       "factFiled": "2022-02-23",
+       "match": false
+      }
+     ]
+    }
+   },
+   {
+    "pattern": "income|value_mismatch|NoninterestIncome",
+    "count": 27,
+    "example": {
+     "valueId": "22356|0000022356-22-000003|income|22356\\000002235622000003.ex-cbsh12312021ex991.htm|2|16|0",
+     "ticker": "CBSH",
+     "releaseAccession": "0000022356-22-000003",
+     "rowLabel": "Total non-interest income",
+     "releaseValue": 147699000,
+     "comparisons": [
+      {
+       "concept": "NoninterestIncome",
+       "factValue": 560393000,
+       "factAccession": "0000022356-22-000014",
+       "factFiled": "2022-02-23",
+       "match": false
+      }
+     ]
+    }
+   },
+   {
+    "pattern": "income|value_mismatch|NoninterestIncomeOther",
+    "count": 27,
+    "example": {
+     "valueId": "22356|0000022356-22-000003|income|22356\\000002235622000003.ex-cbsh12312021ex991.htm|2|12|0",
+     "ticker": "CBSH",
+     "releaseAccession": "0000022356-22-000003",
+     "rowLabel": "Capital market fees",
+     "releaseValue": 3841000,
+     "comparisons": [
+      {
+       "concept": "NoninterestIncomeOther",
+       "factValue": 15943000,
+       "factAccession": "0000022356-22-000014",
+       "factFiled": "2022-02-23",
+       "match": false
+      }
+     ]
+    }
+   },
+   {
+    "pattern": "income|value_mismatch|NoninterestIncomeOtherOperatingIncome",
+    "count": 27,
+    "example": {
+     "valueId": "22356|0000022356-22-000003|income|22356\\000002235622000003.ex-cbsh12312021ex991.htm|2|15|0",
+     "ticker": "CBSH",
+     "releaseAccession": "0000022356-22-000003",
+     "rowLabel": "Other",
+     "releaseValue": 14573000,
+     "comparisons": [
+      {
+       "concept": "NoninterestIncomeOtherOperatingIncome",
+       "factValue": 43033000,
+       "factAccession": "0000022356-22-000014",
+       "factFiled": "2022-02-23",
+       "match": false
+      }
+     ]
+    }
+   },
+   {
+    "pattern": "income|value_mismatch|OccupancyNet",
+    "count": 27,
+    "example": {
+     "valueId": "22356|0000022356-22-000003|income|22356\\000002235622000003.ex-cbsh12312021ex991.htm|2|25|0",
+     "ticker": "CBSH",
+     "releaseAccession": "0000022356-22-000003",
+     "rowLabel": "Net occupancy",
+     "releaseValue": 12308000,
+     "comparisons": [
+      {
+       "concept": "OccupancyNet",
+       "factValue": 48185000,
+       "factAccession": "0000022356-22-000014",
+       "factFiled": "2022-02-23",
+       "match": false
+      }
+     ]
+    }
+   },
+   {
+    "pattern": "income|value_mismatch|OtherNoninterestExpense",
+    "count": 24,
+    "example": {
+     "valueId": "22356|0000022356-22-000003|income|22356\\000002235622000003.ex-cbsh12312021ex991.htm|2|34|0",
+     "ticker": "CBSH",
+     "releaseAccession": "0000022356-22-000003",
+     "rowLabel": "Other",
+     "releaseValue": 18341000,
+     "comparisons": [
+      {
+       "concept": "OtherNoninterestExpense",
+       "factValue": 73613000,
+       "factAccession": "0000022356-22-000014",
+       "factFiled": "2022-02-23",
+       "match": false
+      }
+     ]
+    }
+   },
+   {
+    "pattern": "income|value_mismatch|SalesRevenueGoodsNet",
+    "count": 20,
+    "example": {
+     "valueId": "24545|0001157523-13-002417|income|24545\\000115752313002417.ex-a50626256_ex991.htm|9|11|0",
+     "ticker": "TAP",
+     "releaseAccession": "0001157523-13-002417",
+     "rowLabel": "Sales",
+     "releaseValue": 1184800000,
+     "comparisons": [
+      {
+       "concept": "SalesRevenueGoodsNet",
+       "factValue": 828500000,
+       "factAccession": "0000024545-13-000009",
+       "factFiled": "2013-05-07",
+       "match": false
+      }
+     ]
+    }
+   },
+   {
+    "pattern": "income|value_mismatch|OtherNonoperatingIncomeExpense",
+    "count": 17,
+    "example": {
+     "valueId": "12208|0000012208-11-000057|income|12208\\000001220811000057.ex-bio-8k8022011xex991.htm|0|13|0",
+     "ticker": "BIO",
+     "releaseAccession": "0000012208-11-000057",
+     "rowLabel": "Other income, net",
+     "releaseValue": -4418000,
+     "comparisons": [
+      {
+       "concept": "OtherNonoperatingIncomeExpense",
+       "factValue": 4418000,
+       "factAccession": "0000012208-11-000059",
+       "factFiled": "2011-08-04",
+       "match": false
+      }
+     ]
+    }
+   },
+   {
+    "pattern": "income|value_mismatch|EarningsPerShareBasic,EarningsPerShareDiluted",
+    "count": 16,
+    "example": {
+     "valueId": "22356|0000022356-22-000049|income|22356\\000002235622000049.ex-cbsh9302022ex991.htm|2|43|0",
+     "ticker": "CBSH",
+     "releaseAccession": "0000022356-22-000049",
+     "rowLabel": "Net income per common share — basic",
+     "releaseValue": 1.03,
+     "comparisons": [
+      {
+       "concept": "EarningsPerShareBasic",
+       "factValue": 2.96,
+       "factAccession": "0000022356-22-000051",
+       "factFiled": "2022-11-04",
+       "match": false
+      },
+      {
+       "concept": "EarningsPerShareDiluted",
+       "factValue": 2.95,
+       "factAccession": "0000022356-22-000051",
+       "factFiled": "2022-11-04",
+       "match": false
+      }
+     ]
+    }
+   },
+   {
+    "pattern": "income|value_mismatch|FederalDepositInsuranceCorporationPremiumExpense",
+    "count": 16,
+    "example": {
+     "valueId": "22356|0000022356-24-000044|income|22356\\000002235624000044.ex-cbsh6302024ex991.htm|2|27|0",
+     "ticker": "CBSH",
+     "releaseAccession": "0000022356-24-000044",
+     "rowLabel": "Deposit insurance",
+     "releaseValue": 2354000,
+     "comparisons": [
+      {
+       "concept": "FederalDepositInsuranceCorporationPremiumExpense",
+       "factValue": 10371000,
+       "factAccession": "0000022356-24-000047",
+       "factFiled": "2024-08-06",
+       "match": false
+      }
+     ]
+    }
+   },
+   {
+    "pattern": "income|value_mismatch|InterestExpense",
+    "count": 16,
+    "example": {
+     "valueId": "6201|0001193125-14-277904|income|6201\\000119312514277904.ex-d763400dex991.htm|25|7|0",
+     "ticker": "AAL",
+     "releaseAccession": "0001193125-14-277904",
+     "rowLabel": "Cargo",
+     "releaseValue": 221000000,
+     "comparisons": [
+      {
+       "concept": "InterestExpense",
+       "factValue": 214000000,
+       "factAccession": "0000006201-14-000014",
+       "factFiled": "2014-07-24",
+       "match": false
+      }
+     ]
+    }
+   },
+   {
+    "pattern": "balance|value_mismatch|OtherLiabilitiesNoncurrent",
+    "count": 15,
+    "example": {
+     "valueId": "6201|0000006201-19-000006|balance|6201\\000000620119000006.ex-a8kerexhibit991q4-18.htm|55|44|0",
+     "ticker": "AAL",
+     "releaseAccession": "0000006201-19-000006",
+     "rowLabel": "Other liabilities",
+     "releaseValue": 1389000000,
+     "comparisons": [
+      {
+       "concept": "OtherLiabilitiesNoncurrent",
+       "factValue": 1393000000,
+       "factAccession": "0000006201-19-000009",
+       "factFiled": "2019-02-25",
+       "match": false
+      }
+     ]
+    }
+   },
+   {
+    "pattern": "income|value_mismatch|ProvisionForLoanAndLeaseLosses",
+    "count": 15,
+    "example": {
+     "valueId": "22356|0000022356-22-000003|income|22356\\000002235622000003.ex-cbsh12312021ex991.htm|2|6|0",
+     "ticker": "CBSH",
+     "releaseAccession": "0000022356-22-000003",
+     "rowLabel": "Provision for credit losses",
+     "releaseValue": -7054000,
+     "comparisons": [
+      {
+       "concept": "ProvisionForLoanAndLeaseLosses",
+       "factValue": -66326000,
+       "factAccession": "0000022356-22-000014",
+       "factFiled": "2022-02-23",
+       "match": false
+      }
+     ]
+    }
+   },
+   {
+    "pattern": "balance|value_mismatch|LiabilitiesCurrent",
+    "count": 14,
+    "example": {
+     "valueId": "6201|0000006201-19-000006|balance|6201\\000000620119000006.ex-a8kerexhibit991q4-18.htm|55|38|0",
+     "ticker": "AAL",
+     "releaseAccession": "0000006201-19-000006",
+     "rowLabel": "Total current liabilities",
+     "releaseValue": 18110000000,
+     "comparisons": [
+      {
+       "concept": "LiabilitiesCurrent",
+       "factValue": 18096000000,
+       "factAccession": "0000006201-19-000009",
+       "factFiled": "2019-02-25",
+       "match": false
+      }
+     ]
+    }
+   },
+   {
+    "pattern": "income|value_mismatch|DeferredIncomeTaxExpenseBenefit",
+    "count": 14,
+    "example": {
+     "valueId": "5513|0000005513-15-000018|income|5513\\000000551315000018.ex-unm03312015exhibit992.htm|8|5|0",
+     "ticker": "UNM",
+     "releaseAccession": "0000005513-15-000018",
+     "rowLabel": "Group Long-term Disability",
+     "releaseValue": 10600000,
+     "comparisons": [
+      {
+       "concept": "DeferredIncomeTaxExpenseBenefit",
+       "factValue": 49500000,
+       "factAccession": "0000005513-15-000020",
+       "factFiled": "2015-04-30",
+       "match": false
+      }
+     ]
+    }
+   }
+  ],
+  "notGradableReasons": {
+   "fourth_quarter_three_month": 2615,
+   "incomplete_concept_coverage": 1112,
+   "missing_printed_value": 972,
+   "mixed_sign_convention": 174,
+   "no_such_fact": 1631,
+   "release_not_paired": 8243
+  }
+ },
+ "golden": {
+  "total": 113,
+  "passed": 0,
+  "failed": [
+   {
+    "document": "AAPL26",
+    "statement": "income",
+    "label": "Total net sales",
+    "months": 3,
+    "periodEnd": "2026-09-26",
+    "value": 114477000000
+   },
+   {
+    "document": "AAPL26",
+    "statement": "income",
+    "label": "Total net sales",
+    "months": 3,
+    "periodEnd": "2025-09-27",
+    "value": 102466000000
+   },
+   {
+    "document": "AAPL26",
+    "statement": "income",
+    "label": "Total net sales",
+    "months": 12,
+    "periodEnd": "2026-09-26",
+    "value": 478834000000
+   },
+   {
+    "document": "AAPL26",
+    "statement": "income",
+    "label": "Total net sales",
+    "months": 12,
+    "periodEnd": "2025-09-27",
+    "value": 416161000000
+   },
+   {
+    "document": "AAPL26",
+    "statement": "income",
+    "label": "Operating income",
+    "months": 3,
+    "periodEnd": "2026-09-26",
+    "value": 35631000000
+   },
+   {
+    "document": "AAPL26",
+    "statement": "income",
+    "label": "Operating income",
+    "months": 12,
+    "periodEnd": "2026-09-26",
+    "value": 158063000000
+   },
+   {
+    "document": "AAPL26",
+    "statement": "income",
+    "label": "Net income",
+    "months": 3,
+    "periodEnd": "2026-09-26",
+    "value": 30711000000
+   },
+   {
+    "document": "AAPL26",
+    "statement": "income",
+    "label": "Net income",
+    "months": 12,
+    "periodEnd": "2026-09-26",
+    "value": 132175000000
+   },
+   {
+    "document": "AAPL26",
+    "statement": "income",
+    "label": "Net income",
+    "months": 12,
+    "periodEnd": "2025-09-27",
+    "value": 112010000000
+   },
+   {
+    "document": "AAPL26",
+    "statement": "income",
+    "label": "Diluted",
+    "months": 3,
+    "periodEnd": "2026-09-26",
+    "value": 2.1,
+    "headingContains": "Earnings per share",
+    "perShare": true
+   },
+   {
+    "document": "AAPL26",
+    "statement": "income",
+    "label": "Diluted",
+    "months": 12,
+    "periodEnd": "2026-09-26",
+    "value": 8.98,
+    "headingContains": "Earnings per share",
+    "perShare": true
+   },
+   {
+    "document": "AAPL26",
+    "statement": "income",
+    "label": "Diluted",
+    "months": 3,
+    "periodEnd": "2026-09-26",
+    "value": 14630318000,
+    "headingContains": "Shares used in computing earnings per share"
+   },
+   {
+    "document": "AAPL26",
+    "statement": "balance",
+    "label": "Cash and cash equivalents",
+    "months": 0,
+    "periodEnd": "2026-09-26",
+    "value": 36305000000
+   },
+   {
+    "document": "AAPL26",
+    "statement": "balance",
+    "label": "Cash and cash equivalents",
+    "months": 0,
+    "periodEnd": "2025-09-27",
+    "value": 35934000000
+   },
+   {
+    "document": "AAPL26",
+    "statement": "balance",
+    "label": "Total assets",
+    "months": 0,
+    "periodEnd": "2026-09-26",
+    "value": 404548000000
+   },
+   {
+    "document": "AAPL26",
+    "statement": "balance",
+    "label": "Total assets",
+    "months": 0,
+    "periodEnd": "2025-09-27",
+    "value": 359241000000
+   },
+   {
+    "document": "AAPL26",
+    "statement": "balance",
+    "label": "Total liabilities",
+    "months": 0,
+    "periodEnd": "2026-09-26",
+    "value": 292455000000
+   },
+   {
+    "document": "AAPL26",
+    "statement": "balance",
+    "label": "Total shareholders’ equity",
+    "months": 0,
+    "periodEnd": "2026-09-26",
+    "value": 112093000000
+   },
+   {
+    "document": "AAPL26",
+    "statement": "cashflow",
+    "label": "Cash generated by operating activities",
+    "months": 12,
+    "periodEnd": "2026-09-26",
+    "value": 145097000000
+   },
+   {
+    "document": "AAPL26",
+    "statement": "cashflow",
+    "label": "Cash generated by operating activities",
+    "months": 12,
+    "periodEnd": "2025-09-27",
+    "value": 111482000000
+   },
+   {
+    "document": "AAPL26",
+    "statement": "cashflow",
+    "label": "Payments for acquisition of property, plant and equipment",
+    "months": 12,
+    "periodEnd": "2026-09-26",
+    "value": -9041000000
+   },
+   {
+    "document": "NVDA26",
+    "statement": "income",
+    "label": "Revenue",
+    "months": 3,
+    "periodEnd": "2026-07-26",
+    "value": 96221000000
+   },
+   {
+    "document": "NVDA26",
+    "statement": "income",
+    "label": "Revenue",
+    "months": 3,
+    "periodEnd": "2025-07-27",
+    "value": 46743000000
+   },
+   {
+    "document": "NVDA26",
+    "statement": "income",
+    "label": "Revenue",
+    "months": 6,
+    "periodEnd": "2026-07-26",
+    "value": 177837000000
+   },
+   {
+    "document": "NVDA26",
+    "statement": "income",
+    "label": "Revenue",
+    "months": 6,
+    "periodEnd": "2025-07-27",
+    "value": 90805000000
+   },
+   {
+    "document": "NVDA26",
+    "statement": "income",
+    "label": "Operating income",
+    "months": 3,
+    "periodEnd": "2026-07-26",
+    "value": 63734000000
+   },
+   {
+    "document": "NVDA26",
+    "statement": "income",
+    "label": "Net income",
+    "months": 3,
+    "periodEnd": "2026-07-26",
+    "value": 59688000000
+   },
+   {
+    "document": "NVDA26",
+    "statement": "income",
+    "label": "Net income",
+    "months": 6,
+    "periodEnd": "2026-07-26",
+    "value": 118010000000
+   },
+   {
+    "document": "NVDA26",
+    "statement": "income",
+    "label": "Diluted",
+    "months": 3,
+    "periodEnd": "2026-07-26",
+    "value": 2.46,
+    "headingContains": "Net income per share",
+    "perShare": true
+   },
+   {
+    "document": "NVDA26",
+    "statement": "income",
+    "label": "Diluted",
+    "months": 6,
+    "periodEnd": "2026-07-26",
+    "value": 4.85,
+    "headingContains": "Net income per share",
+    "perShare": true
+   },
+   {
+    "document": "NVDA26",
+    "statement": "income",
+    "label": "Diluted",
+    "months": 3,
+    "periodEnd": "2026-07-26",
+    "value": 24285000000,
+    "headingContains": "Weighted average shares"
+   },
+   {
+    "document": "NVDA26",
+    "statement": "balance",
+    "label": "Cash and cash equivalents",
+    "months": 0,
+    "periodEnd": "2026-07-26",
+    "value": 22443000000
+   },
+   {
+    "document": "NVDA26",
+    "statement": "balance",
+    "label": "Cash and cash equivalents",
+    "months": 0,
+    "periodEnd": "2026-01-25",
+    "value": 10605000000
+   },
+   {
+    "document": "NVDA26",
+    "statement": "balance",
+    "label": "Total assets",
+    "months": 0,
+    "periodEnd": "2026-07-26",
+    "value": 320272000000
+   },
+   {
+    "document": "NVDA26",
+    "statement": "balance",
+    "label": "Total assets",
+    "months": 0,
+    "periodEnd": "2026-01-25",
+    "value": 206803000000
+   },
+   {
+    "document": "NVDA26",
+    "statement": "balance",
+    "label": "Total liabilities",
+    "months": 0,
+    "periodEnd": "2026-07-26",
+    "value": 91288000000
+   },
+   {
+    "document": "NVDA26",
+    "statement": "cashflow",
+    "label": "Net cash provided by operating activities",
+    "months": 3,
+    "periodEnd": "2026-07-26",
+    "value": 24077000000
+   },
+   {
+    "document": "NVDA26",
+    "statement": "cashflow",
+    "label": "Net cash provided by operating activities",
+    "months": 6,
+    "periodEnd": "2026-07-26",
+    "value": 74421000000
+   },
+   {
+    "document": "NVDA26",
+    "statement": "cashflow",
+    "label": "Purchases related to property and equipment and intangible assets",
+    "months": 6,
+    "periodEnd": "2026-07-26",
+    "value": -4434000000
+   },
+   {
+    "document": "NVDA26",
+    "statement": "cashflow",
+    "label": "Cash and cash equivalents at end of period",
+    "months": 6,
+    "periodEnd": "2026-07-26",
+    "value": 22443000000
+   },
+   {
+    "document": "BA26",
+    "statement": "income",
+    "label": "Total revenues",
+    "months": 3,
+    "periodEnd": "2026-09-30",
+    "value": 24188000000
+   },
+   {
+    "document": "BA26",
+    "statement": "income",
+    "label": "Total revenues",
+    "months": 3,
+    "periodEnd": "2025-09-30",
+    "value": 23270000000
+   },
+   {
+    "document": "BA26",
+    "statement": "income",
+    "label": "Total revenues",
+    "months": 9,
+    "periodEnd": "2026-09-30",
+    "value": 70965000000
+   },
+   {
+    "document": "BA26",
+    "statement": "income",
+    "label": "Total revenues",
+    "months": 9,
+    "periodEnd": "2025-09-30",
+    "value": 65515000000
+   },
+   {
+    "document": "BA26",
+    "statement": "income",
+    "label": "Earnings/(loss) from operations",
+    "months": 3,
+    "periodEnd": "2026-09-30",
+    "value": 354000000
+   },
+   {
+    "document": "BA26",
+    "statement": "income",
+    "label": "Earnings/(loss) from operations",
+    "months": 9,
+    "periodEnd": "2026-09-30",
+    "value": 958000000
+   },
+   {
+    "document": "BA26",
+    "statement": "income",
+    "label": "Net loss",
+    "months": 3,
+    "periodEnd": "2026-09-30",
+    "value": -116000000
+   },
+   {
+    "document": "BA26",
+    "statement": "income",
+    "label": "Net loss",
+    "months": 9,
+    "periodEnd": "2026-09-30",
+    "value": -551000000
+   },
+   {
+    "document": "BA26",
+    "statement": "income",
+    "label": "Diluted loss per share",
+    "months": 3,
+    "periodEnd": "2026-09-30",
+    "value": -0.26,
+    "perShare": true
+   },
+   {
+    "document": "BA26",
+    "statement": "income",
+    "label": "Diluted loss per share",
+    "months": 9,
+    "periodEnd": "2026-09-30",
+    "value": -1.04,
+    "perShare": true
+   },
+   {
+    "document": "BA26",
+    "statement": "balance",
+    "label": "Cash and cash equivalents",
+    "months": 0,
+    "periodEnd": "2026-09-30",
+    "value": 9498000000
+   },
+   {
+    "document": "BA26",
+    "statement": "balance",
+    "label": "Total assets",
+    "months": 0,
+    "periodEnd": "2026-09-30",
+    "value": 170739000000
+   },
+   {
+    "document": "BA26",
+    "statement": "balance",
+    "label": "Total assets",
+    "months": 0,
+    "periodEnd": "2025-12-31",
+    "value": 168235000000
+   },
+   {
+    "document": "BA26",
+    "statement": "balance",
+    "label": "Total liabilities",
+    "months": 0,
+    "periodEnd": "2026-09-30",
+    "value": 164177000000
+   },
+   {
+    "document": "BA26",
+    "statement": "balance",
+    "label": "Total shareholders' equity",
+    "months": 0,
+    "periodEnd": "2026-09-30",
+    "value": 6547000000
+   },
+   {
+    "document": "BA26",
+    "statement": "cashflow",
+    "label": "Net cash provided/(used) by operating activities",
+    "months": 9,
+    "periodEnd": "2026-09-30",
+    "value": 2681000000
+   },
+   {
+    "document": "BA26",
+    "statement": "cashflow",
+    "label": "Net cash provided/(used) by operating activities",
+    "months": 9,
+    "periodEnd": "2025-09-30",
+    "value": -266000000
+   },
+   {
+    "document": "BA26",
+    "statement": "cashflow",
+    "label": "Payments to acquire property, plant and equipment",
+    "months": 9,
+    "periodEnd": "2026-09-30",
+    "value": -3040000000
+   },
+   {
+    "document": "DASH26",
+    "statement": "income",
+    "label": "Revenue",
+    "months": 3,
+    "periodEnd": "2026-09-30",
+    "value": 4616000000
+   },
+   {
+    "document": "DASH26",
+    "statement": "income",
+    "label": "Revenue",
+    "months": 3,
+    "periodEnd": "2025-09-30",
+    "value": 3446000000
+   },
+   {
+    "document": "DASH26",
+    "statement": "income",
+    "label": "Revenue",
+    "months": 9,
+    "periodEnd": "2026-09-30",
+    "value": 13106000000
+   },
+   {
+    "document": "DASH26",
+    "statement": "income",
+    "label": "Revenue",
+    "months": 9,
+    "periodEnd": "2025-09-30",
+    "value": 9762000000
+   },
+   {
+    "document": "DASH26",
+    "statement": "income",
+    "label": "Net income including redeemable non-controlling interests",
+    "months": 3,
+    "periodEnd": "2026-09-30",
+    "value": 465000000
+   },
+   {
+    "document": "DASH26",
+    "statement": "income",
+    "label": "Net income attributable to DoorDash, Inc. common stockholders",
+    "months": 3,
+    "periodEnd": "2026-09-30",
+    "value": 466000000
+   },
+   {
+    "document": "DASH26",
+    "statement": "income",
+    "label": "Net income attributable to DoorDash, Inc. common stockholders",
+    "months": 3,
+    "periodEnd": "2025-09-30",
+    "value": 244000000
+   },
+   {
+    "document": "DASH26",
+    "statement": "income",
+    "label": "Diluted",
+    "months": 3,
+    "periodEnd": "2026-09-30",
+    "value": 1.06,
+    "headingContains": "Net income per share",
+    "perShare": true
+   },
+   {
+    "document": "DASH26",
+    "statement": "income",
+    "label": "Diluted",
+    "months": 3,
+    "periodEnd": "2025-09-30",
+    "value": 0.55,
+    "headingContains": "Net income per share",
+    "perShare": true
+   },
+   {
+    "document": "DASH26",
+    "statement": "balance",
+    "label": "Cash and cash equivalents",
+    "months": 0,
+    "periodEnd": "2026-09-30",
+    "value": 5053000000
+   },
+   {
+    "document": "DASH26",
+    "statement": "balance",
+    "label": "Cash and cash equivalents",
+    "months": 0,
+    "periodEnd": "2025-12-31",
+    "value": 4378000000
+   },
+   {
+    "document": "DASH26",
+    "statement": "balance",
+    "label": "Total assets",
+    "months": 0,
+    "periodEnd": "2026-09-30",
+    "value": 20580000000
+   },
+   {
+    "document": "DASH26",
+    "statement": "balance",
+    "label": "Total assets",
+    "months": 0,
+    "periodEnd": "2025-12-31",
+    "value": 19659000000
+   },
+   {
+    "document": "DASH26",
+    "statement": "balance",
+    "label": "Total liabilities",
+    "months": 0,
+    "periodEnd": "2026-09-30",
+    "value": 9853000000
+   },
+   {
+    "document": "DASH26",
+    "statement": "balance",
+    "label": "Total stockholders’ equity",
+    "months": 0,
+    "periodEnd": "2026-09-30",
+    "value": 10717000000
+   },
+   {
+    "document": "DASH26",
+    "statement": "cashflow",
+    "label": "Net cash provided by operating activities",
+    "months": 9,
+    "periodEnd": "2026-09-30",
+    "value": 2532000000
+   },
+   {
+    "document": "DASH26",
+    "statement": "cashflow",
+    "label": "Net cash provided by operating activities",
+    "months": 9,
+    "periodEnd": "2025-09-30",
+    "value": 2010000000
+   },
+   {
+    "document": "DASH26",
+    "statement": "cashflow",
+    "label": "Purchases of property and equipment",
+    "months": 9,
+    "periodEnd": "2026-09-30",
+    "value": -208000000
+   },
+   {
+    "document": "WMT26",
+    "statement": "income",
+    "label": "Net sales",
+    "months": 3,
+    "periodEnd": "2026-07-31",
+    "value": 186100000000
+   },
+   {
+    "document": "WMT26",
+    "statement": "income",
+    "label": "Net sales",
+    "months": 3,
+    "periodEnd": "2025-07-31",
+    "value": 175750000000
+   },
+   {
+    "document": "WMT26",
+    "statement": "income",
+    "label": "Net sales",
+    "months": 6,
+    "periodEnd": "2026-07-31",
+    "value": 361784000000
+   },
+   {
+    "document": "WMT26",
+    "statement": "income",
+    "label": "Net sales",
+    "months": 6,
+    "periodEnd": "2025-07-31",
+    "value": 339731000000
+   },
+   {
+    "document": "WMT26",
+    "statement": "income",
+    "label": "Total revenues",
+    "months": 3,
+    "periodEnd": "2026-07-31",
+    "value": 187937000000
+   },
+   {
+    "document": "WMT26",
+    "statement": "income",
+    "label": "Total revenues",
+    "months": 6,
+    "periodEnd": "2026-07-31",
+    "value": 365688000000
+   },
+   {
+    "document": "WMT26",
+    "statement": "income",
+    "label": "Operating income",
+    "months": 3,
+    "periodEnd": "2026-07-31",
+    "value": 9383000000
+   },
+   {
+    "document": "WMT26",
+    "statement": "income",
+    "label": "Consolidated net income",
+    "months": 3,
+    "periodEnd": "2026-07-31",
+    "value": 6529000000
+   },
+   {
+    "document": "WMT26",
+    "statement": "income",
+    "label": "Consolidated net income attributable to Walmart",
+    "months": 3,
+    "periodEnd": "2026-07-31",
+    "value": 6366000000
+   },
+   {
+    "document": "WMT26",
+    "statement": "income",
+    "label": "Consolidated net income attributable to Walmart",
+    "months": 6,
+    "periodEnd": "2026-07-31",
+    "value": 11696000000
+   },
+   {
+    "document": "WMT26",
+    "statement": "income",
+    "label": "Diluted net income per common share attributable to Walmart",
+    "months": 3,
+    "periodEnd": "2026-07-31",
+    "value": 0.8,
+    "perShare": true
+   },
+   {
+    "document": "WMT26",
+    "statement": "income",
+    "label": "Diluted net income per common share attributable to Walmart",
+    "months": 6,
+    "periodEnd": "2026-07-31",
+    "value": 1.46,
+    "perShare": true
+   },
+   {
+    "document": "WMT26",
+    "statement": "balance",
+    "label": "Cash and cash equivalents",
+    "months": 0,
+    "periodEnd": "2026-07-31",
+    "value": 11529000000
+   },
+   {
+    "document": "WMT26",
+    "statement": "balance",
+    "label": "Cash and cash equivalents",
+    "months": 0,
+    "periodEnd": "2026-01-31",
+    "value": 10727000000
+   },
+   {
+    "document": "WMT26",
+    "statement": "balance",
+    "label": "Total assets",
+    "months": 0,
+    "periodEnd": "2026-07-31",
+    "value": 293914000000
+   },
+   {
+    "document": "WMT26",
+    "statement": "balance",
+    "label": "Total assets",
+    "months": 0,
+    "periodEnd": "2026-01-31",
+    "value": 284668000000
+   },
+   {
+    "document": "WMT26",
+    "statement": "balance",
+    "label": "Total assets",
+    "months": 0,
+    "periodEnd": "2025-07-31",
+    "value": 270837000000
+   },
+   {
+    "document": "WMT26",
+    "statement": "cashflow",
+    "label": "Net cash provided by operating activities",
+    "months": 6,
+    "periodEnd": "2026-07-31",
+    "value": 19710000000
+   },
+   {
+    "document": "WMT26",
+    "statement": "cashflow",
+    "label": "Net cash provided by operating activities",
+    "months": 6,
+    "periodEnd": "2025-07-31",
+    "value": 18352000000
+   },
+   {
+    "document": "WMT26",
+    "statement": "cashflow",
+    "label": "Payments for property and equipment",
+    "months": 6,
+    "periodEnd": "2026-07-31",
+    "value": -14181000000
+   },
+   {
+    "document": "JPM26",
+    "statement": "income",
+    "label": "TOTAL NET REVENUE",
+    "months": 3,
+    "periodEnd": "2026-09-30",
+    "value": 50172000000
+   },
+   {
+    "document": "JPM26",
+    "statement": "income",
+    "label": "TOTAL NET REVENUE",
+    "months": 3,
+    "periodEnd": "2026-06-30",
+    "value": 57347000000
+   },
+   {
+    "document": "JPM26",
+    "statement": "income",
+    "label": "TOTAL NET REVENUE",
+    "months": 3,
+    "periodEnd": "2025-09-30",
+    "value": 46427000000
+   },
+   {
+    "document": "JPM26",
+    "statement": "income",
+    "label": "TOTAL NET REVENUE",
+    "months": 9,
+    "periodEnd": "2026-09-30",
+    "value": 157355000000
+   },
+   {
+    "document": "JPM26",
+    "statement": "income",
+    "label": "TOTAL NET REVENUE",
+    "months": 9,
+    "periodEnd": "2025-09-30",
+    "value": 136649000000
+   },
+   {
+    "document": "JPM26",
+    "statement": "income",
+    "label": "Net interest income",
+    "months": 3,
+    "periodEnd": "2026-09-30",
+    "value": 27036000000
+   },
+   {
+    "document": "JPM26",
+    "statement": "income",
+    "label": "TOTAL NONINTEREST EXPENSE",
+    "months": 3,
+    "periodEnd": "2026-09-30",
+    "value": 27295000000
+   },
+   {
+    "document": "JPM26",
+    "statement": "income",
+    "label": "NET INCOME",
+    "months": 3,
+    "periodEnd": "2026-09-30",
+    "value": 15305000000
+   },
+   {
+    "document": "JPM26",
+    "statement": "income",
+    "label": "NET INCOME",
+    "months": 9,
+    "periodEnd": "2026-09-30",
+    "value": 52954000000
+   },
+   {
+    "document": "JPM26",
+    "statement": "income",
+    "label": "Diluted earnings per share",
+    "months": 3,
+    "periodEnd": "2026-09-30",
+    "value": 5.57,
+    "perShare": true
+   },
+   {
+    "document": "JPM26",
+    "statement": "income",
+    "label": "Diluted earnings per share",
+    "months": 9,
+    "periodEnd": "2026-09-30",
+    "value": 19.2,
+    "perShare": true
+   },
+   {
+    "document": "JPM26",
+    "statement": "balance",
+    "label": "TOTAL ASSETS",
+    "months": 0,
+    "periodEnd": "2026-09-30",
+    "value": 5091545000000
+   },
+   {
+    "document": "JPM26",
+    "statement": "balance",
+    "label": "TOTAL ASSETS",
+    "months": 0,
+    "periodEnd": "2026-06-30",
+    "value": 5015069000000
+   },
+   {
+    "document": "JPM26",
+    "statement": "balance",
+    "label": "TOTAL ASSETS",
+    "months": 0,
+    "periodEnd": "2025-12-31",
+    "value": 4424900000000
+   },
+   {
+    "document": "JPM26",
+    "statement": "balance",
+    "label": "Deposits",
+    "months": 0,
+    "periodEnd": "2026-09-30",
+    "value": 2780793000000
+   },
+   {
+    "document": "JPM26",
+    "statement": "balance",
+    "label": "TOTAL LIABILITIES",
+    "months": 0,
+    "periodEnd": "2026-09-30",
+    "value": 4719177000000
+   },
+   {
+    "document": "JPM26",
+    "statement": "balance",
+    "label": "TOTAL STOCKHOLDERS’ EQUITY",
+    "months": 0,
+    "periodEnd": "2026-09-30",
+    "value": 372368000000
+   }
+  ],
+  "documents": [
+   {
+    "id": "AAPL26",
+    "total": 21,
+    "passed": 0,
+    "failed": [
+     {
+      "statement": "income",
+      "label": "Total net sales",
+      "months": 3,
+      "periodEnd": "2026-09-26",
+      "value": 114477000000
+     },
+     {
+      "statement": "income",
+      "label": "Total net sales",
+      "months": 3,
+      "periodEnd": "2025-09-27",
+      "value": 102466000000
+     },
+     {
+      "statement": "income",
+      "label": "Total net sales",
+      "months": 12,
+      "periodEnd": "2026-09-26",
+      "value": 478834000000
+     },
+     {
+      "statement": "income",
+      "label": "Total net sales",
+      "months": 12,
+      "periodEnd": "2025-09-27",
+      "value": 416161000000
+     },
+     {
+      "statement": "income",
+      "label": "Operating income",
+      "months": 3,
+      "periodEnd": "2026-09-26",
+      "value": 35631000000
+     },
+     {
+      "statement": "income",
+      "label": "Operating income",
+      "months": 12,
+      "periodEnd": "2026-09-26",
+      "value": 158063000000
+     },
+     {
+      "statement": "income",
+      "label": "Net income",
+      "months": 3,
+      "periodEnd": "2026-09-26",
+      "value": 30711000000
+     },
+     {
+      "statement": "income",
+      "label": "Net income",
+      "months": 12,
+      "periodEnd": "2026-09-26",
+      "value": 132175000000
+     },
+     {
+      "statement": "income",
+      "label": "Net income",
+      "months": 12,
+      "periodEnd": "2025-09-27",
+      "value": 112010000000
+     },
+     {
+      "statement": "income",
+      "label": "Diluted",
+      "months": 3,
+      "periodEnd": "2026-09-26",
+      "value": 2.1,
+      "headingContains": "Earnings per share",
+      "perShare": true
+     },
+     {
+      "statement": "income",
+      "label": "Diluted",
+      "months": 12,
+      "periodEnd": "2026-09-26",
+      "value": 8.98,
+      "headingContains": "Earnings per share",
+      "perShare": true
+     },
+     {
+      "statement": "income",
+      "label": "Diluted",
+      "months": 3,
+      "periodEnd": "2026-09-26",
+      "value": 14630318000,
+      "headingContains": "Shares used in computing earnings per share"
+     },
+     {
+      "statement": "balance",
+      "label": "Cash and cash equivalents",
+      "months": 0,
+      "periodEnd": "2026-09-26",
+      "value": 36305000000
+     },
+     {
+      "statement": "balance",
+      "label": "Cash and cash equivalents",
+      "months": 0,
+      "periodEnd": "2025-09-27",
+      "value": 35934000000
+     },
+     {
+      "statement": "balance",
+      "label": "Total assets",
+      "months": 0,
+      "periodEnd": "2026-09-26",
+      "value": 404548000000
+     },
+     {
+      "statement": "balance",
+      "label": "Total assets",
+      "months": 0,
+      "periodEnd": "2025-09-27",
+      "value": 359241000000
+     },
+     {
+      "statement": "balance",
+      "label": "Total liabilities",
+      "months": 0,
+      "periodEnd": "2026-09-26",
+      "value": 292455000000
+     },
+     {
+      "statement": "balance",
+      "label": "Total shareholders’ equity",
+      "months": 0,
+      "periodEnd": "2026-09-26",
+      "value": 112093000000
+     },
+     {
+      "statement": "cashflow",
+      "label": "Cash generated by operating activities",
+      "months": 12,
+      "periodEnd": "2026-09-26",
+      "value": 145097000000
+     },
+     {
+      "statement": "cashflow",
+      "label": "Cash generated by operating activities",
+      "months": 12,
+      "periodEnd": "2025-09-27",
+      "value": 111482000000
+     },
+     {
+      "statement": "cashflow",
+      "label": "Payments for acquisition of property, plant and equipment",
+      "months": 12,
+      "periodEnd": "2026-09-26",
+      "value": -9041000000
+     }
+    ]
+   },
+   {
+    "id": "NVDA26",
+    "total": 19,
+    "passed": 0,
+    "failed": [
+     {
+      "statement": "income",
+      "label": "Revenue",
+      "months": 3,
+      "periodEnd": "2026-07-26",
+      "value": 96221000000
+     },
+     {
+      "statement": "income",
+      "label": "Revenue",
+      "months": 3,
+      "periodEnd": "2025-07-27",
+      "value": 46743000000
+     },
+     {
+      "statement": "income",
+      "label": "Revenue",
+      "months": 6,
+      "periodEnd": "2026-07-26",
+      "value": 177837000000
+     },
+     {
+      "statement": "income",
+      "label": "Revenue",
+      "months": 6,
+      "periodEnd": "2025-07-27",
+      "value": 90805000000
+     },
+     {
+      "statement": "income",
+      "label": "Operating income",
+      "months": 3,
+      "periodEnd": "2026-07-26",
+      "value": 63734000000
+     },
+     {
+      "statement": "income",
+      "label": "Net income",
+      "months": 3,
+      "periodEnd": "2026-07-26",
+      "value": 59688000000
+     },
+     {
+      "statement": "income",
+      "label": "Net income",
+      "months": 6,
+      "periodEnd": "2026-07-26",
+      "value": 118010000000
+     },
+     {
+      "statement": "income",
+      "label": "Diluted",
+      "months": 3,
+      "periodEnd": "2026-07-26",
+      "value": 2.46,
+      "headingContains": "Net income per share",
+      "perShare": true
+     },
+     {
+      "statement": "income",
+      "label": "Diluted",
+      "months": 6,
+      "periodEnd": "2026-07-26",
+      "value": 4.85,
+      "headingContains": "Net income per share",
+      "perShare": true
+     },
+     {
+      "statement": "income",
+      "label": "Diluted",
+      "months": 3,
+      "periodEnd": "2026-07-26",
+      "value": 24285000000,
+      "headingContains": "Weighted average shares"
+     },
+     {
+      "statement": "balance",
+      "label": "Cash and cash equivalents",
+      "months": 0,
+      "periodEnd": "2026-07-26",
+      "value": 22443000000
+     },
+     {
+      "statement": "balance",
+      "label": "Cash and cash equivalents",
+      "months": 0,
+      "periodEnd": "2026-01-25",
+      "value": 10605000000
+     },
+     {
+      "statement": "balance",
+      "label": "Total assets",
+      "months": 0,
+      "periodEnd": "2026-07-26",
+      "value": 320272000000
+     },
+     {
+      "statement": "balance",
+      "label": "Total assets",
+      "months": 0,
+      "periodEnd": "2026-01-25",
+      "value": 206803000000
+     },
+     {
+      "statement": "balance",
+      "label": "Total liabilities",
+      "months": 0,
+      "periodEnd": "2026-07-26",
+      "value": 91288000000
+     },
+     {
+      "statement": "cashflow",
+      "label": "Net cash provided by operating activities",
+      "months": 3,
+      "periodEnd": "2026-07-26",
+      "value": 24077000000
+     },
+     {
+      "statement": "cashflow",
+      "label": "Net cash provided by operating activities",
+      "months": 6,
+      "periodEnd": "2026-07-26",
+      "value": 74421000000
+     },
+     {
+      "statement": "cashflow",
+      "label": "Purchases related to property and equipment and intangible assets",
+      "months": 6,
+      "periodEnd": "2026-07-26",
+      "value": -4434000000
+     },
+     {
+      "statement": "cashflow",
+      "label": "Cash and cash equivalents at end of period",
+      "months": 6,
+      "periodEnd": "2026-07-26",
+      "value": 22443000000
+     }
+    ]
+   },
+   {
+    "id": "BA26",
+    "total": 18,
+    "passed": 0,
+    "failed": [
+     {
+      "statement": "income",
+      "label": "Total revenues",
+      "months": 3,
+      "periodEnd": "2026-09-30",
+      "value": 24188000000
+     },
+     {
+      "statement": "income",
+      "label": "Total revenues",
+      "months": 3,
+      "periodEnd": "2025-09-30",
+      "value": 23270000000
+     },
+     {
+      "statement": "income",
+      "label": "Total revenues",
+      "months": 9,
+      "periodEnd": "2026-09-30",
+      "value": 70965000000
+     },
+     {
+      "statement": "income",
+      "label": "Total revenues",
+      "months": 9,
+      "periodEnd": "2025-09-30",
+      "value": 65515000000
+     },
+     {
+      "statement": "income",
+      "label": "Earnings/(loss) from operations",
+      "months": 3,
+      "periodEnd": "2026-09-30",
+      "value": 354000000
+     },
+     {
+      "statement": "income",
+      "label": "Earnings/(loss) from operations",
+      "months": 9,
+      "periodEnd": "2026-09-30",
+      "value": 958000000
+     },
+     {
+      "statement": "income",
+      "label": "Net loss",
+      "months": 3,
+      "periodEnd": "2026-09-30",
+      "value": -116000000
+     },
+     {
+      "statement": "income",
+      "label": "Net loss",
+      "months": 9,
+      "periodEnd": "2026-09-30",
+      "value": -551000000
+     },
+     {
+      "statement": "income",
+      "label": "Diluted loss per share",
+      "months": 3,
+      "periodEnd": "2026-09-30",
+      "value": -0.26,
+      "perShare": true
+     },
+     {
+      "statement": "income",
+      "label": "Diluted loss per share",
+      "months": 9,
+      "periodEnd": "2026-09-30",
+      "value": -1.04,
+      "perShare": true
+     },
+     {
+      "statement": "balance",
+      "label": "Cash and cash equivalents",
+      "months": 0,
+      "periodEnd": "2026-09-30",
+      "value": 9498000000
+     },
+     {
+      "statement": "balance",
+      "label": "Total assets",
+      "months": 0,
+      "periodEnd": "2026-09-30",
+      "value": 170739000000
+     },
+     {
+      "statement": "balance",
+      "label": "Total assets",
+      "months": 0,
+      "periodEnd": "2025-12-31",
+      "value": 168235000000
+     },
+     {
+      "statement": "balance",
+      "label": "Total liabilities",
+      "months": 0,
+      "periodEnd": "2026-09-30",
+      "value": 164177000000
+     },
+     {
+      "statement": "balance",
+      "label": "Total shareholders' equity",
+      "months": 0,
+      "periodEnd": "2026-09-30",
+      "value": 6547000000
+     },
+     {
+      "statement": "cashflow",
+      "label": "Net cash provided/(used) by operating activities",
+      "months": 9,
+      "periodEnd": "2026-09-30",
+      "value": 2681000000
+     },
+     {
+      "statement": "cashflow",
+      "label": "Net cash provided/(used) by operating activities",
+      "months": 9,
+      "periodEnd": "2025-09-30",
+      "value": -266000000
+     },
+     {
+      "statement": "cashflow",
+      "label": "Payments to acquire property, plant and equipment",
+      "months": 9,
+      "periodEnd": "2026-09-30",
+      "value": -3040000000
+     }
+    ]
+   },
+   {
+    "id": "DASH26",
+    "total": 18,
+    "passed": 0,
+    "failed": [
+     {
+      "statement": "income",
+      "label": "Revenue",
+      "months": 3,
+      "periodEnd": "2026-09-30",
+      "value": 4616000000
+     },
+     {
+      "statement": "income",
+      "label": "Revenue",
+      "months": 3,
+      "periodEnd": "2025-09-30",
+      "value": 3446000000
+     },
+     {
+      "statement": "income",
+      "label": "Revenue",
+      "months": 9,
+      "periodEnd": "2026-09-30",
+      "value": 13106000000
+     },
+     {
+      "statement": "income",
+      "label": "Revenue",
+      "months": 9,
+      "periodEnd": "2025-09-30",
+      "value": 9762000000
+     },
+     {
+      "statement": "income",
+      "label": "Net income including redeemable non-controlling interests",
+      "months": 3,
+      "periodEnd": "2026-09-30",
+      "value": 465000000
+     },
+     {
+      "statement": "income",
+      "label": "Net income attributable to DoorDash, Inc. common stockholders",
+      "months": 3,
+      "periodEnd": "2026-09-30",
+      "value": 466000000
+     },
+     {
+      "statement": "income",
+      "label": "Net income attributable to DoorDash, Inc. common stockholders",
+      "months": 3,
+      "periodEnd": "2025-09-30",
+      "value": 244000000
+     },
+     {
+      "statement": "income",
+      "label": "Diluted",
+      "months": 3,
+      "periodEnd": "2026-09-30",
+      "value": 1.06,
+      "headingContains": "Net income per share",
+      "perShare": true
+     },
+     {
+      "statement": "income",
+      "label": "Diluted",
+      "months": 3,
+      "periodEnd": "2025-09-30",
+      "value": 0.55,
+      "headingContains": "Net income per share",
+      "perShare": true
+     },
+     {
+      "statement": "balance",
+      "label": "Cash and cash equivalents",
+      "months": 0,
+      "periodEnd": "2026-09-30",
+      "value": 5053000000
+     },
+     {
+      "statement": "balance",
+      "label": "Cash and cash equivalents",
+      "months": 0,
+      "periodEnd": "2025-12-31",
+      "value": 4378000000
+     },
+     {
+      "statement": "balance",
+      "label": "Total assets",
+      "months": 0,
+      "periodEnd": "2026-09-30",
+      "value": 20580000000
+     },
+     {
+      "statement": "balance",
+      "label": "Total assets",
+      "months": 0,
+      "periodEnd": "2025-12-31",
+      "value": 19659000000
+     },
+     {
+      "statement": "balance",
+      "label": "Total liabilities",
+      "months": 0,
+      "periodEnd": "2026-09-30",
+      "value": 9853000000
+     },
+     {
+      "statement": "balance",
+      "label": "Total stockholders’ equity",
+      "months": 0,
+      "periodEnd": "2026-09-30",
+      "value": 10717000000
+     },
+     {
+      "statement": "cashflow",
+      "label": "Net cash provided by operating activities",
+      "months": 9,
+      "periodEnd": "2026-09-30",
+      "value": 2532000000
+     },
+     {
+      "statement": "cashflow",
+      "label": "Net cash provided by operating activities",
+      "months": 9,
+      "periodEnd": "2025-09-30",
+      "value": 2010000000
+     },
+     {
+      "statement": "cashflow",
+      "label": "Purchases of property and equipment",
+      "months": 9,
+      "periodEnd": "2026-09-30",
+      "value": -208000000
+     }
+    ]
+   },
+   {
+    "id": "WMT26",
+    "total": 20,
+    "passed": 0,
+    "failed": [
+     {
+      "statement": "income",
+      "label": "Net sales",
+      "months": 3,
+      "periodEnd": "2026-07-31",
+      "value": 186100000000
+     },
+     {
+      "statement": "income",
+      "label": "Net sales",
+      "months": 3,
+      "periodEnd": "2025-07-31",
+      "value": 175750000000
+     },
+     {
+      "statement": "income",
+      "label": "Net sales",
+      "months": 6,
+      "periodEnd": "2026-07-31",
+      "value": 361784000000
+     },
+     {
+      "statement": "income",
+      "label": "Net sales",
+      "months": 6,
+      "periodEnd": "2025-07-31",
+      "value": 339731000000
+     },
+     {
+      "statement": "income",
+      "label": "Total revenues",
+      "months": 3,
+      "periodEnd": "2026-07-31",
+      "value": 187937000000
+     },
+     {
+      "statement": "income",
+      "label": "Total revenues",
+      "months": 6,
+      "periodEnd": "2026-07-31",
+      "value": 365688000000
+     },
+     {
+      "statement": "income",
+      "label": "Operating income",
+      "months": 3,
+      "periodEnd": "2026-07-31",
+      "value": 9383000000
+     },
+     {
+      "statement": "income",
+      "label": "Consolidated net income",
+      "months": 3,
+      "periodEnd": "2026-07-31",
+      "value": 6529000000
+     },
+     {
+      "statement": "income",
+      "label": "Consolidated net income attributable to Walmart",
+      "months": 3,
+      "periodEnd": "2026-07-31",
+      "value": 6366000000
+     },
+     {
+      "statement": "income",
+      "label": "Consolidated net income attributable to Walmart",
+      "months": 6,
+      "periodEnd": "2026-07-31",
+      "value": 11696000000
+     },
+     {
+      "statement": "income",
+      "label": "Diluted net income per common share attributable to Walmart",
+      "months": 3,
+      "periodEnd": "2026-07-31",
+      "value": 0.8,
+      "perShare": true
+     },
+     {
+      "statement": "income",
+      "label": "Diluted net income per common share attributable to Walmart",
+      "months": 6,
+      "periodEnd": "2026-07-31",
+      "value": 1.46,
+      "perShare": true
+     },
+     {
+      "statement": "balance",
+      "label": "Cash and cash equivalents",
+      "months": 0,
+      "periodEnd": "2026-07-31",
+      "value": 11529000000
+     },
+     {
+      "statement": "balance",
+      "label": "Cash and cash equivalents",
+      "months": 0,
+      "periodEnd": "2026-01-31",
+      "value": 10727000000
+     },
+     {
+      "statement": "balance",
+      "label": "Total assets",
+      "months": 0,
+      "periodEnd": "2026-07-31",
+      "value": 293914000000
+     },
+     {
+      "statement": "balance",
+      "label": "Total assets",
+      "months": 0,
+      "periodEnd": "2026-01-31",
+      "value": 284668000000
+     },
+     {
+      "statement": "balance",
+      "label": "Total assets",
+      "months": 0,
+      "periodEnd": "2025-07-31",
+      "value": 270837000000
+     },
+     {
+      "statement": "cashflow",
+      "label": "Net cash provided by operating activities",
+      "months": 6,
+      "periodEnd": "2026-07-31",
+      "value": 19710000000
+     },
+     {
+      "statement": "cashflow",
+      "label": "Net cash provided by operating activities",
+      "months": 6,
+      "periodEnd": "2025-07-31",
+      "value": 18352000000
+     },
+     {
+      "statement": "cashflow",
+      "label": "Payments for property and equipment",
+      "months": 6,
+      "periodEnd": "2026-07-31",
+      "value": -14181000000
+     }
+    ]
+   },
+   {
+    "id": "JPM26",
+    "total": 17,
+    "passed": 0,
+    "failed": [
+     {
+      "statement": "income",
+      "label": "TOTAL NET REVENUE",
+      "months": 3,
+      "periodEnd": "2026-09-30",
+      "value": 50172000000
+     },
+     {
+      "statement": "income",
+      "label": "TOTAL NET REVENUE",
+      "months": 3,
+      "periodEnd": "2026-06-30",
+      "value": 57347000000
+     },
+     {
+      "statement": "income",
+      "label": "TOTAL NET REVENUE",
+      "months": 3,
+      "periodEnd": "2025-09-30",
+      "value": 46427000000
+     },
+     {
+      "statement": "income",
+      "label": "TOTAL NET REVENUE",
+      "months": 9,
+      "periodEnd": "2026-09-30",
+      "value": 157355000000
+     },
+     {
+      "statement": "income",
+      "label": "TOTAL NET REVENUE",
+      "months": 9,
+      "periodEnd": "2025-09-30",
+      "value": 136649000000
+     },
+     {
+      "statement": "income",
+      "label": "Net interest income",
+      "months": 3,
+      "periodEnd": "2026-09-30",
+      "value": 27036000000
+     },
+     {
+      "statement": "income",
+      "label": "TOTAL NONINTEREST EXPENSE",
+      "months": 3,
+      "periodEnd": "2026-09-30",
+      "value": 27295000000
+     },
+     {
+      "statement": "income",
+      "label": "NET INCOME",
+      "months": 3,
+      "periodEnd": "2026-09-30",
+      "value": 15305000000
+     },
+     {
+      "statement": "income",
+      "label": "NET INCOME",
+      "months": 9,
+      "periodEnd": "2026-09-30",
+      "value": 52954000000
+     },
+     {
+      "statement": "income",
+      "label": "Diluted earnings per share",
+      "months": 3,
+      "periodEnd": "2026-09-30",
+      "value": 5.57,
+      "perShare": true
+     },
+     {
+      "statement": "income",
+      "label": "Diluted earnings per share",
+      "months": 9,
+      "periodEnd": "2026-09-30",
+      "value": 19.2,
+      "perShare": true
+     },
+     {
+      "statement": "balance",
+      "label": "TOTAL ASSETS",
+      "months": 0,
+      "periodEnd": "2026-09-30",
+      "value": 5091545000000
+     },
+     {
+      "statement": "balance",
+      "label": "TOTAL ASSETS",
+      "months": 0,
+      "periodEnd": "2026-06-30",
+      "value": 5015069000000
+     },
+     {
+      "statement": "balance",
+      "label": "TOTAL ASSETS",
+      "months": 0,
+      "periodEnd": "2025-12-31",
+      "value": 4424900000000
+     },
+     {
+      "statement": "balance",
+      "label": "Deposits",
+      "months": 0,
+      "periodEnd": "2026-09-30",
+      "value": 2780793000000
+     },
+     {
+      "statement": "balance",
+      "label": "TOTAL LIABILITIES",
+      "months": 0,
+      "periodEnd": "2026-09-30",
+      "value": 4719177000000
+     },
+     {
+      "statement": "balance",
+      "label": "TOTAL STOCKHOLDERS’ EQUITY",
+      "months": 0,
+      "periodEnd": "2026-09-30",
+      "value": 372368000000
+     }
+    ]
+   }
+  ]
+ },
+ "pointInTime": {
+  "printedValues": {
+   "total": 116808,
+   "violations": []
+  },
+  "answerKeyFacts": {
+   "facts": 62705,
+   "violations": []
+  }
+ },
+ "errors": [],
+ "artifacts": {
+  "statements": {
+   "path": "D:\\research\\alpha-engine\\engine\\flash-r1000-pilot\\statements.jsonl",
+   "bytes": 6006084,
+   "sha256": "967894928168fcdbdde2ef1cb61de26fb6be41e60345ecbfd87749a52ccc6724"
+  },
+  "values": {
+   "path": "D:\\research\\alpha-engine\\engine\\flash-r1000-pilot\\values.jsonl",
+   "bytes": 147343173,
+   "sha256": "65e755725999bedbe6f86cb75663767ef6c8ae0850eadb92db2fb66db6f7da65"
+  },
+  "grades": {
+   "path": "D:\\research\\alpha-engine\\engine\\flash-r1000-pilot\\grades.jsonl",
+   "bytes": 27110380,
+   "sha256": "5df282c3e52c5ae5c70ad4411bbd4c3e6f81314526897457c607fad7c9a2b6db"
+  },
+  "residual": {
+   "path": "D:\\research\\alpha-engine\\engine\\flash-r1000-pilot\\residual.jsonl",
+   "bytes": 40802805,
+   "sha256": "9db70ff084eb72ca27dfa1c836b351708350125d11fc6ab6488ce66b1b4b0c42"
+  },
+  "flashQuarter": {
+   "path": "D:\\research\\alpha-engine\\engine\\flash-r1000-pilot\\flash-quarter-r1000.jsonl",
+   "bytes": 2569319,
+   "sha256": "d5593211f8d4d1e069cc8b8a29e250ae417abc333576af4f0541ebd4de81ad6b"
+  }
+ },
+ "knownLimits": [
+  "Only HTML EX-99 exhibits in the local cache are processed; page images and 8-K-body text are out of scope",
+  "Non-GAAP, guidance, segment and comparison/change tables are excluded",
+  "Rows without a supported answer-key match remain in residual.jsonl; percent/ratio rows are not answer-keyed in this version",
+  "Fourth-quarter three-month values and releases without a periodic pairing are not gradable",
+  "No model calls, production writes or schema changes"
+ ],
+ "inputs": {
+  "filings": [
+   {
+    "path": "D:/research/alpha-engine/engine/events/k28-pilot-snapshot-2026-11-26T02-24-06-684Z/filings.jsonl",
+    "sha256": "df699f80c1c8828cfc2b142d4adf3c71727cf90cab41165a5de50fbd8448f1c0"
+   }
+  ],
+  "quarters": [
+   {
+    "path": "D:/research/alpha-engine/engine/events/k28-pilot-snapshot-2026-11-26T02-24-06-684Z/quarters.jsonl",
+    "sha256": "f22011568ddb86fe2d4c79b388830641d29671292325755f38229cfd10e83389"
+   }
+  ],
+  "universe": [
+   {
+    "path": "D:/research/alpha-engine/engine/events/k28-pilot-snapshot-2026-11-26T02-24-06-684Z/universe.json",
+    "sha256": "b63b8a6fbdefd76c28ce10b070a957af3c5fd471cce3d544debfb5e79c012685"
+   }
+  ]
+ },
+ "universe": {
+  "companies": 20,
+  "companiesWithReleases": 20,
+  "withoutReleases": []
+ },
+ "extract": {
+  "overall": {
+   "releases": 1509,
+   "revenue": 676,
+   "revenueYearAgo": 670,
+   "revenueGradable": 363,
+   "revenueMatches": 349,
+   "revenueShare": 0.4479787939032472,
+   "revenueYearAgoShare": 0.4440026507620941,
+   "revenueGradeMatchShare": 0.9614325068870524,
+   "revenueMatchReleaseShare": 0.23127899271040425
+  },
+  "byYear": {
+   "2009": {
+    "releases": 78,
+    "revenue": 0,
+    "revenueYearAgo": 0,
+    "revenueGradable": 0,
+    "revenueMatches": 0,
+    "revenueShare": 0,
+    "revenueYearAgoShare": 0,
+    "revenueGradeMatchShare": null,
+    "revenueMatchReleaseShare": 0
+   },
+   "2010": {
+    "releases": 82,
+    "revenue": 2,
+    "revenueYearAgo": 2,
+    "revenueGradable": 2,
+    "revenueMatches": 2,
+    "revenueShare": 0.024390243902439025,
+    "revenueYearAgoShare": 0.024390243902439025,
+    "revenueGradeMatchShare": 1,
+    "revenueMatchReleaseShare": 0.024390243902439025
+   },
+   "2011": {
+    "releases": 81,
+    "revenue": 15,
+    "revenueYearAgo": 15,
+    "revenueGradable": 12,
+    "revenueMatches": 12,
+    "revenueShare": 0.18518518518518517,
+    "revenueYearAgoShare": 0.18518518518518517,
+    "revenueGradeMatchShare": 1,
+    "revenueMatchReleaseShare": 0.14814814814814814
+   },
+   "2012": {
+    "releases": 83,
+    "revenue": 33,
+    "revenueYearAgo": 33,
+    "revenueGradable": 21,
+    "revenueMatches": 21,
+    "revenueShare": 0.39759036144578314,
+    "revenueYearAgoShare": 0.39759036144578314,
+    "revenueGradeMatchShare": 1,
+    "revenueMatchReleaseShare": 0.25301204819277107
+   },
+   "2013": {
+    "releases": 82,
+    "revenue": 33,
+    "revenueYearAgo": 33,
+    "revenueGradable": 22,
+    "revenueMatches": 19,
+    "revenueShare": 0.4024390243902439,
+    "revenueYearAgoShare": 0.4024390243902439,
+    "revenueGradeMatchShare": 0.8636363636363636,
+    "revenueMatchReleaseShare": 0.23170731707317074
+   },
+   "2014": {
+    "releases": 94,
+    "revenue": 38,
+    "revenueYearAgo": 38,
+    "revenueGradable": 20,
+    "revenueMatches": 17,
+    "revenueShare": 0.40425531914893614,
+    "revenueYearAgoShare": 0.40425531914893614,
+    "revenueGradeMatchShare": 0.85,
+    "revenueMatchReleaseShare": 0.18085106382978725
+   },
+   "2015": {
+    "releases": 87,
+    "revenue": 42,
+    "revenueYearAgo": 42,
+    "revenueGradable": 24,
+    "revenueMatches": 21,
+    "revenueShare": 0.4827586206896552,
+    "revenueYearAgoShare": 0.4827586206896552,
+    "revenueGradeMatchShare": 0.875,
+    "revenueMatchReleaseShare": 0.2413793103448276
+   },
+   "2016": {
+    "releases": 84,
+    "revenue": 45,
+    "revenueYearAgo": 45,
+    "revenueGradable": 26,
+    "revenueMatches": 23,
+    "revenueShare": 0.5357142857142857,
+    "revenueYearAgoShare": 0.5357142857142857,
+    "revenueGradeMatchShare": 0.8846153846153846,
+    "revenueMatchReleaseShare": 0.27380952380952384
+   },
+   "2017": {
+    "releases": 82,
+    "revenue": 43,
+    "revenueYearAgo": 43,
+    "revenueGradable": 23,
+    "revenueMatches": 23,
+    "revenueShare": 0.524390243902439,
+    "revenueYearAgoShare": 0.524390243902439,
+    "revenueGradeMatchShare": 1,
+    "revenueMatchReleaseShare": 0.2804878048780488
+   },
+   "2018": {
+    "releases": 79,
+    "revenue": 38,
+    "revenueYearAgo": 38,
+    "revenueGradable": 13,
+    "revenueMatches": 13,
+    "revenueShare": 0.4810126582278481,
+    "revenueYearAgoShare": 0.4810126582278481,
+    "revenueGradeMatchShare": 1,
+    "revenueMatchReleaseShare": 0.16455696202531644
+   },
+   "2019": {
+    "releases": 83,
+    "revenue": 50,
+    "revenueYearAgo": 50,
+    "revenueGradable": 16,
+    "revenueMatches": 16,
+    "revenueShare": 0.6024096385542169,
+    "revenueYearAgoShare": 0.6024096385542169,
+    "revenueGradeMatchShare": 1,
+    "revenueMatchReleaseShare": 0.1927710843373494
+   },
+   "2020": {
+    "releases": 82,
+    "revenue": 48,
+    "revenueYearAgo": 48,
+    "revenueGradable": 26,
+    "revenueMatches": 26,
+    "revenueShare": 0.5853658536585366,
+    "revenueYearAgoShare": 0.5853658536585366,
+    "revenueGradeMatchShare": 1,
+    "revenueMatchReleaseShare": 0.3170731707317073
+   },
+   "2021": {
+    "releases": 87,
+    "revenue": 47,
+    "revenueYearAgo": 47,
+    "revenueGradable": 26,
+    "revenueMatches": 26,
+    "revenueShare": 0.5402298850574713,
+    "revenueYearAgoShare": 0.5402298850574713,
+    "revenueGradeMatchShare": 1,
+    "revenueMatchReleaseShare": 0.2988505747126437
+   },
+   "2022": {
+    "releases": 86,
+    "revenue": 45,
+    "revenueYearAgo": 45,
+    "revenueGradable": 25,
+    "revenueMatches": 25,
+    "revenueShare": 0.5232558139534884,
+    "revenueYearAgoShare": 0.5232558139534884,
+    "revenueGradeMatchShare": 1,
+    "revenueMatchReleaseShare": 0.29069767441860467
+   },
+   "2023": {
+    "releases": 83,
+    "revenue": 51,
+    "revenueYearAgo": 49,
+    "revenueGradable": 29,
+    "revenueMatches": 29,
+    "revenueShare": 0.6144578313253012,
+    "revenueYearAgoShare": 0.5903614457831325,
+    "revenueGradeMatchShare": 1,
+    "revenueMatchReleaseShare": 0.3493975903614458
+   },
+   "2024": {
+    "releases": 87,
+    "revenue": 49,
+    "revenueYearAgo": 48,
+    "revenueGradable": 25,
+    "revenueMatches": 24,
+    "revenueShare": 0.5632183908045977,
+    "revenueYearAgoShare": 0.5517241379310345,
+    "revenueGradeMatchShare": 0.96,
+    "revenueMatchReleaseShare": 0.27586206896551724
+   },
+   "2025": {
+    "releases": 86,
+    "revenue": 51,
+    "revenueYearAgo": 48,
+    "revenueGradable": 27,
+    "revenueMatches": 26,
+    "revenueShare": 0.5930232558139535,
+    "revenueYearAgoShare": 0.5581395348837209,
+    "revenueGradeMatchShare": 0.9629629629629629,
+    "revenueMatchReleaseShare": 0.3023255813953488
+   },
+   "2026": {
+    "releases": 83,
+    "revenue": 46,
+    "revenueYearAgo": 46,
+    "revenueGradable": 26,
+    "revenueMatches": 26,
+    "revenueShare": 0.5542168674698795,
+    "revenueYearAgoShare": 0.5542168674698795,
+    "revenueGradeMatchShare": 1,
+    "revenueMatchReleaseShare": 0.3132530120481928
+   }
+  },
+  "bySector": {
+   "Unclassified": {
+    "releases": 1509,
+    "revenue": 676,
+    "revenueYearAgo": 670,
+    "revenueGradable": 363,
+    "revenueMatches": 349,
+    "revenueShare": 0.4479787939032472,
+    "revenueYearAgoShare": 0.4440026507620941,
+    "revenueGradeMatchShare": 0.9614325068870524,
+    "revenueMatchReleaseShare": 0.23127899271040425
+   }
+  },
+  "byCompany": {
+   "AAL": {
+    "releases": 91,
+    "revenue": 19,
+    "revenueYearAgo": 19,
+    "revenueGradable": 7,
+    "revenueMatches": 7,
+    "revenueShare": 0.2087912087912088,
+    "revenueYearAgoShare": 0.2087912087912088,
+    "revenueGradeMatchShare": 1,
+    "revenueMatchReleaseShare": 0.07692307692307693
+   },
+   "ARW": {
+    "releases": 77,
+    "revenue": 56,
+    "revenueYearAgo": 56,
+    "revenueGradable": 35,
+    "revenueMatches": 35,
+    "revenueShare": 0.7272727272727273,
+    "revenueYearAgoShare": 0.7272727272727273,
+    "revenueGradeMatchShare": 1,
+    "revenueMatchReleaseShare": 0.45454545454545453
+   },
+   "AVT": {
+    "releases": 79,
+    "revenue": 8,
+    "revenueYearAgo": 2,
+    "revenueGradable": 6,
+    "revenueMatches": 4,
+    "revenueShare": 0.10126582278481013,
+    "revenueYearAgoShare": 0.02531645569620253,
+    "revenueGradeMatchShare": 0.6666666666666666,
+    "revenueMatchReleaseShare": 0.05063291139240506
+   },
+   "AWI": {
+    "releases": 72,
+    "revenue": 40,
+    "revenueYearAgo": 40,
+    "revenueGradable": 23,
+    "revenueMatches": 23,
+    "revenueShare": 0.5555555555555556,
+    "revenueYearAgoShare": 0.5555555555555556,
+    "revenueGradeMatchShare": 1,
+    "revenueMatchReleaseShare": 0.3194444444444444
+   },
+   "BC": {
+    "releases": 73,
+    "revenue": 33,
+    "revenueYearAgo": 33,
+    "revenueGradable": 28,
+    "revenueMatches": 28,
+    "revenueShare": 0.4520547945205479,
+    "revenueYearAgoShare": 0.4520547945205479,
+    "revenueGradeMatchShare": 1,
+    "revenueMatchReleaseShare": 0.3835616438356164
+   },
+   "BIO": {
+    "releases": 73,
+    "revenue": 62,
+    "revenueYearAgo": 62,
+    "revenueGradable": 40,
+    "revenueMatches": 40,
+    "revenueShare": 0.8493150684931506,
+    "revenueYearAgoShare": 0.8493150684931506,
+    "revenueGradeMatchShare": 1,
+    "revenueMatchReleaseShare": 0.547945205479452
+   },
+   "CACI": {
+    "releases": 83,
+    "revenue": 59,
+    "revenueYearAgo": 59,
+    "revenueGradable": 40,
+    "revenueMatches": 40,
+    "revenueShare": 0.7108433734939759,
+    "revenueYearAgoShare": 0.7108433734939759,
+    "revenueGradeMatchShare": 1,
+    "revenueMatchReleaseShare": 0.4819277108433735
+   },
+   "CAG": {
+    "releases": 77,
+    "revenue": 19,
+    "revenueYearAgo": 19,
+    "revenueGradable": 16,
+    "revenueMatches": 16,
+    "revenueShare": 0.24675324675324675,
+    "revenueYearAgoShare": 0.24675324675324675,
+    "revenueGradeMatchShare": 1,
+    "revenueMatchReleaseShare": 0.2077922077922078
+   },
+   "CBSH": {
+    "releases": 73,
+    "revenue": 0,
+    "revenueYearAgo": 0,
+    "revenueGradable": 0,
+    "revenueMatches": 0,
+    "revenueShare": 0,
+    "revenueYearAgoShare": 0,
+    "revenueGradeMatchShare": null,
+    "revenueMatchReleaseShare": 0
+   },
+   "CHDN": {
+    "releases": 73,
+    "revenue": 31,
+    "revenueYearAgo": 31,
+    "revenueGradable": 19,
+    "revenueMatches": 19,
+    "revenueShare": 0.4246575342465753,
+    "revenueYearAgoShare": 0.4246575342465753,
+    "revenueGradeMatchShare": 1,
+    "revenueMatchReleaseShare": 0.2602739726027397
+   },
+   "CHE": {
+    "releases": 72,
+    "revenue": 59,
+    "revenueYearAgo": 59,
+    "revenueGradable": 40,
+    "revenueMatches": 40,
+    "revenueShare": 0.8194444444444444,
+    "revenueYearAgoShare": 0.8194444444444444,
+    "revenueGradeMatchShare": 1,
+    "revenueMatchReleaseShare": 0.5555555555555556
+   },
+   "CNA": {
+    "releases": 77,
+    "revenue": 47,
+    "revenueYearAgo": 47,
+    "revenueGradable": 36,
+    "revenueMatches": 36,
+    "revenueShare": 0.6103896103896104,
+    "revenueYearAgoShare": 0.6103896103896104,
+    "revenueGradeMatchShare": 1,
+    "revenueMatchReleaseShare": 0.4675324675324675
+   },
+   "CPB": {
+    "releases": 76,
+    "revenue": 12,
+    "revenueYearAgo": 12,
+    "revenueGradable": 9,
+    "revenueMatches": 9,
+    "revenueShare": 0.15789473684210525,
+    "revenueYearAgoShare": 0.15789473684210525,
+    "revenueGradeMatchShare": 1,
+    "revenueMatchReleaseShare": 0.11842105263157894
+   },
+   "CRS": {
+    "releases": 132,
+    "revenue": 61,
+    "revenueYearAgo": 61,
+    "revenueGradable": 16,
+    "revenueMatches": 16,
+    "revenueShare": 0.4621212121212121,
+    "revenueYearAgoShare": 0.4621212121212121,
+    "revenueGradeMatchShare": 1,
+    "revenueMatchReleaseShare": 0.12121212121212122
+   },
+   "HRB": {
+    "releases": 74,
+    "revenue": 0,
+    "revenueYearAgo": 0,
+    "revenueGradable": 0,
+    "revenueMatches": 0,
+    "revenueShare": 0,
+    "revenueYearAgoShare": 0,
+    "revenueGradeMatchShare": null,
+    "revenueMatchReleaseShare": 0
+   },
+   "LNG": {
+    "releases": 73,
+    "revenue": 52,
+    "revenueYearAgo": 52,
+    "revenueGradable": 0,
+    "revenueMatches": 0,
+    "revenueShare": 0.7123287671232876,
+    "revenueYearAgoShare": 0.7123287671232876,
+    "revenueGradeMatchShare": null,
+    "revenueMatchReleaseShare": 0
+   },
+   "MTZ": {
+    "releases": 74,
+    "revenue": 58,
+    "revenueYearAgo": 58,
+    "revenueGradable": 8,
+    "revenueMatches": 8,
+    "revenueShare": 0.7837837837837838,
+    "revenueYearAgoShare": 0.7837837837837838,
+    "revenueGradeMatchShare": 1,
+    "revenueMatchReleaseShare": 0.10810810810810811
+   },
+   "TAP": {
+    "releases": 75,
+    "revenue": 60,
+    "revenueYearAgo": 60,
+    "revenueGradable": 40,
+    "revenueMatches": 28,
+    "revenueShare": 0.8,
+    "revenueYearAgoShare": 0.8,
+    "revenueGradeMatchShare": 0.7,
+    "revenueMatchReleaseShare": 0.37333333333333335
+   },
+   "UHAL": {
+    "releases": 13,
+    "revenue": 0,
+    "revenueYearAgo": 0,
+    "revenueGradable": 0,
+    "revenueMatches": 0,
+    "revenueShare": 0,
+    "revenueYearAgoShare": 0,
+    "revenueGradeMatchShare": null,
+    "revenueMatchReleaseShare": 0
+   },
+   "UNM": {
+    "releases": 72,
+    "revenue": 0,
+    "revenueYearAgo": 0,
+    "revenueGradable": 0,
+    "revenueMatches": 0,
+    "revenueShare": 0,
+    "revenueYearAgoShare": 0,
+    "revenueGradeMatchShare": null,
+    "revenueMatchReleaseShare": 0
+   }
+  },
+  "sectorEvidence": {
+   "source": "local MySQL companies.sector; read-only and filtered to release CIKs",
+   "readAt": "2026-11-26T02:28:28.241Z",
+   "companies": 20,
+   "classified": 0,
+   "unclassified": 20
+  }
+ },
+ "acceptance": {
+  "pass": false,
+  "periodMatch": {
+   "pass": true,
+   "share": 0.9814814814814815,
+   "minimum": 0.98
+  },
+  "gradableValues": {
+   "pass": false,
+   "matchShare": 0.9705689993459777,
+   "minimum": 0.98
+  },
+  "printedValues": {
+   "pass": true,
+   "violations": 0
+  },
+  "answerKeyFacts": {
+   "pass": true,
+   "violations": 0
+  }
+ }
+}
