@@ -10,6 +10,7 @@ const Markets = lazy(() => import("./pages/Markets"));
 const Screener = lazy(() => import("./pages/Screener"));
 const News = lazy(() => import("./pages/News"));
 const CompanyPage = lazy(() => import("./pages/Company"));
+const CompanyOutlook = lazy(() => import("./pages/company/Outlook"));
 const Signals = lazy(() => import("./pages/research/Signals"));
 const Earnings = lazy(() => import("./pages/research/Earnings"));
 const Guidance = lazy(() => import("./pages/research/Guidance"));
@@ -44,6 +45,7 @@ export default function DeskApp() {
           <Route path="screener" element={<Screener />} />
           <Route path="news" element={<News />} />
           <Route path="company/:ticker" element={<CompanyPage />} />
+          <Route path="company/:ticker/outlook" element={<CompanyOutlook />} />
           <Route path="research" element={<Signals />} />
           <Route path="research/earnings" element={<Earnings />} />
           <Route path="research/guidance" element={<Guidance />} />

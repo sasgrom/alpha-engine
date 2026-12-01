@@ -12,6 +12,7 @@ import type { DeskIntradayMarket, DeskIntradayResponse, DeskIntradaySeries } fro
 import { SECTOR_NAME_BY_FUND } from "@contracts/intraday";
 import DeskApp from "./DeskApp";
 import { ENGINE_COMPANY, ENGINE_INDEX } from "./engine/engine-fixtures";
+import { COMPANY_OUTLOOK } from "./outlook-fixture";
 import { FLOWS_COMPANY, FLOWS_FUND, FLOWS_OVERVIEW, FLOWS_TRADING, FLOWS_TRADING_COMPANY } from "./flows/flows-fixtures";
 
 const returns = (d1: number) => ({ d1, w1: d1 * 2, m1: d1 * 3, m3: d1 * 4, ytd: d1 * 5, y1: d1 * 6 });
@@ -437,6 +438,8 @@ function answer(procedure: string, role: string, input?: unknown): unknown {
     case "desk.companyOptionChain": return DESK_DATA.empty || !owner ? null : optionChain((input as { expiration?: string } | undefined)?.expiration);
     case "desk.guidanceMarket": return DESK_DATA.empty || !owner ? null : GUIDANCE_MARKET;
     case "desk.companyInsiders": return DESK_DATA.empty || DESK_DATA.noStatements ? null : COMPANY_INSIDERS;
+    case "desk.companyOutlook": return owner ? COMPANY_OUTLOOK : null;
+    case "desk.outlookCompanies": return owner ? [COMPANY_OUTLOOK.cik] : [];
     case "desk.engineIndex": return ENGINE_INDEX;
     case "desk.engineCompany": return ENGINE_COMPANY;
     case "admin.usersList": return DESK_DATA.empty ? [] : [

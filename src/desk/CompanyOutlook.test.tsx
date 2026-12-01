@@ -1,0 +1,77 @@
+// @vitest-environment jsdom
+import { act } from "react";
+import { afterEach, describe, expect, it } from "vitest";
+import { mountDesk, waitUntil, type MountedDesk } from "./desk-test-harness";
+
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+
+describe("the company outlook, for the owner", () => {
+  let desk: MountedDesk | null = null;
+  afterEach(() => {
+    desk?.unmount();
+    desk = null;
+  });
+  const text = () => desk!.host.textContent ?? "";
+  const card = (id: string) => desk!.host.querySelector(`#thesis-${id}`)!;
+
+  it("shows the period ahead, every thesis in its stage with its lean, and what is not held", async () => {
+    desk = await mountDesk("admin", "/desk/company/AAPL/outlook", "The chain");
+    await waitUntil(() => text().includes("Customers' spending leads revenue"));
+    expect(desk.calls).toContain("desk.companyOutlook");
+    // the period ahead
+    expect(text()).toContain("Next report~Jan 28");
+    expect(text()).toContain("79 days");
+    expect(text()).toContain("Guided revenue$123Bgross margin about 47%");
+    expect(text()).toContain("3 of 4");
+    // the chain: the stage's counts and each thesis with its lean
+    const world = [...desk.host.querySelectorAll(".desk-ol-stage")].find((node) => node.querySelector("h3")?.textContent === "World")!;
+    expect(world.querySelector(".desk-ol-tally")?.textContent).toBe("1 for0 against0 neutral1 no reading");
+    expect([...world.querySelectorAll(".desk-ol-list button")].map((button) => button.textContent)).toEqual(["Customers' spending leads revenueFor", "The console cycle sets Gaming revenueTo do"]);
+    // a card: the reading with its date, and the record beside its control
+    expect(card("W1").textContent).toContain("ForW1Customers' spending leads revenue");
+    expect(card("W1").textContent).toContain("Customers' spending rose 12% on a year earlier. As of Nov 1.");
+    expect(card("W1").textContent).toContain("heldWith revenue growth on the year: rank correlation +0.41 over 40 reports; 3% of time shifts as strong.");
+    expect(card("B2").textContent).toContain("Against");
+    expect(card("B2").textContent).toContain("too few reports (9)");
+    // a driver without data says what has to be done, on its card and in the list
+    expect(card("W6").textContent).toContain("To do. Console sales are not collected.");
+    const gaps = [...desk.host.querySelectorAll(".desk-ol-gaps li")].map((item) => item.textContent);
+    expect(gaps[0]).toContain("W6 · The console cycle sets Gaming revenue. Console sales are not collected.");
+    expect(gaps.at(-1)).toContain("Revenue consensus.");
+  });
+
+  it("opens a card from the chain: the company's own words, the past readings and the stories", async () => {
+    desk = await mountDesk("admin", "/desk/company/AAPL/outlook", "The chain");
+    await waitUntil(() => text().includes("Customers' spending leads revenue"));
+    expect(card("W1").textContent).not.toContain("Measured by");
+    const row = [...desk.host.querySelectorAll(".desk-ol-list button")].find((button) => button.textContent?.startsWith("Customers' spending"))!;
+    await act(async () => { row.dispatchEvent(new MouseEvent("click", { bubbles: true })); });
+    expect(card("W1").textContent).toContain("“A few customers buy a substantial portion of our products” — Annual report for 2025");
+    expect(card("W1").textContent).toContain("Measured byCustomers' capital spending against a year earlier");
+    expect(card("W1").textContent).toContain("Speaks tothe figures, the surprise");
+    expect([...card("W1").querySelectorAll(".desk-ol-calls > div:first-child i")].map((mark) => mark.className)).toEqual(["for", "against"]);
+    const head = card("M9").querySelector("button")!;
+    await act(async () => { head.dispatchEvent(new MouseEvent("click", { bubbles: true })); });
+    expect(card("M9").textContent).toContain("Apple signs a supply contract · Example Wire · Nov 9 · positive · unconfirmed");
+  });
+
+  it("reads as of an earlier week: the quarter then open, what was public by then, and what followed", async () => {
+    desk = await mountDesk("admin", "/desk/company/AAPL/outlook?asof=2026-10-27", "The chain");
+    await waitUntil(() => text().includes("Reading the page as of"));
+    expect(text()).toContain("Quarter then openTo Sep 26");
+    expect(text()).toContain("What followed: the stock−2.0%");
+    expect(card("W1").textContent).toContain("AgainstW1");
+    expect(card("W1").textContent).toContain("Customers' spending fell 3% on a year earlier. As of Aug 5.");
+    expect(card("M9").textContent).toContain("Nothing was known that day");
+    const back = [...desk.host.querySelectorAll("button")].find((button) => button.textContent === "Back to today")!;
+    await act(async () => { back.dispatchEvent(new MouseEvent("click", { bubbles: true })); });
+    await waitUntil(() => !text().includes("Reading the page as of"));
+    expect(card("W1").textContent).toContain("ForW1");
+  });
+
+  it("offers the outlook from the company page where a file exists", async () => {
+    desk = await mountDesk("admin", "/desk/company/AAPL", "Key statistics");
+    await waitUntil(() => desk!.host.querySelector(".desk-views") !== null);
+    expect([...desk.host.querySelectorAll(".desk-views a")].map((link) => [link.textContent, link.getAttribute("href")])).toEqual([["Overview", "/desk/company/AAPL"], ["Outlook", "/desk/company/AAPL/outlook"]]);
+  });
+});

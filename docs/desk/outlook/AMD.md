@@ -1,6 +1,9 @@
-# AMD — outlook file (draft for the owner's review)
+# AMD — outlook file
 
-Status: **draft of 2026-12-01, not reviewed, nothing tested.** Design: `docs/desk/COMPANY_OUTLOOK.md`.
+Status: **written 2026-12-01; the owner's go the same day ("go on, no data drivers indicate as todo or coming and what
+needs to be done for it"); first tests run 2026-12-01 (section 6).** Design: `docs/desk/COMPANY_OUTLOOK.md`. The
+machine-readable file the builder reads is the lab's `src/outlook/companies/AMD.json`; the page is
+`/desk/company/AMD/outlook`.
 
 The theses below were written before any of their tests was run. That order is the point: a thesis found by
 searching the data cannot be tested on the same data.
@@ -77,13 +80,19 @@ Notes on the counts:
   Industry funds: SMH, SOXX, XSD.
 - **Balance sheet:** debt $1.6B, interest covered 47 times.
 
-**Not held:**
-- Segment revenue as a series. Each release prints it; the SEC data sets on D: may carry it (to verify).
-- Revenue consensus. The consensus we hold is EPS only, one final figure per quarter, with no revision history.
-- Analysts' ratings and price targets before 2026-11-25.
-- Earnings-call transcripts.
-- TSMC's monthly sales, PC unit shipments, console sales.
-- Notices of export rules (the Commerce Department's; we hold the Treasury's sanctions list only).
+**Not held, and what has to be done for each** (shown on the page under "Not held yet"):
+- **W4 Export rules cut China sales and force charges.** The Commerce Department's export-rule notices are not collected. To do: collect the Federal Register notices of the Bureau of Industry and Security (a public source; needs the owner's go as a new source) and date each rule that names advanced chips.
+- **W5 The PC market sets Client revenue.** PC unit shipments are not collected; the stand-ins are whole-company revenues. To do: a quarterly series of PC shipments (the research firms publish it by press release) and the PC segment lines of Intel, HP and Dell from the SEC data sets.
+- **W6 The console cycle sets Gaming revenue.** Console sales are not collected. To do: Sony's and Microsoft's quarterly console units (Sony states them in its quarterly results, filed with the SEC on form 6-K), and AMD's own Gaming revenue line as a series.
+- **W7 Supply limits what can be shipped in a ramp.** TSMC's monthly sales are not collected. To do: read them from TSMC's monthly form 6-K at the SEC (a source we already use), about the 10th of each month.
+- **M1 Clusters of analyst downgrades or upgrades before a report lean the reaction.** Analysts' ratings, price targets and estimate revisions are held only as news since 2026-11-25. To do: a history source for ratings and targets (a new source, the owner's choice), or wait for our own news history to grow.
+- **M2 When options price a larger move than usual, the move comes in smaller.** Not yet tested: the option history (2019 on) has to be joined to each report day to give the move priced in before each of the last 30 reports.
+- **M7 Heavy trading with net buying before a report precedes a positive reaction.** The buy and sell split starts on 2026-03-13, so only three reports have it. The record builds with each report.
+- **M8 A crowd already loud and bullish leaves less room for a rise.** Stocktwits readings start on 2026-11-05, after the last report. The first test is the report of February 2027.
+- **M9 The balance of new business, contract and legal news leans the guidance.** News is collected since 2026-11-25 only. The record builds with each report; reading the older news archive is a later option.
+- **Segment revenue as a series.** Read the segment lines from the SEC financial statement data sets on D: (to verify that they carry them), or from each release.
+- **Revenue consensus and estimate revisions.** The consensus we hold is EPS only, one final figure per quarter. A source with revenue estimates and revision history is the owner's choice.
+- **Earnings-call transcripts.** Not collected. A source is the owner's choice.
 
 ## 4. Theses
 
@@ -210,3 +219,60 @@ guidance or consensus), the *reaction* (the stock on the report day), or the *pr
 
 There are 33 theses. At the usual 5% level one or two would pass by chance alone. Each test therefore carries a
 time-shift control, and a pass counts as a candidate until the forward record confirms it.
+
+## 6. First results (built 2026-12-01)
+
+Each record is the rank correlation of the thesis's reading before each report with what followed, over AMD's own
+history. The control is the same reading moved in time by every whole number of reports; the percentage is the share
+of those shifts at least as strong. "Held" means 5% or fewer; "leaned" means 20% or fewer.
+
+| Thesis | Today | Record at AMD |
+|---|---|---|
+| W1 Customers' data-center spending leads Data Center revenue | for | revenue growth on the year: +0.34 over 66, control 11%: leaned the stated way; revenue against the guided midpoint: +0.38 over 25, control 50%: not beyond the control |
+| W2 Intel reads the same market a week earlier | pending | revenue against the guided midpoint: -0.03 over 21, control 85%: not beyond the control; the report-day reaction: -0.14 over 48, control 28%: not beyond the control |
+| W3 The chip cycle shows first in equipment and memory | for | revenue growth on the year: +0.55 over 64, control 2%: held; the stock's stretch before the report: -0.09 over 64, control 65%: not beyond the control |
+| W4 Export rules cut China sales and force charges | against | no history yet |
+| W5 The PC market sets Client revenue | for | revenue growth on the year: +0.47 over 66, control 3%: held |
+| W6 The console cycle sets Gaming revenue | to do | no data |
+| W7 Supply limits what can be shipped in a ramp | to do | no data |
+| W8 Long interest rates move the price, not the results | neutral | the stock's stretch before the report: +0.04 over 69, control 66%: not beyond the control |
+| B1 Second halves are stronger | for | revenue growth on the quarter before: +0.23 over 69, control 5%: leaned the stated way |
+| B2 Gross margin follows the mix | against | the change in gross margin: +0.50 over 23, control 0%: held |
+| B3 Inventory built ahead of a guided ramp is followed by higher revenue | for | revenue growth on the quarter before where the company guided up: -0.09 over 17, control 88%: not beyond the control; the change in gross margin where it did not guide up: too few reports (7) |
+| B4 Expenses grow slower than revenue | for | EPS against consensus: -0.19 over 64, control 32%: not beyond the control |
+| B5 Buybacks against share awards decide the share count | for | EPS against consensus: +0.09 over 65, control 67%: not beyond the control |
+| B6 Acquisitions step the revenue and the costs | neutral | context |
+| B7 The factor-influence engine's reading | for | within chance |
+| B8 A stretched valuation makes a miss cost more | against | the report-day reaction: -0.00 over 66, control 94%: not beyond the control; the size of the report-day move: -0.25 over 66, control 31%: not beyond the control |
+| R1 Revenue lands above the guided midpoint | for | revenue against the guided midpoint: +0.57 over 23, control 27%: not beyond the control |
+| R2 A steady beat of consensus EPS; the size of the beat moves the stock | for | EPS against consensus: +0.34 over 68, control 8%: leaned the stated way |
+| R3 The new guidance matters more than the quarter | neutral | known on the report day |
+| R4 A change of tone in the release precedes the next surprise | neutral | EPS against consensus: +0.10 over 62, control 31%: not beyond the control; revenue against the guided midpoint: -0.12 over 23, control 64%: not beyond the control |
+| R5 Unscheduled 8-Ks between reports mark material news | neutral | context |
+| R6 A report date later than last year's precedes a weaker report | pending | EPS against consensus: +0.24 over 66, control 14%: leaned the other way; the report-day reaction: +0.21 over 66, control 5%: ran the other way |
+| M1 Clusters of analyst downgrades or upgrades before a report lean the reaction | against | no history yet |
+| M2 When options price a larger move than usual, the move comes in smaller | neutral | no history yet |
+| M3 Insiders selling outside a plan between reports precede a weaker reaction | neutral | the report-day reaction: +0.02 over 69, control 78%: not beyond the control |
+| M4 Funds opening and closing positions lean the next stretch | against | the report-day reaction: +0.39 over 19, control 17%: leaned the stated way |
+| M5 Named investors and politicians | neutral | context |
+| M6 A low share of short sales in daily volume precedes a better stretch | against | the stock's stretch before the report: -0.22 over 32, control 16%: leaned the stated way |
+| M7 Heavy trading with net buying before a report precedes a positive reaction | for | no history yet |
+| M8 A crowd already loud and bullish leaves less room for a rise | against | no history yet |
+| M9 The balance of new business, contract and legal news leans the guidance | neutral | no history yet |
+| M10 Rumors | neutral | context |
+| M11 A strong run into the report leaves less room on a beat | for | the report-day reaction: -0.06 over 70, control 67%: not beyond the control |
+
+**What the first run says:**
+- **Three theses hold, and all three speak to the figure:** the chip cycle and the PC market track AMD's revenue
+  growth, and the guided gross margin tracks the reported one.
+- **Five lean the stated way:** customers' spending, the season, the EPS beat habit, funds' entries and exits, and
+  the short-sale share.
+- **One runs the other way:** a later report date went with a better reaction, not a worse one.
+- **Nothing aimed at the surprise or at the report-day reaction beats its control yet.** On the report day itself,
+  the size of the EPS surprise and the reaction do move together (rank correlation +0.36 over 70 reports).
+- **Nine theses have a reading but no record:** their data starts in 2026 (news, analysts, rumors, Stocktwits,
+  the buy and sell split, options).
+- With about 27 tests, one or two "held" would be expected by chance.
+
+**Found on the way:** for the quarter to 2026-09-26 Alpha Vantage gives reported EPS of 1.84; the release printed
+2.09 (non-GAAP). The outlook uses the release's figure where we hold it.

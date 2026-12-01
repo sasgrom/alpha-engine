@@ -13,6 +13,8 @@
  * - the news stories built from the news archive, for every signed-in user; the local model's reading of each story
  *   only for the owner and NDA-accepted reviewers (services/desk-news.ts);
  * - the engine-flow files (the prediction engine's working, decision by decision), for the owner only;
+ * - the company outlook files (every thesis about a company's next report, with its reading and its test), for the
+ *   owner only;
  * - the home operations' health (scheduler, failed jobs, the evening market run, failed production pushes), for the
  *   owner only: the desk shows it as a banner, so a stopped collection is never silent.
  */
@@ -33,6 +35,7 @@ import { deskSnapshotFor, readDeskSnapshot } from "../services/desk-snapshot";
 import { intradayForCompany, readIntradayMarketReport } from "../services/intraday";
 import { readEngineFlowFile } from "../services/engine-flow-files";
 import { readFundFlowsFile } from "../services/fund-flows-files";
+import { deskOutlookCompanies, readDeskOutlook } from "../services/desk-outlook-files";
 
 const entity = z.object({ cik: z.number().int().positive() });
 
@@ -100,6 +103,9 @@ export const deskRouter = createRouter({
   companyBrief: authedQuery.input(entity).query(({ ctx, input }) => (ctx.user.role === "admin" || ctx.reviewerAccess?.acceptedAt ? readBrief(input.cik) : null)),
   briefs: authedQuery.input(z.object({ ciks: z.array(z.number().int().positive()).max(500) }))
     .query(({ ctx, input }) => (ctx.user.role === "admin" || ctx.reviewerAccess?.acceptedAt ? briefLines(input.ciks) : null)),
+  // the company outlook (every thesis with its reading and its test at this company) is research in progress: the owner only
+  companyOutlook: adminQuery.input(entity).query(({ input }) => readDeskOutlook(input.cik)),
+  outlookCompanies: adminQuery.query(() => deskOutlookCompanies()),
   engineIndex: adminQuery.query(() => readEngineFlowFile<EngineFlowIndex>("index.json")),
   engineCompany: adminQuery.input(entity).query(({ input }) => readEngineFlowFile<EngineFlowCompany>(`company/${input.cik}.json`)),
   opsHealth: adminQuery.query(() => {

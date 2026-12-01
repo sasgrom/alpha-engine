@@ -17,6 +17,7 @@ import { CompanyGuidance } from "./company/Guidance";
 import { CompanyHolders } from "./company/Holders";
 import { CompanyInsiders } from "./company/Insiders";
 import { CompanyNews } from "./company/News";
+import { CompanyViews } from "./company/ViewSwitch";
 import { OptionChainDialog } from "./company/OptionChain";
 import { CompanyRisk } from "./company/Risk";
 import { CompanyStatements } from "./company/Statements";
@@ -175,6 +176,7 @@ export default function CompanyPage() {
           </div>
         </div>
         <div className="desk-price">
+          <CompanyViews cik={company.cik} ticker={company.ticker} view="overview" />
           <button
             type="button"
             className="desk-button desk-follow"

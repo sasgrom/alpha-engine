@@ -35,6 +35,21 @@ export const DEV_NOTES = {
       ["True interval extremes and a streaming live map", "tick or streaming data; the current map and day paths are built from snapshots"],
     ],
   },
+  outlook: {
+    missing: [
+      "Built for AMD only: every company needs its own thesis file first (CVX and JPM are next).",
+      "Drivers without data are listed on the page under “Not held yet”, each with what has to be done.",
+      "News, analyst items, rumors, Stocktwits and the buy and sell split of trading have no history before November 2026 (trading: March 2026), so their theses show a reading but no record yet.",
+      "The records are in-sample: the theses were written before their tests, but on the company's whole history. The forward record starts with the next report.",
+      "Fed and CPI days are not on the road ahead: no macro calendar is held.",
+      "No write-up and no likelihood scenarios: that is version two.",
+    ],
+    better: [
+      ["A reading of every thesis for every day, not only at reports and weekly checkpoints", "a daily build, and a copy of each day's file kept so that version two can be tested forward"],
+      ["Segment figures (Data Center, Client, Gaming, Embedded) as series under the chain", "reading the segment lines from the SEC data sets or each release"],
+      ["Weights instead of plain counts", "enough forward reports to tell which theses earn one"],
+    ],
+  },
   news: {
     missing: [
       "History before 25 November 2026: collection started that day (the FNSPID archive of 1999–2023 is downloading for research, not for this page).",

@@ -1586,3 +1586,38 @@ Owner (2026-12-01): rumors are one of the factor families of the Company Outlook
   - The default full run failed six unrelated tests twice, each at the 5-second timeout, while the owner's GPU
     driver installer was running; all six pass alone and in the six-worker run.
 - **Web server restarted** after this commit, so that the new server code withholds the mark from members.
+
+
+## 347. Claude: Company Outlook built for AMD — the lab's tests and builder, the owner-only page — 2026-12-01
+
+Owner (2026-12-01): "go on, no data drivers indicate as todo or coming and what needs to be done for it" and "no
+news, focus on this task".
+- **Lab (d956b47), `src/outlook/`:**
+  - `companies/AMD.json`: the 33 theses in machine-readable form, each with its kind, direction, tested outcomes
+    and, where data is missing, the to-do.
+  - `outlook_lib.py`: the report table (one row per report with its outcomes), guidance, printed figures,
+    consensus, prices; Spearman and the time-shift control.
+  - `build_outlook.py AMD` writes `D:/research/alpha-engine/outlook/o1/AMD.json`: every thesis with its reading
+    through time, its record, the weekly strips per family and the projected dates ahead.
+  - `export_signals.mts <cik>`: filing tone and Stocktwits from the app database, read-only.
+  - 4 unit tests (`test_outlook_lib.py`).
+- **Main:**
+  - Contract `contracts/company-outlook.ts`; checks `worker/lib/desk-outlook.ts`; copy step
+    `scripts/build-desk-outlook.mts` (refuses an observation dated after the report it speaks to).
+  - Server: `desk.companyOutlook` and `desk.outlookCompanies`, both owner only (`api/services/desk-outlook-files.ts`).
+  - Page `/desk/company/<ticker>/outlook` (`src/desk/pages/company/Outlook.tsx`, logic in `outlook-logic.ts`): the
+    period ahead, the chain of four stages with every thesis and its lean, the timeline (price on a ratio scale,
+    reports and reactions, one strip per family, the road ahead), the thesis cards with their records, and "Not
+    held yet". A click on a past week reads the page as of that day (`?asof=`).
+  - The company page shows an Overview / Outlook switch to the owner where a file exists.
+- **AMD's first results** (`docs/desk/outlook/AMD.md` section 6): today 12 theses read for, 7 against, 12 neutral,
+  2 to do. Three records hold (chip cycle, PC market, guided gross margin: all against the figure), five lean the
+  stated way, one runs the other way (a later report date). Nothing aimed at the surprise or the report-day reaction
+  beats its control.
+- **Data finding:** Alpha Vantage's reported EPS for the quarter to 2026-09-26 is 1.84; the release printed 2.09.
+  The outlook takes the release's figure where we hold it.
+- **Gates:** `npm run check`; 328 files / 1,952 tests (`--maxWorkers=6`); build; `git diff --check`. Lab tests pass.
+- **Web server restarted** after this commit (new procedures).
+- **Not done:** the re-examination cards for the Research ledger; CVX and JPM; a schedule for the build; daily
+  copies of the file for the forward test of version two.
+- **Unverified:** the first company news run on the Google News fix (15:10); left aside at the owner's word.

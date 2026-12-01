@@ -97,8 +97,34 @@ go (AGENTS.md section 6).
 
 ## 5. Steps
 
-1. AMD: inventory and thesis file — **draft done 2026-12-01, awaiting the owner's review.**
-2. Re-examination cards for the ledger; AMD's tests in the lab.
-3. The builder and the page for AMD.
+1. AMD: inventory and thesis file — **done 2026-12-01; the owner's go the same day** ("go on, no data drivers
+   indicate as todo or coming and what needs to be done for it").
+2. AMD's tests in the lab — **done 2026-12-01** (results: `docs/desk/outlook/AMD.md` section 6). The re-examination
+   cards for the Research ledger (section 3) are **not written yet**; the ledger's ideas are in AMD's file as
+   company-level theses with their tests.
+3. The builder and the page for AMD — **done 2026-12-01** (`/desk/company/AMD/outlook`, owner only).
 4. CVX, then JPM.
 5. v2: design and test, a separate plan.
+
+## 6. How it is built
+
+1. **The thesis file** of a company: lab `src/outlook/companies/<TICKER>.json`. Each thesis names its kind (how it
+   is measured), its direction, the outcomes it is tested against and, where data is missing, what has to be done.
+2. **The signals export** (filing tone and Stocktwits from the app database, read-only):
+   `npx tsx C:\dev\alpha-engine-lab\src\outlook\export_signals.mts <cik>` from the main repo.
+3. **The build:** `python -I src/outlook/build_outlook.py <TICKER>` in the lab writes
+   `D:/research/alpha-engine/outlook/o1/<TICKER>.json`.
+   - The spine is one row per report: revenue, guided midpoint, consensus, the report-day reaction and the stretch
+     before it, both beyond the S&P 500 fund.
+   - Each thesis gives one observation per report, known before it; running readings inside a stretch are kept for
+     the timeline but do not count for the record.
+   - Sign: by the observation's place among the company's own earlier values (top or bottom 40%), or by its own
+     sign where zero is the natural middle (a habit, a change, a guided step).
+   - Record: Spearman rank correlation with the outcome, beside the time-shift control (random relabelling for the
+     seasonal pattern, which repeats under a shift of four).
+4. **The copy for the desk:** `npx tsx scripts/build-desk-outlook.mts` checks each file (schema, stages, and that no
+   observation is dated after the report it speaks to) and writes `worker/.runs/desk-outlook/<cik>.json`.
+5. **The page:** `src/desk/pages/company/Outlook.tsx`, served by `desk.companyOutlook` (owner only). A click on a
+   past week sets `?asof=` and the page reads as of that day.
+
+Nothing here is scheduled: the build is run by hand while the pilot covers one company.
