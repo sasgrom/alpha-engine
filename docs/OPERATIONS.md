@@ -663,7 +663,7 @@ npx tsx scripts/build-desk-snapshot.mts
 - **Mode:** scheduled; **enabled by default:** yes
 - **Cron:** 40,45,50,55 6 * * 1-5; */5 7-12 * * 1-5; 0,5,10,15,20 13 * * 1-5
 - **Dependencies:** none
-- **Purpose:** Current prices of every price series (S&P 500 with both listings of dual-class companies, the research companies, SPY, the sector funds) every five minutes of a trading session, so the desk shows live prices and approximate five-minute paths; each run also keeps the Schwab access token fresh.
+- **Purpose:** Current prices of every daily price series (S&P 500 with both listings of dual-class companies, the research companies, SPY, the sector funds and, since 2026-11-30, the Russell 1000 companies outside the S&P 500: 1,218 symbols in 7 requests) every five minutes of a trading session, so the desk shows live prices and approximate five-minute paths; each run also keeps the Schwab access token fresh.
 - **Input:** Schwab Market Data Production: market hours and batched quotes (about three requests); the local token file; the price-series universe.
 - **Output:** D:\research\alpha-engine\schwab-intraday: <session>\<HHMM>.json (compact quotes), .raw.json only at 00/20/40 past the hour, <session>\bars.json (five-minute bars), live.json, manifest.jsonl.
 - **Destination:** Local only: no production push and no write to the daily price history.

@@ -214,7 +214,8 @@ if (existsSync(LIVE_FILE)) {
   if (file?.schemaVersion === 1 && typeof file.session === "string" && file.session > lastStored) {
     const quotes = new Map(Object.entries(file.quotes ?? {}).map(([symbol, quote]) => [normalizeTicker(symbol), quote.last] as const));
     let applied = 0;
-    for (const row of companyRows) {
+    // the Russell companies outside the S&P 500 get their live price too (schwab-intraday asks their listed tickers)
+    for (const row of [...companyRows, ...russellRows]) {
       const cik = Number(row.cik), series = closes.get(cik);
       if (!series) continue;
       const last = quotes.get(normalizeTicker(fetchedTicker.get(cik)?.ticker ?? row.ticker)) ?? quotes.get(normalizeTicker(row.ticker));

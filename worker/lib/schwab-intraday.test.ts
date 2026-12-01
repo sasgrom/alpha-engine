@@ -90,4 +90,11 @@ describe("live prices: five-minute bars, the live file and ten sessions", () => 
     expect(source).toContain("realpathSync(ROOT)");
     expect(source).not.toMatch(/\brmSync\b|sessionsToDrop|INTRADAY_SESSIONS_KEPT/);
   });
+
+  it("asks every daily price series, the Russell companies outside the S&P 500 included", () => {
+    const source = readFileSync(new URL("../schwab-intraday.mts", import.meta.url), "utf8");
+    expect(source).toContain("schwabDailyBarSeries().map((series) => series.schwabSymbol)");
+    const desk = readFileSync(new URL("../../scripts/build-desk-snapshot.mts", import.meta.url), "utf8");
+    expect(desk).toContain("for (const row of [...companyRows, ...russellRows])");
+  });
 });

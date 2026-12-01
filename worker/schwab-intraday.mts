@@ -1,7 +1,8 @@
 /**
  * Intraday prices every five minutes of a trading session (scheduler job schwab-intraday): renews the Schwab token,
- * takes one batched quote snapshot of every price series (S&P 500 with both listings of dual-class companies, the
- * research companies, SPY and the sector funds), and writes under D:\research\alpha-engine\schwab-intraday:
+ * takes one batched quote snapshot of every daily price series (S&P 500 with both listings of dual-class companies, the
+ * research companies, SPY, the sector funds and, since 2026-11-30, the Russell 1000 companies outside the S&P 500 by
+ * their listed ticker: schwabDailyBarSeries()), and writes under D:\research\alpha-engine\schwab-intraday:
  *   <session>/<HHMM>.json       compact quotes (HHMM US Eastern),
  *   <session>/<HHMM>.raw.json   responses only at 00/20/40 past the hour; existing raw files are left untouched,
  *   <session>/bars.json         five-minute bars of the session so far, with approximate highs and lows,
@@ -22,7 +23,7 @@ import { writeJsonAtomic } from "./lib/json-file";
 import { parseMarketHours, schwabMarketHoursPath } from "./lib/schwab-context";
 import { buildBars, livePrices, parseQuotes, rawSnapshotDue, sessionWindow, symbolBatches, type IntradayQuote, type IntradaySnapshot } from "./lib/schwab-intraday";
 import { createSchwabSession } from "./lib/schwab-paced";
-import { schwabPriceSeries } from "./lib/schwab-price-series";
+import { schwabDailyBarSeries } from "./lib/schwab-price-series";
 
 const arg = (name: string) => { const i = process.argv.indexOf(name); return i > -1 ? process.argv[i + 1] : null; };
 const DEFAULT_ROOT = path.resolve("D:/research/alpha-engine/schwab-intraday");
@@ -44,7 +45,7 @@ if (!window.open && !ignoreHours) {
   process.exit(0);
 }
 
-const symbols = [...new Set(schwabPriceSeries().map((series) => series.schwabSymbol))].sort();
+const symbols = [...new Set(schwabDailyBarSeries().map((series) => series.schwabSymbol))].sort();
 const raw: unknown[] = [];
 const quotes: Record<string, IntradayQuote> = {};
 for (const batch of symbolBatches(symbols)) {
