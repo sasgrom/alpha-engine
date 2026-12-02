@@ -51,7 +51,8 @@ export const DEV_NOTES = {
       "Four corrected theses (B10, B11, R8, M16) are candidates: written after the engine's first run, they are counted and shown, and vote from the first report after December 2, 2026.",
       "The reach beyond the next report (the report after it) does worse than a coin so far; it is shown as a thin dashed line and in the detail only.",
       "The data behind a topic (its name beside the strips opens it) is shown as it stands today, also when the page is read as of an earlier day. The news views cover only the days since November 25, 2026.",
-      "For the report of November 3, 2026 the release prints adjusted EPS of $2.09 and Alpha Vantage holds $1.84 against its consensus of $1.68. The page uses the release's figure; which of the two the consensus is comparable with is not established.",
+      "The consensus for a quarter is taken from a source that holds the same reported EPS as the release prints. Alpha Vantage's last two estimates for AMD are on another basis (about 25 cents lower), so Yahoo's are used for the last four quarters: the last report beat by 14 cents, not 41, and the one before by 5, not 31.",
+      "Yahoo holds the consensus of the last four quarters only. Its answer is saved every night from December 2, 2026; for older quarters a consensus on another basis than the release's cannot be told apart where Alpha Vantage's own reported figure agrees with the release.",
       "No write-up by Claude yet: that waits until this version is settled.",
     ],
     better: [

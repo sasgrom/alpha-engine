@@ -99,9 +99,12 @@ export interface OutlookReport {
   landing: number | null;
   /** The next quarter's guided revenue against this quarter's. */
   guidedGrowth: number | null;
+  /** The analysts' consensus for the reported figure beside it: both on one basis (design record section 15). */
   estimate: number | null;
   reported: number | null;
   reportedFrom: string | null;
+  /** The source of the consensus: one whose own reported figure is the one shown here ("yahoo", "alpha vantage"). */
+  estimateFrom?: string | null;
   /** (Reported less estimated EPS) over the price before the report. */
   surprise: number | null;
   /** The report session's total return less the S&P 500 fund's. */

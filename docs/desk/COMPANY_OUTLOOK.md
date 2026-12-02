@@ -615,10 +615,82 @@ What came with them:
 - **Left out on purpose:** the cash-flow line for businesses bought. The standard holds it for some of AMD's quarters
   only (it is empty for the quarter in which the 8-K of 2025-03-31 reported a completed acquisition), so a chart of
   it would mislead.
-- **Shown as a disagreement, not settled:** for the report of 2026-11-03 the release printed adjusted EPS of $2.09
+- **A disagreement found on the way:** for the report of 2026-11-03 the release printed adjusted EPS of $2.09
   (checked in the release text) and Alpha Vantage holds $1.84 for the same quarter, against its consensus of $1.68.
-  The page uses the release's figure, as before; the Analysts view says the two differ. Which of them the consensus
-  is comparable with is not established.
+  Settled the same day: section 15.
 
 Not built: the views as they stood on a past day (they show the build day). The news views cover the days the feed
 has been read (from 2026-11-25); the older headlines collected for AMD are not read yet.
+
+## 15. The consensus has to be on the basis of the figure it is set against (2026-12-02)
+
+**The question** (owner, 2026-12-02: "find out which eps figure the consensus is comparable with ... please explain
+what that means"). "Earnings per share" is not one number. A company reports the figure the accounting rules give
+(AMD, quarter to 2026-09-26: $1.46) and an adjusted one that leaves out items it calls unrelated to the running of
+the business (stock-based pay, amortization of acquired intangibles, this quarter a $1.1 billion change in the value
+of warrants issued to customers): $2.09. Analysts forecast one particular definition, and a consensus is the average
+of those forecasts. A reported figure is comparable with a consensus only when both use the same definition. Set
+against another definition, the difference shows how far the two definitions lie apart and says nothing about a
+surprise.
+
+**What was found.** Three sources for AMD's last four quarters (reported / consensus):
+
+| Quarter to | The release, adjusted | Alpha Vantage | Yahoo |
+|---|---|---|---|
+| 2025-12-27 | 1.53 | 1.53 / 1.32 | 1.53 / 1.324 |
+| 2026-03-28 | 1.37 | 1.37 / 1.29 | 1.37 / 1.295 |
+| 2026-06-27 | 1.66 | 1.66 / **1.35** | 1.66 / 1.608 |
+| 2026-09-26 | 2.09 | **1.84 / 1.68** | 2.09 / 1.945 |
+
+- Yahoo holds the release's own figure in all four quarters, so its consensus is for that figure.
+- Alpha Vantage agrees with Yahoo to the cent in the first two quarters. In the last one both of its figures are
+  about 25 cents lower than Yahoo's: it holds another definition of EPS there, on both sides. In the quarter before,
+  only its estimate is 26 cents lower: its row mixes the two definitions.
+- The 25 cents are about the size of either of two items AMD leaves out of its adjusted figure (stock-based pay 31
+  cents a share, amortization of acquired intangibles 32 cents, each before tax). Which of them Alpha Vantage's
+  source now counts is not established, and nothing below depends on it.
+- A check that does not rest on either source: the company guided revenue up 13% for the quarter to 2026-09-26 after
+  an adjusted EPS of 1.66; a consensus of 1.68 for the same figure would have expected no growth in earnings.
+
+**What had gone wrong on the page.** It set the release's figure against Alpha Vantage's estimate: a beat of 41 cents
+(24%) for the last report and 31 cents (23%) for the one before. On one basis the beats are 14 cents (7%) and 5
+cents (3%), in line with revenue landing 3% above the guided midpoint in both quarters.
+
+**The rule** (lab `outlook_lib.consensus_pair`, c20bdc7, written and committed before its run):
+1. A source's consensus is on the release's basis where the source's own reported figure is the release's, within a
+   cent. Yahoo is asked first, then Alpha Vantage.
+2. Where no source holds the release's figure, or we hold no release figure, the pair is one source's own two
+   figures (Alpha Vantage's, else Yahoo's): never a mix of two bases.
+3. A report row says where its estimate came from (`estimateFrom`), and carries the other source's estimate where
+   two passing sources are more than two cents apart.
+
+**What it changed at AMD** (file before and after, same day):
+
+| | Before | After |
+|---|---|---|
+| Report rows changed | | 4 of 70 (the four quarters Yahoo holds) |
+| Beat, report of 2026-11-03 | 41.0 cents | 14.5 cents |
+| Beat, report of 2026-08-04 | 31.0 cents | 5.2 cents |
+| Beat, reports of 2026-05-05 and 2026-02-03 | 8.0 and 21.0 cents | 7.5 and 20.6 cents (Yahoo's estimate has more decimals) |
+| Reports above the consensus, last eight | 6 | 6 |
+| The forecast (rule n5) | 65%, 106 of 182 weekly forecasts right, control 19% | the same; every voter's vote and record unchanged |
+| Theses whose record against "EPS against consensus" moved | | 14 of 47; the largest: R8 rank correlation +0.25 to +0.16, R7 +0.05 to -0.04; no verdict changed |
+
+The steady-beat thesis (R2) counts how many of the last four reports beat the consensus, so its reading and vote are
+the same.
+
+**Yahoo holds four quarters only.** `src/outlook/yahoo_estimates.mts` in the lab saves Yahoo's answer once a day
+for each company with a thesis file (one request; `scripts/refresh-desk-outlook.mts` runs it before the build; a
+failure leaves the saved answers). The answers are kept under `D:/research/alpha-engine/estimates/yahoo/lookups/`,
+so a quarter stays known after Yahoo drops it. Each day's answer also carries the estimates for the quarters ahead
+as they stood that day (for the quarter to 2026-12-31 on 2026-12-02: 2.93, from 38 analysts).
+
+**Limits.**
+- For quarters before the four Yahoo held on 2026-12-02 there is no second source. A row like the quarter to
+  2026-06-27 (Alpha Vantage's reported figure right, its estimate on another basis) cannot be told apart there. At
+  AMD the earlier beats are small (0 to 3 cents in the eight reports published in 2024 and 2025), which is what one
+  basis gives; that is an observation, not a check.
+- The same error may sit in other companies' Alpha Vantage rows. The earlier check of 25 companies
+  (`estimates/alphavantage/checks/`) found Alpha Vantage's reported figure equal to the release's adjusted one in
+  about nine of ten comparable quarters; it could not check the estimates. The consensus study (c1) and any rerun of
+  it read Alpha Vantage's own pairs and have not been re-examined for this.

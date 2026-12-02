@@ -2086,3 +2086,26 @@ estimates source I had made no recommendation. Design record: `docs/desk/COMPANY
 - **Not built:** the views as they stood on a past day.
 - **Gates:** main `npm run check` clean; 334 test files, 2,017 tests pass (`--maxWorkers=6`); `npm run build` clean;
   `git diff --check` clean.
+
+## 363. Company Outlook: the consensus on the basis of the reported figure (2026-12-02)
+
+- **Owner (2026-12-02):** "find out which eps figure the consensus is comparable with ... please explain what that
+  means". Design record: `docs/desk/COMPANY_OUTLOOK.md` section 15 (the explanation, the three sources side by side,
+  the rule, before and after).
+- **Finding:** for AMD's report of 2026-11-03 the release prints adjusted EPS of 2.09; Yahoo holds 2.09 against a
+  consensus of 1.945; Alpha Vantage holds 1.84 against 1.68 (another definition of EPS, about 25 cents lower on both
+  sides). For the quarter before, Alpha Vantage's row mixes the two (1.66 against 1.35; Yahoo 1.66 against 1.608).
+  The page had shown beats of 41 and 31 cents; on one basis they are 14.5 and 5.2.
+- **Lab** (c20bdc7): `outlook_lib.consensus_pair` (the rule), `yahoo_consensus` (reads every saved look-up),
+  `yahoo_estimates.mts` (one look-up a day per ticker, raw answer on D:, atomic write, D: guard). 93 lab tests.
+- **Main:** `scripts/refresh-desk-outlook.mts` runs the look-up before each company's build (a failure is reported
+  and the build uses the saved answers); contract field `OutlookReport.estimateFrom`.
+- **Data:** `D:/research/alpha-engine/estimates/yahoo/lookups/AMD/20261202T191315Z.json` (and one for CVX, saved
+  while testing the script). Yahoo holds the last four quarters only, so these files are the record.
+- **AMD's file** rebuilt (built 1, failed none; log `D:/research/alpha-engine/outlook/logs/build-AMD-consensus1.log`):
+  4 of 70 report rows changed; the forecast is identical (65%, 106 of 182, control 19%, every voter unchanged); 14
+  theses' rank correlation with "EPS against consensus" moved, no verdict changed.
+- **Open:** older quarters have no second source; other companies' Alpha Vantage rows and the consensus study (c1)
+  have not been re-examined for mixed bases.
+- **Gates:** main `npm run check` clean; 334 test files, 2,017 tests pass (`--maxWorkers=6`); `npm run build` clean;
+  `git diff --check` clean.
