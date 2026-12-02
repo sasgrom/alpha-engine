@@ -83,15 +83,14 @@ export function daysFrom(a: string, b: string): number {
 // ---------------------------------------------------------------------------
 // the call: the probability engine's record in words
 // ---------------------------------------------------------------------------
-export type CallStanding = "better" | "edge" | "no" | "few" | "fails";
-/** Fewer scored past calls than this cannot be judged (the breadth test of the rule uses the same floor). */
+export type CallStanding = "better" | "edge" | "no" | "few";
+/** Fewer scored past calls than this cannot be judged. */
 export const CALL_MIN_REPORTS = 20;
 
-/** How a call's walk-forward record reads against the company's plain rate. "Better" needs both a better score and a
- * control of 5% or less; a better score alone is "edge". A rule that failed its test across companies for this call
- * (`breadth` "FAILS") overrides the company's own record: one company's good stretch does not rescue it. */
-export function callStanding(record: OutlookCallRecord, breadth?: string | null): { kind: CallStanding; words: string } {
-  if (breadth === "FAILS") return { kind: "fails", words: "the rule fails across companies: use the plain rate" };
+/** How a call's walk-forward record at this company reads against the company's plain rate. "Better" needs both a
+ * better score and a control of 5% or less; a better score alone is "edge". The company's own record is the only judge:
+ * the rule's runs on other companies do not enter (owner, 2026-12-02). */
+export function callStanding(record: OutlookCallRecord): { kind: CallStanding; words: string } {
   if (record.reports < CALL_MIN_REPORTS || record.skill === null || record.skill === undefined) {
     return { kind: "few", words: record.reports > 0 ? `too few past calls to judge (${record.reports})` : "no past calls yet" };
   }

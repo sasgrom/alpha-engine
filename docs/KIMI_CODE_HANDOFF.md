@@ -1899,3 +1899,25 @@ estimates source I had made no recommendation. Design record: `docs/desk/COMPANY
   the reading of AMD's backfilled headlines still waits for the owner's Haiku session
   (`D:/research/alpha-engine/news/backfill/AMD/reading/RUNBOOK.md`); the Sunday `std-insiders-db-load` error of
   2026-11-29 is still undiagnosed.
+
+## 355. Company Outlook: the owner's direction after the first call; other companies no longer judge a company's page (2026-12-02)
+
+- **Owner's direction (2026-12-02, recorded in `docs/desk/COMPANY_OUTLOOK.md` section 9; nothing of it is built yet,
+  the design is in discussion):**
+  - Version one of the Outlook is not finished; Claude's write-up (version two) waits.
+  - The probability engine is not a factor beside the others: it is the tool that brings every signal's vote to one
+    calculated value, in the way of the owner's note (each signal votes up or down; its e+ and e− are counted in the
+    training stretch, stored, and updated report by report through the test stretch and onward), like the
+    fundamentals factors and together with them.
+  - The "Through time" graph needs zoom (one year, year to date, the last quarter, a way into past stretches) and has
+    to show the prediction and what then happened: a price bell into the future in probability bands, leaning to the
+    more probable side by the engine's calculation.
+  - Tests on other companies do not judge a company ("I want to experiment on the patient himself first"). A test is
+    described before it is run and reported with its figures.
+- **Changed on the page now:** the call band of `/desk/company/<T>/outlook` judges each call by the company's own
+  record only. The two runs of rule c1 on other companies are no longer shown and no longer strike a call
+  (`Outlook.tsx`, `outlook-logic.ts` `callStanding(record)`; the file still carries `breadth` and `breadthOthers`).
+- **Gates:** main `npm run check` clean; 334 test files, 2,003 tests pass (`--maxWorkers=6`); `npm run build` clean; `git diff --check` clean.
+- **Next:** the owner's answer on the design (the engine in the note's form on AMD alone, the bell, the timeline's
+  zoom); then the rule is committed to the lab before its first run. Still open: the reading of AMD's backfilled
+  headlines (owner's Haiku session), the Sunday `std-insiders-db-load` error of 2026-11-29.

@@ -78,7 +78,6 @@
 .desk-ol-call-rate span { font-size: 12px; color: var(--d-muted); }
 .desk-ol-call-engine { margin: 4px 0 0; font-size: 13px; }
 .desk-ol-call-engine strong { font-variant-numeric: tabular-nums; }
-.desk-ol-call-engine .failed, .desk-ol-call-engine .failed strong { color: var(--d-muted); font-weight: 400; text-decoration: line-through; text-decoration-color: var(--d-axis); }
 .desk-ol-call-came { margin-left: 8px; font-size: 12px; font-weight: 600; }
 .desk-ol-call-came.yes { color: var(--d-accent-ink); }
 .desk-ol-call-came.no { color: var(--d-down); }
@@ -93,7 +92,6 @@
 .desk-ol-scenarios td:nth-child(2) { font-weight: 640; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .desk-ol-scenarios td:nth-child(3) { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .desk-ol-scenarios > p { margin: 6px 0 0; font-size: 11.5px; }
-.desk-ol-call-breadth { margin: 12px 0 0; padding-top: 10px; border-top: 1px solid var(--d-border); font-size: 12px; line-height: 1.5; color: var(--d-ink-2); }
 
 /* ------------------------------------------------------------ the timeline */
 .desk-ol-timeline { user-select: none; }

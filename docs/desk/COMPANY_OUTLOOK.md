@@ -307,9 +307,27 @@ change was not drawn from):
 - The stock's reaction answers to what the market expects for revenue and the next guide; we hold EPS consensus only.
 
 **On the page:** a band under the title. For each call the company's own rate leads and the engine's number follows
-with how its record stands; a call whose rule failed across companies is struck and says to use the plain rate. The
-votes, the record and the rule's test open on request. On a past day the band shows the call made before that
-report and what happened. The band is a candidate: the first call that counts is the report ahead.
+with how its record at this company stands. The votes and the record open on request. On a past day the band shows
+the call made before that report and what happened. The band is a candidate: the first call that counts is the
+report ahead. Since 2026-12-02 the two runs on other companies are not shown on a company's page and do not judge its
+call (section 9).
 
-**Next:** Claude's write-up and scenarios on top of the call (version two). The daily copies of each file exist
-since 2026-12-01 for its forward test.
+## 9. Owner's direction of 2026-12-02: one engine above the signals, a forecast the chart shows
+
+Received after the first version of the call; the design that answers it is in discussion, nothing of it is built.
+
+- **Version one is not finished.** Claude's write-up (version two) waits.
+- **The probability engine is not one factor among the others.** It is the tool that brings every signal's vote to
+  one calculated value. Every signal votes up or down; its own record is the input, in the way of the owner's note
+  (`docs/Вероятностный подход.pdf`; section 5 of `docs/engine/PER_COMPANY_ENGINE.md`), "much like and in addition to"
+  the fundamentals factors: the error rates e+ and e− of each signal are counted in the training stretch, stored, and
+  kept up to date report by report through the test stretch and onward.
+- **The "Through time" graph does not say what it predicts.** It needs zoom (one year, year to date, the last quarter,
+  a way into any past stretch) and the prediction drawn with what then happened. The owner's proposal: the forecast as
+  a price bell spread into the future, like the options-implied range of the company page, but in probability bands
+  and leaning to the more probable side by the engine's calculation, where the present bell is the same up and down.
+- **Tests on other companies do not judge a company.** "If the drug works on mice does not guarantee it working on
+  cows or human ... I want to experiment on the patient himself first." A test is described before it is run (what is
+  counted, on whom, what each outcome would mean) and reported with its figures, not as a one-line verdict. The two
+  runs of rule c1 on other companies stay in this record; the page no longer shows them and no longer strikes a call
+  because of them (main, 2026-12-02).

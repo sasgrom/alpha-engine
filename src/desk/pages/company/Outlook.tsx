@@ -83,11 +83,11 @@ type PastCall = { p: number; start: number; y: 0 | 1 | null } | null;
 
 /** One call. `was` undefined: the call for the report ahead; otherwise the call the rule made before a past report
  * (null: it made none). */
-function CallTile({ call, ticker, was, more, breadth }: { call: OutlookCall; ticker: string; was: PastCall | undefined; more: boolean; breadth: string | null }) {
+function CallTile({ call, ticker, was, more }: { call: OutlookCall; ticker: string; was: PastCall | undefined; more: boolean }) {
   const past = was !== undefined;
   const p = past ? (was?.p ?? null) : call.p;
   const start = past ? (was?.start ?? null) : call.start;
-  const standing = callStanding(call.record, breadth);
+  const standing = callStanding(call.record);
   const voting = call.families.filter((family) => family.vote !== 0);
   const silent = call.families.reduce((count, family) => count + (family.vote === 0 ? family.theses.length : 0), 0);
   const record = call.record;
@@ -100,13 +100,13 @@ function CallTile({ call, ticker, was, more, breadth }: { call: OutlookCall; tic
         <>
           <p className="desk-ol-call-rate"><strong>{pct0(start)}</strong><span>{ticker}’s own rate{past ? " before that report" : ` · ${call.earlier.ups} of ${call.earlier.of} reports`}</span></p>
           <p className="desk-ol-call-engine">
-            <span className={standing.kind === "fails" ? "failed" : undefined}>With the theses’ votes: <strong>{pct0(p)}</strong></span>
+            <span>With the theses’ votes: <strong>{pct0(p)}</strong></span>
             {call.chain !== null && !past && <span className="desk-muted"> · the scenarios alone {pct0(call.chain)}</span>}
             {past && was && was.y !== null && <span className={`desk-ol-call-came ${was.y ? "yes" : "no"}`}>{was.y ? "it happened" : "it did not happen"}</span>}
           </p>
         </>
       )}
-      <p className="desk-ol-call-standing"><span className={`desk-ol-verdict${standing.kind === "better" ? " held" : standing.kind === "fails" ? " ran-the-other-way" : ""}`}>{standing.words}</span></p>
+      <p className="desk-ol-call-standing"><span className={`desk-ol-verdict${standing.kind === "better" ? " held" : ""}`}>{standing.words}</span></p>
       {more && (
         <div className="desk-ol-call-more">
           {!past && voting.length > 0 && (
@@ -136,11 +136,8 @@ function TheCall({ file, open, live }: { file: CompanyOutlook; open: { end: stri
   const [more, setMore] = useState(false);
   const block = file.call;
   if (!block) return null;
-  // the rule's two tests across companies: the research companies, then the other companies with EPS consensus
-  const tests = [{ lead: "The rule on", tail: "research companies", run: block.breadth }, { lead: "The same rule on", tail: "other companies that have EPS consensus", run: block.breadthOthers }]
-    .filter((test) => test.run)
-    .map((test) => ({ ...test, run: test.run!, judged: block.calls.map((call) => ({ call, row: test.run!.calls[call.key] })).filter((entry) => entry.row && entry.row.companies > 0) }));
-  const failed = (key: OutlookCall["key"]) => (tests.some((test) => test.run.calls[key]?.verdict === "FAILS") ? "FAILS" : null);
+  // a company's call is judged by its own record only: the rule's runs on other companies stay in the design record
+  // (owner, 2026-12-02: what holds at other companies says nothing sure about this one)
   return (
     <Card
       title={live || !open.report ? "The call for the report ahead" : `The call before the report of ${fmtDate(open.report.pub.slice(0, 10))}`}
@@ -148,7 +145,7 @@ function TheCall({ file, open, live }: { file: CompanyOutlook; open: { end: stri
       action={<button type="button" className="desk-button" aria-expanded={more} onClick={() => setMore(!more)}>{more ? "Hide the votes and the record" : "The votes and the record"}</button>}
     >
       <div className="desk-ol-thecall">
-        {block.calls.map((call) => <CallTile key={call.key} call={call} ticker={file.ticker} was={live ? undefined : pastCallFor(block, open.end, call.key)} more={more} breadth={failed(call.key)} />)}
+        {block.calls.map((call) => <CallTile key={call.key} call={call} ticker={file.ticker} was={live ? undefined : pastCallFor(block, open.end, call.key)} more={more} />)}
         <div className="desk-ol-call desk-ol-scenarios">
           <h3>If the report is…</h3>
           {live && block.scenarios.length > 0 ? (
@@ -166,12 +163,6 @@ function TheCall({ file, open, live }: { file: CompanyOutlook; open: { end: stri
           )}
         </div>
       </div>
-      {more && tests.filter((test) => test.judged.length > 0).map((test, index) => (
-        <p key={test.tail} className="desk-ol-call-breadth">
-          <strong>{test.lead} {test.run.companies} {test.tail}</strong>{index === 0 ? " (the theses that need no knowledge of the company; each company with its own record)" : ""}:{" "}
-          {test.judged.map(({ call, row }) => `${call.label}: ${row!.verdict === "PASSES" ? "passes" : row!.verdict === "FAILS" ? "fails" : "not shown either way"} (score ${row!.brier?.toFixed(3)} against ${row!.brierPlain?.toFixed(3)} plain over ${row!.reports} reports; better in ${row!.companiesBetter} of ${row!.companies} companies)`).join(". ")}.
-        </p>
-      ))}
     </Card>
   );
 }

@@ -65,9 +65,6 @@ describe("company outlook logic", () => {
     // a better score counts as better only with the control at 5% or less
     expect(callStanding({ reports: 62, skill: 0.03, control: { asGood: 0.05, moves: 69 } }).kind).toBe("better");
     expect(callStanding({ reports: 62, skill: 0.03 }).kind).toBe("edge");
-    // a rule that failed across companies overrides one company's good record
-    expect(callStanding({ reports: 62, skill: 0.2, control: { asGood: 0, moves: 69 } }, "FAILS")).toEqual({ kind: "fails", words: "the rule fails across companies: use the plain rate" });
-    expect(callStanding({ reports: 62, skill: 0.2, control: { asGood: 0, moves: 69 } }, "NOT SHOWN").kind).toBe("better");
   });
 
   it("turns a vote into a factor on the odds, and finds the call made before a past report", () => {
