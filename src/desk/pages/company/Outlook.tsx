@@ -1,17 +1,18 @@
 /**
  * Company Outlook (owner only; design: docs/desk/COMPANY_OUTLOOK.md): everything known that bears on the company's
- * next report. One chain of four stages holds every thesis of the company's file; the timeline shows how each
- * family of theses leaned week by week, with the reports and what followed; a click on a past week shows the page as
- * it read that day. Each card carries the thesis's own record at this company beside its control.
+ * next report. The page takes the whole width of the screen: a line of facts beside the title, the timeline across,
+ * then the chain as a board of four columns, one per stage, each holding its theses as cards. The timeline shows how
+ * each family of theses leaned week by week, with the reports and what followed; a click on a past week shows the
+ * page as it read that day. Each card carries the thesis's own record at this company beside its control.
  */
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useParams, useSearchParams } from "react-router";
 import { ArrowRight, ChevronDown, ChevronRight, ExternalLink } from "lucide-react";
 import { trpc } from "@/providers/trpc";
 import { OUTLOOK_STAGES, type CompanyOutlook, type OutlookEntry, type OutlookRecord, type OutlookReport, type OutlookStage, type OutlookThesis } from "@contracts/company-outlook";
 import { divergingColor, type ChartPalette } from "../../charts/color";
 import { linear, useWidth } from "../../charts/scale";
-import { Card, Kpi, Notice, Segmented, Shimmer, TickerMark } from "../../components";
+import { Card, Notice, Segmented, Shimmer, TickerMark } from "../../components";
 import { useDesk, useDocumentTitle } from "../../context";
 import { findCompany, useDeskSnapshot } from "../../data";
 import { DevNotes } from "../../DevNotes";
@@ -28,75 +29,49 @@ function LeanMark({ lean }: { lean: Lean }) {
 }
 
 // ---------------------------------------------------------------------------
-// the period ahead (or, on a past day, the quarter then open and what followed)
+// the line of facts beside the title: the period ahead (or, on a past day, the quarter then open and what followed)
 // ---------------------------------------------------------------------------
-function PeriodAhead({ file, day, open }: { file: CompanyOutlook; day: string; open: { end: string; report: OutlookReport | null } }) {
-  const past = open.report;
-  if (past) {
-    return (
-      <div className="desk-kpis desk-ol-kpis">
-        <Kpi label="Quarter then open" value={`To ${fmtDate(past.end, "short")}`} note={`Reported ${fmtDate(past.pub.slice(0, 10))}, ${daysFrom(day, past.pub)} days later`} />
-        <Kpi label="Guided revenue then" value={past.guidedRevenue ? fmtCap(past.guidedRevenue) : "—"} note="the midpoint the company had given" />
-        <Kpi label="What followed: revenue" value={past.revenue ? fmtCap(past.revenue) : "—"} note={past.landing === null ? "no guidance to compare with" : `${fmtPct(past.landing, 1)} against the guided midpoint`} />
-        <Kpi label="What followed: EPS" value={past.reported === null ? "—" : `$${past.reported.toFixed(2)}`} note={past.estimate === null ? "no consensus held" : `against $${past.estimate.toFixed(2)} expected`} />
-        <Kpi label="What followed: the stock" value={fmtPct(past.reaction, 1)} note="report day, beyond the S&P 500" />
-      </div>
-    );
-  }
-  const period = file.period;
-  const corrected = file.theses.filter((thesis) => thesis.round === 2).length;
-  const toReport = period.nextReport ? daysFrom(file.asOf, period.nextReport) : null;
+function Fact({ label, value, note }: { label: string; value: ReactNode; note?: ReactNode }) {
   return (
-    <div className="desk-kpis desk-ol-kpis">
-      <Kpi label="Next report" value={period.nextReport ? `~${fmtDate(period.nextReport, "short")}` : "—"} note={toReport === null ? "no projection" : `projected · ${toReport} days · quarter to ${fmtDate(period.quarterEnd, "short")}`} />
-      <Kpi label="Guided revenue" value={period.guidedRevenue ? fmtCap(period.guidedRevenue) : "—"} note={period.guidedMargin ? `gross margin about ${period.guidedMargin.toFixed(0)}%` : "the company's midpoint"} />
-      <Kpi label="EPS against consensus" value={`${period.beats.above} of ${period.beats.of}`} note="beats in the last reports" />
-      <Kpi label="Last report" value={fmtDate(period.lastReport, "short")} note={`${daysFrom(period.lastReport, file.asOf)} days ago`} />
-      <Kpi label="Theses" value={String(file.theses.length)} note={corrected > 0 ? `${corrected} of them corrected after the first tests; each written before its test` : `written ${fmtDate(file.written, "short")}, before their tests`} />
+    <div>
+      <span>{label}</span>
+      <p><strong>{value}</strong>{note && <em>{note}</em>}</p>
     </div>
   );
 }
 
-// ---------------------------------------------------------------------------
-// the chain: four stages, every thesis in its place
-// ---------------------------------------------------------------------------
-function Chain({ file, day, end, onOpen }: { file: CompanyOutlook; day: string; end: string; onOpen: (id: string) => void }) {
-  const counts = stageCounts(file, end, day);
+function Facts({ file, day, open }: { file: CompanyOutlook; day: string; open: { end: string; report: OutlookReport | null } }) {
+  const counts = stageCounts(file, open.end, day);
+  const total = OUTLOOK_STAGES.reduce((sum, stage) => ({ for: sum.for + counts[stage].for, against: sum.against + counts[stage].against, neutral: sum.neutral + counts[stage].neutral, open: sum.open + counts[stage].todo + counts[stage].none }), { for: 0, against: 0, neutral: 0, open: 0 });
+  const reading = (
+    <Fact
+      label={open.report ? "Reading that day" : "Reading today"}
+      value={<><b className="for">{total.for} for</b><i> · </i><b className="against">{total.against} against</b></>}
+      note={`${total.neutral} neutral${total.open > 0 ? ` · ${total.open} no reading` : ""} · of ${file.theses.length} theses`}
+    />
+  );
+  const past = open.report;
+  if (past) {
+    return (
+      <div className="desk-ol-facts" aria-label="The quarter then open, and what followed">
+        <Fact label="Quarter then open" value={`To ${fmtDate(past.end, "short")}`} note={`reported ${fmtDate(past.pub.slice(0, 10))}, ${daysFrom(day, past.pub)} days later`} />
+        <Fact label="Guided revenue then" value={past.guidedRevenue ? fmtCap(past.guidedRevenue) : "—"} note="the company's midpoint" />
+        <Fact label="What followed: revenue" value={past.revenue ? fmtCap(past.revenue) : "—"} note={past.landing === null ? "no guidance to compare with" : `${fmtPct(past.landing, 1)} against the guided midpoint`} />
+        <Fact label="What followed: EPS" value={past.reported === null ? "—" : `$${past.reported.toFixed(2)}`} note={past.estimate === null ? "no consensus held" : `against $${past.estimate.toFixed(2)} expected`} />
+        <Fact label="What followed: the stock" value={fmtPct(past.reaction, 1)} note="report day, beyond the S&P 500" />
+        {reading}
+      </div>
+    );
+  }
+  const period = file.period;
+  const toReport = period.nextReport ? daysFrom(file.asOf, period.nextReport) : null;
   return (
-    <div className="desk-ol-chain">
-      {OUTLOOK_STAGES.map((stage, index) => {
-        const row = counts[stage];
-        const total = row.for + row.against + row.neutral + row.todo + row.none;
-        const theses = file.theses.filter((thesis) => thesis.stage === stage);
-        return (
-          <div key={stage} className="desk-ol-stage">
-            <div className="desk-ol-stage-head">
-              <h3>{STAGE_WORDS[stage].title}</h3>
-              {index < OUTLOOK_STAGES.length - 1 && <ArrowRight size={16} className="desk-ol-arrow" aria-hidden="true" />}
-            </div>
-            <p className="desk-muted">{STAGE_WORDS[stage].about}</p>
-            <div className="desk-ol-balance" role="img" aria-label={`${STAGE_WORDS[stage].title}: ${row.for} for, ${row.against} against, ${row.neutral} neutral, ${row.todo + row.none} without a reading`}>
-              {(["for", "against", "neutral", "todo", "none"] as Lean[]).map((lean) => row[lean] > 0 && <span key={lean} className={lean} style={{ flexGrow: row[lean] }} />)}
-              {total === 0 && <span className="none" style={{ flexGrow: 1 }} />}
-            </div>
-            <div className="desk-ol-tally"><strong className="for">{row.for} for</strong><strong className="against">{row.against} against</strong><span>{row.neutral} neutral</span>{row.todo + row.none > 0 && <span>{row.todo + row.none} no reading</span>}</div>
-            <ul className="desk-ol-list">
-              {theses.map((thesis) => {
-                const lean = leanOf(thesis, readingOn(thesis, end, day));
-                return (
-                  <li key={thesis.id}>
-                    <button type="button" onClick={() => onOpen(thesis.id)} title={`${LEAN_WORDS[lean]}: ${thesis.title}`}>
-                      <span className={`desk-ol-dot ${lean}`} aria-hidden="true" />
-                      <span className="desk-ol-list-title">{thesis.title}</span>
-                      <span className="desk-ol-list-lean">{LEAN_WORDS[lean]}</span>
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-        );
-      })}
+    <div className="desk-ol-facts" aria-label="The period ahead">
+      <Fact label="Next report" value={period.nextReport ? `~${fmtDate(period.nextReport, "short")}` : "—"} note={toReport === null ? "no projection" : `${toReport} days · quarter to ${fmtDate(period.quarterEnd, "short")}`} />
+      <Fact label="Guided revenue" value={period.guidedRevenue ? fmtCap(period.guidedRevenue) : "—"} note={period.guidedMargin ? `gross margin about ${period.guidedMargin.toFixed(0)}%` : "the company's midpoint"} />
+      <Fact label="EPS beat consensus" value={`${period.beats.above} of ${period.beats.of}`} note="last reports" />
+      <Fact label="Last report" value={fmtDate(period.lastReport, "short")} note={`${daysFrom(period.lastReport, file.asOf)} days ago`} />
+      {reading}
     </div>
   );
 }
@@ -105,13 +80,15 @@ function Chain({ file, day, end, onOpen }: { file: CompanyOutlook; day: string; 
 // the timeline: price, reports and what followed, one strip per family, and the road ahead of today
 // ---------------------------------------------------------------------------
 const LABELS = 148;
-const PRICE_H = 132;
-const ROW_H = 14;
 const AHEAD_SHARE = 0.24;
 
 function Timeline({ file, bars, day, onPick, palette }: { file: CompanyOutlook; bars: { date: string; close: number }[]; day: string; onPick: (day: string | null) => void; palette: ChartPalette }) {
   const [ref, width] = useWidth<HTMLDivElement>();
   const [hover, setHover] = useState<{ x: number; y: number; week: number; row: number } | null>(null);
+  // a tall screen gives the price line and the strips more height; a short one keeps the board below in sight
+  const tall = typeof window === "undefined" ? 900 : window.innerHeight;
+  const priceH = Math.round(Math.min(200, Math.max(120, tall * 0.115)));
+  const rowH = tall >= 1500 ? 18 : tall >= 1150 ? 15 : 14;
   const weeks = file.strips.weeks;
   const rows = file.strips.families;
   const today = file.asOf;
@@ -122,16 +99,16 @@ function Timeline({ file, bars, day, onPick, palette }: { file: CompanyOutlook; 
   // the past runs at one scale to today; the weeks ahead get their own, wider scale so their dates can be read
   const xPast = (date: string) => LABELS + Math.min(pastWidth, Math.max(0, ((time(date) - time(weeks[0])) / (time(today) + 7 * 86_400_000 - time(weeks[0]))) * pastWidth));
   const xAhead = (date: string) => LABELS + pastWidth + ((time(date) - time(today)) / Math.max(1, time(horizon) - time(today))) * (plot - pastWidth - 14);
-  const stripsTop = PRICE_H + 34;
-  const height = stripsTop + rows.length * ROW_H + 22;
+  const stripsTop = priceH + 34;
+  const height = stripsTop + rows.length * rowH + 22;
   const shown = useMemo(() => bars.filter((bar) => bar.date >= weeks[0] && bar.date <= today), [bars, weeks, today]);
   const y = useMemo(() => {
     // a ratio scale: the same percentage move is the same height anywhere on the line
     const closes = shown.map((bar) => bar.close).filter((close) => close > 0);
-    if (!closes.length) return () => PRICE_H / 2;
-    const scale = linear([Math.log(Math.min(...closes)), Math.log(Math.max(...closes))], [PRICE_H - 4, 12]);
+    if (!closes.length) return () => priceH / 2;
+    const scale = linear([Math.log(Math.min(...closes)), Math.log(Math.max(...closes))], [priceH - 4, 12]);
     return (close: number) => scale(Math.log(Math.max(close, 1e-9)));
-  }, [shown]);
+  }, [shown, priceH]);
   const lastBar = shown.at(-1) ?? null;
   const reports = file.reports.filter((report) => report.pub.slice(0, 10) >= weeks[0]);
   const cursor = day < today ? xPast(day) : null;
@@ -149,7 +126,7 @@ function Timeline({ file, bars, day, onPick, palette }: { file: CompanyOutlook; 
   const move = (event: React.MouseEvent<SVGSVGElement>) => {
     const box = event.currentTarget.getBoundingClientRect();
     const x = event.clientX - box.left, top = event.clientY - box.top;
-    const week = Math.floor((x - LABELS) / weekWidth), row = Math.floor((top - stripsTop) / ROW_H);
+    const week = Math.floor((x - LABELS) / weekWidth), row = Math.floor((top - stripsTop) / rowH);
     setHover(x >= LABELS && week >= 0 && week < weeks.length && row >= 0 && row < rows.length ? { x, y: top, week, row } : null);
   };
 
@@ -188,14 +165,14 @@ function Timeline({ file, bars, day, onPick, palette }: { file: CompanyOutlook; 
           <text className="desk-ol-rowlabel" x={LABELS - 10} y={20} textAnchor="end">Price (ratio scale)</text>
           {lastBar && <text className="desk-axis-text" x={LABELS - 10} y={36} textAnchor="end">{`last ${fmtPrice(lastBar.close)}`}</text>}
           <text className="desk-ol-today" x={LABELS + pastWidth - 5} y={height - 5} textAnchor="end">Today</text>
-          <text className="desk-ol-rowlabel" x={LABELS - 10} y={PRICE_H + 22} textAnchor="end">Report-day reaction</text>
+          <text className="desk-ol-rowlabel" x={LABELS - 10} y={priceH + 22} textAnchor="end">Report-day reaction</text>
           {/* reports and what followed */}
           {reports.map((report) => {
             const x = xPast(report.pub.slice(0, 10));
             return (
               <g key={report.end}>
-                <line x1={x} x2={x} y1={10} y2={stripsTop + rows.length * ROW_H} stroke={palette.axis} strokeWidth={1} strokeDasharray="2 3" />
-                <circle cx={x} cy={PRICE_H + 18} r={5.5} fill={report.reaction === null ? palette.mid : report.reaction >= 0 ? palette.pos : palette.neg} stroke={palette.surface} strokeWidth={2}>
+                <line x1={x} x2={x} y1={10} y2={stripsTop + rows.length * rowH} stroke={palette.axis} strokeWidth={1} strokeDasharray="2 3" />
+                <circle cx={x} cy={priceH + 18} r={5.5} fill={report.reaction === null ? palette.mid : report.reaction >= 0 ? palette.pos : palette.neg} stroke={palette.surface} strokeWidth={2}>
                   <title>{`Quarter to ${fmtDate(report.end, "short")}, reported ${fmtDate(report.pub.slice(0, 10))}: the stock ${fmtPct(report.reaction, 1)} on the day beyond the S&P 500${report.landing === null ? "" : `; revenue ${fmtPct(report.landing, 1)} against the guided midpoint`}`}</title>
                 </circle>
               </g>
@@ -203,13 +180,13 @@ function Timeline({ file, bars, day, onPick, palette }: { file: CompanyOutlook; 
           })}
           {/* one strip per family */}
           {rows.map((row, index) => {
-            const top = stripsTop + index * ROW_H;
+            const top = stripsTop + index * rowH;
             return (
               <g key={row.family}>
-                <text className="desk-ol-rowlabel" x={LABELS - 10} y={top + 10} textAnchor="end">{row.label}</text>
-                <line x1={LABELS} x2={LABELS + pastWidth} y1={top + ROW_H / 2 - 1} y2={top + ROW_H / 2 - 1} stroke={palette.grid} strokeWidth={1} strokeDasharray="1 4" />
+                <text className="desk-ol-rowlabel" x={LABELS - 10} y={top + rowH / 2 + 3} textAnchor="end">{row.label}</text>
+                <line x1={LABELS} x2={LABELS + pastWidth} y1={top + rowH / 2 - 1} y2={top + rowH / 2 - 1} stroke={palette.grid} strokeWidth={1} strokeDasharray="1 4" />
                 {row.values.map((value, week) => value !== null && (
-                  <rect key={week} x={LABELS + week * weekWidth} y={top} width={Math.max(1, weekWidth + 0.4)} height={ROW_H - 3} fill={value === 0 ? palette.mid : divergingColor(value, 1, palette)} />
+                  <rect key={week} x={LABELS + week * weekWidth} y={top} width={Math.max(1, weekWidth + 0.4)} height={rowH - 3} fill={value === 0 ? palette.mid : divergingColor(value, 1, palette)} />
                 ))}
               </g>
             );
@@ -219,7 +196,7 @@ function Timeline({ file, bars, day, onPick, palette }: { file: CompanyOutlook; 
           {cursor !== null && (
             <g>
               <line x1={cursor} x2={cursor} y1={0} y2={height - 18} stroke={palette.accent} strokeWidth={2} />
-              <rect x={cursor - 1} y={stripsTop - 2} width={Math.max(3, weekWidth + 2)} height={rows.length * ROW_H} fill="none" stroke={palette.accent} strokeWidth={1.5} />
+              <rect x={cursor - 1} y={stripsTop - 2} width={Math.max(3, weekWidth + 2)} height={rows.length * rowH} fill="none" stroke={palette.accent} strokeWidth={1.5} />
             </g>
           )}
         </svg>
@@ -302,7 +279,51 @@ function ThesisCard({ thesis, entry, file, open, onToggle, live }: { thesis: Out
 }
 
 // ---------------------------------------------------------------------------
-// how the company earns its money: each quarter's revenue by segment, as the releases print it
+// the chain as a board: one column per stage, the stage's balance on top and its theses below
+// ---------------------------------------------------------------------------
+type LeanFilter = "all" | "for" | "against" | "neutral" | "open";
+const LEAN_OPTIONS: { value: LeanFilter; label: string }[] = [{ value: "all", label: "All" }, { value: "for", label: "For" }, { value: "against", label: "Against" }, { value: "neutral", label: "Neutral" }, { value: "open", label: "No reading" }];
+const passes = (lean: Lean, filter: LeanFilter) => filter === "all" || (filter === "open" ? lean === "todo" || lean === "none" : lean === filter);
+
+function Board({ file, day, end, live, filter, opened, onToggle, under }: { file: CompanyOutlook; day: string; end: string; live: boolean; filter: LeanFilter; opened: Set<string>; onToggle: (id: string) => void; under?: Partial<Record<OutlookStage, ReactNode>> }) {
+  const counts = stageCounts(file, end, day);
+  return (
+    <div className="desk-ol-board">
+      {OUTLOOK_STAGES.map((stage, index) => {
+        const row = counts[stage];
+        const total = row.for + row.against + row.neutral + row.todo + row.none;
+        const cards = file.theses.filter((thesis) => thesis.stage === stage).map((thesis) => ({ thesis, entry: readingOn(thesis, end, day) })).filter(({ thesis, entry }) => passes(leanOf(thesis, entry), filter));
+        return (
+          <section key={stage} className="desk-ol-stage" aria-label={STAGE_WORDS[stage].title}>
+            <header className="desk-ol-stage-head">
+              <div className="desk-ol-stage-title">
+                <h3>{STAGE_WORDS[stage].title}</h3>
+                <div className="desk-ol-tally"><strong className="for">{row.for} for</strong><strong className="against">{row.against} against</strong><span>{row.neutral} neutral</span>{row.todo + row.none > 0 && <span>{row.todo + row.none} no reading</span>}</div>
+                {index < OUTLOOK_STAGES.length - 1 && <ArrowRight size={16} className="desk-ol-arrow" aria-hidden="true" />}
+              </div>
+              <div className="desk-ol-balance" role="img" aria-label={`${STAGE_WORDS[stage].title}: ${row.for} for, ${row.against} against, ${row.neutral} neutral, ${row.todo + row.none} without a reading`}>
+                {(["for", "against", "neutral", "todo", "none"] as Lean[]).map((lean) => row[lean] > 0 && <span key={lean} className={lean} style={{ flexGrow: row[lean] }} />)}
+                {total === 0 && <span className="none" style={{ flexGrow: 1 }} />}
+              </div>
+            </header>
+            <div className="desk-ol-stage-body">
+              <p className="desk-ol-about">{STAGE_WORDS[stage].about}</p>
+              <div className="desk-ol-cards">
+                {cards.map(({ thesis, entry }) => <ThesisCard key={thesis.id} thesis={thesis} entry={entry} file={file} open={opened.has(thesis.id)} onToggle={() => onToggle(thesis.id)} live={live} />)}
+              </div>
+              {cards.length === 0 && <p className="desk-ol-empty">No thesis of this stage reads that way.</p>}
+              {under?.[stage]}
+            </div>
+          </section>
+        );
+      })}
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// how the company earns its money: each quarter's revenue by segment, as the releases print it (a panel at the foot
+// of the Business column, the stage it belongs to)
 // ---------------------------------------------------------------------------
 const SEGMENT_INK = [0.86, 0.56, 0.34, 0.18];
 
@@ -313,7 +334,9 @@ function Segments({ file }: { file: CompanyOutlook }) {
   const last = quarters.at(-1)!;
   const total = (row: { values: Record<string, number> }) => names.reduce((sum, name) => sum + (row.values[name] ?? 0), 0);
   return (
-    <Card className="desk-span-12" title="How it earns its money" subtitle={`Each quarter's revenue by segment, read from the releases and checked to add up to reported revenue (${quarters.length} quarters).`}>
+    <section className="desk-ol-inset">
+      <h4>How it earns its money</h4>
+      <p className="desk-muted">Each quarter's revenue by segment, read from the releases and checked to add up to reported revenue ({quarters.length} quarters).</p>
       <div className="desk-ol-seg">
         <div className="desk-ol-seg-bars" role="img" aria-label={`Share of revenue by segment, quarter by quarter: ${names.map((name) => `${name} ${((last.values[name] / total(last)) * 100).toFixed(0)}%`).join(", ")} in the newest quarter`}>
           {quarters.map((row) => (
@@ -330,7 +353,7 @@ function Segments({ file }: { file: CompanyOutlook }) {
           <li className="desk-muted">newest quarter, to {fmtDate(last.end, "short")}</li>
         </ul>
       </div>
-    </Card>
+    </section>
   );
 }
 
@@ -342,7 +365,7 @@ function Ledger({ file, end, day, onOpen }: { file: CompanyOutlook; end: string;
   if (!entries.length) return null;
   const byId = new Map(file.theses.map((thesis) => [thesis.id, thesis]));
   return (
-    <Card className="desk-span-12" title="The tested signals, re-examined" subtitle={`What each broad test asked, what it could not see, and what is asked of ${file.ticker} instead. A broad verdict closes nothing here: each idea gets a company thesis and its own test.`}>
+    <Card className="desk-ol-foot-main" title="The tested signals, re-examined" subtitle={`What each broad test asked, what it could not see, and what is asked of ${file.ticker} instead. A broad verdict closes nothing here: each idea gets a company thesis and its own test.`}>
       <div className="desk-ol-ledger">
         {entries.map((entry) => (
           <section key={entry.id}>
@@ -376,9 +399,6 @@ function Ledger({ file, end, day, onOpen }: { file: CompanyOutlook; end: string;
 // ---------------------------------------------------------------------------
 // the page
 // ---------------------------------------------------------------------------
-type StageFilter = OutlookStage | "all";
-const STAGE_OPTIONS: { value: StageFilter; label: string }[] = [{ value: "all", label: "All" }, ...OUTLOOK_STAGES.map((stage) => ({ value: stage as StageFilter, label: STAGE_WORDS[stage].title }))];
-
 export default function CompanyOutlookPage() {
   const { ticker = "" } = useParams();
   const [params, setParams] = useSearchParams();
@@ -389,7 +409,7 @@ export default function CompanyOutlookPage() {
   const cik = company?.cik ?? 0;
   const outlook = trpc.desk.companyOutlook.useQuery({ cik }, { enabled: isAdmin && cik > 0, staleTime: 10 * 60_000 });
   const history = trpc.prices.history.useQuery({ cik, range: "5Y" }, { enabled: isAdmin && cik > 0, staleTime: 5 * 60_000 });
-  const [stage, setStage] = useState<StageFilter>("all");
+  const [filter, setFilter] = useState<LeanFilter>("all");
   const [opened, setOpened] = useState<Set<string>>(new Set());
   const scrollTo = useRef<string | null>(null);
   const file = outlook.data ?? null;
@@ -407,10 +427,12 @@ export default function CompanyOutlookPage() {
   if (!isAdmin) return <Notice title="The outlook is for the owner">It is research in progress; ask the owner for access.</Notice>;
   if (!company) return <Notice title={`No company in the index matches “${ticker}”`}>Open a company from the search.</Notice>;
 
+  const live = file ? day === file.asOf : true;
+  const open = file ? quarterOpenOn(file, day) : null;
   const head = (
-    <div className="desk-company-head">
+    <div className="desk-ol-head">
       <div className="desk-company-title">
-        <TickerMark ticker={company.ticker} size={52} />
+        <TickerMark ticker={company.ticker} size={44} />
         <div>
           <h1>{company.name}</h1>
           <div className="desk-company-meta">
@@ -420,20 +442,21 @@ export default function CompanyOutlookPage() {
           </div>
         </div>
       </div>
+      {file && open && <Facts file={file} day={day} open={open} />}
       <CompanyViews cik={company.cik} ticker={company.ticker} view="outlook" />
     </div>
   );
-  if (outlook.isLoading) return <div>{head}<Shimmer height={420} /></div>;
-  if (outlook.error) return <div>{head}<Notice title="The outlook file could not be loaded">{outlook.error.message}</Notice></div>;
-  if (!file) return <div>{head}<Notice title="No outlook file for this company yet">The outlook is built company by company: each needs its own thesis file first. Built so far: AMD.</Notice></div>;
+  if (outlook.isLoading) return <div className="desk-ol">{head}<Shimmer height={420} /></div>;
+  if (outlook.error) return <div className="desk-ol">{head}<Notice title="The outlook file could not be loaded">{outlook.error.message}</Notice></div>;
+  if (!file || !open) return <div className="desk-ol">{head}<Notice title="No outlook file for this company yet">The outlook is built company by company: each needs its own thesis file first. Built so far: AMD.</Notice></div>;
 
-  const live = day === file.asOf;
-  const open = quarterOpenOn(file, day);
   const pickDay = (next: string | null) => setParams((current) => { const copy = new URLSearchParams(current); if (next) copy.set("asof", next); else copy.delete("asof"); return copy; }, { replace: true });
-  const openThesis = (id: string) => { setStage("all"); setOpened((current) => new Set(current).add(id)); scrollTo.current = id; };
+  const openThesis = (id: string) => { setFilter("all"); setOpened((current) => new Set(current).add(id)); scrollTo.current = id; };
   const toggle = (id: string) => setOpened((current) => { const copy = new Set(current); if (copy.has(id)) copy.delete(id); else copy.add(id); return copy; });
-  const shown = file.theses.filter((thesis) => stage === "all" || thesis.stage === stage);
+  const allOpen = opened.size >= file.theses.length;
+  const corrected = file.theses.filter((thesis) => thesis.round === 2).length;
   const todo = file.theses.filter((thesis) => thesis.todo);
+  const ledger = (file.ledger ?? []).length > 0;
 
   return (
     <div className="desk-ol">
@@ -444,38 +467,35 @@ export default function CompanyOutlookPage() {
           <button type="button" className="desk-button" onClick={() => pickDay(null)}>Back to today</button>
         </div>
       )}
-      <PeriodAhead file={file} day={day} open={open} />
-      <div className="desk-grid">
-        <Card className="desk-span-12" title="The chain" subtitle={`Every thesis in its place, with how it reads for the quarter to ${fmtDate(open.end, "short")}. The counts are not weighted.`}>
-          <Chain file={file} day={day} end={open.end} onOpen={openThesis} />
-        </Card>
-        <Card
-          className="desk-span-12"
-          title="Through time"
-          subtitle="The stock, its reports, and how each family of theses leaned week by week. Click a week to read the page as of then."
-          action={<span className="desk-legend"><span><span className="desk-swatch" style={{ background: palette.pos }} />For</span><span><span className="desk-swatch" style={{ background: palette.neg }} />Against</span><span><span className="desk-swatch" style={{ background: palette.mid }} />Neutral</span><span className="desk-muted">blank: nothing known</span></span>}
-        >
-          {history.isLoading ? <Shimmer height={380} /> : <Timeline file={file} bars={bars} day={day} onPick={pickDay} palette={palette} />}
-        </Card>
-        <Card
-          className="desk-span-12"
-          title="The theses"
-          subtitle={`Each with its reading${live ? "" : " that day"} and its record at ${file.ticker}: the rank correlation with what followed, beside a control. A pass is a candidate until the reports ahead confirm it.`}
-          action={<Segmented label="Stage" options={STAGE_OPTIONS} value={stage} onChange={setStage} />}
-        >
-          <div className="desk-ol-cards">
-            {shown.map((thesis) => <ThesisCard key={thesis.id} thesis={thesis} entry={readingOn(thesis, open.end, day)} file={file} open={opened.has(thesis.id)} onToggle={() => toggle(thesis.id)} live={live} />)}
-          </div>
-        </Card>
+      <Card
+        title="Through time"
+        subtitle="The stock, its reports, and how each family of theses leaned week by week. Click a week to read the page as of then."
+        action={<span className="desk-legend"><span><span className="desk-swatch" style={{ background: palette.pos }} />For</span><span><span className="desk-swatch" style={{ background: palette.neg }} />Against</span><span><span className="desk-swatch" style={{ background: palette.mid }} />Neutral</span><span className="desk-muted">blank: nothing known</span></span>}
+      >
+        {history.isLoading ? <Shimmer height={380} /> : <Timeline file={file} bars={bars} day={day} onPick={pickDay} palette={palette} />}
+      </Card>
+      <div className="desk-ol-board-head">
+        <div>
+          <h2>The chain</h2>
+          <p>Every thesis in its stage, with its reading{live ? "" : " that day"} for the quarter to {fmtDate(open.end, "short")} and its record at {file.ticker}: the rank correlation with what followed, beside a control. A pass is a candidate until the reports ahead confirm it. The counts are not weighted. {corrected > 0 ? `Corrected after the first tests: ${corrected} of the ${file.theses.length} theses; each was written before its test.` : `Written ${fmtDate(file.written, "short")}, before their tests.`}</p>
+        </div>
+        <div className="desk-ol-board-tools">
+          <Segmented label="Reading" options={LEAN_OPTIONS} value={filter} onChange={setFilter} />
+          <button type="button" className="desk-button" onClick={() => setOpened(allOpen ? new Set() : new Set(file.theses.map((thesis) => thesis.id)))}>{allOpen ? "Close all" : "Open all"}</button>
+        </div>
+      </div>
+      <Board file={file} day={day} end={open.end} live={live} filter={filter} opened={opened} onToggle={toggle} under={{ business: <Segments file={file} /> }} />
+      <div className={`desk-ol-foot${ledger ? "" : " solo"}`}>
         <Ledger file={file} end={open.end} day={day} onOpen={openThesis} />
-        <Segments file={file} />
-        <Card className="desk-span-12" title="Not held yet" subtitle="Data the theses need and we do not collect, with what has to be done for each">
-          <ul className="desk-ol-gaps">
-            {todo.map((thesis) => <li key={thesis.id}><strong>{thesis.id} · {thesis.title}.</strong> {thesis.todo}</li>)}
-            {file.notHeld.map((gap) => <li key={gap.what}><strong>{gap.what}.</strong> {gap.toDo}</li>)}
-          </ul>
-          {file.notes.map((note) => <p key={note} className="desk-muted" style={{ fontSize: 12.5, margin: "10px 0 0" }}>{note}</p>)}
-        </Card>
+        <div className="desk-ol-foot-side">
+          <Card title="Not held yet" subtitle="Data the theses need and we do not collect, with what has to be done for each">
+            <ul className="desk-ol-gaps">
+              {todo.map((thesis) => <li key={thesis.id}><strong>{thesis.id} · {thesis.title}.</strong> {thesis.todo}</li>)}
+              {file.notHeld.map((gap) => <li key={gap.what}><strong>{gap.what}.</strong> {gap.toDo}</li>)}
+            </ul>
+            {file.notes.map((note) => <p key={note} className="desk-muted" style={{ fontSize: 12.5, margin: "10px 0 0" }}>{note}</p>)}
+          </Card>
+        </div>
       </div>
       <DevNotes page="outlook" />
     </div>

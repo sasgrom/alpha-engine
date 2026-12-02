@@ -14,7 +14,7 @@ describe("the company outlook, for the owner", () => {
   const text = () => desk!.host.textContent ?? "";
   const card = (id: string) => desk!.host.querySelector(`#thesis-${id}`)!;
 
-  it("shows the period ahead, every thesis in its stage with its lean, and what is not held", async () => {
+  it("shows the period ahead as a line of facts, every thesis in its stage with its lean, and what is not held", async () => {
     desk = await mountDesk("admin", "/desk/company/AAPL/outlook", "The chain");
     await waitUntil(() => text().includes("Customers' spending leads revenue"));
     expect(desk.calls).toContain("desk.companyOutlook");
@@ -22,11 +22,17 @@ describe("the company outlook, for the owner", () => {
     expect(text()).toContain("Next report~Jan 28");
     expect(text()).toContain("79 days");
     expect(text()).toContain("Guided revenue$123Bgross margin about 47%");
-    expect(text()).toContain("3 of 4");
-    // the chain: the stage's counts and each thesis with its lean
+    expect(text()).toContain("EPS beat consensus3 of 4last reports");
+    // no stat tiles on this page: the facts are one line beside the title, with today's balance over all stages
+    expect(desk.host.querySelector(".desk-kpi")).toBeNull();
+    const facts = [...desk.host.querySelectorAll(".desk-ol-facts > div")].map((fact) => fact.textContent);
+    expect(facts).toHaveLength(5);
+    expect(facts[4]).toBe("Reading today1 for · 1 against1 neutral · 1 no reading · of 4 theses");
+    // the chain: one column per stage, with the stage's counts and each thesis as a card with its lean
     const world = [...desk.host.querySelectorAll(".desk-ol-stage")].find((node) => node.querySelector("h3")?.textContent === "World")!;
     expect(world.querySelector(".desk-ol-tally")?.textContent).toBe("1 for0 against0 neutral1 no reading");
-    expect([...world.querySelectorAll(".desk-ol-list button")].map((button) => button.textContent)).toEqual(["Customers' spending leads revenueFor", "The console cycle sets Gaming revenueTo do"]);
+    expect([...desk.host.querySelectorAll(".desk-ol-stage h3")].map((title) => title.textContent)).toEqual(["World", "Business", "Results", "Market's view"]);
+    expect([...world.querySelectorAll(".desk-ol-card")].map((thesis) => [thesis.id, thesis.querySelector(".desk-ol-lean")?.textContent])).toEqual([["thesis-W1", "For"], ["thesis-W6", "To do"]]);
     // a card: the reading with its date, and the record beside its control
     expect(card("W1").textContent).toContain("ForW1Customers' spending leads revenue");
     expect(card("W1").textContent).toContain("Customers' spending rose 12% on a year earlier. As of Nov 1.");
@@ -43,7 +49,7 @@ describe("the company outlook, for the owner", () => {
   it("marks a corrected thesis, re-examines the tested signals and shows the segment mix", async () => {
     desk = await mountDesk("admin", "/desk/company/AAPL/outlook", "The chain");
     await waitUntil(() => text().includes("The tested signals, re-examined"));
-    expect(text()).toContain("Theses41 of them corrected after the first tests");
+    expect(text()).toContain("Corrected after the first tests: 1 of the 4 theses; each was written before its test.");
     expect(card("M9").querySelector(".desk-ol-round")?.textContent).toBe("corrects W1");
     const entries = [...desk.host.querySelectorAll(".desk-ol-ledger section")];
     expect(entries.map((entry) => entry.querySelector("h3")?.textContent)).toEqual(["What next quarter's figures would be worth", "Short interest"]);
@@ -58,12 +64,11 @@ describe("the company outlook, for the owner", () => {
     expect(legend.slice(0, 2)).toEqual(["Products60%$60.00B", "Services40%$40.00B"]);
   });
 
-  it("opens a card from the chain: the company's own words, the past readings and the stories", async () => {
+  it("opens a card on the board: the company's own words, the past readings and the stories", async () => {
     desk = await mountDesk("admin", "/desk/company/AAPL/outlook", "The chain");
     await waitUntil(() => text().includes("Customers' spending leads revenue"));
     expect(card("W1").textContent).not.toContain("Measured by");
-    const row = [...desk.host.querySelectorAll(".desk-ol-list button")].find((button) => button.textContent?.startsWith("Customers' spending"))!;
-    await act(async () => { row.dispatchEvent(new MouseEvent("click", { bubbles: true })); });
+    await act(async () => { card("W1").querySelector("button")!.dispatchEvent(new MouseEvent("click", { bubbles: true })); });
     expect(card("W1").textContent).toContain("“A few customers buy a substantial portion of our products” — Annual report for 2025");
     expect(card("W1").textContent).toContain("Measured byCustomers' capital spending against a year earlier");
     expect(card("W1").textContent).toContain("Speaks tothe figures, the surprise");
@@ -73,11 +78,37 @@ describe("the company outlook, for the owner", () => {
     expect(card("M9").textContent).toContain("Apple signs a supply contract · Example Wire · Nov 9 · positive · unconfirmed");
   });
 
+  it("filters the board by reading, and opens or closes every card at once", async () => {
+    desk = await mountDesk("admin", "/desk/company/AAPL/outlook", "The chain");
+    await waitUntil(() => text().includes("Customers' spending leads revenue"));
+    const press = async (label: string) => {
+      const button = [...desk!.host.querySelectorAll(".desk-ol-board-tools button")].find((node) => node.textContent === label)!;
+      await act(async () => { button.dispatchEvent(new MouseEvent("click", { bubbles: true })); });
+    };
+    const shown = () => [...desk!.host.querySelectorAll(".desk-ol-card")].map((thesis) => thesis.id.replace("thesis-", ""));
+    expect(shown()).toEqual(["W1", "W6", "B2", "M9"]);
+    await press("Against");
+    expect(shown()).toEqual(["B2"]);
+    // a stage with no thesis reading that way says so; its counts stay those of the whole stage
+    const world = [...desk.host.querySelectorAll(".desk-ol-stage")].find((node) => node.querySelector("h3")?.textContent === "World")!;
+    expect(world.textContent).toContain("No thesis of this stage reads that way.");
+    expect(world.querySelector(".desk-ol-tally")?.textContent).toBe("1 for0 against0 neutral1 no reading");
+    await press("No reading");
+    expect(shown()).toEqual(["W6"]);
+    await press("All");
+    await press("Open all");
+    expect(card("W1").textContent).toContain("Measured by");
+    expect(card("B2").textContent).toContain("Measured by");
+    await press("Close all");
+    expect(card("W1").textContent).not.toContain("Measured by");
+  });
+
   it("reads as of an earlier week: the quarter then open, what was public by then, and what followed", async () => {
     desk = await mountDesk("admin", "/desk/company/AAPL/outlook?asof=2026-10-27", "The chain");
     await waitUntil(() => text().includes("Reading the page as of"));
     expect(text()).toContain("Quarter then openTo Sep 26");
     expect(text()).toContain("What followed: the stock−2.0%");
+    expect(text()).toContain("Reading that day");
     expect(card("W1").textContent).toContain("AgainstW1");
     expect(card("W1").textContent).toContain("Customers' spending fell 3% on a year earlier. As of Aug 5.");
     expect(card("M9").textContent).toContain("Nothing was known that day");
