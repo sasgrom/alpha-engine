@@ -1758,3 +1758,32 @@ Owner (2026-12-01): "go ahead with the pc shipments collector".
   day window and the dependence on the seven-release listing are gone (the listing is only the fallback).
   `pc_shipments.py backtest` ran the collector over history: all 17 quarters 2022Q3–2026Q3 were found, each on the
   same page and equal to the row held. Before 2022Q3 the releases are not on IDC's present site.
+
+
+## 352. Claude: filling the blank strips of AMD's outlook — engine, money flows, crowd; news waits for a reading decision — 2026-12-01
+
+Owner (2026-12-01): "still missing engine, news and rumors, crowd and flows, lets continue, anything else is not
+complete?" and, on reading historical news, "whats your estimate running it on haiku 5.5?"
+- **Engine (B7):** the engine's 11 out-of-sample forecasts (reports of February 2024 on) are now the thesis's
+  history, so its strip is filled from 2024 (lab bdede30). Before that the engine was learning (the first 80% of
+  the reports).
+- **Money flows (M14, written before its test, lab 0b847e1):** from daily bars back to 2000: the share of dollar
+  volume on rising days over the 15 sessions before a report, weighted by how heavy trading was. With the reaction
+  -0.11 over 70 reports (control 38%): not beyond the control. M7 (the intraday buy and sell split) stays, with
+  three reports of history.
+- **Crowd (M8):** `worker/stocktwits-history-sample.mts` (main 9098c12, 3 tests) pages back through a symbol's older
+  Stocktwits messages, one page of 30 about every 12 hours, keeping the pages whole. It was started for AMD on
+  2026-12-01 19:22 PT, detached, one request every 30 seconds back to 2019 (about two days; log
+  `D:/research/alpha-engine/stocktwits-history/AMD/run-20261201.log`; a rerun continues where it stopped). The
+  thesis now reads the labels over 14 days against the 90 before (lab dd0d3bf); its record appears as the sample
+  fills.
+- **News and rumors:** history exists on D: (the FNSPID archive, 1999 to 2023: `All_external.csv` 5.7 GB with 250 AMD
+  headlines, `nasdaq_exteral_data.csv` 23 GB with article text; AMD's count there was still running when this was
+  written). Reading it needs a model. Estimate given to the owner for Haiku 5.5 in batch: about 4 to 11 cents per
+  1,000 stories ($0.10 in, $0.50 out per million tokens, half in batch). This month's credit is used up until the
+  reset of December 11–12. **Not started: the owner's decision.**
+- **Still incomplete on AMD's page** (told to the owner): news, rumors and analyst items before 2026-11-25; console
+  units (W6); the segment lines before mid-2022; revenue consensus and analysts' ratings history; the options strip
+  (one reading a report: the option history has no daily implied move built yet); prices behind the outlook are the
+  weekly standard prices (two sessions old on 12-01); the two pending peer readings (Intel, Nvidia) until they report.
+- **Running detached on the machine:** the Stocktwits sampler for AMD.
