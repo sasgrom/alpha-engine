@@ -22,8 +22,8 @@ fundamental factors: we take release data and step backwards to find the moment 
 that is the time market still does not know price it in yet, from that point known we can start design of the
 forecast, first we need to know what do we know on that day".
 
-**The set-up** (lab `src/outlook/v11/absorption.py`; a1 in aff353b before its run, a2 in d948145 before its run; a2
-changes only the count of section 3):
+**The set-up** (lab `src/outlook/v11/absorption.py`; a1 in aff353b before its run, a2 in d948145 and a3 in c5d668b, each before its run;
+a2 changes only the count of section 3, a3 adds the check of the figures below):
 - On AMD alone, every report one row (70 reports, prices to 2026-12-01).
 - Six news figures of a report, unknown before it. Three against what was expected: EPS against the consensus,
   revenue against the guided midpoint, the step guided for the quarter after. Three figures themselves, each on the
@@ -77,13 +77,32 @@ changes only the count of section 3):
 - **Revenue against the guided midpoint** shows on the report day too (+0.30), at the edge of its control, on 25
   reports.
 - **The guided step has no day we can measure.** No stretch is beyond its control.
-- **The figures themselves are in the price early.** For the margin's change on the year, the strongest stretch is
-  the quarter before the previous report (+0.33, no time shift as strong): three to six months before the report
-  that prints it. Of what the price takes in of it: the quarter before +51%, previous report's day +15%, report day +2%. Revenue and EPS on the
-  year show the same shape, weaker, with no stretch beyond its control (the quarter before +51%, previous report's day +12%, report day +8% for
-  revenue). A year-on-year figure moves slowly, so the market prices its trend long before the report confirms it.
-- **So the owner's reading holds at AMD:** the figures are priced well ahead, before the guidance for the quarter is
-  even given. What is left for the report day is the surprise.
+- **The figures themselves: no day we can name.** In set-up a2 the gross margin's change on a year earlier lined up
+  with the stock's move in the quarter before the previous report (+0.33), and I read that as the market pricing the
+  figure three to six months early. The owner objected the same day: "correlation to 2 quarters ago cannot be true
+  only a coincidence because we had normalized data to the rate change and it happens to be similar to the 2 quarters
+  before, raw magnitude should be better?" Set-up a3 (lab c5d668b, written before its run) tests it: how much each
+  figure repeats its own earlier value, and the same figure measured on the quarter before.
+
+| Figure | Repeats its value one report earlier | Two earlier | With the stock in the quarter before the previous report | On the report day |
+|---|---|---|---|---|
+| Revenue on a year earlier | +0.84 | +0.59 | +0.14 (28%) | +0.13 (17%) |
+| EPS change on a year earlier | +0.68 | +0.26 | +0.18 (25%) | +0.08 (42%) |
+| Gross margin change on a year earlier | +0.34 | +0.22 | +0.33 (0%) | +0.05 (77%) |
+| Revenue on the quarter before | +0.23 | -0.31 | +0.18 (15%) | -0.07 (53%) |
+| EPS change on the quarter before | +0.20 | -0.20 | +0.06 (55%) | +0.04 (79%) |
+| Gross margin change on the quarter before | -0.16 | -0.11 | +0.24 (4%) | -0.02 (90%) |
+
+  - **For revenue and EPS the objection holds.** On a year earlier they repeat themselves from report to report
+    (+0.84 and +0.68); measured on the quarter before, nothing shows in the earlier stretches beyond the control.
+  - **For the gross margin a weaker line-up is left** (+0.24 on the quarter before, a figure that does not repeat
+    itself). It is at the edge of its control, and of the 99 cells of the whole table 6 are at 5% or under, where
+    chance alone gives about five. It is not counted as a finding.
+  - **Raw magnitudes would not help.** A raw level repeats itself even more than its change: revenue and EPS at 0.94
+    from one report to the next, gross margin at 0.78. What takes the repetition out is the step from the quarter
+    before, or the gap against what was expected.
+- **What stands:** the earnings surprise against the consensus is taken in on the report day and not before. For the
+  figures themselves the table cannot say when the price takes them in.
 
 **Limits.** One company: a rank correlation under about 0.25 on 70 reports (0.4 on 25) cannot be told from chance.
 The shares of a stretch mean little where the whole is weak (revenue against the guided midpoint: the whole is
@@ -107,11 +126,36 @@ reading on the way from there).
 - What we do not hold for any past day: the analysts' consensus as it stood that day (kept from 2026-12-02 on), and
   what the street expected the next guidance to be.
 
-## 4. What follows for the design (for discussion)
+## 4. Which data arrives when, and what each is for (AMD's own calendar)
+
+Over AMD's last twenty reports the press release came 38 days after the quarter's end, a little after the close
+(16:16 Eastern), and the 10-Q or 10-K was filed the next day.
+
+| Data | When it arrives | What it is for |
+|---|---|---|
+| The press release: the quarter's results | 38 days after the quarter ends, after the close | The outcome. The stock answers to it that evening and the next session, and the forecast is scored against it. Its figures are also where the next quarter starts from. |
+| The guidance, in the same release | The same moment | What to expect of the quarter that has just begun: revenue and gross margin. With the company's habit of landing above its own midpoint it gives the expected figures. |
+| The 10-Q, and once a year the 10-K | The next day at AMD; at other companies up to about six weeks after the quarter's end | The detail the release does not print: the balance sheet, the cash flows, inventory, the share count, the notes. Its headline figures are a day old, so it is not news to the price. It feeds the forecast of the next quarter and the history of the standard fundamentals; the 10-K also gives the customers and risks a company's thesis list is written from. |
+| The analysts' consensus | Every day (kept from 2026-12-02) | What the market expects. The surprise is the release against it. |
+| Outside signals: a supplier's monthly sales, the quarter's PC shipments, the reports of customers and rivals, export rules | Through the quarter; the last about twelve days before the report | To forecast whether the report beats what is expected. |
+| The market's own data: price, options, trading, short sales, insiders, the crowd, news | Every day | Voices about the stock itself, which the probability engine merges. They do not forecast the figures. |
+| The funds' holdings (13F) | 45 days after each calendar quarter | Slow background on who holds the stock. |
+
+In order, for one quarter:
+1. **The evening of a report:** the last forecast is scored against the release, and the new guidance sets what to
+   expect of the quarter that has begun.
+2. **The next day:** the 10-Q brings the detail (inventory, costs, shares) for the forecast of that quarter.
+3. **Through the quarter:** the outside signals move the forecast of the report; the consensus says what the market
+   expects.
+4. **One to two weeks before the report:** everything we will ever know is known; the forecast of the surprise is
+   final.
+5. **The evening of the report:** the outcome.
+
+## 5. What follows for the design (for discussion)
 
 - **The target is the surprise, and the day can be late.** Since the earnings surprise is not in the price until the
   report, the forecast does not have to be early to be ahead. It can be made a few sessions before the report, when
   everything we will ever know is known, and also at earlier days to see how early it holds.
-- **The figures themselves are not a target for the price.** Forecasting next quarter's growth tells what the price
-  took in two quarters ago.
+- **The figures themselves are not a target for the price** as far as AMD's reports can show: no stretch carries
+  them beyond what chance gives.
 - **Not built:** the forecaster of the surprise, the map from the surprise to the price, the chain into one voice.

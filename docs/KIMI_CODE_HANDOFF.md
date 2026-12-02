@@ -2210,3 +2210,19 @@ estimates source I had made no recommendation. Design record: `docs/desk/COMPANY
   about twelve days before the report.
 - **Main:** documents only (the v1.1 design record, a pointer in the v1 record, this section).
 - **Next:** the owner's word on the forecaster of the surprise (its target, its day, its inputs).
+
+## 369. Company Outlook v1.1: the owner's objection tested; which data arrives when (2026-12-02)
+
+- **Owner (2026-12-02):** "correlation to 2 quarters ago cannot be true only a coincidence because we had normalized
+  data to the rate change and it happens to be similar to the 2 quarters before, raw magnitude should be better? in
+  plain english give me answer when do we use what data when 10k,q , when releases, guidance, etc".
+- **Lab** (c5d668b, set-up a3 before its run): the same three figures on the quarter before, and how much each news
+  figure repeats its own earlier value. 115 lab tests. Result `D:/research/alpha-engine/outlook/v11/AMD/absorption-a3.json`.
+- **Result:** the objection holds for revenue and EPS (on a year earlier they repeat themselves at +0.84 and +0.68 from
+  one report to the next; on the quarter before nothing shows early). For the gross margin a weaker line-up is left
+  (+0.24), at the edge of its control and no more than chance gives over 99 cells (6 at 5% or under). My reading
+  "priced three to six months early" is withdrawn in the design record. What stands: the earnings surprise is taken
+  in on the report day.
+- **Design record** `docs/desk/COMPANY_OUTLOOK_V1_1.md`: section 2 corrected; new section 4, which data arrives when
+  and what each is for (AMD: the release 38 days after the quarter's end, the 10-Q the next day).
+- **Next:** the owner's word on the forecaster of the surprise.
