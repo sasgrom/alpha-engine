@@ -1752,3 +1752,9 @@ Owner (2026-12-01): "go ahead with the pc shipments collector".
 - **First real use:** the fourth-quarter 2026 release, about 2027-01-08 to 01-12.
 - **Trap met again:** a Bash heredoc un-escapes backslashes on the way in (`\\b` arrived as a backspace character
   and broke a pattern). Regex-heavy edits go through a file written with the Write tool.
+- **Changed the same evening after the owner's question ("why such limitation 4-45 days?"), lab commit after
+  0be908f:** the collector now finds the release through IDC's public press-release index
+  (`/wp-json/wp/v2/press-release`, searchable and dated) for every finished quarter since 2022Q3 without a row; the
+  day window and the dependence on the seven-release listing are gone (the listing is only the fallback).
+  `pc_shipments.py backtest` ran the collector over history: all 17 quarters 2022Q3–2026Q3 were found, each on the
+  same page and equal to the row held. Before 2022Q3 the releases are not on IDC's present site.

@@ -174,10 +174,12 @@ the Russell list as an S&P 500 member, so adding foreign filers to the registry 
   investor-relations supplemental PDF would be a new source.
 
 **PC shipments** (`D:/research/alpha-engine/macro/pc-shipments/`, its README section 9): the lab's
-`src/outlook/pc_shipments.py collect` runs inside the nightly refresh. On the days 4 to 45 after a quarter's end,
-while IDC's row for that quarter is missing, it reads IDC's seven newest releases and keeps the PC release only if it
-passes every check. The listing shows seven releases, so a release can scroll off between two nights: the outlook
-then shows thesis W12 as pending, and `pc_shipments.py add IDC <quarter> <url>` adds it by hand.
+`src/outlook/pc_shipments.py collect` runs inside the nightly refresh. For every finished quarter since 2022Q3
+without an IDC row it asks IDC's public press-release index for the releases of the 60 days after the quarter's end
+and keeps the worldwide PC release only if it passes every check. There is no day window (the first version had one,
+with the seven-release listing page; the owner asked why, and the index made both unnecessary). `backtest` found
+all 17 quarters since 2022Q3 by itself, each equal to the row held. Quarters before 2022Q3 are not on IDC's present
+site; they came from archive copies by hand.
 
 **A corrected thesis** carries `round: 2`, the id it corrects and its ledger entry; it is committed to the lab before
 its test is run, so the order is on record.

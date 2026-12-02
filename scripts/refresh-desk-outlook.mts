@@ -28,8 +28,8 @@ const run = (command: string, args: string[], cwd: string) => execFileSync(comma
 const tsx = (script: string, args: string[] = []) => run(process.execPath, [path.resolve("node_modules/tsx/dist/cli.mjs"), script, ...args], process.cwd());
 const failed: string[] = [];
 let built = 0;
-// the quarter's worldwide PC shipments (IDC's release, about ten days after a quarter ends): asked only on the days
-// 4 to 45 after a quarter's end and only while the quarter is missing; a failure here leaves the series as it is
+// the quarter's worldwide PC shipments (IDC's release, about ten days after a quarter ends): IDC's release index is
+// asked only while a finished quarter has no row; a failure here leaves the series as it is
 try {
   console.log(run("python", ["-I", "src/outlook/pc_shipments.py", "collect"], lab).trim());
 } catch (error) {
