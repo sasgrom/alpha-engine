@@ -63,8 +63,10 @@ export function outlookDefects(file: CompanyOutlook): string[] {
       if (!chance(voter.ePlus) || !chance(voter.eMinus)) defects.push(`forecast: voter ${voter.id} has an error rate outside 0 to 1`);
       if (voter.k < 1) defects.push(`forecast: voter ${voter.id} has a k below one`);
       if (voter.vote === 0 && voter.push !== 0) defects.push(`forecast: voter ${voter.id} pushes without a vote`);
-      // a candidate does not vote in the number yet
+      // a candidate does not vote in the number yet, and neither does a voter under the bar
       if (voter.candidate && voter.push !== 0) defects.push(`forecast: candidate ${voter.id} pushes the number before its quarter`);
+      if (voter.passes === false && voter.push !== 0) defects.push(`forecast: voter ${voter.id} pushes the number from under the bar`);
+      if (!share(voter.asStrong)) defects.push(`forecast: voter ${voter.id} has a share of time shifts outside 0 to 1`);
       if (voter.tested.right > voter.tested.votes) defects.push(`forecast: voter ${voter.id} was right more often than it voted`);
     }
     for (const quarter of forecast.quarters) {
@@ -75,7 +77,8 @@ export function outlookDefects(file: CompanyOutlook): string[] {
     }
     const now = forecast.now;
     if (now) {
-      if (!chance(now.p) || !chance(now.p2)) defects.push("forecast: today's probability is outside 0 to 1");
+      if (!chance(now.p) || !chance(now.p2) || !chance(now.pWithoutBar)) defects.push("forecast: today's probability is outside 0 to 1");
+      if (now.readings !== undefined && now.voters > now.readings) defects.push("forecast: more signals vote today than have a reading");
       if (now.target <= now.priceDay) defects.push("forecast: today's target is not ahead of the last close");
       if (now.inner && now.outer && now.middle !== null && !(now.outer[0] < now.inner[0] && now.inner[0] < now.middle && now.middle < now.inner[1] && now.inner[1] < now.outer[1])) defects.push("forecast: today's bands are out of order");
     }
@@ -85,6 +88,8 @@ export function outlookDefects(file: CompanyOutlook): string[] {
     if (![bands.inner, bands.outer, bands.plainInner, bands.plainOuter].every(share)) defects.push("forecast: a band's share outside 0 to 1");
     for (const row of forecast.counts) for (const id of Object.keys(row.voters)) if (!ids.has(id)) defects.push(`forecast: counts for ${id}, which is not a thesis of the file`);
     if (forecast.record.withCandidates) defects.push(...recordDefects("forecast with the candidates", forecast.record.withCandidates));
+    if (forecast.record.withoutBar) defects.push(...recordDefects("forecast without the bar", forecast.record.withoutBar));
+    for (const row of forecast.counts) for (const id of row.voting ?? []) if (!forecast.voters.some((voter) => voter.id === id)) defects.push(`forecast: ${id} votes in the quarter to ${row.end} and is not a voter`);
     for (const row of forecast.record.candidates ?? []) {
       if (!forecast.voters.some((voter) => voter.id === row.id)) defects.push(`forecast: candidate ${row.id} is not a voter`);
       defects.push(...scoreDefects(`forecast, candidate ${row.id}`, row.weekly));

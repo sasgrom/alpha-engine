@@ -1990,3 +1990,26 @@ estimates source I had made no recommendation. Design record: `docs/desk/COMPANY
   a bar before it votes (the correction agreed on 2026-11-14 and left out of n1), or short records be pulled harder
   to no effect, is the next rule decision. Still open: the reading of AMD's backfilled headlines, the Sunday
   `std-insiders-db-load` error of 2026-11-29, CVX and JPM.
+
+## 358. Company Outlook: the bar (probability engine rule n4) (2026-12-02)
+
+- **Owner (2026-12-02):** "go with 1, describe the set-up first" (the bar a signal has to pass before it votes: the
+  correction agreed on 2026-11-14 and left out of rule n1). The set-up was described to the owner before the run.
+  Design record: `docs/desk/COMPANY_OUTLOOK.md` section 12.
+- **Rule n4** (lab 0ca7867, before its run; 4705e54): in each quarter a voter votes only if at most 5% of its own
+  time shifts are as strong as its record (the size of 1 - e+ - e-, either way) and it has voted in at least 8
+  quarters; set anew every quarter; the record's control applies the bar to the moved votes. A build now takes about
+  two minutes (the control walks the bar 62 times).
+- **First run at AMD** (log `D:/research/alpha-engine/outlook/logs/build-AMD-n4-first.log`): over the bar today M6,
+  B8 and W8 (three of 37 signals; about two pass by luck at 5%); in the 14 test quarters B8 in 13, W8 in 10, M6 in 2,
+  B9 in 1, nobody in 1. With the bar: 45% today; 146 of 182 weekly forecasts point somewhere, 79 the right way; mean
+  squared miss 0.2587 against 0.25 for a coin; 71% of 62 time shifts as good. Every signal voting: 65% today; 106 of
+  182; 0.2483; 19%. **The bar made the record worse** (B8 passes on its training record and pointed the right way in
+  59 of 143 test forecasts). The two-sided bell on the stock's own volatility held 45% and 79% and stays drawn.
+- **Main repo:** contract (a voter's `passes` and `asStrong`, `now.readings` and `now.pWithoutBar`, `counts.voting`,
+  `record.withoutBar`), the file's checks, the page (the number with the bar and, beside it, the number and the record
+  with every signal voting; a column "The bar" in the voters' table; who was over the bar in the test quarters).
+- **Gates:** main `npm run check` clean; 334 test files, 2,012 tests pass (`--maxWorkers=6`); `npm run build` clean; `git diff --check` clean. Lab: 62 tests pass (`python -I -m pytest src/outlook -q`).
+- **Open for the owner:** keep the bar, go back to every signal voting, or show no lean until one has earned its
+  place. Still open: the reading of AMD's backfilled headlines, the Sunday `std-insiders-db-load` error of
+  2026-11-29, CVX and JPM.

@@ -43,7 +43,8 @@ export const DEV_NOTES = {
       "The records are in-sample: the theses were written before their tests, but on the company's whole history. The forward record starts with the next report.",
       "Fed, CPI and jobs days on the road ahead are the closing days of the prediction markets we collect; a day no market covers is not shown.",
       "Segment lines are read from the releases from mid-2022 on (the segments before that were different ones).",
-      "The forecast (rule n3) is a candidate. Over its test quarters at AMD it is ahead of a coin by less than time shifts of the votes can give by chance; the figures are on the card, and the record grows with every report.",
+      "The forecast (rule n4) is a candidate. With the bar, two or three signals vote at AMD and its record over the test quarters is no better than a coin; with every signal voting it is ahead of a coin by less than chance gives. Both are on the card.",
+      "About as many signals pass the bar as would by luck alone (three of 37 at a bar of 5%): no single signal held stands out at AMD yet.",
       "Forecasts exist from the first test quarter on (for AMD, May 2023): before that the signals' records are counted and no forecast is made.",
       "The bell has two sides, each as large as the company's own rises and falls have been against its own volatility. In AMD's test quarters its half band held the close 45% of the time and its 8-in-10 band 74% (the options' bell: 45% and 66%): still a little narrow.",
       "The bell is as wide as the stock's last 63 sessions make it: for AMD today 92% a year, against 63% priced by the options, so today's bell is wider than the options' own.",
@@ -52,7 +53,7 @@ export const DEV_NOTES = {
       "No write-up by Claude yet: that waits until this version is settled.",
     ],
     better: [
-      ["A number that weak signals cannot blur: the four candidates, voting at once, took the weekly record from 106 to 90 right of 182", "a bar a signal has to pass before it votes, or a stronger pull to no effect for short records; a change of rule to agree first"],
+      ["A lean that has earned its place: neither the bar nor every signal voting beats chance at AMD so far", "the reports ahead; signals with a record of their own (news, analysts, the crowd are read but have no history yet)"],
       ["A record for the signals that have none: news, analyst items, rumors, the crowd, the buy and sell split", "their history; the news of June to November 2026 is collected and waits to be read"],
       ["A reading of every thesis for every session, not every fifth", "a daily build of the running readings"],
       ["Segment figures (Data Center, Client, Gaming, Embedded) as series under the chain", "reading the segment lines from the SEC data sets or each release"],

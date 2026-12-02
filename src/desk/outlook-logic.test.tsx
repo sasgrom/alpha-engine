@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { COMPANY_OUTLOOK } from "./outlook-fixture";
-import { addDays, asOfFloor, bellAt, bellFromLevels, bellOf, daysFrom, forecastOn, forecastOutcome, forecastQuarterOn, leanOf, normalQuantile, oddsFactor, pastCalls, pct0, pushWords, quarterOpenOn, quarterRange, readingOn, runs, stageCounts, strongestVerdict, zoomRange } from "./outlook-logic";
+import { addDays, asOfFloor, barTally, barWords, bellAt, bellFromLevels, bellOf, daysFrom, forecastOn, forecastOutcome, forecastQuarterOn, leanOf, normalQuantile, oddsFactor, pastCalls, pct0, pushWords, quarterOpenOn, quarterRange, readingOn, runs, stageCounts, strongestVerdict, voterStanding, zoomRange } from "./outlook-logic";
 
 const thesis = (id: string) => COMPANY_OUTLOOK.theses.find((row) => row.id === id)!;
 
@@ -138,6 +138,34 @@ describe("company outlook logic", () => {
     expect(pushWords(Math.log(1.61))).toBe("raises the odds 1.61 times");
     expect(pushWords(-0.25)).toBe("lowers the odds 1.28 times");
     expect(pushWords(0.004)).toBeNull();
+  });
+
+  it("says where a voter stands in the number and against the bar", () => {
+    const voter = { id: "X1", family: "price", vote: 1 as const, ePlus: 0.3, eMinus: 0.4, fell: 12, rose: 14, skill: 0.3, push: 0.24, k: 1.2, tested: { votes: 20, right: 13 }, passes: true, asStrong: 0.02 };
+    // over the bar and voting with its statement
+    expect(voterStanding(voter)).toEqual({ push: "raises the odds 1.27 times", note: null, kind: null, quiet: false });
+    expect(barWords(voter)).toEqual({ side: "over", note: "2% of its time shifts as strong" });
+    // over the bar, and the stock more often went the other way: said for a push of 5% on the odds or more
+    expect(voterStanding({ ...voter, vote: -1, push: 0.24 })).toEqual({ push: "raises the odds 1.27 times", note: "the stock went the other way", kind: "other-way", quiet: false });
+    expect(voterStanding({ ...voter, vote: -1, push: 0.03 }).note).toBeNull();
+    // under the bar: its counts stay, it moves nothing
+    expect(voterStanding({ ...voter, passes: false, asStrong: 0.44, push: 0 })).toEqual({ push: "—", note: "under the bar", kind: "under", quiet: true });
+    expect(barWords({ ...voter, passes: false, asStrong: 0.44 })).toEqual({ side: "under", note: "44% of its time shifts as strong" });
+    // a record too short to pass, however clean
+    expect(barWords({ ...voter, passes: false, asStrong: 0.01, fell: 3, rose: 2.4 })).toEqual({ side: "under", note: "a record of 5 quarters: too short" });
+    expect(barWords({ ...voter, passes: false, asStrong: 0.2, fell: 0.6, rose: 0.6 })?.note).toBe("a record of 1 quarter: too short");
+    // no reading today
+    expect(voterStanding({ ...voter, vote: 0, push: 0 })).toEqual({ push: "—", note: null, kind: null, quiet: true });
+    // a candidate: what its vote would do, once it votes
+    expect(voterStanding({ ...voter, push: 0, candidate: true, written: "2026-12-02", wouldPush: -0.13 })).toEqual({ push: "candidate", note: "written Dec 2; voting, it would lower the odds 1.14 times", kind: "candidate", quiet: true });
+    expect(voterStanding({ ...voter, push: 0, candidate: true, written: "2026-12-02", wouldPush: 0 }).note).toBe("written Dec 2; voting, it would move nothing");
+    // a file built before the bar says nothing about it
+    expect(barWords({ ...voter, passes: undefined, asStrong: undefined })).toBeNull();
+    // in how many test quarters each voter was over the bar; the open quarter is not counted
+    expect(barTally(COMPANY_OUTLOOK.forecast!)).toEqual({ voters: [{ id: "W1", quarters: 1 }], nobody: 0, of: 1 });
+    const none = structuredClone(COMPANY_OUTLOOK.forecast!);
+    none.counts[0].voting = [];
+    expect(barTally(none)).toEqual({ voters: [], nobody: 1, of: 1 });
   });
 
   it("gives each zoom its stretch, always running to the edge past the forecast's target", () => {

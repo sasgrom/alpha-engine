@@ -5,7 +5,7 @@ timeline, with simple dependencies and the factors for and against. Owner's requ
 for AMD (page, builder and nightly refresh, 2026-12-01); the page's layout was redone for wide screens the same
 evening (section 2, "Layout"); since 2026-12-02 the page is led by the forecast, the probability engine above all
 signals, and its timeline zooms (section 10); the bell has two sides and corrected theses start as candidates
-(section 11).** Company files: `docs/desk/outlook/<TICKER>.md`.
+(section 11); a signal has to pass a bar before it votes (section 12).** Company files: `docs/desk/outlook/<TICKER>.md`.
 
 ## 1. The owner's decisions (2026-12-01)
 
@@ -485,3 +485,50 @@ no effect for short records, is the next decision; it is a change of rule and is
 
 **Also built for this:** the non-GAAP gross margin of each release (`outlook_lib.adjusted_gross_margin`), the
 at-the-money implied volatility in the option features, per-thesis dead zones and percentile bands.
+
+## 12. The bar (rule n4, 2026-12-02)
+
+**Owner (2026-12-02),** offered the bar, a stronger pull to no effect for short records, or no change: "go with 1,
+describe the set-up first". The set-up was described before anything ran: what the bar is, that the control applies
+it too, what is counted, and what each outcome would mean (a better record: the bar stays; a worse one, or almost
+nobody passing: no single signal stands out, and the choice is the owner's).
+
+**The rule** (lab `engine_note.py` point 5, committed before its run, lab 0ca7867). In each quarter a voter votes
+only where its record is stronger than chance gives: the size of its skill 1 - e+ - e-, whichever way it points, may
+be reached by at most 5% of its own time shifts over the known cases, and it must have voted in at least 8 quarters of
+them. The bar is set anew every quarter, with the counts; a voter under it keeps its counts and moves nothing. The
+control of the record sets the bar anew on the moved votes. The floor of 8 quarters was added while the tests were
+written: without it a clean record of two quarters passed, against what the owner had been told.
+
+**First run at AMD** (log `D:/research/alpha-engine/outlook/logs/build-AMD-n4-first.log`):
+
+| | With the bar (rule n4) | Every signal voting (rule n3) |
+|---|---|---|
+| Today, for the close of about 2027-02-03 | 45% | 65% |
+| Signals that vote today | 2 of the 21 with a reading | 21 |
+| Weekly test forecasts that point somewhere | 146 of 182 | 182 of 182 |
+| Of those, the right way | 79 (54%) | 106 (58%) |
+| Mean squared miss (a coin: 0.250) | 0.2587 | 0.2483 |
+| Time shifts that do as well | 71% of 62 | 19% of 62 |
+| Leaning ten points or more, and right | 21 of 36 | 71 of 119 |
+| At the opening of each quarter | pointed in 1 of 14, wrong | right in 7 of 14 |
+
+- **Who passes.** Today: M6 (the short side; 3% of its time shifts as strong), B8 (a stretched valuation; 0%, its
+  record running the other way) and W8 (long interest rates; 3%, no reading today). Over the 14 test quarters: B8 in
+  13, W8 in 10, M6 in 2, B9 in 1, nobody in 1. **Three of 37 signals is about what a bar of 5% passes by luck alone
+  (about two).**
+- **The bar made the record worse.** B8 passes on its training record (the stock rose after most of its "stretched"
+  readings up to 2023) and in the test quarters its pushes pointed the right way in 59 of 143 forecasts; W8's in 59
+  of 87, M6's in 10 of 12. One voter whose pattern did not carry over is enough to sink a number made of two or three.
+- **Read with section 11:** adding four weak voters sank the unfiltered number, and filtering down to the few that
+  pass sank it too. Neither version shows, over these 14 quarters, more than chance gives. What does hold is the
+  bell's size: under the bar's number the two-sided bell on the stock's own volatility held its half band 45% and its
+  8-in-10 band 79% of the time (the options' bell: 46% and 68%).
+- The fundamentals engine's decision is under the bar (13% of its shifts as strong, eight quarters of record), so
+  the number with the bar is made without it.
+
+**On the page** (as told beforehand): the number with the bar, the number and the record with every signal voting
+beside it, each signal against the bar in the table, and who was over it in the test quarters.
+
+**For the owner to decide:** keep the bar; go back to every signal voting; or show no lean until one has earned its
+place. Each is a version of the rule, written before it runs.

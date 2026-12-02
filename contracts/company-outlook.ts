@@ -161,7 +161,7 @@ export interface OutlookForecastQuarter {
   target: string;
   /** A test quarter (the open quarter is not one: it has no outcome yet). */
   test: boolean;
-  opening: { at: string; p: number; p2: number | null; iv: number | null; ivSource: string | null; scale: number | null; bands: number[] | null; close: number; voters: number } | null;
+  opening: { at: string; p: number; p2: number | null; iv: number | null; ivSource: string | null; scale: number | null; bands: number[] | null; close: number; voters: number; readings?: number } | null;
   /** Whether the close after the report was above the opening point's close, and by how much. */
   rose: boolean | null;
   change: number | null;
@@ -190,6 +190,11 @@ export interface OutlookForecastVoter {
   k: number;
   /** Over the test cases in which it voted: how often its push pointed the way the stock went. */
   tested: { votes: number; right: number };
+  /** The bar: a voter votes only where its record is stronger than chance gives. `asStrong` is the share of its own
+   * time shifts whose skill is as large as its own; it passes at 5% or less, with at least eight quarters of votes.
+   * Under the bar it keeps its counts and its `push` is zero. Absent in files built before the bar. */
+  passes?: boolean;
+  asStrong?: number;
   /** A thesis written after the engine's first run: counted and shown, it votes from the first quarter that opens
    * after `written`. Until then `push` is zero and `wouldPush` is what its vote would do beside the others. */
   candidate?: boolean;
@@ -220,7 +225,10 @@ export interface OutlookForecast {
     at: string; priceDay: string; close: number; target: string; targetBasis: string; days: number;
     p: number; p2: number | null; iv: number | null; ivSource: string | null; scale: number | null; sd: number | null; bands: number[] | null;
     middle: number | null; inner: [number, number] | null; outer: [number, number] | null;
-    voters: number; families: { family: string; push: number; voting: number }[];
+    /** The signals that vote in the number, of those with a reading today (the rest are under the bar), and what the
+     * number would be with every one of them voting. */
+    voters: number; readings?: number; pWithoutBar?: number | null;
+    families: { family: string; push: number; voting: number }[];
   } | null;
   quarters: OutlookForecastQuarter[];
   /** Every session of the test quarters and of the open one, by column: the forecast, the second reach (the report
@@ -229,13 +237,16 @@ export interface OutlookForecast {
    * voters (log-odds) and how many of them voted. */
   series: { dates: string[]; quarter: string[]; p: number[]; p2: (number | null)[]; iv: (number | null)[]; scale: (number | null)[]; bands: number[][] | null; close: number[]; push: Record<string, number[]>; voting: Record<string, number[]> };
   voters: OutlookForecastVoter[];
-  /** The counts in force in each forecast quarter, per voter: [e+, e-, quarters of falls, quarters of rises]. */
-  counts: { end: string; from: string; voters: Record<string, [number, number, number, number]> }[];
+  /** The counts in force in each forecast quarter, per voter: [e+, e-, quarters of falls, quarters of rises]; and
+   * the voters allowed to vote in it (over the bar, and past their candidate days). */
+  counts: { end: string; from: string; voting?: string[]; voters: Record<string, [number, number, number, number]> }[];
   record: OutlookForecastRecord & {
     /** The same for the report after next. */
     reach2: OutlookForecastRecord;
     /** The same without the fundamentals engine's vote. */
     withoutFundamentals?: OutlookForecastRecord;
+    /** The same with every voter voting, bar or no bar. */
+    withoutBar?: OutlookForecastRecord;
     /** What the record would be with every candidate voting from the start. */
     withCandidates?: OutlookForecastRecord & { voters: string[] };
     /** Each candidate alone voting beside the others: the weekly record. */
@@ -247,7 +258,7 @@ export interface OutlookForecast {
     bells: OutlookForecastBell[];
   };
   families: string[];
-  settings: { p0: number; step: number; trainShare: number; minCommon: number; lean: number; inner: number; outer: number; staleIv: number; levels?: number[]; minSide?: number };
+  settings: { p0: number; step: number; trainShare: number; minCommon: number; lean: number; inner: number; outer: number; staleIv: number; levels?: number[]; minSide?: number; bar?: number; minRecord?: number };
 }
 
 export interface CompanyOutlook {

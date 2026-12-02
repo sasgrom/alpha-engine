@@ -3,7 +3,7 @@
  * and the counts per stage. The file holds every observation with the day it was public, so the page can show itself
  * as it would have read on any earlier day.
  */
-import { OUTLOOK_STAGES, type CompanyOutlook, type OutlookEntry, type OutlookForecast, type OutlookForecastQuarter, type OutlookReport, type OutlookStage, type OutlookThesis } from "@contracts/company-outlook";
+import { OUTLOOK_STAGES, type CompanyOutlook, type OutlookEntry, type OutlookForecast, type OutlookForecastQuarter, type OutlookForecastVoter, type OutlookReport, type OutlookStage, type OutlookThesis } from "@contracts/company-outlook";
 
 export type Lean = "for" | "against" | "neutral" | "todo" | "none";
 export const LEAN_WORDS: Record<Lean, string> = { for: "For", against: "Against", neutral: "Neutral", todo: "To do", none: "No reading" };
@@ -184,6 +184,43 @@ export function oddsFactor(push: number): number {
 export function pushWords(push: number): string | null {
   if (Math.abs(push) < 0.005) return null;
   return `${push > 0 ? "raises" : "lowers"} the odds ${Math.exp(Math.abs(push)).toFixed(2)} times`;
+}
+
+/**
+ * A voter's place in the number, in words. `push`: what its vote does to the odds ("—" where it does nothing). `note`:
+ * why, where that needs saying: a candidate (with what its vote would do), a voter under the bar, or a voter after whose
+ * readings the stock more often went the other way (said only for a push of 5% on the odds or more: a record near
+ * even flips by chance). `quiet`: it moves nothing today.
+ */
+export function voterStanding(voter: OutlookForecastVoter): { push: string; note: string | null; kind: "candidate" | "under" | "other-way" | null; quiet: boolean } {
+  if (voter.candidate) {
+    const would = voter.wouldPush !== undefined ? pushWords(voter.wouldPush) : null;
+    const since = voter.written ? new Date(`${voter.written}T00:00:00Z`).toLocaleString("en-US", { month: "short", day: "numeric", timeZone: "UTC" }) : null;
+    return { push: "candidate", note: `${since ? `written ${since}; ` : ""}voting, it ${would ? `would ${would.replace("raises", "raise").replace("lowers", "lower")}` : "would move nothing"}`, kind: "candidate", quiet: true };
+  }
+  if (voter.vote === 0) return { push: "—", note: null, kind: null, quiet: true };
+  if (voter.passes === false) return { push: "—", note: "under the bar", kind: "under", quiet: true };
+  const words = pushWords(voter.push);
+  const otherWay = voter.vote * voter.push < 0 && Math.abs(voter.push) >= 0.05;
+  return { push: words ?? "—", note: otherWay ? "the stock went the other way" : null, kind: otherWay ? "other-way" : null, quiet: false };
+}
+
+/** A voter against the bar, in words: "over" or "under", with the share of its own time shifts as strong as its record;
+ * a record of fewer than `minRecord` quarters is under it whatever the share. Null for a file built before the bar. */
+export function barWords(voter: OutlookForecastVoter, minRecord = 8): { side: string; note: string } | null {
+  if (voter.passes === undefined || voter.asStrong === undefined) return null;
+  const quarters = voter.fell + voter.rose;
+  if (!voter.passes && quarters < minRecord) return { side: "under", note: `a record of ${quarters < 1 ? "under one quarter" : `${Math.round(quarters)} ${Math.round(quarters) === 1 ? "quarter" : "quarters"}`}: too short` };
+  return { side: voter.passes ? "over" : "under", note: `${pct0(voter.asStrong)} of its time shifts as strong` };
+}
+
+/** In how many of the test quarters each voter was allowed to vote, most first; and in how many nobody was. */
+export function barTally(forecast: OutlookForecast): { voters: { id: string; quarters: number }[]; nobody: number; of: number } {
+  const test = new Set(forecast.quarters.filter((quarter) => quarter.test).map((quarter) => quarter.end));
+  const rows = forecast.counts.filter((row) => test.has(row.end) && row.voting !== undefined);
+  const tally = new Map<string, number>();
+  for (const row of rows) for (const id of row.voting ?? []) tally.set(id, (tally.get(id) ?? 0) + 1);
+  return { voters: [...tally].map(([id, quarters]) => ({ id, quarters })).sort((a, b) => b.quarters - a.quarters || a.id.localeCompare(b.id)), nobody: rows.filter((row) => !(row.voting ?? []).length).length, of: rows.length };
 }
 
 /** A probability as a whole percentage. */

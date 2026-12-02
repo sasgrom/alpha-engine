@@ -56,17 +56,17 @@ export const COMPANY_OUTLOOK: CompanyOutlook = {
   // down while its record pushes up (the stock went the other way); M9 is a candidate, written after the open quarter
   // began. The bell is two-sided, on the stock's own volatility (40% a year): five levels a day, in widths
   forecast: {
-    rule: "n3",
+    rule: "n4",
     bell: { kind: "own-own", words: "the company's own rises and falls, measured against the stock's own volatility of their day", yard: "own volatility", rises: 13.2, falls: 10.8 },
     split: { quarters: 30, train: 24, test: 6, trainFrom: "2019-02-01", trainTo: "2025-05-02", testFrom: "2026-07-31", trainRose: 0.55, cases: 400, testCases: 80 },
     now: {
-      at: "2026-11-10", priceDay: "2026-11-10", close: 220, target: "2027-01-29", targetBasis: "history", days: 80, p: 0.57, p2: 0.52, iv: 0.3, ivSource: "options", scale: 0.4, sd: 0.1873,
+      at: "2026-11-10", priceDay: "2026-11-10", close: 220, target: "2027-01-29", targetBasis: "history", days: 80, p: 0.57, p2: 0.52, pWithoutBar: 0.6, readings: 3, iv: 0.3, ivSource: "options", scale: 0.4, sd: 0.1873,
       bands: [-0.9, -0.4, 0.16, 0.7, 1.6], middle: 0.0304, inner: [-0.0722, 0.1401], outer: [-0.1551, 0.3494], voters: 2,
       families: [{ family: "customers", push: 0.24, voting: 1 }, { family: "guidance", push: 0.07, voting: 1 }],
     },
     quarters: [
-      { end: "2026-09-26", open: "2026-07-31", last: "2026-10-29", target: "2026-10-30", test: true, opening: { at: "2026-07-31", p: 0.62, p2: 0.55, iv: 0.3, ivSource: "options", scale: 0.4, bands: [-0.8, -0.35, 0.2, 0.75, 1.5], close: 200, voters: 2 }, rose: true, change: 0.08, inInner: true, inOuter: true },
-      { end: "2026-12-26", open: "2026-10-30", last: "2026-11-10", target: "2027-01-29", test: false, opening: { at: "2026-10-30", p: 0.48, p2: null, iv: 0.3, ivSource: "options", scale: 0.4, bands: [-0.95, -0.45, -0.05, 0.6, 1.4], close: 216, voters: 1 }, rose: null, change: null },
+      { end: "2026-09-26", open: "2026-07-31", last: "2026-10-29", target: "2026-10-30", test: true, opening: { at: "2026-07-31", p: 0.62, p2: 0.55, iv: 0.3, ivSource: "options", scale: 0.4, bands: [-0.8, -0.35, 0.2, 0.75, 1.5], close: 200, voters: 2, readings: 2 }, rose: true, change: 0.08, inInner: true, inOuter: true },
+      { end: "2026-12-26", open: "2026-10-30", last: "2026-11-10", target: "2027-01-29", test: false, opening: { at: "2026-10-30", p: 0.48, p2: null, iv: 0.3, ivSource: "options", scale: 0.4, bands: [-0.95, -0.45, -0.05, 0.6, 1.4], close: 216, voters: 1, readings: 1 }, rose: null, change: null },
     ],
     series: {
       dates: ["2026-07-31", "2026-08-05", "2026-10-27", "2026-10-29", "2026-10-30", "2026-11-03", "2026-11-10"],
@@ -81,11 +81,11 @@ export const COMPANY_OUTLOOK: CompanyOutlook = {
       voting: { customers: [1, 1, 1, 1, 0, 1, 1], guidance: [1, 1, 1, 1, 1, 1, 1] },
     },
     voters: [
-      { id: "W1", family: "customers", vote: 1, ePlus: 0.3, eMinus: 0.4, fell: 10, rose: 14, skill: 0.3, push: 0.24, k: 1.2, tested: { votes: 20, right: 13 } },
-      { id: "B2", family: "guidance", vote: -1, ePlus: 0.6, eMinus: 0.55, fell: 4, rose: 5, skill: -0.15, push: 0.07, k: 1, tested: { votes: 8, right: 3 } },
-      { id: "M9", family: "news", vote: 0, ePlus: 0.5, eMinus: 0.5, fell: 0, rose: 0, skill: 0, push: 0, k: 1, tested: { votes: 0, right: 0 }, candidate: true, written: "2026-11-08", wouldPush: 0 },
+      { id: "W1", family: "customers", vote: 1, ePlus: 0.3, eMinus: 0.4, fell: 10, rose: 14, skill: 0.3, push: 0.24, k: 1.2, tested: { votes: 20, right: 13 }, passes: true, asStrong: 0.02 },
+      { id: "B2", family: "guidance", vote: -1, ePlus: 0.6, eMinus: 0.55, fell: 4, rose: 5, skill: -0.15, push: 0.07, k: 1, tested: { votes: 8, right: 3 }, passes: true, asStrong: 0.04 },
+      { id: "M9", family: "news", vote: 0, ePlus: 0.5, eMinus: 0.5, fell: 0, rose: 0, skill: 0, push: 0, k: 1, tested: { votes: 0, right: 0 }, passes: false, asStrong: 1, candidate: true, written: "2026-11-08", wouldPush: 0 },
     ],
-    counts: [{ end: "2026-09-26", from: "2026-07-31", voters: { W1: [0.3, 0.4, 9, 14] } }, { end: "2026-12-26", from: "2026-10-30", voters: { W1: [0.3, 0.4, 10, 14], B2: [0.6, 0.55, 4, 5] } }],
+    counts: [{ end: "2026-09-26", from: "2026-07-31", voting: ["W1"], voters: { W1: [0.3, 0.4, 9, 14] } }, { end: "2026-12-26", from: "2026-10-30", voting: ["W1", "B2"], voters: { W1: [0.3, 0.4, 10, 14], B2: [0.6, 0.55, 4, 5] } }],
     record: {
       opening: { n: 6, rose: 4, pointed: 6, right: 4, rightShare: 0.6667, miss: 0.24, missCoin: 0.25, missBase: 0.25, base: 0.55, lean: { n: 2, right: 1 } },
       weekly: { n: 80, rose: 44, roseShare: 0.55, pointed: 80, right: 47, rightShare: 0.5875, miss: 0.243, missCoin: 0.25, missBase: 0.249, base: 0.55, lean: { n: 30, right: 19 } },
@@ -99,6 +99,11 @@ export const COMPANY_OUTLOOK: CompanyOutlook = {
       withoutFundamentals: {
         opening: { n: 6, rose: 4, pointed: 6, right: 3, rightShare: 0.5, miss: 0.25, missCoin: 0.25, lean: { n: 2, right: 1 } },
         weekly: { n: 80, rose: 44, pointed: 80, right: 45, rightShare: 0.5625, miss: 0.248, missCoin: 0.25, lean: { n: 28, right: 16 } },
+        control: { shifts: 20, asGood: 0.3 }, standing: "ahead of a coin, within what time shifts give",
+      },
+      withoutBar: {
+        opening: { n: 6, rose: 4, pointed: 6, right: 4, rightShare: 0.6667, miss: 0.245, missCoin: 0.25, lean: { n: 3, right: 2 } },
+        weekly: { n: 80, rose: 44, pointed: 80, right: 46, rightShare: 0.575, miss: 0.246, missCoin: 0.25, lean: { n: 40, right: 24 } },
         control: { shifts: 20, asGood: 0.3 }, standing: "ahead of a coin, within what time shifts give",
       },
       withCandidates: {
@@ -115,7 +120,7 @@ export const COMPANY_OUTLOOK: CompanyOutlook = {
       ],
     },
     families: ["customers", "guidance"],
-    settings: { p0: 0.5, step: 5, trainShare: 0.8, minCommon: 4, lean: 0.1, inner: 0.6745, outer: 1.2816, staleIv: 7 },
+    settings: { p0: 0.5, step: 5, trainShare: 0.8, minCommon: 4, lean: 0.1, inner: 0.6745, outer: 1.2816, staleIv: 7, bar: 0.05, minRecord: 8 },
   },
   ahead: [{ date: "2027-01-28", kind: "report", label: "AAPL reports (projected)", projected: true }],
   families: [{ family: "customers", label: "Customers and rivals" }, { family: "guidance", label: "Guidance" }, { family: "news", label: "News and rumors" }],

@@ -56,7 +56,7 @@ describe("checks of a company outlook file", () => {
     forecast.record.bands.outer = 1.2;
     expect(outlookDefects(file)).toEqual([
       "forecast: voter W1 has an error rate outside 0 to 1", "forecast: voter W1 has a k below one", "forecast: voter B2 was right more often than it voted", "forecast: voter M9 pushes without a vote",
-      "forecast: candidate M9 pushes the number before its quarter",
+      "forecast: candidate M9 pushes the number before its quarter", "forecast: voter M9 pushes the number from under the bar",
       "forecast: the quarter to 2026-09-26 does not run from its opening to its target", "forecast: the quarter to 2026-12-26 is open and has an outcome",
       "forecast: today's target is not ahead of the last close", "forecast: today's bands are out of order",
       "forecast, weekly: more right forecasts than forecasts", "forecast, second reach, weekly: more right leans than leans", "forecast: a band's share outside 0 to 1",
@@ -69,12 +69,18 @@ describe("checks of a company outlook file", () => {
     forecast.series.bands![3] = [-0.8, 0.2, -0.35, 0.75, 1.5];
     forecast.record.bells[0].chosen = true;             // two bells marked as drawn
     forecast.record.bells[1].outer = 1.4;
-    forecast.voters[2].push = 0.2;                      // M9 is a candidate, and it has no vote
+    forecast.voters[2].push = 0.2;                      // M9 is a candidate, under the bar, and it has no vote
+    forecast.voters[1].asStrong = 1.3;
+    forecast.now!.readings = 1;                         // two signals vote
+    forecast.counts[0].voting = ["Q7"];
     forecast.record.candidates![0].id = "Z1";
     forecast.record.candidates![0].weekly.right = 99;
     expect(outlookDefects(file)).toEqual([
       "forecast: a bell's levels are not five in rising order", "forecast: the bell drawn is not the one bell marked as chosen", "forecast: a bell's share outside 0 to 1",
-      "forecast: voter M9 pushes without a vote", "forecast: candidate M9 pushes the number before its quarter",
+      "forecast: voter B2 has a share of time shifts outside 0 to 1",
+      "forecast: voter M9 pushes without a vote", "forecast: candidate M9 pushes the number before its quarter", "forecast: voter M9 pushes the number from under the bar",
+      "forecast: more signals vote today than have a reading",
+      "forecast: Q7 votes in the quarter to 2026-09-26 and is not a voter",
       "forecast: candidate Z1 is not a voter", "forecast, candidate Z1: more right forecasts than forecasts",
     ]);
     // the options' bell carries no levels; a two-sided bell must

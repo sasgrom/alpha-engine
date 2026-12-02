@@ -107,6 +107,7 @@
 .desk-ol-fc-table td em { margin-left: 8px; font-size: 11.5px; font-style: normal; color: var(--d-muted); }
 .desk-ol-fc-table td em.against { color: var(--d-down); }
 .desk-ol-fc-table td.up, .desk-ol-fc-table td.down { font-weight: 620; }
+.desk-ol-fc-table td.over { font-weight: 620; color: var(--d-ink); }
 .desk-ol-fc-table tr.quiet td { color: var(--d-muted); }
 .desk-ol-fc-table tr.quiet td:first-child span { color: var(--d-muted); }
 .desk-ol-fc-table button {
