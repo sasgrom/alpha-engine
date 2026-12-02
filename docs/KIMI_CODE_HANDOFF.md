@@ -2047,3 +2047,20 @@ estimates source I had made no recommendation. Design record: `docs/desk/COMPANY
 - **Not built yet:** the topic's own data views (messages, market odds, funds in and out, daily balances, series
   through time). The outlook file does not carry them; each is a builder addition and a form to agree with the owner.
 - **Gates:** main `npm run check` clean; 334 test files, 2,014 tests pass (`--maxWorkers=6`); `npm run build` clean; `git diff --check` clean.
+
+## 361. Company Outlook: the data behind each topic's why (2026-12-02)
+
+- **Owner (2026-12-02):** "go ahead with crowd and macro, then the rest". Design record:
+  `docs/desk/COMPANY_OUTLOOK.md` section 14.
+- **Lab** (92f396e, cc4dd65): `src/outlook/topics.py` builds, per topic, views of the data its signals read (line,
+  bars, odds, list, heat table, facts) into the file's `topics` block: crowd (sampled Stocktwits history and the
+  hourly readings, loudness, newest messages), macro (the prediction-markets report's Fed odds and path, inflation and
+  recession figures; the ten-year yield), holders (funds in and out, share held, insiders' sales outside plans), money
+  flows (net buying, volume against the usual), the short side, options (implied volatility, skew, priced against
+  made moves), customers and rivals (peers' capital spending, revenue, report-day reactions). A topic whose source is
+  missing is left out and named on stderr. The views feed nothing into the engine. 75 lab tests.
+- **Main:** contract `OutlookTopicView` and `CompanyOutlook.topics`; the file's checks; `TopicViews.tsx` (one small
+  component per kind of view) drawn in the why panel under the signals and the matrix.
+- **Not built:** views for the other eight topics; the views as they stood on a past day.
+- **Gates:** main `npm run check` clean; 334 test files, 2,016 tests pass (`--maxWorkers=6`); `npm run build` clean;
+  `git diff --check` clean.

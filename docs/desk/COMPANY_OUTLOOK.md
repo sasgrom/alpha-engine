@@ -574,8 +574,21 @@ beside the strips and in "What moves it today". It opens a panel under the timel
   with what the stock did from the quarter's opening to after its report. A filled square is a vote the stock then
   followed, a hollow one a vote it did not follow; blue is up, red is down.
 
-**Still to build, topic by topic** (each needs its own data in the file, which the builder does not carry yet): the
-crowd's messages and its bullish share through time; the prediction markets' odds for the Fed and inflation days
-under Macro; the funds that opened and closed positions under Holders; the daily buy and sell balance under Money
-flows; the short share through time; the skew and the priced move under Options; the peers' reports under Customers
-and rivals. The form of each (a list, a heat map, a line) is to be agreed with the owner topic by topic.
+**The data behind a topic** (owner, 2026-12-02: "go ahead with crowd and macro, then the rest"; lab `topics.py`,
+main `TopicViews.tsx`). The file carries, per topic, a short list of views of the data its signals read, as it stands
+on the build day; the panel draws them under the signals and the matrix. A view is a line, signed bars, odds, a list,
+a small heat table or labelled figures. They are displays and feed nothing into the engine. Built for AMD:
+
+| Topic | Views |
+|---|---|
+| Crowd | The Bullish share of the labelled Stocktwits messages over the seven days to each day, from the sampled history and from the hourly readings the crowd thesis itself reads (two samples of one stream: on 2026-12-02 they said 82% and 67%); how loud the stream is; the ten newest messages |
+| Macro | The prediction markets' odds for the next Fed decision; the path they put the Fed's upper bound on; their figures for the month's consumer prices and for a recession; the ten-year Treasury yield with the change since the last report |
+| Holders | The funds that opened and closed a position in each of the last eight quarters (heat table); the share of the stock the tracked funds hold; insiders' sales outside trading plans by month |
+| Money flows | Net buying as a share of each day's dollar volume (bars); the volume against the usual |
+| Short side | Short sales as a share of volume over the twenty sessions to each day, against its own middle |
+| Options | Implied volatility and the put-less-call skew through time; the move options priced for each report against the move the stock made (heat table) |
+| Customers and rivals | The named companies' capital spending and revenue on a year earlier by calendar quarter, and how the market took their reports (heat tables) |
+
+Not built: views for Fundamentals, Guidance, Capital actions, the Fundamentals engine, Analysts, Filings, News and
+rumors and Price behaviour (their panels show the signals and the matrix); the views as they stood on a past day
+(they show the build day).

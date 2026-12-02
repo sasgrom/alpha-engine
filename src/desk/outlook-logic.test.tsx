@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { COMPANY_OUTLOOK } from "./outlook-fixture";
+import { momentText, unitText } from "./pages/company/TopicViews";
 import { addDays, asOfFloor, barTally, barWords, bellAt, bellFromLevels, bellOf, daysFrom, forecastOn, forecastOutcome, forecastQuarterOn, leanOf, normalQuantile, oddsFactor, pastCalls, pct0, pushWords, quarterOpenOn, quarterRange, readingOn, runs, stageCounts, strongestVerdict, voterStanding, zoomRange } from "./outlook-logic";
 
 const thesis = (id: string) => COMPANY_OUTLOOK.theses.find((row) => row.id === id)!;
@@ -179,6 +180,20 @@ describe("company outlook logic", () => {
     expect(zoomRange("3y", at)).toEqual({ from: "2024-06-03", to: "2027-02-06" });
     expect(zoomRange("all", at)).toEqual({ from: "2024-06-03", to: "2027-02-06" });
     expect(quarterRange(COMPANY_OUTLOOK.forecast!.quarters[0])).toEqual({ from: "2026-07-24", to: "2026-11-13" });
+  });
+
+  it("writes a view's values in their unit and a moment with its hour where there is one", () => {
+    expect(unitText(0.6, "pct")).toBe("60%");
+    expect(unitText(0.045, "pct")).toBe("4.5%");
+    expect(unitText(-0.021, "pct")).toBe("-2.1%");
+    expect(unitText(0, "pct")).toBe("0%");
+    expect(unitText(4.927, "rate")).toBe("4.93%");
+    expect(unitText(25.36, "number")).toBe("25.4");
+    expect(unitText(1234.5, "number")).toBe("1235");
+    expect(unitText(6, "count")).toBe("6");
+    expect(unitText(-5, "count")).toBe("-5");
+    expect(momentText("2026-12-02T03:20:44Z")).toBe("Dec 2, 03:20 UTC");
+    expect(momentText("2026-12-02")).toBe("Dec 2");
   });
 
   it("joins equal neighbours into runs", () => {

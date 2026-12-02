@@ -97,6 +97,22 @@ describe("checks of a company outlook file", () => {
     expect(outlookDefects(file)).toEqual(["forecast: voter B2 pushes the number from under the bar"]);
   });
 
+  it("refuses a topic's view whose dates run backwards, whose odds are no odds, or whose table is ragged", () => {
+    const file = copy();
+    const views = file.topics!.customers.views;
+    if (views[0].kind === "line") views[0].series[0].points.reverse();
+    if (views[1].kind === "bars") views[1].points[1][0] = "2026-11-06";
+    if (views[2].kind === "odds") views[2].rows[0].p = 1.2;
+    if (views[3].kind === "list") views[3].items[0].text = "";
+    if (views[4].kind === "heat") views[4].rows[1].cells.pop();
+    file.topics!.weather = { views: [] };
+    expect(outlookDefects(file)).toEqual([
+      "topic customers, Customers' capital spending on a year earlier: a line's dates do not run forward", "topic customers, Net buying by day: the bars' dates do not run forward",
+      "topic customers, The Fed's decision of 2026-12-09: odds outside 0 to 1", "topic customers, The newest messages: an item without its day or its text",
+      "topic customers, Funds in and out: a row is not as long as the columns", "topic weather: not a family of the file",
+    ]);
+  });
+
   it("passes a file without a forecast: a company with too few quarters for the engine", () => {
     const file = copy();
     file.forecast = null;

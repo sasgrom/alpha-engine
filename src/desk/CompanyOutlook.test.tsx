@@ -281,6 +281,24 @@ describe("the company outlook, for the owner", () => {
     // quarter it says up, with nothing to compare yet
     expect([...votes[0].querySelectorAll("td i")].map((mark) => mark.className)).toEqual(["against missed", "for"]);
     expect(votes[0].querySelector("td i")?.getAttribute("title")).toBe("W1, quarter to Sep 26: down; the stock went the other way");
+    // the data behind the topic: one figure a view, each kind in its own form
+    const figures = [...why.querySelectorAll(".desk-ol-view")];
+    expect(figures.map((figure) => [figure.className.replace("desk-ol-view ", ""), figure.querySelector("figcaption")?.textContent])).toEqual([
+      ["line", "Customers' capital spending on a year earlier"], ["bars", "Net buying by day"], ["odds", "The Fed's decision of 2026-12-09"],
+      ["list", "The newest messages"], ["heat", "Funds in and out"], ["facts", "Inflation and recession, as the markets price them"]]);
+    expect(figures[0].querySelector("p")?.textContent).toBe("Five customers, from their own reports.");
+    // a chart of two lines says which is which, with each one's newest value
+    expect([...figures[0].querySelectorAll(".desk-ol-view-legend li")].map((row) => row.textContent)).toEqual(["Spending growth: 12%", "A second reading: 8.0%"]);
+    expect(figures[1].querySelector(".desk-ol-view-legend")).toBeNull();
+    // odds: a bar and a percentage each; under one percent says so
+    expect([...figures[2].querySelectorAll("li")].map((row) => row.textContent)).toEqual(["A cutunder 1%", "No change1%", "A rise99%"]);
+    // a list: the moment, the author's tag, the text (a link where there is one)
+    expect([...figures[3].querySelectorAll("li")].map((row) => row.textContent)).toEqual(["Nov 10, 03:20 UTCBullishThieves always come in the night.", "Nov 9A story"]);
+    expect(figures[3].querySelector("em")?.className).toBe("up");
+    expect(figures[3].querySelector("a")?.getAttribute("href")).toBe("https://example.test/story");
+    // a heat table: a cell a column, blank where nothing is held
+    expect([...figures[4].querySelectorAll("tbody tr")].map((row) => [...row.children].map((cell) => cell.textContent))).toEqual([["Opened", "6", "3"], ["Closed", "-5", ""]]);
+    expect(figures[5].textContent).toContain("Consumer prices for November 2026, on the month before-0.10%give or take 0.10 points");
     // a signal's id opens its card on the board; Close shuts the panel
     await act(async () => { why.querySelector(".desk-ol-why-title button")!.dispatchEvent(new MouseEvent("click", { bubbles: true })); });
     expect(card("W1").textContent).toContain("Measured by");
@@ -291,6 +309,8 @@ describe("the company outlook, for the owner", () => {
     const guidance = [...desk.host.querySelectorAll(".desk-ol-why-link")].find((node) => node.textContent === "Guidance")!;
     await act(async () => { guidance.dispatchEvent(new MouseEvent("click", { bubbles: true })); });
     expect(desk.host.querySelector(".desk-ol-why header div")?.textContent).toContain("GuidanceToday this topic raises the odds 1.07 times.");
+    // a topic without data views shows its signals and its matrix only
+    expect(desk.host.querySelector(".desk-ol-why .desk-ol-view")).toBeNull();
     expect(desk.host.querySelector(".desk-ol-why-signals article")?.textContent).toContain("Its vote raises the odds 1.07 times (the stock went the other way). Before AAPL's rises it had said up 45% of the time, before its falls 60% (9 quarters counted). Against the bar: under, 44% of its time shifts as strong.");
   });
 

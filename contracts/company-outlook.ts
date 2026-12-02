@@ -262,6 +262,18 @@ export interface OutlookForecast {
   settings: { p0: number; step: number; trainShare: number; minCommon: number; lean: number; inner: number; outer: number; staleIv: number; levels?: number[]; minSide?: number; bar?: number; minRecord?: number; gate?: boolean };
 }
 
+/** How a view's values are written: "pct" is a fraction shown as a percentage, "rate" is already in percent,
+ * "number" is shown as it is with one decimal, "count" is a whole number. */
+export type OutlookTopicUnit = "pct" | "rate" | "number" | "count";
+export interface OutlookTopicLine { kind: "line"; title: string; unit: OutlookTopicUnit; series: { label: string; points: [string, number][] }[]; marks?: { date: string; label: string }[]; reference?: { value: number; label: string }; note?: string | null }
+export interface OutlookTopicBars { kind: "bars"; title: string; unit: OutlookTopicUnit; points: [string, number][]; note?: string | null }
+export interface OutlookTopicOdds { kind: "odds"; title: string; rows: { label: string; p: number }[]; note?: string | null }
+export interface OutlookTopicList { kind: "list"; title: string; items: { at: string; text: string; tag?: string | null; url?: string | null }[]; note?: string | null }
+export interface OutlookTopicHeat { kind: "heat"; title: string; unit: OutlookTopicUnit; columns: string[]; rows: { label: string; cells: (number | null)[] }[]; limit: number; note?: string | null }
+export interface OutlookTopicFacts { kind: "facts"; title: string; rows: { label: string; value: string; note?: string | null }[]; note?: string | null }
+/** One view of the data behind a topic (a family of signals), as it stands on the build day (lab src/outlook/topics.py). */
+export type OutlookTopicView = OutlookTopicLine | OutlookTopicBars | OutlookTopicOdds | OutlookTopicList | OutlookTopicHeat | OutlookTopicFacts;
+
 export interface CompanyOutlook {
   schemaVersion: number;
   cik: number;
@@ -295,6 +307,8 @@ export interface CompanyOutlook {
   theses: OutlookThesis[];
   /** The probability engine's forecast; null where the company has too few quarters for the rule. */
   forecast?: OutlookForecast | null;
+  /** Per family of signals: views of the data its signals read, for the topic's "why". A display; nothing here votes. */
+  topics?: Record<string, { views: OutlookTopicView[] }>;
   ahead: { date: string; kind: string; label: string; projected: boolean }[];
   families: { family: string; label: string }[];
   notes: string[];

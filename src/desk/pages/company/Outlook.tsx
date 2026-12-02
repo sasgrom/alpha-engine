@@ -20,6 +20,7 @@ import { findCompany, useDeskSnapshot } from "../../data";
 import { DevNotes } from "../../DevNotes";
 import { fmtCap, fmtDate, fmtPct, fmtPrice } from "../../format";
 import { LEAN_WORDS, STAGE_WORDS, ZOOM_PRESETS, addDays, asOfFloor, barTally, barWords, bellOf, daysFrom, forecastOn, forecastOutcome, forecastQuarterOn, leanOf, pastCalls, pct0, pushWords, quarterOpenOn, quarterRange, readingOn, runs, stageCounts, strongestVerdict, voterStanding, zoomRange, type BellSource, type Lean, type ZoomPreset } from "../../outlook-logic";
+import { TopicViews } from "./TopicViews";
 import { CompanyViews } from "./ViewSwitch";
 import "./Outlook.css";
 
@@ -775,7 +776,8 @@ function Timeline({ file, bars, day, onPick, palette, why, onWhy }: { file: Comp
 // the why of one topic: what its signals read, what that does to the number, and the decision matrix (each signal's
 // vote in every test quarter under what the stock then did)
 // ---------------------------------------------------------------------------
-function FamilyWhy({ file, family, day, live, end, onOpen, onClose }: { file: CompanyOutlook; family: string; day: string; live: boolean; end: string; onOpen: (id: string) => void; onClose: () => void }) {
+function FamilyWhy({ file, family, day, live, end, onOpen, onClose, palette }: { file: CompanyOutlook; family: string; day: string; live: boolean; end: string; onOpen: (id: string) => void; onClose: () => void; palette: ChartPalette }) {
+  const views = file.topics?.[family]?.views ?? [];
   const forecast = file.forecast ?? null;
   const label = file.families.find((row) => row.family === family)?.label ?? family;
   const theses = file.theses.filter((thesis) => thesis.family === family);
@@ -862,6 +864,12 @@ function FamilyWhy({ file, family, day, live, end, onOpen, onClose }: { file: Co
           </div>
         )}
       </div>
+      {views.length > 0 && (
+        <div className="desk-ol-why-data">
+          <h4>The data behind it{live ? "" : `, as it stands today (${fmtDate(file.asOf, "short")}), not on the day the page is read as of`}</h4>
+          <TopicViews views={views} palette={palette} />
+        </div>
+      )}
     </section>
   );
 }
@@ -1136,7 +1144,7 @@ export default function CompanyOutlookPage() {
         action={<span className="desk-legend"><span><span className="desk-swatch" style={{ background: palette.pos }} />Pushes the number up</span><span><span className="desk-swatch" style={{ background: palette.neg }} />Pushes it down</span><span><span className="desk-swatch" style={{ background: palette.mid }} />Votes, no weight yet</span><span className="desk-muted">blank: no vote</span></span>}
       >
         {history.isLoading ? <Shimmer height={460} /> : <Timeline key={file.builtAt} file={file} bars={bars} day={day} onPick={pickDay} palette={palette} why={why} onWhy={(family) => setWhy(why === family ? null : family)} />}
-        {why && <FamilyWhy file={file} family={why} day={day} live={live} end={open.end} onOpen={openThesis} onClose={() => setWhy(null)} />}
+        {why && <FamilyWhy file={file} family={why} day={day} live={live} end={open.end} onOpen={openThesis} onClose={() => setWhy(null)} palette={palette} />}
       </Card>
       <div className="desk-ol-board-head">
         <div>
