@@ -1,4 +1,4 @@
-/* Company Outlook (owner): the line of facts, the timeline, the chain as a board of four stage columns.
+/* Company Outlook (owner): the line of facts, the forecast, the timeline, the chain as a board of four stage columns.
    Blue is "for the next report", red is "against", as everywhere on the desk.
 
    The page takes the width of the screen: while it is shown, the shell's column limit (header, banner, main, footer)
@@ -67,39 +67,92 @@
   font-size: 13.5px;
 }
 
-/* ------------------------------------------------------------ the call: three probabilities and the scenarios, one band */
-.desk-ol-thecall { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.25fr); }
-.desk-ol-call { min-width: 0; padding: 0 18px; border-left: 1px solid var(--d-border); }
-.desk-ol-call:first-child { padding-left: 0; border-left: 0; }
-.desk-ol-call:last-child { padding-right: 0; }
-.desk-ol-call h3 { margin: 0 0 6px; font-size: 13px; font-weight: 600; color: var(--d-ink-2); }
-.desk-ol-call-rate { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; margin: 0; }
-.desk-ol-call-rate strong { font-size: 24px; font-weight: 640; letter-spacing: -0.02em; line-height: 1.1; font-variant-numeric: tabular-nums; }
-.desk-ol-call-rate span { font-size: 12px; color: var(--d-muted); }
-.desk-ol-call-engine { margin: 4px 0 0; font-size: 13px; }
-.desk-ol-call-engine strong { font-variant-numeric: tabular-nums; }
-.desk-ol-call-came { margin-left: 8px; font-size: 12px; font-weight: 600; }
-.desk-ol-call-came.yes { color: var(--d-accent-ink); }
-.desk-ol-call-came.no { color: var(--d-down); }
-.desk-ol-call-standing { margin: 6px 0 0; }
-.desk-ol-call-none { margin: 0; font-size: 12.5px; }
-.desk-ol-call-more { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--d-border); font-size: 12px; line-height: 1.45; color: var(--d-ink-2); }
-.desk-ol-call-more ul { margin: 0 0 6px; padding-left: 16px; }
-.desk-ol-call-more p { margin: 0 0 6px; }
-.desk-ol-scenarios table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-.desk-ol-scenarios th { padding: 0 10px 4px 0; text-align: left; font-size: 11.5px; font-weight: 500; color: var(--d-muted); }
-.desk-ol-scenarios td { padding: 4px 10px 4px 0; border-top: 1px solid var(--d-border); vertical-align: top; }
-.desk-ol-scenarios td:nth-child(2) { font-weight: 640; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.desk-ol-scenarios td:nth-child(3) { font-variant-numeric: tabular-nums; white-space: nowrap; }
-.desk-ol-scenarios > p { margin: 6px 0 0; font-size: 11.5px; }
+/* ------------------------------------------------------------ the forecast: the number, the same as a price, what moves it, its record */
+.desk-ol-fc-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.2fr); }
+.desk-ol-fc-grid > div { min-width: 0; padding: 0 20px; border-left: 1px solid var(--d-border); }
+.desk-ol-fc-grid > div:first-child { padding-left: 0; border-left: 0; }
+.desk-ol-fc-grid > div:last-child { padding-right: 0; }
+.desk-ol-fc h3 { margin: 0 0 6px; font-size: 13px; font-weight: 600; color: var(--d-ink-2); }
+.desk-ol-fc-none { margin: 0; font-size: 13px; }
+.desk-ol-fc-big { display: flex; align-items: center; gap: 14px; margin: 0 0 6px; }
+.desk-ol-fc-big strong { font-size: 44px; font-weight: 660; letter-spacing: -0.03em; line-height: 1; font-variant-numeric: tabular-nums; }
+.desk-ol-fc-big span { font-size: 13px; line-height: 1.4; color: var(--d-ink-2); max-width: 34ch; }
+.desk-ol-fc .up { color: var(--d-accent-ink); }
+.desk-ol-fc .down { color: var(--d-down); }
+.desk-ol-fc-line { margin: 3px 0 0; font-size: 12.5px; line-height: 1.45; }
+.desk-ol-fc-line strong { font-variant-numeric: tabular-nums; }
+.desk-ol-fc-bell dl { display: grid; gap: 5px; margin: 0 0 8px; }
+.desk-ol-fc-bell dl > div { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 12px; }
+.desk-ol-fc-bell dt { font-size: 12.5px; color: var(--d-ink-2); }
+.desk-ol-fc-bell dd { margin: 0; font-size: 14px; font-weight: 620; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.desk-ol-fc-bell dd em { margin-left: 8px; font-size: 12px; font-style: normal; font-weight: 400; color: var(--d-muted); }
+.desk-ol-fc-bell p, .desk-ol-fc-moves p { margin: 0; font-size: 11.5px; line-height: 1.45; }
+.desk-ol-fc-moves ul { display: grid; gap: 4px; margin: 0 0 8px; padding: 0; list-style: none; font-size: 12.5px; }
+.desk-ol-fc-moves li { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
+.desk-ol-fc-moves li span { font-weight: 600; }
+.desk-ol-fc-moves i { flex: none; width: 8px; height: 8px; border-radius: 2px; transform: translateY(-1px); }
+.desk-ol-fc-moves i.up { background: var(--d-accent); }
+.desk-ol-fc-moves i.down { background: var(--d-down); }
+.desk-ol-fc-record > p { margin: 0 0 6px; }
+.desk-ol-fc-record ul { display: grid; gap: 4px; margin: 0; padding-left: 16px; font-size: 12.5px; line-height: 1.45; color: var(--d-ink-2); }
+.desk-ol-fc-record strong { color: var(--d-ink); font-variant-numeric: tabular-nums; }
+.desk-ol-fc-more { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--d-border); font-size: 12.5px; line-height: 1.5; color: var(--d-ink-2); }
+.desk-ol-fc-more > p { margin: 0 0 10px; max-width: 150ch; }
+.desk-ol-fc-table { margin: 0 0 12px; overflow-x: auto; }
+.desk-ol-fc-table table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.desk-ol-fc-table th { padding: 0 14px 5px 0; text-align: left; font-size: 11.5px; font-weight: 500; color: var(--d-muted); white-space: nowrap; }
+.desk-ol-fc-table td { padding: 5px 14px 5px 0; border-top: 1px solid var(--d-border); vertical-align: baseline; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.desk-ol-fc-table td:first-child { white-space: normal; min-width: 260px; }
+.desk-ol-fc-table td:first-child span { margin-left: 8px; color: var(--d-ink); }
+.desk-ol-fc-table td em { margin-left: 8px; font-size: 11.5px; font-style: normal; color: var(--d-muted); }
+.desk-ol-fc-table td em.against { color: var(--d-down); }
+.desk-ol-fc-table td.up, .desk-ol-fc-table td.down { font-weight: 620; }
+.desk-ol-fc-table tr.quiet td { color: var(--d-muted); }
+.desk-ol-fc-table tr.quiet td:first-child span { color: var(--d-muted); }
+.desk-ol-fc-table button {
+  padding: 1px 7px;
+  border: 1px solid var(--d-border);
+  border-radius: 999px;
+  background: var(--d-raised);
+  color: var(--d-ink);
+  font: inherit;
+  font-weight: 620;
+  cursor: pointer;
+}
+.desk-ol-fc-table button:hover { background: var(--d-hover); }
 
-/* ------------------------------------------------------------ the timeline */
+/* ------------------------------------------------------------ the timeline: zoom controls, the chart, the whole history under it */
+.desk-ol-through { display: grid; gap: 8px; }
+.desk-ol-zoom { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; }
+.desk-ol-step { display: flex; align-items: center; gap: 8px; }
+.desk-ol-step span { min-width: 15ch; text-align: center; font-size: 12.5px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.desk-ol-step .desk-button, .desk-ol-dates .desk-button { display: inline-flex; align-items: center; gap: 4px; }
+.desk-ol-dates { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-left: auto; }
+.desk-ol-dates label { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--d-muted); }
+.desk-ol-dates input {
+  padding: 4px 8px;
+  border: 1px solid var(--d-border);
+  border-radius: var(--d-radius-sm);
+  background: var(--d-raised);
+  color: var(--d-ink);
+  font: inherit;
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+  color-scheme: light dark;
+}
 .desk-ol-timeline { user-select: none; }
+.desk-ol-timeline .desk-tooltip { transform: none; min-width: 230px; pointer-events: none; }
 .desk-ol-rowlabel { fill: var(--d-ink-2); font-size: 11.5px; }
 .desk-ol-ahead { fill: var(--d-ink-2); font-size: 11px; }
 .desk-ol-ahead.report { fill: var(--d-ink); font-weight: 640; }
 .desk-ol-ahead.macro { fill: var(--d-muted); }
 .desk-ol-today { fill: var(--d-ink); font-size: 11px; font-weight: 620; }
+.desk-ol-bell-labels text { fill: var(--d-ink-2); font-size: 11.5px; font-variant-numeric: tabular-nums; paint-order: stroke; stroke: var(--d-surface); stroke-width: 3px; }
+.desk-ol-bell-labels text.middle { fill: var(--d-accent-ink); font-size: 12.5px; font-weight: 640; }
+.desk-ol-overview { user-select: none; touch-action: none; }
+.desk-ol-overview svg { cursor: pointer; }
+.desk-ol-window { cursor: grab; }
+.desk-ol-handle { cursor: ew-resize; }
 
 /* ------------------------------------------------------------ the chain: a board of four stage columns */
 .desk-ol-board-head {
@@ -344,8 +397,9 @@
 
 /* ------------------------------------------------------------ narrower screens: two stage columns, then one */
 @media (max-width: 1500px) {
-  .desk-ol-thecall { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 16px; }
-  .desk-ol-call:nth-child(odd) { padding-left: 0; border-left: 0; }
+  .desk-ol-fc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 18px; }
+  .desk-ol-fc-grid > div:nth-child(odd) { padding-left: 0; border-left: 0; }
+  .desk-ol-dates { margin-left: 0; }
   /* the facts take their own line under the title */
   .desk-ol-facts { order: 3; flex-basis: 100%; }
   .desk-ol-facts > div:first-child { padding-left: 0; border-left: 0; }
@@ -355,8 +409,9 @@
   .desk-ol-foot .desk-ol-foot-side { grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); align-items: start; }
 }
 @media (max-width: 860px) {
-  .desk-ol-thecall { grid-template-columns: minmax(0, 1fr); }
-  .desk-ol-call { padding: 0; border-left: 0; }
+  .desk-ol-fc-grid { grid-template-columns: minmax(0, 1fr); }
+  .desk-ol-fc-grid > div { padding: 0; border-left: 0; }
+  .desk-ol-fc-big strong { font-size: 36px; }
   .desk-ol-board { grid-template-columns: minmax(0, 1fr); }
   .desk-ol-stage-head { position: static; }
   .desk-ol-head .desk-views { margin-left: 0; }

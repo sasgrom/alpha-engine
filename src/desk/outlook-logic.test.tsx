@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { COMPANY_OUTLOOK } from "./outlook-fixture";
-import { callStanding, daysFrom, leanOf, oddsFactor, pastCallFor, pastCalls, pct0, quarterOpenOn, readingOn, stageCounts, strongestVerdict, weekOf } from "./outlook-logic";
+import { addDays, asOfFloor, bellAt, daysFrom, forecastOn, forecastOutcome, forecastQuarterOn, leanOf, normalQuantile, oddsFactor, pastCalls, pct0, pushWords, quarterOpenOn, quarterRange, readingOn, runs, stageCounts, strongestVerdict, zoomRange } from "./outlook-logic";
 
 const thesis = (id: string) => COMPANY_OUTLOOK.theses.find((row) => row.id === id)!;
 
@@ -49,31 +49,89 @@ describe("company outlook logic", () => {
     expect(strongestVerdict(thesis("M9"))).toBe("no record yet");
   });
 
-  it("maps a day to its week and counts days", () => {
-    const weeks = COMPANY_OUTLOOK.strips.weeks;
-    expect(weekOf(weeks, "2026-10-19")).toBe(-1);
-    expect(weekOf(weeks, "2026-10-30")).toBe(1);
-    expect(weekOf(weeks, "2026-11-10")).toBe(3);
+  it("counts days and steps a date", () => {
     expect(daysFrom("2026-11-10", "2027-01-28")).toBe(79);
+    expect(addDays("2026-12-30", 3)).toBe("2027-01-02");
+    expect(addDays("2026-03-01", -1)).toBe("2026-02-28");
   });
 
-  it("words a call's record: too few, no better, ahead within chance, better", () => {
-    expect(callStanding({ reports: 0 })).toEqual({ kind: "few", words: "no past calls yet" });
-    expect(callStanding({ reports: 9, skill: 0.3, control: { asGood: 0, moves: 20 } })).toEqual({ kind: "few", words: "too few past calls to judge (9)" });
-    expect(callStanding({ reports: 62, skill: -0.044, control: { asGood: 0.43, moves: 69 } }).words).toBe("no better than the plain rate");
-    expect(callStanding({ reports: 62, skill: 0.03, control: { asGood: 0.2, moves: 69 } })).toEqual({ kind: "edge", words: "ahead of the plain rate, within what chance does" });
-    // a better score counts as better only with the control at 5% or less
-    expect(callStanding({ reports: 62, skill: 0.03, control: { asGood: 0.05, moves: 69 } }).kind).toBe("better");
-    expect(callStanding({ reports: 62, skill: 0.03 }).kind).toBe("edge");
+  it("finds the standard normal quantile", () => {
+    expect(normalQuantile(0.5)).toBeCloseTo(0, 9);
+    expect(normalQuantile(0.975)).toBeCloseTo(1.959964, 5);
+    expect(normalQuantile(0.62)).toBeCloseTo(0.305481, 5);
+    expect(normalQuantile(0.01)).toBeCloseTo(-2.326348, 5);
+    expect(normalQuantile(0.3)).toBeCloseTo(-normalQuantile(0.7), 9);
   });
 
-  it("turns a vote into a factor on the odds, and finds the call made before a past report", () => {
+  it("draws the bell: the options' width, leaning so that the engine's share lies above the anchor's close", () => {
+    // 21.8% over 44 days is an implied volatility of 62.8% a year (the company page's rule)
+    const iv = 0.218 / Math.sqrt(44 / 365);
+    const even = bellAt(0.5, iv, 44, 44);
+    expect(even.middle).toBeCloseTo(0, 9);
+    expect(Math.log(1 + even.outer[1])).toBeCloseTo(1.2816 * 0.218, 6);
+    expect(Math.log(1 + even.inner[0])).toBeCloseTo(-0.6745 * 0.218, 6);
+    // at 62% the middle moves up by 0.3055 widths: about +7% (the example given to the owner)
+    const leaning = bellAt(0.62, iv, 44, 44);
+    expect(Math.log(1 + leaning.middle)).toBeCloseTo(0.305481 * 0.218, 5);
+    expect(leaning.middle).toBeGreaterThan(0.068);
+    expect(leaning.middle).toBeLessThan(0.07);
+    // the bands keep their width and move with the middle
+    expect(Math.log(1 + leaning.outer[1]) - Math.log(1 + leaning.outer[0])).toBeCloseTo(2 * 1.2816 * 0.218, 6);
+    // on the way: the width grows with the square root of the days, the lean in proportion to them
+    const half = bellAt(0.62, iv, 11, 44);
+    expect(Math.log(1 + half.middle)).toBeCloseTo((0.305481 * 0.218) / 4, 5);
+    expect(Math.log(1 + half.outer[1]) - Math.log(1 + half.middle)).toBeCloseTo(1.2816 * 0.218 * 0.5, 5);
+    // at the anchor the bell is a point
+    expect(bellAt(0.62, iv, 0, 44)).toEqual({ middle: 0, inner: [0, 0], outer: [0, 0] });
+  });
+
+  it("reads the engine's number as it stood on a day, and what followed it", () => {
+    const forecast = COMPANY_OUTLOOK.forecast!;
+    expect(forecastOn(forecast, "2026-07-30")).toBeNull();                              // before the first forecast
+    expect(forecastOn(forecast, "2026-08-01")).toMatchObject({ index: 0, date: "2026-07-31", p: 0.62, quarter: "2026-09-26", close: 200 });
+    expect(forecastOn(forecast, "2026-10-28")).toMatchObject({ index: 2, date: "2026-10-27", p: 0.58 });
+    expect(forecastOn(forecast, "2027-01-01")).toMatchObject({ index: 6, p: 0.57, quarter: "2026-12-26" });
+    expect(forecastQuarterOn(forecast, "2026-10-28")?.target).toBe("2026-10-30");
+    expect(forecastQuarterOn(forecast, "2026-07-01")).toBeNull();
+    // from the close of Oct 27 (212) to the close after the report (216 on Oct 30): +1.9%, inside the half band of a
+    // three-day bell
+    const followed = forecastOutcome(forecast, "2026-10-27")!;
+    expect(followed.target).toBe("2026-10-30");
+    expect(followed.change).toBeCloseTo(216 / 212 - 1, 9);
+    expect([followed.rose, followed.inInner, followed.inOuter]).toEqual([true, true, true]);
+    // from the opening (200): +8% against a 91-day bell whose middle is +4.7%: inside the half band
+    const whole = forecastOutcome(forecast, "2026-07-31")!;
+    expect(whole.change).toBeCloseTo(0.08, 9);
+    expect([whole.inInner, whole.inOuter]).toEqual([true, true]);
+    // the open quarter has no outcome yet
+    expect(forecastOutcome(forecast, "2026-11-03")).toBeNull();
+    expect(asOfFloor(COMPANY_OUTLOOK)).toBe("2026-07-31");
+    expect(asOfFloor({ ...COMPANY_OUTLOOK, forecast: null })).toBe("2026-07-30");
+  });
+
+  it("words a push and a probability", () => {
     expect(oddsFactor(0)).toBe(1);
     expect(oddsFactor(Math.log(1.5))).toBeCloseTo(1.5, 10);
     expect(pct0(0.375)).toBe("38%");
-    const block = COMPANY_OUTLOOK.call!;
-    expect(pastCallFor(block, "2026-09-26", "B")).toEqual({ p: 0.7, start: 0.66, y: 1 });
-    expect(pastCallFor(block, "2026-09-26", "A")).toBeNull();
-    expect(pastCallFor(block, "2026-06-27", "B")).toBeNull();
+    expect(pushWords(Math.log(1.61))).toBe("raises the odds 1.61 times");
+    expect(pushWords(-0.25)).toBe("lowers the odds 1.28 times");
+    expect(pushWords(0.004)).toBeNull();
+  });
+
+  it("gives each zoom its stretch, always running to the edge past the forecast's target", () => {
+    const at = { today: "2026-11-10", edge: "2027-02-06", first: "2024-06-03", quarterOpen: "2026-10-30" };
+    expect(zoomRange("quarter", at)).toEqual({ from: "2026-10-23", to: "2027-02-06" });
+    expect(zoomRange("ytd", at)).toEqual({ from: "2026-01-01", to: "2027-02-06" });
+    expect(zoomRange("1y", at)).toEqual({ from: "2025-11-10", to: "2027-02-06" });
+    // no price before the first day: three years and "all" start there
+    expect(zoomRange("3y", at)).toEqual({ from: "2024-06-03", to: "2027-02-06" });
+    expect(zoomRange("all", at)).toEqual({ from: "2024-06-03", to: "2027-02-06" });
+    expect(quarterRange(COMPANY_OUTLOOK.forecast!.quarters[0])).toEqual({ from: "2026-07-24", to: "2026-11-13" });
+  });
+
+  it("joins equal neighbours into runs", () => {
+    expect(runs([1, 1, 2, 2, 2, null, 1], 0, 6)).toEqual([[0, 1, 1], [2, 4, 2], [5, 5, null], [6, 6, 1]]);
+    expect(runs([1, 1, 2, 2, 2, null, 1], 1, 3)).toEqual([[1, 1, 1], [2, 3, 2]]);
+    expect(runs([], 0, 5)).toEqual([]);
   });
 });

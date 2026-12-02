@@ -52,31 +52,57 @@ export const COMPANY_OUTLOOK: CompanyOutlook = {
       items: [{ at: "2026-11-09", title: "Apple signs a supply contract", url: "https://example.test/story", publisher: "Example Wire", direction: "positive", unconfirmed: true }],
     },
   ],
-  call: {
-    rule: "c1", usualLanding: 0.03,
-    calls: [
-      { key: "A", label: "Revenue lands further above guidance than usual", p: null, start: null, chain: null, families: [], record: { reports: 0 }, earlier: { ups: 0, of: 0 } },
-      { key: "B", label: "EPS beats consensus", p: 0.72, start: 0.667, chain: null,
-        families: [{ family: "customers", label: "Customers and rivals", vote: 0.24, theses: [{ id: "W1", reading: 1, vote: 0.24 }] }, { family: "guidance", label: "Guidance", vote: 0, theses: [{ id: "B2", reading: -1, vote: 0 }] }],
-        record: { reports: 62, brier: 0.2417, brierStart: 0.2315, skill: -0.044, moved: { n: 22, right: 9 }, control: { asGood: 0.43, moves: 69 } }, earlier: { ups: 47, of: 70 } },
-      { key: "C", label: "The stock is up on the report day, beyond the S&P 500", p: 0.31, start: 0.375, chain: 0.41, families: [],
-        record: { reports: 30, brier: 0.21, brierStart: 0.25, brierScenarios: 0.24, skill: 0.16, moved: { n: 10, right: 8 }, control: { asGood: 0.02, moves: 40 } }, earlier: { ups: 26, of: 70 } },
+  // the probability engine: one closed test quarter (it rose, as forecast at its opening) and the open one; B2 votes
+  // down while its record pushes up (against its own statement); M9 has no vote
+  forecast: {
+    rule: "n1",
+    split: { quarters: 30, train: 24, test: 6, trainFrom: "2019-02-01", trainTo: "2025-05-02", testFrom: "2026-07-31", trainRose: 0.55, cases: 400, testCases: 80 },
+    now: {
+      at: "2026-11-10", priceDay: "2026-11-10", close: 220, target: "2027-01-29", targetBasis: "history", days: 80, p: 0.57, p2: 0.52, iv: 0.3, ivSource: "options", sd: 0.1404,
+      middle: 0.0251, inner: [-0.0676, 0.1269], outer: [-0.1438, 0.2272], voters: 2,
+      families: [{ family: "customers", push: 0.24, voting: 1 }, { family: "guidance", push: 0.07, voting: 1 }],
+    },
+    quarters: [
+      { end: "2026-09-26", open: "2026-07-31", last: "2026-10-29", target: "2026-10-30", test: true, opening: { at: "2026-07-31", p: 0.62, p2: 0.55, iv: 0.3, ivSource: "options", close: 200, voters: 2 }, rose: true, change: 0.08, inInner: true, inOuter: true },
+      { end: "2026-12-26", open: "2026-10-30", last: "2026-11-10", target: "2027-01-29", test: false, opening: { at: "2026-10-30", p: 0.48, p2: null, iv: 0.3, ivSource: "options", close: 216, voters: 1 }, rose: null, change: null },
     ],
-    scenarios: [{ key: "beat", label: "EPS beats", odds: 0.72, ups: 23, of: 47 }, { key: "weak", label: "EPS does not beat", odds: 0.28, ups: 3, of: 23 }],
-    past: [{ end: "2026-09-26", pub: "2026-10-29", B: { p: 0.7, start: 0.66, y: 1 }, C: { p: 0.3, start: 0.37, y: 0 } }],
-    settings: { minPrior: 8, minRecord: 12, shrink: 8, minScenario: 3, moved: 0.1 },
-    breadth: { ranAt: "20261202T050000Z", companies: 50, calls: {
-      B: { companies: 16, reports: 900, brier: 0.2, brierPlain: 0.19, skill: -0.05, companiesBetter: 2, companiesWorse: 14, signTest: 0.004, verdict: "FAILS" },
-      C: { companies: 50, reports: 3000, brier: 0.25, brierPlain: 0.26, skill: 0.04, companiesBetter: 29, companiesWorse: 21, signTest: 0.32, verdict: "NOT SHOWN" },
-    } },
-    breadthOthers: { ranAt: "20261202T060000Z", companies: 156, calls: { A: { companies: 0, reports: 0, verdict: "NOT SHOWN" },
-      C: { companies: 145, reports: 8604, brier: 0.257, brierPlain: 0.257, skill: 0, companiesBetter: 73, companiesWorse: 72, signTest: 1, verdict: "NOT SHOWN" } } },
-  },
-  strips: {
-    weeks: ["2026-10-20", "2026-10-27", "2026-11-03", "2026-11-10"],
-    families: [{ family: "customers", label: "Customers and rivals", values: [-1, -1, 1, 1], theses: 2 }, { family: "news", label: "News and rumors", values: [null, null, null, 0], theses: 1 }],
+    series: {
+      dates: ["2026-07-31", "2026-08-05", "2026-10-27", "2026-10-29", "2026-10-30", "2026-11-03", "2026-11-10"],
+      quarter: ["2026-09-26", "2026-09-26", "2026-09-26", "2026-09-26", "2026-12-26", "2026-12-26", "2026-12-26"],
+      p: [0.62, 0.6, 0.58, 0.58, 0.48, 0.55, 0.57],
+      p2: [0.55, 0.55, 0.54, 0.54, null, null, null],
+      iv: [0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3],
+      close: [200, 204, 212, 210, 216, 214, 220],
+      push: { customers: [0.4, 0.3, 0.2, 0.2, 0, 0.2, 0.24], guidance: [0.09, 0.1, 0.12, 0.12, -0.08, 0, 0.04] },
+      voting: { customers: [1, 1, 1, 1, 0, 1, 1], guidance: [1, 1, 1, 1, 1, 1, 1] },
+    },
+    voters: [
+      { id: "W1", family: "customers", vote: 1, ePlus: 0.3, eMinus: 0.4, fell: 10, rose: 14, skill: 0.3, push: 0.24, k: 1.2, tested: { votes: 20, right: 13 } },
+      { id: "B2", family: "guidance", vote: -1, ePlus: 0.6, eMinus: 0.55, fell: 4, rose: 5, skill: -0.15, push: 0.07, k: 1, tested: { votes: 8, right: 3 } },
+      { id: "M9", family: "news", vote: 0, ePlus: 0.5, eMinus: 0.5, fell: 0, rose: 0, skill: 0, push: 0, k: 1, tested: { votes: 0, right: 0 } },
+    ],
+    counts: [{ end: "2026-09-26", from: "2026-07-31", voters: { W1: [0.3, 0.4, 9, 14] } }, { end: "2026-12-26", from: "2026-10-30", voters: { W1: [0.3, 0.4, 10, 14], B2: [0.6, 0.55, 4, 5] } }],
+    record: {
+      opening: { n: 6, rose: 4, pointed: 6, right: 4, rightShare: 0.6667, miss: 0.24, missCoin: 0.25, missBase: 0.25, base: 0.55, lean: { n: 2, right: 1 } },
+      weekly: { n: 80, rose: 44, roseShare: 0.55, pointed: 80, right: 47, rightShare: 0.5875, miss: 0.243, missCoin: 0.25, missBase: 0.249, base: 0.55, lean: { n: 30, right: 19 } },
+      control: { shifts: 20, asGood: 0.15, median: 0.26 },
+      standing: "ahead of a coin, within what time shifts give",
+      reach2: {
+        opening: { n: 5, rose: 3, pointed: 5, right: 2, rightShare: 0.4, miss: 0.27, missCoin: 0.25, lean: { n: 1, right: 0 } },
+        weekly: { n: 66, rose: 36, pointed: 66, right: 30, rightShare: 0.4545, miss: 0.271, missCoin: 0.25, lean: { n: 20, right: 8 } },
+        control: { shifts: 20, asGood: 0.7 }, standing: "no better than a coin so far",
+      },
+      withoutFundamentals: {
+        opening: { n: 6, rose: 4, pointed: 6, right: 3, rightShare: 0.5, miss: 0.25, missCoin: 0.25, lean: { n: 2, right: 1 } },
+        weekly: { n: 80, rose: 44, pointed: 80, right: 45, rightShare: 0.5625, miss: 0.248, missCoin: 0.25, lean: { n: 28, right: 16 } },
+        control: { shifts: 20, asGood: 0.3 }, standing: "ahead of a coin, within what time shifts give",
+      },
+      bands: { cases: 80, fromOptions: 80, inner: 0.45, outer: 0.7, plainInner: 0.46, plainOuter: 0.71 },
+    },
+    families: ["customers", "guidance"],
+    settings: { p0: 0.5, step: 5, trainShare: 0.8, minCommon: 4, lean: 0.1, inner: 0.6745, outer: 1.2816, staleIv: 7 },
   },
   ahead: [{ date: "2027-01-28", kind: "report", label: "AAPL reports (projected)", projected: true }],
-  families: [{ family: "customers", label: "Customers and rivals" }, { family: "news", label: "News and rumors" }],
+  families: [{ family: "customers", label: "Customers and rivals" }, { family: "guidance", label: "Guidance" }, { family: "news", label: "News and rumors" }],
   notes: ["Reported EPS is the adjusted figure printed in the release where we hold it."],
 };

@@ -3,7 +3,8 @@
 A second view of the desk's company page: everything known today that bears on the company's next report, on a
 timeline, with simple dependencies and the factors for and against. Owner's request of 2026-12-01. **Status: built
 for AMD (page, builder and nightly refresh, 2026-12-01); the page's layout was redone for wide screens the same
-evening (section 2, "Layout").** Company files: `docs/desk/outlook/<TICKER>.md`.
+evening (section 2, "Layout"); since 2026-12-02 the page is led by the forecast, the probability engine above all
+signals, and its timeline zooms (section 10).** Company files: `docs/desk/outlook/<TICKER>.md`.
 
 ## 1. The owner's decisions (2026-12-01)
 
@@ -204,7 +205,7 @@ site; they came from archive copies by hand.
 **A corrected thesis** carries `round: 2`, the id it corrects and its ledger entry; it is committed to the lab before
 its test is run, so the order is on record.
 
-## 8. The call: the probability engine (rule c1, 2026-12-01)
+## 8. The call: the first probability engine (rule c1, 2026-12-01; replaced on 2026-12-02 by section 10)
 
 **The decision.** Owner: "continue with company outlook , whats next? probability engine?" My proposal, and the
 owner's answer "run all per your recommendation":
@@ -314,7 +315,7 @@ call (section 9).
 
 ## 9. Owner's direction of 2026-12-02: one engine above the signals, a forecast the chart shows
 
-Received after the first version of the call; the design that answers it is in discussion, nothing of it is built.
+Received after the first version of the call. The design that answers it was agreed the same day and is built: section 10.
 
 - **Version one is not finished.** Claude's write-up (version two) waits.
 - **The probability engine is not one factor among the others.** It is the tool that brings every signal's vote to
@@ -331,3 +332,93 @@ Received after the first version of the call; the design that answers it is in d
   counted, on whom, what each outcome would mean) and reported with its figures, not as a one-line verdict. The two
   runs of rule c1 on other companies stay in this record; the page no longer shows them and no longer strikes a call
   because of them (main, 2026-12-02).
+
+## 10. The forecast: the probability engine in the note's form (rule n1, 2026-12-02)
+
+**The owner's answers to the design (2026-12-02):**
+1. What the bell forecasts: "in the point of time like after the new release (beginning of quarter) into the future,
+   not fixed span, up to next quarter, potentially longer!?"
+2. The fundamentals: "current fundamental concepts stay as they are (we select the best correlated then they come to a
+   single decision) and with all new the signals you just gathered we can run as a separate instance of probability
+   engine or add these factors to the original engine run."
+3. Zoom: the first five of the ideas offered (presets, a stepper by report, an overview strip, dragging, exact dates).
+
+**What was chosen where the owner left a choice:** the signals run as a separate instance of the probability engine;
+the fundamentals engine is untouched and its single decision is one voter in that instance, so everything still comes
+to one number. The record is also given without that vote. The longer reach is the report after the next one, counted
+and shown beside the main number.
+
+**The rule** is lab `src/outlook/engine_note.py` (its header is the rule, nine points), committed before its first
+run (lab 922379e). In short:
+- The question at the close of a day: will the stock close higher after the next report than it closed today?
+- A quarter's stretch runs from its opening point (the first session after the day the report before was published) to
+  the last session before its own report. The forecast made at the opening point is the quarter's own; every later
+  session has its forecast too.
+- Voters: the theses of the company's file and the fundamentals engine's decision. A vote is the voter's latest
+  reading for the quarter, made public before the day: up, down, or none.
+- A case: the opening point and every fifth session of a past quarter's stretch, with whether the close after that
+  quarter's report was above that day's close. The cases of a quarter weigh one quarter together.
+- Each voter's record is counted as the note counts it: e+ = the share of the falls before which it said up, e- = the
+  share of the rises before which it said down, both smoothed. Nobody is left out and nothing is clipped: a voter
+  whose record runs against its statement pushes the other way.
+- The number: the note's formula from 50%, with an exponent 1/k per voter (k from the voters' dependence within the
+  rises and within the falls, measured where both voted), as agreed on 2026-11-14.
+- Training, then rolling: the first 80% of the quarters are the training stretch; each later quarter uses every
+  quarter before it. The counts in force in each quarter are kept in the file (`forecast.counts`). No forecast is made
+  inside the training stretch.
+- The bell: the width is the options' own (the at-the-money implied volatility of the bucket that holds the target
+  day, by the company page's rule); the lean is the engine's: the bell's middle is moved until the engine's share of
+  the bell lies above the day's close. Bands: half of the outcomes, and 8 in 10.
+- The record and the control were fixed in the rule before the run: opening forecasts, weekly forecasts, leans of ten
+  points or more, how often the bands held, and the same walk with all votes moved together in time.
+
+**Built:** lab `engine_note.py`, `forecast.py` (the walk over the company's quarters and the file's block), tests;
+the builder takes the readings on the way through the whole history for it. Main: contract `OutlookForecast`, the
+file's checks, the forecast band and the timeline (`Outlook.tsx`, `outlook-logic.ts`). The three-call band of rule c1
+and the weekly strips are gone from the file and the page; `engine_call.py` and `engine_breadth.py` stay in the lab
+as the record of section 8.
+
+**The page.** Under the title, the forecast: the number in words that say what it is the chance of; the same number
+as a price (the middle of the bell and its two bands); what moves it today, family by family, as factors on the odds;
+its record at this company with the figures. "How it is made" opens every voter with its e+, e-, the quarters counted,
+k, its push and how its pushes did in the test. Then the timeline, three lanes over one time axis: the price with the
+bell ahead of it (and, for each past quarter in view, the bell of its opening day with the price that followed running
+through it); the engine's number day by day, with what the stock then did at each report; one strip per family
+colored by its push on the number. Zoom: this quarter, year to date, one year, three years, all; a stepper that shows
+one quarter whole and reads the page as of its opening day; a strip of the whole history with a window to drag or
+stretch; dragging across the chart; exact dates; each zoom can be taken back. A click on a day reads the whole page
+as of that day, with the forecast as it stood and what followed.
+
+**First run at AMD** (2026-12-02; log `D:/research/alpha-engine/outlook/logs/build-AMD-n1-first.log`). 69 quarters;
+55 training (July 2009 to May 3, 2023), 14 test (from May 3, 2023); 900 cases, 182 of them in the test quarters; 33
+voters, 21 voting today.
+
+| What | Figure |
+|---|---|
+| Today (last close $463.70, to about Feb 3, 2027) | 65% that it closes higher; the report after that: 54% |
+| The same as a price | middle $513 (+10.6%); half of the outcomes $429 to $612; 8 in 10 $366 to $718 |
+| Weekly forecasts, test quarters | right way in 106 of 182 (58%); mean squared miss 0.2483 against 0.2500 for a coin and 0.2524 for always saying the training share of rises (52%) |
+| Control | 19% of the 62 time shifts of the votes do as well (their median miss: 0.2685) |
+| Leans of ten points or more | 71 of 119 went that way |
+| Opening forecasts | right in 7 of 14; miss 0.2578 |
+| The report after next | worse than a coin: 0.2945; right in 77 of 169; openings 3 of 13 |
+| Without the fundamentals engine's vote | 107 of 182; miss 0.2586; 34% of shifts as good |
+| Bands | the half band held the close after the report in 45% of the test cases, the 8-in-10 band in 66%; without the lean 46% and 69% |
+
+What this says, and what it does not:
+- The engine is **ahead of a coin by a little, within what time shifts give** (the rule's own wording for these
+  figures). Fourteen quarters can show only a large effect; the record grows with every report.
+- The weekly forecasts do better than the opening ones: at a quarter's opening seven to eleven voters vote, later
+  about twenty.
+- **The bands are too narrow as drawn.** The options' width held 8 in 10 of the outcomes only 66% of the time: AMD
+  moved more than its options priced over these stretches (four test quarters rose more than 55%). The lean does
+  not make the bands hold more often. A width taken from the company's own past moves is the first thing a next
+  version should try; it is a change of rule and is written before it is run.
+- **The longer reach has nothing yet.**
+- Voters whose record runs against their own statement (on the page, "against its own statement"), the larger ones:
+  a stretched valuation (B8), the Data Center share (B9), the option skew (M15), the guided gross margin (B2), the
+  crowd (M8, two quarters only). Each is a thesis to look at again.
+- The largest single push today is the fundamentals engine's decision (its record here: eight test quarters).
+
+**Not done:** a record for the signals without history (news, analyst items, rumors, the crowd, the buy and sell
+split); a second version of the rule; CVX and JPM; Claude's write-up, which waits until this version is settled.

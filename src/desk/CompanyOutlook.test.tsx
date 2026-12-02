@@ -103,33 +103,100 @@ describe("the company outlook, for the owner", () => {
     expect(card("W1").textContent).not.toContain("Measured by");
   });
 
-  it("shows the call: the company's own rates, the engine's numbers with their standing, and the scenarios", async () => {
+  it("shows the forecast: one number from every vote, the same number as a price, what moves it and its record here", async () => {
     desk = await mountDesk("admin", "/desk/company/AAPL/outlook", "The chain");
-    await waitUntil(() => text().includes("The call for the report ahead"));
-    const tile = (key: string) => desk!.host.querySelector(`.desk-ol-call[data-call="${key}"]`)!;
-    // a call that cannot be made yet says so
-    expect(tile("A").textContent).toBe("Revenue lands further above guidance than usualNo call yet: fewer than eight earlier reports carry this outcome (0).no past calls yet");
-    // the company's own rate leads; the engine's number follows with how its record stands
-    // the company's own record is the only judge: the file's runs of the rule on other companies do not show
-    expect(tile("B").textContent).toBe("EPS beats consensus67%AAPL’s own rate · 47 of 70 reportsWith the theses’ votes: 72%no better than the plain rate");
+    await waitUntil(() => text().includes("The forecast"));
+    const band = desk.host.querySelector(".desk-ol-fc")!;
+    const block = (name: string) => band.querySelector(`.desk-ol-fc-${name}`)!.textContent;
+    // the number, in words that say what it is the chance of
+    expect(block("number")).toBe(
+      "AAPL closes higher after its next report57%than its last close of $220.00, at the close of about Jan 29, 80 days on"
+      + "At the quarter's opening on Oct 30: 48%. The stock has moved +1.9% since."
+      + "For the report after that one: 52%.");
+    expect(band.querySelector(".desk-ol-fc-big strong")?.className).toBe("up");
+    // the same number as a price: the middle of the bell and its two bands, from the last close of $220
+    expect(block("bell")).toBe(
+      "The same as a priceMiddle of the bell$226+2.5%Half of the outcomes$205 to $248−7% to +13%8 in 10$188 to $270−14% to +23%"
+      + "The width is the options' own (30% a year); the lean is the engine's. In the test quarters the half band held the close 45% of the time and the 8-in-10 band 70%.");
+    // what moves it: each family's votes as a factor on the odds, largest first
+    expect([...band.querySelectorAll(".desk-ol-fc-moves li")].map((row) => row.textContent)).toEqual(["Customers and rivals raises the odds 1.27 times", "Guidance raises the odds 1.07 times"]);
+    expect(block("moves")).toContain("2 of 3 signals vote; one with no record yet moves nothing.");
+    // its record at this company, with the figures behind the words
+    expect(block("record")).toBe(
+      "Its record at AAPLahead of a coin, within what time shifts give"
+      + "Tested on the 6 quarters since Jul 31, 2026, one forecast a week: it pointed the right way in 47 of 80 (59%)."
+      + "Mean squared miss 0.243 against 0.250 for a coin; 15% of 20 time shifts of the votes do as well."
+      + "At the opening of each quarter: right in 4 of 6. Leaning ten points or more: 19 of 30 went that way.");
+    expect(band.querySelector(".desk-ol-fc-record .desk-ol-verdict")?.className).not.toContain("held");
+    // no verdict drawn from other companies is on the page
     expect(text()).not.toContain("across companies");
-    expect(tile("C").textContent).toBe("The stock is up on the report day, beyond the S&P 50038%AAPL’s own rate · 26 of 70 reportsWith the theses’ votes: 31% · the scenarios alone 41%better than the plain rate");
-    expect(tile("C").querySelector(".desk-ol-verdict")?.className).toContain("held");
-    expect(tile("B").querySelector(".desk-ol-verdict")?.className).not.toContain("held");
-    // the scenarios: odds from the calls, and what followed in the earlier reports of each kind
-    expect([...desk.host.querySelectorAll(".desk-ol-scenarios tbody tr")].map((row) => row.textContent)).toEqual(["EPS beats72%23 of 47", "EPS does not beat28%3 of 23"]);
-    expect(desk.host.querySelector(".desk-ol-scenarios")?.textContent).toContain("Usual: revenue +3.0% against the guided midpoint.");
-    // the votes and the record open on request
-    expect(text()).not.toContain("raises the odds");
-    const more = [...desk.host.querySelectorAll("button")].find((button) => button.textContent === "The votes and the record")!;
+    // how it is made opens on request: every voter with its counts, its vote and its push
+    expect(band.querySelector(".desk-ol-fc-table")).toBeNull();
+    const more = [...band.querySelectorAll("button")].find((button) => button.textContent === "How it is made")!;
     await act(async () => { more.dispatchEvent(new MouseEvent("click", { bubbles: true })); });
-    expect(tile("B").textContent).toContain("Customers and rivals raises the odds 1.27 times (W1)");
-    expect(tile("B").textContent).toContain("1 thesis reads for or against without a record that backs a vote.");
-    expect(tile("B").textContent).toContain("Called before each of 62 past reports: score 0.242 against 0.232 for the plain rate (the mean squared miss; lower is better). 43% of time shifts of the readings score as well. Of 22 calls ten points or more from the plain rate, 9 leaned the right way.");
-    expect(tile("C").textContent).toContain("No thesis moves this call today.");
-    expect(tile("C").textContent).toContain("score 0.210 against 0.250 for the plain rate and 0.240 for the scenarios alone");
-    expect(text()).not.toContain("research companies");
-    expect(text()).not.toContain("that have EPS consensus");
+    const rows = [...band.querySelectorAll(".desk-ol-fc-table tbody tr")].map((row) => [...row.querySelectorAll("td")].map((cell) => cell.textContent));
+    expect(rows[0]).toEqual(["W1Customers' spending leads revenueCustomers and rivals", "up", "30%", "40%", "10 falls · 14 rises", "1.2", "raises the odds 1.27 times", "13 of 20"]);
+    // a voter whose record runs against its own statement pushes the other way, and the table says so
+    expect(rows[1]).toEqual(["B2Gross margin follows the mixGuidance", "down", "60%", "55%", "4 falls · 5 rises", "1.0", "raises the odds 1.07 timesagainst its own statement", "3 of 8"]);
+    // a signal that does not vote is listed, quietly
+    expect(rows[2].slice(1)).toEqual(["—", "50%", "50%", "0 falls · 0 rises", "1.0", "—", "—"]);
+    expect(band.querySelector(".desk-ol-fc-table tbody tr:nth-child(3)")?.className).toBe("quiet");
+    expect(band.textContent).toContain("The counts come from the 24 training quarters (Feb 1, 2019 to May 2, 2025) and are updated after every report since, 6 so far.");
+    expect(band.textContent).toContain("For the report after next (the longer reach): no better than a coin so far: pointed the right way in 30 of 66 weekly forecasts, a mean squared miss of 0.271 against 0.250 for a coin; 70% of 20 time shifts do as well.");
+    expect(band.textContent).toContain("Without the fundamentals engine's vote: ahead of a coin, within what time shifts give: pointed the right way in 45 of 80 weekly forecasts");
+    // a voter's id opens its card on the board
+    await act(async () => { band.querySelector(".desk-ol-fc-table tbody button")!.dispatchEvent(new MouseEvent("click", { bubbles: true })); });
+    expect(card("W1").textContent).toContain("Measured by");
+  });
+
+  it("zooms the timeline by preset, by report and by date", async () => {
+    desk = await mountDesk("admin", "/desk/company/AAPL/outlook", "The chain");
+    await waitUntil(() => desk!.host.querySelector(".desk-ol-zoom") !== null);
+    const zoom = () => desk!.host.querySelector(".desk-ol-zoom")!;
+    const button = (label: string) => [...zoom().querySelectorAll("button")].find((node) => node.textContent === label) as HTMLButtonElement;
+    const press = async (label: string) => { await act(async () => { button(label).dispatchEvent(new MouseEvent("click", { bubbles: true })); }); };
+    const dates = () => [...zoom().querySelectorAll<HTMLInputElement>("input[type=date]")].map((input) => input.value);
+    // five presets; one year is the first view, cut to the first day the page holds and running past the forecast's target
+    expect([...zoom().querySelectorAll(".desk-seg button")].map((node) => [node.textContent, node.getAttribute("aria-pressed")])).toEqual(
+      [["This quarter", "false"], ["Year to date", "false"], ["1 year", "true"], ["3 years", "false"], ["All", "false"]]);
+    expect(dates()).toEqual(["2026-07-31", "2027-02-06"]);
+    await press("This quarter");
+    expect(dates()).toEqual(["2026-10-23", "2027-02-06"]);
+    expect(button("This quarter").getAttribute("aria-pressed")).toBe("true");
+    // the stepper: today is in the open quarter, so there is no later report to step to
+    expect(zoom().querySelector(".desk-ol-step span")?.textContent).toBe("Quarter to Dec 26, 2026");
+    expect(button("Later report").disabled).toBe(true);
+    // one step back: the quarter before, whole, and the page read as of its opening day
+    await press("Earlier report");
+    await waitUntil(() => text().includes("Reading the page as of"));
+    expect(text()).toContain("Reading the page as of Jul 31, 2026");
+    expect(text()).toContain("The forecast as it stood on Jul 31, 2026");
+    expect(zoom().querySelector(".desk-ol-step span")?.textContent).toBe("Quarter to Sep 26, 2026");
+    expect(dates()).toEqual(["2026-07-31", "2026-11-13"]);
+    expect(button("Earlier report").disabled).toBe(true);
+    expect([...zoom().querySelectorAll(".desk-seg button")].every((node) => node.getAttribute("aria-pressed") === "false")).toBe(true);
+    // the forecast of that opening day, and what followed over the whole quarter
+    expect(desk.host.querySelector(".desk-ol-fc-number")?.textContent).toContain("62%than its close of $200.00 that day, at the close of Oct 30, 2026");
+    expect(desk.host.querySelector(".desk-ol-fc-number")?.textContent).toContain("What followed: the stock closed +8.0% from that day, inside the half band.");
+    // exact dates
+    const setDate = async (index: number, value: string) => {
+      const input = zoom().querySelectorAll<HTMLInputElement>("input[type=date]")[index];
+      const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
+      await act(async () => { setter.call(input, value); input.dispatchEvent(new Event("input", { bubbles: true })); input.dispatchEvent(new Event("change", { bubbles: true })); });
+    };
+    await setDate(0, "2026-09-01");
+    expect(dates()).toEqual(["2026-09-01", "2026-11-13"]);
+    // a stretch shorter than two weeks is widened to two weeks
+    await setDate(1, "2026-09-05");
+    expect(dates()).toEqual(["2026-09-01", "2026-09-15"]);
+    // each zoom can be taken back
+    await press("Zoom back");
+    expect(dates()).toEqual(["2026-09-01", "2026-11-13"]);
+    // forward again: the open quarter, and the page back to today
+    await press("Later report");
+    await waitUntil(() => !text().includes("Reading the page as of"));
+    expect(dates()).toEqual(["2026-10-23", "2027-02-06"]);
+    expect(zoom().querySelector(".desk-ol-step span")?.textContent).toBe("Quarter to Dec 26, 2026");
   });
 
   it("reads as of an earlier week: the quarter then open, what was public by then, and what followed", async () => {
@@ -138,13 +205,15 @@ describe("the company outlook, for the owner", () => {
     expect(text()).toContain("Quarter then openTo Sep 26");
     expect(text()).toContain("What followed: the stock−2.0%");
     expect(text()).toContain("Reading that day");
-    // the call the rule made before that report, with what happened
-    expect(text()).toContain("The call before the report of Oct 29, 2026");
-    const tile = (key: string) => desk!.host.querySelector(`.desk-ol-call[data-call="${key}"]`)!;
-    expect(tile("A").textContent).toContain("No call was made before this report.");
-    expect(tile("B").textContent).toContain("66%AAPL’s own rate before that reportWith the theses’ votes: 70%it happened");
-    expect(tile("C").textContent).toContain("With the theses’ votes: 30%it did not happen");
-    expect(desk.host.querySelector(".desk-ol-scenarios")?.textContent).toContain("The scenarios are shown for the report ahead of today.");
+    // the forecast as it stood that day, with what followed
+    expect(text()).toContain("The forecast as it stood on Oct 27, 2026");
+    expect(desk.host.querySelector(".desk-ol-fc-number")?.textContent).toBe(
+      "AAPL closes higher after the report then ahead58%than its close of $212.00 that day, at the close of Oct 30, 2026"
+      + "For the report after that one: 54%.What followed: the stock closed +1.9% from that day, inside the half band.");
+    expect([...desk.host.querySelectorAll(".desk-ol-fc-moves li")].map((row) => row.textContent)).toEqual(["Customers and rivals raises the odds 1.22 times", "Guidance raises the odds 1.13 times"]);
+    expect(desk.host.querySelector(".desk-ol-fc-moves")?.textContent).toContain("What moves it that day");
+    // the timeline opens on that day's quarter
+    expect([...desk.host.querySelectorAll<HTMLInputElement>(".desk-ol-zoom input[type=date]")].map((input) => input.value)).toEqual(["2026-07-31", "2026-11-13"]);
     expect(card("W1").textContent).toContain("AgainstW1");
     expect(card("W1").textContent).toContain("Customers' spending fell 3% on a year earlier. As of Aug 5.");
     expect(card("M9").textContent).toContain("Nothing was known that day");

@@ -1921,3 +1921,39 @@ estimates source I had made no recommendation. Design record: `docs/desk/COMPANY
 - **Next:** the owner's answer on the design (the engine in the note's form on AMD alone, the bell, the timeline's
   zoom); then the rule is committed to the lab before its first run. Still open: the reading of AMD's backfilled
   headlines (owner's Haiku session), the Sunday `std-insiders-db-load` error of 2026-11-29.
+
+## 356. Company Outlook: the forecast (probability engine rule n1), the bell, and a timeline that zooms (2026-12-02)
+
+- **Owner's answers (2026-12-02):** the forecast runs from a point in time, "like after the new release (beginning of
+  quarter)", to the next report, "potentially longer"; the fundamentals engine stays as it is and the new signals run
+  as a separate instance of the probability engine (or are added to the original run: the owner left the choice);
+  zoom: presets, stepper by report, overview strip, dragging, exact dates. Design record: `docs/desk/COMPANY_OUTLOOK.md`
+  section 10.
+- **Rule n1** (lab `src/outlook/engine_note.py`, committed before its first run, lab 922379e; builder block
+  `forecast.py`; lab 84bedc0): every thesis and the fundamentals engine's decision vote up or down; e+ and e- per
+  voter counted over weekly cases of the company's own quarters as the owner's note counts them, smoothed; the note's
+  formula from 50% with a k per voter; the first 80% of the quarters train, then the counts are updated quarter by
+  quarter and kept in the file; the bell's width is the options' own (implied volatility; the archived Schwab chains
+  reproduce the desk's figures from 31 days out), its lean the engine's. The record and its time-shift control were
+  fixed in the rule before the run.
+- **First run at AMD** (log `D:/research/alpha-engine/outlook/logs/build-AMD-n1-first.log`): 69 quarters, 55 training
+  (to 2023-05-03), 14 test, 182 weekly test forecasts. Today 65% that AMD closes higher after its next report
+  (middle of the bell +10.6%). Weekly forecasts right in 106 of 182, mean squared miss 0.2483 against 0.25 for a
+  coin, 19% of 62 time shifts as good: ahead of a coin, within what time shifts give. Opening forecasts right in 7 of
+  14. The report after next: worse than a coin (0.2945). The bands held 45% and 66% against claims of 50% and 80%:
+  too narrow as drawn.
+- **Main repo:** contract `OutlookForecast` replaces the call and the weekly strips (`contracts/company-outlook.ts`);
+  the file's checks (`worker/lib/desk-outlook.ts`); the page (`src/desk/pages/company/Outlook.tsx`,
+  `outlook-logic.ts`, `Outlook.css`): the forecast band under the title (the number, the same as a price, what moves
+  it, its record at the company; every voter's counts on request), and the timeline in three lanes (price with the
+  bell and each past quarter's opening bell, the engine's number day by day with what followed, what pushed it per
+  family) with the five zoom controls; a click on a day or a step by report reads the page as of that day. The page
+  asks `prices.history` for all history and carries the line on with the file's own closes.
+- **Fixed on the way:** `scripts/refresh-desk-outlook.mts` took the lab's `_generic.json` (a thesis list, not a
+  company) for a company and would have failed the nightly `desk-outlook-refresh`; files starting with an underscore
+  are skipped. The refresh was run by hand after the fix: built 1, failed none.
+- **Gates:** main `npm run check` clean; 334 test files, 2,009 tests pass (`--maxWorkers=6`); `npm run build` clean; `git diff --check` clean. Lab: 49 tests pass (`python -I -m pytest src/outlook -q`).
+- **Next:** the owner's reading of the page and of AMD's record. Candidates, each a new rule version written before
+  its run: a bell width from the company's own past moves; the theses whose record runs against their statement
+  (B8, B9, M15, B2). Still open: the reading of AMD's backfilled headlines (owner's Haiku session), the Sunday
+  `std-insiders-db-load` error of 2026-11-29, CVX and JPM.

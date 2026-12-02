@@ -15,35 +15,56 @@ describe("checks of a company outlook file", () => {
     expect(outlookDefects(file)).toEqual(["thesis W1: an observation of 2026-10-30 for the quarter reported 2026-10-29"]);
   });
 
-  it("refuses a to-do without its words, a repeated thesis, an unknown stage, a short strip and another schema", () => {
+  it("refuses a to-do without its words, a repeated thesis, an unknown stage and another schema", () => {
     const file = copy();
     file.theses[1].todo = null;
     file.theses[2].id = "W1";
     (file.theses[3] as { stage: string }).stage = "elsewhere";
-    file.strips.families[0].values.pop();
     file.schemaVersion = 2;
-    // the renamed thesis (B2) also leaves the call with a vote of a thesis that is no longer in the file
-    expect(outlookDefects(file)).toEqual(["schema 2", "thesis W6: to do without saying what", "thesis W1 twice", "thesis M9: stage elsewhere", "a strip is not as long as the weeks",
-      "call B: a vote of B2, which is not a thesis of the file"]);
+    // the renamed thesis (B2) also leaves the forecast with a voter and counts that are no longer theses of the file
+    expect(outlookDefects(file)).toEqual(["schema 2", "thesis W6: to do without saying what", "thesis W1 twice", "thesis M9: stage elsewhere",
+      "forecast: voter B2 is not a thesis of the file", "forecast: counts for B2, which is not a thesis of the file"]);
   });
 
-  it("refuses a call with an impossible probability, scenarios that do not cover every case, or a vote against its own thesis", () => {
+  it("refuses a forecast whose series is ragged, out of order, impossible or dated inside the training stretch", () => {
     const file = copy();
-    file.call!.calls[1].p = 1.2;
-    file.call!.calls[1].families[0].theses[0].vote = -0.3;       // W1 reads "for" and would lower the odds
-    file.call!.calls[1].families[1].theses[0].id = "Z9";
-    file.call!.calls[2].record.moved = { n: 3, right: 4 };
-    file.call!.scenarios[0].odds = 0.6;
-    file.call!.past[0].end = "2020-01-01";
+    const series = file.forecast!.series;
+    series.push.customers.pop();
+    series.p[1] = 1;                                   // every count is smoothed: the engine never says 100%
+    [series.dates[2], series.dates[3]] = [series.dates[3], series.dates[2]];
+    file.forecast!.split.testFrom = "2026-08-01";      // the first forecast is of 2026-07-31
+    file.forecast!.split.train = 23;
     expect(outlookDefects(file)).toEqual([
-      "call B: a probability outside 0 to 1", "call B: W1 votes against its own reading", "call B: a vote of Z9, which is not a thesis of the file",
-      "call C: more right calls than calls", "the scenarios' odds do not add to one", "a past call for 2020-01-01, which is not a report of the file",
+      "forecast: a column of the series is not as long as its dates", "forecast: the series is not in time order", "forecast: a probability outside 0 to 1 in the series",
+      "forecast: a forecast dated inside the training stretch", "forecast: training and test quarters do not add up",
     ]);
   });
 
-  it("passes a file built before the call existed", () => {
+  it("refuses a voter with an impossible record, a quarter that knows its outcome too early, and bands out of order", () => {
     const file = copy();
-    delete file.call;
+    const forecast = file.forecast!;
+    forecast.voters[0].ePlus = 0;
+    forecast.voters[0].k = 0.5;
+    forecast.voters[2].push = 0.1;                     // M9 does not vote
+    forecast.voters[1].tested = { votes: 3, right: 4 };
+    forecast.quarters[1].rose = true;                  // the open quarter has no outcome yet
+    forecast.quarters[0].target = forecast.quarters[0].last;
+    forecast.now!.inner = [0.03, 0.13];                // the middle is +2.5%
+    forecast.now!.target = "2026-11-10";
+    forecast.record.weekly.right = 90;
+    forecast.record.reach2.weekly.lean = { n: 3, right: 4 };
+    forecast.record.bands.outer = 1.2;
+    expect(outlookDefects(file)).toEqual([
+      "forecast: voter W1 has an error rate outside 0 to 1", "forecast: voter W1 has a k below one", "forecast: voter B2 was right more often than it voted", "forecast: voter M9 pushes without a vote",
+      "forecast: the quarter to 2026-09-26 does not run from its opening to its target", "forecast: the quarter to 2026-12-26 is open and has an outcome",
+      "forecast: today's target is not ahead of the last close", "forecast: today's bands are out of order",
+      "forecast, weekly: more right forecasts than forecasts", "forecast, second reach, weekly: more right leans than leans", "forecast: a band's share outside 0 to 1",
+    ]);
+  });
+
+  it("passes a file without a forecast: a company with too few quarters for the engine", () => {
+    const file = copy();
+    file.forecast = null;
     expect(outlookDefects(file)).toEqual([]);
   });
 });

@@ -117,74 +117,110 @@ export interface OutlookReport {
   moveRatio?: number | null;
 }
 
-export interface OutlookStrips {
-  /** Week dates, oldest first; the last is the build day. */
-  weeks: string[];
-  /** Per family: the mean sign of its theses for the quarter then open (-1..1); null where nothing was known. */
-  families: { family: string; label: string; values: (number | null)[]; theses: number }[];
+/** How a set of the engine's forecasts did (lab engine_note.score). The miss is the mean squared gap between the
+ * forecast and what happened: a coin scores 0.25, lower is better. */
+export interface OutlookForecastScore {
+  n: number;
+  rose?: number;
+  roseShare?: number;
+  /** Forecasts away from exactly one half, and how many of them pointed the way the stock went. */
+  pointed?: number;
+  right?: number;
+  rightShare?: number | null;
+  miss?: number;
+  missCoin?: number;
+  /** The miss of always saying the training stretch's share of rises. */
+  missBase?: number;
+  base?: number;
+  /** Forecasts ten points or more away from one half, and how many went that way. */
+  lean?: { n: number; right: number };
 }
 
-export type OutlookCallKey = "A" | "B" | "C";
-
-/** The walk-forward record of one call: every past report called in order by the rule, scored by the Brier score
- * (the mean squared gap between the call and what happened; lower is better) against the company's plain rate. */
-export interface OutlookCallRecord {
-  reports: number;
-  brier?: number | null;
-  brierStart?: number | null;
-  /** The stock's call only: the score of the scenarios before any vote. */
-  brierScenarios?: number | null;
-  /** 1 less the engine's score over the plain rate's: above zero is better than the plain rate. */
-  skill?: number | null;
-  /** Past calls that stood ten points or more away from the plain rate, and how many of them leaned the right way. */
-  moved?: { n: number; right: number };
-  /** The share of time shifts of the theses' readings that score at least as well. */
-  control?: { asGood: number | null; moves: number };
+export interface OutlookForecastRecord {
+  /** One forecast per test quarter, made at its opening point (the first session after the report before). */
+  opening: OutlookForecastScore;
+  /** Every case of the test quarters (the opening point and every fifth session), each quarter weighing one. */
+  weekly: OutlookForecastScore;
+  /** The same walk with all votes moved together in time: the share of such shifts that do at least as well. */
+  control: { shifts: number; asGood: number | null; median?: number };
+  /** The record in words, by the rule's own wording. */
+  standing: string;
 }
 
-/** One call of the probability engine for the report ahead (lab src/outlook/engine_call.py). */
-export interface OutlookCall {
-  key: OutlookCallKey;
-  label: string;
-  /** The engine's probability; null where the call cannot be made yet. */
-  p: number | null;
-  /** The company's own rate over its earlier reports, (ups + 1) / (reports + 2). */
-  start: number | null;
-  /** The stock's call only: what the scenarios give before any vote; null where they cannot be built. */
-  chain: number | null;
-  /** The votes behind the call, largest first, in log-odds; one vote a family. */
-  families: { family: string; label: string; vote: number; theses: { id: string; reading: 1 | -1; vote: number }[] }[];
-  record: OutlookCallRecord;
-  /** How often the outcome came in the earlier reports that carry it. */
-  earlier: { ups: number; of: number };
+/** One quarter the engine forecast: its stretch, the forecast at its opening point, and what followed. */
+export interface OutlookForecastQuarter {
+  end: string;
+  /** The opening point: the first session after the day the report before was published. */
+  open: string;
+  /** The last session before the quarter's own report. */
+  last: string;
+  /** The session whose close answers the forecast (projected for the open quarter). */
+  target: string;
+  /** A test quarter (the open quarter is not one: it has no outcome yet). */
+  test: boolean;
+  opening: { at: string; p: number; p2: number | null; iv: number | null; ivSource: string | null; close: number; voters: number } | null;
+  /** Whether the close after the report was above the opening point's close, and by how much. */
+  rose: boolean | null;
+  change: number | null;
+  /** Where that close fell against the opening bell. */
+  inInner?: boolean;
+  inOuter?: boolean;
+  target2?: string;
+  rose2?: boolean;
 }
 
-/** A results scenario for the report ahead: its odds from the calls, and how the stock did on the day in the company's
- * earlier reports of that kind. */
-export interface OutlookScenario { key: string; label: string; odds: number; ups: number; of: number }
-
-/** The pooling rule judged on many companies with the generic thesis list, each company with its own record
- * (lab src/outlook/engine_breadth.py). */
-export interface OutlookCallBreadth {
-  ranAt: string;
-  companies: number;
-  calls: Partial<Record<OutlookCallKey, { companies: number; reports: number; brier?: number; brierPlain?: number; skill?: number; companiesBetter?: number; companiesWorse?: number; signTest?: number | null; verdict: string }>>;
+/** One voter of the engine with the counts in force: e+ is the share of the falls before which it said up, e- the
+ * share of the rises before which it said down (the owner's note), over `fell` and `rose` quarters of weight. */
+export interface OutlookForecastVoter {
+  id: string;
+  family: string;
+  vote: -1 | 0 | 1;
+  ePlus: number;
+  eMinus: number;
+  fell: number;
+  rose: number;
+  /** 1 - e+ - e-: above zero the record backs the voter's own statement, below zero it runs against it. */
+  skill: number;
+  /** What the vote does to the forecast now, in log-odds (already divided by k). */
+  push: number;
+  /** 1 + the squared dependence on the other voters voting now: a copy of another voter counts half. */
+  k: number;
+  /** Over the test cases in which it voted: how often its push pointed the way the stock went. */
+  tested: { votes: number; right: number };
 }
 
-export interface OutlookCallBlock {
-  /** The rule's version; a rule is committed before its first run. */
+/** The probability engine of the outlook (lab src/outlook/engine_note.py; the rule is fixed before its first run):
+ * every signal's vote brought to one number, the chance that the stock closes higher after the next report. */
+export interface OutlookForecast {
   rule: string;
-  /** The median of the company's revenue landings against its guided midpoint: what "usual" means in the first call. */
-  usualLanding: number | null;
-  calls: OutlookCall[];
-  scenarios: OutlookScenario[];
-  /** The calls the rule made before each past report, with what happened (1 yes, 0 no). */
-  past: ({ end: string; pub: string } & Partial<Record<OutlookCallKey, { p: number; start: number; y: 0 | 1 | null }>>)[];
-  settings: { minPrior: number; minRecord: number; shrink: number; minScenario: number; moved: number };
-  /** The rule's test on the research companies. */
-  breadth?: OutlookCallBreadth | null;
-  /** The same rule and conditions on the other companies that have EPS consensus (none of them in the first test). */
-  breadthOthers?: OutlookCallBreadth | null;
+  split: { quarters: number; train: number; test: number; trainFrom: string; trainTo: string; testFrom: string; trainRose: number; cases: number; testCases: number };
+  /** The forecast with everything known today, from the last close to the projected close after the next report. The
+   * bell's width `sd` is the options' own; `middle`, `inner` and `outer` are returns against the last close. */
+  now: {
+    at: string; priceDay: string; close: number; target: string; targetBasis: string; days: number;
+    p: number; p2: number | null; iv: number | null; ivSource: string | null; sd: number | null;
+    middle: number | null; inner: [number, number] | null; outer: [number, number] | null;
+    voters: number; families: { family: string; push: number; voting: number }[];
+  } | null;
+  quarters: OutlookForecastQuarter[];
+  /** Every session of the test quarters and of the open one, by column: the forecast, the second reach (the report
+   * after next), the volatility behind the bell, the close on today's share basis, and per family the push of its
+   * voters (log-odds) and how many of them voted. */
+  series: { dates: string[]; quarter: string[]; p: number[]; p2: (number | null)[]; iv: (number | null)[]; close: number[]; push: Record<string, number[]>; voting: Record<string, number[]> };
+  voters: OutlookForecastVoter[];
+  /** The counts in force in each forecast quarter, per voter: [e+, e-, quarters of falls, quarters of rises]. */
+  counts: { end: string; from: string; voters: Record<string, [number, number, number, number]> }[];
+  record: OutlookForecastRecord & {
+    /** The same for the report after next. */
+    reach2: OutlookForecastRecord;
+    /** The same without the fundamentals engine's vote. */
+    withoutFundamentals?: OutlookForecastRecord;
+    /** The share of the test cases whose close after the report fell inside the half band and the 8-in-10 band; the
+     * `plain` pair is the same bell without the lean. */
+    bands: { cases: number; fromOptions: number; inner: number | null; outer: number | null; plainInner: number | null; plainOuter: number | null };
+  };
+  families: string[];
+  settings: { p0: number; step: number; trainShare: number; minCommon: number; lean: number; inner: number; outer: number; staleIv: number };
 }
 
 export interface CompanyOutlook {
@@ -218,9 +254,8 @@ export interface CompanyOutlook {
   };
   reports: OutlookReport[];
   theses: OutlookThesis[];
-  /** The probability engine's calls for the report ahead; absent in files built before it existed. */
-  call?: OutlookCallBlock | null;
-  strips: OutlookStrips;
+  /** The probability engine's forecast; null where the company has too few quarters for the rule. */
+  forecast?: OutlookForecast | null;
   ahead: { date: string; kind: string; label: string; projected: boolean }[];
   families: { family: string; label: string }[];
   notes: string[];

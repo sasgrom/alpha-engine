@@ -1,15 +1,17 @@
 /**
  * Company Outlook (owner only; design: docs/desk/COMPANY_OUTLOOK.md): everything known that bears on the company's
- * next report. The page takes the whole width of the screen: a line of facts beside the title, the timeline across,
- * then the chain as a board of four columns, one per stage, each holding its theses as cards. The timeline shows how
- * each family of theses leaned week by week, with the reports and what followed; a click on a past week shows the
- * page as it read that day. Each card carries the thesis's own record at this company beside its control.
+ * next report. The page takes the whole width of the screen: a line of facts beside the title, the forecast (every
+ * signal's vote brought to one number by the probability engine, and the same number as a price bell), the timeline
+ * across, then the chain as a board of four columns, one per stage, each holding its theses as cards. The timeline
+ * draws the forecast as a bell over the price, the engine's number day by day and what pushed it, with the reports and
+ * what followed; it zooms by preset, by report, by dragging and by date, and a click on a past day shows the page as
+ * it read that day. Each card carries the thesis's own record at this company beside its control.
  */
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useParams, useSearchParams } from "react-router";
-import { ArrowRight, ChevronDown, ChevronRight, ExternalLink } from "lucide-react";
+import { ArrowRight, ChevronDown, ChevronLeft, ChevronRight, ExternalLink } from "lucide-react";
 import { trpc } from "@/providers/trpc";
-import { OUTLOOK_STAGES, type CompanyOutlook, type OutlookCall, type OutlookEntry, type OutlookRecord, type OutlookReport, type OutlookStage, type OutlookThesis } from "@contracts/company-outlook";
+import { OUTLOOK_STAGES, type CompanyOutlook, type OutlookEntry, type OutlookForecastRecord, type OutlookRecord, type OutlookReport, type OutlookStage, type OutlookThesis } from "@contracts/company-outlook";
 import { divergingColor, type ChartPalette } from "../../charts/color";
 import { linear, useWidth } from "../../charts/scale";
 import { Card, Notice, Segmented, Shimmer, TickerMark } from "../../components";
@@ -17,7 +19,7 @@ import { useDesk, useDocumentTitle } from "../../context";
 import { findCompany, useDeskSnapshot } from "../../data";
 import { DevNotes } from "../../DevNotes";
 import { fmtCap, fmtDate, fmtPct, fmtPrice } from "../../format";
-import { LEAN_WORDS, STAGE_WORDS, callStanding, daysFrom, leanOf, oddsFactor, pastCallFor, pastCalls, pct0, quarterOpenOn, readingOn, stageCounts, strongestVerdict, weekOf, type Lean } from "../../outlook-logic";
+import { LEAN_WORDS, STAGE_WORDS, ZOOM_PRESETS, addDays, asOfFloor, bellAt, daysFrom, forecastOn, forecastOutcome, forecastQuarterOn, leanOf, pastCalls, pct0, pushWords, quarterOpenOn, quarterRange, readingOn, runs, stageCounts, strongestVerdict, zoomRange, type Lean, type ZoomPreset } from "../../outlook-logic";
 import { CompanyViews } from "./ViewSwitch";
 import "./Outlook.css";
 
@@ -77,228 +79,637 @@ function Facts({ file, day, open }: { file: CompanyOutlook; day: string; open: {
 }
 
 // ---------------------------------------------------------------------------
-// the call: the engine's three probabilities for the report ahead, the results scenarios, and the engine's own record
+// the forecast: every signal's vote brought to one number, the same number as a price bell, and its record here
 // ---------------------------------------------------------------------------
-type PastCall = { p: number; start: number; y: 0 | 1 | null } | null;
+const priceOf = (value: number) => `$${value >= 100 ? value.toFixed(0) : value.toFixed(2)}`;
 
-/** One call. `was` undefined: the call for the report ahead; otherwise the call the rule made before a past report
- * (null: it made none). */
-function CallTile({ call, ticker, was, more }: { call: OutlookCall; ticker: string; was: PastCall | undefined; more: boolean }) {
-  const past = was !== undefined;
-  const p = past ? (was?.p ?? null) : call.p;
-  const start = past ? (was?.start ?? null) : call.start;
-  const standing = callStanding(call.record);
-  const voting = call.families.filter((family) => family.vote !== 0);
-  const silent = call.families.reduce((count, family) => count + (family.vote === 0 ? family.theses.length : 0), 0);
-  const record = call.record;
-  return (
-    <div className="desk-ol-call" data-call={call.key}>
-      <h3>{call.label}</h3>
-      {start === null || p === null ? (
-        <p className="desk-muted desk-ol-call-none">{past ? "No call was made before this report." : `No call yet: fewer than eight earlier reports carry this outcome (${call.earlier.of}).`}</p>
-      ) : (
-        <>
-          <p className="desk-ol-call-rate"><strong>{pct0(start)}</strong><span>{ticker}’s own rate{past ? " before that report" : ` · ${call.earlier.ups} of ${call.earlier.of} reports`}</span></p>
-          <p className="desk-ol-call-engine">
-            <span>With the theses’ votes: <strong>{pct0(p)}</strong></span>
-            {call.chain !== null && !past && <span className="desk-muted"> · the scenarios alone {pct0(call.chain)}</span>}
-            {past && was && was.y !== null && <span className={`desk-ol-call-came ${was.y ? "yes" : "no"}`}>{was.y ? "it happened" : "it did not happen"}</span>}
-          </p>
-        </>
-      )}
-      <p className="desk-ol-call-standing"><span className={`desk-ol-verdict${standing.kind === "better" ? " held" : ""}`}>{standing.words}</span></p>
-      {more && (
-        <div className="desk-ol-call-more">
-          {!past && voting.length > 0 && (
-            <ul>
-              {voting.map((family) => (
-                <li key={family.family}>{family.label} {family.vote > 0 ? "raises" : "lowers"} the odds {oddsFactor(family.vote).toFixed(2)} times <span className="desk-muted">({family.theses.filter((thesis) => thesis.vote !== 0).map((thesis) => thesis.id).join(", ")})</span></li>
-              ))}
-            </ul>
-          )}
-          {!past && voting.length === 0 && start !== null && <p className="desk-muted">No thesis moves this call today.</p>}
-          {!past && silent > 0 && <p className="desk-muted">{silent} {silent === 1 ? "thesis reads" : "theses read"} for or against without a record that backs a vote.</p>}
-          {record.reports > 0 && record.brier != null && record.brierStart != null && (
-            <p>
-              Called before each of {record.reports} past reports: score {record.brier.toFixed(3)} against {record.brierStart.toFixed(3)} for the plain rate
-              {record.brierScenarios != null ? ` and ${record.brierScenarios.toFixed(3)} for the scenarios alone` : ""} (the mean squared miss; lower is better).
-              {record.control?.asGood != null ? ` ${pct0(record.control.asGood)} of time shifts of the readings score as well.` : ""}
-              {record.moved && record.moved.n > 0 ? ` Of ${record.moved.n} calls ten points or more from the plain rate, ${record.moved.right} leaned the right way.` : ""}
-            </p>
-          )}
-        </div>
-      )}
-    </div>
-  );
-}
-
-function TheCall({ file, open, live }: { file: CompanyOutlook; open: { end: string; report: OutlookReport | null }; live: boolean }) {
+function TheForecast({ file, day, live, onOpen }: { file: CompanyOutlook; day: string; live: boolean; onOpen: (id: string) => void }) {
   const [more, setMore] = useState(false);
-  const block = file.call;
-  if (!block) return null;
-  // a company's call is judged by its own record only: the rule's runs on other companies stay in the design record
-  // (owner, 2026-12-02: what holds at other companies says nothing sure about this one)
+  const forecast = file.forecast;
+  const labels = useMemo(() => new Map(file.families.map((row) => [row.family, row.label])), [file.families]);
+  const titles = useMemo(() => new Map(file.theses.map((thesis) => [thesis.id, thesis.title])), [file.theses]);
+  if (!forecast) {
+    return (
+      <Card title="The forecast" subtitle="Every signal's vote brought to one number">
+        <p className="desk-muted desk-ol-fc-none">The engine counts each signal's record over the company's own quarters and needs 25 of them with a report and prices; this company has fewer.</p>
+      </Card>
+    );
+  }
+  const { record, split, now } = forecast;
+  const row = live ? null : forecastOn(forecast, day);
+  const quarter = live ? (forecast.quarters[forecast.quarters.length - 1] ?? null) : row ? (forecast.quarters.find((entry) => entry.end === row.quarter) ?? null) : null;
+  const outcome = live ? null : forecastOutcome(forecast, day);
+  const total = row && quarter ? daysFrom(row.date, quarter.target) : 0;
+  const p = live ? (now?.p ?? null) : (row?.p ?? null);
+  const p2 = live ? (now?.p2 ?? null) : (row?.p2 ?? null);
+  const close = live ? (now?.close ?? null) : (row?.close ?? null);
+  const iv = live ? (now?.iv ?? null) : (row?.iv ?? null);
+  const bell = live ? (now && now.middle !== null && now.inner && now.outer ? { middle: now.middle, inner: now.inner, outer: now.outer } : null) : row && row.iv && total > 0 ? bellAt(row.p, row.iv, total, total) : null;
+  const pushes = (live ? (now?.families ?? []) : row ? forecast.families.map((family) => ({ family, push: forecast.series.push[family]?.[row.index] ?? 0, voting: forecast.series.voting[family]?.[row.index] ?? 0 })) : [])
+    .filter((entry) => entry.voting > 0)
+    .sort((a, b) => Math.abs(b.push) - Math.abs(a.push));
+  const voting = pushes.reduce((sum, entry) => sum + entry.voting, 0);
+  const moving = pushes.filter((entry) => pushWords(entry.push));
+  const opening = quarter?.opening ?? null;
+  const weekly = record.weekly;
+  const beyond = record.standing.includes("beyond");
+  const voters = [...forecast.voters].sort((a, b) => Number(b.vote !== 0) - Number(a.vote !== 0) || Math.abs(b.push) - Math.abs(a.push) || Math.abs(b.skill) - Math.abs(a.skill));
+  const scoreWords = (made: OutlookForecastRecord) =>
+    `${made.standing}: pointed the right way in ${made.weekly.right ?? 0} of ${made.weekly.pointed ?? 0} weekly forecasts, a mean squared miss of ${(made.weekly.miss ?? 0).toFixed(3)} against 0.250 for a coin${made.control.asGood === null ? "" : `; ${pct0(made.control.asGood)} of ${made.control.shifts} time shifts do as well`}.`;
+
   return (
     <Card
-      title={live || !open.report ? "The call for the report ahead" : `The call before the report of ${fmtDate(open.report.pub.slice(0, 10))}`}
-      subtitle={`${file.ticker}’s own rates, and what the theses’ votes make of them (rule ${block.rule}, fixed before its first run). A candidate: it is shown with its own record and counts only once the reports ahead confirm it.`}
-      action={<button type="button" className="desk-button" aria-expanded={more} onClick={() => setMore(!more)}>{more ? "Hide the votes and the record" : "The votes and the record"}</button>}
+      className="desk-ol-fc"
+      title={live ? "The forecast" : `The forecast as it stood on ${fmtDate(day)}`}
+      subtitle={`Every signal's vote brought to one number. Each signal's own record at ${file.ticker} decides what its vote is worth (rule ${forecast.rule}, fixed before its first run).`}
+      action={<button type="button" className="desk-button" aria-expanded={more} onClick={() => setMore(!more)}>{more ? "Hide how it is made" : "How it is made"}</button>}
     >
-      <div className="desk-ol-thecall">
-        {block.calls.map((call) => <CallTile key={call.key} call={call} ticker={file.ticker} was={live ? undefined : pastCallFor(block, open.end, call.key)} more={more} />)}
-        <div className="desk-ol-call desk-ol-scenarios">
-          <h3>If the report is…</h3>
-          {live && block.scenarios.length > 0 ? (
-            <>
-              <table>
-                <thead><tr><th>Scenario</th><th>Odds</th><th>The stock was up on the day</th></tr></thead>
-                <tbody>
-                  {block.scenarios.map((row) => <tr key={row.key}><td>{row.label}</td><td>{pct0(row.odds)}</td><td>{row.ups} of {row.of}</td></tr>)}
-                </tbody>
-              </table>
-              <p className="desk-muted">The odds come from the calls at the left; what followed is {file.ticker}’s own earlier reports of each kind.{block.usualLanding !== null ? ` Usual: revenue ${fmtPct(block.usualLanding, 1)} against the guided midpoint.` : ""}</p>
-            </>
-          ) : (
-            <p className="desk-muted desk-ol-call-none">{live ? "The scenarios cannot be built yet: too few earlier reports of each kind." : "The scenarios are shown for the report ahead of today."}</p>
-          )}
+      {p === null || close === null || !quarter ? (
+        <p className="desk-muted desk-ol-fc-none">No forecast was made that day: it lies in the training stretch, where the counts are gathered.</p>
+      ) : (
+        <div className="desk-ol-fc-grid">
+          <div className="desk-ol-fc-number">
+            <h3>{live ? `${file.ticker} closes higher after its next report` : `${file.ticker} closes higher after the report then ahead`}</h3>
+            <p className="desk-ol-fc-big">
+              <strong className={p > 0.5 ? "up" : p < 0.5 ? "down" : undefined}>{pct0(p)}</strong>
+              <span>{live ? `than its last close of ${fmtPrice(close)}, at the close of about ${fmtDate(quarter.target, "short")}${now ? `, ${now.days} days on` : ""}` : `than its close of ${fmtPrice(close)} that day, at the close of ${fmtDate(quarter.target)}`}</span>
+            </p>
+            {live && opening && <p className="desk-ol-fc-line">At the quarter's opening on {fmtDate(opening.at, "short")}: <strong>{pct0(opening.p)}</strong>. The stock has moved {fmtPct(close / opening.close - 1, 1)} since.</p>}
+            {p2 !== null && <p className="desk-ol-fc-line desk-muted">For the report after that one: {pct0(p2)}.</p>}
+            {outcome && (
+              <p className="desk-ol-fc-line">
+                What followed: the stock closed <strong className={outcome.rose ? "up" : "down"}>{fmtPct(outcome.change, 1)}</strong> from that day
+                {outcome.inOuter === null ? "." : outcome.inInner ? ", inside the half band." : outcome.inOuter ? ", inside the 8-in-10 band." : ", outside both bands."}
+              </p>
+            )}
+            {!live && !outcome && <p className="desk-ol-fc-line desk-muted">The report has not come yet.</p>}
+          </div>
+          <div className="desk-ol-fc-bell">
+            <h3>The same as a price</h3>
+            {bell ? (
+              <>
+                <dl>
+                  <div><dt>Middle of the bell</dt><dd>{priceOf(close * (1 + bell.middle))}<em>{fmtPct(bell.middle, 1)}</em></dd></div>
+                  <div><dt>Half of the outcomes</dt><dd>{priceOf(close * (1 + bell.inner[0]))} to {priceOf(close * (1 + bell.inner[1]))}<em>{fmtPct(bell.inner[0], 0)} to {fmtPct(bell.inner[1], 0)}</em></dd></div>
+                  <div><dt>8 in 10</dt><dd>{priceOf(close * (1 + bell.outer[0]))} to {priceOf(close * (1 + bell.outer[1]))}<em>{fmtPct(bell.outer[0], 0)} to {fmtPct(bell.outer[1], 0)}</em></dd></div>
+                </dl>
+                <p className="desk-muted">The width is {live && now?.ivSource !== "options" ? "the stock's own volatility" : "the options' own"}{iv ? ` (${(iv * 100).toFixed(0)}% a year)` : ""}; the lean is the engine's.{record.bands.inner !== null && record.bands.outer !== null ? ` In the test quarters the half band held the close ${pct0(record.bands.inner)} of the time and the 8-in-10 band ${pct0(record.bands.outer)}.` : ""}</p>
+              </>
+            ) : (
+              <p className="desk-muted">No width is held for that day.</p>
+            )}
+          </div>
+          <div className="desk-ol-fc-moves">
+            <h3>What moves it {live ? "today" : "that day"}</h3>
+            {moving.length > 0 ? (
+              <ul>
+                {moving.slice(0, 6).map((entry) => (
+                  <li key={entry.family}><i className={entry.push > 0 ? "up" : "down"} aria-hidden="true" /><span>{labels.get(entry.family) ?? entry.family}</span> {pushWords(entry.push)}</li>
+                ))}
+              </ul>
+            ) : (
+              <p className="desk-muted">No vote carries weight {live ? "today" : "that day"}.</p>
+            )}
+            <p className="desk-muted">{voting} of {forecast.voters.length} signals vote; one with no record yet moves nothing.</p>
+          </div>
+          <div className="desk-ol-fc-record">
+            <h3>Its record at {file.ticker}</h3>
+            <p><span className={`desk-ol-verdict${beyond ? " held" : ""}`}>{record.standing}</span></p>
+            <ul>
+              <li>Tested on the {split.test} quarters since {fmtDate(split.testFrom)}, one forecast a week: it pointed the right way in <strong>{weekly.right ?? 0} of {weekly.pointed ?? 0}</strong>{weekly.rightShare != null ? ` (${pct0(weekly.rightShare)})` : ""}.</li>
+              <li>Mean squared miss {(weekly.miss ?? 0).toFixed(3)} against 0.250 for a coin{record.control.asGood === null ? "" : `; ${pct0(record.control.asGood)} of ${record.control.shifts} time shifts of the votes do as well`}.</li>
+              <li>At the opening of each quarter: right in {record.opening.right ?? 0} of {record.opening.pointed ?? 0}.{weekly.lean && weekly.lean.n > 0 ? ` Leaning ten points or more: ${weekly.lean.right} of ${weekly.lean.n} went that way.` : ""}</li>
+            </ul>
+          </div>
         </div>
-      </div>
+      )}
+      {more && (
+        <div className="desk-ol-fc-more">
+          <p>
+            Each signal votes up or down for the stock. Its record is counted as the note counts it: <strong>e+</strong> is the share of the falls before which it had said up, <strong>e−</strong> the share of the rises before which it had said down.
+            The counts come from the {split.train} training quarters ({fmtDate(split.trainFrom)} to {fmtDate(split.trainTo)}) and are updated after every report since, {split.test} so far. The number starts at 50% and each vote moves it by what its record is worth;
+            a signal that repeats another counts less (k). A signal whose record runs against its own statement pushes the other way: that marks a thesis to correct.
+          </p>
+          <div className="desk-ol-fc-table">
+            <table>
+              <thead><tr><th>Signal</th><th>Vote</th><th>e+</th><th>e−</th><th>Counted over (quarters)</th><th>k</th><th>Its push</th><th>In the test</th></tr></thead>
+              <tbody>
+                {voters.map((voter) => {
+                  const words = pushWords(voter.push);
+                  // said only where the push is large enough to matter (5% on the odds): a record near even flips sign by chance
+                  const against = voter.vote !== 0 && voter.vote * voter.push < 0 && Math.abs(voter.push) >= 0.05;
+                  const quarters = (count: number, one: string) => `${count.toFixed(0)} ${one}${count.toFixed(0) === "1" ? "" : "s"}`;
+                  return (
+                    <tr key={voter.id} className={voter.vote === 0 ? "quiet" : undefined}>
+                      <td><button type="button" onClick={() => onOpen(voter.id)}>{voter.id}</button><span>{titles.get(voter.id) ?? ""}</span><em>{labels.get(voter.family) ?? voter.family}</em></td>
+                      <td className={voter.vote > 0 ? "up" : voter.vote < 0 ? "down" : undefined}>{voter.vote > 0 ? "up" : voter.vote < 0 ? "down" : "—"}</td>
+                      <td>{pct0(voter.ePlus)}</td>
+                      <td>{pct0(voter.eMinus)}</td>
+                      <td>{quarters(voter.fell, "fall")} · {quarters(voter.rose, "rise")}</td>
+                      <td>{voter.k.toFixed(1)}</td>
+                      <td>{words ?? "—"}{against && <em className="against">against its own statement</em>}</td>
+                      <td>{voter.tested.votes > 0 ? `${voter.tested.right} of ${voter.tested.votes}` : "—"}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+          <p><strong>For the report after next</strong> (the longer reach): {scoreWords(record.reach2)}</p>
+          {record.withoutFundamentals && <p><strong>Without the fundamentals engine's vote</strong>: {scoreWords(record.withoutFundamentals)}</p>}
+          <p className="desk-muted">"In the test" counts the weekly forecasts of the test quarters in which the signal voted with some weight, and how often its push pointed the way the stock went.</p>
+        </div>
+      )}
     </Card>
   );
 }
 
 // ---------------------------------------------------------------------------
-// the timeline: price, reports and what followed, one strip per family, and the road ahead of today
+// the timeline: the stock with the forecast drawn as a bell, the engine's number day by day, and what pushed it
 // ---------------------------------------------------------------------------
 const LABELS = 148;
-const AHEAD_SHARE = 0.24;
+const DAY = 86_400_000;
+const MIN_SPAN = 14;
+type Range = { from: string; to: string };
+
+/** The bell from an anchor (a day's close) to its target, as paths in the chart's own space. */
+function bellPaths(anchor: { date: string; close: number; target: string; p: number; iv: number }, xt: (ms: number) => number, y: (price: number) => number) {
+  const total = daysFrom(anchor.date, anchor.target);
+  if (total <= 0) return null;
+  const steps = Math.min(36, Math.max(6, Math.round(total / 3)));
+  const points = Array.from({ length: steps + 1 }, (_, index) => {
+    const days = (total * index) / steps;
+    const bell = bellAt(anchor.p, anchor.iv, days, total);
+    return { x: xt(time(anchor.date) + days * DAY), middle: y(anchor.close * (1 + bell.middle)), i0: y(anchor.close * (1 + bell.inner[0])), i1: y(anchor.close * (1 + bell.inner[1])), o0: y(anchor.close * (1 + bell.outer[0])), o1: y(anchor.close * (1 + bell.outer[1])) };
+  });
+  const band = (low: "i0" | "o0", high: "i1" | "o1") => `M${points.map((point) => `${point.x.toFixed(1)},${point[high].toFixed(1)}`).join("L")}L${[...points].reverse().map((point) => `${point.x.toFixed(1)},${point[low].toFixed(1)}`).join("L")}Z`;
+  return { outer: band("o0", "o1"), inner: band("i0", "i1"), middle: `M${points.map((point) => `${point.x.toFixed(1)},${point.middle.toFixed(1)}`).join("L")}`, last: points[steps], end: bellAt(anchor.p, anchor.iv, total, total) };
+}
+
+/** The whole history in one thin strip, with the window the chart shows: drag the window to move it, its edges to
+ * stretch it, or click elsewhere to bring the window there. */
+function Overview({ bars, first, edge, testFrom, range, onChange, palette }: { bars: { date: string; close: number }[]; first: string; edge: string; testFrom: string | null; range: Range; onChange: (next: Range) => void; palette: ChartPalette }) {
+  const [ref, width] = useWidth<HTMLDivElement>();
+  const grab = useRef<{ mode: "pan" | "from" | "to"; at: number; range: Range } | null>(null);
+  const height = 46;
+  const plot = Math.max(0, width - LABELS - 10);
+  const t0 = time(first), t1 = time(edge);
+  const x = (date: string) => LABELS + ((time(date) - t0) / Math.max(1, t1 - t0)) * plot;
+  const dateAt = (px: number) => new Date(t0 + (Math.min(Math.max(px - LABELS, 0), plot) / Math.max(1, plot)) * (t1 - t0)).toISOString().slice(0, 10);
+  const path = useMemo(() => {
+    const closes = bars.map((bar) => bar.close).filter((close) => close > 0);
+    if (closes.length < 2 || plot <= 0) return "";
+    const low = Math.log(Math.min(...closes)), high = Math.log(Math.max(...closes));
+    const y = (close: number) => height - 6 - ((Math.log(close) - low) / Math.max(1e-9, high - low)) * (height - 14);
+    // one point per two pixels is all the strip can show
+    const stride = Math.max(1, Math.floor(bars.length / Math.max(1, plot / 2)));
+    return bars.filter((_, index) => index % stride === 0 || index === bars.length - 1).map((bar, index) => `${index ? "L" : "M"}${(LABELS + ((time(bar.date) - t0) / Math.max(1, t1 - t0)) * plot).toFixed(1)},${y(bar.close).toFixed(1)}`).join("");
+  }, [bars, plot, t0, t1]);
+  const years = useMemo(() => {
+    const out: string[] = [];
+    for (let year = Number(first.slice(0, 4)) + 1; year <= Number(edge.slice(0, 4)); year++) out.push(`${year}-01-01`);
+    const every = Math.max(1, Math.ceil(out.length / Math.max(1, plot / 70)));
+    return out.filter((_, index) => index % every === 0);
+  }, [first, edge, plot]);
+  const left = x(range.from), right = x(range.to);
+  const local = (event: React.PointerEvent<SVGSVGElement>) => event.clientX - event.currentTarget.getBoundingClientRect().left;
+  const down = (event: React.PointerEvent<SVGSVGElement>) => {
+    const px = local(event);
+    const mode = Math.abs(px - left) <= 6 ? "from" : Math.abs(px - right) <= 6 ? "to" : px > left && px < right ? "pan" : null;
+    if (!mode) {
+      // a click outside the window brings the window there, keeping its length
+      const span = daysFrom(range.from, range.to), centre = dateAt(px);
+      const from = addDays(centre, -Math.round(span / 2));
+      const start = from < first ? first : addDays(from, span) > edge ? addDays(edge, -span) : from;
+      onChange({ from: start, to: addDays(start, span) });
+      return;
+    }
+    grab.current = { mode, at: px, range };
+    event.currentTarget.setPointerCapture?.(event.pointerId);
+  };
+  const move = (event: React.PointerEvent<SVGSVGElement>) => {
+    const held = grab.current;
+    if (!held) return;
+    const days = Math.round(((local(event) - held.at) / Math.max(1, plot)) * ((t1 - t0) / DAY));
+    if (held.mode === "pan") {
+      const span = daysFrom(held.range.from, held.range.to);
+      const from = addDays(held.range.from, days);
+      const start = from < first ? first : addDays(from, span) > edge ? addDays(edge, -span) : from;
+      onChange({ from: start, to: addDays(start, span) });
+    } else if (held.mode === "from") {
+      const from = addDays(held.range.from, days);
+      onChange({ from: from < first ? first : from > addDays(held.range.to, -MIN_SPAN) ? addDays(held.range.to, -MIN_SPAN) : from, to: held.range.to });
+    } else {
+      const to = addDays(held.range.to, days);
+      onChange({ from: held.range.from, to: to > edge ? edge : to < addDays(held.range.from, MIN_SPAN) ? addDays(held.range.from, MIN_SPAN) : to });
+    }
+  };
+  const up = () => { grab.current = null; };
+  return (
+    <div ref={ref} className="desk-ol-overview" style={{ height }}>
+      {width > 0 && (
+        <svg width={width} height={height} role="img" aria-label="The whole history, with the stretch the chart shows" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
+          <text className="desk-ol-rowlabel" x={LABELS - 10} y={18} textAnchor="end">All history</text>
+          <text className="desk-axis-text" x={LABELS - 10} y={32} textAnchor="end">drag the window</text>
+          {years.map((year) => (
+            <g key={year}>
+              <line x1={x(year)} x2={x(year)} y1={2} y2={height - 2} stroke={palette.grid} strokeWidth={1} />
+              <text className="desk-axis-text" x={x(year) + 3} y={11}>{year.slice(0, 4)}</text>
+            </g>
+          ))}
+          {testFrom && testFrom > first && <rect x={LABELS} y={height - 3} width={Math.max(0, x(testFrom) - LABELS)} height={2} fill={palette.axis} opacity={0.3}><title>The training stretch: the counts are gathered here</title></rect>}
+          {path && <path d={path} fill="none" stroke={palette.ink} strokeWidth={1.1} opacity={0.75} />}
+          <rect className="desk-ol-window" x={left} y={1} width={Math.max(4, right - left)} height={height - 2} rx={4} fill={palette.accent} fillOpacity={0.14} stroke={palette.accent} strokeWidth={1.4} />
+          <rect className="desk-ol-handle" x={left - 3} y={height / 2 - 9} width={6} height={18} rx={3} fill={palette.accent} />
+          <rect className="desk-ol-handle" x={right - 3} y={height / 2 - 9} width={6} height={18} rx={3} fill={palette.accent} />
+        </svg>
+      )}
+    </div>
+  );
+}
 
 function Timeline({ file, bars, day, onPick, palette }: { file: CompanyOutlook; bars: { date: string; close: number }[]; day: string; onPick: (day: string | null) => void; palette: ChartPalette }) {
   const [ref, width] = useWidth<HTMLDivElement>();
-  const [hover, setHover] = useState<{ x: number; y: number; week: number; row: number } | null>(null);
-  // a tall screen gives the price line and the strips more height; a short one keeps the board below in sight
-  const tall = typeof window === "undefined" ? 900 : window.innerHeight;
-  const priceH = Math.round(Math.min(200, Math.max(120, tall * 0.115)));
-  const rowH = tall >= 1500 ? 18 : tall >= 1150 ? 15 : 14;
-  const weeks = file.strips.weeks;
-  const rows = file.strips.families;
+  const forecast = file.forecast ?? null;
   const today = file.asOf;
-  const horizon = file.period.nextReport && file.period.nextReport > today ? file.period.nextReport : today;
-  const plot = Math.max(0, width - LABELS - 8);
-  const pastWidth = horizon > today ? plot * (1 - AHEAD_SHARE) : plot;
-  const weekWidth = weeks.length ? pastWidth / weeks.length : 0;
-  // the past runs at one scale to today; the weeks ahead get their own, wider scale so their dates can be read
-  const xPast = (date: string) => LABELS + Math.min(pastWidth, Math.max(0, ((time(date) - time(weeks[0])) / (time(today) + 7 * 86_400_000 - time(weeks[0]))) * pastWidth));
-  const xAhead = (date: string) => LABELS + pastWidth + ((time(date) - time(today)) / Math.max(1, time(horizon) - time(today))) * (plot - pastWidth - 14);
-  const stripsTop = priceH + 34;
-  const height = stripsTop + rows.length * rowH + 22;
-  const shown = useMemo(() => bars.filter((bar) => bar.date >= weeks[0] && bar.date <= today), [bars, weeks, today]);
-  const y = useMemo(() => {
-    // a ratio scale: the same percentage move is the same height anywhere on the line
-    const closes = shown.map((bar) => bar.close).filter((close) => close > 0);
-    if (!closes.length) return () => priceH / 2;
-    const scale = linear([Math.log(Math.min(...closes)), Math.log(Math.max(...closes))], [priceH - 4, 12]);
-    return (close: number) => scale(Math.log(Math.max(close, 1e-9)));
-  }, [shown, priceH]);
-  const lastBar = shown.at(-1) ?? null;
-  const reports = file.reports.filter((report) => report.pub.slice(0, 10) >= weeks[0]);
-  const cursor = day < today ? xPast(day) : null;
-  const years = useMemo(() => [...new Set(weeks.map((week) => week.slice(0, 4)))].map((year) => weeks.find((week) => week.startsWith(year))!).slice(1), [weeks]);
-  const hovered = hover && rows[hover.row] ? { week: weeks[hover.week], row: rows[hover.row], value: rows[hover.row].values[hover.week] } : null;
+  const live = day === today;
+  const floor = asOfFloor(file);
+  const target = forecast?.now?.target ?? (file.period.nextReport && file.period.nextReport > today ? file.period.nextReport : today);
+  const edge = addDays(target > today ? target : today, 8);
+  const first = bars[0]?.date && bars[0].date < floor ? bars[0].date : floor;
+  const quarters = useMemo(() => forecast?.quarters ?? [], [forecast]);
+  const openQuarter = quarters.length && !quarters[quarters.length - 1].test ? quarters[quarters.length - 1] : null;
+  const at = { today, edge, first, quarterOpen: openQuarter?.open ?? file.period.lastReport };
+  const clamp = (next: Range): Range => {
+    const from = next.from < first ? first : next.from > addDays(edge, -MIN_SPAN) ? addDays(edge, -MIN_SPAN) : next.from;
+    const to = next.to > edge ? edge : next.to;
+    return { from, to: to < addDays(from, MIN_SPAN) ? addDays(from, MIN_SPAN) : to };
+  };
+  const dayQuarter = forecast && !live ? forecastQuarterOn(forecast, day) : null;
+  const [preset, setPreset] = useState<ZoomPreset | null>(dayQuarter ? null : "1y");
+  const [range, setRange] = useState<Range>(() => clamp(dayQuarter ? quarterRange(dayQuarter) : zoomRange("1y", at)));
+  const [back, setBack] = useState<Range[]>([]);
+  const [hover, setHover] = useState<{ x: number; y: number } | null>(null);
+  const [drag, setDrag] = useState<{ from: number; to: number } | null>(null);
+  const pressed = useRef<number | null>(null);
+  const zoomTo = (next: Range, name: ZoomPreset | null = null) => {
+    setBack((stack) => [...stack.slice(-11), range]);
+    setRange(clamp(next));
+    setPreset(name);
+  };
 
-  const pick = (event: React.MouseEvent<SVGSVGElement>) => {
-    const box = event.currentTarget.getBoundingClientRect();
-    const x = event.clientX - box.left;
-    if (x < LABELS) return;
-    if (x >= LABELS + pastWidth) return onPick(null);
-    const index = Math.min(weeks.length - 1, Math.max(0, Math.floor((x - LABELS) / weekWidth)));
-    onPick(index >= weeks.length - 1 ? null : weeks[index]);
+  // --- geometry: three lanes over one time axis --------------------------------------------------------------------
+  const tall = typeof window === "undefined" ? 900 : window.innerHeight;
+  const priceH = Math.round(Math.min(430, Math.max(210, tall * 0.2)));
+  const engineH = forecast ? 92 : 0;
+  const rowH = tall >= 1500 ? 17 : 14;
+  const labels = useMemo(() => new Map(file.families.map((row) => [row.family, row.label])), [file.families]);
+  const rows = useMemo(() => (forecast ? forecast.families.map((family) => ({ family, label: labels.get(family) ?? family })) : []), [forecast, labels]);
+  const engineTop = priceH + 34;
+  const stripsTop = engineTop + (forecast ? engineH + 20 : 0);
+  const height = stripsTop + rows.length * rowH + 22;
+  const plot = Math.max(0, width - LABELS - 10);
+  const t0 = time(range.from), t1 = time(range.to);
+  const xt = (ms: number) => LABELS + ((ms - t0) / Math.max(1, t1 - t0)) * plot;
+  const x = (date: string) => xt(time(date));
+  const dateAt = (px: number) => new Date(t0 + ((px - LABELS) / Math.max(1, plot)) * (t1 - t0)).toISOString().slice(0, 10);
+  const closes = useMemo(() => new Map(bars.map((bar) => [bar.date, bar.close])), [bars]);
+  const shown = useMemo(() => bars.filter((bar) => bar.date >= range.from && bar.date <= range.to && bar.date <= today), [bars, range, today]);
+
+  // the bell in focus: from today's last close, or from the day the page is read as of
+  const focus = useMemo(() => {
+    if (!forecast) return null;
+    if (live) {
+      const now = forecast.now;
+      return now && now.iv ? { date: now.priceDay, close: closes.get(now.priceDay) ?? now.close, target: now.target, p: now.p, iv: now.iv } : null;
+    }
+    const row = forecastOn(forecast, day);
+    const quarter = row && forecast.quarters.find((entry) => entry.end === row.quarter);
+    return row && quarter && row.iv ? { date: row.date, close: closes.get(row.date) ?? row.close, target: quarter.target, p: row.p, iv: row.iv } : null;
+  }, [forecast, live, day, closes]);
+  // the opening bell of each quarter in view, while few enough are in view to read them
+  const openings = useMemo(() => {
+    const inView = quarters.filter((quarter) => quarter.opening && quarter.opening.iv && quarter.open <= range.to && quarter.target >= range.from);
+    return inView.length <= 8 ? inView.map((quarter) => ({ end: quarter.end, date: quarter.open, close: closes.get(quarter.open) ?? quarter.opening!.close, target: quarter.target, p: quarter.opening!.p, iv: quarter.opening!.iv! })) : [];
+  }, [quarters, range, closes]);
+
+  const y = useMemo(() => {
+    // a ratio scale: the same percentage move is the same height anywhere; the bells in view are given room
+    const values = shown.map((bar) => bar.close).filter((close) => close > 0);
+    for (const bell of [...openings, ...(focus && focus.date <= range.to && focus.target >= range.from ? [focus] : [])]) {
+      const total = daysFrom(bell.date, bell.target);
+      if (total <= 0) continue;
+      const end = bellAt(bell.p, bell.iv, total, total);
+      values.push(bell.close * (1 + end.outer[0]), bell.close * (1 + end.outer[1]));
+    }
+    if (!values.length) return () => priceH / 2;
+    const scale = linear([Math.log(Math.min(...values)), Math.log(Math.max(...values))], [priceH - 6, 16]);
+    return (close: number) => scale(Math.log(Math.max(close, 1e-9)));
+  }, [shown, openings, focus, range, priceH]);
+
+  // the series' sessions in view
+  const span = useMemo(() => {
+    if (!forecast) return null;
+    const dates = forecast.series.dates;
+    const from = dates.findIndex((date) => date >= range.from);
+    if (from < 0) return null;
+    let to = from - 1;
+    for (let index = from; index < dates.length && dates[index] <= range.to; index++) to = index;
+    return to >= from ? { from, to } : null;
+  }, [forecast, range]);
+  const xEnd = (index: number) => {
+    const dates = forecast!.series.dates;
+    return index + 1 < dates.length ? x(dates[index + 1]) : xt(time(dates[index]) + DAY);
   };
+  const chance = useMemo(() => {
+    if (!forecast || !span) return (_: number) => engineTop + engineH / 2;
+    const values = forecast.series.p.slice(span.from, span.to + 1);
+    const low = Math.min(0.35, Math.min(...values) - 0.03), high = Math.max(0.65, Math.max(...values) + 0.03);
+    return linear([low, high], [engineTop + engineH, engineTop]);
+  }, [forecast, span, engineTop, engineH]);
+
+  const layers = useMemo(() => {
+    if (plot <= 0) return null;
+    const priceLine = shown.length > 1 ? shown.map((bar, index) => `${index ? "L" : "M"}${x(bar.date).toFixed(1)},${y(bar.close).toFixed(1)}`).join("") : "";
+    const bells = openings.map((bell) => ({ end: bell.end, paths: bellPaths(bell, xt, y) }));
+    const main = focus ? bellPaths(focus, xt, y) : null;
+    const engine = forecast && span ? runs(forecast.series.p, span.from, span.to).map(([a, b, value]) => ({ x0: x(forecast.series.dates[a]), x1: xEnd(b), value })) : [];
+    const reach2 = forecast && span ? runs(forecast.series.p2, span.from, span.to).filter((run): run is [number, number, number] => run[2] !== null).map(([a, b, value]) => ({ x0: x(forecast.series.dates[a]), x1: xEnd(b), value })) : [];
+    const strips = forecast && span
+      ? rows.map((row) => {
+          const push = forecast.series.push[row.family] ?? [], voting = forecast.series.voting[row.family] ?? [];
+          const keys = push.map((value, index) => (voting[index] > 0 ? Math.round(value * 50) / 50 : null));
+          return runs(keys, span.from, span.to).filter((run): run is [number, number, number] => run[2] !== null).map(([a, b, value]) => ({ x0: x(forecast.series.dates[a]), x1: xEnd(b), value }));
+        })
+      : [];
+    return { priceLine, bells, main, engine, reach2, strips };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [plot, shown, openings, focus, forecast, span, rows, range, y, chance]);
+
+  const reports = file.reports.filter((report) => report.pub.slice(0, 10) >= range.from && report.pub.slice(0, 10) <= range.to);
+  const outcomes = quarters.filter((quarter) => quarter.rose !== null && quarter.target >= range.from && quarter.target <= range.to);
+  // the time axis: weeks (each Monday) while a few months are in view, then months, quarters, half-years, years
+  const ticks = useMemo(() => {
+    const days = daysFrom(range.from, range.to);
+    if (days <= 160) {
+      const out: { date: string; label: string; major: boolean }[] = [];
+      let date = range.from;
+      while (new Date(`${date}T00:00:00Z`).getUTCDay() !== 1) date = addDays(date, 1);
+      for (; date < range.to; date = addDays(date, 7)) out.push({ date, label: fmtDate(date, "short"), major: false });
+      return out;
+    }
+    const firsts: string[] = [];
+    for (let year = Number(range.from.slice(0, 4)); year <= Number(range.to.slice(0, 4)) + 1; year++) for (let month = 1; month <= 12; month++) firsts.push(`${year}-${String(month).padStart(2, "0")}-01`);
+    const months = days / 30.4;
+    const every = months <= 16 ? 1 : months <= 40 ? 3 : months <= 96 ? 6 : 12;
+    return firsts.filter((date) => date > range.from && date < range.to && (Number(date.slice(5, 7)) - 1) % every === 0)
+      .map((date) => ({ date, major: date.slice(5, 7) === "01", label: date.slice(5, 7) === "01" ? date.slice(0, 4) : new Date(`${date}T00:00:00Z`).toLocaleString("en-US", { month: "short", timeZone: "UTC" }) }));
+  }, [range]);
+  const todayX = x(today);
+  const ahead = today < range.to && todayX < LABELS + plot;
+  const cursor = !live && day >= range.from && day <= range.to ? x(day) : null;
+  const trainingEnd = forecast && forecast.split.testFrom > range.from ? Math.min(x(forecast.split.testFrom), LABELS + plot) : null;
+
+  // --- the pointer: hover reads a day, a click reads the page as of it, a drag zooms into the stretch ---------------
+  const local = (event: React.MouseEvent<SVGSVGElement>) => { const box = event.currentTarget.getBoundingClientRect(); return { x: event.clientX - box.left, y: event.clientY - box.top }; };
+  const down = (event: React.MouseEvent<SVGSVGElement>) => { const point = local(event); if (point.x >= LABELS) pressed.current = point.x; };
   const move = (event: React.MouseEvent<SVGSVGElement>) => {
-    const box = event.currentTarget.getBoundingClientRect();
-    const x = event.clientX - box.left, top = event.clientY - box.top;
-    const week = Math.floor((x - LABELS) / weekWidth), row = Math.floor((top - stripsTop) / rowH);
-    setHover(x >= LABELS && week >= 0 && week < weeks.length && row >= 0 && row < rows.length ? { x, y: top, week, row } : null);
+    const point = local(event);
+    setHover(point.x >= LABELS && point.x <= LABELS + plot ? point : null);
+    if (pressed.current !== null && Math.abs(point.x - pressed.current) > 5) setDrag({ from: pressed.current, to: Math.min(Math.max(point.x, LABELS), LABELS + plot) });
   };
+  const up = (event: React.MouseEvent<SVGSVGElement>) => {
+    const point = local(event);
+    const start = pressed.current;
+    pressed.current = null;
+    if (drag) {
+      const a = dateAt(Math.min(drag.from, drag.to)), b = dateAt(Math.max(drag.from, drag.to));
+      setDrag(null);
+      if (daysFrom(a, b) >= 2) zoomTo({ from: a, to: b });
+      return;
+    }
+    if (start === null || point.x < LABELS) return;
+    const picked = dateAt(point.x);
+    if (picked >= today) onPick(null);
+    else if (picked >= floor) onPick(picked);
+  };
+  const leave = () => { setHover(null); setDrag(null); pressed.current = null; };
+  const undo = () => { if (!back.length) return; setRange(back[back.length - 1]); setPreset(null); setBack(back.slice(0, -1)); };
+
+  // --- the stepper: one forecast quarter per step, the page read as of its opening ---------------------------------
+  const place = quarters.length ? (live ? quarters.length - 1 : Math.max(0, quarters.findIndex((quarter) => quarter.end === (dayQuarter?.end ?? "")))) : -1;
+  const step = (by: number) => {
+    const next = quarters[place + by];
+    if (!next) return;
+    if (!next.test && next === openQuarter) { onPick(null); zoomTo(zoomRange("quarter", at), "quarter"); return; }
+    onPick(next.open);
+    zoomTo(quarterRange(next));
+  };
+
+  // --- what the pointer reads -----------------------------------------------------------------------------------------
+  const read = (() => {
+    if (!hover || drag) return null;
+    const date = dateAt(hover.x);
+    if (date > today) {
+      if (!focus || date > focus.target || !live) return { date, future: true as const, bell: null, close: null };
+      const total = daysFrom(focus.date, focus.target);
+      return { date, future: true as const, bell: bellAt(focus.p, focus.iv, daysFrom(focus.date, date), total), close: focus.close };
+    }
+    let bar: { date: string; close: number } | null = null;
+    for (const entry of shown) { if (entry.date <= date) bar = entry; else break; }
+    const row = forecast ? forecastOn(forecast, date) : null;
+    const pushes = row && forecast ? rows.map((entry) => ({ label: entry.label, push: forecast.series.push[entry.family]?.[row.index] ?? 0, voting: forecast.series.voting[entry.family]?.[row.index] ?? 0 })).filter((entry) => entry.voting > 0 && pushWords(entry.push)).sort((a, b) => Math.abs(b.push) - Math.abs(a.push)).slice(0, 4) : [];
+    return { date, future: false as const, bar, row, pushes };
+  })();
 
   return (
-    <div ref={ref} className="desk-chart desk-ol-timeline" style={{ height }} onMouseLeave={() => setHover(null)}>
-      {width > 0 && weeks.length > 0 && (
-        <svg width={width} height={height} role="img" aria-label="The stock, its reports and how each family of theses leaned, week by week" onClick={pick} onMouseMove={move} style={{ cursor: "pointer" }}>
-          {/* years */}
-          {years.map((week) => (
-            <g key={week}>
-              <line x1={xPast(week)} x2={xPast(week)} y1={6} y2={height - 18} stroke={palette.grid} strokeWidth={1} />
-              <text className="desk-axis-text" x={xPast(week) + 4} y={height - 5}>{week.slice(0, 4)}</text>
-            </g>
-          ))}
-          {/* the road ahead of today */}
-          {horizon > today && (
-            <g>
-              <rect x={LABELS + pastWidth} y={4} width={plot - pastWidth} height={height - 22} fill={palette.accent} fillOpacity={0.05} rx={6} />
-              <text className="desk-axis-text" x={LABELS + pastWidth + 8} y={height - 5}>Ahead to the report</text>
-              {file.ahead.map((event, index) => {
-                const x = xAhead(event.date);
-                const top = 16 + index * 14;
-                const left = x > LABELS + pastWidth + (plot - pastWidth) / 2;
-                return (
-                  <g key={`${event.date}-${event.label}`}>
-                    <line x1={x} x2={x} y1={top + 4} y2={height - 20} stroke={event.kind === "report" ? palette.ink : palette.axis} strokeWidth={event.kind === "report" ? 1.6 : 1} strokeDasharray={event.kind === "report" ? undefined : "2 3"} />
-                    <text className={`desk-ol-ahead ${event.kind}`} x={left ? x - 5 : x + 5} y={top} textAnchor={left ? "end" : "start"}>{fmtDate(event.date, "short")} · {event.label.replace(" (projected)", "")}</text>
-                  </g>
-                );
-              })}
-            </g>
-          )}
-          {/* price */}
-          {shown.length > 1 && <path d={shown.map((bar, index) => `${index ? "L" : "M"}${xPast(bar.date).toFixed(1)},${y(bar.close).toFixed(1)}`).join("")} fill="none" stroke={palette.ink} strokeWidth={1.6} strokeLinejoin="round" />}
-          {lastBar && <circle cx={xPast(lastBar.date)} cy={y(lastBar.close)} r={3} fill={palette.ink} />}
-          <text className="desk-ol-rowlabel" x={LABELS - 10} y={20} textAnchor="end">Price (ratio scale)</text>
-          {lastBar && <text className="desk-axis-text" x={LABELS - 10} y={36} textAnchor="end">{`last ${fmtPrice(lastBar.close)}`}</text>}
-          <text className="desk-ol-today" x={LABELS + pastWidth - 5} y={height - 5} textAnchor="end">Today</text>
-          <text className="desk-ol-rowlabel" x={LABELS - 10} y={priceH + 22} textAnchor="end">Report-day reaction</text>
-          {/* reports and what followed */}
-          {reports.map((report) => {
-            const x = xPast(report.pub.slice(0, 10));
-            return (
-              <g key={report.end}>
-                <line x1={x} x2={x} y1={10} y2={stripsTop + rows.length * rowH} stroke={palette.axis} strokeWidth={1} strokeDasharray="2 3" />
-                <circle cx={x} cy={priceH + 18} r={5.5} fill={report.reaction === null ? palette.mid : report.reaction >= 0 ? palette.pos : palette.neg} stroke={palette.surface} strokeWidth={2}>
-                  <title>{`Quarter to ${fmtDate(report.end, "short")}, reported ${fmtDate(report.pub.slice(0, 10))}: the stock ${fmtPct(report.reaction, 1)} on the day beyond the S&P 500${report.landing === null ? "" : `; revenue ${fmtPct(report.landing, 1)} against the guided midpoint`}`}</title>
-                </circle>
-              </g>
-            );
-          })}
-          {/* one strip per family */}
-          {rows.map((row, index) => {
-            const top = stripsTop + index * rowH;
-            return (
-              <g key={row.family}>
-                <text className="desk-ol-rowlabel" x={LABELS - 10} y={top + rowH / 2 + 3} textAnchor="end">{row.label}</text>
-                <line x1={LABELS} x2={LABELS + pastWidth} y1={top + rowH / 2 - 1} y2={top + rowH / 2 - 1} stroke={palette.grid} strokeWidth={1} strokeDasharray="1 4" />
-                {row.values.map((value, week) => value !== null && (
-                  <rect key={week} x={LABELS + week * weekWidth} y={top} width={Math.max(1, weekWidth + 0.4)} height={rowH - 3} fill={value === 0 ? palette.mid : divergingColor(value, 1, palette)} />
-                ))}
-              </g>
-            );
-          })}
-          {/* today, and the day the page is read as of */}
-          <line x1={LABELS + pastWidth} x2={LABELS + pastWidth} y1={4} y2={height - 18} stroke={palette.ink} strokeWidth={1} />
-          {cursor !== null && (
-            <g>
-              <line x1={cursor} x2={cursor} y1={0} y2={height - 18} stroke={palette.accent} strokeWidth={2} />
-              <rect x={cursor - 1} y={stripsTop - 2} width={Math.max(3, weekWidth + 2)} height={rows.length * rowH} fill="none" stroke={palette.accent} strokeWidth={1.5} />
-            </g>
-          )}
-        </svg>
-      )}
-      {hovered && hover && (
-        <div className="desk-tooltip" style={{ left: Math.min(Math.max(0, hover.x - 90), Math.max(0, width - 230)), top: hover.y - 12, transform: "translateY(-100%)" }}>
-          <strong>Week to {fmtDate(hovered.week, "short")}</strong>
-          <div className="row"><span>{hovered.row.label}</span><span>{hovered.value === null ? "nothing known" : hovered.value > 0.2 ? "leaning for" : hovered.value < -0.2 ? "leaning against" : "neutral"}</span></div>
-          <div className="desk-muted" style={{ fontSize: 11.5 }}>Click to read the page as of that week</div>
+    <div className="desk-ol-through">
+      <div className="desk-ol-zoom">
+        <Segmented label="Zoom" options={ZOOM_PRESETS} value={(preset ?? "") as ZoomPreset} onChange={(value) => zoomTo(zoomRange(value, at), value)} />
+        {quarters.length > 0 && (
+          <div className="desk-ol-step" role="group" aria-label="Step by report">
+            <button type="button" className="desk-button" disabled={place <= 0} onClick={() => step(-1)}><ChevronLeft size={14} aria-hidden="true" />Earlier report</button>
+            <span>{place >= 0 ? `Quarter to ${fmtDate(quarters[place].end)}` : ""}</span>
+            <button type="button" className="desk-button" disabled={place < 0 || place >= quarters.length - 1} onClick={() => step(1)}>Later report<ChevronRight size={14} aria-hidden="true" /></button>
+          </div>
+        )}
+        <div className="desk-ol-dates">
+          <label>From<input type="date" value={range.from} min={first} max={addDays(range.to, -MIN_SPAN)} onChange={(event) => { if (/^\d{4}-\d{2}-\d{2}$/.test(event.target.value)) zoomTo({ from: event.target.value, to: range.to }); }} /></label>
+          <label>To<input type="date" value={range.to} min={addDays(range.from, MIN_SPAN)} max={edge} onChange={(event) => { if (/^\d{4}-\d{2}-\d{2}$/.test(event.target.value)) zoomTo({ from: range.from, to: event.target.value }); }} /></label>
+          <button type="button" className="desk-button" disabled={!back.length} onClick={undo}>Zoom back</button>
         </div>
-      )}
+      </div>
+      <div ref={ref} className="desk-chart desk-ol-timeline" style={{ height }} onMouseLeave={leave}>
+        {width > 0 && layers && (
+          <svg width={width} height={height} role="img" aria-label="The stock with the engine's forecast as a bell, the engine's number day by day, and what pushed it"
+            onMouseDown={down} onMouseMove={move} onMouseUp={up} onDoubleClick={undo} style={{ cursor: drag ? "ew-resize" : "crosshair" }}>
+            <defs><clipPath id="desk-ol-plot"><rect x={LABELS} y={0} width={plot} height={height} /></clipPath></defs>
+            {/* months and years */}
+            {ticks.map((tick) => (
+              <g key={tick.date}>
+                <line x1={x(tick.date)} x2={x(tick.date)} y1={6} y2={height - 18} stroke={palette.grid} strokeWidth={1} opacity={tick.major ? 1 : 0.55} />
+                {/* a label under the word "Today" would be unreadable: today's own line says where it is */}
+                {!(today < range.to && Math.abs(x(tick.date) - x(today)) < 50) && <text className="desk-axis-text" x={x(tick.date) + 4} y={height - 5}>{tick.label}</text>}
+              </g>
+            ))}
+            {/* the days ahead of today */}
+            {ahead && (
+              <g>
+                <rect x={todayX} y={4} width={Math.max(0, LABELS + plot - todayX)} height={height - 24} fill={palette.accent} fillOpacity={0.045} rx={6} />
+                {/* the road ahead: every dated event as a line; its words where the stretch ahead is wide enough to
+                    read them (the report's own always) */}
+                {file.ahead.filter((event) => event.date > today && event.date <= range.to).map((event, index) => {
+                  const at = x(event.date), report = event.kind === "report";
+                  const wide = LABELS + plot - todayX > 560;
+                  // the words go under the price, where the days ahead hold nothing else; one line each
+                  const top = engineTop + 12 + (wide ? (index % 16) * 13 : 0);
+                  const words = `${fmtDate(event.date, "short")} · ${event.label.replace(" (projected)", "")}`;
+                  const left = at - 4 - words.length * 6.1 > todayX;
+                  return (
+                    <g key={`${event.date}-${event.label}`}>
+                      <line x1={at} x2={at} y1={10} y2={height - 20} stroke={report ? palette.ink : palette.axis} strokeWidth={report ? 1.4 : 1} strokeDasharray={report ? undefined : "2 3"} opacity={report ? 1 : 0.7} />
+                      {(report || wide) && <text className={`desk-ol-ahead ${event.kind}`} x={left ? at - 4 : at + 4} y={top} textAnchor={left ? "end" : "start"}>{words}</text>}
+                    </g>
+                  );
+                })}
+              </g>
+            )}
+            <g clipPath="url(#desk-ol-plot)">
+              {/* the opening bell of each quarter in view: what was forecast at its start, with the price then running through it */}
+              {layers.bells.map((bell) => bell.paths && (
+                <g key={bell.end}>
+                  <path d={bell.paths.outer} fill={palette.accent} fillOpacity={0.05} stroke={palette.accent} strokeOpacity={0.3} strokeWidth={1} />
+                  <path d={bell.paths.middle} fill="none" stroke={palette.accent} strokeOpacity={0.45} strokeWidth={1} strokeDasharray="3 3" />
+                </g>
+              ))}
+              {/* the bell in focus */}
+              {layers.main && (
+                <g>
+                  <path d={layers.main.outer} fill={palette.accent} fillOpacity={0.11} stroke={palette.accent} strokeOpacity={0.55} strokeWidth={1} />
+                  <path d={layers.main.inner} fill={palette.accent} fillOpacity={0.16} />
+                  <path d={layers.main.middle} fill="none" stroke={palette.accent} strokeWidth={1.6} strokeDasharray="5 3" />
+                </g>
+              )}
+              {/* price */}
+              {layers.priceLine && <path d={layers.priceLine} fill="none" stroke={palette.ink} strokeWidth={1.6} strokeLinejoin="round" />}
+            </g>
+            {layers.main && focus && layers.main.last.x <= LABELS + plot + 1 && (layers.main.last.x - x(focus.date) > 240 ? (
+              <g className="desk-ol-bell-labels">
+                <text x={layers.main.last.x - 6} y={layers.main.last.o1 - 5} textAnchor="end">8 in 10 outcomes: {priceOf(focus.close * (1 + layers.main.end.outer[0]))} to {priceOf(focus.close * (1 + layers.main.end.outer[1]))}</text>
+                <text x={layers.main.last.x - 6} y={layers.main.last.middle - 5} textAnchor="end" className="middle">{pct0(focus.p)} up · middle {priceOf(focus.close * (1 + layers.main.end.middle))} ({fmtPct(layers.main.end.middle, 1)})</text>
+                <text x={layers.main.last.x - 6} y={layers.main.last.o0 + 13} textAnchor="end">half of them (darker): {priceOf(focus.close * (1 + layers.main.end.inner[0]))} to {priceOf(focus.close * (1 + layers.main.end.inner[1]))}</text>
+              </g>
+            ) : (
+              // a bell too narrow to carry its figures inside: one line above it; the band above the chart has the rest
+              <g className="desk-ol-bell-labels">
+                <text x={layers.main.last.x - 2} y={layers.main.last.o1 - 6} textAnchor="end" className="middle">{pct0(focus.p)} up · middle {priceOf(focus.close * (1 + layers.main.end.middle))}</text>
+              </g>
+            ))}
+            <text className="desk-ol-rowlabel" x={LABELS - 10} y={20} textAnchor="end">Price, with the forecast</text>
+            {live && shown.length > 0 && shown[shown.length - 1].date === bars[bars.length - 1]?.date && <text className="desk-axis-text" x={LABELS - 10} y={36} textAnchor="end">{`last ${fmtPrice(shown[shown.length - 1].close)}`}</text>}
+            {!live && focus && <text className="desk-axis-text" x={LABELS - 10} y={36} textAnchor="end">{`${fmtPrice(focus.close)} that day`}</text>}
+            <text className="desk-axis-text" x={LABELS - 10} y={52} textAnchor="end">ratio scale</text>
+            {/* reports and the report-day reaction */}
+            <text className="desk-ol-rowlabel" x={LABELS - 10} y={priceH + 22} textAnchor="end">Report-day reaction</text>
+            {reports.map((report) => {
+              const at = x(report.pub.slice(0, 10));
+              return (
+                <g key={report.end}>
+                  <line x1={at} x2={at} y1={10} y2={height - 20} stroke={palette.axis} strokeWidth={1} strokeDasharray="2 3" />
+                  <circle cx={at} cy={priceH + 18} r={5.5} fill={report.reaction === null ? palette.mid : report.reaction >= 0 ? palette.pos : palette.neg} stroke={palette.surface} strokeWidth={2}>
+                    <title>{`Quarter to ${fmtDate(report.end, "short")}, reported ${fmtDate(report.pub.slice(0, 10))}: the stock ${fmtPct(report.reaction, 1)} on the day beyond the S&P 500${report.landing === null ? "" : `; revenue ${fmtPct(report.landing, 1)} against the guided midpoint`}`}</title>
+                  </circle>
+                </g>
+              );
+            })}
+            {/* the engine's number, day by day */}
+            {forecast && (
+              <g>
+                <text className="desk-ol-rowlabel" x={LABELS - 10} y={engineTop + 14} textAnchor="end">Chance of a rise</text>
+                <text className="desk-axis-text" x={LABELS - 10} y={engineTop + 30} textAnchor="end">to the close after the report</text>
+                <text className="desk-axis-text" x={LABELS - 10} y={engineTop + 46} textAnchor="end">dashed: the report after it</text>
+                <text className="desk-axis-text" x={LABELS - 10} y={engineTop + 62} textAnchor="end">▲▼ what the stock then did</text>
+                <line x1={LABELS} x2={LABELS + plot} y1={chance(0.5)} y2={chance(0.5)} stroke={palette.axis} strokeWidth={1} />
+                <g clipPath="url(#desk-ol-plot)">
+                  {layers.engine.map((run, index) => (
+                    <rect key={index} x={run.x0} y={Math.min(chance(run.value), chance(0.5))} width={Math.max(0.6, run.x1 - run.x0 + 0.3)} height={Math.abs(chance(run.value) - chance(0.5))} fill={run.value >= 0.5 ? palette.pos : palette.neg} fillOpacity={0.28} />
+                  ))}
+                  {layers.engine.length > 0 && <path d={layers.engine.map((run, index) => `${index ? "L" : "M"}${run.x0.toFixed(1)},${chance(run.value).toFixed(1)}L${run.x1.toFixed(1)},${chance(run.value).toFixed(1)}`).join("")} fill="none" stroke={palette.ink} strokeWidth={1.4} />}
+                  {layers.reach2.length > 0 && <path d={layers.reach2.map((run, index) => `${index ? "L" : "M"}${run.x0.toFixed(1)},${chance(Math.min(Math.max(run.value, 0), 1)).toFixed(1)}L${run.x1.toFixed(1)},${chance(Math.min(Math.max(run.value, 0), 1)).toFixed(1)}`).join("")} fill="none" stroke={palette.axis} strokeWidth={1} strokeDasharray="3 3" />}
+                </g>
+                <text className="desk-axis-text" x={LABELS + 4} y={chance(0.5) - 3}>50%</text>
+                {/* what happened: the close after each report against the quarter's opening */}
+                {outcomes.map((quarter) => {
+                  const at = x(quarter.target), top = engineTop - 2;
+                  const called = quarter.opening ? (quarter.opening.p > 0.5) === quarter.rose : null;
+                  const shape = quarter.rose ? `M${at - 5},${top + 8}L${at + 5},${top + 8}L${at},${top}Z` : `M${at - 5},${top}L${at + 5},${top}L${at},${top + 8}Z`;
+                  return (
+                    <path key={quarter.end} d={shape} fill={called ? (quarter.rose ? palette.pos : palette.neg) : palette.surface} stroke={quarter.rose ? palette.pos : palette.neg} strokeWidth={1.5}>
+                      <title>{`Quarter to ${fmtDate(quarter.end, "short")}: ${quarter.opening ? `${pct0(quarter.opening.p)} at its opening on ${fmtDate(quarter.open, "short")}` : "no forecast at its opening"}; the stock closed ${fmtPct(quarter.change, 1)} after the report (${fmtDate(quarter.target, "short")})${called === null ? "" : called ? ": the forecast pointed that way" : ": the forecast pointed the other way"}`}</title>
+                    </path>
+                  );
+                })}
+              </g>
+            )}
+            {/* what pushed the number: one strip per family */}
+            {rows.map((row, index) => {
+              const top = stripsTop + index * rowH;
+              return (
+                <g key={row.family}>
+                  <text className="desk-ol-rowlabel" x={LABELS - 10} y={top + rowH / 2 + 3} textAnchor="end">{row.label}</text>
+                  <line x1={LABELS} x2={LABELS + plot} y1={top + rowH / 2 - 1} y2={top + rowH / 2 - 1} stroke={palette.grid} strokeWidth={1} strokeDasharray="1 4" />
+                  <g clipPath="url(#desk-ol-plot)">
+                    {(layers.strips[index] ?? []).map((run, at) => (
+                      <rect key={at} x={run.x0} y={top} width={Math.max(0.8, run.x1 - run.x0 + 0.3)} height={rowH - 3} fill={Math.abs(run.value) < 0.01 ? palette.mid : divergingColor(run.value, 0.4, palette)} fillOpacity={Math.abs(run.value) < 0.01 ? 0.45 : 1} />
+                    ))}
+                  </g>
+                </g>
+              );
+            })}
+            {/* the training stretch: no forecast is made there */}
+            {forecast && trainingEnd !== null && trainingEnd - LABELS > 2 && (
+              <g>
+                <rect x={LABELS} y={engineTop - 4} width={trainingEnd - LABELS} height={height - 20 - engineTop} fill={palette.grid} fillOpacity={0.5} />
+                {trainingEnd - LABELS > 330 && <text className="desk-axis-text" x={LABELS + (trainingEnd - LABELS) / 2} y={stripsTop + 4} textAnchor="middle">Training stretch: the signals' records are counted here; no forecast is made</text>}
+              </g>
+            )}
+            {/* today, and the day the page is read as of */}
+            {ahead && todayX >= LABELS && (
+              <g>
+                <line x1={todayX} x2={todayX} y1={4} y2={height - 18} stroke={palette.ink} strokeWidth={1} />
+                <text className="desk-ol-today" x={todayX - 5} y={height - 5} textAnchor="end">Today</text>
+              </g>
+            )}
+            {cursor !== null && <line x1={cursor} x2={cursor} y1={0} y2={height - 18} stroke={palette.accent} strokeWidth={2} />}
+            {hover && !drag && <line x1={hover.x} x2={hover.x} y1={4} y2={height - 18} stroke={palette.ink} strokeWidth={1} opacity={0.35} pointerEvents="none" />}
+            {drag && <rect x={Math.min(drag.from, drag.to)} y={4} width={Math.abs(drag.to - drag.from)} height={height - 24} fill={palette.accent} fillOpacity={0.16} stroke={palette.accent} strokeWidth={1} pointerEvents="none" />}
+          </svg>
+        )}
+        {read && hover && (
+          <div className="desk-tooltip" style={{ left: Math.min(Math.max(0, hover.x + 14), Math.max(0, width - 270)), top: Math.max(8, Math.min(hover.y - 12, height - 150)) }}>
+            <strong>{fmtDate(read.date)}</strong>
+            {read.future ? (
+              read.bell && read.close !== null ? (
+                <>
+                  <div className="row"><span>Middle of the bell</span><span>{priceOf(read.close * (1 + read.bell.middle))}</span></div>
+                  <div className="row"><span>Half of the outcomes</span><span>{priceOf(read.close * (1 + read.bell.inner[0]))} to {priceOf(read.close * (1 + read.bell.inner[1]))}</span></div>
+                  <div className="row"><span>8 in 10</span><span>{priceOf(read.close * (1 + read.bell.outer[0]))} to {priceOf(read.close * (1 + read.bell.outer[1]))}</span></div>
+                </>
+              ) : (
+                <div className="desk-muted" style={{ fontSize: 11.5 }}>Ahead of today</div>
+              )
+            ) : (
+              <>
+                {read.bar && <div className="row"><span>Close</span><span>{fmtPrice(read.bar.close)}</span></div>}
+                {read.row ? <div className="row"><span>Chance of a rise</span><span>{pct0(read.row.p)}</span></div> : forecast && <div className="desk-muted" style={{ fontSize: 11.5 }}>Training stretch: no forecast</div>}
+                {read.pushes.map((entry) => <div key={entry.label} className="row"><span>{entry.label}</span><span>{pushWords(entry.push)}</span></div>)}
+                {read.date >= floor && read.date < today && <div className="desk-muted" style={{ fontSize: 11.5 }}>Click to read the page as of this day · drag to zoom</div>}
+              </>
+            )}
+          </div>
+        )}
+      </div>
+      <Overview bars={bars} first={first} edge={edge} testFrom={forecast?.split.testFrom ?? null} range={range} onChange={(next) => { setRange(clamp(next)); setPreset(null); }} palette={palette} />
     </div>
   );
 }
@@ -499,14 +910,21 @@ export default function CompanyOutlookPage() {
   useDocumentTitle(company ? `${company.ticker} · Outlook` : "Outlook");
   const cik = company?.cik ?? 0;
   const outlook = trpc.desk.companyOutlook.useQuery({ cik }, { enabled: isAdmin && cik > 0, staleTime: 10 * 60_000 });
-  const history = trpc.prices.history.useQuery({ cik, range: "5Y" }, { enabled: isAdmin && cik > 0, staleTime: 5 * 60_000 });
+  const history = trpc.prices.history.useQuery({ cik, range: "ALL" }, { enabled: isAdmin && cik > 0, staleTime: 5 * 60_000 });
   const [filter, setFilter] = useState<LeanFilter>("all");
   const [opened, setOpened] = useState<Set<string>>(new Set());
   const scrollTo = useRef<string | null>(null);
   const file = outlook.data ?? null;
   const asked = params.get("asof");
-  const day = file && asked && /^\d{4}-\d{2}-\d{2}$/.test(asked) && asked < file.asOf && weekOf(file.strips.weeks, asked) >= 0 ? asked : (file?.asOf ?? "");
-  const bars = useMemo(() => (history.data?.bars ?? []).filter((bar) => bar.close !== null).map((bar) => ({ date: bar.date, close: bar.close as number })), [history.data]);
+  const day = file && asked && /^\d{4}-\d{2}-\d{2}$/.test(asked) && asked < file.asOf && asked >= asOfFloor(file) ? asked : (file?.asOf ?? "");
+  // the stored daily bars, carried on by the file's own closes where the file runs to a later session: the price line
+  // then always reaches the day the forecast is made from
+  const bars = useMemo(() => {
+    const stored = (history.data?.bars ?? []).filter((bar) => bar.close !== null).map((bar) => ({ date: bar.date, close: bar.close as number }));
+    const series = file?.forecast?.series;
+    const last = stored.length ? stored[stored.length - 1].date : "";
+    return series ? [...stored, ...series.dates.map((date, index) => ({ date, close: series.close[index] })).filter((bar) => bar.date > last)] : stored;
+  }, [history.data, file]);
 
   useEffect(() => {
     if (!scrollTo.current) return;
@@ -558,13 +976,13 @@ export default function CompanyOutlookPage() {
           <button type="button" className="desk-button" onClick={() => pickDay(null)}>Back to today</button>
         </div>
       )}
-      <TheCall file={file} open={open} live={live} />
+      <TheForecast file={file} day={day} live={live} onOpen={openThesis} />
       <Card
         title="Through time"
-        subtitle="The stock, its reports, and how each family of theses leaned week by week. Click a week to read the page as of then."
-        action={<span className="desk-legend"><span><span className="desk-swatch" style={{ background: palette.pos }} />For</span><span><span className="desk-swatch" style={{ background: palette.neg }} />Against</span><span><span className="desk-swatch" style={{ background: palette.mid }} />Neutral</span><span className="desk-muted">blank: nothing known</span></span>}
+        subtitle="The stock with the forecast drawn over it as a bell: the bands hold half and 8 in 10 of the outcomes, leaning by the engine's number. Under it the number day by day, and what pushed it. Each past quarter keeps the bell of its opening day, with the price that followed running through it. Click a day to read the page as of then; drag across the chart to zoom."
+        action={<span className="desk-legend"><span><span className="desk-swatch" style={{ background: palette.pos }} />Pushes the number up</span><span><span className="desk-swatch" style={{ background: palette.neg }} />Pushes it down</span><span><span className="desk-swatch" style={{ background: palette.mid }} />Votes, no weight yet</span><span className="desk-muted">blank: no vote</span></span>}
       >
-        {history.isLoading ? <Shimmer height={380} /> : <Timeline file={file} bars={bars} day={day} onPick={pickDay} palette={palette} />}
+        {history.isLoading ? <Shimmer height={460} /> : <Timeline key={file.builtAt} file={file} bars={bars} day={day} onPick={pickDay} palette={palette} />}
       </Card>
       <div className="desk-ol-board-head">
         <div>

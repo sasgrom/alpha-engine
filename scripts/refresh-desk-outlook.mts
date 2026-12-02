@@ -43,7 +43,9 @@ try {
   const detail = error as { stderr?: string; message: string };
   console.error(`The linked series were not rebuilt: ${(detail.stderr || detail.message).trim().split("\n").slice(-2).join(" | ")}`);
 }
-for (const name of readdirSync(companies).filter((entry) => entry.endsWith(".json")).sort()) {
+// a file whose name starts with an underscore is not a company's (the lab's thesis list that needs no company
+// knowledge, _generic.json): it has no ticker and nothing to build
+for (const name of readdirSync(companies).filter((entry) => entry.endsWith(".json") && !entry.startsWith("_")).sort()) {
   const spec = JSON.parse(readFileSync(path.join(companies, name), "utf8")) as { ticker: string; cik: number };
   try {
     tsx(path.join(lab, "src/outlook/export_signals.mts"), [String(spec.cik)]);

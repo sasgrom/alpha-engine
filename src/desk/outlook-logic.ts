@@ -3,7 +3,7 @@
  * and the counts per stage. The file holds every observation with the day it was public, so the page can show itself
  * as it would have read on any earlier day.
  */
-import { OUTLOOK_STAGES, type CompanyOutlook, type OutlookCallBlock, type OutlookCallKey, type OutlookCallRecord, type OutlookEntry, type OutlookReport, type OutlookStage, type OutlookThesis } from "@contracts/company-outlook";
+import { OUTLOOK_STAGES, type CompanyOutlook, type OutlookEntry, type OutlookForecast, type OutlookForecastQuarter, type OutlookReport, type OutlookStage, type OutlookThesis } from "@contracts/company-outlook";
 
 export type Lean = "for" | "against" | "neutral" | "todo" | "none";
 export const LEAN_WORDS: Record<Lean, string> = { for: "For", against: "Against", neutral: "Neutral", todo: "To do", none: "No reading" };
@@ -68,41 +68,105 @@ export function strongestVerdict(thesis: OutlookThesis): string {
   return verdicts.reduce((best, verdict) => (VERDICT_ORDER.indexOf(verdict) >= 0 && (VERDICT_ORDER.indexOf(best) < 0 || VERDICT_ORDER.indexOf(verdict) < VERDICT_ORDER.indexOf(best)) ? verdict : best));
 }
 
-/** The strip column of a day: the last week on or before it; -1 before the first week. */
-export function weekOf(weeks: string[], day: string): number {
-  let index = -1;
-  for (let i = 0; i < weeks.length; i++) if (weeks[i] <= day) index = i;
-  return index;
-}
-
 /** Days from one ISO date to another (b minus a). */
 export function daysFrom(a: string, b: string): number {
   return Math.round((Date.parse(`${b.slice(0, 10)}T00:00:00Z`) - Date.parse(`${a.slice(0, 10)}T00:00:00Z`)) / 86_400_000);
 }
 
 // ---------------------------------------------------------------------------
-// the call: the probability engine's record in words
+// the forecast: the engine's number on a day, the bell it draws, and the timeline's zoom
 // ---------------------------------------------------------------------------
-export type CallStanding = "better" | "edge" | "no" | "few";
-/** Fewer scored past calls than this cannot be judged. */
-export const CALL_MIN_REPORTS = 20;
 
-/** How a call's walk-forward record at this company reads against the company's plain rate. "Better" needs both a
- * better score and a control of 5% or less; a better score alone is "edge". The company's own record is the only judge:
- * the rule's runs on other companies do not enter (owner, 2026-12-02). */
-export function callStanding(record: OutlookCallRecord): { kind: CallStanding; words: string } {
-  if (record.reports < CALL_MIN_REPORTS || record.skill === null || record.skill === undefined) {
-    return { kind: "few", words: record.reports > 0 ? `too few past calls to judge (${record.reports})` : "no past calls yet" };
-  }
-  const control = record.control?.asGood;
-  if (record.skill > 0 && control !== null && control !== undefined && control <= 0.05) return { kind: "better", words: "better than the plain rate" };
-  if (record.skill > 0) return { kind: "edge", words: "ahead of the plain rate, within what chance does" };
-  return { kind: "no", words: "no better than the plain rate" };
+/** A day `n` days after an ISO date. */
+export function addDays(day: string, n: number): string {
+  return new Date(Date.parse(`${day.slice(0, 10)}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
 }
 
-/** A vote in log-odds as the factor it puts on the odds: 0.405 is 1.5 times. */
-export function oddsFactor(vote: number): number {
-  return Math.exp(vote);
+/** The standard normal quantile (Acklam's rational approximation, good to about nine digits). */
+export function normalQuantile(p: number): number {
+  const a = [-39.69683028665376, 220.9460984245205, -275.9285104469687, 138.357751867269, -30.66479806614716, 2.506628277459239];
+  const b = [-54.47609879822406, 161.5858368580409, -155.6989798598866, 66.80131188771972, -13.28068155288572];
+  const c = [-0.007784894002430293, -0.3223964580411365, -2.400758277161838, -2.549732539343734, 4.374664141464968, 2.938163982698783];
+  const d = [0.007784695709041462, 0.3224671290700398, 2.445134137142996, 3.754408661907416];
+  const x = Math.min(Math.max(p, 1e-9), 1 - 1e-9);
+  if (x < 0.02425) {
+    const q = Math.sqrt(-2 * Math.log(x));
+    return (((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) / ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1);
+  }
+  if (x > 1 - 0.02425) {
+    const q = Math.sqrt(-2 * Math.log(1 - x));
+    return -(((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) / ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1);
+  }
+  const q = x - 0.5, r = q * q;
+  return ((((((a[0] * r + a[1]) * r + a[2]) * r + a[3]) * r + a[4]) * r + a[5]) * q) / (((((b[0] * r + b[1]) * r + b[2]) * r + b[3]) * r + b[4]) * r + 1);
+}
+
+/** The bands of the bell, in widths of the bell: half of the outcomes, and 8 in 10 (the lab rule's own figures). */
+export const BELL_INNER = 0.6745;
+export const BELL_OUTER = 1.2816;
+
+export interface Bell { middle: number; inner: [number, number]; outer: [number, number] }
+
+/**
+ * The bell `days` calendar days after its anchor, on the way to a target `total` days out, as returns against the
+ * anchor's close. The width is the options' own (iv by the year, growing with the square root of time, the company
+ * page's rule); the lean is the engine's: at the target the share `p` of the bell lies above the anchor's close, and
+ * on the way the middle is reached in proportion to the days gone. (Lab: src/outlook/engine_note.py, point 8.)
+ */
+export function bellAt(p: number, iv: number, days: number, total: number): Bell {
+  const gone = Math.max(0, days);
+  const sd = iv * Math.sqrt(gone / 365);
+  const centre = total > 0 ? iv * Math.sqrt(total / 365) * normalQuantile(p) * (gone / total) : 0;
+  const at = (z: number) => Math.exp(centre + z * sd) - 1;
+  return { middle: at(0), inner: [at(-BELL_INNER), at(BELL_INNER)], outer: [at(-BELL_OUTER), at(BELL_OUTER)] };
+}
+
+export interface ForecastDay { index: number; date: string; quarter: string; p: number; p2: number | null; iv: number | null; close: number }
+
+/** The engine's forecast as it stood at the close of `day`: the last session of the series on or before it; null
+ * before the first forecast (the training stretch). */
+export function forecastOn(forecast: OutlookForecast, day: string): ForecastDay | null {
+  const dates = forecast.series.dates;
+  let low = 0, high = dates.length - 1, index = -1;
+  while (low <= high) {
+    const mid = (low + high) >> 1;
+    if (dates[mid] <= day) { index = mid; low = mid + 1; } else high = mid - 1;
+  }
+  if (index < 0) return null;
+  const series = forecast.series;
+  return { index, date: dates[index], quarter: series.quarter[index], p: series.p[index], p2: series.p2[index], iv: series.iv[index], close: series.close[index] };
+}
+
+/** The forecast quarter a day falls in: the one whose stretch holds it, else null. */
+export function forecastQuarterOn(forecast: OutlookForecast, day: string): OutlookForecastQuarter | null {
+  const row = forecastOn(forecast, day);
+  return row ? (forecast.quarters.find((quarter) => quarter.end === row.quarter) ?? null) : null;
+}
+
+/** What followed a past day's forecast: the stock's move from that day's close to the close after the report, and
+ * where it fell against the bell drawn that day. Null while the quarter is open or the closes are not in the series. */
+export function forecastOutcome(forecast: OutlookForecast, day: string): { target: string; change: number; rose: boolean; inInner: boolean | null; inOuter: boolean | null } | null {
+  const row = forecastOn(forecast, day);
+  const quarter = row && forecast.quarters.find((entry) => entry.end === row.quarter);
+  if (!row || !quarter || quarter.rose === null) return null;
+  const at = forecast.series.dates.indexOf(quarter.target);
+  if (at < 0) return null;
+  const change = forecast.series.close[at] / row.close - 1;
+  const total = daysFrom(row.date, quarter.target);
+  const bell = row.iv ? bellAt(row.p, row.iv, total, total) : null;
+  const within = (band: [number, number]) => change >= band[0] && change <= band[1];
+  return { target: quarter.target, change, rose: change > 0, inInner: bell ? within(bell.inner) : null, inOuter: bell ? within(bell.outer) : null };
+}
+
+/** A push in log-odds as the factor it puts on the odds: 0.405 is 1.5 times. */
+export function oddsFactor(push: number): number {
+  return Math.exp(push);
+}
+
+/** A push in words: "raises the odds 1.61 times", "lowers the odds 1.28 times"; null for a push too small to say. */
+export function pushWords(push: number): string | null {
+  if (Math.abs(push) < 0.005) return null;
+  return `${push > 0 ? "raises" : "lowers"} the odds ${Math.exp(Math.abs(push)).toFixed(2)} times`;
 }
 
 /** A probability as a whole percentage. */
@@ -110,7 +174,34 @@ export function pct0(value: number): string {
   return `${Math.round(value * 100)}%`;
 }
 
-/** The call the rule made before the report of the quarter ending `end`, with what happened; null when it made none. */
-export function pastCallFor(block: OutlookCallBlock, end: string, key: OutlookCallKey): { p: number; start: number; y: 0 | 1 | null } | null {
-  return block.past.find((row) => row.end === end)?.[key] ?? null;
+/** The first day the page can be read as of: the first forecast, or the first report where there is no engine. */
+export function asOfFloor(file: CompanyOutlook): string {
+  return file.forecast?.split.testFrom ?? file.reports[0]?.pub.slice(0, 10) ?? file.asOf;
+}
+
+export type ZoomPreset = "quarter" | "ytd" | "1y" | "3y" | "all";
+export const ZOOM_PRESETS: { value: ZoomPreset; label: string }[] = [{ value: "quarter", label: "This quarter" }, { value: "ytd", label: "Year to date" }, { value: "1y", label: "1 year" }, { value: "3y", label: "3 years" }, { value: "all", label: "All" }];
+
+/** The stretch of days a zoom preset shows. Every preset runs to `edge`, a little past the forecast's target, so the
+ * bell ahead is always in view; `first` is the first day with a price, `quarterOpen` the opening of the open quarter. */
+export function zoomRange(preset: ZoomPreset, at: { today: string; edge: string; first: string; quarterOpen: string }): { from: string; to: string } {
+  const from = preset === "quarter" ? addDays(at.quarterOpen, -7) : preset === "ytd" ? `${at.today.slice(0, 4)}-01-01` : preset === "1y" ? addDays(at.today, -365) : preset === "3y" ? addDays(at.today, -3 * 365) : at.first;
+  return { from: from < at.first ? at.first : from, to: at.edge };
+}
+
+/** The stretch that shows one forecast quarter whole: from a week before its opening to two weeks after its target. */
+export function quarterRange(quarter: OutlookForecastQuarter): { from: string; to: string } {
+  return { from: addDays(quarter.open, -7), to: addDays(quarter.target, 14) };
+}
+
+/** Runs of equal values in a column between two indices (inclusive): [first index, last index, value]. The strips and
+ * the engine's line change only when a vote changes, so a run is drawn as one mark. */
+export function runs<T>(values: T[], from: number, to: number): [number, number, T][] {
+  const out: [number, number, T][] = [];
+  for (let i = Math.max(0, from); i <= Math.min(values.length - 1, to); i++) {
+    const last = out[out.length - 1];
+    if (last && last[2] === values[i]) last[1] = i;
+    else out.push([i, i, values[i]]);
+  }
+  return out;
 }
