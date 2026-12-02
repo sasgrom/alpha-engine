@@ -19,7 +19,7 @@ import { useDesk, useDocumentTitle } from "../../context";
 import { findCompany, useDeskSnapshot } from "../../data";
 import { DevNotes } from "../../DevNotes";
 import { fmtCap, fmtDate, fmtPct, fmtPrice } from "../../format";
-import { LEAN_WORDS, STAGE_WORDS, ZOOM_PRESETS, addDays, asOfFloor, bellAt, daysFrom, forecastOn, forecastOutcome, forecastQuarterOn, leanOf, pastCalls, pct0, pushWords, quarterOpenOn, quarterRange, readingOn, runs, stageCounts, strongestVerdict, zoomRange, type Lean, type ZoomPreset } from "../../outlook-logic";
+import { LEAN_WORDS, STAGE_WORDS, ZOOM_PRESETS, addDays, asOfFloor, bellOf, daysFrom, forecastOn, forecastOutcome, forecastQuarterOn, leanOf, pastCalls, pct0, pushWords, quarterOpenOn, quarterRange, readingOn, runs, stageCounts, strongestVerdict, zoomRange, type BellSource, type Lean, type ZoomPreset } from "../../outlook-logic";
 import { CompanyViews } from "./ViewSwitch";
 import "./Outlook.css";
 
@@ -103,8 +103,15 @@ function TheForecast({ file, day, live, onOpen }: { file: CompanyOutlook; day: s
   const p = live ? (now?.p ?? null) : (row?.p ?? null);
   const p2 = live ? (now?.p2 ?? null) : (row?.p2 ?? null);
   const close = live ? (now?.close ?? null) : (row?.close ?? null);
-  const iv = live ? (now?.iv ?? null) : (row?.iv ?? null);
-  const bell = live ? (now && now.middle !== null && now.inner && now.outer ? { middle: now.middle, inner: now.inner, outer: now.outer } : null) : row && row.iv && total > 0 ? bellAt(row.p, row.iv, total, total) : null;
+  const twoSided = forecast.bell.kind !== "options";
+  // the day's yardstick behind the bell drawn: the options' width, or the stock's own volatility
+  const scale = live ? (twoSided ? (now?.scale ?? null) : (now?.iv ?? null)) : row ? (row.bands ? row.scale : row.iv) : null;
+  const bell = live ? (now && now.middle !== null && now.inner && now.outer ? { middle: now.middle, inner: now.inner, outer: now.outer } : null) : row && total > 0 ? bellOf(row, total, total) : null;
+  const yard = forecast.bell.yard === "options" ? "the options' width" : "the stock's own volatility";
+  const bellWords = twoSided
+    ? `Each side is as large as ${file.ticker}'s own rises and falls have been, measured against ${yard} of their day${scale ? ` (now ${(scale * 100).toFixed(0)}% a year)` : ""}. The engine's share of the bell lies above the close.`
+    : `The width is ${live && now?.ivSource !== "options" ? "the stock's own volatility" : "the options' own"}${scale ? ` (${(scale * 100).toFixed(0)}% a year)` : ""}, the same on both sides; the lean is the engine's.`;
+  const waiting = record.candidates ?? [];
   const pushes = (live ? (now?.families ?? []) : row ? forecast.families.map((family) => ({ family, push: forecast.series.push[family]?.[row.index] ?? 0, voting: forecast.series.voting[family]?.[row.index] ?? 0 })) : [])
     .filter((entry) => entry.voting > 0)
     .sort((a, b) => Math.abs(b.push) - Math.abs(a.push));
@@ -153,7 +160,7 @@ function TheForecast({ file, day, live, onOpen }: { file: CompanyOutlook; day: s
                   <div><dt>Half of the outcomes</dt><dd>{priceOf(close * (1 + bell.inner[0]))} to {priceOf(close * (1 + bell.inner[1]))}<em>{fmtPct(bell.inner[0], 0)} to {fmtPct(bell.inner[1], 0)}</em></dd></div>
                   <div><dt>8 in 10</dt><dd>{priceOf(close * (1 + bell.outer[0]))} to {priceOf(close * (1 + bell.outer[1]))}<em>{fmtPct(bell.outer[0], 0)} to {fmtPct(bell.outer[1], 0)}</em></dd></div>
                 </dl>
-                <p className="desk-muted">The width is {live && now?.ivSource !== "options" ? "the stock's own volatility" : "the options' own"}{iv ? ` (${(iv * 100).toFixed(0)}% a year)` : ""}; the lean is the engine's.{record.bands.inner !== null && record.bands.outer !== null ? ` In the test quarters the half band held the close ${pct0(record.bands.inner)} of the time and the 8-in-10 band ${pct0(record.bands.outer)}.` : ""}</p>
+                <p className="desk-muted">{bellWords}{record.bands.inner !== null && record.bands.outer !== null ? ` In the test quarters the half band held the close ${pct0(record.bands.inner)} of the time and the 8-in-10 band ${pct0(record.bands.outer)}.` : ""}</p>
               </>
             ) : (
               <p className="desk-muted">No width is held for that day.</p>
@@ -179,6 +186,9 @@ function TheForecast({ file, day, live, onOpen }: { file: CompanyOutlook; day: s
               <li>Tested on the {split.test} quarters since {fmtDate(split.testFrom)}, one forecast a week: it pointed the right way in <strong>{weekly.right ?? 0} of {weekly.pointed ?? 0}</strong>{weekly.rightShare != null ? ` (${pct0(weekly.rightShare)})` : ""}.</li>
               <li>Mean squared miss {(weekly.miss ?? 0).toFixed(3)} against 0.250 for a coin{record.control.asGood === null ? "" : `; ${pct0(record.control.asGood)} of ${record.control.shifts} time shifts of the votes do as well`}.</li>
               <li>At the opening of each quarter: right in {record.opening.right ?? 0} of {record.opening.pointed ?? 0}.{weekly.lean && weekly.lean.n > 0 ? ` Leaning ten points or more: ${weekly.lean.right} of ${weekly.lean.n} went that way.` : ""}</li>
+              {waiting.length > 0 && record.withCandidates && (
+                <li>{waiting.length === 1 ? "One candidate does" : `${waiting.length} candidates do`} not vote yet ({waiting.map((row) => row.id).join(", ")}): written after the first run, {waiting.length === 1 ? "it votes" : "they vote"} from the first report after {fmtDate(waiting[0].written, "short")}. With {waiting.length === 1 ? "it" : "them"} voting from the start: right in {record.withCandidates.weekly.right ?? 0} of {record.withCandidates.weekly.pointed ?? 0}.</li>
+              )}
             </ul>
           </div>
         </div>
@@ -188,7 +198,8 @@ function TheForecast({ file, day, live, onOpen }: { file: CompanyOutlook; day: s
           <p>
             Each signal votes up or down for the stock. Its record is counted as the note counts it: <strong>e+</strong> is the share of the falls before which it had said up, <strong>e−</strong> the share of the rises before which it had said down.
             The counts come from the {split.train} training quarters ({fmtDate(split.trainFrom)} to {fmtDate(split.trainTo)}) and are updated after every report since, {split.test} so far. The number starts at 50% and each vote moves it by what its record is worth;
-            a signal that repeats another counts less (k). A signal whose record runs against its own statement pushes the other way: that marks a thesis to correct.
+            a signal that repeats another counts less (k). Where the stock has more often gone the other way after a signal's readings, its vote pushes the other way, and the table says so.
+            A thesis written after the engine's first run is a candidate: its record is counted and shown, and it votes from the first quarter that opens after the day it was written.
           </p>
           <div className="desk-ol-fc-table">
             <table>
@@ -200,14 +211,18 @@ function TheForecast({ file, day, live, onOpen }: { file: CompanyOutlook; day: s
                   const against = voter.vote !== 0 && voter.vote * voter.push < 0 && Math.abs(voter.push) >= 0.05;
                   const quarters = (count: number, one: string) => `${count.toFixed(0)} ${one}${count.toFixed(0) === "1" ? "" : "s"}`;
                   return (
-                    <tr key={voter.id} className={voter.vote === 0 ? "quiet" : undefined}>
+                    <tr key={voter.id} className={voter.vote === 0 || voter.candidate ? "quiet" : undefined}>
                       <td><button type="button" onClick={() => onOpen(voter.id)}>{voter.id}</button><span>{titles.get(voter.id) ?? ""}</span><em>{labels.get(voter.family) ?? voter.family}</em></td>
                       <td className={voter.vote > 0 ? "up" : voter.vote < 0 ? "down" : undefined}>{voter.vote > 0 ? "up" : voter.vote < 0 ? "down" : "—"}</td>
                       <td>{pct0(voter.ePlus)}</td>
                       <td>{pct0(voter.eMinus)}</td>
                       <td>{quarters(voter.fell, "fall")} · {quarters(voter.rose, "rise")}</td>
                       <td>{voter.k.toFixed(1)}</td>
-                      <td>{words ?? "—"}{against && <em className="against">against its own statement</em>}</td>
+                      <td>
+                        {voter.candidate
+                          ? <>candidate<em>written {fmtDate(voter.written ?? null, "short")}; voting, it {voter.wouldPush !== undefined && pushWords(voter.wouldPush) ? `would ${pushWords(voter.wouldPush)!.replace("raises", "raise").replace("lowers", "lower")}` : "would move nothing"}</em></>
+                          : <>{words ?? "—"}{against && <em className="against">the stock went the other way</em>}</>}
+                      </td>
                       <td>{voter.tested.votes > 0 ? `${voter.tested.right} of ${voter.tested.votes}` : "—"}</td>
                     </tr>
                   );
@@ -217,6 +232,28 @@ function TheForecast({ file, day, live, onOpen }: { file: CompanyOutlook; day: s
           </div>
           <p><strong>For the report after next</strong> (the longer reach): {scoreWords(record.reach2)}</p>
           {record.withoutFundamentals && <p><strong>Without the fundamentals engine's vote</strong>: {scoreWords(record.withoutFundamentals)}</p>}
+          {record.withCandidates && waiting.length > 0 && (
+            <p>
+              <strong>With the {waiting.length === 1 ? "candidate" : `${waiting.length} candidates`} voting from the start</strong>: {scoreWords(record.withCandidates)}{" "}
+              Each alone beside the others: {waiting.map((row) => `${row.id} right in ${row.weekly.right ?? 0} of ${row.weekly.pointed ?? 0} (miss ${(row.weekly.miss ?? 0).toFixed(3)})`).join("; ")}.
+            </p>
+          )}
+          <div className="desk-ol-fc-table desk-ol-fc-bells">
+            <table>
+              <thead><tr><th>The bell, over the {record.bands.cases} weekly forecasts of the test quarters</th><th>Half band held</th><th>8-in-10 band held</th><th>Without the engine's lean</th><th>Off its claims by</th></tr></thead>
+              <tbody>
+                {record.bells.map((row) => (
+                  <tr key={row.bell} className={row.chosen ? undefined : "quiet"}>
+                    <td>{row.words.charAt(0).toUpperCase() + row.words.slice(1)}{row.chosen && <em>drawn on the page: the closest to its claims</em>}</td>
+                    <td>{pct0(row.inner)}</td>
+                    <td>{pct0(row.outer)}</td>
+                    <td>{pct0(row.plainInner)} and {pct0(row.plainOuter)}</td>
+                    <td>{Math.round(row.gap * 100)} points</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
           <p className="desk-muted">"In the test" counts the weekly forecasts of the test quarters in which the signal voted with some weight, and how often its push pointed the way the stock went.</p>
         </div>
       )}
@@ -233,17 +270,18 @@ const MIN_SPAN = 14;
 type Range = { from: string; to: string };
 
 /** The bell from an anchor (a day's close) to its target, as paths in the chart's own space. */
-function bellPaths(anchor: { date: string; close: number; target: string; p: number; iv: number }, xt: (ms: number) => number, y: (price: number) => number) {
+function bellPaths(anchor: { date: string; close: number; target: string } & BellSource, xt: (ms: number) => number, y: (price: number) => number) {
   const total = daysFrom(anchor.date, anchor.target);
-  if (total <= 0) return null;
+  const end = total > 0 ? bellOf(anchor, total, total) : null;
+  if (!end) return null;
   const steps = Math.min(36, Math.max(6, Math.round(total / 3)));
   const points = Array.from({ length: steps + 1 }, (_, index) => {
     const days = (total * index) / steps;
-    const bell = bellAt(anchor.p, anchor.iv, days, total);
+    const bell = bellOf(anchor, days, total)!;
     return { x: xt(time(anchor.date) + days * DAY), middle: y(anchor.close * (1 + bell.middle)), i0: y(anchor.close * (1 + bell.inner[0])), i1: y(anchor.close * (1 + bell.inner[1])), o0: y(anchor.close * (1 + bell.outer[0])), o1: y(anchor.close * (1 + bell.outer[1])) };
   });
   const band = (low: "i0" | "o0", high: "i1" | "o1") => `M${points.map((point) => `${point.x.toFixed(1)},${point[high].toFixed(1)}`).join("L")}L${[...points].reverse().map((point) => `${point.x.toFixed(1)},${point[low].toFixed(1)}`).join("L")}Z`;
-  return { outer: band("o0", "o1"), inner: band("i0", "i1"), middle: `M${points.map((point) => `${point.x.toFixed(1)},${point.middle.toFixed(1)}`).join("L")}`, last: points[steps], end: bellAt(anchor.p, anchor.iv, total, total) };
+  return { outer: band("o0", "o1"), inner: band("i0", "i1"), middle: `M${points.map((point) => `${point.x.toFixed(1)},${point.middle.toFixed(1)}`).join("L")}`, last: points[steps], end };
 }
 
 /** The whole history in one thin strip, with the window the chart shows: drag the window to move it, its edges to
@@ -381,16 +419,16 @@ function Timeline({ file, bars, day, onPick, palette }: { file: CompanyOutlook; 
     if (!forecast) return null;
     if (live) {
       const now = forecast.now;
-      return now && now.iv ? { date: now.priceDay, close: closes.get(now.priceDay) ?? now.close, target: now.target, p: now.p, iv: now.iv } : null;
+      return now && (now.bands ? now.scale : now.iv) ? { date: now.priceDay, close: closes.get(now.priceDay) ?? now.close, target: now.target, p: now.p, iv: now.iv, scale: now.scale, bands: now.bands } : null;
     }
     const row = forecastOn(forecast, day);
     const quarter = row && forecast.quarters.find((entry) => entry.end === row.quarter);
-    return row && quarter && row.iv ? { date: row.date, close: closes.get(row.date) ?? row.close, target: quarter.target, p: row.p, iv: row.iv } : null;
+    return row && quarter && (row.bands ? row.scale : row.iv) ? { date: row.date, close: closes.get(row.date) ?? row.close, target: quarter.target, p: row.p, iv: row.iv, scale: row.scale, bands: row.bands } : null;
   }, [forecast, live, day, closes]);
   // the opening bell of each quarter in view, while few enough are in view to read them
   const openings = useMemo(() => {
-    const inView = quarters.filter((quarter) => quarter.opening && quarter.opening.iv && quarter.open <= range.to && quarter.target >= range.from);
-    return inView.length <= 8 ? inView.map((quarter) => ({ end: quarter.end, date: quarter.open, close: closes.get(quarter.open) ?? quarter.opening!.close, target: quarter.target, p: quarter.opening!.p, iv: quarter.opening!.iv! })) : [];
+    const inView = quarters.filter((quarter) => quarter.opening && (quarter.opening.bands ? quarter.opening.scale : quarter.opening.iv) && quarter.open <= range.to && quarter.target >= range.from);
+    return inView.length <= 8 ? inView.map((quarter) => ({ end: quarter.end, date: quarter.open, close: closes.get(quarter.open) ?? quarter.opening!.close, target: quarter.target, p: quarter.opening!.p, iv: quarter.opening!.iv, scale: quarter.opening!.scale, bands: quarter.opening!.bands })) : [];
   }, [quarters, range, closes]);
 
   const y = useMemo(() => {
@@ -399,7 +437,8 @@ function Timeline({ file, bars, day, onPick, palette }: { file: CompanyOutlook; 
     for (const bell of [...openings, ...(focus && focus.date <= range.to && focus.target >= range.from ? [focus] : [])]) {
       const total = daysFrom(bell.date, bell.target);
       if (total <= 0) continue;
-      const end = bellAt(bell.p, bell.iv, total, total);
+      const end = bellOf(bell, total, total);
+      if (!end) continue;
       values.push(bell.close * (1 + end.outer[0]), bell.close * (1 + end.outer[1]));
     }
     if (!values.length) return () => priceH / 2;
@@ -513,7 +552,7 @@ function Timeline({ file, bars, day, onPick, palette }: { file: CompanyOutlook; 
     if (date > today) {
       if (!focus || date > focus.target || !live) return { date, future: true as const, bell: null, close: null };
       const total = daysFrom(focus.date, focus.target);
-      return { date, future: true as const, bell: bellAt(focus.p, focus.iv, daysFrom(focus.date, date), total), close: focus.close };
+      return { date, future: true as const, bell: bellOf(focus, daysFrom(focus.date, date), total), close: focus.close };
     }
     let bar: { date: string; close: number } | null = null;
     for (const entry of shown) { if (entry.date <= date) bar = entry; else break; }
@@ -742,7 +781,7 @@ function ThesisCard({ thesis, entry, file, open, onToggle, live }: { thesis: Out
     <article id={`thesis-${thesis.id}`} className={`desk-ol-card ${lean}${open ? " open" : ""}`}>
       <button type="button" className="desk-ol-card-head" aria-expanded={open} onClick={onToggle}>
         <LeanMark lean={lean} />
-        <span className="desk-ol-card-title"><span className="desk-ol-id">{thesis.id}</span>{thesis.title}{thesis.round === 2 && <span className="desk-ol-round">corrects {thesis.corrects}</span>}</span>
+        <span className="desk-ol-card-title"><span className="desk-ol-id">{thesis.id}</span>{thesis.title}{(thesis.round ?? 1) >= 2 && <span className="desk-ol-round">corrects {thesis.corrects}{thesis.writtenAt ? ` · candidate since ${fmtDate(thesis.writtenAt, "short")}` : ""}</span>}</span>
         {open ? <ChevronDown size={16} aria-hidden="true" /> : <ChevronRight size={16} aria-hidden="true" />}
       </button>
       <p className="desk-ol-sentence">
@@ -963,7 +1002,7 @@ export default function CompanyOutlookPage() {
   const openThesis = (id: string) => { setFilter("all"); setOpened((current) => new Set(current).add(id)); scrollTo.current = id; };
   const toggle = (id: string) => setOpened((current) => { const copy = new Set(current); if (copy.has(id)) copy.delete(id); else copy.add(id); return copy; });
   const allOpen = opened.size >= file.theses.length;
-  const corrected = file.theses.filter((thesis) => thesis.round === 2).length;
+  const corrected = file.theses.filter((thesis) => (thesis.round ?? 1) >= 2).length;
   const todo = file.theses.filter((thesis) => thesis.todo);
   const ledger = (file.ledger ?? []).length > 0;
 

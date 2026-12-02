@@ -1957,3 +1957,36 @@ estimates source I had made no recommendation. Design record: `docs/desk/COMPANY
   its run: a bell width from the company's own past moves; the theses whose record runs against their statement
   (B8, B9, M15, B2). Still open: the reading of AMD's backfilled headlines (owner's Haiku session), the Sunday
   `std-insiders-db-load` error of 2026-11-29, CVX and JPM.
+
+## 357. Company Outlook: the two-sided bell (rule n2), four corrected theses, and candidates (rule n3) (2026-12-02)
+
+- **Owner (2026-12-02):** "go ahead with both, describe the set-up first" (the bell's width from the company's own
+  past moves; the four theses whose record ran the other way). The set-up was described to the owner before any run.
+  Design record: `docs/desk/COMPANY_OUTLOOK.md` section 11.
+- **Rule n2, the bell** (lab 003ad4d, before its run): the engine's share of the bell lies above the close, and each
+  side is as large as the company's own past rises and falls, in widths of their day; learned on the training
+  quarters, updated after every report. Over AMD's 182 weekly test forecasts the bands held 45% and 66% for the
+  options' bell of n1, 44% and 71% for the two-sided bell on the options' width, 45% and 74% for the two-sided bell on
+  the stock's own volatility (47% and 80% without the engine's lean). By the rule the last is drawn. Today it is wide
+  (AMD's last 63 sessions: 92% a year against 63% priced by options): middle $530, half $406 to $677, 8 in 10 $297 to
+  $889 for the close of about 2027-02-03.
+- **Four corrected theses** (lab `companies/AMD.json`, round 3): B10 corrects B8 (a stretched multiple reads growth
+  speeding up or slowing), B11 corrects B9 (the mix between Embedded and Gaming; segment tables of 11 releases show
+  Embedded's operating income at 39% to 52% of its revenue and Gaming's at 3% to 18%), R8 corrects B2 (non-GAAP gross
+  margin against its guided figure, read from each release's table), M16 corrects M15 (the skew at its extremes only,
+  the other way round). None beats its control on its own outcome. Voting at once they took the weekly record from 106
+  right of 182 (miss 0.2483) to 90 of 182 (0.2716); alone beside the others: B10 96, B11 102, R8 96, M16 108.
+- **Rule n3, candidates** (lab eac16bc, before its run; made after the run of n2 for the reason it gave, and as the
+  owner had been told: they "count from the February 2 report on"): a thesis written after the engine's first run is
+  counted and shown and votes from the first quarter that opens after its writing day. The number and its record are
+  therefore those of handoff 356 (65%; 106 of 182; 19% of time shifts as good); the page shows the candidates' figures
+  beside them.
+- **Main repo:** contract (`bell`, `series.scale` and `series.bands`, `record.bells`, `record.withCandidates`,
+  `record.candidates`, a voter's `candidate`, a thesis's `writtenAt`), the file's checks, the page (the bell is drawn
+  from the five levels the file carries; the three bells compared and the candidates under "How it is made"; "the
+  stock went the other way" instead of "against its own statement").
+- **Gates:** main `npm run check` clean; 334 test files, 2,011 tests pass (`--maxWorkers=6`); `npm run build` clean; `git diff --check` clean. Lab: 58 tests pass (`python -I -m pytest src/outlook -q`).
+- **Open for the owner:** four weak voters were enough to take the record below a coin. Whether a signal should pass
+  a bar before it votes (the correction agreed on 2026-11-14 and left out of n1), or short records be pulled harder
+  to no effect, is the next rule decision. Still open: the reading of AMD's backfilled headlines, the Sunday
+  `std-insiders-db-load` error of 2026-11-29, CVX and JPM.

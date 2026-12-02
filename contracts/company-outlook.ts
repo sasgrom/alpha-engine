@@ -74,6 +74,9 @@ export interface OutlookThesis {
   corrects?: string | null;
   /** The entries of the Research ledger this thesis re-examines at company level. */
   ledger?: string[];
+  /** The day the thesis was written, where that was after the probability engine's first run: until the first
+   * quarter that opens after it, the thesis is a candidate and does not vote in the forecast. */
+  writtenAt?: string | null;
 }
 
 /** A tested signal of the Research ledger, re-examined: what the broad test asked, what it could not see, the question
@@ -158,7 +161,7 @@ export interface OutlookForecastQuarter {
   target: string;
   /** A test quarter (the open quarter is not one: it has no outcome yet). */
   test: boolean;
-  opening: { at: string; p: number; p2: number | null; iv: number | null; ivSource: string | null; close: number; voters: number } | null;
+  opening: { at: string; p: number; p2: number | null; iv: number | null; ivSource: string | null; scale: number | null; bands: number[] | null; close: number; voters: number } | null;
   /** Whether the close after the report was above the opening point's close, and by how much. */
   rose: boolean | null;
   change: number | null;
@@ -187,26 +190,44 @@ export interface OutlookForecastVoter {
   k: number;
   /** Over the test cases in which it voted: how often its push pointed the way the stock went. */
   tested: { votes: number; right: number };
+  /** A thesis written after the engine's first run: counted and shown, it votes from the first quarter that opens
+   * after `written`. Until then `push` is zero and `wouldPush` is what its vote would do beside the others. */
+  candidate?: boolean;
+  written?: string;
+  wouldPush?: number;
 }
+
+/** One bell tried over the test cases: how often the close after the report fell inside its half band and its
+ * 8-in-10 band (`plain`: the same bell without the engine's lean), and how far the two are from one half and 8 in 10. */
+export interface OutlookForecastBell { bell: string; words: string; cases: number; inner: number; outer: number; plainInner: number; plainOuter: number; gap: number; chosen: boolean }
 
 /** The probability engine of the outlook (lab src/outlook/engine_note.py; the rule is fixed before its first run):
  * every signal's vote brought to one number, the chance that the stock closes higher after the next report. */
 export interface OutlookForecast {
   rule: string;
   split: { quarters: number; train: number; test: number; trainFrom: string; trainTo: string; testFrom: string; trainRose: number; cases: number; testCases: number };
-  /** The forecast with everything known today, from the last close to the projected close after the next report. The
-   * bell's width `sd` is the options' own; `middle`, `inner` and `outer` are returns against the last close. */
+  /** The bell the page draws: the one of the rule's bells whose bands held closest to what they claim over the test
+   * cases. "options": the options' width, the same on both sides, leaning by the engine's number. "own-options" and
+   * "own-own": two sides, each as large as the company's own rises and falls have been (`rises` and `falls`: the
+   * quarters of each behind it), measured against the day's yardstick: the options' width, or the stock's own
+   * volatility over the last 63 sessions. */
+  bell: { kind: string; words: string; yard: string; rises: number | null; falls: number | null };
+  /** The forecast with everything known today, from the last close to the projected close after the next report.
+   * `scale` is the day's yardstick by the year and `sd` the bell's width to the target; `bands` are the bell's five
+   * levels (10%, 25%, 50%, 75%, 90%) in widths, for a two-sided bell (null for the options' bell, whose levels follow
+   * from `p`); `middle`, `inner` and `outer` are the same as returns against the last close. */
   now: {
     at: string; priceDay: string; close: number; target: string; targetBasis: string; days: number;
-    p: number; p2: number | null; iv: number | null; ivSource: string | null; sd: number | null;
+    p: number; p2: number | null; iv: number | null; ivSource: string | null; scale: number | null; sd: number | null; bands: number[] | null;
     middle: number | null; inner: [number, number] | null; outer: [number, number] | null;
     voters: number; families: { family: string; push: number; voting: number }[];
   } | null;
   quarters: OutlookForecastQuarter[];
   /** Every session of the test quarters and of the open one, by column: the forecast, the second reach (the report
-   * after next), the volatility behind the bell, the close on today's share basis, and per family the push of its
+   * after next), the options' width of the day (`iv`), the yardstick of the bell drawn (`scale`) and, for a two-sided
+   * bell, its five levels in widths (`bands`), the close on today's share basis, and per family the push of its
    * voters (log-odds) and how many of them voted. */
-  series: { dates: string[]; quarter: string[]; p: number[]; p2: (number | null)[]; iv: (number | null)[]; close: number[]; push: Record<string, number[]>; voting: Record<string, number[]> };
+  series: { dates: string[]; quarter: string[]; p: number[]; p2: (number | null)[]; iv: (number | null)[]; scale: (number | null)[]; bands: number[][] | null; close: number[]; push: Record<string, number[]>; voting: Record<string, number[]> };
   voters: OutlookForecastVoter[];
   /** The counts in force in each forecast quarter, per voter: [e+, e-, quarters of falls, quarters of rises]. */
   counts: { end: string; from: string; voters: Record<string, [number, number, number, number]> }[];
@@ -215,12 +236,18 @@ export interface OutlookForecast {
     reach2: OutlookForecastRecord;
     /** The same without the fundamentals engine's vote. */
     withoutFundamentals?: OutlookForecastRecord;
-    /** The share of the test cases whose close after the report fell inside the half band and the 8-in-10 band; the
-     * `plain` pair is the same bell without the lean. */
+    /** What the record would be with every candidate voting from the start. */
+    withCandidates?: OutlookForecastRecord & { voters: string[] };
+    /** Each candidate alone voting beside the others: the weekly record. */
+    candidates?: { id: string; written: string; weekly: OutlookForecastScore }[];
+    /** The bell drawn: the share of the test cases whose close after the report fell inside its half band and its
+     * 8-in-10 band; the `plain` pair is the same bell without the lean. */
     bands: { cases: number; fromOptions: number; inner: number | null; outer: number | null; plainInner: number | null; plainOuter: number | null };
+    /** Every bell the rule tries, over the same test cases. */
+    bells: OutlookForecastBell[];
   };
   families: string[];
-  settings: { p0: number; step: number; trainShare: number; minCommon: number; lean: number; inner: number; outer: number; staleIv: number };
+  settings: { p0: number; step: number; trainShare: number; minCommon: number; lean: number; inner: number; outer: number; staleIv: number; levels?: number[]; minSide?: number };
 }
 
 export interface CompanyOutlook {

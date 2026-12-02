@@ -44,17 +44,27 @@ export function outlookDefects(file: CompanyOutlook): string[] {
   if (forecast) {
     const series = forecast.series;
     const length = series.dates.length;
-    const columns: unknown[][] = [series.quarter, series.p, series.p2, series.iv, series.close, ...Object.values(series.push), ...Object.values(series.voting)];
+    const columns: unknown[][] = [series.quarter, series.p, series.p2, series.iv, series.scale, series.close, ...(series.bands ? [series.bands] : []), ...Object.values(series.push), ...Object.values(series.voting)];
     if (columns.some((column) => column.length !== length)) defects.push("forecast: a column of the series is not as long as its dates");
     if (series.dates.some((date, index) => index > 0 && date <= series.dates[index - 1])) defects.push("forecast: the series is not in time order");
     if (series.p.some((value) => !chance(value)) || series.p2.some((value) => !chance(value))) defects.push("forecast: a probability outside 0 to 1 in the series");
     if (length && series.dates[0] < forecast.split.testFrom) defects.push("forecast: a forecast dated inside the training stretch");
     if (forecast.split.train + forecast.split.test !== forecast.split.quarters) defects.push("forecast: training and test quarters do not add up");
+    // a bell's five levels run from its lowest to its highest
+    const ordered = (levels: number[] | null | undefined) => !levels || (levels.length === 5 && levels.every((level, index) => Number.isFinite(level) && (index === 0 || level >= levels[index - 1])));
+    if (series.bands?.some((levels) => !ordered(levels)) || !ordered(forecast.now?.bands) || forecast.quarters.some((quarter) => !ordered(quarter.opening?.bands))) defects.push("forecast: a bell's levels are not five in rising order");
+    // the bell drawn is one of the bells tried, and the only one marked so; a two-sided bell comes with its levels
+    const drawn = forecast.record.bells.filter((row) => row.chosen);
+    if (drawn.length !== 1 || drawn[0].bell !== forecast.bell.kind) defects.push("forecast: the bell drawn is not the one bell marked as chosen");
+    if ((forecast.bell.kind !== "options") !== (series.bands !== null)) defects.push("forecast: the bell drawn and the series' levels do not agree");
+    if (forecast.record.bells.some((row) => ![row.inner, row.outer, row.plainInner, row.plainOuter].every(share))) defects.push("forecast: a bell's share outside 0 to 1");
     for (const voter of forecast.voters) {
       if (!ids.has(voter.id)) defects.push(`forecast: voter ${voter.id} is not a thesis of the file`);
       if (!chance(voter.ePlus) || !chance(voter.eMinus)) defects.push(`forecast: voter ${voter.id} has an error rate outside 0 to 1`);
       if (voter.k < 1) defects.push(`forecast: voter ${voter.id} has a k below one`);
       if (voter.vote === 0 && voter.push !== 0) defects.push(`forecast: voter ${voter.id} pushes without a vote`);
+      // a candidate does not vote in the number yet
+      if (voter.candidate && voter.push !== 0) defects.push(`forecast: candidate ${voter.id} pushes the number before its quarter`);
       if (voter.tested.right > voter.tested.votes) defects.push(`forecast: voter ${voter.id} was right more often than it voted`);
     }
     for (const quarter of forecast.quarters) {
@@ -74,6 +84,11 @@ export function outlookDefects(file: CompanyOutlook): string[] {
     const bands = forecast.record.bands;
     if (![bands.inner, bands.outer, bands.plainInner, bands.plainOuter].every(share)) defects.push("forecast: a band's share outside 0 to 1");
     for (const row of forecast.counts) for (const id of Object.keys(row.voters)) if (!ids.has(id)) defects.push(`forecast: counts for ${id}, which is not a thesis of the file`);
+    if (forecast.record.withCandidates) defects.push(...recordDefects("forecast with the candidates", forecast.record.withCandidates));
+    for (const row of forecast.record.candidates ?? []) {
+      if (!forecast.voters.some((voter) => voter.id === row.id)) defects.push(`forecast: candidate ${row.id} is not a voter`);
+      defects.push(...scoreDefects(`forecast, candidate ${row.id}`, row.weekly));
+    }
   }
   return defects;
 }

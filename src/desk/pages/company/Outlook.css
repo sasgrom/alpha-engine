@@ -417,3 +417,6 @@
   .desk-ol-head .desk-views { margin-left: 0; }
   .desk-ol-facts > div { padding: 0 14px; }
 }
+
+/* the bells the rule tried, under the voters' table */
+.desk-ol-fc-bells td:first-child { min-width: 420px; }

@@ -49,17 +49,38 @@ describe("checks of a company outlook file", () => {
     forecast.voters[1].tested = { votes: 3, right: 4 };
     forecast.quarters[1].rose = true;                  // the open quarter has no outcome yet
     forecast.quarters[0].target = forecast.quarters[0].last;
-    forecast.now!.inner = [0.03, 0.13];                // the middle is +2.5%
+    forecast.now!.inner = [0.04, 0.13];                // the middle is +3.0%
     forecast.now!.target = "2026-11-10";
     forecast.record.weekly.right = 90;
     forecast.record.reach2.weekly.lean = { n: 3, right: 4 };
     forecast.record.bands.outer = 1.2;
     expect(outlookDefects(file)).toEqual([
       "forecast: voter W1 has an error rate outside 0 to 1", "forecast: voter W1 has a k below one", "forecast: voter B2 was right more often than it voted", "forecast: voter M9 pushes without a vote",
+      "forecast: candidate M9 pushes the number before its quarter",
       "forecast: the quarter to 2026-09-26 does not run from its opening to its target", "forecast: the quarter to 2026-12-26 is open and has an outcome",
       "forecast: today's target is not ahead of the last close", "forecast: today's bands are out of order",
       "forecast, weekly: more right forecasts than forecasts", "forecast, second reach, weekly: more right leans than leans", "forecast: a band's share outside 0 to 1",
     ]);
+  });
+
+  it("refuses a bell whose levels are out of order, a bell drawn that is not the one chosen, and a candidate that pushes the number", () => {
+    const file = copy();
+    const forecast = file.forecast!;
+    forecast.series.bands![3] = [-0.8, 0.2, -0.35, 0.75, 1.5];
+    forecast.record.bells[0].chosen = true;             // two bells marked as drawn
+    forecast.record.bells[1].outer = 1.4;
+    forecast.voters[2].push = 0.2;                      // M9 is a candidate, and it has no vote
+    forecast.record.candidates![0].id = "Z1";
+    forecast.record.candidates![0].weekly.right = 99;
+    expect(outlookDefects(file)).toEqual([
+      "forecast: a bell's levels are not five in rising order", "forecast: the bell drawn is not the one bell marked as chosen", "forecast: a bell's share outside 0 to 1",
+      "forecast: voter M9 pushes without a vote", "forecast: candidate M9 pushes the number before its quarter",
+      "forecast: candidate Z1 is not a voter", "forecast, candidate Z1: more right forecasts than forecasts",
+    ]);
+    // the options' bell carries no levels; a two-sided bell must
+    const plain = copy();
+    plain.forecast!.series.bands = null;
+    expect(outlookDefects(plain)).toEqual(["forecast: the bell drawn and the series' levels do not agree"]);
   });
 
   it("passes a file without a forecast: a company with too few quarters for the engine", () => {

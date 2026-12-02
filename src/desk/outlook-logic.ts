@@ -121,7 +121,24 @@ export function bellAt(p: number, iv: number, days: number, total: number): Bell
   return { middle: at(0), inner: [at(-BELL_INNER), at(BELL_INNER)], outer: [at(-BELL_OUTER), at(BELL_OUTER)] };
 }
 
-export interface ForecastDay { index: number; date: string; quarter: string; p: number; p2: number | null; iv: number | null; close: number }
+/** A two-sided bell `days` after its anchor: its five levels (in widths of the day's yardstick `scale`, by the year)
+ * each grow with the square root of the days gone. (Lab: src/outlook/engine_note.py, point 8.) */
+export function bellFromLevels(levels: number[], scale: number, days: number): Bell {
+  const sd = scale * Math.sqrt(Math.max(0, days) / 365);
+  const at = (level: number) => Math.exp(level * sd) - 1;
+  return { middle: at(levels[2]), inner: [at(levels[1]), at(levels[3])], outer: [at(levels[0]), at(levels[4])] };
+}
+
+/** What a bell is drawn from: the engine's number and the options' width, or a two-sided bell's levels and yardstick. */
+export interface BellSource { p: number; iv: number | null; scale?: number | null; bands?: number[] | null }
+
+/** The bell of a forecast `days` after its day, on the way to a target `total` days out; null where no width is held. */
+export function bellOf(source: BellSource, days: number, total: number): Bell | null {
+  if (source.bands && source.scale) return bellFromLevels(source.bands, source.scale, days);
+  return source.iv ? bellAt(source.p, source.iv, days, total) : null;
+}
+
+export interface ForecastDay { index: number; date: string; quarter: string; p: number; p2: number | null; iv: number | null; scale: number | null; bands: number[] | null; close: number }
 
 /** The engine's forecast as it stood at the close of `day`: the last session of the series on or before it; null
  * before the first forecast (the training stretch). */
@@ -134,7 +151,7 @@ export function forecastOn(forecast: OutlookForecast, day: string): ForecastDay 
   }
   if (index < 0) return null;
   const series = forecast.series;
-  return { index, date: dates[index], quarter: series.quarter[index], p: series.p[index], p2: series.p2[index], iv: series.iv[index], close: series.close[index] };
+  return { index, date: dates[index], quarter: series.quarter[index], p: series.p[index], p2: series.p2[index], iv: series.iv[index], scale: series.scale[index], bands: series.bands ? series.bands[index] : null, close: series.close[index] };
 }
 
 /** The forecast quarter a day falls in: the one whose stretch holds it, else null. */
@@ -153,7 +170,7 @@ export function forecastOutcome(forecast: OutlookForecast, day: string): { targe
   if (at < 0) return null;
   const change = forecast.series.close[at] / row.close - 1;
   const total = daysFrom(row.date, quarter.target);
-  const bell = row.iv ? bellAt(row.p, row.iv, total, total) : null;
+  const bell = bellOf(row, total, total);
   const within = (band: [number, number]) => change >= band[0] && change <= band[1];
   return { target: quarter.target, change, rose: change > 0, inInner: bell ? within(bell.inner) : null, inOuter: bell ? within(bell.outer) : null };
 }

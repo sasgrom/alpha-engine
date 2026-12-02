@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { COMPANY_OUTLOOK } from "./outlook-fixture";
-import { addDays, asOfFloor, bellAt, daysFrom, forecastOn, forecastOutcome, forecastQuarterOn, leanOf, normalQuantile, oddsFactor, pastCalls, pct0, pushWords, quarterOpenOn, quarterRange, readingOn, runs, stageCounts, strongestVerdict, zoomRange } from "./outlook-logic";
+import { addDays, asOfFloor, bellAt, bellFromLevels, bellOf, daysFrom, forecastOn, forecastOutcome, forecastQuarterOn, leanOf, normalQuantile, oddsFactor, pastCalls, pct0, pushWords, quarterOpenOn, quarterRange, readingOn, runs, stageCounts, strongestVerdict, zoomRange } from "./outlook-logic";
 
 const thesis = (id: string) => COMPANY_OUTLOOK.theses.find((row) => row.id === id)!;
 
@@ -85,6 +85,27 @@ describe("company outlook logic", () => {
     expect(bellAt(0.62, iv, 0, 44)).toEqual({ middle: 0, inner: [0, 0], outer: [0, 0] });
   });
 
+  it("draws a two-sided bell from its five levels, each growing with the square root of the days gone", () => {
+    // levels in widths of a yardstick of 40% a year; 80 days out the width is 0.4 * sqrt(80 / 365) = 0.1873
+    const levels = [-0.9, -0.4, 0.16, 0.7, 1.6];
+    const bell = bellFromLevels(levels, 0.4, 80);
+    const sd = 0.4 * Math.sqrt(80 / 365);
+    expect(Math.log(1 + bell.middle)).toBeCloseTo(0.16 * sd, 9);
+    expect(Math.log(1 + bell.outer[0])).toBeCloseTo(-0.9 * sd, 9);
+    expect(Math.log(1 + bell.outer[1])).toBeCloseTo(1.6 * sd, 9);
+    expect(bell.inner[0]).toBeCloseTo(-0.0722, 4);
+    expect(bell.inner[1]).toBeCloseTo(0.1401, 4);
+    // it reaches further up than down: the company's rises have been larger than its falls
+    expect(bell.outer[1]).toBeGreaterThan(-bell.outer[0]);
+    // a quarter of the days: half the width on every level
+    expect(Math.log(1 + bellFromLevels(levels, 0.4, 20).outer[1])).toBeCloseTo((1.6 * sd) / 2, 9);
+    expect(bellFromLevels(levels, 0.4, 0)).toEqual({ middle: 0, inner: [0, 0], outer: [0, 0] });
+    // a forecast's bell: its own levels where the file carries them, else the options' width leaning by the number
+    expect(bellOf({ p: 0.57, iv: 0.3, scale: 0.4, bands: levels }, 80, 80)).toEqual(bell);
+    expect(bellOf({ p: 0.57, iv: 0.3, scale: null, bands: null }, 80, 80)).toEqual(bellAt(0.57, 0.3, 80, 80));
+    expect(bellOf({ p: 0.57, iv: null }, 80, 80)).toBeNull();
+  });
+
   it("reads the engine's number as it stood on a day, and what followed it", () => {
     const forecast = COMPANY_OUTLOOK.forecast!;
     expect(forecastOn(forecast, "2026-07-30")).toBeNull();                              // before the first forecast
@@ -99,7 +120,8 @@ describe("company outlook logic", () => {
     expect(followed.target).toBe("2026-10-30");
     expect(followed.change).toBeCloseTo(216 / 212 - 1, 9);
     expect([followed.rose, followed.inInner, followed.inOuter]).toEqual([true, true, true]);
-    // from the opening (200): +8% against a 91-day bell whose middle is +4.7%: inside the half band
+    // from the opening (200): +8% is 0.39 widths of a 91-day bell on a 40% yardstick, between its levels -0.35 and
+    // +0.75: inside the half band
     const whole = forecastOutcome(forecast, "2026-07-31")!;
     expect(whole.change).toBeCloseTo(0.08, 9);
     expect([whole.inInner, whole.inOuter]).toEqual([true, true]);

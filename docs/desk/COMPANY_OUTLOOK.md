@@ -4,7 +4,8 @@ A second view of the desk's company page: everything known today that bears on t
 timeline, with simple dependencies and the factors for and against. Owner's request of 2026-12-01. **Status: built
 for AMD (page, builder and nightly refresh, 2026-12-01); the page's layout was redone for wide screens the same
 evening (section 2, "Layout"); since 2026-12-02 the page is led by the forecast, the probability engine above all
-signals, and its timeline zooms (section 10).** Company files: `docs/desk/outlook/<TICKER>.md`.
+signals, and its timeline zooms (section 10); the bell has two sides and corrected theses start as candidates
+(section 11).** Company files: `docs/desk/outlook/<TICKER>.md`.
 
 ## 1. The owner's decisions (2026-12-01)
 
@@ -422,3 +423,65 @@ What this says, and what it does not:
 
 **Not done:** a record for the signals without history (news, analyst items, rumors, the crowd, the buy and sell
 split); a second version of the rule; CVX and JPM; Claude's write-up, which waits until this version is settled.
+
+## 11. The two-sided bell and candidates (rules n2 and n3, 2026-12-02)
+
+**Owner (2026-12-02), on the two things proposed after the first run:** "go ahead with both, describe the set-up
+first". The set-up was described before anything ran: the bell's width from the company's own past moves beside the
+options (two yardsticks, three bells compared on the same test forecasts, the one closest to its claims drawn), and
+four corrected theses for the four whose record on the stock ran the other way, with the caution that they were
+written knowing the record and "count from the February 2 report on".
+
+**Rule n2: the bell** (lab `engine_note.py` point 8, committed before its run, lab 003ad4d). The engine's share of
+the bell still lies above the day's close. The size of each side is the company's own: every past case's move from
+its day to the close after its report, in widths of its own day; the rises size the upper side and the falls the
+lower one. It is learned on the training quarters and updated after every report, like e+ and e-. Two yardsticks
+were run: the options' width of the day, and the stock's own volatility over the last 63 sessions. The page draws the
+bell whose two bands held closest to one half and 8 in 10 over the test cases (the two gaps added).
+
+| The bell, over AMD's 182 weekly test forecasts | Half band held | 8-in-10 band held | Without the engine's lean | Off its claims by |
+|---|---|---|---|---|
+| The options' width, the same on both sides (rule n1) | 45% | 66% | 46% and 69% | 20 points |
+| AMD's own rises and falls, against the options' width of their day | 44% | 71% | 46% and 76% | 15 points |
+| AMD's own rises and falls, against the stock's own volatility of their day | 45% | 74% | 47% and 80% | 11 points: drawn |
+
+- The two-sided bell on the stock's own volatility is the closest and is the one drawn. Without the engine's lean it
+  holds what it claims (47% and 80%); with the lean it holds a little less. The lean, as good as the number is today,
+  does not make the bands hold more often.
+- It is wide today: AMD's last 63 sessions ran at 92% a year, against 63% priced by the options. For the report of
+  about February 3, 2027: middle $530 (+14%), half of the outcomes $406 to $677, 8 in 10 $297 to $889.
+
+**The four corrected theses** (lab `companies/AMD.json`, round 3, committed with rule n2 before their run). The
+engine reads every thesis as a vote on the stock's path to the report; these four were written about something else
+(two about the gross margin figure, one about the size of the report-day move, one about the report-day reaction), so
+the page now says "the stock went the other way" instead of "against its own statement". Restating a direction changes
+nothing in the number, since the record decides the push; each correction therefore measures something else or reads
+under a sharper condition.
+
+| New | Corrects | What it reads | Its own record at AMD | In the engine, alone beside the others |
+|---|---|---|---|---|
+| B10 | B8, stretched valuation | Only while the multiple is stretched: revenue growth speeding up (for) or slowing (against) | +0.21 with the stock's stretch before the report over 64 reports; 16% of time shifts as strong | right in 96 of 182 (miss 0.259) |
+| B11 | B9, Data Center share | The change in Embedded's share of revenue less Gaming's | +0.07 with the change in gross margin over 14 reports; 92% of shifts as strong | 102 of 182 (0.255) |
+| R8 | B2, guided margin | Non-GAAP gross margin less the guided figure, last four reports (read from each release's reconciliation table; 23 of the last 30 releases print it) | +0.19 with the report-day reaction over 23 reports; 23% of shifts as strong | 96 of 182 (0.256) |
+| M16 | M15, option skew | The skew only in the top or bottom fifth of its own history, read the other way round | the figures of M15 (+0.14 with the reaction over 31 reports; 33%) | 108 of 182 (0.245) |
+
+Without any of them the weekly record is 106 right of 182 (miss 0.2483). **With all four voting at once it falls to
+90 of 182 (0.2716; 53% of time shifts as good).** None of the four beats its control on its own outcome. Three of them
+make the number worse in the test quarters and one (M16, which votes rarely) leaves it about where it was.
+
+**Rule n3: candidates** (lab eac16bc, committed before its run; a change made after the run of n2 and for the reason
+that run gave). A thesis written after the engine's first run is a candidate. Its record is counted and shown like any
+other's; it votes in the number from the first quarter whose opening point comes after the day it was written. The
+four are candidates until the report of about February 2, 2027. The page gives the record with them voting from the
+start, and each alone beside the others. With n3 the number and its record are those of section 10 (65%; 106 of 182).
+
+**What this run says about the engine itself.** Four voters with no more than a weak record were enough to take the
+weekly record below a coin. The note's formula gives every voter the push its counted record implies, and a short or
+weak record still implies a push of a tenth or so in log-odds; a dozen of those add up to noise as large as the
+signal. The correction agreed on 2026-11-14 (a voter votes only if its skill beats its own time-shifted control in
+the training stretch; `docs/engine/PER_COMPANY_ENGINE.md` section 5, point 3) was left out of rule n1 because the
+owner asked for every signal to vote with its record as the input. Whether to bring that bar in, or a stronger pull to
+no effect for short records, is the next decision; it is a change of rule and is the owner's.
+
+**Also built for this:** the non-GAAP gross margin of each release (`outlook_lib.adjusted_gross_margin`), the
+at-the-money implied volatility in the option features, per-thesis dead zones and percentile bands.

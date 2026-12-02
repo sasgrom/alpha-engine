@@ -45,7 +45,7 @@ export const COMPANY_OUTLOOK: CompanyOutlook = {
     },
     {
       id: "M9", stage: "market", family: "news", title: "The balance of new business news leans the guidance", why: "Our own thesis.", source: "own", measuredBy: "New stories about the company, by direction", speaksTo: ["surprise"],
-      direction: 1, todo: "News is collected since 2026-11-25 only.", status: "reading", round: 2, corrects: "W1", ledger: ["foresight"],
+      direction: 1, todo: "News is collected since 2026-11-25 only.", status: "reading", round: 2, corrects: "W1", ledger: ["foresight"], writtenAt: "2026-11-08",
       history: [{ end: "2026-12-26", at: "2026-11-09", value: 0, sign: 0, pct: null, sentence: "2 stories: 1 positive, 1 negative." }],
       reading: { end: "2026-12-26", at: "2026-11-09", value: 0, sign: 0, pct: null, sentence: "2 stories: 1 positive, 1 negative." },
       records: [], facts: [],
@@ -53,18 +53,20 @@ export const COMPANY_OUTLOOK: CompanyOutlook = {
     },
   ],
   // the probability engine: one closed test quarter (it rose, as forecast at its opening) and the open one; B2 votes
-  // down while its record pushes up (against its own statement); M9 has no vote
+  // down while its record pushes up (the stock went the other way); M9 is a candidate, written after the open quarter
+  // began. The bell is two-sided, on the stock's own volatility (40% a year): five levels a day, in widths
   forecast: {
-    rule: "n1",
+    rule: "n3",
+    bell: { kind: "own-own", words: "the company's own rises and falls, measured against the stock's own volatility of their day", yard: "own volatility", rises: 13.2, falls: 10.8 },
     split: { quarters: 30, train: 24, test: 6, trainFrom: "2019-02-01", trainTo: "2025-05-02", testFrom: "2026-07-31", trainRose: 0.55, cases: 400, testCases: 80 },
     now: {
-      at: "2026-11-10", priceDay: "2026-11-10", close: 220, target: "2027-01-29", targetBasis: "history", days: 80, p: 0.57, p2: 0.52, iv: 0.3, ivSource: "options", sd: 0.1404,
-      middle: 0.0251, inner: [-0.0676, 0.1269], outer: [-0.1438, 0.2272], voters: 2,
+      at: "2026-11-10", priceDay: "2026-11-10", close: 220, target: "2027-01-29", targetBasis: "history", days: 80, p: 0.57, p2: 0.52, iv: 0.3, ivSource: "options", scale: 0.4, sd: 0.1873,
+      bands: [-0.9, -0.4, 0.16, 0.7, 1.6], middle: 0.0304, inner: [-0.0722, 0.1401], outer: [-0.1551, 0.3494], voters: 2,
       families: [{ family: "customers", push: 0.24, voting: 1 }, { family: "guidance", push: 0.07, voting: 1 }],
     },
     quarters: [
-      { end: "2026-09-26", open: "2026-07-31", last: "2026-10-29", target: "2026-10-30", test: true, opening: { at: "2026-07-31", p: 0.62, p2: 0.55, iv: 0.3, ivSource: "options", close: 200, voters: 2 }, rose: true, change: 0.08, inInner: true, inOuter: true },
-      { end: "2026-12-26", open: "2026-10-30", last: "2026-11-10", target: "2027-01-29", test: false, opening: { at: "2026-10-30", p: 0.48, p2: null, iv: 0.3, ivSource: "options", close: 216, voters: 1 }, rose: null, change: null },
+      { end: "2026-09-26", open: "2026-07-31", last: "2026-10-29", target: "2026-10-30", test: true, opening: { at: "2026-07-31", p: 0.62, p2: 0.55, iv: 0.3, ivSource: "options", scale: 0.4, bands: [-0.8, -0.35, 0.2, 0.75, 1.5], close: 200, voters: 2 }, rose: true, change: 0.08, inInner: true, inOuter: true },
+      { end: "2026-12-26", open: "2026-10-30", last: "2026-11-10", target: "2027-01-29", test: false, opening: { at: "2026-10-30", p: 0.48, p2: null, iv: 0.3, ivSource: "options", scale: 0.4, bands: [-0.95, -0.45, -0.05, 0.6, 1.4], close: 216, voters: 1 }, rose: null, change: null },
     ],
     series: {
       dates: ["2026-07-31", "2026-08-05", "2026-10-27", "2026-10-29", "2026-10-30", "2026-11-03", "2026-11-10"],
@@ -72,6 +74,8 @@ export const COMPANY_OUTLOOK: CompanyOutlook = {
       p: [0.62, 0.6, 0.58, 0.58, 0.48, 0.55, 0.57],
       p2: [0.55, 0.55, 0.54, 0.54, null, null, null],
       iv: [0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3],
+      scale: [0.4, 0.4, 0.4, 0.4, 0.4, 0.4, 0.4],
+      bands: [[-0.8, -0.35, 0.2, 0.75, 1.5], [-0.8, -0.35, 0.2, 0.75, 1.5], [-0.8, -0.35, 0.2, 0.75, 1.5], [-0.8, -0.35, 0.2, 0.75, 1.5], [-0.95, -0.45, -0.05, 0.6, 1.4], [-0.9, -0.4, 0.1, 0.68, 1.55], [-0.9, -0.4, 0.16, 0.7, 1.6]],
       close: [200, 204, 212, 210, 216, 214, 220],
       push: { customers: [0.4, 0.3, 0.2, 0.2, 0, 0.2, 0.24], guidance: [0.09, 0.1, 0.12, 0.12, -0.08, 0, 0.04] },
       voting: { customers: [1, 1, 1, 1, 0, 1, 1], guidance: [1, 1, 1, 1, 1, 1, 1] },
@@ -79,7 +83,7 @@ export const COMPANY_OUTLOOK: CompanyOutlook = {
     voters: [
       { id: "W1", family: "customers", vote: 1, ePlus: 0.3, eMinus: 0.4, fell: 10, rose: 14, skill: 0.3, push: 0.24, k: 1.2, tested: { votes: 20, right: 13 } },
       { id: "B2", family: "guidance", vote: -1, ePlus: 0.6, eMinus: 0.55, fell: 4, rose: 5, skill: -0.15, push: 0.07, k: 1, tested: { votes: 8, right: 3 } },
-      { id: "M9", family: "news", vote: 0, ePlus: 0.5, eMinus: 0.5, fell: 0, rose: 0, skill: 0, push: 0, k: 1, tested: { votes: 0, right: 0 } },
+      { id: "M9", family: "news", vote: 0, ePlus: 0.5, eMinus: 0.5, fell: 0, rose: 0, skill: 0, push: 0, k: 1, tested: { votes: 0, right: 0 }, candidate: true, written: "2026-11-08", wouldPush: 0 },
     ],
     counts: [{ end: "2026-09-26", from: "2026-07-31", voters: { W1: [0.3, 0.4, 9, 14] } }, { end: "2026-12-26", from: "2026-10-30", voters: { W1: [0.3, 0.4, 10, 14], B2: [0.6, 0.55, 4, 5] } }],
     record: {
@@ -97,7 +101,18 @@ export const COMPANY_OUTLOOK: CompanyOutlook = {
         weekly: { n: 80, rose: 44, pointed: 80, right: 45, rightShare: 0.5625, miss: 0.248, missCoin: 0.25, lean: { n: 28, right: 16 } },
         control: { shifts: 20, asGood: 0.3 }, standing: "ahead of a coin, within what time shifts give",
       },
-      bands: { cases: 80, fromOptions: 80, inner: 0.45, outer: 0.7, plainInner: 0.46, plainOuter: 0.71 },
+      withCandidates: {
+        opening: { n: 6, rose: 4, pointed: 6, right: 3, rightShare: 0.5, miss: 0.26, missCoin: 0.25, lean: { n: 2, right: 1 } },
+        weekly: { n: 80, rose: 44, pointed: 80, right: 44, rightShare: 0.55, miss: 0.252, missCoin: 0.25, lean: { n: 31, right: 17 } },
+        control: { shifts: 20, asGood: 0.4 }, standing: "no better than a coin so far", voters: ["M9"],
+      },
+      candidates: [{ id: "M9", written: "2026-11-08", weekly: { n: 80, rose: 44, pointed: 80, right: 44, rightShare: 0.55, miss: 0.252, missCoin: 0.25, lean: { n: 31, right: 17 } } }],
+      bands: { cases: 80, fromOptions: 0, inner: 0.45, outer: 0.7, plainInner: 0.47, plainOuter: 0.79 },
+      bells: [
+        { bell: "options", words: "the options' width, the same on both sides", cases: 80, inner: 0.44, outer: 0.62, plainInner: 0.45, plainOuter: 0.66, gap: 0.24, chosen: false },
+        { bell: "own-options", words: "the company's own rises and falls, measured against the options' width of their day", cases: 80, inner: 0.44, outer: 0.67, plainInner: 0.45, plainOuter: 0.74, gap: 0.19, chosen: false },
+        { bell: "own-own", words: "the company's own rises and falls, measured against the stock's own volatility of their day", cases: 80, inner: 0.45, outer: 0.7, plainInner: 0.47, plainOuter: 0.79, gap: 0.15, chosen: true },
+      ],
     },
     families: ["customers", "guidance"],
     settings: { p0: 0.5, step: 5, trainShare: 0.8, minCommon: 4, lean: 0.1, inner: 0.6745, outer: 1.2816, staleIv: 7 },
