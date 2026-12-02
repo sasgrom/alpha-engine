@@ -119,8 +119,7 @@ PC shipments are the first thesis to hold against the surprise: with revenue aga
 over 24 reports, 4% of time shifts as strong. It is a candidate, one of about fifty tests.
 
 **Still to do for AMD** (each is on the page under "Not held yet"): console units (Sony's SEC filings give them only
-in slide images; its investor-relations PDF would be a new source); a collector for the quarterly PC shipments (the
-series was gathered by hand from the firms' releases and archive copies); a history of analysts' ratings and
+in slide images; its investor-relations PDF would be a new source); a history of analysts' ratings and
 targets; the change in short interest between reports; the PC segment lines of Intel, HP and Dell.
 
 ## 6. How it is built
@@ -173,6 +172,12 @@ the Russell list as an S&P 500 member, so adding foreign filers to the registry 
   first report of a month wins. It feeds AMD's thesis W7.
 - Sony's console units: **not readable** from its SEC filings, which state them only in slide images. Its
   investor-relations supplemental PDF would be a new source.
+
+**PC shipments** (`D:/research/alpha-engine/macro/pc-shipments/`, its README section 9): the lab's
+`src/outlook/pc_shipments.py collect` runs inside the nightly refresh. On the days 4 to 45 after a quarter's end,
+while IDC's row for that quarter is missing, it reads IDC's seven newest releases and keeps the PC release only if it
+passes every check. The listing shows seven releases, so a release can scroll off between two nights: the outlook
+then shows thesis W12 as pending, and `pc_shipments.py add IDC <quarter> <url>` adds it by hand.
 
 **A corrected thesis** carries `round: 2`, the id it corrects and its ledger entry; it is committed to the lab before
 its test is run, so the order is on record.

@@ -1727,3 +1727,28 @@ filled company (sec forms, releases, news, twits, prices, volume etc)"; yes to t
   research-50 fetch printed "User Preference HTTP 401; streaming setup blocked"; the fetch itself was complete.
 - **Linked filings download finished:** TSMC 1,164 of 1,164, Sony 982 of 984 (two SEC request failures, retried by
   the nightly job).
+
+
+## 351. Claude: a collector for the quarterly PC shipments — 2026-12-01
+
+Owner (2026-12-01): "go ahead with the pc shipments collector".
+- **Lab 0be908f, `src/outlook/pc_shipments.py`** (8 tests): the helper agent's page converter and release parser,
+  ported, plus the collector.
+  - `collect`: on the days 4 to 45 after a quarter's end, while IDC's row for that quarter is missing, it reads the
+    seven newest releases on IDC's listing (plain HTML; IDC's robots file disallows nothing), opens those not yet
+    seen and keeps the page that is the PC release for the quarter. Outside those days it asks nothing.
+  - A row is written only when the page names the quarter, has a worldwide table with a Total row, units of 30 to
+    130 million, a growth figure, an opening sentence that agrees with the table and a date within 60 days after
+    the quarter's end.
+  - Gartner: its site refuses scripts; the Internet Archive's index is asked for a copy, best effort.
+  - `add IDC <quarter> <url>` for a release the nightly look missed; `recheck` re-reads every saved page.
+- **Verified:** `recheck` reads all 101 hand-gathered rows back identically and all pass the collector's checks;
+  IDC's live third-quarter 2026 page re-read to exactly the held row; the live listing gave seven releases and the
+  two opened were rightly not taken for the PC release; today's run asked nothing (62 days after the quarter).
+- **Main:** `scripts/refresh-desk-outlook.mts` runs the collector first (a failure leaves the series as it is); the
+  job `desk-outlook-refresh` now lists the network requirement; the series' README has section 9.
+- **Limit:** the listing shows seven releases, so one can scroll off between two nightly looks; W12 then reads
+  pending and the release is added by hand.
+- **First real use:** the fourth-quarter 2026 release, about 2027-01-08 to 01-12.
+- **Trap met again:** a Bash heredoc un-escapes backslashes on the way in (`\\b` arrived as a backspace character
+  and broke a pattern). Regex-heavy edits go through a file written with the Write tool.

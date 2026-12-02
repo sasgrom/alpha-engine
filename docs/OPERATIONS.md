@@ -1079,10 +1079,10 @@ npx tsx worker/linked-stocktwits.mts
 - **Cron:** 40 5 * * *
 - **Dependencies:** none
 - **Purpose:** Rebuild the outlook file of every company that has a thesis file (each thesis with its reading through time and its record at the company), keep the day's copy for the forward test of version two, and copy the checked files for the desk.
-- **Input:** The lab's thesis files (src/outlook/companies), the standards on D: (fundamentals, guidance, insiders, prices, release calendar, reported figures), the option history, FINRA short-sale files, FRED series, the prediction-market files, the desk's built files (holders, news, trading) and the app database's stored signals (read-only).
-- **Output:** D:/research/alpha-engine/outlook/o1/<TICKER>.json and daily/<date>/<TICKER>.json; worker/.runs/desk-outlook/<cik>.json and index.json.
+- **Input:** The lab's thesis files (src/outlook/companies), the standards on D: (fundamentals, guidance, insiders, prices, release calendar, reported figures), the option history, FINRA short-sale files, FRED series, the prediction-market files, the desk's built files (holders, news, trading), the app database's stored signals (read-only), the linked companies' filings, the export-rule list and the PC shipment series; in the weeks after a quarter's end also IDC's press-release listing (the quarter's PC shipment release).
+- **Output:** D:/research/alpha-engine/outlook/o1/<TICKER>.json and daily/<date>/<TICKER>.json; worker/.runs/desk-outlook/<cik>.json and index.json; a new row of D:/research/alpha-engine/macro/pc-shipments/shipments.jsonl when the quarter's release is found.
 - **Destination:** Local files read by desk.companyOutlook (owner only); no production write and no database write.
-- **Requirements:** mysql, driveD
+- **Requirements:** network, mysql, driveD
 - **Operational note:** The owner's request of 2026-12-01 (docs/desk/COMPANY_OUTLOOK.md). Runs after the nightly standards. Refuses an uncommitted lab src/outlook. A company whose build fails is skipped and reported, and the job ends in error; its previous desk file stays. About a minute a company.
 
 ```powershell

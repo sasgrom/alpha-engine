@@ -3,7 +3,8 @@
  *
  *   npx tsx scripts/refresh-desk-outlook.mts
  *
- * First the series read from the linked companies' filings are rebuilt (lab src/outlook/linked_series.py).
+ * First the quarter's PC shipment release is looked for (lab src/outlook/pc_shipments.py collect) and the series read
+ * from the linked companies' filings are rebuilt (lab src/outlook/linked_series.py).
  * Then, for every company that has a thesis file in the lab (src/outlook/companies/<TICKER>.json):
  *   1. export its stored signals from the app database (read-only): lab src/outlook/export_signals.mts <cik>
  *   2. build its outlook file: lab python -I src/outlook/build_outlook.py <TICKER>, which also keeps the day's copy
@@ -27,6 +28,14 @@ const run = (command: string, args: string[], cwd: string) => execFileSync(comma
 const tsx = (script: string, args: string[] = []) => run(process.execPath, [path.resolve("node_modules/tsx/dist/cli.mjs"), script, ...args], process.cwd());
 const failed: string[] = [];
 let built = 0;
+// the quarter's worldwide PC shipments (IDC's release, about ten days after a quarter ends): asked only on the days
+// 4 to 45 after a quarter's end and only while the quarter is missing; a failure here leaves the series as it is
+try {
+  console.log(run("python", ["-I", "src/outlook/pc_shipments.py", "collect"], lab).trim());
+} catch (error) {
+  const detail = error as { stderr?: string; stdout?: string; message: string };
+  console.error(`The PC shipments were not looked for: ${(detail.stderr || detail.stdout || detail.message).trim().split("\n").slice(-2).join(" | ")}`);
+}
 // the series read from the linked companies' filings (TSMC's monthly sales); a failure here leaves the previous series
 try {
   console.log(run("python", ["-I", "src/outlook/linked_series.py", "tsmc"], lab).trim());
