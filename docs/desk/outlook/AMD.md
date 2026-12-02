@@ -233,7 +233,7 @@ of those shifts at least as strong. "Held" means 5% or fewer; "leaned" means 20%
 | W4 Export rules cut China sales and force charges | against | the report-day reaction: +0.00 over 19, control 100%: not beyond the control; revenue growth on the quarter before: -0.04 over 19, control 89%: not beyond the control |
 | W5 The PC market sets Client revenue | for | revenue growth on the year: +0.47 over 66, control 3%: held |
 | W6 The console cycle sets Gaming revenue | to do | no data |
-| W7 Supply limits what can be shipped in a ramp | pending | revenue growth on the year: too few reports (8); revenue against the guided midpoint: too few reports (0); EPS against consensus: +0.19 over 12, control 46%: not beyond the control |
+| W7 Supply limits what can be shipped in a ramp | for | revenue growth on the year: +0.29 over 66, control 18%: leaned the stated way; revenue against the guided midpoint: -0.03 over 25, control 100%: not beyond the control; EPS against consensus: -0.12 over 70, control 44%: not beyond the control |
 | W8 Long interest rates move the price, not the results | neutral | the stock's stretch before the report: +0.04 over 69, control 66%: not beyond the control |
 | B1 Second halves are stronger | for | revenue growth on the quarter before: +0.23 over 69, control 5%: leaned the stated way |
 | B2 Gross margin follows the mix | against | the change in gross margin: +0.50 over 23, control 0%: held |
@@ -297,7 +297,7 @@ what the earlier test could not see. They were committed to the lab (d2483a8) be
 | R7 The bigger the step the company guides, the further revenue lands above it | for | revenue against the guided midpoint: +0.21 over 24, control 39%: not beyond the control; EPS against consensus: +0.05 over 24, control 78%: not beyond the control |
 | M12 The stock's own stretch before the report already carries the surprise | against | EPS against consensus: +0.03 over 69, control 79%: not beyond the control; revenue against the guided midpoint: -0.08 over 25, control 71%: not beyond the control |
 | M13 The reaction to one report is partly taken back at the next | neutral | the report-day reaction: -0.17 over 69, control 15%: leaned the stated way |
-| W12 PC shipments in the quarter lead Client revenue | pending | Client revenue growth on the year: too few reports (0); revenue growth on the year: too few reports (0); revenue against the guided midpoint: too few reports (0) |
+| W12 PC shipments in the quarter lead Client revenue | pending | Client revenue growth on the year: +0.49 over 13, control 33%: not beyond the control; revenue growth on the year: +0.41 over 50, control 14%: leaned the stated way; revenue against the guided midpoint: +0.68 over 24, control 4%: held |
 
 **What round two says:**
 - **None of the corrected theses beats its control.** Two lean the stated way: customers' spending that speeds up
@@ -306,13 +306,15 @@ what the earlier test could not see. They were committed to the lab (d2483a8) be
 - **The stock's stretch before the report does not carry AMD's surprise** (M12).
 - **The size of the guided step does not tell how far revenue lands above it** (R7).
 - **The Data Center share** (B9) has only 17 quarters of segment lines so far.
-- **PC shipments (W12)** were written as a thesis before the shipment series existed; its record appears once the
-  series is collected.
+- **PC shipments (W12), the first thesis to hold against the surprise:** Client revenue growth on the year +0.49 over 13 reports, control 33% (not beyond the control); revenue growth on the year +0.41 over 50 reports, control 14% (leaned the stated way); revenue against the guided midpoint +0.68 over 24 reports, control 4% (held).
+  The thesis was committed (lab cfb1b8b) before the shipment series existed. It is one of about fifty tests, so it
+  is a candidate until the reports ahead confirm it. IDC's figure for the quarter comes about ten days after the
+  quarter ends, three weeks before AMD reports.
 
 **Drivers that gained data after the first run** (their theses were written on 2026-12-01, before the data):
 - **W4 export rules:** 22 rules naming advanced chips since 2022, among the Bureau of Industry and Security's rules in the Federal Register. A rule counts when its title or summary names chips; the 2020 rules on Huawei do not, and are not counted.
-- **W7 TSMC's monthly sales:** read from its SEC 6-K reports, a month kept only where the report's sentence and table
-  agree. The collection since 2006 was still running when this was written, so the record is short.
+- **W7 TSMC's monthly sales** (243 months from its SEC 6-K reports, a month kept only where the report's
+  sentence and table agree): revenue growth on the year +0.29 over 66 reports, control 18% (leaned the stated way); revenue against the guided midpoint -0.03 over 25 reports, control 100% (not beyond the control); EPS against consensus -0.12 over 70 reports, control 44% (not beyond the control).
 - **W6 console units:** still without data. Sony's SEC filings state them only in slide images.
 
 **New data built for round two:**
@@ -322,8 +324,14 @@ what the earlier test could not see. They were committed to the lab (d2483a8) be
 - **The move options priced** before 28 reports: the at-the-money straddle of the first expiry after
   the report, over the close, on the last option snapshot before it.
 - **Fed, CPI and jobs days** on the road ahead, from the closing days of the prediction markets we collect.
+- **Worldwide PC shipments** by quarter: 101 first-print rows (IDC 2014 to 2026 complete; Gartner 2013 to 2026
+  without 2024Q1 and 2026Q2), each read from a saved page and quoted word for word
+  (`D:/research/alpha-engine/macro/pc-shipments/README.md`). Most pages are archive copies; three IDC rows come
+  from press reprints. The series is updated by hand each quarter: there is no collector for it yet.
+- **Linked companies:** TSMC's and Sony's SEC filings since 2006, their Stocktwits messages and news from
+  2026-12-01, and twenty years of daily prices and volume (`docs/desk/COMPANY_OUTLOOK.md` section 7).
 
-**Today, over all 41 theses:** 14 for, 7 against, 19 neutral, 1 to do.
+**Today, over all 41 theses:** 15 for, 7 against, 18 neutral, 1 to do.
 
 **Where this leaves AMD.** What can be read ahead of an AMD report is the figure: revenue follows its industry, and
 the company's own guidance is accurate and cautious (revenue above the guided midpoint in 24 of 25 reports). What

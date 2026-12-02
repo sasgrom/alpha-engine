@@ -1692,3 +1692,32 @@ filled company (sec forms, releases, news, twits, prices, volume etc)"; yes to t
 - **Gates:** `npm run check`; 331 files / 1,976 tests (`--maxWorkers=6`); build; `git diff --check`.
 - **Next:** the scheduler restart; integrate the PC shipments when the helper reports; rebuild AMD after the TSMC
   download; then the nine theses whose data starts in 2026 wait for history.
+
+
+## 350. Claude: Schwab signed in again and today's fetches rerun; TSMC and PC-shipment series complete; AMD's first thesis that holds against the surprise — 2026-12-01
+
+- **Schwab:** the owner signed in at about 16:50 PT. The three evening fetches had already failed on the old token
+  (16:10, 16:37, 16:47), so they were queued again through `operations-commands.jsonl` at 16:53 PT in their usual
+  order (`schwab-fetch-sp500`, `schwab-fetch-r1000`, `schwab-fetch-daily`); `schwab-daily-bars` and the desk
+  snapshot follow as dependents. The S&P fetch got past the sign-in and was running when this was written. The
+  intraday prices of 2026-12-01 are lost; the closing quotes, chains and daily bars are being collected.
+- **Linked companies:** TSMC's filings are complete (1,164 wanted); Sony's were at 650 of 948 and still downloading.
+  Schwab daily history for both: 5,031 sessions, 2006-11-30 to 2026-11-30
+  (`D:/research/alpha-engine/linked/schwab-history/`).
+- **TSMC's monthly sales:** 243 months, 2006-05 to 2026-10; three months inside are not readable (2010-06, 2010-08,
+  2013-07). AMD's W7: with revenue growth on the year +0.29 over 66 reports (control 18%, leaned); nothing for the
+  landing or the EPS surprise.
+- **PC shipments** (helper agent; `D:/research/alpha-engine/macro/pc-shipments/`, checker
+  `worker/lib/pc-shipments.ts`, 11 tests): 101 first-print rows, IDC 2014Q1–2026Q3 complete, Gartner 2013Q4–2026Q3
+  without 2024Q1 and 2026Q2. Every figure is quoted from a saved page; most pages are archive copies (the firms'
+  live sites refuse or have removed them), three IDC rows come from press reprints. Each row's growth is against
+  the year-ago figure as restated in the same release. Gartner's level breaks at 2021Q3 (Chromebooks). No
+  collector exists: the series is updated by hand each quarter.
+- **AMD's W12 (PC shipments lead Client revenue), committed before the series existed:** with revenue against the
+  guided midpoint **+0.68 over 24 reports, 4% of time shifts as strong (held)**; with revenue growth on the year
+  +0.41 over 50 (control 14%, leaned); with Client revenue growth +0.49 over 13 (control 33%). The first thesis to
+  hold against the surprise; one of about fifty tests, so a candidate until the reports ahead confirm it.
+- **AMD today, 41 theses:** 15 for, 7 against, 18 neutral, 1 to do (`docs/desk/outlook/AMD.md` sections 6 and 7).
+- **Next:** confirm the Schwab chain finished (bars for 2026-12-01 in `prices`, the desk snapshot on session
+  12-01); the Sony download; a collector for the PC shipments; then the theses whose data starts in 2026 wait for
+  history.

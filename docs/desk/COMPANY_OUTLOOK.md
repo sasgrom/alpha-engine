@@ -113,9 +113,15 @@ go (AGENTS.md section 6).
 5. CVX, then JPM.
 6. v2: design and test, a separate plan.
 
-**Still to do for AMD** (each is on the page under "Not held yet"): TSMC's monthly sales and Sony's console units
-from their SEC filings; PC unit shipments and the export-rule notices (new sources: the owner's go); a history of
-analysts' ratings and targets; the change in short interest between reports.
+**Done on 2026-12-01 after the owner's "full stack of facts" and "yes" to the new sources:** TSMC's monthly sales
+(W7), the export-rule notices (W4), worldwide PC shipments (W12), and the linked-companies lane (section 7).
+PC shipments are the first thesis to hold against the surprise: with revenue against the guided midpoint, +0.68
+over 24 reports, 4% of time shifts as strong. It is a candidate, one of about fifty tests.
+
+**Still to do for AMD** (each is on the page under "Not held yet"): console units (Sony's SEC filings give them only
+in slide images; its investor-relations PDF would be a new source); a collector for the quarterly PC shipments (the
+series was gathered by hand from the firms' releases and archive copies); a history of analysts' ratings and
+targets; the change in short interest between reports; the PC segment lines of Intel, HP and Dell.
 
 ## 6. How it is built
 
