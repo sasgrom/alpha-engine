@@ -32,6 +32,7 @@ import { getDb } from "../api/queries/connection";
 import { secGet } from "./lib/edgar";
 import { writeJsonAtomic } from "./lib/json-file";
 import { canonicalUrl, COMPANY_FEEDS, companyGap, FAST_FEEDS, feedTags, itemId, MACRO_FEEDS, normalizeTitle, parseFeed, pickCompaniesForFeed, rawCompanyAnswer, StoryIndex, type FeedItem, type StoryKey } from "./lib/news-feeds";
+import { linkedCompanies } from "./lib/linked-filings";
 import { newsLanguage } from "./lib/news-language";
 import { startProgress } from "./lib/progress";
 
@@ -70,6 +71,12 @@ if (set === "company") {
   // followed companies (lookup/followed.json, the news briefs' list) are asked on every pass; --batch others rotate
   const followedFile = path.join(root, "lookup", "followed.json");
   const followed = new Set<number>(existsSync(followedFile) ? (JSON.parse(readFileSync(followedFile, "utf8")) as { ciks: number[] }).ciks : []);
+  // linked companies (worker/research-universe-linked.json: drivers of a company's outlook that are outside the
+  // registry, such as a foreign supplier) are asked on every pass like the followed ones
+  for (const linked of linkedCompanies()) {
+    if (!registry.some(company => company.cik === linked.cik)) registry.push({ cik: linked.cik, ticker: linked.ticker.toUpperCase(), name: cleanName(linked.name) });
+    followed.add(linked.cik);
+  }
   // each feed asks the companies it answered longest ago (pickCompaniesForFeed); interleave the hosts so that each is
   // asked at most once every few seconds
   const byTicker = new Map<string, { cik: number; ticker: string; name: string }>();

@@ -143,5 +143,28 @@ company that has a thesis file, and the build keeps the day's copy under
 `D:/research/alpha-engine/outlook/o1/daily/<date>/`. It refuses an uncommitted lab `src/outlook`; a company whose
 build fails is skipped and the job ends in error.
 
+## 7. Linked companies: a full stack of facts
+
+Owner (2026-12-01): "full stack of facts so that we dont have to come back to partial filled company (sec forms,
+releases, news, twits, prices, volume etc)".
+
+A **linked company** is one a company's outlook names as a driver and that is outside our universes: for AMD, TSMC
+(its foundry) and Sony (its console customer). The list is `worker/research-universe-linked.json`. A linked company
+is collected in its own lane and is **not** a registry company: several pipelines treat every registry row outside
+the Russell list as an S&P 500 member, so adding foreign filers to the registry needs its own careful step.
+
+| Fact | Collector | Where | State on 2026-12-01 |
+|---|---|---|---|
+| SEC forms (every filing listed; 6-K and 20-F documents saved, which hold the releases) | job `linked-filings-refresh` (04:50), `worker/linked-filings-fetch.mts` | `D:/research/alpha-engine/linked/edgar/<cik>/` | first download since 2006 running |
+| News | the per-company news feeds, asked on every pass (`worker/news-feeds.mts`) | the news archive | from the next company run |
+| Stocktwits | job `linked-stocktwits-hourly` (:35), `worker/linked-stocktwits.mts` | `D:/research/alpha-engine/linked/stocktwits/` | running since 2026-12-02 00:12 UTC |
+| Prices and volume | `worker/schwab-history-backfill.mts --universe research-universe-linked.json --out D:/research/alpha-engine/linked/schwab-history` | that folder | **blocked: the Schwab refresh token expired on 2026-11-30/12-01; needs the owner's sign-in** |
+
+**Series read from the linked filings** (lab `src/outlook/linked_series.py`):
+- TSMC's monthly net revenue: one row per month, kept only where the report's sentence and its table agree; the
+  first report of a month wins. It feeds AMD's thesis W7.
+- Sony's console units: **not readable** from its SEC filings, which state them only in slide images. Its
+  investor-relations supplemental PDF would be a new source.
+
 **A corrected thesis** carries `round: 2`, the id it corrects and its ledger entry; it is committed to the lab before
 its test is run, so the order is on record.

@@ -1,0 +1,4 @@
+[
+  { "cik": 1046179, "ticker": "TSM", "name": "Taiwan Semiconductor Manufacturing", "forms": ["6-K", "20-F"], "linkedTo": ["AMD"], "why": "Makes AMD's wafers (AMD 10-K 2025); its monthly sales are a supply reading" },
+  { "cik": 313838, "ticker": "SONY", "name": "Sony Group", "forms": ["6-K", "20-F"], "linkedTo": ["AMD"], "why": "Buys AMD's semi-custom chips for its consoles; its console units are a demand reading for AMD's Gaming line" }
+]

@@ -3,7 +3,8 @@
  *
  *   npx tsx scripts/refresh-desk-outlook.mts
  *
- * For every company that has a thesis file in the lab (src/outlook/companies/<TICKER>.json):
+ * First the series read from the linked companies' filings are rebuilt (lab src/outlook/linked_series.py).
+ * Then, for every company that has a thesis file in the lab (src/outlook/companies/<TICKER>.json):
  *   1. export its stored signals from the app database (read-only): lab src/outlook/export_signals.mts <cik>
  *   2. build its outlook file: lab python -I src/outlook/build_outlook.py <TICKER>, which also keeps the day's copy
  *      under D:/research/alpha-engine/outlook/o1/daily/<date>/ (version two is tested forward on those copies)
@@ -26,6 +27,13 @@ const run = (command: string, args: string[], cwd: string) => execFileSync(comma
 const tsx = (script: string, args: string[] = []) => run(process.execPath, [path.resolve("node_modules/tsx/dist/cli.mjs"), script, ...args], process.cwd());
 const failed: string[] = [];
 let built = 0;
+// the series read from the linked companies' filings (TSMC's monthly sales); a failure here leaves the previous series
+try {
+  console.log(run("python", ["-I", "src/outlook/linked_series.py", "tsmc"], lab).trim());
+} catch (error) {
+  const detail = error as { stderr?: string; message: string };
+  console.error(`The linked series were not rebuilt: ${(detail.stderr || detail.message).trim().split("\n").slice(-2).join(" | ")}`);
+}
 for (const name of readdirSync(companies).filter((entry) => entry.endsWith(".json")).sort()) {
   const spec = JSON.parse(readFileSync(path.join(companies, name), "utf8")) as { ticker: string; cik: number };
   try {
