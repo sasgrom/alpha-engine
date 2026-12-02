@@ -13,18 +13,22 @@ import { fmtDate } from "../../format";
 const time = (day: string) => Date.parse(`${day.slice(0, 10)}T00:00:00Z`);
 
 /** A value in its unit: "pct" is a fraction shown as a percentage, "rate" is already in percent, "number" as it is
- * with one decimal, "count" a whole number. */
+ * (two decimals under ten, one under a hundred, none above), "count" a whole number. */
 export function unitText(value: number, unit: OutlookTopicUnit): string {
   if (unit === "count") return value.toFixed(0);
   if (unit === "pct") return `${(value * 100).toFixed(Math.abs(value) < 0.1 && value !== 0 ? 1 : 0)}%`;
   if (unit === "rate") return `${value.toFixed(2)}%`;
-  return Math.abs(value) >= 100 ? value.toFixed(0) : value.toFixed(1);
+  const size = Math.abs(value);
+  return size === 0 ? "0" : size >= 100 ? value.toFixed(0) : size >= 10 ? value.toFixed(1) : value.toFixed(2);
 }
 
-/** A moment as the page shows it: the day, and the hour where the source gave one (UTC). */
+/** The side a list item's tag stands on, where it names one: the author's own label, or the direction a story was read in. */
+const TAG_SIDE: Record<string, "up" | "down"> = { Bullish: "up", positive: "up", Bearish: "down", negative: "down" };
+
+/** A moment as the page shows it: the day and the hour where the source gave one (UTC); a day alone carries its
+ * year, since a list of days may run over many years. */
 export function momentText(at: string): string {
-  const day = fmtDate(at.slice(0, 10), "short");
-  return at.length >= 16 ? `${day}, ${at.slice(11, 16)} UTC` : day;
+  return at.length >= 16 ? `${fmtDate(at.slice(0, 10), "short")}, ${at.slice(11, 16)} UTC` : fmtDate(at.slice(0, 10));
 }
 
 const HEIGHT = 168;
@@ -140,18 +144,22 @@ function HeatView({ view, palette }: { view: OutlookTopicHeat; palette: ChartPal
   return (
     <div className="desk-ol-view-heat">
       <table>
-        <thead><tr><th />{view.columns.map((column) => <th key={column}>{column}</th>)}</tr></thead>
+        <thead><tr><th />{view.columns.map((column, index) => <th key={index}>{column}</th>)}</tr></thead>
         <tbody>
-          {view.rows.map((row) => (
-            <tr key={row.label}>
-              <th>{row.label}</th>
-              {row.cells.map((value, index) => (
-                <td key={view.columns[index]} style={value === null ? undefined : { background: divergingColor(value, view.limit, palette) }} className={value !== null && Math.abs(value) > view.limit * 0.55 ? "strong" : undefined}>
-                  {value === null ? "" : unitText(value, view.unit)}
-                </td>
-              ))}
-            </tr>
-          ))}
+          {view.rows.map((row) => {
+            // a row is coloured on its own scale where it carries one
+            const limit = row.limit ?? view.limit;
+            return (
+              <tr key={row.label}>
+                <th>{row.label}</th>
+                {row.cells.map((value, index) => (
+                  <td key={index} style={value === null ? undefined : { background: divergingColor(value, limit, palette) }} className={value !== null && Math.abs(value) > limit * 0.55 ? "strong" : undefined}>
+                    {value === null ? "" : unitText(value, view.unit)}
+                  </td>
+                ))}
+              </tr>
+            );
+          })}
         </tbody>
       </table>
     </div>
@@ -187,10 +195,10 @@ function ViewBody({ view, palette }: { view: OutlookTopicView; palette: ChartPal
   if (view.kind === "list") {
     return (
       <ul className="desk-ol-view-list">
-        {view.items.map((item) => (
-          <li key={`${item.at}-${item.text.slice(0, 24)}`}>
+        {view.items.map((item, index) => (
+          <li key={index}>
             <span className="desk-muted">{momentText(item.at)}</span>
-            {item.tag && <em className={item.tag === "Bullish" ? "up" : item.tag === "Bearish" ? "down" : undefined}>{item.tag}</em>}
+            {item.tag && <em className={TAG_SIDE[item.tag]}>{item.tag}</em>}
             {item.url ? <a href={item.url} target="_blank" rel="noreferrer">{item.text}</a> : <span>{item.text}</span>}
           </li>
         ))}
@@ -204,12 +212,15 @@ function ViewBody({ view, palette }: { view: OutlookTopicView; palette: ChartPal
   );
 }
 
+/** A table of more columns than this takes two places of the grid, so it is read without scrolling. */
+const WIDE_COLUMNS = 9;
+
 /** A topic's views, side by side where the screen is wide. */
 export function TopicViews({ views, palette }: { views: OutlookTopicView[]; palette: ChartPalette }) {
   return (
     <div className="desk-ol-views">
       {views.map((view) => (
-        <figure key={`${view.kind}-${view.title}`} className={`desk-ol-view ${view.kind}`}>
+        <figure key={`${view.kind}-${view.title}`} className={`desk-ol-view ${view.kind}${view.kind === "heat" && view.columns.length > WIDE_COLUMNS ? " wide" : ""}`}>
           <figcaption>{view.title}</figcaption>
           <ViewBody view={view} palette={palette} />
           {view.note && <p className="desk-muted">{view.note}</p>}

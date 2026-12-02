@@ -269,7 +269,8 @@ export interface OutlookTopicLine { kind: "line"; title: string; unit: OutlookTo
 export interface OutlookTopicBars { kind: "bars"; title: string; unit: OutlookTopicUnit; points: [string, number][]; note?: string | null }
 export interface OutlookTopicOdds { kind: "odds"; title: string; rows: { label: string; p: number }[]; note?: string | null }
 export interface OutlookTopicList { kind: "list"; title: string; items: { at: string; text: string; tag?: string | null; url?: string | null }[]; note?: string | null }
-export interface OutlookTopicHeat { kind: "heat"; title: string; unit: OutlookTopicUnit; columns: string[]; rows: { label: string; cells: (number | null)[] }[]; limit: number; note?: string | null }
+/** `limit` is the value at which a cell takes the full colour; a row may carry its own where the rows of one table differ in size. */
+export interface OutlookTopicHeat { kind: "heat"; title: string; unit: OutlookTopicUnit; columns: string[]; rows: { label: string; cells: (number | null)[]; limit?: number }[]; limit: number; note?: string | null }
 export interface OutlookTopicFacts { kind: "facts"; title: string; rows: { label: string; value: string; note?: string | null }[]; note?: string | null }
 /** One view of the data behind a topic (a family of signals), as it stands on the build day (lab src/outlook/topics.py). */
 export type OutlookTopicView = OutlookTopicLine | OutlookTopicBars | OutlookTopicOdds | OutlookTopicList | OutlookTopicHeat | OutlookTopicFacts;

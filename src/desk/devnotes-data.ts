@@ -50,6 +50,8 @@ export const DEV_NOTES = {
       "The bell is as wide as the stock's last 63 sessions make it: for AMD today 92% a year, against 63% priced by the options, so today's bell is wider than the options' own.",
       "Four corrected theses (B10, B11, R8, M16) are candidates: written after the engine's first run, they are counted and shown, and vote from the first report after December 2, 2026.",
       "The reach beyond the next report (the report after it) does worse than a coin so far; it is shown as a thin dashed line and in the detail only.",
+      "The data behind a topic (its name beside the strips opens it) is shown as it stands today, also when the page is read as of an earlier day. The news views cover only the days since November 25, 2026.",
+      "For the report of November 3, 2026 the release prints adjusted EPS of $2.09 and Alpha Vantage holds $1.84 against its consensus of $1.68. The page uses the release's figure; which of the two the consensus is comparable with is not established.",
       "No write-up by Claude yet: that waits until this version is settled.",
     ],
     better: [

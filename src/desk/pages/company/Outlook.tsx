@@ -19,7 +19,7 @@ import { useDesk, useDocumentTitle } from "../../context";
 import { findCompany, useDeskSnapshot } from "../../data";
 import { DevNotes } from "../../DevNotes";
 import { fmtCap, fmtDate, fmtPct, fmtPrice } from "../../format";
-import { LEAN_WORDS, STAGE_WORDS, ZOOM_PRESETS, addDays, asOfFloor, barTally, barWords, bellOf, daysFrom, forecastOn, forecastOutcome, forecastQuarterOn, leanOf, pastCalls, pct0, pushWords, quarterOpenOn, quarterRange, readingOn, runs, stageCounts, strongestVerdict, voterStanding, zoomRange, type BellSource, type Lean, type ZoomPreset } from "../../outlook-logic";
+import { LEAN_WORDS, STAGE_WORDS, ZOOM_PRESETS, addDays, asOfFloor, barTally, barWords, bellOf, daysFrom, forecastOn, forecastOutcome, forecastQuarterOn, leanOf, pastCalls, pct0, pushWords, quarterOpenOn, quarterRange, readingOn, runs, stageCounts, strongestVerdict, topicRows, voterStanding, zoomRange, type BellSource, type Lean, type ZoomPreset } from "../../outlook-logic";
 import { TopicViews } from "./TopicViews";
 import { CompanyViews } from "./ViewSwitch";
 import "./Outlook.css";
@@ -418,7 +418,9 @@ function Timeline({ file, bars, day, onPick, palette, why, onWhy }: { file: Comp
   const engineH = forecast ? 92 : 0;
   const rowH = tall >= 1500 ? 17 : 14;
   const labels = useMemo(() => new Map(file.families.map((row) => [row.family, row.label])), [file.families]);
-  const rows = useMemo(() => (forecast ? forecast.families.map((family) => ({ family, label: labels.get(family) ?? family })) : []), [forecast, labels]);
+  // a row a topic, so every topic's why can be opened: first the engine's families (those with a vote on record), then
+  // the topics whose signals have no record yet (their strip stays empty)
+  const rows = useMemo(() => (forecast ? topicRows(file).map((family) => ({ family, label: labels.get(family) ?? family })) : []), [forecast, file, labels]);
   const engineTop = priceH + 34;
   const stripsTop = engineTop + (forecast ? engineH + 20 : 0);
   const height = stripsTop + rows.length * rowH + 22;

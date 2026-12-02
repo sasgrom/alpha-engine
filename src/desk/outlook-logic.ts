@@ -5,6 +5,14 @@
  */
 import { OUTLOOK_STAGES, type CompanyOutlook, type OutlookEntry, type OutlookForecast, type OutlookForecastQuarter, type OutlookForecastVoter, type OutlookReport, type OutlookStage, type OutlookThesis } from "@contracts/company-outlook";
 
+/** The topics the timeline gives a row to, so that every topic's why can be opened: the engine's families (those with
+ * a vote on record) in its order, then the page's other topics that have a signal (their strip stays empty). */
+export function topicRows(file: CompanyOutlook): string[] {
+  const voting = file.forecast?.families ?? [];
+  const rest = file.families.map((row) => row.family).filter((family) => !voting.includes(family) && file.theses.some((thesis) => thesis.family === family));
+  return [...voting, ...rest];
+}
+
 export type Lean = "for" | "against" | "neutral" | "todo" | "none";
 export const LEAN_WORDS: Record<Lean, string> = { for: "For", against: "Against", neutral: "Neutral", todo: "To do", none: "No reading" };
 export const STAGE_WORDS: Record<OutlookStage, { title: string; about: string }> = {

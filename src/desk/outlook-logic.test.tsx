@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { COMPANY_OUTLOOK } from "./outlook-fixture";
 import { momentText, unitText } from "./pages/company/TopicViews";
-import { addDays, asOfFloor, barTally, barWords, bellAt, bellFromLevels, bellOf, daysFrom, forecastOn, forecastOutcome, forecastQuarterOn, leanOf, normalQuantile, oddsFactor, pastCalls, pct0, pushWords, quarterOpenOn, quarterRange, readingOn, runs, stageCounts, strongestVerdict, voterStanding, zoomRange } from "./outlook-logic";
+import { addDays, asOfFloor, barTally, barWords, bellAt, bellFromLevels, bellOf, daysFrom, forecastOn, forecastOutcome, forecastQuarterOn, leanOf, normalQuantile, oddsFactor, pastCalls, pct0, pushWords, quarterOpenOn, quarterRange, readingOn, runs, stageCounts, topicRows, strongestVerdict, voterStanding, zoomRange } from "./outlook-logic";
 
 const thesis = (id: string) => COMPANY_OUTLOOK.theses.find((row) => row.id === id)!;
 
@@ -189,11 +189,22 @@ describe("company outlook logic", () => {
     expect(unitText(0, "pct")).toBe("0%");
     expect(unitText(4.927, "rate")).toBe("4.93%");
     expect(unitText(25.36, "number")).toBe("25.4");
+    expect(unitText(-0.058, "number")).toBe("-0.06");
+    expect(unitText(8.957, "number")).toBe("8.96");
+    expect(unitText(0, "number")).toBe("0");
     expect(unitText(1234.5, "number")).toBe("1235");
     expect(unitText(6, "count")).toBe("6");
     expect(unitText(-5, "count")).toBe("-5");
     expect(momentText("2026-12-02T03:20:44Z")).toBe("Dec 2, 03:20 UTC");
-    expect(momentText("2026-12-02")).toBe("Dec 2");
+    expect(momentText("2026-12-02")).toBe("Dec 2, 2026");
+  });
+
+  it("gives every topic that has a signal a row in the timeline, the engine's families first", () => {
+    // customers and guidance have a vote on record; the news signal has none yet, and its why must still open
+    expect(topicRows(COMPANY_OUTLOOK)).toEqual(["customers", "guidance", "news"]);
+    // a topic without any signal gets no row; without a forecast the page's own order is kept
+    const bare = { ...COMPANY_OUTLOOK, forecast: null, families: [...COMPANY_OUTLOOK.families, { family: "weather", label: "Weather" }] };
+    expect(topicRows(bare)).toEqual(["customers", "guidance", "news"]);
   });
 
   it("joins equal neighbours into runs", () => {

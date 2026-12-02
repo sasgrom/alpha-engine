@@ -589,6 +589,36 @@ a small heat table or labelled figures. They are displays and feed nothing into 
 | Options | Implied volatility and the put-less-call skew through time; the move options priced for each report against the move the stock made (heat table) |
 | Customers and rivals | The named companies' capital spending and revenue on a year earlier by calendar quarter, and how the market took their reports (heat tables) |
 
-Not built: views for Fundamentals, Guidance, Capital actions, the Fundamentals engine, Analysts, Filings, News and
-rumors and Price behaviour (their panels show the signals and the matrix); the views as they stood on a past day
-(they show the build day).
+**The remaining eight topics** (owner, 2026-12-02: "go ahead with the remaining 8 topics"; lab 77d0e62, 9a760b3).
+Every topic of the page now has a builder, and a lab test holds that. Each view draws what the topic's own theses
+read:
+
+| Topic | Views |
+|---|---|
+| Fundamentals | Revenue on the quarter before by fiscal year and quarter (the seasonal thesis; over AMD's last six years the second-half quarters grew 9.1% on average, the first-half 4.6%); the growth rows the costs and inventory theses read; each segment's share of revenue; gross margin as reported and as the release printed it; market value over the last four quarters' revenue through five years |
+| Guidance | What the company guided with its last report, in the release's own words; revenue against the guided midpoint report by report (above it in 19 of AMD's last 20); non-GAAP gross margin against its guided figure, in points; the guided margin beside the printed one; the step guided for the next quarter beside the report-day move |
+| Capital actions | The diluted share count; cash spent on buybacks against pay given in shares, by quarter; the 8-K reports of completed acquisitions and disposals, each with a link to the filing |
+| Fundamentals engine | The per-company engine's own run: its probability with every factor voting and under its noise bar, its record on the test quarters; its lean in each test quarter over what the stock then did; the ten factors that push hardest today, as shares of all the pushing |
+| Analysts | Adjusted EPS less the consensus, report by report, in cents; the stories the local model typed as analysts' items, with the direction it read |
+| News and rumors | The balance of the counted stories by day and kind (positive less negative); the counted stories; the unconfirmed reports; what the feed holds |
+| Filings | The tone score of each earnings release; the report date against a year earlier, in days; the 8-K reports other than results, with links |
+| Price behaviour | The stock's total return less the S&P 500 fund's over two years; before each report and on it: the 20 sessions before, the whole stretch since the report before, the report day, with the stretch now running as the last column |
+
+What came with them:
+- **A way into every topic.** The timeline had a row only for a topic with a vote on record, so News and rumors (its
+  signals have no history yet) could not be opened. Every topic that has a signal now has its row (`topicRows` in
+  `outlook-logic.ts`); a topic without a record keeps an empty strip.
+- **A heat row may carry its own colour scale** (`limit` on a row), where the rows of one table differ in size (a
+  guided step of 27% beside a report-day move of 1%). A table of more than nine columns takes two places of the grid.
+- **A day in a list carries its year** (the acquisitions list runs back to 2005). A plain number shows two decimals
+  under ten, one under a hundred, none above.
+- **Left out on purpose:** the cash-flow line for businesses bought. The standard holds it for some of AMD's quarters
+  only (it is empty for the quarter in which the 8-K of 2025-03-31 reported a completed acquisition), so a chart of
+  it would mislead.
+- **Shown as a disagreement, not settled:** for the report of 2026-11-03 the release printed adjusted EPS of $2.09
+  (checked in the release text) and Alpha Vantage holds $1.84 for the same quarter, against its consensus of $1.68.
+  The page uses the release's figure, as before; the Analysts view says the two differ. Which of them the consensus
+  is comparable with is not established.
+
+Not built: the views as they stood on a past day (they show the build day). The news views cover the days the feed
+has been read (from 2026-11-25); the older headlines collected for AMD are not read yet.

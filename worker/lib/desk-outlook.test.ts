@@ -104,12 +104,13 @@ describe("checks of a company outlook file", () => {
     if (views[1].kind === "bars") views[1].points[1][0] = "2026-11-06";
     if (views[2].kind === "odds") views[2].rows[0].p = 1.2;
     if (views[3].kind === "list") views[3].items[0].text = "";
-    if (views[4].kind === "heat") views[4].rows[1].cells.pop();
+    if (views[4].kind === "heat") { views[4].rows[1].cells.pop(); views[4].rows[1].limit = 0; }
     file.topics!.weather = { views: [] };
     expect(outlookDefects(file)).toEqual([
       "topic customers, Customers' capital spending on a year earlier: a line's dates do not run forward", "topic customers, Net buying by day: the bars' dates do not run forward",
       "topic customers, The Fed's decision of 2026-12-09: odds outside 0 to 1", "topic customers, The newest messages: an item without its day or its text",
-      "topic customers, Funds in and out: a row is not as long as the columns", "topic weather: not a family of the file",
+      "topic customers, Funds in and out: a row is not as long as the columns", "topic customers, Funds in and out: a colour scale is not above zero",
+      "topic weather: not a family of the file",
     ]);
   });
 

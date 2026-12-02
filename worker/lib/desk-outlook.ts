@@ -96,7 +96,7 @@ export function outlookDefects(file: CompanyOutlook): string[] {
     }
   }
   // the topics' views: a view belongs to a family of the file, its dates run forward, its odds are odds, and a heat
-  // table has a cell for every column
+  // table has a cell for every column and colour scales above zero
   const families = new Set((file.families ?? []).map((row) => row.family));
   const forward = (points: [string, number][]) => points.every(([date, value], index) => /^\d{4}-\d{2}-\d{2}/.test(date) && Number.isFinite(value) && (index === 0 || date > points[index - 1][0]));
   for (const [family, topic] of Object.entries(file.topics ?? {})) {
@@ -107,6 +107,7 @@ export function outlookDefects(file: CompanyOutlook): string[] {
       if (view.kind === "bars" && !forward(view.points)) defects.push(`${name}: the bars' dates do not run forward`);
       if (view.kind === "odds" && view.rows.some((row) => !share(row.p))) defects.push(`${name}: odds outside 0 to 1`);
       if (view.kind === "heat" && view.rows.some((row) => row.cells.length !== view.columns.length)) defects.push(`${name}: a row is not as long as the columns`);
+      if (view.kind === "heat" && [view.limit, ...view.rows.map((row) => row.limit ?? view.limit)].some((limit) => !(Number.isFinite(limit) && limit > 0))) defects.push(`${name}: a colour scale is not above zero`);
       if (view.kind === "list" && view.items.some((item) => !item.at || !item.text)) defects.push(`${name}: an item without its day or its text`);
     }
   }

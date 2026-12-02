@@ -293,11 +293,14 @@ describe("the company outlook, for the owner", () => {
     // odds: a bar and a percentage each; under one percent says so
     expect([...figures[2].querySelectorAll("li")].map((row) => row.textContent)).toEqual(["A cutunder 1%", "No change1%", "A rise99%"]);
     // a list: the moment, the author's tag, the text (a link where there is one)
-    expect([...figures[3].querySelectorAll("li")].map((row) => row.textContent)).toEqual(["Nov 10, 03:20 UTCBullishThieves always come in the night.", "Nov 9A story"]);
-    expect(figures[3].querySelector("em")?.className).toBe("up");
+    expect([...figures[3].querySelectorAll("li")].map((row) => row.textContent)).toEqual(["Nov 10, 03:20 UTCBullishThieves always come in the night.", "Nov 9, 2026A story", "Nov 8, 2026negativeA suit is filed"]);
+    // a tag that names a side takes its colour: the author's own label, or the direction a story was read in
+    expect([...figures[3].querySelectorAll("em")].map((tag) => tag.className)).toEqual(["up", "down"]);
     expect(figures[3].querySelector("a")?.getAttribute("href")).toBe("https://example.test/story");
     // a heat table: a cell a column, blank where nothing is held
     expect([...figures[4].querySelectorAll("tbody tr")].map((row) => [...row.children].map((cell) => cell.textContent))).toEqual([["Opened", "6", "3"], ["Closed", "-5", ""]]);
+    // the table's scale is 10 and the second row carries its own of 5: a 6 is strong on the first, a 5 on the second
+    expect([...figures[4].querySelectorAll("tbody td")].map((cell) => cell.className)).toEqual(["strong", "", "strong", ""]);
     expect(figures[5].textContent).toContain("Consumer prices for November 2026, on the month before-0.10%give or take 0.10 points");
     // a signal's id opens its card on the board; Close shuts the panel
     await act(async () => { why.querySelector(".desk-ol-why-title button")!.dispatchEvent(new MouseEvent("click", { bubbles: true })); });

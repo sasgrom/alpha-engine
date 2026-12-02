@@ -2064,3 +2064,25 @@ estimates source I had made no recommendation. Design record: `docs/desk/COMPANY
 - **Not built:** views for the other eight topics; the views as they stood on a past day.
 - **Gates:** main `npm run check` clean; 334 test files, 2,016 tests pass (`--maxWorkers=6`); `npm run build` clean;
   `git diff --check` clean.
+
+## 362. Company Outlook: data views for the remaining eight topics (2026-12-02)
+
+- **Owner (2026-12-02):** "go ahead with the remaining 8 topics". Design record: `docs/desk/COMPANY_OUTLOOK.md`
+  section 14.
+- **Lab** (77d0e62, 9a760b3): `src/outlook/topics.py` has a builder for every topic of the page (a test holds it):
+  fundamentals, guidance, capital actions, the fundamentals engine, analysts, news and rumors, filings, price
+  behaviour. The builder passes three more readers as tools (the company's 8-K reports by item, its news stories,
+  the words for an 8-K item). 91 lab tests.
+- **Main:** a heat row may carry its own colour scale (`limit`, checked to be above zero); a table of more than nine
+  columns is drawn wide; list tags `positive` and `negative` take the up and down colours; a day-only list date shows
+  its year; plain numbers show two decimals under ten. `topicRows` (`outlook-logic.ts`) gives every topic that has a
+  signal a row in the timeline, so News and rumors, whose signals have no record yet, can be opened.
+- **AMD's file** rebuilt by `scripts/refresh-desk-outlook.mts` (built 1, failed none); the forecast is unchanged
+  (rule n5, 65%, 106 of 182 weekly forecasts right, control 19%). Logs:
+  `D:/research/alpha-engine/outlook/logs/build-AMD-topics3.log`, `build-AMD-topics4.log`.
+- **Left out on purpose:** the cash-flow line for businesses bought (the standard holds it for some quarters only).
+- **Open, not settled:** for AMD's report of 2026-11-03 the release prints adjusted EPS of $2.09 and Alpha Vantage
+  holds $1.84 (consensus $1.68). The page keeps the release's figure and the Analysts view says the two differ.
+- **Not built:** the views as they stood on a past day.
+- **Gates:** main `npm run check` clean; 334 test files, 2,017 tests pass (`--maxWorkers=6`); `npm run build` clean;
+  `git diff --check` clean.
