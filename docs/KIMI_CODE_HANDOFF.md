@@ -2176,6 +2176,20 @@ estimates source I had made no recommendation. Design record: `docs/desk/COMPANY
   (one function now checks a view, for the topics and for the expected figures); `TheExpected` card; logic
   `expectedWords`.
 - **Open for the owner:** whether the three expected-figure signals become candidate voters of the forecast (by rule
-  n3 they would vote from the first report after 2026-12-02).
+  n3 they would vote from the first report after 2026-12-02). **Answered the same day: no** ("they should not vote
+  twice"); see section 367.
 - **Gates:** main `npm run check` clean; 335 test files, 2,032 tests pass (`--maxWorkers=6`); `npm run build` clean;
   `git diff --check` clean.
+
+## 367. Company Outlook: the owner's proposal for the engine's structure (discussion, 2026-12-02)
+
+- **Owner (2026-12-02):** the three expected-figure signals do not become voters ("they should not vote twice"). He
+  proposed a structure: train the dependency of the price on the figures of the same period; forecast the next
+  figures with guidance, filings and the signals (the part to be worked on); the probability engine only merges the
+  voices. He asked for a brainstorm and an evaluation. Design record: `docs/desk/COMPANY_OUTLOOK.md` section 18.
+- **Nothing was built.** One descriptive look at AMD's own 70 reports (scratch, no rule, no file written): EPS above
+  the consensus, the stock rose on 23 of 47 report days (median move 0.0%); on the consensus, 1 of 12 (-6.5%); below
+  it, 2 of 11 (-11.1%). EPS against consensus with the report-day move: rank correlation +0.37; with the stretch
+  before the report: +0.03.
+- **Next:** the owner's answer on the first steps (the reaction map at AMD as a rule; a forecaster of the report's
+  outcome scored on its own target; the chain into one voice).

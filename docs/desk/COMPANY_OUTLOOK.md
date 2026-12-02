@@ -809,6 +809,8 @@ How I read it:
   result, to be confirmed by the reports ahead, and the outcome the rule did not foresee (C ahead while A and B are
   not).
 - **Added to the forecast** (run D) the three move it from 106 to 110 right of 182, within what time shifts give.
+- **The owner's decision (2026-12-02):** the three do not become voters of the forecast: "they should not vote
+  twice". His reading of the runs and his proposal for the engine's structure are in section 18.
 - **Today** the three alone give 58% that the stock closes higher after the next report. They do not vote in
   the page's number: by rule n3 a signal written after the engine's first run is a candidate.
 
@@ -844,3 +846,76 @@ view kind, `table` (written cells), joins the six of section 14.
 - Run A is one way of reading the report (each figure against its own trailing year-on-year changes). It says this
   reading does not tell the direction at AMD; it does not say the report holds no information.
 - The valuation grids depend wholly on the required return, the closing multiple and the growth assumed.
+
+## 18. The owner's proposal: forecast the figures, then map them to the price (discussion, 2026-12-02)
+
+Nothing in this section is built. It records the proposal, what of it we already hold, and what AMD's own reports say.
+
+**The owner's words.** "judging by test market prices future into the price well ahead of time, so when the numbers
+perform as promissed or even better nothing happens, however when they drop, even tiny bit downward pressure is
+huge, sometimes panic sell off ... we were running correlation of fundamentals to the future marketcap, hohwever the
+hypothesis doesnot stand in real market. fundamentals already correlated, already priced in not only at the time of
+the 10k,q release but at the guidance release and if im not mistaken even some time earlier. should we train the
+dependencies on the data current to the press release, basicaly quarter end data (comes out 45 days after q-end) to
+quarter end marketcap, then forecast engine: use guidance, later 10k,q data to predict next fundamentals
+(regression, fortune teller, etc -> can be constantly worked on, updated) and only then using the trained model
+calculate the probability of up/down. in this setup current probaility engine merely merges the disparate voices
+according to their strength into one easy to digest and act upon value, and real forcasting engine (all success
+depends on that part) is the part we tweak and update, we use signals to forecast its outputs, not the marketcap."
+
+**The proposal in three parts.**
+1. A map from fundamentals to the price, trained on the same period (the quarter's figures against the market value
+   of that quarter), not on a later one.
+2. A forecasting engine for the next figures, fed by guidance, filings and the signals. This is the part that is
+   worked on and improved.
+3. The probability engine merges voices by their strength. Signals forecast the figures; they do not vote on the
+   price as well.
+
+**What is the same as the pooled engine of November** (lab `src/engine2/walk`, memory of 2026-11-16 to 11-18; 451
+companies learned together): it had the same two stages, a nowcast of the next quarter's figures and one map from
+figures to the window's return. What it found:
+- the map pays when it is given the real next-quarter figures (rank correlation with the return +0.13; with the
+  surprise against expectation +0.15);
+- the nowcast forecast the figures well (revenue 0.89 with guidance) and earned nothing (+0.004), and a forecaster of
+  the revenue miss reached 0.41 against the miss and about zero against the return: the part of a report that can be
+  forecast from public inputs was already in the price;
+- on one company alone (Apple) not even the real figures could be used: too few reports.
+
+**What is different in the proposal.**
+- The map is trained on the same period. The owner's formula of 2026-11-10 set the change in market value against
+  the factor's change of the period before; this one sets it against the factor's change of the same period.
+- Signals have one job, to forecast the figures. Today most of the 47 theses vote on the price with a record counted
+  against the price.
+- It is asked of the company itself, with the company's own outside signals (customers' spending, a supplier's
+  monthly sales, unit shipments). The November nowcast had none of those.
+
+**What AMD's own reports say** (70 reports; the report-day move is beyond the S&P 500):
+
+| Adjusted EPS came in | Reports | Stock rose on the day | Median move | Fell 5% or more |
+|---|---|---|---|---|
+| above the consensus | 47 | 23 | 0.0% | 13 |
+| on the consensus to the cent | 12 | 1 | -6.5% | 8 |
+| below the consensus | 11 | 2 | -11.1% | 8 |
+
+- A beat does nothing on the median day; meeting or missing is punished. This is the owner's observation in AMD's
+  own figures.
+- Rank correlations: EPS against consensus with the report-day move +0.37 (70 reports), with the stock's stretch
+  before the report +0.03. Revenue growth on the year (the figure itself) with the report-day move +0.13.
+- Revenue landing above or below the company's usual made no difference on the day (mean -1.3% against -0.9%; 21
+  reports).
+- So at AMD the price answers to the surprise in earnings against what was expected, on the day, and little to the
+  figure itself. Run A of section 17 gave the engine the figures' year-on-year changes and failed; the same report
+  read as a surprise would not have.
+
+**Design points for the discussion.**
+- The map should be in changes and surprises, not in levels of market value against levels of figures: both grow
+  over the years and any two such series fit each other.
+- The window that holds one piece of news is report to report (one report and one new guidance inside), not quarter
+  end to quarter end.
+- With a map of this shape the chain is: P(up) = the sum over outcomes of P(outcome) times P(up given the outcome).
+  For AMD: P(up | beat) 49%, P(up | on consensus) 8%, P(up | below) 18%. Even a certain beat gives a coin; the
+  worth of the forecaster is in the chance of a report that does not beat.
+- The forecaster is then scored on its own target each quarter (did the report beat?), which has far less noise
+  than the stock, and a signal's record is counted there.
+- What is missing for that at AMD: analysts' figures by day (held from 2026-12-02 only), and what the street expects
+  the next guidance to be.
