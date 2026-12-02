@@ -1721,3 +1721,9 @@ filled company (sec forms, releases, news, twits, prices, volume etc)"; yes to t
 - **Next:** confirm the Schwab chain finished (bars for 2026-12-01 in `prices`, the desk snapshot on session
   12-01); the Sony download; a collector for the PC shipments; then the theses whose data starts in 2026 wait for
   history.
+- **Schwab chain of 2026-12-01 completed (checked 18:35 PT):** `schwab-fetch-sp500` 466/466 (17:15), `schwab-fetch-r1000`
+  714/716 (17:45), `schwab-fetch-daily` 50/50 (17:49), `schwab-daily-bars` 1,214 bars inserted (18:25), the desk snapshot
+  on session 2026-12-01 (18:31). `prices` holds 1,214 Schwab series for 2026-12-01 against 1,216 for 11-30. The
+  research-50 fetch printed "User Preference HTTP 401; streaming setup blocked"; the fetch itself was complete.
+- **Linked filings download finished:** TSMC 1,164 of 1,164, Sony 982 of 984 (two SEC request failures, retried by
+  the nightly job).
