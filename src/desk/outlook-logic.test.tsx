@@ -148,8 +148,10 @@ describe("company outlook logic", () => {
     // over the bar, and the stock more often went the other way: said for a push of 5% on the odds or more
     expect(voterStanding({ ...voter, vote: -1, push: 0.24 })).toEqual({ push: "raises the odds 1.27 times", note: "the stock went the other way", kind: "other-way", quiet: false });
     expect(voterStanding({ ...voter, vote: -1, push: 0.03 }).note).toBeNull();
-    // under the bar: its counts stay, it moves nothing
-    expect(voterStanding({ ...voter, passes: false, asStrong: 0.44, push: 0 })).toEqual({ push: "—", note: "under the bar", kind: "under", quiet: true });
+    // under the bar it votes all the same: the bar is information
+    expect(voterStanding({ ...voter, passes: false, asStrong: 0.44 })).toEqual({ push: "raises the odds 1.27 times", note: null, kind: null, quiet: false });
+    // only where the bar decides who votes is a voter under it kept out: its counts stay, it moves nothing
+    expect(voterStanding({ ...voter, passes: false, asStrong: 0.44, push: 0 }, true)).toEqual({ push: "—", note: "under the bar", kind: "under", quiet: true });
     expect(barWords({ ...voter, passes: false, asStrong: 0.44 })).toEqual({ side: "under", note: "44% of its time shifts as strong" });
     // a record too short to pass, however clean
     expect(barWords({ ...voter, passes: false, asStrong: 0.01, fell: 3, rose: 2.4 })).toEqual({ side: "under", note: "a record of 5 quarters: too short" });
@@ -164,7 +166,7 @@ describe("company outlook logic", () => {
     // in how many test quarters each voter was over the bar; the open quarter is not counted
     expect(barTally(COMPANY_OUTLOOK.forecast!)).toEqual({ voters: [{ id: "W1", quarters: 1 }], nobody: 0, of: 1 });
     const none = structuredClone(COMPANY_OUTLOOK.forecast!);
-    none.counts[0].voting = [];
+    none.counts[0].overBar = [];
     expect(barTally(none)).toEqual({ voters: [], nobody: 1, of: 1 });
   });
 

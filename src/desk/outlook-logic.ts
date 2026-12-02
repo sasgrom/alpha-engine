@@ -188,18 +188,18 @@ export function pushWords(push: number): string | null {
 
 /**
  * A voter's place in the number, in words. `push`: what its vote does to the odds ("—" where it does nothing). `note`:
- * why, where that needs saying: a candidate (with what its vote would do), a voter under the bar, or a voter after whose
- * readings the stock more often went the other way (said only for a push of 5% on the odds or more: a record near
- * even flips by chance). `quiet`: it moves nothing today.
+ * why, where that needs saying: a candidate (with what its vote would do), a voter kept out by the bar (only where the
+ * bar decides who votes: `gated`), or a voter after whose readings the stock more often went the other way (said only
+ * for a push of 5% on the odds or more: a record near even flips by chance). `quiet`: it moves nothing today.
  */
-export function voterStanding(voter: OutlookForecastVoter): { push: string; note: string | null; kind: "candidate" | "under" | "other-way" | null; quiet: boolean } {
+export function voterStanding(voter: OutlookForecastVoter, gated = false): { push: string; note: string | null; kind: "candidate" | "under" | "other-way" | null; quiet: boolean } {
   if (voter.candidate) {
     const would = voter.wouldPush !== undefined ? pushWords(voter.wouldPush) : null;
     const since = voter.written ? new Date(`${voter.written}T00:00:00Z`).toLocaleString("en-US", { month: "short", day: "numeric", timeZone: "UTC" }) : null;
     return { push: "candidate", note: `${since ? `written ${since}; ` : ""}voting, it ${would ? `would ${would.replace("raises", "raise").replace("lowers", "lower")}` : "would move nothing"}`, kind: "candidate", quiet: true };
   }
   if (voter.vote === 0) return { push: "—", note: null, kind: null, quiet: true };
-  if (voter.passes === false) return { push: "—", note: "under the bar", kind: "under", quiet: true };
+  if (gated && voter.passes === false) return { push: "—", note: "under the bar", kind: "under", quiet: true };
   const words = pushWords(voter.push);
   const otherWay = voter.vote * voter.push < 0 && Math.abs(voter.push) >= 0.05;
   return { push: words ?? "—", note: otherWay ? "the stock went the other way" : null, kind: otherWay ? "other-way" : null, quiet: false };
@@ -214,13 +214,13 @@ export function barWords(voter: OutlookForecastVoter, minRecord = 8): { side: st
   return { side: voter.passes ? "over" : "under", note: `${pct0(voter.asStrong)} of its time shifts as strong` };
 }
 
-/** In how many of the test quarters each voter was allowed to vote, most first; and in how many nobody was. */
+/** In how many of the test quarters each voter was over the bar, most first; and in how many nobody was. */
 export function barTally(forecast: OutlookForecast): { voters: { id: string; quarters: number }[]; nobody: number; of: number } {
   const test = new Set(forecast.quarters.filter((quarter) => quarter.test).map((quarter) => quarter.end));
-  const rows = forecast.counts.filter((row) => test.has(row.end) && row.voting !== undefined);
+  const rows = forecast.counts.filter((row) => test.has(row.end) && row.overBar !== undefined);
   const tally = new Map<string, number>();
-  for (const row of rows) for (const id of row.voting ?? []) tally.set(id, (tally.get(id) ?? 0) + 1);
-  return { voters: [...tally].map(([id, quarters]) => ({ id, quarters })).sort((a, b) => b.quarters - a.quarters || a.id.localeCompare(b.id)), nobody: rows.filter((row) => !(row.voting ?? []).length).length, of: rows.length };
+  for (const row of rows) for (const id of row.overBar ?? []) tally.set(id, (tally.get(id) ?? 0) + 1);
+  return { voters: [...tally].map(([id, quarters]) => ({ id, quarters })).sort((a, b) => b.quarters - a.quarters || a.id.localeCompare(b.id)), nobody: rows.filter((row) => !(row.overBar ?? []).length).length, of: rows.length };
 }
 
 /** A probability as a whole percentage. */

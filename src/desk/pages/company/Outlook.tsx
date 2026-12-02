@@ -112,8 +112,11 @@ function TheForecast({ file, day, live, onOpen }: { file: CompanyOutlook; day: s
     ? `Each side is as large as ${file.ticker}'s own rises and falls have been, measured against ${yard} of their day${scale ? ` (now ${(scale * 100).toFixed(0)}% a year)` : ""}. The engine's share of the bell lies above the close.`
     : `The width is ${live && now?.ivSource !== "options" ? "the stock's own volatility" : "the options' own"}${scale ? ` (${(scale * 100).toFixed(0)}% a year)` : ""}, the same on both sides; the lean is the engine's.`;
   const waiting = record.candidates ?? [];
-  // the bar: which signals are over it today, and in how many of the test quarters each was
+  // the bar: which signals are over it today, and in how many of the test quarters each was. It is information
+  // unless the file says it decides who votes (`gate`, rule n4)
   const barred = forecast.settings.bar !== undefined;
+  const gated = forecast.settings.gate === true;
+  const over = forecast.voters.filter((voter) => voter.passes && voter.vote !== 0 && !voter.candidate).length;
   const tally = barred ? barTally(forecast) : null;
   const pushes = (live ? (now?.families ?? []) : row ? forecast.families.map((family) => ({ family, push: forecast.series.push[family]?.[row.index] ?? 0, voting: forecast.series.voting[family]?.[row.index] ?? 0 })) : [])
     .filter((entry) => entry.voting > 0)
@@ -145,7 +148,7 @@ function TheForecast({ file, day, live, onOpen }: { file: CompanyOutlook; day: s
               <span>{live ? `than its last close of ${fmtPrice(close)}, at the close of about ${fmtDate(quarter.target, "short")}${now ? `, ${now.days} days on` : ""}` : `than its close of ${fmtPrice(close)} that day, at the close of ${fmtDate(quarter.target)}`}</span>
             </p>
             {live && opening && <p className="desk-ol-fc-line">At the quarter's opening on {fmtDate(opening.at, "short")}: <strong>{pct0(opening.p)}</strong>. The stock has moved {fmtPct(close / opening.close - 1, 1)} since.</p>}
-            {live && now?.pWithoutBar != null && <p className="desk-ol-fc-line desk-muted">With every signal voting, bar or no bar: {pct0(now.pWithoutBar)}.</p>}
+            {live && now?.pWithBar != null && <p className="desk-ol-fc-line desk-muted">With only the signals over the bar voting: {pct0(now.pWithBar)}.</p>}
             {p2 !== null && <p className="desk-ol-fc-line desk-muted">For the report after that one: {pct0(p2)}.</p>}
             {outcome && (
               <p className="desk-ol-fc-line">
@@ -181,9 +184,9 @@ function TheForecast({ file, day, live, onOpen }: { file: CompanyOutlook; day: s
             ) : (
               <p className="desk-muted">No vote carries weight {live ? "today" : "that day"}.</p>
             )}
-            {barred
+            {gated
               ? <p className="desk-muted">{live && now?.readings !== undefined ? `${now.voters} of the ${now.readings} signals with a reading are over the bar and vote` : `${voting} signals have a reading that day; those over the bar vote`}; the rest keep their counts and move nothing.</p>
-              : <p className="desk-muted">{voting} of {forecast.voters.length} signals vote; one with no record yet moves nothing.</p>}
+              : <p className="desk-muted">{voting} of {forecast.voters.length} signals vote; one with no record yet moves nothing.{barred && live ? ` ${over} of them ${over === 1 ? "is" : "are"} over the bar.` : ""}</p>}
           </div>
           <div className="desk-ol-fc-record">
             <h3>Its record at {file.ticker}</h3>
@@ -192,8 +195,8 @@ function TheForecast({ file, day, live, onOpen }: { file: CompanyOutlook; day: s
               <li>Tested on the {split.test} quarters since {fmtDate(split.testFrom)}, one forecast a week: it pointed the right way in <strong>{weekly.right ?? 0} of {weekly.pointed ?? 0}</strong>{weekly.rightShare != null ? ` (${pct0(weekly.rightShare)})` : ""}.</li>
               <li>Mean squared miss {(weekly.miss ?? 0).toFixed(3)} against 0.250 for a coin{record.control.asGood === null ? "" : `; ${pct0(record.control.asGood)} of ${record.control.shifts} time shifts of the votes do as well`}.</li>
               <li>At the opening of each quarter: right in {record.opening.right ?? 0} of {record.opening.pointed ?? 0}.{weekly.lean && weekly.lean.n > 0 ? ` Leaning ten points or more: ${weekly.lean.right} of ${weekly.lean.n} went that way.` : ""}</li>
-              {record.withoutBar && (
-                <li>With every signal voting, bar or no bar: right in {record.withoutBar.weekly.right ?? 0} of {record.withoutBar.weekly.pointed ?? 0}; mean squared miss {(record.withoutBar.weekly.miss ?? 0).toFixed(3)}{record.withoutBar.control.asGood === null ? "" : `; ${pct0(record.withoutBar.control.asGood)} of ${record.withoutBar.control.shifts} time shifts do as well`}.</li>
+              {record.withBar && (
+                <li>With only the signals over the bar voting: right in {record.withBar.weekly.right ?? 0} of the {record.withBar.weekly.pointed ?? 0} forecasts that point anywhere; mean squared miss {(record.withBar.weekly.miss ?? 0).toFixed(3)}{record.withBar.control.asGood === null ? "" : `; ${pct0(record.withBar.control.asGood)} of ${record.withBar.control.shifts} time shifts do as well`}.</li>
               )}
               {waiting.length > 0 && record.withCandidates && (
                 <li>{waiting.length === 1 ? "One candidate does" : `${waiting.length} candidates do`} not vote yet ({waiting.map((row) => row.id).join(", ")}): written after the first run, {waiting.length === 1 ? "it votes" : "they vote"} from the first report after {fmtDate(waiting[0].written, "short")}. With {waiting.length === 1 ? "it" : "them"} voting from the start: right in {record.withCandidates.weekly.right ?? 0} of {record.withCandidates.weekly.pointed ?? 0}.</li>
@@ -209,7 +212,7 @@ function TheForecast({ file, day, live, onOpen }: { file: CompanyOutlook; day: s
             The counts come from the {split.train} training quarters ({fmtDate(split.trainFrom)} to {fmtDate(split.trainTo)}) and are updated after every report since, {split.test} so far. The number starts at 50% and each vote moves it by what its record is worth;
             a signal that repeats another counts less (k). Where the stock has more often gone the other way after a signal's readings, its vote pushes the other way, and the table says so.
             A thesis written after the engine's first run is a candidate: its record is counted and shown, and it votes from the first quarter that opens after the day it was written.
-            {barred && ` The bar: a signal votes only where its record is stronger than chance gives. Its skill (1 less e+ less e−, whichever way it points) is set against the skill it reaches with its votes moved to other quarters; at most ${pct0(forecast.settings.bar ?? 0.05)} of those shifts may be as strong, over at least ${forecast.settings.minRecord ?? 8} quarters of votes. It is set anew every quarter; a signal under it keeps its counts and moves nothing.`}
+            {barred && ` The bar: a signal is over it where its record is stronger than chance gives. Its skill (1 less e+ less e−, whichever way it points) is set against the skill it reaches with its votes moved to other quarters; at most ${pct0(forecast.settings.bar ?? 0.05)} of those shifts may be as strong, over at least ${forecast.settings.minRecord ?? 8} quarters of votes. It is set anew every quarter. ${gated ? "A signal under it keeps its counts and moves nothing." : "It is shown for information: every signal votes, since with only the signals over the bar voting the record was worse."}`}
           </p>
           {tally && tally.of > 0 && (
             <p>
@@ -222,7 +225,7 @@ function TheForecast({ file, day, live, onOpen }: { file: CompanyOutlook; day: s
               <thead><tr><th>Signal</th><th>Vote</th><th>e+</th><th>e−</th><th>Counted over (quarters)</th>{barred && <th>The bar</th>}<th>k</th><th>Its push</th><th>In the test</th></tr></thead>
               <tbody>
                 {voters.map((voter) => {
-                  const standing = voterStanding(voter);
+                  const standing = voterStanding(voter, gated);
                   const bar = barWords(voter, forecast.settings.minRecord);
                   const quarters = (count: number, one: string) => `${count.toFixed(0)} ${one}${count.toFixed(0) === "1" ? "" : "s"}`;
                   return (

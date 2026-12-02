@@ -113,8 +113,8 @@ describe("the company outlook, for the owner", () => {
     expect(block("number")).toBe(
       "AAPL closes higher after its next report57%than its last close of $220.00, at the close of about Jan 29, 80 days on"
       + "At the quarter's opening on Oct 30: 48%. The stock has moved +1.9% since."
-      // beside it, what the number would be without the bar
-      + "With every signal voting, bar or no bar: 60%."
+      // beside it, what the number would be with the bar deciding who votes
+      + "With only the signals over the bar voting: 52%."
       + "For the report after that one: 52%.");
     expect(band.querySelector(".desk-ol-fc-big strong")?.className).toBe("up");
     // the same number as a price: the middle of the bell and its two bands, from the last close of $220. The bell
@@ -125,15 +125,16 @@ describe("the company outlook, for the owner", () => {
       + "The engine's share of the bell lies above the close. In the test quarters the half band held the close 45% of the time and the 8-in-10 band 70%.");
     // what moves it: each family's votes as a factor on the odds, largest first
     expect([...band.querySelectorAll(".desk-ol-fc-moves li")].map((row) => row.textContent)).toEqual(["Customers and rivals raises the odds 1.27 times", "Guidance raises the odds 1.07 times"]);
-    expect(block("moves")).toContain("2 of the 3 signals with a reading are over the bar and vote; the rest keep their counts and move nothing.");
+    // every signal with a reading votes; the bar is information
+    expect(block("moves")).toContain("2 of 3 signals vote; one with no record yet moves nothing. 1 of them is over the bar.");
     // its record at this company, with the figures behind the words
     expect(block("record")).toBe(
       "Its record at AAPLahead of a coin, within what time shifts give"
       + "Tested on the 6 quarters since Jul 31, 2026, one forecast a week: it pointed the right way in 47 of 80 (59%)."
       + "Mean squared miss 0.243 against 0.250 for a coin; 15% of 20 time shifts of the votes do as well."
       + "At the opening of each quarter: right in 4 of 6. Leaning ten points or more: 19 of 30 went that way."
-      // the record without the bar stands beside the record with it
-      + "With every signal voting, bar or no bar: right in 46 of 80; mean squared miss 0.246; 30% of 20 time shifts do as well."
+      // the record with the bar deciding who votes stands beside
+      + "With only the signals over the bar voting: right in 31 of the 60 forecasts that point anywhere; mean squared miss 0.256; 70% of 20 time shifts do as well."
       // a candidate is named with the day it starts to vote, and what the record would be with it voting
       + "One candidate does not vote yet (M9): written after the first run, it votes from the first report after Nov 8. With it voting from the start: right in 44 of 80.");
     expect(band.querySelector(".desk-ol-fc-record .desk-ol-verdict")?.className).not.toContain("held");
@@ -147,15 +148,18 @@ describe("the company outlook, for the owner", () => {
     expect([...band.querySelectorAll(".desk-ol-fc-table thead th")].slice(0, 9).map((cell) => cell.textContent)).toEqual(["Signal", "Vote", "e+", "e−", "Counted over (quarters)", "The bar", "k", "Its push", "In the test"]);
     // each signal against the bar: over it, with the share of its own time shifts that are as strong
     expect(rows[0]).toEqual(["W1Customers' spending leads revenueCustomers and rivals", "up", "30%", "40%", "10 falls · 14 rises", "over2% of its time shifts as strong", "1.2", "raises the odds 1.27 times", "13 of 20"]);
-    // a voter after whose readings the stock more often went the other way pushes the other way, and the table says so
-    expect(rows[1]).toEqual(["B2Gross margin follows the mixGuidance", "down", "60%", "55%", "4 falls · 5 rises", "over4% of its time shifts as strong", "1.0", "raises the odds 1.07 timesthe stock went the other way", "3 of 8"]);
+    // a voter under the bar votes all the same; after its readings the stock more often went the other way, so it
+    // pushes the other way, and the table says so
+    expect(rows[1]).toEqual(["B2Gross margin follows the mixGuidance", "down", "60%", "55%", "4 falls · 5 rises", "under44% of its time shifts as strong", "1.0", "raises the odds 1.07 timesthe stock went the other way", "3 of 8"]);
+    expect(band.querySelector(".desk-ol-fc-table tbody tr:nth-child(2)")?.className ?? "").not.toContain("quiet");
     // a candidate is listed quietly: its counts, no push in the number, and what its vote would do
     expect(rows[2].slice(1)).toEqual(["—", "50%", "50%", "0 falls · 0 rises", "undera record of under one quarter: too short", "1.0", "candidatewritten Nov 8; voting, it would move nothing", "—"]);
     expect(band.querySelector(".desk-ol-fc-table tbody tr:nth-child(3)")?.className).toBe("quiet");
     expect(band.textContent).toContain("A thesis written after the engine's first run is a candidate");
     // the bar, in words, and who was over it in the test quarters (the open quarter is not one of them)
-    expect(band.textContent).toContain("The bar: a signal votes only where its record is stronger than chance gives.");
+    expect(band.textContent).toContain("The bar: a signal is over it where its record is stronger than chance gives.");
     expect(band.textContent).toContain("at most 5% of those shifts may be as strong, over at least 8 quarters of votes");
+    expect(band.textContent).toContain("It is shown for information: every signal votes, since with only the signals over the bar voting the record was worse.");
     expect(band.textContent).toContain("Over the bar in the 1 test quarters: W1 in 1. With 3 signals, about 1 would pass by luck alone.");
     expect(band.textContent).toContain("With the candidate voting from the start: no better than a coin so far: pointed the right way in 44 of 80 weekly forecasts, a mean squared miss of 0.252 against 0.250 for a coin; 40% of 20 time shifts do as well. Each alone beside the others: M9 right in 44 of 80 (miss 0.252).");
     // the bells the rule tried over the same forecasts, and which one the page draws

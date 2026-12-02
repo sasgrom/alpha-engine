@@ -5,7 +5,7 @@ timeline, with simple dependencies and the factors for and against. Owner's requ
 for AMD (page, builder and nightly refresh, 2026-12-01); the page's layout was redone for wide screens the same
 evening (section 2, "Layout"); since 2026-12-02 the page is led by the forecast, the probability engine above all
 signals, and its timeline zooms (section 10); the bell has two sides and corrected theses start as candidates
-(section 11); a signal has to pass a bar before it votes (section 12).** Company files: `docs/desk/outlook/<TICKER>.md`.
+(section 11); the bar was tried as a gate (section 12) and is kept as information: every signal votes (section 13).** Company files: `docs/desk/outlook/<TICKER>.md`.
 
 ## 1. The owner's decisions (2026-12-01)
 
@@ -532,3 +532,28 @@ beside it, each signal against the bar in the table, and who was over it in the 
 
 **For the owner to decide:** keep the bar; go back to every signal voting; or show no lean until one has earned its
 place. Each is a version of the rule, written before it runs.
+
+## 13. Every signal votes; the bar is information (rule n5, 2026-12-02)
+
+**Owner (2026-12-02),** after the bar's run and given three ways on (every signal voting; keep the bar; no lean
+until one has earned its place): "go with 1".
+
+**Rule n5** (lab 2362fd2, committed before its run): the vote of rule n3. Every voter votes, a candidate from the
+first quarter after its writing day. Each voter's standing against the bar is still worked out every quarter and
+shown, and the figures of the bar used as a gate stand beside. The bell is the two-sided one of rule n2.
+
+**The run at AMD** (log `D:/research/alpha-engine/outlook/logs/build-AMD-n5-first.log`) gives the figures of
+sections 10 to 12 again, as it must: 65% that AMD closes higher after the report of about 2027-02-03 than its last
+close; weekly test forecasts right in 106 of 182, a mean squared miss of 0.2483 against 0.25 for a coin, 19% of 62
+time shifts as good ("ahead of a coin, within what time shifts give"); with only the signals over the bar voting, 45%
+today and 79 right of 146, 0.2587, 71%. The bell drawn holds its half band 45% and its 8-in-10 band 74% of the time.
+
+**Where the engine stands at AMD after one day of runs** (rules n1 to n5, each written before it ran):
+- The number: a small lead over a coin that time shifts of the votes reach about one time in five. Not shown to be
+  more than chance; not worse than a coin either.
+- Adding four corrected theses at once made it worse; so new theses start as candidates.
+- Letting only the signals with a standout record vote made it worse; so the bar is information.
+- No single signal held stands out at AMD: three of 37 are over a bar of 5%, about what luck gives.
+- The bell's size holds: each side as large as AMD's own past rises and falls against its own volatility.
+- What can change the picture is new information with a record of its own, and the reports ahead: the signals read
+  only since November 2026 (news, analysts' items, rumors, the crowd, the buy and sell split) have no history yet.

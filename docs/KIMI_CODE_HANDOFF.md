@@ -2013,3 +2013,23 @@ estimates source I had made no recommendation. Design record: `docs/desk/COMPANY
 - **Open for the owner:** keep the bar, go back to every signal voting, or show no lean until one has earned its
   place. Still open: the reading of AMD's backfilled headlines, the Sunday `std-insiders-db-load` error of
   2026-11-29, CVX and JPM.
+
+## 359. Company Outlook: every signal votes again; the bar is kept as information (rule n5) (2026-12-02)
+
+- **Owner (2026-12-02):** "go with 1" (every signal voting), after the bar's run. Design record:
+  `docs/desk/COMPANY_OUTLOOK.md` section 13, which also sums up where the engine stands at AMD after rules n1 to n5.
+- **Rule n5** (lab 2362fd2, before its run): the vote of rule n3 (every voter votes; candidates from the first quarter
+  after their writing day), the two-sided bell of n2, and the bar of n4 worked out every quarter as information, with
+  its figures as a gate beside. `engine_note.walk(..., bar, gate=False)` keeps each voter's standing without applying
+  it.
+- **The run at AMD** (log `D:/research/alpha-engine/outlook/logs/build-AMD-n5-first.log`): 65% today; weekly test
+  forecasts right in 106 of 182, miss 0.2483, 19% of 62 time shifts as good. Beside it, with only the signals over
+  the bar voting: 45% today; 79 of 146; 0.2587; 71%. Over the bar today: M6, B8, W8. The bell (own rises and falls on
+  own volatility) held 45% and 74%.
+- **Main repo:** contract (`record.withBar`, `now.pWithBar`, `counts.overBar`, `settings.gate`), the file's checks
+  (a voter under the bar may push unless `gate` is set), the page (the number with every signal voting; beside it the
+  number and the record with only the signals over the bar; the bar column stays in the voters' table).
+- **Gates:** main `npm run check` clean; 334 test files, 2,013 tests pass (`--maxWorkers=6`); `npm run build` clean; `git diff --check` clean. Lab: 63 tests pass (`python -I -m pytest src/outlook -q`).
+- **Next:** nothing is waiting on a rule. What can change the engine's standing at AMD is information with a record
+  of its own and the reports ahead. Open: the reading of AMD's backfilled headlines (owner's Haiku session), the
+  Sunday `std-insiders-db-load` error of 2026-11-29, CVX and JPM.
