@@ -2130,3 +2130,27 @@ estimates source I had made no recommendation. Design record: `docs/desk/COMPANY
   `landingWords`, `reportBar`, `bandWords`.
 - **Gates:** main `npm run check` clean; 334 test files, 2,021 tests pass (`--maxWorkers=6`); `npm run build` clean;
   `git diff --check` clean.
+
+## 365. Yahoo analysts' estimates for the S&P 500, nightly (2026-12-02)
+
+- **Owner (2026-12-02):** "1. yes" to widening the nightly Yahoo look-up from the outlook companies to all S&P 500
+  companies; "2. no yet" to a quote request for Zacks' history files.
+- **Main:** `worker/yahoo-estimates.mts` with `worker/lib/yahoo-estimates.ts` (targets, URL, answer check, one
+  look-up a UTC day, two retries, the run's failure rule) and its tests; job `yahoo-estimates-daily` (05:22 daily,
+  enabled, 110 registered jobs); `docs/OPERATIONS.md` regenerated. One request a company a second apart; a company
+  that fails after two retries goes to the run's to-do file and the run moves on; the run counts as failed only
+  where two or more companies and more than one in a hundred failed.
+- **Data:** `D:/research/alpha-engine/estimates/yahoo/lookups/<TICKER>/<time stamp>.json` (raw answers: reported EPS
+  beside the consensus for the last four quarters; consensus EPS and revenue for two quarters and two fiscal years
+  ahead with the number of analysts; the EPS consensus 7 to 90 days before; analysts who raised and cut), and
+  `runs/<time stamp>.json` with its to-do file. The lab's outlook reads the look-ups (`outlook_lib.yahoo_consensus`,
+  `yahoo_trend`).
+- **First run** (by hand, 2026-12-02T20:26Z): 501 companies, 495 saved, 5 already looked up
+  today, 1 to do (L); 498 requests; 5.2 MB for the day. Log:
+  `D:/research/alpha-engine/estimates/yahoo/logs/first-run-20261202.log`.
+- **Does it reproduce what we hold:** Yahoo's reported EPS for the last four quarters was set against Alpha Vantage's for the 197 companies that archive holds so far: 663 quarters the same to the cent, 110 different (Yahoo carries the adjusted figure where Alpha Vantage's is on another basis; section 15 of the design record). All 500 saved answers carry a consensus EPS and a revenue consensus for the quarter ahead.
+- **Scheduler:** restarted between two jobs at 2026-12-02T20:38Z (one scheduler, lock pid 14696, 110 registered jobs, the queue kept); the job's first scheduled run is 2026-12-03 05:22 Pacific.
+- **Not done:** the Russell 1000 companies outside the S&P 500 (701) are not looked up; the past before 2026-12-02
+  is not held by any free source.
+- **Gates:** main `npm run check` clean; 335 test files, 2,028 tests pass (`--maxWorkers=6`); `npm run build` clean;
+  `git diff --check` clean.

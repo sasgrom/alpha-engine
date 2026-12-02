@@ -681,7 +681,9 @@ the same.
 
 **Yahoo holds four quarters only.** `src/outlook/yahoo_estimates.mts` in the lab saves Yahoo's answer once a day
 for each company with a thesis file (one request; `scripts/refresh-desk-outlook.mts` runs it before the build; a
-failure leaves the saved answers). The answers are kept under `D:/research/alpha-engine/estimates/yahoo/lookups/`,
+failure leaves the saved answers). Since 2026-12-02 (owner: "1. yes") the nightly job `yahoo-estimates-daily`
+(`worker/yahoo-estimates.mts`, 05:22) does the same for every S&P 500 company of the desk, so the consensus and
+its revisions are kept day by day for all of them from that day on. The answers are kept under `D:/research/alpha-engine/estimates/yahoo/lookups/`,
 so a quarter stays known after Yahoo drops it. Each day's answer also carries the estimates for the quarters ahead
 as they stood that day (for the quarter to 2026-12-31 on 2026-12-02: 2.93, from 38 analysts).
 
