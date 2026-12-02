@@ -2,8 +2,8 @@
 
 Version 1 of the outlook (`docs/desk/COMPANY_OUTLOOK.md`: the forecast, the report ahead, the expected fundamentals)
 stays as it is and keeps running. Owner, 2026-12-02: "do not delete this version of forecasting, let it stay fully
-alive. we create v1.1 with changes we are designing." **Status: design; one measurement made on AMD; nothing of v1.1
-is on the page.**
+alive. we create v1.1 with changes we are designing." **Status: design; two measurements made on AMD
+(sections 2 and 5); nothing of v1.1 is on the page.**
 
 ## 1. What v1.1 is to be
 
@@ -151,11 +151,118 @@ In order, for one quarter:
    final.
 5. **The evening of the report:** the outcome.
 
-## 5. What follows for the design (for discussion)
+## 5. The ceiling: the walk from the quarter's end with its own report known (set-up w1)
 
-- **The target is the surprise, and the day can be late.** Since the earnings surprise is not in the price until the
-  report, the forecast does not have to be early to be ahead. It can be made a few sessions before the report, when
-  everything we will ever know is known, and also at earlier days to see how early it holds.
-- **The figures themselves are not a target for the price** as far as AMD's reports can show: no stretch carries
-  them beyond what chance gives.
+**The owner's question (2026-12-02):** "so if we do again the nowcast like in example below extrapolated to full
+history, whats the celing in forecasting? ex. on mar28, 2026 we use prob engine (and keep walking every session until
+the end of q2, jul27) with data from may 6 - that should show us how gradual and when market sences the
+fundamentals".
+
+**The set-up** (lab `src/outlook/v11/ceiling_walk.py`, ed8bc03, written before its run):
+- On AMD alone. Each of its 70 quarters with a release is one walk, from the first session after the quarter's end
+  to the last session of the quarter after ("jul27" in the example is read as June 27, the second quarter's end).
+- The release cuts the walk in two. **Before the release** (19 sessions at the median over all the quarters, about 25
+  over the last twenty): will the stock close higher after the release than today? **After the release**
+  (43 sessions): will it close higher at the next quarter's end than today?
+- From the first day of the walk the engine is given what nobody has yet. **Run F**, the owner's example: the
+  64 standard figures of the quarter's own 10-Q or 10-K, read as the fundamentals engine reads them. **Run S**,
+  beside it and not in the example: the release against what was expected (EPS above the consensus or not; EPS and
+  revenue further above what was expected than their usual).
+- Version 1's probability engine, unchanged, with counts from earlier quarters only: the first 25 quarters train, and
+  each of the 45 later ones (quarters ending 2015-09-26 and later, "since 2015" below) is forecast from all the
+  quarters before it. A forecast is made on a part's first day and every fifth session after.
+- What each outcome would mean was written before the run (the module's point 7).
+
+**AMD, before the release** (the stock rose in 25 of the 45 quarters)
+
+| | Run F: the quarter's figures known | Run S: the release against expectation known |
+|---|---|---|
+| First-day forecasts right | 24 of 45 | 24 of 45 |
+| Weekly forecasts right | 100 of 211 | 121 of 211 |
+| Miss (a coin: 0.25) | 0.314 | 0.264 |
+| Time shifts doing as well | 95% of 63 | 54% of 63 |
+| Following the first-day forecast, mean a quarter (holding: +6.8%) | -5.1% | +6.6% |
+
+**AMD, after the release, to the next quarter's end** (the stock rose in 28 of 44)
+
+| | Run F | Run S |
+|---|---|---|
+| First-day forecasts right | 19 of 44 | 24 of 44 |
+| Weekly forecasts right | 178 of 380 | 192 of 380 |
+| Miss (a coin: 0.25) | 0.288 | 0.253 |
+| Time shifts doing as well | 92% of 62 | 23% of 62 |
+| Following the first-day forecast, mean a quarter (holding: +11.8%) | -1.3% | +0.1% |
+
+**Before the release, by week of the walk** (forecasts right of those made)
+
+| Week | 1 | 2 | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|---|
+| Run F | 24 of 45 | 20 of 45 | 19 of 44 | 22 of 42 | 11 of 26 | 4 of 9 |
+| Run S | 24 of 45 | 24 of 45 | 25 of 44 | 25 of 42 | 17 of 26 | 6 of 9 |
+
+On version 1's last 14 quarters, before the release: run F 7 of 14 on the first day and 34 of 75 weekly; run S
+5 of 14 and 36 of 75.
+
+**How it reads, by the rule written before the run.** Neither run is ahead before the release, which was written
+down as: "this engine cannot use even the report itself over the weeks before it at this company; the worth of the
+report is in the report day alone".
+- **Knowing the quarter's own figures 39 days early gave nothing.** Run F is worse than a coin, and following it
+  lost 5.1% a quarter where holding made 6.8%.
+- **No week shows the market sensing the figures.** A gradual sensing would show as forecasts right in the first
+  weeks and fading as the price catches up. They are at a coin from the first week on, so there is nothing to fade.
+- **After the release nothing is left**: no drift to the next quarter's end in either run.
+
+**A plain count beside it** (lab `src/outlook/v11/walk_count.py`, e38ec21, count c1; made after the walk's run to
+read its result, with no engine). AMD's 70 reports by how they came out against the consensus; in each cell the
+reports on which the stock rose, and the median move (the stock's own move, close on close):
+
+| The report | Reports | Quarter end to the eve of the release | The report day | After it, to the next quarter's end |
+|---|---|---|---|---|
+| EPS above the consensus | 47 | 30 of 47, +3.5% | 23 of 47, -0.1% | 26 of 46, +4.8% |
+| On the consensus to the cent | 12 | 9 of 12, +6.6% | 2 of 12, -6.3% | 7 of 12, +6.7% |
+| Below the consensus | 11 | 6 of 11, +2.3% | 2 of 11, -13.0% | 5 of 11, -2.6% |
+
+- **Before the release the stock does not know how the report will come out.** It rose into the report in
+  30 of 47 quarters that then beat the consensus, 9 of 12 that only met it and 6 of 11 that missed.
+- **The whole answer comes in one session.** On the report day a beat is a coin (23 of 47); a report on the
+  consensus or below it falls (4 of 23 rose).
+- **After it, nothing more.** The mean move to the next quarter's end is +9.0%, +9.5% and +7.6% in the three
+  groups.
+
+**The ceiling of knowing beforehand whether the report beats the consensus** (holding the stock when it will, short
+when it will not; mean a quarter, beside holding throughout):
+
+| Stretch | All 70 reports: right | long or short | holding | Since 2015 (45): right | long or short | holding |
+|---|---|---|---|---|---|---|
+| Quarter end to after the release | 43 of 70 | +7.0% | +3.5% | 24 of 45 | +6.6% | +6.8% |
+| The report day alone | 42 of 70 | +3.9% | -0.8% | 29 of 45 | +3.8% | +0.7% |
+| Quarter end to the eve of the release | 38 of 70 | +2.8% | +4.0% | 23 of 45 | +2.4% | +5.6% |
+| After the release, to the next quarter's end | 37 of 69 | +3.1% | +8.9% | 25 of 44 | +4.1% | +11.8% |
+
+- **The ceiling is the report day**: +3.8% a quarter against +0.7% for holding since 2015 (+3.9% against -0.8% over
+  all the reports), from one session a quarter, and with the outcome known for certain. Only stepping out of the
+  stock for the reports that will not beat gives +2.2% against +0.7%.
+- **From the quarter's end there was a ceiling once, and none since 2015**: +7.0% against +3.5% over all the
+  reports, +6.6% against +6.8% since. In these years the stock rose into reports that then only met the consensus
+  (8 of 11), and the report-day fall took back what the way up had added. Nine of the eleven misses came before
+  the autumn of 2015.
+- Run S of the walk comes to the same figures as this count (24 of 45, +6.6% against +6.8%).
+
+**Limits.** One company and 45 forecast quarters: fewer than about 29 right of 45 cannot be told from a coin. The
+ceiling for the figures is this engine's reading of them (64 voters by sign, each with a thin record); another
+reader could do better, but section 2 found no stretch in which the figures themselves line up with the price
+either. The consensus of the older quarters is the source's final figure before the report.
+
+## 6. What follows for the design (for discussion)
+
+- **The target is the report against the consensus, on the report day.** Both measurements agree: the price does
+  not have the outcome before the report (section 2: no stretch before it; section 5: the stock rises into beats,
+  meets and misses alike) and has all of it one session later.
+- **The forecast that pays is of the report that fails to beat.** Since 2015 a beat does little on the day
+  (18 of 32 rose, median +2.1%); a report on the consensus or below it is punished (2 of 13 rose, median
+  -6.3% on the consensus).
+- **It does not have to be early.** There is no way up to catch: a forecast made on the eve of the report, with
+  everything we will ever know (section 3), loses nothing against one made at the quarter's end.
+- **A nowcast of the figures is an input, not a target.** Knowing the whole 10-Q early told the engine nothing
+  about the price. The figures matter through one comparison only: the reported figure against what was expected.
 - **Not built:** the forecaster of the surprise, the map from the surprise to the price, the chain into one voice.

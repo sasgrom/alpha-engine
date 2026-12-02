@@ -2226,3 +2226,26 @@ estimates source I had made no recommendation. Design record: `docs/desk/COMPANY
 - **Design record** `docs/desk/COMPANY_OUTLOOK_V1_1.md`: section 2 corrected; new section 4, which data arrives when
   and what each is for (AMD: the release 38 days after the quarter's end, the 10-Q the next day).
 - **Next:** the owner's word on the forecaster of the surprise.
+
+## 370. Company Outlook v1.1: the ceiling, the walk from the quarter's end with its report known (2026-12-02)
+
+- **Owner (2026-12-02):** "so if we do again the nowcast like in example below extrapolated to full history, whats
+  the celing in forecasting? ex. on mar28, 2026 we use prob engine (and keep walking every session until the end of
+  q2, jul27) with data from may 6 - that should show us how gradual and when market sences the fundamentals".
+- **Lab** (no remote): `src/outlook/v11/ceiling_walk.py`, set-up w1, committed in ed8bc03 before its run;
+  `src/outlook/v11/walk_count.py`, count c1, e38ec21 (made after the walk's run to read it). 122 lab tests
+  (`python -I -m pytest src/outlook -q`). Results under `D:/research/alpha-engine/outlook/v11/AMD/`:
+  `ceiling-walk-w1.json`, `ceiling-walk-count-c1.json` and their logs.
+- **The walk:** version 1's engine given the quarter's own report from the first session after the quarter's end;
+  25 quarters train, 45 are forecast (quarters ending 2015-09-26 and later). Run F (64 figures of the 10-Q) before the release:
+  24 of 45 first-day forecasts right, 100 of 211 weekly, miss 0.314, time shifts as good 95%; following it -5.1% a
+  quarter against +6.8% holding. Run S (the release against expectation): 24 of 45, 121 of 211, miss 0.264, shifts 54%;
+  +6.6% against +6.8%. No week ahead in either run; nothing after the release.
+- **The count:** the stock rose into the report in 30 of 47 beats, 9 of 12 meets and 6 of 11 misses; on the report day
+  in 23 of 47, 2 of 12 and 2 of 11. Knowing beat-or-not for certain: on the report day +3.8% a quarter against
+  +0.7% holding since 2015; from the quarter's end +6.6% against +6.8% (nothing), +7.0% against +3.5% over all 70 reports.
+- **Reading:** a nowcast of the figures has no ceiling we can measure at AMD; the ceiling is in the report against
+  the consensus, on the report day, and mostly in the report that fails to beat. Design record
+  `docs/desk/COMPANY_OUTLOOK_V1_1.md`, new section 5, section 6 rewritten. Version 1 untouched.
+- **Next:** the owner's word on the forecaster of the surprise (target: will the report fail to beat the consensus;
+  made on the eve of the report).
