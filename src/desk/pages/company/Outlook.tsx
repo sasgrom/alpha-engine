@@ -136,8 +136,11 @@ function TheCall({ file, open, live }: { file: CompanyOutlook; open: { end: stri
   const [more, setMore] = useState(false);
   const block = file.call;
   if (!block) return null;
-  const breadth = block.breadth;
-  const judged = breadth ? block.calls.map((call) => ({ call, row: breadth.calls[call.key] })).filter((entry) => entry.row && entry.row.companies > 0) : [];
+  // the rule's two tests across companies: the research companies, then the other companies with EPS consensus
+  const tests = [{ lead: "The rule on", tail: "research companies", run: block.breadth }, { lead: "The same rule on", tail: "other companies that have EPS consensus", run: block.breadthOthers }]
+    .filter((test) => test.run)
+    .map((test) => ({ ...test, run: test.run!, judged: block.calls.map((call) => ({ call, row: test.run!.calls[call.key] })).filter((entry) => entry.row && entry.row.companies > 0) }));
+  const failed = (key: OutlookCall["key"]) => (tests.some((test) => test.run.calls[key]?.verdict === "FAILS") ? "FAILS" : null);
   return (
     <Card
       title={live || !open.report ? "The call for the report ahead" : `The call before the report of ${fmtDate(open.report.pub.slice(0, 10))}`}
@@ -145,7 +148,7 @@ function TheCall({ file, open, live }: { file: CompanyOutlook; open: { end: stri
       action={<button type="button" className="desk-button" aria-expanded={more} onClick={() => setMore(!more)}>{more ? "Hide the votes and the record" : "The votes and the record"}</button>}
     >
       <div className="desk-ol-thecall">
-        {block.calls.map((call) => <CallTile key={call.key} call={call} ticker={file.ticker} was={live ? undefined : pastCallFor(block, open.end, call.key)} more={more} breadth={breadth?.calls[call.key]?.verdict ?? null} />)}
+        {block.calls.map((call) => <CallTile key={call.key} call={call} ticker={file.ticker} was={live ? undefined : pastCallFor(block, open.end, call.key)} more={more} breadth={failed(call.key)} />)}
         <div className="desk-ol-call desk-ol-scenarios">
           <h3>If the report is…</h3>
           {live && block.scenarios.length > 0 ? (
@@ -163,12 +166,12 @@ function TheCall({ file, open, live }: { file: CompanyOutlook; open: { end: stri
           )}
         </div>
       </div>
-      {more && breadth && judged.length > 0 && (
-        <p className="desk-ol-call-breadth">
-          <strong>The rule on {breadth.companies} research companies</strong> (the theses that need no knowledge of the company; each company with its own record):{" "}
-          {judged.map(({ call, row }) => `${call.label}: ${row!.verdict === "PASSES" ? "passes" : row!.verdict === "FAILS" ? "fails" : "not shown either way"} (score ${row!.brier?.toFixed(3)} against ${row!.brierPlain?.toFixed(3)} plain over ${row!.reports} reports; better in ${row!.companiesBetter} of ${row!.companies} companies)`).join(". ")}.
+      {more && tests.filter((test) => test.judged.length > 0).map((test, index) => (
+        <p key={test.tail} className="desk-ol-call-breadth">
+          <strong>{test.lead} {test.run.companies} {test.tail}</strong>{index === 0 ? " (the theses that need no knowledge of the company; each company with its own record)" : ""}:{" "}
+          {test.judged.map(({ call, row }) => `${call.label}: ${row!.verdict === "PASSES" ? "passes" : row!.verdict === "FAILS" ? "fails" : "not shown either way"} (score ${row!.brier?.toFixed(3)} against ${row!.brierPlain?.toFixed(3)} plain over ${row!.reports} reports; better in ${row!.companiesBetter} of ${row!.companies} companies)`).join(". ")}.
         </p>
-      )}
+      ))}
     </Card>
   );
 }

@@ -203,3 +203,113 @@ site; they came from archive copies by hand.
 
 **A corrected thesis** carries `round: 2`, the id it corrects and its ledger entry; it is committed to the lab before
 its test is run, so the order is on record.
+
+## 8. The call: the probability engine (rule c1, 2026-12-01)
+
+**The decision.** Owner: "continue with company outlook , whats next? probability engine?" My proposal, and the
+owner's answer "run all per your recommendation":
+1. The engine first; Claude's write-up on top of it second.
+2. Three calls for the report ahead: revenue size against its usual, EPS beat, and the stock's reaction by scenario.
+3. The pooling rule is also run on the 50 research companies with the theses that need no company knowledge, each
+   company with its own record, only to judge the rule.
+4. A paid source of revenue estimates: I gave no recommendation, so nothing was bought; the question stays open.
+
+**The three calls** (each a probability, made before the report):
+- **A. Revenue lands further above the guided midpoint than usual:** above the median of the company's earlier
+  landings. For AMD "above or below guidance" is no question (above in 24 of 25 reports, usually by +3.9%).
+- **B. Adjusted EPS beats consensus.**
+- **C. The stock ends the report day up against the S&P 500.**
+
+**The rule** (the full text is the head of lab `src/outlook/engine_call.py`):
+- Only what was known before a report is used for that report.
+- A call starts from the company's own rate over its earlier reports, and is made once eight of them carry the
+  outcome.
+- A thesis votes on the calls it was written to speak to (its targets), once it has twelve earlier reports with both a
+  reading and the outcome.
+- Its vote is the rate at which the outcome followed its present reading in those reports, pulled toward the base
+  rate as if eight more reports at that rate had been seen, expressed as a shift of the odds. A neutral reading does
+  not vote, and a thesis never votes against its own statement.
+- Theses of one family share one vote (their mean). The call is the starting rate moved by the sum of the families'
+  votes.
+- The stock's call starts from the results scenarios (weak: no EPS beat; usual: a beat with revenue no further above
+  guidance than usual; strong: a beat with revenue further above), each with the rate at which the stock was up in
+  the earlier reports of its kind; the theses that speak to the reaction vote from there.
+- The record: every past report called in order; the Brier score (the mean squared gap between the call and what
+  happened; lower is better) against the plain starting rate's; the control is every time shift of the readings.
+
+**The order of the commits** (the protocol of the theses, applied to the rule):
+- lab 4f20eeb: the rule and the generic thesis list, with tests on made-up reports only, before any run;
+- lab 3bbc1fa: the outlook build with the call, and the breadth test with its pass and fail conditions, before
+  the breadth run;
+- lab 4374d3e: the second breadth run declared, before it was started.
+
+**AMD, first run** (43 theses; today's numbers are of 2026-12-01):
+
+| Call | AMD's own rate | With the votes, today | Past reports scored | Score: engine / plain rate | Time shifts as good |
+|---|---|---|---|---|---|
+| A revenue above usual | 32% (5 of 17) | 39% | 9 | 0.383 / 0.382 | 39% |
+| B EPS beat | 67% (47 of 70) | 72% | 62 | 0.242 / 0.232 | 43% |
+| C the stock up | 38% (26 of 70) | 26% (the scenarios alone: 42%) | 62 | 0.266 / 0.255 (scenarios alone 0.261) | 43% |
+
+At AMD no call beats the plain rate. The revenue call has nine scored reports: the guidance history starts in 2020,
+"usual" needs eight landings and the start needs eight outcomes. Scenarios for the report ahead: strong 31% (the
+stock was up in 3 of 4 earlier reports of that kind), usual 41% (3 of 8), weak 28% (3 of 23).
+
+**The rule on the research companies, first run** (lab `engine_breadth.py`; folder
+`D:/research/alpha-engine/outlook/engine-breadth/20261202T043635Z/`). The generic list is 19 theses of AMD's file
+whose kind needs no knowledge of the company (`companies/_generic.json`). 48 of the 50 companies were built; two were
+skipped for a build error since fixed (lab f7a2caa). A company counts for a call with 20 or more scored reports. The
+rule passes on a call only with a lower pooled score and more companies won than lost by a sign test at 5%:
+
+| Call | Companies | Reports | Score: engine / plain | Better / worse | Sign test | Verdict |
+|---|---|---|---|---|---|---|
+| A revenue above usual | 7 | 268 | 0.2257 / 0.2329 | 6 / 1 | 0.125 | not shown |
+| B EPS beat | 15 | 880 | 0.1871 / 0.1903 | 7 / 8 | 1.0 | not shown |
+| C the stock up | 46 | 2,803 | 0.2625 / 0.2567 | 9 / 37 | below 0.001 | **fails** |
+
+What it says:
+- **The stock's call fails.** The votes of the theses that speak to the reaction make it worse than the plain rate
+  in 37 of 46 companies. The scenarios alone score 0.2568, the same as the plain rate: the EPS call moves too little
+  to change them.
+- **Revenue and EPS:** the pooled scores are slightly ahead of the plain rates (3.1% and 1.7%), on too few companies
+  to show it. EPS consensus is collected for 16 of the 50 so far (173 companies in all on 2026-12-01).
+
+**Second run** (declared in lab 4374d3e before it started; 2026-12-02 04:47Z to 05:06Z; folder
+`D:/research/alpha-engine/outlook/engine-breadth/20261202T044759Z/`): rule c1 unchanged, same conditions, on the 156
+companies with EPS consensus that are outside the research 50 and so untouched by the first run. All 156 were built:
+
+| Call | Companies | Reports | Score: engine / plain | Better / worse | Sign test | Verdict |
+|---|---|---|---|---|---|---|
+| A revenue above usual | 18 | 734 | 0.2237 / 0.2225 | 6 / 12 | 0.24 | not shown |
+| B EPS beat | 144 | 8,486 | 0.1830 / 0.1859 | 70 / 74 | 0.80 | not shown |
+| C the stock up | 145 | 8,604 | 0.2630 / 0.2569 | 37 / 108 | below 0.001 | **fails** |
+
+What the two runs say together:
+- **The stock's call fails twice**, by the same margin (2.3% and 2.4% worse than the plain rate). The scenarios alone
+  score 0.2571 against 0.2569: no gain from the results chain either.
+- **The revenue call's small lead in the first run did not repeat** (3.1% ahead on 7 companies, then 0.5% behind on 18).
+- **The EPS call is 1.7% and 1.6% ahead of the plain rate in the pooled score in both runs, and wins in half of the
+  companies.** By the conditions fixed beforehand that is not shown. A description added after the fact, not one of
+  those conditions: resampling the 144 companies, the pooled score is ahead in 99.3% of the draws (middle 95% of the
+  lead: 0.3% to 2.9%), so the lead is small and not the work of a few companies; it is large at some (BKR, CRM,
+  EQIX, DXCM, ETN) and slightly negative at many.
+- **A caution on that lead:** the plain rate is the average of all earlier reports, and one of the voting theses is
+  the company's recent habit of beating. The lead may be no more than a base rate that follows recent years. A next
+  version has to be set against a plain rate over recent reports before the lead is credited to the theses.
+- The companies whose consensus is still to be collected (about 330 of the S&P 500, due by mid-December) are the
+  fresh ground for a next version's test.
+
+**Known limits of c1**, for a next version (each change committed before its run, and tested on companies the
+change was not drawn from):
+- "Usual" is the median of all earlier landings, so it drifts where a company's margin over its guidance changed for
+  good (Apple: the outcome came in 6 of 39 reports).
+- The theses that speak to the reaction should not vote on the stock's call.
+- The stock's reaction answers to what the market expects for revenue and the next guide; we hold EPS consensus only.
+
+**On the page:** a band under the title. For each call the company's own rate leads and the engine's number follows
+with how its record stands; a call whose rule failed across companies is struck and says to use the plain rate. The
+votes, the record and the rule's test open on request. On a past day the band shows the call made before that
+report and what happened. The band is a candidate: the first call that counts is the report ahead.
+
+**Next:** Claude's write-up and scenarios on top of the call (version two). The daily copies of each file exist
+since 2026-12-01 for its forward test.

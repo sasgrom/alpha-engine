@@ -69,6 +69,8 @@ export const COMPANY_OUTLOOK: CompanyOutlook = {
       B: { companies: 16, reports: 900, brier: 0.2, brierPlain: 0.19, skill: -0.05, companiesBetter: 2, companiesWorse: 14, signTest: 0.004, verdict: "FAILS" },
       C: { companies: 50, reports: 3000, brier: 0.25, brierPlain: 0.26, skill: 0.04, companiesBetter: 29, companiesWorse: 21, signTest: 0.32, verdict: "NOT SHOWN" },
     } },
+    breadthOthers: { ranAt: "20261202T060000Z", companies: 156, calls: { A: { companies: 0, reports: 0, verdict: "NOT SHOWN" },
+      C: { companies: 145, reports: 8604, brier: 0.257, brierPlain: 0.257, skill: 0, companiesBetter: 73, companiesWorse: 72, signTest: 1, verdict: "NOT SHOWN" } } },
   },
   strips: {
     weeks: ["2026-10-20", "2026-10-27", "2026-11-03", "2026-11-10"],

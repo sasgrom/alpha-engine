@@ -1850,3 +1850,52 @@ first lets complete other items".
 - **Next:** the reading session (open `RUNBOOK.md` in a Haiku session), then `merge`, then the news, analyst and
   rumor history into theses M1, M9 and M10 and the test of news types and publishers on that set (two halves). After
   that CVX and JPM. The other desk pages for wide screens are not started: the owner's call.
+
+## 354. Claude: the call — the outlook's probability engine (rule c1), its record at AMD and its test on other companies — 2026-12-01
+
+Owner (2026-12-01): "continue with company outlook , whats next? probability engine?" and, on my proposal (engine
+first and Claude's write-up on top; three calls; the rule also judged on the 50 research companies with the generic
+theses; the paid estimates source left as a question), "run all per your recommendation". Nothing was bought: on the
+estimates source I had made no recommendation. Design record: `docs/desk/COMPANY_OUTLOOK.md` section 8.
+
+- **The engine** (lab `src/outlook/engine_call.py`, rule c1): three calls for the report ahead, each a probability:
+  A revenue lands further above the guided midpoint than usual, B EPS beats consensus, C the stock is up on the
+  report day against the S&P 500. A call is the company's own rate moved by the votes of the theses written to speak
+  to it (a vote: the rate that followed the thesis's reading in the earlier reports, pulled toward the base rate as
+  if eight more reports had been seen; one vote a family; never against the thesis's own statement). The stock's call
+  starts from the results scenarios. Record: walk-forward Brier score against the plain rate, and every time shift of
+  the readings as the control.
+- **Rule before run:** lab 4f20eeb (the rule and the generic thesis list, tests on made-up reports) was committed
+  before any run on a company; lab 3bbc1fa fixed the breadth test's pass and fail conditions before its run; lab
+  4374d3e declared the second breadth run before it started.
+- **AMD:** no call beats the plain rate. EPS: 0.242 against 0.232 over 62 reports; the stock: 0.266 against 0.255;
+  revenue: 9 scored reports only. Today: revenue above usual 39% (own rate 32%), EPS beat 72% (67%), the stock up 26%
+  (38%; the scenarios alone 42%). Scenarios: strong 31% (the stock was up in 3 of 4 such reports), usual 41% (3 of
+  8), weak 28% (3 of 23).
+- **The rule on the 50 research companies** (lab `engine_breadth.py`, 19 generic theses, each company with its own
+  record; 48 built, two skipped for a build error since fixed; folder
+  `D:/research/alpha-engine/outlook/engine-breadth/20261202T043635Z/`): revenue NOT SHOWN (7 companies, 0.2257
+  against 0.2329 plain, better in 6); EPS NOT SHOWN (15 companies, 0.1871 against 0.1903, better in 7, worse in 8);
+  **the stock FAILS** (46 companies, 0.2625 against 0.2567, worse in 37; the scenarios alone 0.2568). EPS consensus
+  is collected for 16 of the 50 (173 companies in all).
+- **Second run** (the same rule and conditions on the 156 companies with EPS consensus outside the research 50, all
+  built; folder `.../engine-breadth/20261202T044759Z/`): revenue NOT SHOWN (18 companies, 0.2237 against 0.2225,
+  better in 6, worse in 12: the first run's lead did not repeat); EPS NOT SHOWN (144 companies, 8,486 reports, 0.1830
+  against 0.1859, better in 70, worse in 74); **the stock FAILS again** (145 companies, 0.2630 against 0.2569, worse
+  in 108; the scenarios alone 0.2571). The EPS call's pooled lead (1.7% and 1.6%) is the same in both runs but it wins
+  in half of the companies only; a resampling of companies done after the fact puts the lead between 0.3% and 2.9%.
+  Caution recorded in the design record: the lead may be no more than a base rate that follows recent years.
+- **The page** (main 9c7293a and the commit of this handoff): a band under the title of `/desk/company/AMD/outlook`. The company's own rate leads;
+  the engine's number follows with how its record stands; a call whose rule failed across companies is struck and
+  says to use the plain rate. The votes, the record and the rule's test open on request; a past day shows the call
+  made before that report and what happened. Contract `OutlookCallBlock`; the file check refuses impossible
+  probabilities, scenarios that do not add to one and a vote against a thesis's own reading. The nightly
+  `desk-outlook-refresh` builds the call with the file.
+- **Gates:** main `npm run check` clean; 334 test files, 2,003 tests pass (`--maxWorkers=6`); `npm run build` clean;
+  `git diff --check` clean. Lab: 36 tests pass.
+- **Known limits of c1** (design record, section 8): "usual" as the median of all earlier landings drifts; the
+  reaction theses should not vote on the stock's call; no revenue or guidance consensus.
+- **Next:** Claude's write-up and scenarios on top of the call (version two; API credit returns December 11–12);
+  the reading of AMD's backfilled headlines still waits for the owner's Haiku session
+  (`D:/research/alpha-engine/news/backfill/AMD/reading/RUNBOOK.md`); the Sunday `std-insiders-db-load` error of
+  2026-11-29 is still undiagnosed.

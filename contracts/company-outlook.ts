@@ -181,7 +181,10 @@ export interface OutlookCallBlock {
   /** The calls the rule made before each past report, with what happened (1 yes, 0 no). */
   past: ({ end: string; pub: string } & Partial<Record<OutlookCallKey, { p: number; start: number; y: 0 | 1 | null }>>)[];
   settings: { minPrior: number; minRecord: number; shrink: number; minScenario: number; moved: number };
+  /** The rule's test on the research companies. */
   breadth?: OutlookCallBreadth | null;
+  /** The same rule and conditions on the other companies that have EPS consensus (none of them in the first test). */
+  breadthOthers?: OutlookCallBreadth | null;
 }
 
 export interface CompanyOutlook {
