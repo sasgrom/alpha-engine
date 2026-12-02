@@ -110,6 +110,8 @@ export interface OutlookReport {
   /** The first segment's share of revenue and its growth on the year, from the release's segment lines. */
   dcShare?: number | null;
   dcYoy?: number | null;
+  /** The Client segment's revenue growth on the year, where the release prints that line. */
+  clientYoy?: number | null;
   /** The move the options priced for the report (straddle over the close), and the move made against it. */
   impliedMove?: number | null;
   moveRatio?: number | null;

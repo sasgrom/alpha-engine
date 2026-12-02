@@ -1651,3 +1651,44 @@ Owner (2026-12-01): "go on with the corrected theses, not done items, full build
 - **Still to do for AMD:** TSMC's monthly sales and Sony's console units from their SEC filings (not fetched: TSMC
   and Sony are outside our filing cache); PC unit shipments and export-rule notices (new sources: the owner's go);
   analysts' ratings history; the change in short interest between reports. Then CVX and JPM.
+
+
+## 349. Claude: SCHWAB TOKEN EXPIRED (no Dec 1 prices); linked companies lane (TSMC, Sony); export rules and PC shipments as new sources — 2026-12-01
+
+**OPERATIONS: the Schwab refresh token is invalid.** Every Schwab job fails with "Refresh token is invalid, expired or
+revoked": the last good run was `schwab-intraday` on 2026-11-30 13:20 PT; `schwab-fetch-daily` of 12-01 04:29 and
+`schwab-fetch-sp500` of 12-01 16:10 failed, so **no quotes, option chains or daily bars exist for the 2026-12-01
+session**. The sign-in is interactive and is the owner's (AGENTS.md section 6). The owner was told at once. After the
+sign-in: rerun `schwab-fetch-sp500`, the research-50 fetch, `schwab-fetch-r1000` and `schwab-daily-bars`; the daily
+bars can be backfilled, a day's closing option chains cannot once the next session opens.
+
+Owner (2026-12-01), on the Company Outlook: "yes full stack of facts so that we dont have to come back to partial
+filled company (sec forms, releases, news, twits, prices, volume etc)"; yes to the two new sources; "stay on amd".
+- **Linked companies lane** (`docs/desk/COMPANY_OUTLOOK.md` section 7; list `worker/research-universe-linked.json`:
+  TSM cik 1046179, SONY cik 313838, both confirmed in the SEC ticker list we hold). They are NOT registry companies:
+  several pipelines treat a registry row outside the Russell list as an S&P member.
+  - SEC filings: `worker/linked-filings-fetch.mts` (job `linked-filings-refresh`, 04:50). Every filing listed; all
+    text documents of 6-K and 20-F saved under `D:/research/alpha-engine/linked/edgar/<cik>/`. The first download
+    since 2006 was started by hand on 12-01 (log `linked/edgar/fetch-20261201.log`): TSMC 1,159 filings wanted, Sony
+    about 1,000; it runs for hours and is resumable.
+  - Stocktwits: `worker/linked-stocktwits.mts` (job `linked-stocktwits-hourly`, :35), raw messages on D:.
+  - News: the per-company feeds ask the linked companies on every pass (`worker/news-feeds.mts`).
+  - Prices and volume: 5,450 sessions each (2005-02-25 to 2026-10-26) copied from the Stooq dump into
+    `linked/prices/`; the Schwab history for the rest waits for the token.
+- **TSMC's monthly sales** (lab `src/outlook/linked_series.py`): read from its 6-K reports, a month kept only where
+  the sentence and the table agree; it measures AMD's thesis W7 and fills in as the download completes.
+- **Sony's console units are not in its SEC text** (slide images only): W6 stays "to do"; Sony's investor-relations
+  PDF would be a new source.
+- **Export-control rules** (new source, the owner's go): `worker/export-rules-fetch.mts` (built by a helper agent,
+  17 tests; job `export-rules-daily`, 05:20) reads the Federal Register API: 286 rules of the Bureau of Industry and
+  Security since 2018, 26 flagged as naming advanced chips, of which 22 are rules with an effective date. They
+  measure AMD's thesis W4 (one new chip rule since the last report, of 2026-11-19). Known limits: the flags read the
+  title and summary only (the 2020 Huawei rules are missed); `effectiveOn` is a single day.
+- **PC shipments** (new source, the owner's go): a helper agent is collecting the research firms' quarterly figures
+  with verbatim quotes into `D:/research/alpha-engine/macro/pc-shipments/`; not finished when this was written.
+  Thesis W12 was committed to the lab (cfb1b8b) before the series existed.
+- **Lab:** 90fc7ce, b6a9365, cfb1b8b and the commit after it. **Jobs:** 109 registered; **the scheduler restart is
+  still owed** (a job was running at each attempt), so the three new jobs are not loaded yet.
+- **Gates:** `npm run check`; 331 files / 1,976 tests (`--maxWorkers=6`); build; `git diff --check`.
+- **Next:** the scheduler restart; integrate the PC shipments when the helper reports; rebuild AMD after the TSMC
+  download; then the nine theses whose data starts in 2026 wait for history.

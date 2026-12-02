@@ -158,7 +158,9 @@ the Russell list as an S&P 500 member, so adding foreign filers to the registry 
 | SEC forms (every filing listed; 6-K and 20-F documents saved, which hold the releases) | job `linked-filings-refresh` (04:50), `worker/linked-filings-fetch.mts` | `D:/research/alpha-engine/linked/edgar/<cik>/` | first download since 2006 running |
 | News | the per-company news feeds, asked on every pass (`worker/news-feeds.mts`) | the news archive | from the next company run |
 | Stocktwits | job `linked-stocktwits-hourly` (:35), `worker/linked-stocktwits.mts` | `D:/research/alpha-engine/linked/stocktwits/` | running since 2026-12-02 00:12 UTC |
-| Prices and volume | `worker/schwab-history-backfill.mts --universe research-universe-linked.json --out D:/research/alpha-engine/linked/schwab-history` | that folder | **blocked: the Schwab refresh token expired on 2026-11-30/12-01; needs the owner's sign-in** |
+| Prices and volume, history | copied from the Stooq dump we hold (`D:/stooq data 102726/d_us_txt.zip`) | `D:/research/alpha-engine/linked/prices/<TICKER>.stooq.csv` | 5,450 sessions each, 2005-02-25 to 2026-10-26 |
+| Prices and volume, from then on | `worker/schwab-history-backfill.mts --universe research-universe-linked.json --out D:/research/alpha-engine/linked/schwab-history` | that folder | **blocked: the Schwab refresh token expired between 2026-11-30 13:20 and 2026-12-01 04:29 PT; needs the owner's sign-in** |
+| Export-control rules (a driver, not a company) | job `export-rules-daily` (05:20), `worker/export-rules-fetch.mts` | `D:/research/alpha-engine/macro/export-rules/` | 286 rules since 2018, 26 naming advanced chips |
 
 **Series read from the linked filings** (lab `src/outlook/linked_series.py`):
 - TSMC's monthly net revenue: one row per month, kept only where the report's sentence and its table agree; the
