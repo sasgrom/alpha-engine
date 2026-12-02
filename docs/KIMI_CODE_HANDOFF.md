@@ -2154,3 +2154,28 @@ estimates source I had made no recommendation. Design record: `docs/desk/COMPANY
   is not held by any free source.
 - **Gates:** main `npm run check` clean; 335 test files, 2,028 tests pass (`--maxWorkers=6`); `npm run build` clean;
   `git diff --check` clean.
+
+## 366. Company Outlook: expected fundamentals, in the engine and on the page (2026-12-02)
+
+- **Owner (2026-12-02):** "should we run probability engine on the expected fundamentals, calculate future derivative
+  values, pe, intrinsic value, etc, what ever is computable, nowcast forecast", then "do all three". Design record:
+  `docs/desk/COMPANY_OUTLOOK.md` section 17.
+- **Lab** (d254d43 and 74cad50 rule x1 before its run, 1430731, 75e73bd, c49a660): `expected_engine.py` (the rule in
+  its header; runs A to D in the forecast's own frame, with the fundamentals engine's signal definitions from
+  `engine2/pc_lib`), `expected_views.py` (the expected figures, the ratios, the price's arithmetic),
+  `outlook_lib.yahoo_periods`. The outlook file carries `expected` (`rule`, `split`, `counts`, `runs`, `now`,
+  `views`). 110 lab tests. d254d43 was committed with one test failing on an exact float comparison; 74cad50 fixed
+  the test before any run (the engine's code did not change).
+- **AMD, first run:** A (the whole report known in advance, 57 signals) right in 78 of 182, miss 0.342,
+  every time shift as good; B (three real figures) 105 of 182, miss 0.257, 65% of shifts; C (the three as
+  expected) 109 of 181, miss 0.243, 3 of 62 shifts as good (ahead, at the 5% edge); D (the forecast's
+  signals plus the three) 110 of 182, miss 0.245, 18% of shifts. The forecast itself is unchanged (rule n5,
+  65%, 106 of 182). The three are not voters of the forecast. Logs:
+  `D:/research/alpha-engine/outlook/logs/build-AMD-expected{1,2,3,4}.log`.
+- **Main:** contract `OutlookExpected`, `OutlookExpectedRun`, the view kind `OutlookTopicTable`; the file's checks
+  (one function now checks a view, for the topics and for the expected figures); `TheExpected` card; logic
+  `expectedWords`.
+- **Open for the owner:** whether the three expected-figure signals become candidate voters of the forecast (by rule
+  n3 they would vote from the first report after 2026-12-02).
+- **Gates:** main `npm run check` clean; 335 test files, 2,032 tests pass (`--maxWorkers=6`); `npm run build` clean;
+  `git diff --check` clean.

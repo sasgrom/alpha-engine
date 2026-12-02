@@ -136,6 +136,24 @@ describe("checks of a company outlook file", () => {
     expect(outlookDefects(before)).toEqual([]);
   });
 
+  it("refuses expected fundamentals whose run has no sound record, whose number is no share, or whose table is ragged", () => {
+    const file = copy();
+    const expected = file.expected!;
+    expected.runs![0].control.asGood = 1.5;
+    expected.now!.p = -0.1;
+    const table = expected.views![0];
+    if (table.kind === "table") table.rows[1].cells.pop();
+    delete expected.rule;
+    expect(outlookDefects(file)).toEqual([
+      "expected fundamentals, run A: a control share outside 0 to 1", "expected fundamentals: today's number is outside 0 to 1", "expected fundamentals: runs without their rule",
+      "expected fundamentals, What is expected, and the ratios that follow at today's price: a row is not as long as the columns",
+    ]);
+    // views alone (a company with too few quarters for the runs) pass
+    const views = copy();
+    views.expected = { views: views.expected!.views };
+    expect(outlookDefects(views)).toEqual([]);
+  });
+
   it("passes a file without a forecast: a company with too few quarters for the engine", () => {
     const file = copy();
     file.forecast = null;

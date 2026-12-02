@@ -151,6 +151,41 @@ export const COMPANY_OUTLOOK: CompanyOutlook = {
       },
     ],
   },
+  // expected fundamentals: the engine's four runs on the report's figures, today's three readings, and two views
+  expected: {
+    rule: "x1",
+    split: { quarters: 30, train: 24, test: 6, testFrom: "2025-05-02", cases: 300, testCases: 60 },
+    counts: { guidedQuarters: 20, guidedTest: 6 },
+    runs: [
+      { key: "A", words: "The report known in advance: every figure of it, and the multiple on its revenue", voters: 40, of: 65,
+        opening: { n: 6, pointed: 6, right: 2, miss: 0.36 }, weekly: { n: 60, pointed: 60, right: 26, rightShare: 0.43, miss: 0.342, missCoin: 0.25 }, control: { shifts: 20, asGood: 1 }, standing: "no better than a coin so far" },
+      { key: "B", words: "The report known in advance: revenue, gross profit and the multiple only", voters: 3, of: 3,
+        opening: { n: 6, pointed: 6, right: 3, miss: 0.26 }, weekly: { n: 60, pointed: 60, right: 35, rightShare: 0.58, miss: 0.257, missCoin: 0.25 }, control: { shifts: 20, asGood: 0.65 }, standing: "no better than a coin so far" },
+      { key: "C", words: "What was knowable: the same three from the company's guidance and its usual landing", voters: 3, of: 3,
+        opening: { n: 6, pointed: 6, right: 4, miss: 0.24 }, weekly: { n: 60, pointed: 59, right: 36, rightShare: 0.61, miss: 0.243, missCoin: 0.25 }, control: { shifts: 20, asGood: 0.05 }, standing: "ahead of a coin, beyond what time shifts give" },
+      { key: "D", words: "The forecast's own signals with those three added from the first day", voters: 6, of: 6,
+        opening: { n: 6, pointed: 6, right: 3, miss: 0.25 }, weekly: { n: 60, pointed: 60, right: 36, rightShare: 0.6, miss: 0.245, missCoin: 0.25 }, control: { shifts: 20, asGood: 0.18 }, standing: "ahead of a coin, within what time shifts give" },
+    ],
+    now: {
+      at: "2026-11-10", end: "2026-12-26", p: 0.58,
+      voters: [
+        { id: "revenue", label: "Revenue on a year earlier", vote: 1, ePlus: 0.37, eMinus: 0.43, fell: 17, rose: 14, skill: 0.2, score: 1.98, value: 0.22, push: 0.23,
+          sentence: "Expected revenue of $125.46B ($123.00B guided and the usual landing of +2.0%) is +25% on a year earlier." },
+        { id: "grossProfit", label: "Gross profit on a year earlier", vote: 0, ePlus: 0.5, eMinus: 0.5, fell: 0, rose: 0, skill: 0, score: null, value: null, push: 0,
+          sentence: "No expected gross profit can be made: a guided margin and the last release's printed margin are both needed." },
+        { id: "multiple", label: "Market value over four quarters of that revenue", vote: 1, ePlus: 0.79, eMinus: 0.24, fell: 18, rose: 15, skill: -0.03, score: 0.5, value: 7.2, push: -0.04,
+          sentence: "Market value is 7.2 times four quarters of the expected revenue." },
+      ],
+      expected: { midpoint: 123e9, usual: 0.02, revenue: 125.46e9, margin: 47, grossProfit: null },
+    },
+    views: [
+      { kind: "table", title: "What is expected, and the ratios that follow at today's price", columns: ["Last four quarters", "Quarter to Dec 26", "Quarter to Mar 27", "Fiscal 2026", "Fiscal 2027"],
+        rows: [{ label: "Revenue", cells: ["$400.00B", "$124.10B", "$98.00B", "$420.00B", "$450.00B"] }, { label: "Price over earnings", cells: ["33.0", "", "", "30.1", "27.5"] }],
+        note: "What analysts expect is Yahoo's look-up of 2026-11-10." },
+      { kind: "heat", title: "The yearly earnings growth today's price assumes after fiscal 2027", unit: "pct", columns: ["15 times earnings", "20 times earnings"], limit: 0.3,
+        rows: [{ label: "Required return 8% a year", cells: [0.12, 0.05] }, { label: "Required return 10% a year", cells: [0.14, 0.07] }], note: "Arithmetic on stated assumptions, not a forecast." },
+    ],
+  },
   // the data behind one topic, one view of each kind
   topics: {
     customers: {

@@ -55,6 +55,8 @@ export const DEV_NOTES = {
       "Yahoo holds the consensus of the last four quarters only. Its answer is saved every night from December 2, 2026; for older quarters a consensus on another basis than the release's cannot be told apart where Alpha Vantage's own reported figure agrees with the release.",
       "The report ahead: revenue has no vote yet (21 guided quarters with an outcome, the vote needs 25), so its bell is the company's habit alone. The EPS vote has been no better than a coin at AMD, so it is shown with its record and does not lean the bell.",
       "The bell of the report ahead is the spread of the last eight landings: four on each side, a coarse bell.",
+      "Expected fundamentals: with the whole report known in advance the engine does worse than a coin at AMD (78 of 182). The three figures that can be expected from guidance are slightly ahead (109 of 181), at the edge of their control: a candidate result. They do not vote in the forecast.",
+      "The values under \"Expected fundamentals\" are arithmetic on stated assumptions (a required return, a closing multiple, a growth rate), laid out as grids. Earnings per share are not among the expected figures the engine ran on: no expectation of them was known at a quarter's opening.",
       "No write-up by Claude yet: that waits until this version is settled.",
     ],
     better: [

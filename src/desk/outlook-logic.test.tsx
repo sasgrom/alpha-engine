@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { COMPANY_OUTLOOK } from "./outlook-fixture";
 import { momentText, unitText } from "./pages/company/TopicViews";
-import { addDays, asOfFloor, bandWords, barTally, barWords, bellAt, bellFromLevels, bellOf, daysFrom, forecastOn, forecastOutcome, forecastQuarterOn, figureText, landingWords, leanOf, reportBar, normalQuantile, oddsFactor, pastCalls, pct0, pushWords, quarterOpenOn, quarterRange, readingOn, runs, stageCounts, topicRows, strongestVerdict, voterStanding, zoomRange } from "./outlook-logic";
+import { addDays, asOfFloor, bandWords, barTally, barWords, bellAt, bellFromLevels, bellOf, daysFrom, expectedWords, forecastOn, forecastOutcome, forecastQuarterOn, figureText, landingWords, leanOf, reportBar, normalQuantile, oddsFactor, pastCalls, pct0, pushWords, quarterOpenOn, quarterRange, readingOn, runs, stageCounts, topicRows, strongestVerdict, voterStanding, zoomRange } from "./outlook-logic";
 
 const thesis = (id: string) => COMPANY_OUTLOOK.theses.find((row) => row.id === id)!;
 
@@ -232,6 +232,21 @@ describe("company outlook logic", () => {
     expect(bandWords({ inInner: false, inOuter: true })).toBe("inside the 8-in-10 band");
     expect(bandWords({ inInner: false, inOuter: false })).toBe("outside both bands");
     expect(bandWords({ inInner: null, inOuter: null })).toBe("no bell yet");
+  });
+
+  it("reads the runs on the report's figures as the rule says they are to be read", () => {
+    const runs = COMPANY_OUTLOOK.expected!.runs!;
+    const stand = (changes: Record<string, string>) => runs.map((run) => ({ ...run, standing: changes[run.key] ?? run.standing }));
+    const ahead = "ahead of a coin, beyond what time shifts give", coin = "no better than a coin so far";
+    // the ceiling fails and the knowable three pass: a candidate result, said as such
+    expect(expectedWords(runs, "AAPL")).toEqual([
+      "With the whole report known in advance the engine is not ahead of a coin at AAPL: read this way, the report's figures do not tell the stock's direction through the report.",
+      "The three figures that can be expected are ahead of a coin on their own, beyond their time shifts. With the ceiling itself failing, that is a candidate result, to be confirmed by the reports ahead."]);
+    expect(expectedWords(stand({ A: ahead }), "AAPL")[1]).toBe("The three figures that can be expected keep part of that: they are worth adding as signals, as candidates.");
+    expect(expectedWords(stand({ B: ahead, C: coin }), "AAPL")[1]).toContain("the value is in the gap between the real figure and the expectation");
+    expect(expectedWords(stand({ C: coin }), "AAPL")[1]).toBe("The three figures that can be expected do not tell it either, known or expected.");
+    expect(expectedWords(stand({ A: ahead, C: coin }), "AAPL")[0]).toContain("the report's figures do tell the stock's direction");
+    expect(expectedWords([], "AAPL")).toEqual([]);
   });
 
   it("joins equal neighbours into runs", () => {

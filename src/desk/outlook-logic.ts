@@ -3,7 +3,7 @@
  * and the counts per stage. The file holds every observation with the day it was public, so the page can show itself
  * as it would have read on any earlier day.
  */
-import { OUTLOOK_STAGES, type CompanyOutlook, type OutlookReportFigure, type OutlookEntry, type OutlookForecast, type OutlookForecastQuarter, type OutlookForecastVoter, type OutlookReport, type OutlookStage, type OutlookThesis } from "@contracts/company-outlook";
+import { OUTLOOK_STAGES, type CompanyOutlook, type OutlookExpectedRun, type OutlookReportFigure, type OutlookEntry, type OutlookForecast, type OutlookForecastQuarter, type OutlookForecastVoter, type OutlookReport, type OutlookStage, type OutlookThesis } from "@contracts/company-outlook";
 
 /** The topics the timeline gives a row to, so that every topic's why can be opened: the engine's families (those with
  * a vote on record) in its order, then the page's other topics that have a signal (their strip stays empty). */
@@ -47,6 +47,26 @@ export function reportBar(now: OutlookReportFigure["now"]): { outer: [number, nu
 /** Where a past landing fell against its bell, in words. */
 export function bandWords(row: { inInner: boolean | null; inOuter: boolean | null }): string {
   return row.inOuter === null ? "no bell yet" : row.inInner ? "inside the half band" : row.inOuter ? "inside the 8-in-10 band" : "outside both bands";
+}
+
+/** What the runs on the report's figures say, in the words of the rule's own reading (lab expected_engine.py, point
+ * 7): the ceiling first, then what was knowable. "Ahead" is a run whose record stands beyond its time shifts. */
+export function expectedWords(runs: OutlookExpectedRun[], ticker: string): string[] {
+  const ahead = (key: string) => runs.find((run) => run.key === key)?.standing.includes("beyond") === true;
+  const has = (key: string) => runs.some((run) => run.key === key);
+  const out: string[] = [];
+  if (has("A")) {
+    out.push(ahead("A")
+      ? `With the whole report known in advance the engine is ahead of a coin at ${ticker}, beyond what time shifts give: the report's figures do tell the stock's direction through the report.`
+      : `With the whole report known in advance the engine is not ahead of a coin at ${ticker}: read this way, the report's figures do not tell the stock's direction through the report.`);
+  }
+  if (has("C")) {
+    if (ahead("C") && !ahead("A")) out.push("The three figures that can be expected are ahead of a coin on their own, beyond their time shifts. With the ceiling itself failing, that is a candidate result, to be confirmed by the reports ahead.");
+    else if (ahead("C")) out.push("The three figures that can be expected keep part of that: they are worth adding as signals, as candidates.");
+    else if (ahead("B")) out.push("Known in advance the three figures tell; expected, they do not: the value is in the gap between the real figure and the expectation, which an expectation does not hold.");
+    else out.push("The three figures that can be expected do not tell it either, known or expected.");
+  }
+  return out;
 }
 
 export type Lean = "for" | "against" | "neutral" | "todo" | "none";

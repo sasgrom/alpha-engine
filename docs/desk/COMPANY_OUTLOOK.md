@@ -763,3 +763,84 @@ was expected for the report then ahead and what followed.
 - Eight landings make a coarse bell: four on each side.
 - The history of the consensus before 2026-12-02 is one final EPS figure per quarter; revisions and revenue consensus
   are held only from that day on.
+
+## 17. Expected fundamentals: the engine on them, and the figures on the page (2026-12-02)
+
+**The request** (owner, 2026-12-02: "should we run probability engine on the expected fundamentals, calculate future
+derivative values, pe, intrinsic value, etc, what ever is computable, nowcast forecast"). Three steps were proposed
+and the owner said "do all three": the ceiling on the company itself; the same with what was knowable; the expected
+figures shown on the page.
+
+**The rule** (lab `src/outlook/expected_engine.py`, rule x1, committed in d254d43 and 74cad50 before its run). The
+frame is the forecast's own (section 10): the same question, quarters, weekly forecasts, counts and time-shift
+control. Only the voters differ. A fundamentals voter is one figure of the quarter whose report ends the stretch,
+read as the fundamentals engine reads it: its change on the same quarter a year earlier, ranked against the
+company's trailing 20 such changes; above the middle it votes up, below it down.
+- **Run A, the ceiling:** every figure of the quarter's own report (the 64 standard fields) and the multiple on its
+  revenue vote from the quarter's opening, as if the report were known in advance.
+- **Run B:** revenue, gross profit and the multiple only, with their real values.
+- **Run C, what was knowable:** the same three from what was public before the day: the guided midpoint times one
+  plus the usual landing; that revenue times the guided margin less the gap between the printed and the reported
+  margin; the day's market value over four times that revenue.
+- **Run D, for information:** the forecast's own signals with run C's three added from the first day.
+- **Not in the runs:** earnings per share. No expectation of them was known at a quarter's opening: the company
+  stopped guiding its expenses, analysts' estimates by day are held only from 2026-12-02, and a quarter's final
+  consensus was not known when it opened.
+- **What each outcome would mean** was written in the rule before the run (its point 7).
+
+**AMD, first run** (14 test quarters since 2023-05-03, 182 weekly forecasts; a coin's mean squared miss is 0.250):
+
+| Run | Signals voting | Weekly forecasts right | Mean squared miss | Time shifts doing as well | Openings right | In words |
+|---|---|---|---|---|---|---|
+| The forecast as it is (rule n5) | 22 today | 106 of 182 (58%) | 0.248 | 19% of 62 | 7 of 14 | ahead of a coin, within what time shifts give |
+| A: the whole report known in advance | 57 | 78 of 182 (43%) | 0.342 | 100% of 62 | 5 of 14 | no better than a coin so far |
+| B: revenue, gross profit, the multiple, known in advance | 3 | 105 of 182 (58%) | 0.257 | 65% of 62 | 7 of 14 | no better than a coin so far |
+| C: the same three, as they could be expected | 3 | 109 of 181 (60%) | 0.243 | 5% of 62 | 7 of 13 | ahead of a coin, beyond what time shifts give |
+| D: the forecast's signals with C's three added | 41 | 110 of 182 (60%) | 0.245 | 18% of 62 | 6 of 14 | ahead of a coin, within what time shifts give |
+
+How I read it:
+- **The ceiling fails.** With the whole report known in advance the engine does worse than a coin, and every time
+  shift does as well. Fifty-seven figures voting at once, each with a thin record, give an overconfident number; the
+  same happened when weak signals were added to the forecast (section 11). By the rule's own reading, expected
+  figures then cannot be expected to tell the direction either.
+- **The three knowable figures come out ahead, at the edge.** Run C is right in 109 of 181 and
+  3 of 62 time shifts do as well, just inside the 5% line. Its forecasts sit close to one half: of the 13 that
+  leaned ten points or more, 3 went that way. One run of four passing at 5% is not rare. It is a candidate
+  result, to be confirmed by the reports ahead, and the outcome the rule did not foresee (C ahead while A and B are
+  not).
+- **Added to the forecast** (run D) the three move it from 106 to 110 right of 182, within what time shifts give.
+- **Today** the three alone give 58% that the stock closes higher after the next report. They do not vote in
+  the page's number: by rule n3 a signal written after the engine's first run is a candidate.
+
+**The expected figures on the page** (lab `expected_views.py`; displays, no vote). From Yahoo's newest saved
+look-up, at the last close:
+
+| | Last four quarters | Quarter to Dec 26 | Quarter to Mar 27 | Fiscal 2026 | Fiscal 2027 |
+|---|---|---|---|---|---|
+| Revenue | $45.44B | $17.06B | $19.10B | $52.23B | $95.77B |
+| Adjusted EPS | $6.65 | $2.93 | $3.30 | $8.09 | $17.61 |
+| Price over earnings | 69.7 |  |  | 57.3 | 26.3 |
+| Market value over revenue | 17.0 |  |  | 14.7 | 8.0 |
+| Earnings over revenue | 24% | 29% | 29% | 26% | 31% |
+
+The table on the page also carries the growth on a year earlier, the analysts' range and number, where the EPS
+estimate stood 30 and 90 days before, and how many analysts raised and cut.
+
+**Intrinsic value is shown as arithmetic on stated assumptions, never as one figure.** Earnings reach the analysts'
+figure for the second fiscal year, grow for four more years, the share is then priced at a multiple of that year's
+earnings, and that price is brought back to today at a required return. Two views lay the assumptions out as grids:
+- the yearly growth today's price assumes, for required returns of 8, 10 and 12% and closing multiples of 15, 20
+  and 25 (at 10% and 20 times: 21% a year after fiscal 2027);
+- what a share would be worth at a required return of 10% for growth of 0, 10, 20 and 30% a year (at 20 times:
+  $217 (-53%), $318 (-31%), $450 (-3%), $620 (+34%)).
+
+**The page** (`TheExpected` in `Outlook.tsx`, under "The report ahead", shown for today only): the views, then the
+table of the four runs with the rule's reading in words, then today's three readings with what each vote does. A new
+view kind, `table` (written cells), joins the six of section 14.
+
+**Limits.**
+- The company had guided the quarter's revenue before it opened in 37 of the 69 quarters (14 of the 14 test
+  quarters), so run C's record in training rests on about two dozen quarters.
+- Run A is one way of reading the report (each figure against its own trailing year-on-year changes). It says this
+  reading does not tell the direction at AMD; it does not say the report holds no information.
+- The valuation grids depend wholly on the required return, the closing multiple and the growth assumed.

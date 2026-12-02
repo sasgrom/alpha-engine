@@ -2,7 +2,7 @@
  * The data views behind a topic's "why" on the company outlook (design: docs/desk/COMPANY_OUTLOOK.md, section 14):
  * small displays of the data the topic's signals read, as it stands on the build day. The lab builds them
  * (src/outlook/topics.py); the page only draws them. One component per kind of view: a line, signed bars, odds, a
- * list, a small heat table, labelled figures.
+ * list, a small heat table, labelled figures, a plain table of written cells.
  */
 import { useMemo, useState } from "react";
 import type { OutlookTopicBars, OutlookTopicHeat, OutlookTopicLine, OutlookTopicUnit, OutlookTopicView } from "@contracts/company-outlook";
@@ -183,6 +183,23 @@ function ViewBody({ view, palette }: { view: OutlookTopicView; palette: ChartPal
   }
   if (view.kind === "bars") return <BarsView view={view} palette={palette} />;
   if (view.kind === "heat") return <HeatView view={view} palette={palette} />;
+  if (view.kind === "table") {
+    return (
+      <div className="desk-ol-view-table">
+        <table>
+          <thead><tr><th />{view.columns.map((column, index) => <th key={index}>{column}</th>)}</tr></thead>
+          <tbody>
+            {view.rows.map((row, at) => (
+              <tr key={at}>
+                <th>{row.label}</th>
+                {row.cells.map((cell, index) => <td key={index}>{cell}</td>)}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    );
+  }
   if (view.kind === "odds") {
     return (
       <ul className="desk-ol-view-odds">
@@ -214,13 +231,14 @@ function ViewBody({ view, palette }: { view: OutlookTopicView; palette: ChartPal
 
 /** A table of more columns than this takes two places of the grid, so it is read without scrolling. */
 const WIDE_COLUMNS = 9;
+const WIDE_TABLE = 4;
 
 /** A topic's views, side by side where the screen is wide. */
 export function TopicViews({ views, palette }: { views: OutlookTopicView[]; palette: ChartPalette }) {
   return (
     <div className="desk-ol-views">
       {views.map((view) => (
-        <figure key={`${view.kind}-${view.title}`} className={`desk-ol-view ${view.kind}${view.kind === "heat" && view.columns.length > WIDE_COLUMNS ? " wide" : ""}`}>
+        <figure key={`${view.kind}-${view.title}`} className={`desk-ol-view ${view.kind}${(view.kind === "heat" && view.columns.length > WIDE_COLUMNS) || (view.kind === "table" && view.columns.length > WIDE_TABLE) ? " wide" : ""}`}>
           <figcaption>{view.title}</figcaption>
           <ViewBody view={view} palette={palette} />
           {view.note && <p className="desk-muted">{view.note}</p>}

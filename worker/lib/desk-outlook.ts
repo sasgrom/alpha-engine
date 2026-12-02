@@ -1,7 +1,7 @@
 /**
  * Checks of a company outlook file before the desk serves it (scripts/build-desk-outlook.mts). Pure.
  */
-import { COMPANY_OUTLOOK_SCHEMA_VERSION, OUTLOOK_STAGES, type CompanyOutlook, type OutlookForecastRecord, type OutlookForecastScore } from "../../contracts/company-outlook";
+import { COMPANY_OUTLOOK_SCHEMA_VERSION, OUTLOOK_STAGES, type CompanyOutlook, type OutlookForecastRecord, type OutlookForecastScore, type OutlookTopicView } from "../../contracts/company-outlook";
 
 const share = (value: number | null | undefined) => value === null || value === undefined || (Number.isFinite(value) && value >= 0 && value <= 1);
 /** A probability the engine can give: never 0 or 1 (every count is smoothed). */
@@ -114,17 +114,27 @@ export function outlookDefects(file: CompanyOutlook): string[] {
   // table has a cell for every column and colour scales above zero
   const families = new Set((file.families ?? []).map((row) => row.family));
   const forward = (points: [string, number][]) => points.every(([date, value], index) => /^\d{4}-\d{2}-\d{2}/.test(date) && Number.isFinite(value) && (index === 0 || date > points[index - 1][0]));
+  const viewDefects = (name: string, view: OutlookTopicView): string[] => {
+    const found: string[] = [];
+    if (view.kind === "line" && view.series.some((row) => !forward(row.points))) found.push(`${name}: a line's dates do not run forward`);
+    if (view.kind === "bars" && !forward(view.points)) found.push(`${name}: the bars' dates do not run forward`);
+    if (view.kind === "odds" && view.rows.some((row) => !share(row.p))) found.push(`${name}: odds outside 0 to 1`);
+    if ((view.kind === "heat" || view.kind === "table") && view.rows.some((row) => row.cells.length !== view.columns.length)) found.push(`${name}: a row is not as long as the columns`);
+    if (view.kind === "heat" && [view.limit, ...view.rows.map((row) => row.limit ?? view.limit)].some((limit) => !(Number.isFinite(limit) && limit > 0))) found.push(`${name}: a colour scale is not above zero`);
+    if (view.kind === "list" && view.items.some((item) => !item.at || !item.text)) found.push(`${name}: an item without its day or its text`);
+    return found;
+  };
   for (const [family, topic] of Object.entries(file.topics ?? {})) {
     if (!families.has(family)) defects.push(`topic ${family}: not a family of the file`);
-    for (const view of topic.views) {
-      const name = `topic ${family}, ${view.title}`;
-      if (view.kind === "line" && view.series.some((row) => !forward(row.points))) defects.push(`${name}: a line's dates do not run forward`);
-      if (view.kind === "bars" && !forward(view.points)) defects.push(`${name}: the bars' dates do not run forward`);
-      if (view.kind === "odds" && view.rows.some((row) => !share(row.p))) defects.push(`${name}: odds outside 0 to 1`);
-      if (view.kind === "heat" && view.rows.some((row) => row.cells.length !== view.columns.length)) defects.push(`${name}: a row is not as long as the columns`);
-      if (view.kind === "heat" && [view.limit, ...view.rows.map((row) => row.limit ?? view.limit)].some((limit) => !(Number.isFinite(limit) && limit > 0))) defects.push(`${name}: a colour scale is not above zero`);
-      if (view.kind === "list" && view.items.some((item) => !item.at || !item.text)) defects.push(`${name}: an item without its day or its text`);
-    }
+    for (const view of topic.views) defects.push(...viewDefects(`topic ${family}, ${view.title}`, view));
+  }
+  // the expected fundamentals: every run carries its record, today's number is a share, the views are sound
+  const expected = file.expected;
+  if (expected) {
+    for (const run of expected.runs ?? []) defects.push(...recordDefects(`expected fundamentals, run ${run.key}`, run));
+    if (expected.now && !share(expected.now.p)) defects.push("expected fundamentals: today's number is outside 0 to 1");
+    if ((expected.runs?.length ?? 0) > 0 && !expected.rule) defects.push("expected fundamentals: runs without their rule");
+    for (const view of expected.views ?? []) defects.push(...viewDefects(`expected fundamentals, ${view.title}`, view));
   }
   return defects;
 }

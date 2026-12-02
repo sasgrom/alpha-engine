@@ -265,6 +265,44 @@ describe("the company outlook, for the owner", () => {
       ["Jun 27, 2026reported Jul 30", "$1.60", "$1.70", "+10¢", "+5¢", "above", "inside the half band", "55% above"]]);
   });
 
+  it("shows the expected fundamentals: the figures and what follows from them, the engine's runs on them, and today's three readings", async () => {
+    desk = await mountDesk("admin", "/desk/company/AAPL/outlook", "The chain");
+    await waitUntil(() => text().includes("Expected fundamentals"));
+    const band = desk.host.querySelector(".desk-ol-xf")!;
+    expect(band.textContent).toContain("what the engine makes of the report's figures at AAPL (rule x1, fixed before its run)");
+    // the views: a plain table of written cells (wide: it has five columns) and a heat table
+    const figures = [...band.querySelectorAll(".desk-ol-view")];
+    expect(figures.map((figure) => figure.className.replace("desk-ol-view ", ""))).toEqual(["table wide", "heat"]);
+    expect([...figures[0].querySelectorAll("thead th")].map((cell) => cell.textContent)).toEqual(["", "Last four quarters", "Quarter to Dec 26", "Quarter to Mar 27", "Fiscal 2026", "Fiscal 2027"]);
+    expect([...figures[0].querySelectorAll("tbody tr")].map((row) => [...row.children].map((cell) => cell.textContent))).toEqual([
+      ["Revenue", "$400.00B", "$124.10B", "$98.00B", "$420.00B", "$450.00B"], ["Price over earnings", "33.0", "", "", "30.1", "27.5"]]);
+    expect(figures[0].querySelector("p")?.textContent).toBe("What analysts expect is Yahoo's look-up of 2026-11-10.");
+    // the runs: one row each with its record; only a run that stands beyond its time shifts is not greyed
+    const rows = [...band.querySelectorAll(".desk-ol-xf-runs tbody tr")];
+    expect(rows.map((row) => [...row.children].map((cell) => cell.textContent))).toEqual([
+      ["The report known in advance: every figure of it, and the multiple on its revenue", "40", "26 of 60 (43%)", "0.342", "100% of 20", "no better than a coin so far"],
+      ["The report known in advance: revenue, gross profit and the multiple only", "3", "35 of 60 (58%)", "0.257", "65% of 20", "no better than a coin so far"],
+      ["What was knowable: the same three from the company's guidance and its usual landing", "3", "36 of 59 (61%)", "0.243", "5% of 20", "ahead of a coin, beyond what time shifts give"],
+      ["The forecast's own signals with those three added from the first day", "6", "36 of 60 (60%)", "0.245", "18% of 20", "ahead of a coin, within what time shifts give"]]);
+    expect(rows.map((row) => row.className)).toEqual(["quiet", "quiet", "", "quiet"]);
+    // what the runs say, in the rule's own reading: the ceiling fails, so the knowable three's pass is a candidate result
+    expect(band.textContent).toContain("With the whole report known in advance the engine is not ahead of a coin at AAPL");
+    expect(band.textContent).toContain("With the ceiling itself failing, that is a candidate result, to be confirmed by the reports ahead.");
+    // today: the number from the three alone, and each reading with what its vote does
+    expect(band.querySelector(".desk-ol-xf-now p")?.textContent).toBe("From the three expected figures alone, today: 58% that AAPL closes higher after its next report. They do not vote in the forecast above.");
+    expect([...band.querySelectorAll(".desk-ol-xf-now li")].map((row) => row.textContent)).toEqual([
+      "Expected revenue of $125.46B ($123.00B guided and the usual landing of +2.0%) is +25% on a year earlier. It votes up; by its record at AAPL that raises the odds 1.26 times.",
+      "No expected gross profit can be made: a guided margin and the last release's printed margin are both needed. It has no vote.",
+      "Market value is 7.2 times four quarters of the expected revenue. It votes up; by its record at AAPL that lowers the odds 1.04 times."]);
+    expect(band.textContent).toContain("The company had guided the quarter's revenue before it opened in 20 of the 30 quarters, and in 6 of the 6 test quarters.");
+  });
+
+  it("leaves the expected fundamentals out on a past day: they are today's figures", async () => {
+    desk = await mountDesk("admin", "/desk/company/AAPL/outlook?asof=2026-10-27", "The chain");
+    await waitUntil(() => text().includes("The report then ahead"));
+    expect(desk.host.querySelector(".desk-ol-xf")).toBeNull();
+  });
+
   it("shows, on a past day, what was expected for the report then ahead and what followed", async () => {
     desk = await mountDesk("admin", "/desk/company/AAPL/outlook?asof=2026-10-27", "The chain");
     await waitUntil(() => text().includes("The report then ahead"));

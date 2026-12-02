@@ -320,8 +320,31 @@ export interface OutlookTopicList { kind: "list"; title: string; items: { at: st
 /** `limit` is the value at which a cell takes the full colour; a row may carry its own where the rows of one table differ in size. */
 export interface OutlookTopicHeat { kind: "heat"; title: string; unit: OutlookTopicUnit; columns: string[]; rows: { label: string; cells: (number | null)[]; limit?: number }[]; limit: number; note?: string | null }
 export interface OutlookTopicFacts { kind: "facts"; title: string; rows: { label: string; value: string; note?: string | null }[]; note?: string | null }
+/** A plain table of written cells: a cell a column in every row. */
+export interface OutlookTopicTable { kind: "table"; title: string; columns: string[]; rows: { label: string; cells: string[] }[]; note?: string | null }
 /** One view of the data behind a topic (a family of signals), as it stands on the build day (lab src/outlook/topics.py). */
-export type OutlookTopicView = OutlookTopicLine | OutlookTopicBars | OutlookTopicOdds | OutlookTopicList | OutlookTopicHeat | OutlookTopicFacts;
+export type OutlookTopicView = OutlookTopicLine | OutlookTopicBars | OutlookTopicOdds | OutlookTopicList | OutlookTopicHeat | OutlookTopicFacts | OutlookTopicTable;
+
+/** One run of the engine on the report's figures (lab src/outlook/expected_engine.py; the rule is fixed before its
+ * run): A the whole report known in advance (the ceiling), B revenue, gross profit and the multiple known in advance,
+ * C the same three from what was public before the day, D the forecast's own signals with those three added. */
+export interface OutlookExpectedRun extends OutlookForecastRecord { key: "A" | "B" | "C" | "D"; words: string; voters: number; of: number }
+/** Expected fundamentals: the engine's runs on them, today's reading from the three that were knowable, and the
+ * expected figures with the ratios and values that follow (`views`, displays only). */
+export interface OutlookExpected {
+  rule?: string;
+  split?: { quarters: number; train: number; test: number; testFrom: string; cases: number; testCases: number };
+  /** Quarters whose revenue the company had guided before the quarter opened, in all and among the test quarters. */
+  counts?: { guidedQuarters: number; guidedTest: number };
+  runs?: OutlookExpectedRun[];
+  /** Run C today: the number from the three expected-figure readings alone, and each reading with its record. */
+  now?: {
+    at: string; end: string; p: number;
+    voters: { id: string; label: string; vote: number | null; ePlus: number; eMinus: number; fell: number; rose: number; skill: number; score?: number | null; value?: number | null; push?: number | null; sentence?: string }[];
+    expected: { midpoint: number | null; usual: number | null; revenue: number | null; margin: number | null; grossProfit: number | null };
+  } | null;
+  views?: OutlookTopicView[];
+}
 
 export interface CompanyOutlook {
   schemaVersion: number;
@@ -360,6 +383,8 @@ export interface CompanyOutlook {
   forecast?: OutlookForecast | null;
   /** The forecast of the report's own figures; null where no figure has a report with an outcome. */
   reportForecast?: OutlookReportForecast | null;
+  /** The engine on expected fundamentals, and the expected figures themselves; null where neither can be made. */
+  expected?: OutlookExpected | null;
   /** Per family of signals: views of the data its signals read, for the topic's "why". A display; nothing here votes. */
   topics?: Record<string, { views: OutlookTopicView[] }>;
   ahead: { date: string; kind: string; label: string; projected: boolean }[];

@@ -20,7 +20,7 @@ import { useDesk, useDocumentTitle } from "../../context";
 import { findCompany, useDeskSnapshot } from "../../data";
 import { DevNotes } from "../../DevNotes";
 import { fmtCap, fmtDate, fmtPct, fmtPrice } from "../../format";
-import { LEAN_WORDS, STAGE_WORDS, ZOOM_PRESETS, addDays, asOfFloor, bandWords, barTally, barWords, bellOf, daysFrom, figureText, forecastOn, forecastOutcome, forecastQuarterOn, landingWords, leanOf, reportBar, pastCalls, pct0, pushWords, quarterOpenOn, quarterRange, readingOn, runs, stageCounts, strongestVerdict, topicRows, voterStanding, zoomRange, type BellSource, type Lean, type ZoomPreset } from "../../outlook-logic";
+import { LEAN_WORDS, STAGE_WORDS, ZOOM_PRESETS, addDays, asOfFloor, bandWords, barTally, barWords, bellOf, daysFrom, expectedWords, figureText, forecastOn, forecastOutcome, forecastQuarterOn, landingWords, leanOf, reportBar, pastCalls, pct0, pushWords, quarterOpenOn, quarterRange, readingOn, runs, stageCounts, strongestVerdict, topicRows, voterStanding, zoomRange, type BellSource, type Lean, type ZoomPreset } from "../../outlook-logic";
 import { TopicViews } from "./TopicViews";
 import { CompanyViews } from "./ViewSwitch";
 import "./Outlook.css";
@@ -223,6 +223,65 @@ function TheReport({ file, live, end }: { file: CompanyOutlook; live: boolean; e
             "Landed" is {made.figures.some((figure) => figure.key === "revenue") ? "revenue against the guided midpoint" : ""}{made.figures.length > 1 ? ", and " : ""}{made.figures.some((figure) => figure.key === "eps") ? "adjusted EPS less the consensus in cents" : ""}. The habit is the middle of the {made.prior} landings before each report; the bell is their spread around it.
             The vote is the same engine as the forecast above, counted against this outcome; it is made where {made.minQuarters} quarters have one.
           </p>
+        </div>
+      )}
+    </Card>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// expected fundamentals: what analysts and the company expect with the ratios and values that follow, and what the
+// engine makes of the report's figures, known in advance and as they could be expected (lab expected_engine.py)
+// ---------------------------------------------------------------------------
+function TheExpected({ file, palette }: { file: CompanyOutlook; palette: ChartPalette }) {
+  const made = file.expected;
+  const views = made?.views ?? [];
+  const runs = made?.runs ?? [];
+  if (!made || (views.length === 0 && runs.length === 0)) return null;
+  const now = made.now ?? null;
+  return (
+    <Card
+      className="desk-ol-fc desk-ol-xf"
+      title="Expected fundamentals"
+      subtitle={`What analysts and the company expect, the ratios and values that follow from it, and what the engine makes of the report's figures at ${file.ticker}${made.rule ? ` (rule ${made.rule}, fixed before its run)` : ""}.`}
+    >
+      {views.length > 0 && <TopicViews views={views} palette={palette} />}
+      {runs.length > 0 && made.split && (
+        <div className="desk-ol-xf-runs">
+          <h3>Can the engine use the report's figures at {file.ticker}?</h3>
+          <p className="desk-ol-fc-line">The forecast's own question (does the stock close higher after the next report), asked of other signals over the same {made.split.test} test quarters since {fmtDate(made.split.testFrom)}, one forecast a week.</p>
+          <div className="desk-ol-fc-table">
+            <table>
+              <thead><tr><th>The signals</th><th>That vote</th><th>Weekly forecasts right</th><th>Mean squared miss (a coin: 0.250)</th><th>Time shifts doing as well</th><th>In words</th></tr></thead>
+              <tbody>
+                {runs.map((run) => (
+                  <tr key={run.key} className={run.standing.includes("beyond") ? undefined : "quiet"}>
+                    <td><span>{run.words}</span></td>
+                    <td>{run.voters}</td>
+                    <td>{run.weekly.right ?? 0} of {run.weekly.pointed ?? 0}{run.weekly.rightShare != null ? ` (${pct0(run.weekly.rightShare)})` : ""}</td>
+                    <td>{(run.weekly.miss ?? 0).toFixed(3)}</td>
+                    <td>{run.control.asGood === null ? "—" : `${pct0(run.control.asGood)} of ${run.control.shifts}`}</td>
+                    <td><span className={`desk-ol-verdict${run.standing.includes("beyond") ? " held" : ""}`}>{run.standing}</span></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          {expectedWords(runs, file.ticker).map((line) => <p key={line} className="desk-ol-fc-line">{line}</p>)}
+          {now && (
+            <div className="desk-ol-xf-now">
+              <p className="desk-ol-fc-line">From the three expected figures alone, today: <strong>{pct0(now.p)}</strong> that {file.ticker} closes higher after its next report. They do not vote in the forecast above.</p>
+              <ul>
+                {now.voters.map((voter) => (
+                  <li key={voter.id}>
+                    {voter.sentence ?? voter.label}{" "}
+                    {voter.vote ? <>It votes <span className={voter.vote > 0 ? "up" : "down"}>{voter.vote > 0 ? "up" : "down"}</span>{voter.push != null && pushWords(voter.push) ? `; by its record at ${file.ticker} that ${pushWords(voter.push)}` : "; by its record that moves nothing"}.</> : "It has no vote."}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {made.counts && <p className="desk-muted">The company had guided the quarter's revenue before it opened in {made.counts.guidedQuarters} of the {made.split.quarters} quarters, and in {made.counts.guidedTest} of the {made.split.test} test quarters. Earnings per share are not among the expected figures: no expectation of them was known at a quarter's opening.</p>}
         </div>
       )}
     </Card>
@@ -1291,6 +1350,7 @@ export default function CompanyOutlookPage() {
       )}
       <TheForecast file={file} day={day} live={live} onOpen={openThesis} onWhy={(family) => { setWhy(family); requestAnimationFrame(() => document.querySelector(".desk-ol-why")?.scrollIntoView({ behavior: "smooth", block: "nearest" })); }} />
       <TheReport file={file} live={live} end={open.end} />
+      {live && <TheExpected file={file} palette={palette} />}
       <Card
         title="Through time"
         subtitle="The stock with the forecast drawn over it as a bell: the bands hold half and 8 in 10 of the outcomes, leaning by the engine's number. Under it the number day by day, and what pushed it. Each past quarter keeps the bell of its opening day, with the price that followed running through it. Click a day to read the page as of then; drag across the chart to zoom; click a topic's name for its why."
