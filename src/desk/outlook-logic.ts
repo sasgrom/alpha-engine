@@ -3,7 +3,7 @@
  * and the counts per stage. The file holds every observation with the day it was public, so the page can show itself
  * as it would have read on any earlier day.
  */
-import { OUTLOOK_STAGES, type CompanyOutlook, type OutlookEntry, type OutlookReport, type OutlookStage, type OutlookThesis } from "@contracts/company-outlook";
+import { OUTLOOK_STAGES, type CompanyOutlook, type OutlookCallBlock, type OutlookCallKey, type OutlookCallRecord, type OutlookEntry, type OutlookReport, type OutlookStage, type OutlookThesis } from "@contracts/company-outlook";
 
 export type Lean = "for" | "against" | "neutral" | "todo" | "none";
 export const LEAN_WORDS: Record<Lean, string> = { for: "For", against: "Against", neutral: "Neutral", todo: "To do", none: "No reading" };
@@ -78,4 +78,40 @@ export function weekOf(weeks: string[], day: string): number {
 /** Days from one ISO date to another (b minus a). */
 export function daysFrom(a: string, b: string): number {
   return Math.round((Date.parse(`${b.slice(0, 10)}T00:00:00Z`) - Date.parse(`${a.slice(0, 10)}T00:00:00Z`)) / 86_400_000);
+}
+
+// ---------------------------------------------------------------------------
+// the call: the probability engine's record in words
+// ---------------------------------------------------------------------------
+export type CallStanding = "better" | "edge" | "no" | "few" | "fails";
+/** Fewer scored past calls than this cannot be judged (the breadth test of the rule uses the same floor). */
+export const CALL_MIN_REPORTS = 20;
+
+/** How a call's walk-forward record reads against the company's plain rate. "Better" needs both a better score and a
+ * control of 5% or less; a better score alone is "edge". A rule that failed its test across companies for this call
+ * (`breadth` "FAILS") overrides the company's own record: one company's good stretch does not rescue it. */
+export function callStanding(record: OutlookCallRecord, breadth?: string | null): { kind: CallStanding; words: string } {
+  if (breadth === "FAILS") return { kind: "fails", words: "the rule fails across companies: use the plain rate" };
+  if (record.reports < CALL_MIN_REPORTS || record.skill === null || record.skill === undefined) {
+    return { kind: "few", words: record.reports > 0 ? `too few past calls to judge (${record.reports})` : "no past calls yet" };
+  }
+  const control = record.control?.asGood;
+  if (record.skill > 0 && control !== null && control !== undefined && control <= 0.05) return { kind: "better", words: "better than the plain rate" };
+  if (record.skill > 0) return { kind: "edge", words: "ahead of the plain rate, within what chance does" };
+  return { kind: "no", words: "no better than the plain rate" };
+}
+
+/** A vote in log-odds as the factor it puts on the odds: 0.405 is 1.5 times. */
+export function oddsFactor(vote: number): number {
+  return Math.exp(vote);
+}
+
+/** A probability as a whole percentage. */
+export function pct0(value: number): string {
+  return `${Math.round(value * 100)}%`;
+}
+
+/** The call the rule made before the report of the quarter ending `end`, with what happened; null when it made none. */
+export function pastCallFor(block: OutlookCallBlock, end: string, key: OutlookCallKey): { p: number; start: number; y: 0 | 1 | null } | null {
+  return block.past.find((row) => row.end === end)?.[key] ?? null;
 }

@@ -103,12 +103,51 @@ describe("the company outlook, for the owner", () => {
     expect(card("W1").textContent).not.toContain("Measured by");
   });
 
+  it("shows the call: the company's own rates, the engine's numbers with their standing, and the scenarios", async () => {
+    desk = await mountDesk("admin", "/desk/company/AAPL/outlook", "The chain");
+    await waitUntil(() => text().includes("The call for the report ahead"));
+    const tile = (key: string) => desk!.host.querySelector(`.desk-ol-call[data-call="${key}"]`)!;
+    // a call that cannot be made yet says so
+    expect(tile("A").textContent).toBe("Revenue lands further above guidance than usualNo call yet: fewer than eight earlier reports carry this outcome (0).no past calls yet");
+    // the company's own rate leads; the engine's number follows with how its record stands
+    // a call whose rule failed its test across companies says so, whatever this company's own record
+    expect(tile("B").textContent).toBe("EPS beats consensus67%AAPL’s own rate · 47 of 70 reportsWith the theses’ votes: 72%the rule fails across companies: use the plain rate");
+    expect(tile("B").querySelector(".desk-ol-call-engine .failed")?.textContent).toBe("With the theses’ votes: 72%");
+    expect(tile("C").querySelector(".desk-ol-call-engine .failed")).toBeNull();
+    expect(tile("C").textContent).toBe("The stock is up on the report day, beyond the S&P 50038%AAPL’s own rate · 26 of 70 reportsWith the theses’ votes: 31% · the scenarios alone 41%better than the plain rate");
+    expect(tile("C").querySelector(".desk-ol-verdict")?.className).toContain("held");
+    expect(tile("B").querySelector(".desk-ol-verdict")?.className).not.toContain("held");
+    // the scenarios: odds from the calls, and what followed in the earlier reports of each kind
+    expect([...desk.host.querySelectorAll(".desk-ol-scenarios tbody tr")].map((row) => row.textContent)).toEqual(["EPS beats72%23 of 47", "EPS does not beat28%3 of 23"]);
+    expect(desk.host.querySelector(".desk-ol-scenarios")?.textContent).toContain("Usual: revenue +3.0% against the guided midpoint.");
+    // the votes and the record open on request
+    expect(text()).not.toContain("raises the odds");
+    const more = [...desk.host.querySelectorAll("button")].find((button) => button.textContent === "The votes and the record")!;
+    await act(async () => { more.dispatchEvent(new MouseEvent("click", { bubbles: true })); });
+    expect(tile("B").textContent).toContain("Customers and rivals raises the odds 1.27 times (W1)");
+    expect(tile("B").textContent).toContain("1 thesis reads for or against without a record that backs a vote.");
+    expect(tile("B").textContent).toContain("Called before each of 62 past reports: score 0.242 against 0.232 for the plain rate (the mean squared miss; lower is better). 43% of time shifts of the readings score as well. Of 22 calls ten points or more from the plain rate, 9 leaned the right way.");
+    expect(tile("C").textContent).toContain("No thesis moves this call today.");
+    expect(tile("C").textContent).toContain("score 0.210 against 0.250 for the plain rate and 0.240 for the scenarios alone");
+    expect(desk.host.querySelector(".desk-ol-call-breadth")?.textContent).toBe(
+      "The rule on 50 research companies (the theses that need no knowledge of the company; each company with its own record): "
+      + "EPS beats consensus: fails (score 0.200 against 0.190 plain over 900 reports; better in 2 of 16 companies). "
+      + "The stock is up on the report day, beyond the S&P 500: not shown either way (score 0.250 against 0.260 plain over 3000 reports; better in 29 of 50 companies).");
+  });
+
   it("reads as of an earlier week: the quarter then open, what was public by then, and what followed", async () => {
     desk = await mountDesk("admin", "/desk/company/AAPL/outlook?asof=2026-10-27", "The chain");
     await waitUntil(() => text().includes("Reading the page as of"));
     expect(text()).toContain("Quarter then openTo Sep 26");
     expect(text()).toContain("What followed: the stock−2.0%");
     expect(text()).toContain("Reading that day");
+    // the call the rule made before that report, with what happened
+    expect(text()).toContain("The call before the report of Oct 29, 2026");
+    const tile = (key: string) => desk!.host.querySelector(`.desk-ol-call[data-call="${key}"]`)!;
+    expect(tile("A").textContent).toContain("No call was made before this report.");
+    expect(tile("B").textContent).toContain("66%AAPL’s own rate before that reportWith the theses’ votes: 70%it happened");
+    expect(tile("C").textContent).toContain("With the theses’ votes: 30%it did not happen");
+    expect(desk.host.querySelector(".desk-ol-scenarios")?.textContent).toContain("The scenarios are shown for the report ahead of today.");
     expect(card("W1").textContent).toContain("AgainstW1");
     expect(card("W1").textContent).toContain("Customers' spending fell 3% on a year earlier. As of Aug 5.");
     expect(card("M9").textContent).toContain("Nothing was known that day");

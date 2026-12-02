@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { COMPANY_OUTLOOK } from "./outlook-fixture";
-import { daysFrom, leanOf, pastCalls, quarterOpenOn, readingOn, stageCounts, strongestVerdict, weekOf } from "./outlook-logic";
+import { callStanding, daysFrom, leanOf, oddsFactor, pastCallFor, pastCalls, pct0, quarterOpenOn, readingOn, stageCounts, strongestVerdict, weekOf } from "./outlook-logic";
 
 const thesis = (id: string) => COMPANY_OUTLOOK.theses.find((row) => row.id === id)!;
 
@@ -55,5 +55,28 @@ describe("company outlook logic", () => {
     expect(weekOf(weeks, "2026-10-30")).toBe(1);
     expect(weekOf(weeks, "2026-11-10")).toBe(3);
     expect(daysFrom("2026-11-10", "2027-01-28")).toBe(79);
+  });
+
+  it("words a call's record: too few, no better, ahead within chance, better", () => {
+    expect(callStanding({ reports: 0 })).toEqual({ kind: "few", words: "no past calls yet" });
+    expect(callStanding({ reports: 9, skill: 0.3, control: { asGood: 0, moves: 20 } })).toEqual({ kind: "few", words: "too few past calls to judge (9)" });
+    expect(callStanding({ reports: 62, skill: -0.044, control: { asGood: 0.43, moves: 69 } }).words).toBe("no better than the plain rate");
+    expect(callStanding({ reports: 62, skill: 0.03, control: { asGood: 0.2, moves: 69 } })).toEqual({ kind: "edge", words: "ahead of the plain rate, within what chance does" });
+    // a better score counts as better only with the control at 5% or less
+    expect(callStanding({ reports: 62, skill: 0.03, control: { asGood: 0.05, moves: 69 } }).kind).toBe("better");
+    expect(callStanding({ reports: 62, skill: 0.03 }).kind).toBe("edge");
+    // a rule that failed across companies overrides one company's good record
+    expect(callStanding({ reports: 62, skill: 0.2, control: { asGood: 0, moves: 69 } }, "FAILS")).toEqual({ kind: "fails", words: "the rule fails across companies: use the plain rate" });
+    expect(callStanding({ reports: 62, skill: 0.2, control: { asGood: 0, moves: 69 } }, "NOT SHOWN").kind).toBe("better");
+  });
+
+  it("turns a vote into a factor on the odds, and finds the call made before a past report", () => {
+    expect(oddsFactor(0)).toBe(1);
+    expect(oddsFactor(Math.log(1.5))).toBeCloseTo(1.5, 10);
+    expect(pct0(0.375)).toBe("38%");
+    const block = COMPANY_OUTLOOK.call!;
+    expect(pastCallFor(block, "2026-09-26", "B")).toEqual({ p: 0.7, start: 0.66, y: 1 });
+    expect(pastCallFor(block, "2026-09-26", "A")).toBeNull();
+    expect(pastCallFor(block, "2026-06-27", "B")).toBeNull();
   });
 });

@@ -9,7 +9,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useParams, useSearchParams } from "react-router";
 import { ArrowRight, ChevronDown, ChevronRight, ExternalLink } from "lucide-react";
 import { trpc } from "@/providers/trpc";
-import { OUTLOOK_STAGES, type CompanyOutlook, type OutlookEntry, type OutlookRecord, type OutlookReport, type OutlookStage, type OutlookThesis } from "@contracts/company-outlook";
+import { OUTLOOK_STAGES, type CompanyOutlook, type OutlookCall, type OutlookEntry, type OutlookRecord, type OutlookReport, type OutlookStage, type OutlookThesis } from "@contracts/company-outlook";
 import { divergingColor, type ChartPalette } from "../../charts/color";
 import { linear, useWidth } from "../../charts/scale";
 import { Card, Notice, Segmented, Shimmer, TickerMark } from "../../components";
@@ -17,7 +17,7 @@ import { useDesk, useDocumentTitle } from "../../context";
 import { findCompany, useDeskSnapshot } from "../../data";
 import { DevNotes } from "../../DevNotes";
 import { fmtCap, fmtDate, fmtPct, fmtPrice } from "../../format";
-import { LEAN_WORDS, STAGE_WORDS, daysFrom, leanOf, pastCalls, quarterOpenOn, readingOn, stageCounts, strongestVerdict, weekOf, type Lean } from "../../outlook-logic";
+import { LEAN_WORDS, STAGE_WORDS, callStanding, daysFrom, leanOf, oddsFactor, pastCallFor, pastCalls, pct0, quarterOpenOn, readingOn, stageCounts, strongestVerdict, weekOf, type Lean } from "../../outlook-logic";
 import { CompanyViews } from "./ViewSwitch";
 import "./Outlook.css";
 
@@ -73,6 +73,103 @@ function Facts({ file, day, open }: { file: CompanyOutlook; day: string; open: {
       <Fact label="Last report" value={fmtDate(period.lastReport, "short")} note={`${daysFrom(period.lastReport, file.asOf)} days ago`} />
       {reading}
     </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// the call: the engine's three probabilities for the report ahead, the results scenarios, and the engine's own record
+// ---------------------------------------------------------------------------
+type PastCall = { p: number; start: number; y: 0 | 1 | null } | null;
+
+/** One call. `was` undefined: the call for the report ahead; otherwise the call the rule made before a past report
+ * (null: it made none). */
+function CallTile({ call, ticker, was, more, breadth }: { call: OutlookCall; ticker: string; was: PastCall | undefined; more: boolean; breadth: string | null }) {
+  const past = was !== undefined;
+  const p = past ? (was?.p ?? null) : call.p;
+  const start = past ? (was?.start ?? null) : call.start;
+  const standing = callStanding(call.record, breadth);
+  const voting = call.families.filter((family) => family.vote !== 0);
+  const silent = call.families.reduce((count, family) => count + (family.vote === 0 ? family.theses.length : 0), 0);
+  const record = call.record;
+  return (
+    <div className="desk-ol-call" data-call={call.key}>
+      <h3>{call.label}</h3>
+      {start === null || p === null ? (
+        <p className="desk-muted desk-ol-call-none">{past ? "No call was made before this report." : `No call yet: fewer than eight earlier reports carry this outcome (${call.earlier.of}).`}</p>
+      ) : (
+        <>
+          <p className="desk-ol-call-rate"><strong>{pct0(start)}</strong><span>{ticker}’s own rate{past ? " before that report" : ` · ${call.earlier.ups} of ${call.earlier.of} reports`}</span></p>
+          <p className="desk-ol-call-engine">
+            <span className={standing.kind === "fails" ? "failed" : undefined}>With the theses’ votes: <strong>{pct0(p)}</strong></span>
+            {call.chain !== null && !past && <span className="desk-muted"> · the scenarios alone {pct0(call.chain)}</span>}
+            {past && was && was.y !== null && <span className={`desk-ol-call-came ${was.y ? "yes" : "no"}`}>{was.y ? "it happened" : "it did not happen"}</span>}
+          </p>
+        </>
+      )}
+      <p className="desk-ol-call-standing"><span className={`desk-ol-verdict${standing.kind === "better" ? " held" : standing.kind === "fails" ? " ran-the-other-way" : ""}`}>{standing.words}</span></p>
+      {more && (
+        <div className="desk-ol-call-more">
+          {!past && voting.length > 0 && (
+            <ul>
+              {voting.map((family) => (
+                <li key={family.family}>{family.label} {family.vote > 0 ? "raises" : "lowers"} the odds {oddsFactor(family.vote).toFixed(2)} times <span className="desk-muted">({family.theses.filter((thesis) => thesis.vote !== 0).map((thesis) => thesis.id).join(", ")})</span></li>
+              ))}
+            </ul>
+          )}
+          {!past && voting.length === 0 && start !== null && <p className="desk-muted">No thesis moves this call today.</p>}
+          {!past && silent > 0 && <p className="desk-muted">{silent} {silent === 1 ? "thesis reads" : "theses read"} for or against without a record that backs a vote.</p>}
+          {record.reports > 0 && record.brier != null && record.brierStart != null && (
+            <p>
+              Called before each of {record.reports} past reports: score {record.brier.toFixed(3)} against {record.brierStart.toFixed(3)} for the plain rate
+              {record.brierScenarios != null ? ` and ${record.brierScenarios.toFixed(3)} for the scenarios alone` : ""} (the mean squared miss; lower is better).
+              {record.control?.asGood != null ? ` ${pct0(record.control.asGood)} of time shifts of the readings score as well.` : ""}
+              {record.moved && record.moved.n > 0 ? ` Of ${record.moved.n} calls ten points or more from the plain rate, ${record.moved.right} leaned the right way.` : ""}
+            </p>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function TheCall({ file, open, live }: { file: CompanyOutlook; open: { end: string; report: OutlookReport | null }; live: boolean }) {
+  const [more, setMore] = useState(false);
+  const block = file.call;
+  if (!block) return null;
+  const breadth = block.breadth;
+  const judged = breadth ? block.calls.map((call) => ({ call, row: breadth.calls[call.key] })).filter((entry) => entry.row && entry.row.companies > 0) : [];
+  return (
+    <Card
+      title={live || !open.report ? "The call for the report ahead" : `The call before the report of ${fmtDate(open.report.pub.slice(0, 10))}`}
+      subtitle={`${file.ticker}’s own rates, and what the theses’ votes make of them (rule ${block.rule}, fixed before its first run). A candidate: it is shown with its own record and counts only once the reports ahead confirm it.`}
+      action={<button type="button" className="desk-button" aria-expanded={more} onClick={() => setMore(!more)}>{more ? "Hide the votes and the record" : "The votes and the record"}</button>}
+    >
+      <div className="desk-ol-thecall">
+        {block.calls.map((call) => <CallTile key={call.key} call={call} ticker={file.ticker} was={live ? undefined : pastCallFor(block, open.end, call.key)} more={more} breadth={breadth?.calls[call.key]?.verdict ?? null} />)}
+        <div className="desk-ol-call desk-ol-scenarios">
+          <h3>If the report is…</h3>
+          {live && block.scenarios.length > 0 ? (
+            <>
+              <table>
+                <thead><tr><th>Scenario</th><th>Odds</th><th>The stock was up on the day</th></tr></thead>
+                <tbody>
+                  {block.scenarios.map((row) => <tr key={row.key}><td>{row.label}</td><td>{pct0(row.odds)}</td><td>{row.ups} of {row.of}</td></tr>)}
+                </tbody>
+              </table>
+              <p className="desk-muted">The odds come from the calls at the left; what followed is {file.ticker}’s own earlier reports of each kind.{block.usualLanding !== null ? ` Usual: revenue ${fmtPct(block.usualLanding, 1)} against the guided midpoint.` : ""}</p>
+            </>
+          ) : (
+            <p className="desk-muted desk-ol-call-none">{live ? "The scenarios cannot be built yet: too few earlier reports of each kind." : "The scenarios are shown for the report ahead of today."}</p>
+          )}
+        </div>
+      </div>
+      {more && breadth && judged.length > 0 && (
+        <p className="desk-ol-call-breadth">
+          <strong>The rule on {breadth.companies} research companies</strong> (the theses that need no knowledge of the company; each company with its own record):{" "}
+          {judged.map(({ call, row }) => `${call.label}: ${row!.verdict === "PASSES" ? "passes" : row!.verdict === "FAILS" ? "fails" : "not shown either way"} (score ${row!.brier?.toFixed(3)} against ${row!.brierPlain?.toFixed(3)} plain over ${row!.reports} reports; better in ${row!.companiesBetter} of ${row!.companies} companies)`).join(". ")}.
+        </p>
+      )}
+    </Card>
   );
 }
 
@@ -467,6 +564,7 @@ export default function CompanyOutlookPage() {
           <button type="button" className="desk-button" onClick={() => pickDay(null)}>Back to today</button>
         </div>
       )}
+      <TheCall file={file} open={open} live={live} />
       <Card
         title="Through time"
         subtitle="The stock, its reports, and how each family of theses leaned week by week. Click a week to read the page as of then."

@@ -67,6 +67,34 @@
   font-size: 13.5px;
 }
 
+/* ------------------------------------------------------------ the call: three probabilities and the scenarios, one band */
+.desk-ol-thecall { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.25fr); }
+.desk-ol-call { min-width: 0; padding: 0 18px; border-left: 1px solid var(--d-border); }
+.desk-ol-call:first-child { padding-left: 0; border-left: 0; }
+.desk-ol-call:last-child { padding-right: 0; }
+.desk-ol-call h3 { margin: 0 0 6px; font-size: 13px; font-weight: 600; color: var(--d-ink-2); }
+.desk-ol-call-rate { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; margin: 0; }
+.desk-ol-call-rate strong { font-size: 24px; font-weight: 640; letter-spacing: -0.02em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.desk-ol-call-rate span { font-size: 12px; color: var(--d-muted); }
+.desk-ol-call-engine { margin: 4px 0 0; font-size: 13px; }
+.desk-ol-call-engine strong { font-variant-numeric: tabular-nums; }
+.desk-ol-call-engine .failed, .desk-ol-call-engine .failed strong { color: var(--d-muted); font-weight: 400; text-decoration: line-through; text-decoration-color: var(--d-axis); }
+.desk-ol-call-came { margin-left: 8px; font-size: 12px; font-weight: 600; }
+.desk-ol-call-came.yes { color: var(--d-accent-ink); }
+.desk-ol-call-came.no { color: var(--d-down); }
+.desk-ol-call-standing { margin: 6px 0 0; }
+.desk-ol-call-none { margin: 0; font-size: 12.5px; }
+.desk-ol-call-more { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--d-border); font-size: 12px; line-height: 1.45; color: var(--d-ink-2); }
+.desk-ol-call-more ul { margin: 0 0 6px; padding-left: 16px; }
+.desk-ol-call-more p { margin: 0 0 6px; }
+.desk-ol-scenarios table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.desk-ol-scenarios th { padding: 0 10px 4px 0; text-align: left; font-size: 11.5px; font-weight: 500; color: var(--d-muted); }
+.desk-ol-scenarios td { padding: 4px 10px 4px 0; border-top: 1px solid var(--d-border); vertical-align: top; }
+.desk-ol-scenarios td:nth-child(2) { font-weight: 640; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.desk-ol-scenarios td:nth-child(3) { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.desk-ol-scenarios > p { margin: 6px 0 0; font-size: 11.5px; }
+.desk-ol-call-breadth { margin: 12px 0 0; padding-top: 10px; border-top: 1px solid var(--d-border); font-size: 12px; line-height: 1.5; color: var(--d-ink-2); }
+
 /* ------------------------------------------------------------ the timeline */
 .desk-ol-timeline { user-select: none; }
 .desk-ol-rowlabel { fill: var(--d-ink-2); font-size: 11.5px; }
@@ -318,6 +346,8 @@
 
 /* ------------------------------------------------------------ narrower screens: two stage columns, then one */
 @media (max-width: 1500px) {
+  .desk-ol-thecall { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 16px; }
+  .desk-ol-call:nth-child(odd) { padding-left: 0; border-left: 0; }
   /* the facts take their own line under the title */
   .desk-ol-facts { order: 3; flex-basis: 100%; }
   .desk-ol-facts > div:first-child { padding-left: 0; border-left: 0; }
@@ -327,6 +357,8 @@
   .desk-ol-foot .desk-ol-foot-side { grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); align-items: start; }
 }
 @media (max-width: 860px) {
+  .desk-ol-thecall { grid-template-columns: minmax(0, 1fr); }
+  .desk-ol-call { padding: 0; border-left: 0; }
   .desk-ol-board { grid-template-columns: minmax(0, 1fr); }
   .desk-ol-stage-head { position: static; }
   .desk-ol-head .desk-views { margin-left: 0; }

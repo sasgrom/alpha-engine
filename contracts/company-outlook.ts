@@ -124,6 +124,66 @@ export interface OutlookStrips {
   families: { family: string; label: string; values: (number | null)[]; theses: number }[];
 }
 
+export type OutlookCallKey = "A" | "B" | "C";
+
+/** The walk-forward record of one call: every past report called in order by the rule, scored by the Brier score
+ * (the mean squared gap between the call and what happened; lower is better) against the company's plain rate. */
+export interface OutlookCallRecord {
+  reports: number;
+  brier?: number | null;
+  brierStart?: number | null;
+  /** The stock's call only: the score of the scenarios before any vote. */
+  brierScenarios?: number | null;
+  /** 1 less the engine's score over the plain rate's: above zero is better than the plain rate. */
+  skill?: number | null;
+  /** Past calls that stood ten points or more away from the plain rate, and how many of them leaned the right way. */
+  moved?: { n: number; right: number };
+  /** The share of time shifts of the theses' readings that score at least as well. */
+  control?: { asGood: number | null; moves: number };
+}
+
+/** One call of the probability engine for the report ahead (lab src/outlook/engine_call.py). */
+export interface OutlookCall {
+  key: OutlookCallKey;
+  label: string;
+  /** The engine's probability; null where the call cannot be made yet. */
+  p: number | null;
+  /** The company's own rate over its earlier reports, (ups + 1) / (reports + 2). */
+  start: number | null;
+  /** The stock's call only: what the scenarios give before any vote; null where they cannot be built. */
+  chain: number | null;
+  /** The votes behind the call, largest first, in log-odds; one vote a family. */
+  families: { family: string; label: string; vote: number; theses: { id: string; reading: 1 | -1; vote: number }[] }[];
+  record: OutlookCallRecord;
+  /** How often the outcome came in the earlier reports that carry it. */
+  earlier: { ups: number; of: number };
+}
+
+/** A results scenario for the report ahead: its odds from the calls, and how the stock did on the day in the company's
+ * earlier reports of that kind. */
+export interface OutlookScenario { key: string; label: string; odds: number; ups: number; of: number }
+
+/** The pooling rule judged on many companies with the generic thesis list, each company with its own record
+ * (lab src/outlook/engine_breadth.py). */
+export interface OutlookCallBreadth {
+  ranAt: string;
+  companies: number;
+  calls: Partial<Record<OutlookCallKey, { companies: number; reports: number; brier?: number; brierPlain?: number; skill?: number; companiesBetter?: number; companiesWorse?: number; signTest?: number | null; verdict: string }>>;
+}
+
+export interface OutlookCallBlock {
+  /** The rule's version; a rule is committed before its first run. */
+  rule: string;
+  /** The median of the company's revenue landings against its guided midpoint: what "usual" means in the first call. */
+  usualLanding: number | null;
+  calls: OutlookCall[];
+  scenarios: OutlookScenario[];
+  /** The calls the rule made before each past report, with what happened (1 yes, 0 no). */
+  past: ({ end: string; pub: string } & Partial<Record<OutlookCallKey, { p: number; start: number; y: 0 | 1 | null }>>)[];
+  settings: { minPrior: number; minRecord: number; shrink: number; minScenario: number; moved: number };
+  breadth?: OutlookCallBreadth | null;
+}
+
 export interface CompanyOutlook {
   schemaVersion: number;
   cik: number;
@@ -155,6 +215,8 @@ export interface CompanyOutlook {
   };
   reports: OutlookReport[];
   theses: OutlookThesis[];
+  /** The probability engine's calls for the report ahead; absent in files built before it existed. */
+  call?: OutlookCallBlock | null;
   strips: OutlookStrips;
   ahead: { date: string; kind: string; label: string; projected: boolean }[];
   families: { family: string; label: string }[];

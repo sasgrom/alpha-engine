@@ -52,6 +52,24 @@ export const COMPANY_OUTLOOK: CompanyOutlook = {
       items: [{ at: "2026-11-09", title: "Apple signs a supply contract", url: "https://example.test/story", publisher: "Example Wire", direction: "positive", unconfirmed: true }],
     },
   ],
+  call: {
+    rule: "c1", usualLanding: 0.03,
+    calls: [
+      { key: "A", label: "Revenue lands further above guidance than usual", p: null, start: null, chain: null, families: [], record: { reports: 0 }, earlier: { ups: 0, of: 0 } },
+      { key: "B", label: "EPS beats consensus", p: 0.72, start: 0.667, chain: null,
+        families: [{ family: "customers", label: "Customers and rivals", vote: 0.24, theses: [{ id: "W1", reading: 1, vote: 0.24 }] }, { family: "guidance", label: "Guidance", vote: 0, theses: [{ id: "B2", reading: -1, vote: 0 }] }],
+        record: { reports: 62, brier: 0.2417, brierStart: 0.2315, skill: -0.044, moved: { n: 22, right: 9 }, control: { asGood: 0.43, moves: 69 } }, earlier: { ups: 47, of: 70 } },
+      { key: "C", label: "The stock is up on the report day, beyond the S&P 500", p: 0.31, start: 0.375, chain: 0.41, families: [],
+        record: { reports: 30, brier: 0.21, brierStart: 0.25, brierScenarios: 0.24, skill: 0.16, moved: { n: 10, right: 8 }, control: { asGood: 0.02, moves: 40 } }, earlier: { ups: 26, of: 70 } },
+    ],
+    scenarios: [{ key: "beat", label: "EPS beats", odds: 0.72, ups: 23, of: 47 }, { key: "weak", label: "EPS does not beat", odds: 0.28, ups: 3, of: 23 }],
+    past: [{ end: "2026-09-26", pub: "2026-10-29", B: { p: 0.7, start: 0.66, y: 1 }, C: { p: 0.3, start: 0.37, y: 0 } }],
+    settings: { minPrior: 8, minRecord: 12, shrink: 8, minScenario: 3, moved: 0.1 },
+    breadth: { ranAt: "20261202T050000Z", companies: 50, calls: {
+      B: { companies: 16, reports: 900, brier: 0.2, brierPlain: 0.19, skill: -0.05, companiesBetter: 2, companiesWorse: 14, signTest: 0.004, verdict: "FAILS" },
+      C: { companies: 50, reports: 3000, brier: 0.25, brierPlain: 0.26, skill: 0.04, companiesBetter: 29, companiesWorse: 21, signTest: 0.32, verdict: "NOT SHOWN" },
+    } },
+  },
   strips: {
     weeks: ["2026-10-20", "2026-10-27", "2026-11-03", "2026-11-10"],
     families: [{ family: "customers", label: "Customers and rivals", values: [-1, -1, 1, 1], theses: 2 }, { family: "news", label: "News and rumors", values: [null, null, null, 0], theses: 1 }],
