@@ -95,6 +95,21 @@ export function outlookDefects(file: CompanyOutlook): string[] {
       defects.push(...scoreDefects(`forecast, candidate ${row.id}`, row.weekly));
     }
   }
+  // the report forecast: shares are shares, the bell's levels rise and its bands lie inside one another, the bands
+  // held no more reports than had a bell, a vote carries its record, and a bell leans only by a vote that was made
+  for (const figure of file.reportForecast?.figures ?? []) {
+    const name = `report forecast, ${figure.key}`;
+    const now = figure.now;
+    if (figure.key !== "revenue" && figure.key !== "eps") defects.push(`${name}: not a figure of the report`);
+    if (!share(now.p) || !share(now.share)) defects.push(`${name}: a share outside 0 to 1`);
+    if (now.levels && (now.levels.length !== 5 || now.levels.some((level, index) => index > 0 && level < now.levels![index - 1]))) defects.push(`${name}: the bell's levels do not rise`);
+    if (now.inner && now.outer && now.middle !== null && !(now.outer[0] <= now.inner[0] && now.inner[0] <= now.middle && now.middle <= now.inner[1] && now.inner[1] <= now.outer[1])) defects.push(`${name}: the bell's bands are out of order`);
+    if (figure.bands.inner > figure.bands.outer || figure.bands.outer > figure.bands.reports) defects.push(`${name}: the bands held more reports than had a bell`);
+    if (figure.vote) defects.push(...recordDefects(name, figure.vote.record));
+    else if (!figure.noVote) defects.push(`${name}: no vote, and no reason given`);
+    if (now.leans && !figure.vote) defects.push(`${name}: the bell leans by a vote that was not made`);
+    if (figure.past.some((row, index) => index > 0 && row.end <= figure.past[index - 1].end)) defects.push(`${name}: the past reports are out of order`);
+  }
   // the topics' views: a view belongs to a family of the file, its dates run forward, its odds are odds, and a heat
   // table has a cell for every column and colour scales above zero
   const families = new Set((file.families ?? []).map((row) => row.family));

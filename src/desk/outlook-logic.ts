@@ -3,7 +3,7 @@
  * and the counts per stage. The file holds every observation with the day it was public, so the page can show itself
  * as it would have read on any earlier day.
  */
-import { OUTLOOK_STAGES, type CompanyOutlook, type OutlookEntry, type OutlookForecast, type OutlookForecastQuarter, type OutlookForecastVoter, type OutlookReport, type OutlookStage, type OutlookThesis } from "@contracts/company-outlook";
+import { OUTLOOK_STAGES, type CompanyOutlook, type OutlookReportFigure, type OutlookEntry, type OutlookForecast, type OutlookForecastQuarter, type OutlookForecastVoter, type OutlookReport, type OutlookStage, type OutlookThesis } from "@contracts/company-outlook";
 
 /** The topics the timeline gives a row to, so that every topic's why can be opened: the engine's families (those with
  * a vote on record) in its order, then the page's other topics that have a signal (their strip stays empty). */
@@ -11,6 +11,42 @@ export function topicRows(file: CompanyOutlook): string[] {
   const voting = file.forecast?.families ?? [];
   const rest = file.families.map((row) => row.family).filter((family) => !voting.includes(family) && file.theses.some((thesis) => thesis.family === family));
   return [...voting, ...rest];
+}
+
+/** A figure of the report forecast in its own units: revenue as an amount ($17.72B), EPS in dollars and cents. */
+export function figureText(key: "revenue" | "eps", value: number | null | undefined): string {
+  if (value === null || value === undefined || !Number.isFinite(value)) return "—";
+  if (key === "eps") return `${value < 0 ? "-" : ""}$${Math.abs(value).toFixed(2)}`;
+  const size = Math.abs(value);
+  return `${value < 0 ? "-" : ""}$${size >= 1e9 ? `${(size / 1e9).toFixed(2)}B` : `${(size / 1e6).toFixed(0)}M`}`;
+}
+
+/** A landing against what was expected, in words: revenue as a share of the expected figure ("4.2% above"), EPS in
+ * cents ("8 cents above"); "in line with" where the gap is under a tenth of a percent or half a cent. */
+export function landingWords(key: "revenue" | "eps", base: number | null, figure: number | null): string | null {
+  if (base === null || figure === null || !base) return null;
+  if (key === "revenue") {
+    const gap = figure / base - 1;
+    return Math.abs(gap) < 0.0005 ? "in line with" : `${(Math.abs(gap) * 100).toFixed(1)}% ${gap > 0 ? "above" : "below"}`;
+  }
+  const cents = Math.round((figure - base) * 100);
+  return cents === 0 ? "in line with" : `${Math.abs(cents)} cent${Math.abs(cents) === 1 ? "" : "s"} ${cents > 0 ? "above" : "below"}`;
+}
+
+/** The bar that draws the report forecast's bell: it runs a little past the 8-in-10 band and past what is expected,
+ * and every mark is a place on it in percent. Null where the bell is not held in the figure's units. */
+export function reportBar(now: OutlookReportFigure["now"]): { outer: [number, number]; inner: [number, number]; middle: number; base: number | null } | null {
+  if (!now.inner || !now.outer || now.middle === null) return null;
+  const ends = [now.outer[0], now.outer[1], ...(now.base === null ? [] : [now.base])];
+  const low = Math.min(...ends), high = Math.max(...ends);
+  const pad = (high - low || Math.abs(high) || 1) * 0.06;
+  const place = (value: number) => Math.min(100, Math.max(0, ((value - (low - pad)) / (high - low + 2 * pad)) * 100));
+  return { outer: [place(now.outer[0]), place(now.outer[1])], inner: [place(now.inner[0]), place(now.inner[1])], middle: place(now.middle), base: now.base === null ? null : place(now.base) };
+}
+
+/** Where a past landing fell against its bell, in words. */
+export function bandWords(row: { inInner: boolean | null; inOuter: boolean | null }): string {
+  return row.inOuter === null ? "no bell yet" : row.inInner ? "inside the half band" : row.inOuter ? "inside the 8-in-10 band" : "outside both bands";
 }
 
 export type Lean = "for" | "against" | "neutral" | "todo" | "none";

@@ -17,7 +17,9 @@ export const COMPANY_OUTLOOK: CompanyOutlook = {
   sources: { "10-K": { label: "Annual report for 2025", accession: "0000320193-25-000079" } },
   segments: [{ name: "Products", share2025: 0.7, shareLastQuarter: 0.6 }, { name: "Services", share2025: 0.3, shareLastQuarter: 0.4 }],
   notHeld: [{ what: "Revenue consensus", toDo: "A source with revenue estimates is the owner's choice." }],
-  period: { quarterEnd: "2026-12-26", nextReport: "2027-01-28", nextReportBasis: "history", lastReport: "2026-10-29", guidedRevenue: 123e9, guidedMargin: 47, consensusEps: null, beats: { above: 3, of: 4 }, options: null },
+  period: { quarterEnd: "2026-12-26", nextReport: "2027-01-28", nextReportBasis: "history", lastReport: "2026-10-29", guidedRevenue: 123e9, guidedMargin: 47, consensusEps: 1.8,
+    consensus: { at: "2026-11-10", source: "yahoo", eps: 1.8, epsLow: 1.7, epsHigh: 1.9, analysts: 30, eps7: 1.79, eps30: 1.7, eps60: 1.7, eps90: 1.69, up30: 12, down30: 1, revenue: 124.1e9, revenueLow: 122e9, revenueHigh: 126e9, revenueAnalysts: 28 },
+    beats: { above: 3, of: 4 }, options: null },
   reports: [report("2026-06-27", "2026-07-30T16:30:00", "2026-07-31", 0.02, 0.03), report("2026-09-26", "2026-10-29T16:30:00", "2026-10-30", 0.041, -0.02)],
   theses: [
     {
@@ -121,6 +123,33 @@ export const COMPANY_OUTLOOK: CompanyOutlook = {
     },
     families: ["customers", "guidance"],
     settings: { p0: 0.5, step: 5, trainShare: 0.8, minCommon: 4, lean: 0.1, inner: 0.6745, outer: 1.2816, staleIv: 7, bar: 0.05, minRecord: 8, gate: false },
+  },
+  // the report ahead: revenue without a vote (too few guided quarters), EPS with a vote that has done no better than a coin
+  reportForecast: {
+    rule: "r2", prior: 8, minPrior: 4, minQuarters: 25,
+    figures: [
+      {
+        key: "revenue", held: 12, quarters: 8, vote: null, noVote: "8 quarters have an outcome; the vote needs 25", bands: { reports: 4, inner: 2, outer: 3 }, testBands: null,
+        now: { end: "2026-12-26", base: 123e9, baseFrom: "guided on 2026-10-29", usual: 0.02, usualFigure: 125.46e9, p: null, share: 0.5, levels: [-0.015, -0.01, 0, 0.01, 0.02], bell: "own", leans: false,
+               middle: 125.46e9, inner: [124.23e9, 126.69e9], outer: [123.62e9, 127.92e9], price: null, voting: 0, families: [] },
+        past: [
+          { end: "2026-06-27", pub: "2026-07-30", base: 98e9, actual: 100e9, landing: 0.0204, usual: 0.03, gap: 2e9, usualGap: 2.94e9, above: false, p: null, inInner: true, inOuter: true },
+          { end: "2026-09-26", pub: "2026-10-29", base: 98e9, actual: 102e9, landing: 0.0408, usual: 0.02, gap: 4e9, usualGap: 1.96e9, above: true, p: null, inInner: false, inOuter: true },
+        ],
+      },
+      {
+        key: "eps", held: 40, quarters: 36,
+        vote: { split: { quarters: 36, train: 28, test: 8, testFrom: "2024-11-01", trainAbove: 0.45 },
+                record: { opening: { n: 8, pointed: 8, right: 3, miss: 0.3 }, weekly: { n: 100, pointed: 100, right: 48, rightShare: 0.48, miss: 0.29, missCoin: 0.25 }, control: { shifts: 20, asGood: 0.9 }, standing: "no better than a coin so far" } },
+        noVote: null, bands: { reports: 30, inner: 14, outer: 23 }, testBands: { reports: 8, inner: 3, outer: 6, plainInner: 4, plainOuter: 7 },
+        now: { end: "2026-12-26", base: 1.8, baseFrom: "Yahoo, 30 analysts, 2026-11-10", usual: 0.0002, usualFigure: 1.85, p: 0.62, share: 0.5, levels: [-0.0002, -0.00012, 0, 0.0002, 0.00052], bell: "own", leans: false,
+               middle: 1.85, inner: [1.82, 1.9], outer: [1.8, 1.98], price: 250, voting: 2, families: [{ family: "customers", push: 0.3, voting: 1 }, { family: "guidance", push: 0.1, voting: 1 }] },
+        past: [
+          { end: "2026-06-27", pub: "2026-07-30", base: 1.6, actual: 1.7, landing: 0.0004, usual: 0.0002, gap: 0.1, usualGap: 0.05, above: true, p: 0.55, inInner: true, inOuter: true },
+          { end: "2026-09-26", pub: "2026-10-29", base: 1.6, actual: 1.62, landing: 0.00008, usual: 0.0003, gap: 0.02, usualGap: 0.07, above: false, p: 0.6, inInner: false, inOuter: false },
+        ],
+      },
+    ],
   },
   // the data behind one topic, one view of each kind
   topics: {

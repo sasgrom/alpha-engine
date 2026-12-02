@@ -2109,3 +2109,24 @@ estimates source I had made no recommendation. Design record: `docs/desk/COMPANY
   have not been re-examined for mixed bases.
 - **Gates:** main `npm run check` clean; 334 test files, 2,017 tests pass (`--maxWorkers=6`); `npm run build` clean;
   `git diff --check` clean.
+
+## 364. Company Outlook: the report forecast and the expected EPS (2026-12-02)
+
+- **Owner (2026-12-02):** "add report forecast and expected eps." Design record: `docs/desk/COMPANY_OUTLOOK.md`
+  section 16.
+- **Lab** (f9ef3f1 rule r1 before its run, 06ad6ca rule r2 before its run, d1693e4, 0be397f): `report_forecast.py`
+  (the rule in its header): for revenue and EPS, whether the report lands above the company's usual landing, as the
+  engine's vote and as a bell in the figure's own units; `outlook_lib.yahoo_trend` (what the newest saved look-up
+  holds for the quarter ahead). The outlook file carries `reportForecast` and `period.consensus`. 101 lab tests.
+- **r1 to r2:** r1's bell used every earlier report and came out $1.75 to $6.57 for EPS; r2 uses the last eight
+  landings, and a vote leans the bell only where its record is ahead of a coin. Both runs are in the design record.
+- **AMD** (built 2026-12-02): revenue at its habit $17.72B (8 in 10: $17.40B to $18.15B; no vote, 21 quarters of the
+  25 needed); EPS at its habit $3.01 against a consensus of $2.93 (8 in 10: $2.93 to $3.25); the EPS vote says 68%
+  and has been no better than a coin (90 of 182, miss 0.300, 92% of shifts as good), so the bell does not lean on it.
+  The stock's forecast is unchanged (rule n5, 65%, 106 of 182). Logs:
+  `D:/research/alpha-engine/outlook/logs/build-AMD-report-forecast{1,2,3}.log`.
+- **Main:** contract `OutlookReportForecast`, `OutlookReportFigure`, `OutlookConsensus`; the file's checks; the card
+  "The report ahead" under the forecast (`TheReport`), the header's "Expected EPS"; logic `figureText`,
+  `landingWords`, `reportBar`, `bandWords`.
+- **Gates:** main `npm run check` clean; 334 test files, 2,021 tests pass (`--maxWorkers=6`); `npm run build` clean;
+  `git diff --check` clean.

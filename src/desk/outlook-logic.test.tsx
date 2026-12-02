@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { COMPANY_OUTLOOK } from "./outlook-fixture";
 import { momentText, unitText } from "./pages/company/TopicViews";
-import { addDays, asOfFloor, barTally, barWords, bellAt, bellFromLevels, bellOf, daysFrom, forecastOn, forecastOutcome, forecastQuarterOn, leanOf, normalQuantile, oddsFactor, pastCalls, pct0, pushWords, quarterOpenOn, quarterRange, readingOn, runs, stageCounts, topicRows, strongestVerdict, voterStanding, zoomRange } from "./outlook-logic";
+import { addDays, asOfFloor, bandWords, barTally, barWords, bellAt, bellFromLevels, bellOf, daysFrom, forecastOn, forecastOutcome, forecastQuarterOn, figureText, landingWords, leanOf, reportBar, normalQuantile, oddsFactor, pastCalls, pct0, pushWords, quarterOpenOn, quarterRange, readingOn, runs, stageCounts, topicRows, strongestVerdict, voterStanding, zoomRange } from "./outlook-logic";
 
 const thesis = (id: string) => COMPANY_OUTLOOK.theses.find((row) => row.id === id)!;
 
@@ -205,6 +205,33 @@ describe("company outlook logic", () => {
     // a topic without any signal gets no row; without a forecast the page's own order is kept
     const bare = { ...COMPANY_OUTLOOK, forecast: null, families: [...COMPANY_OUTLOOK.families, { family: "weather", label: "Weather" }] };
     expect(topicRows(bare)).toEqual(["customers", "guidance", "news"]);
+  });
+
+  it("writes the report forecast's figures, a landing in words, and the bell as places on a bar", () => {
+    expect(figureText("revenue", 17.72e9)).toBe("$17.72B");
+    expect(figureText("revenue", 812e6)).toBe("$812M");
+    expect(figureText("eps", 3.0078)).toBe("$3.01");
+    expect(figureText("eps", -0.051)).toBe("-$0.05");
+    expect(figureText("eps", null)).toBe("—");
+    expect(landingWords("revenue", 17e9, 17.72e9)).toBe("4.2% above");
+    expect(landingWords("revenue", 17e9, 16.83e9)).toBe("1.0% below");
+    expect(landingWords("revenue", 17e9, 17.001e9)).toBe("in line with");
+    expect(landingWords("eps", 2.93, 3.0078)).toBe("8 cents above");
+    expect(landingWords("eps", 2.93, 2.92)).toBe("1 cent below");
+    expect(landingWords("eps", 2.93, 2.932)).toBe("in line with");
+    expect(landingWords("eps", null, 3)).toBeNull();
+    const now = COMPANY_OUTLOOK.reportForecast!.figures[0].now;
+    const bar = reportBar(now)!;
+    // the marks keep their order on the bar, and the guided midpoint lies below the 8-in-10 band's lower end
+    expect(bar.base!).toBeLessThan(bar.outer[0]);
+    expect([bar.outer[0], bar.inner[0], bar.middle, bar.inner[1], bar.outer[1]]).toEqual([...[bar.outer[0], bar.inner[0], bar.middle, bar.inner[1], bar.outer[1]]].sort((a, b) => a - b));
+    expect(bar.base!).toBeGreaterThan(0);
+    expect(bar.outer[1]).toBeLessThan(100);
+    expect(reportBar({ ...now, inner: null })).toBeNull();
+    expect(bandWords({ inInner: true, inOuter: true })).toBe("inside the half band");
+    expect(bandWords({ inInner: false, inOuter: true })).toBe("inside the 8-in-10 band");
+    expect(bandWords({ inInner: false, inOuter: false })).toBe("outside both bands");
+    expect(bandWords({ inInner: null, inOuter: null })).toBe("no bell yet");
   });
 
   it("joins equal neighbours into runs", () => {

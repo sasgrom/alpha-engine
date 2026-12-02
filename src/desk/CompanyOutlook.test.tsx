@@ -23,11 +23,13 @@ describe("the company outlook, for the owner", () => {
     expect(text()).toContain("79 days");
     expect(text()).toContain("Guided revenue$123Bgross margin about 47%");
     expect(text()).toContain("EPS beat consensus3 of 4last reports");
+    // what analysts expect for the quarter ahead, with where the consensus stood a month before
+    expect(text()).toContain("Expected EPS$1.8030 analysts · $1.70 a month ago");
     // no stat tiles on this page: the facts are one line beside the title, with today's balance over all stages
     expect(desk.host.querySelector(".desk-kpi")).toBeNull();
     const facts = [...desk.host.querySelectorAll(".desk-ol-facts > div")].map((fact) => fact.textContent);
-    expect(facts).toHaveLength(5);
-    expect(facts[4]).toBe("Reading today1 for · 1 against1 neutral · 1 no reading · of 4 theses");
+    expect(facts).toHaveLength(6);
+    expect(facts[5]).toBe("Reading today1 for · 1 against1 neutral · 1 no reading · of 4 theses");
     // the chain: one column per stage, with the stage's counts and each thesis as a card with its lean
     const world = [...desk.host.querySelectorAll(".desk-ol-stage")].find((node) => node.querySelector("h3")?.textContent === "World")!;
     expect(world.querySelector(".desk-ol-tally")?.textContent).toBe("1 for0 against0 neutral1 no reading");
@@ -225,6 +227,50 @@ describe("the company outlook, for the owner", () => {
     await waitUntil(() => !text().includes("Reading the page as of"));
     expect(dates()).toEqual(["2026-10-23", "2027-02-06"]);
     expect(zoom().querySelector(".desk-ol-step span")?.textContent).toBe("Quarter to Dec 26, 2026");
+  });
+
+  it("shows the report ahead: where revenue and EPS land by the company's habit, the bell, and the signals' vote with its record", async () => {
+    desk = await mountDesk("admin", "/desk/company/AAPL/outlook", "The chain");
+    await waitUntil(() => text().includes("The report ahead"));
+    const band = desk.host.querySelector(".desk-ol-rf")!;
+    expect(band.textContent).toContain("rule r2, fixed before its run");
+    const [revenue, eps] = [...band.querySelectorAll(".desk-ol-rf-figure")];
+    // revenue: the figure at the usual landing, in words against the guided midpoint, with the analysts' own figure beside
+    expect(revenue.querySelector("h3")?.textContent).toBe("Revenue");
+    expect(revenue.querySelector(".desk-ol-rf-big")?.textContent).toBe("$125.46BBy its habit AAPL's revenue lands 2.0% above the midpoint the company guided, $123.00B (the middle of its last 8 reports). Analysts expect $124.10B (28 of them).");
+    expect([...revenue.querySelectorAll("dl > div")].map((row) => row.textContent)).toEqual(["Half of the outcomes$124.23B to $126.69B", "8 in 10$123.62B to $127.92B"]);
+    // the bell as a bar: the 8-in-10 band, the half band inside it, the middle, and what was guided at the band's edge
+    const bar = revenue.querySelector(".desk-ol-rf-bar")!;
+    expect([...bar.querySelectorAll("i")].map((mark) => mark.className)).toEqual(["outer", "inner", "middle", "base"]);
+    expect(bar.querySelector(".base em")?.textContent).toBe("guided");
+    // too few guided quarters for a vote: said, with the reason; and how the bell has done
+    expect(revenue.querySelector(".desk-ol-rf-vote")?.textContent).toBe("The signals' vote: none yet. 8 quarters have an outcome; the vote needs 25.");
+    expect(revenue.textContent).toContain("of the 4 reports that had one, each built from the reports before it, 2 landed inside the half band and 3 inside the 8-in-10 band.");
+    // EPS: against the consensus, in cents; the vote is shown with its record, and a vote no better than a coin does not lean the bell
+    expect(eps.querySelector(".desk-ol-rf-big")?.textContent).toBe("$1.85By its habit AAPL's adjusted EPS lands 5 cents above the analysts' consensus, $1.80 (the middle of its last 8 reports). 30 analysts; $1.70 a month ago; 12 raised and 1 cut their estimate in 30 days.");
+    expect(eps.querySelector(".desk-ol-rf-vote")?.textContent).toBe(
+      "The signals' vote: 62% on a landing above the habit (2 voting). Its record at AAPL: no better than a coin so far It was right in 48 of 100 weekly forecasts over 8 test quarters, with a mean squared miss of 0.290 against 0.250 for a coin; 90% of 20 time shifts do as well. So the bell does not lean on it.");
+    // the last reports, newest first: what was expected, what came, the landing against the habit and against the bell
+    expect(band.querySelector("table")).toBeNull();
+    const more = [...band.querySelectorAll("button")].find((node) => node.textContent === "The last reports")!;
+    await act(async () => { more.dispatchEvent(new MouseEvent("click", { bubbles: true })); });
+    const tables = [...band.querySelectorAll("table")];
+    expect(tables).toHaveLength(2);
+    const cells = (table: Element) => [...table.querySelectorAll("tbody tr")].map((row) => [...row.children].map((cell) => cell.textContent));
+    expect(cells(tables[0])).toEqual([
+      ["Sep 26, 2026reported Oct 29", "$98.00B", "$102.00B", "+4.1%", "+2.0%", "above", "inside the 8-in-10 band"],
+      ["Jun 27, 2026reported Jul 30", "$98.00B", "$100.00B", "+2.0%", "+3.0%", "below", "inside the half band"]]);
+    expect(cells(tables[1])).toEqual([
+      ["Sep 26, 2026reported Oct 29", "$1.60", "$1.62", "+2¢", "+7¢", "below", "outside both bands", "60% above"],
+      ["Jun 27, 2026reported Jul 30", "$1.60", "$1.70", "+10¢", "+5¢", "above", "inside the half band", "55% above"]]);
+  });
+
+  it("shows, on a past day, what was expected for the report then ahead and what followed", async () => {
+    desk = await mountDesk("admin", "/desk/company/AAPL/outlook?asof=2026-10-27", "The chain");
+    await waitUntil(() => text().includes("The report then ahead"));
+    const [revenue, eps] = [...desk.host.querySelectorAll(".desk-ol-rf .desk-ol-rf-figure")].map((node) => node.textContent);
+    expect(revenue).toBe("RevenueExpected then: $98.00B (the midpoint the company guided); by its habit $99.96B.What followed: $102.00B, above the habit, inside the 8-in-10 band.");
+    expect(eps).toBe("Adjusted EPSExpected then: $1.60 (the analysts' consensus); by its habit $1.67. The signals' vote at the quarter's opening: 60% on a landing above the habit.What followed: $1.62, below the habit, outside both bands.");
   });
 
   it("reads as of an earlier week: the quarter then open, what was public by then, and what followed", async () => {

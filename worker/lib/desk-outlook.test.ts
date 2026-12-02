@@ -114,6 +114,28 @@ describe("checks of a company outlook file", () => {
     ]);
   });
 
+  it("refuses a report forecast whose bell is out of order, whose bands held too much, or that leans by a vote not made", () => {
+    const file = copy();
+    const [revenue, eps] = file.reportForecast!.figures;
+    revenue.now.levels = [-0.01, -0.02, 0, 0.01, 0.02];
+    revenue.now.inner = [126e9, 125e9];
+    revenue.bands = { reports: 4, inner: 2, outer: 5 };
+    revenue.now.leans = true;
+    revenue.noVote = null;
+    eps.now.p = 1.4;
+    eps.vote!.record.control.asGood = 2;
+    eps.past.reverse();
+    expect(outlookDefects(file)).toEqual([
+      "report forecast, revenue: the bell's levels do not rise", "report forecast, revenue: the bell's bands are out of order", "report forecast, revenue: the bands held more reports than had a bell",
+      "report forecast, revenue: no vote, and no reason given", "report forecast, revenue: the bell leans by a vote that was not made",
+      "report forecast, eps: a share outside 0 to 1", "report forecast, eps: a control share outside 0 to 1", "report forecast, eps: the past reports are out of order",
+    ]);
+    // a file built before the report forecast has none, and passes
+    const before = copy();
+    delete before.reportForecast;
+    expect(outlookDefects(before)).toEqual([]);
+  });
+
   it("passes a file without a forecast: a company with too few quarters for the engine", () => {
     const file = copy();
     file.forecast = null;

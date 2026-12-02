@@ -694,3 +694,70 @@ as they stood that day (for the quarter to 2026-12-31 on 2026-12-02: 2.93, from 
   (`estimates/alphavantage/checks/`) found Alpha Vantage's reported figure equal to the release's adjusted one in
   about nine of ten comparable quarters; it could not check the estimates. The consensus study (c1) and any rerun of
   it read Alpha Vantage's own pairs and have not been re-examined for this.
+
+## 16. The report ahead: a forecast of the report's own figures, and what analysts expect (2026-12-02)
+
+**The request** (owner, 2026-12-02: "add report forecast and expected eps."). The outlook's first target was "the
+next report's results against expectations" (section 1). Since the engine forecasts the stock (section 10), the page
+had no forecast of the report's own figures, and its header showed no expected EPS.
+
+**The rule** (lab `src/outlook/report_forecast.py`; r1 in f9ef3f1, r2 in 06ad6ca, each committed before its run):
+- **Two questions about the report ahead:** does revenue land further above the company's guided midpoint than usual,
+  and does adjusted EPS land further above the analysts' consensus than usual. "Usual" is the middle of the last
+  eight landings. "Than usual", because a company that guides low lands above nearly every time (AMD: in 24 of its 25
+  guided quarters); what is open is whether the report beats the company's own habit.
+- **The vote** is the engine's own (section 10), counted against this outcome: the same signals, the same e+ and e-,
+  training on the first 80% of the quarters and rolling after. It is made where 25 quarters have an outcome.
+- **The bell** is the spread of the last eight landings around their middle, in the figure's own units. It leans by
+  the vote only where the vote's record is ahead of a coin; the vote's number and record are shown either way.
+- **The record:** the vote on the test quarters with its time-shift control; the bell on every report that had one,
+  each built from the reports before it.
+
+**Two runs, both shown.** The first run of r1 showed two flaws, and r2 corrects them:
+
+| | r1 (first run) | r2 (current) |
+|---|---|---|
+| The bell's sizes come from | every earlier report | the last eight reports |
+| EPS, 8 in 10 between | $1.75 and $6.57 | $2.93 and $3.25 |
+| Revenue, 8 in 10 between | $16.73B and $18.48B | $17.40B and $18.15B |
+| Revenue bell: landings inside the half band / the 8-in-10 band | 3 and 9 of 13 | 7 and 13 of 17 |
+| EPS bell: landings inside the half band / the 8-in-10 band | 43 and 50 of 58 | 27 and 45 of 59 |
+| The bell leans by the vote | always | only where the vote is ahead of a coin |
+
+r1's EPS bell was wide because the EPS landing is measured against the price, and AMD's price in 2009 to 2016 was
+two to eleven dollars against more than four hundred today.
+
+**AMD, the report of about February 2, 2027** (built 2026-12-02):
+
+| | Revenue | Adjusted EPS |
+|---|---|---|
+| Expected | $17.00B guided (analysts: $17.06B, 36 of them) | $2.93 consensus (38 analysts; $2.65 a month ago; 19 raised and 2 cut in 30 days) |
+| The habit (middle of the last eight landings) | 4.2% above the midpoint | 8 cents above the consensus |
+| At the habit | $17.72B | $3.01 |
+| Half of the outcomes | $17.50B to $17.94B | $2.95 to $3.07 |
+| 8 in 10 | $17.40B to $18.15B | $2.93 to $3.25 |
+| Reports with the figure / with an outcome | 25 / 21 | 70 / 66 |
+| The signals' vote | none: 21 quarters with an outcome, the vote needs 25 | 68% on a landing above the habit |
+| The vote's record, 14 test quarters since May 2023 | | right in 90 of 182 weekly forecasts; mean squared miss 0.300 against 0.250 for a coin; 92% of 59 time shifts do as well; at the openings right in 4 of 14: no better than a coin so far |
+| So the bell | stands on the habit | stands on the habit; the vote does not lean it |
+
+The revenue vote starts by itself once 25 guided quarters have an outcome (four more reports).
+
+**Expected EPS** (`period.consensus`, lab `outlook_lib.yahoo_trend`): Yahoo's newest saved look-up gives, for the
+quarter not yet reported, the consensus EPS and revenue with their spread and the number of analysts, the EPS
+consensus of 7, 30, 60 and 90 days before, and how many analysts moved their estimate in 30 days. The page's header
+shows the expected EPS with where it stood a month before.
+
+**The page** (`TheReport` in `Outlook.tsx`, under the forecast): one column a figure. The figure at the habit in
+large type, in words against what is expected; the bell as a bar (the 8-in-10 band, the half band inside it, the
+middle, and what was guided or expected as a dashed mark); the vote with its record, or why there is none; how the
+bell has done. "The last reports" opens a table of the last twelve reports: expected, came in, landed, the habit
+then, above or below it, where it fell against the bell, and what the vote said. On a past day the card shows what
+was expected for the report then ahead and what followed.
+
+**Limits.**
+- The EPS landing is measured against the price, as the page's "surprise" is. Over years in which the price moves a
+  great deal, cents and share-of-price drift apart; eight reports is a short enough window for that not to bite.
+- Eight landings make a coarse bell: four on each side.
+- The history of the consensus before 2026-12-02 is one final EPS figure per quarter; revisions and revenue consensus
+  are held only from that day on.

@@ -265,6 +265,51 @@ export interface OutlookForecast {
   settings: { p0: number; step: number; trainShare: number; minCommon: number; lean: number; inner: number; outer: number; staleIv: number; levels?: number[]; minSide?: number; bar?: number; minRecord?: number; gate?: boolean };
 }
 
+/** What analysts expect for the quarter not yet reported, as Yahoo's newest saved look-up holds it (lab
+ * outlook_lib.yahoo_trend): the consensus EPS and revenue with their spread and the number of analysts, the EPS
+ * consensus as it stood 7 to 90 days before, and how many analysts moved their estimate up and down in 30 days. */
+export interface OutlookConsensus {
+  at: string; source: string;
+  eps: number; epsLow: number | null; epsHigh: number | null; analysts: number | null;
+  eps7: number | null; eps30: number | null; eps60: number | null; eps90: number | null; up30: number | null; down30: number | null;
+  revenue: number | null; revenueLow: number | null; revenueHigh: number | null; revenueAnalysts: number | null;
+}
+
+/** One figure of the report forecast (lab src/outlook/report_forecast.py; the rule is fixed before its run): whether
+ * the report lands further above what is expected than the company's usual, and the same as a bell in the figure's
+ * own units. The landing of revenue is revenue over the guided midpoint less one; of EPS, reported less consensus
+ * over the price. "Usual" is the median of the last `prior` landings. */
+export interface OutlookReportFigure {
+  key: "revenue" | "eps";
+  /** Reports that have the figure, and those of them with an outcome (a usual to set the landing against). */
+  held: number;
+  quarters: number;
+  /** The signals' vote on a landing above the usual, where the company has enough quarters for one. */
+  vote: { split: { quarters: number; train: number; test: number; testFrom: string; trainAbove: number }; record: OutlookForecastRecord } | null;
+  noVote: string | null;
+  /** The bell without a lean, on every report that had one, each built from the reports before it: how many landings
+   * fell inside the half band and inside the 8-in-10 band. */
+  bands: { reports: number; inner: number; outer: number };
+  /** On the test quarters: the bell leaning by the vote at the quarter's opening, beside the bell without it. */
+  testBands: { reports: number; inner: number; outer: number; plainInner: number; plainOuter: number } | null;
+  /** The report ahead. `base` is what is expected (the guided midpoint; the consensus EPS); `usualFigure` the figure
+   * at the usual landing; `p` the vote's number and `share` the share of the last landings above their middle; the
+   * bell leans by the vote only where `leans` (its record is ahead of a coin). `levels` are the bell's five levels
+   * (10, 25, 50, 75, 90%) as deviations from the usual landing; `middle`, `inner` and `outer` the same in the
+   * figure's units (null where `base` is not held). */
+  now: {
+    end: string; base: number | null; baseFrom: string | null; usual: number | null; usualFigure: number | null;
+    p: number | null; share: number | null; levels: number[] | null; bell: "own" | "even" | null; leans: boolean;
+    middle: number | null; inner: [number, number] | null; outer: [number, number] | null; price: number | null;
+    voting: number; families: { family: string; push: number; voting: number }[];
+  };
+  /** The last reports with an outcome: what was expected, what came, the landing against its usual (`gap` and
+   * `usualGap` in the figure's units), the vote's number at the quarter's opening, and where the landing fell
+   * against the bell without a lean. */
+  past: { end: string; pub: string; base: number | null; actual: number | null; landing: number | null; usual: number | null; gap: number | null; usualGap: number | null; above: boolean; p: number | null; inInner: boolean | null; inOuter: boolean | null }[];
+}
+export interface OutlookReportForecast { rule: string; prior: number; minPrior: number; minQuarters: number; figures: OutlookReportFigure[] }
+
 /** How a view's values are written: "pct" is a fraction shown as a percentage, "rate" is already in percent,
  * "number" is shown as it is with one decimal, "count" is a whole number. */
 export type OutlookTopicUnit = "pct" | "rate" | "number" | "count";
@@ -303,7 +348,9 @@ export interface CompanyOutlook {
     lastReport: string;
     guidedRevenue: number | null;
     guidedMargin: number | null;
+    /** The consensus EPS for the quarter ahead, and everything the look-up holds beside it. */
     consensusEps: number | null;
+    consensus?: OutlookConsensus | null;
     beats: { above: number; of: number };
     options: string | null;
   };
@@ -311,6 +358,8 @@ export interface CompanyOutlook {
   theses: OutlookThesis[];
   /** The probability engine's forecast; null where the company has too few quarters for the rule. */
   forecast?: OutlookForecast | null;
+  /** The forecast of the report's own figures; null where no figure has a report with an outcome. */
+  reportForecast?: OutlookReportForecast | null;
   /** Per family of signals: views of the data its signals read, for the topic's "why". A display; nothing here votes. */
   topics?: Record<string, { views: OutlookTopicView[] }>;
   ahead: { date: string; kind: string; label: string; projected: boolean }[];

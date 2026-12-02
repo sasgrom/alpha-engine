@@ -1,7 +1,8 @@
 /**
  * Company Outlook (owner only; design: docs/desk/COMPANY_OUTLOOK.md): everything known that bears on the company's
  * next report. The page takes the whole width of the screen: a line of facts beside the title, the forecast (every
- * signal's vote brought to one number by the probability engine, and the same number as a price bell), the timeline
+ * signal's vote brought to one number by the probability engine, and the same number as a price bell), the report
+ * ahead (where revenue and EPS land by the company's own habit, as a bell, with the signals' vote beside), the timeline
  * across, then the chain as a board of four columns, one per stage, each holding its theses as cards. The timeline
  * draws the forecast as a bell over the price, the engine's number day by day and what pushed it, with the reports and
  * what followed; it zooms by preset, by report, by dragging and by date, and a click on a past day shows the page as
@@ -11,7 +12,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useParams, useSearchParams } from "react-router";
 import { ArrowRight, ChevronDown, ChevronLeft, ChevronRight, ExternalLink } from "lucide-react";
 import { trpc } from "@/providers/trpc";
-import { OUTLOOK_STAGES, type CompanyOutlook, type OutlookEntry, type OutlookForecastQuarter, type OutlookForecastRecord, type OutlookRecord, type OutlookReport, type OutlookStage, type OutlookThesis } from "@contracts/company-outlook";
+import { OUTLOOK_STAGES, type CompanyOutlook, type OutlookEntry, type OutlookForecastQuarter, type OutlookForecastRecord, type OutlookRecord, type OutlookReport, type OutlookReportFigure, type OutlookStage, type OutlookThesis } from "@contracts/company-outlook";
 import { divergingColor, type ChartPalette } from "../../charts/color";
 import { linear, useWidth } from "../../charts/scale";
 import { Card, Notice, Segmented, Shimmer, TickerMark } from "../../components";
@@ -19,7 +20,7 @@ import { useDesk, useDocumentTitle } from "../../context";
 import { findCompany, useDeskSnapshot } from "../../data";
 import { DevNotes } from "../../DevNotes";
 import { fmtCap, fmtDate, fmtPct, fmtPrice } from "../../format";
-import { LEAN_WORDS, STAGE_WORDS, ZOOM_PRESETS, addDays, asOfFloor, barTally, barWords, bellOf, daysFrom, forecastOn, forecastOutcome, forecastQuarterOn, leanOf, pastCalls, pct0, pushWords, quarterOpenOn, quarterRange, readingOn, runs, stageCounts, strongestVerdict, topicRows, voterStanding, zoomRange, type BellSource, type Lean, type ZoomPreset } from "../../outlook-logic";
+import { LEAN_WORDS, STAGE_WORDS, ZOOM_PRESETS, addDays, asOfFloor, bandWords, barTally, barWords, bellOf, daysFrom, figureText, forecastOn, forecastOutcome, forecastQuarterOn, landingWords, leanOf, reportBar, pastCalls, pct0, pushWords, quarterOpenOn, quarterRange, readingOn, runs, stageCounts, strongestVerdict, topicRows, voterStanding, zoomRange, type BellSource, type Lean, type ZoomPreset } from "../../outlook-logic";
 import { TopicViews } from "./TopicViews";
 import { CompanyViews } from "./ViewSwitch";
 import "./Outlook.css";
@@ -72,10 +73,159 @@ function Facts({ file, day, open }: { file: CompanyOutlook; day: string; open: {
     <div className="desk-ol-facts" aria-label="The period ahead">
       <Fact label="Next report" value={period.nextReport ? `~${fmtDate(period.nextReport, "short")}` : "—"} note={toReport === null ? "no projection" : `${toReport} days · quarter to ${fmtDate(period.quarterEnd, "short")}`} />
       <Fact label="Guided revenue" value={period.guidedRevenue ? fmtCap(period.guidedRevenue) : "—"} note={period.guidedMargin ? `gross margin about ${period.guidedMargin.toFixed(0)}%` : "the company's midpoint"} />
+      {period.consensusEps != null && (
+        <Fact
+          label="Expected EPS"
+          value={figureText("eps", period.consensusEps)}
+          note={[period.consensus?.analysts ? `${period.consensus.analysts} analysts` : "consensus", period.consensus?.eps30 != null && Math.abs(period.consensus.eps30 - period.consensusEps) >= 0.005 ? `${figureText("eps", period.consensus.eps30)} a month ago` : null].filter(Boolean).join(" · ")}
+        />
+      )}
       <Fact label="EPS beat consensus" value={`${period.beats.above} of ${period.beats.of}`} note="last reports" />
       <Fact label="Last report" value={fmtDate(period.lastReport, "short")} note={`${daysFrom(period.lastReport, file.asOf)} days ago`} />
       {reading}
     </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// the report ahead: where revenue and EPS land if the company keeps to its own habit, as a bell in the figure's own
+// units, with the signals' vote on a landing above that habit beside it (lab report_forecast.py)
+// ---------------------------------------------------------------------------
+const FIGURE_WORDS: Record<OutlookReportFigure["key"], { title: string; noun: string; expected: string; mark: string }> = {
+  revenue: { title: "Revenue", noun: "revenue", expected: "the midpoint the company guided", mark: "guided" },
+  eps: { title: "Adjusted EPS", noun: "adjusted EPS", expected: "the analysts' consensus", mark: "consensus" },
+};
+
+function ReportBell({ figure }: { figure: OutlookReportFigure }) {
+  const bar = reportBar(figure.now);
+  const now = figure.now;
+  if (!bar || !now.inner || !now.outer) return null;
+  const span = (from: number, to: number) => ({ left: `${from.toFixed(2)}%`, width: `${Math.max(0.5, to - from).toFixed(2)}%` });
+  return (
+    <div className="desk-ol-rf-bell">
+      <div className="desk-ol-rf-bar" role="img" aria-label={`${FIGURE_WORDS[figure.key].title}: half of the outcomes between ${figureText(figure.key, now.inner[0])} and ${figureText(figure.key, now.inner[1])}, 8 in 10 between ${figureText(figure.key, now.outer[0])} and ${figureText(figure.key, now.outer[1])}`}>
+        <i className="outer" style={span(bar.outer[0], bar.outer[1])} />
+        <i className="inner" style={span(bar.inner[0], bar.inner[1])} />
+        <i className="middle" style={{ left: `${bar.middle.toFixed(2)}%` }} />
+        {bar.base !== null && <i className="base" style={{ left: `${bar.base.toFixed(2)}%` }}><em>{FIGURE_WORDS[figure.key].mark}</em></i>}
+      </div>
+      <dl>
+        <div><dt>Half of the outcomes</dt><dd>{figureText(figure.key, now.inner[0])} to {figureText(figure.key, now.inner[1])}</dd></div>
+        <div><dt>8 in 10</dt><dd>{figureText(figure.key, now.outer[0])} to {figureText(figure.key, now.outer[1])}</dd></div>
+      </dl>
+    </div>
+  );
+}
+
+function FigureAhead({ file, figure }: { file: CompanyOutlook; figure: OutlookReportFigure }) {
+  const words = FIGURE_WORDS[figure.key];
+  const now = figure.now;
+  const consensus = file.period.consensus ?? null;
+  const prior = file.reportForecast?.prior ?? 8;
+  const habit = landingWords(figure.key, now.base, now.usualFigure);
+  const weekly = figure.vote?.record.weekly;
+  const control = figure.vote?.record.control;
+  const beside = figure.key === "revenue"
+    ? (consensus?.revenue ? `Analysts expect ${figureText("revenue", consensus.revenue)}${consensus.revenueAnalysts ? ` (${consensus.revenueAnalysts} of them)` : ""}.` : null)
+    : (consensus ? [consensus.analysts ? `${consensus.analysts} analysts` : null, consensus.eps30 != null ? `${figureText("eps", consensus.eps30)} a month ago` : null, consensus.up30 != null && consensus.down30 != null ? `${consensus.up30} raised and ${consensus.down30} cut their estimate in 30 days` : null].filter(Boolean).join("; ") : null);
+  return (
+    <div className="desk-ol-rf-figure">
+      <h3>{words.title}</h3>
+      {now.usualFigure === null || now.base === null ? (
+        <p className="desk-muted">{now.usual === null ? `Fewer than ${file.reportForecast?.minPrior ?? 4} reports have this figure beside what was expected, so no habit is on record.` : `What is expected for the quarter to ${fmtDate(now.end, "short")} is not held yet (${figure.key === "revenue" ? "no guidance read" : "no consensus looked up"}), so the bell cannot be set in ${figure.key === "revenue" ? "dollars" : "dollars a share"}.`}</p>
+      ) : (
+        <>
+          <p className="desk-ol-rf-big">
+            <strong>{figureText(figure.key, now.middle ?? now.usualFigure)}</strong>
+            <span>
+              {now.leans ? "the middle of the bell, leaning by the signals' vote. " : ""}By its habit {file.ticker}'s {words.noun} lands {habit ?? "on"} {words.expected}, {figureText(figure.key, now.base)}{now.leans ? `: ${figureText(figure.key, now.usualFigure)}` : ""} (the middle of its last {prior} reports).
+              {beside ? ` ${beside.endsWith(".") ? beside : `${beside.charAt(0).toUpperCase()}${beside.slice(1)}.`}` : ""}
+            </span>
+          </p>
+          <ReportBell figure={figure} />
+        </>
+      )}
+      <p className="desk-ol-rf-vote">
+        {figure.vote && now.p !== null && weekly ? (
+          <>
+            <strong>The signals' vote:</strong> {pct0(now.p)} on a landing above the habit ({now.voting} voting).{" "}
+            {now.leans ? "The bell leans by it. " : ""}Its record at {file.ticker}: <span className={`desk-ol-verdict${figure.vote.record.standing.includes("beyond") ? " held" : ""}`}>{figure.vote.record.standing}</span> It was right in {weekly.right ?? 0} of {weekly.pointed ?? 0} weekly forecasts over {figure.vote.split.test} test quarters, with a mean squared miss of {(weekly.miss ?? 0).toFixed(3)} against 0.250 for a coin{control && control.asGood !== null ? `; ${pct0(control.asGood)} of ${control.shifts} time shifts do as well` : ""}.
+            {now.leans ? "" : " So the bell does not lean on it."}
+          </>
+        ) : (
+          <><strong>The signals' vote:</strong> none yet. {figure.noVote ? `${figure.noVote.charAt(0).toUpperCase()}${figure.noVote.slice(1)}.` : ""}</>
+        )}
+      </p>
+      {figure.bands.reports > 0 && (
+        <p className="desk-muted">How the bell has done: of the {figure.bands.reports} reports that had one, each built from the reports before it, {figure.bands.inner} landed inside the half band and {figure.bands.outer} inside the 8-in-10 band.</p>
+      )}
+    </div>
+  );
+}
+
+function FigureThen({ figure, end }: { figure: OutlookReportFigure; end: string }) {
+  const words = FIGURE_WORDS[figure.key];
+  const row = figure.past.find((entry) => entry.end === end) ?? null;
+  return (
+    <div className="desk-ol-rf-figure">
+      <h3>{words.title}</h3>
+      {row ? (
+        <>
+          <p className="desk-ol-fc-line">Expected then: <strong>{figureText(figure.key, row.base)}</strong> ({words.expected}); by its habit {figureText(figure.key, row.base !== null && row.usualGap !== null ? row.base + row.usualGap : null)}.{row.p !== null ? ` The signals' vote at the quarter's opening: ${pct0(row.p)} on a landing above the habit.` : ""}</p>
+          <p className="desk-ol-fc-line">What followed: <strong>{figureText(figure.key, row.actual)}</strong>, <span className={row.above ? "up" : "down"}>{row.above ? "above" : "below"} the habit</span>, {bandWords(row)}.</p>
+        </>
+      ) : (
+        <p className="desk-muted">The report forecast keeps the last twelve reports with an outcome; this quarter is not among them.</p>
+      )}
+    </div>
+  );
+}
+
+function TheReport({ file, live, end }: { file: CompanyOutlook; live: boolean; end: string }) {
+  const [more, setMore] = useState(false);
+  const made = file.reportForecast;
+  if (!made || made.figures.length === 0) return null;
+  const cents = (value: number | null) => (value === null ? "—" : `${value >= 0 ? "+" : "-"}${Math.abs(Math.round(value * 100))}¢`);
+  return (
+    <Card
+      className="desk-ol-fc desk-ol-rf"
+      title={live ? "The report ahead" : "The report then ahead"}
+      subtitle={`Where revenue and EPS land if ${file.ticker} keeps to its own habit, as a bell, with the signals' vote on a landing above that habit beside it (rule ${made.rule}, fixed before its run).`}
+      action={<button type="button" className="desk-button" aria-expanded={more} onClick={() => setMore(!more)}>{more ? "Hide the last reports" : "The last reports"}</button>}
+    >
+      <div className="desk-ol-rf-grid">
+        {made.figures.map((figure) => (live ? <FigureAhead key={figure.key} file={file} figure={figure} /> : <FigureThen key={figure.key} figure={figure} end={end} />))}
+      </div>
+      {more && (
+        <div className="desk-ol-fc-more desk-ol-rf-more">
+          {made.figures.map((figure) => (
+            <div key={figure.key} className="desk-ol-fc-table">
+              <table>
+                <thead><tr><th>{FIGURE_WORDS[figure.key].title}, quarter to</th><th>Expected</th><th>Came in</th><th>Landed</th><th>Its habit then</th><th>Against the habit</th><th>Against the bell</th>{figure.vote && <th>The vote said</th>}</tr></thead>
+                <tbody>
+                  {[...figure.past].reverse().map((row) => (
+                    <tr key={row.end}>
+                      <td>{fmtDate(row.end)}<em>reported {fmtDate(row.pub, "short")}</em></td>
+                      <td>{figureText(figure.key, row.base)}</td>
+                      <td>{figureText(figure.key, row.actual)}</td>
+                      <td>{figure.key === "revenue" ? fmtPct(row.landing, 1) : cents(row.gap)}</td>
+                      <td>{figure.key === "revenue" ? fmtPct(row.usual, 1) : cents(row.usualGap)}</td>
+                      <td className={row.above ? "up" : "down"}>{row.above ? "above" : "below"}</td>
+                      <td>{bandWords(row)}</td>
+                      {figure.vote && <td>{row.p === null ? "—" : `${pct0(row.p)} above`}</td>}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ))}
+          <p className="desk-muted">
+            "Landed" is {made.figures.some((figure) => figure.key === "revenue") ? "revenue against the guided midpoint" : ""}{made.figures.length > 1 ? ", and " : ""}{made.figures.some((figure) => figure.key === "eps") ? "adjusted EPS less the consensus in cents" : ""}. The habit is the middle of the {made.prior} landings before each report; the bell is their spread around it.
+            The vote is the same engine as the forecast above, counted against this outcome; it is made where {made.minQuarters} quarters have one.
+          </p>
+        </div>
+      )}
+    </Card>
   );
 }
 
@@ -1140,6 +1290,7 @@ export default function CompanyOutlookPage() {
         </div>
       )}
       <TheForecast file={file} day={day} live={live} onOpen={openThesis} onWhy={(family) => { setWhy(family); requestAnimationFrame(() => document.querySelector(".desk-ol-why")?.scrollIntoView({ behavior: "smooth", block: "nearest" })); }} />
+      <TheReport file={file} live={live} end={open.end} />
       <Card
         title="Through time"
         subtitle="The stock with the forecast drawn over it as a bell: the bands hold half and 8 in 10 of the outcomes, leaning by the engine's number. Under it the number day by day, and what pushed it. Each past quarter keeps the bell of its opening day, with the price that followed running through it. Click a day to read the page as of then; drag across the chart to zoom; click a topic's name for its why."

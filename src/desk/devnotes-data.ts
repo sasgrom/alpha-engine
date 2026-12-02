@@ -53,6 +53,8 @@ export const DEV_NOTES = {
       "The data behind a topic (its name beside the strips opens it) is shown as it stands today, also when the page is read as of an earlier day. The news views cover only the days since November 25, 2026.",
       "The consensus for a quarter is taken from a source that holds the same reported EPS as the release prints. Alpha Vantage's last two estimates for AMD are on another basis (about 25 cents lower), so Yahoo's are used for the last four quarters: the last report beat by 14 cents, not 41, and the one before by 5, not 31.",
       "Yahoo holds the consensus of the last four quarters only. Its answer is saved every night from December 2, 2026; for older quarters a consensus on another basis than the release's cannot be told apart where Alpha Vantage's own reported figure agrees with the release.",
+      "The report ahead: revenue has no vote yet (21 guided quarters with an outcome, the vote needs 25), so its bell is the company's habit alone. The EPS vote has been no better than a coin at AMD, so it is shown with its record and does not lean the bell.",
+      "The bell of the report ahead is the spread of the last eight landings: four on each side, a coarse bell.",
       "No write-up by Claude yet: that waits until this version is settled.",
     ],
     better: [
