@@ -2193,3 +2193,20 @@ estimates source I had made no recommendation. Design record: `docs/desk/COMPANY
   before the report: +0.03.
 - **Next:** the owner's answer on the first steps (the reaction map at AMD as a rule; a forecaster of the report's
   outcome scored on its own target; the chain into one voice).
+
+## 368. Company Outlook v1.1: design starts; when the price takes in a report's news (2026-12-02)
+
+- **Owner (2026-12-02):** "do not delete this version of forecasting, let it stay fully alive. we create v1.1 with
+  changes we are designing." And the first test: step backwards from the release to find when the price takes in the
+  report's information, then see what we know on that day.
+- **v1 is untouched:** its rules, files, nightly refresh and page are as they were. v1.1 lives in lab
+  `src/outlook/v11/` and writes under `D:/research/alpha-engine/outlook/v11/`; design record
+  `docs/desk/COMPANY_OUTLOOK_V1_1.md`.
+- **Lab** (aff353b set-up a1 before its run, d948145 set-up a2 before its run): `v11/absorption.py`. 113 lab tests.
+  Result: `D:/research/alpha-engine/outlook/v11/AMD/absorption-a2.json` (logs beside it).
+- **AMD:** EPS against the consensus is taken in on the report day (+0.37, no time shift as strong) and in no
+  stretch before it. The figures themselves (year-on-year) are in the price early: the margin's change shows in the
+  quarter before the previous report (+0.33, no time shift as strong). Every signal we hold has its reading by
+  about twelve days before the report.
+- **Main:** documents only (the v1.1 design record, a pointer in the v1 record, this section).
+- **Next:** the owner's word on the forecaster of the surprise (its target, its day, its inputs).

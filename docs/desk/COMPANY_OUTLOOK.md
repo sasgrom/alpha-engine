@@ -5,7 +5,7 @@ timeline, with simple dependencies and the factors for and against. Owner's requ
 for AMD (page, builder and nightly refresh, 2026-12-01); the page's layout was redone for wide screens the same
 evening (section 2, "Layout"); since 2026-12-02 the page is led by the forecast, the probability engine above all
 signals, and its timeline zooms (section 10); the bell has two sides and corrected theses start as candidates
-(section 11); the bar was tried as a gate (section 12) and is kept as information: every signal votes (section 13).** Company files: `docs/desk/outlook/<TICKER>.md`.
+(section 11); the bar was tried as a gate (section 12) and is kept as information: every signal votes (section 13).** Company files: `docs/desk/outlook/<TICKER>.md`. **Version 1.1 is designed beside this one, which stays alive: `docs/desk/COMPANY_OUTLOOK_V1_1.md` (owner, 2026-12-02).**
 
 ## 1. The owner's decisions (2026-12-01)
 
