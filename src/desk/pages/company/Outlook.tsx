@@ -11,7 +11,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useParams, useSearchParams } from "react-router";
 import { ArrowRight, ChevronDown, ChevronLeft, ChevronRight, ExternalLink } from "lucide-react";
 import { trpc } from "@/providers/trpc";
-import { OUTLOOK_STAGES, type CompanyOutlook, type OutlookEntry, type OutlookForecastRecord, type OutlookRecord, type OutlookReport, type OutlookStage, type OutlookThesis } from "@contracts/company-outlook";
+import { OUTLOOK_STAGES, type CompanyOutlook, type OutlookEntry, type OutlookForecastQuarter, type OutlookForecastRecord, type OutlookRecord, type OutlookReport, type OutlookStage, type OutlookThesis } from "@contracts/company-outlook";
 import { divergingColor, type ChartPalette } from "../../charts/color";
 import { linear, useWidth } from "../../charts/scale";
 import { Card, Notice, Segmented, Shimmer, TickerMark } from "../../components";
@@ -83,7 +83,7 @@ function Facts({ file, day, open }: { file: CompanyOutlook; day: string; open: {
 // ---------------------------------------------------------------------------
 const priceOf = (value: number) => `$${value >= 100 ? value.toFixed(0) : value.toFixed(2)}`;
 
-function TheForecast({ file, day, live, onOpen }: { file: CompanyOutlook; day: string; live: boolean; onOpen: (id: string) => void }) {
+function TheForecast({ file, day, live, onOpen, onWhy }: { file: CompanyOutlook; day: string; live: boolean; onOpen: (id: string) => void; onWhy: (family: string) => void }) {
   const [more, setMore] = useState(false);
   const forecast = file.forecast;
   const labels = useMemo(() => new Map(file.families.map((row) => [row.family, row.label])), [file.families]);
@@ -178,7 +178,7 @@ function TheForecast({ file, day, live, onOpen }: { file: CompanyOutlook; day: s
             {moving.length > 0 ? (
               <ul>
                 {moving.slice(0, 6).map((entry) => (
-                  <li key={entry.family}><i className={entry.push > 0 ? "up" : "down"} aria-hidden="true" /><span>{labels.get(entry.family) ?? entry.family}</span> {pushWords(entry.push)}</li>
+                  <li key={entry.family}><i className={entry.push > 0 ? "up" : "down"} aria-hidden="true" /><button type="button" className="desk-ol-why-link" title="Why: what this topic reads and its record" onClick={() => onWhy(entry.family)}>{labels.get(entry.family) ?? entry.family}</button> {pushWords(entry.push)}</li>
                 ))}
               </ul>
             ) : (
@@ -381,7 +381,7 @@ function Overview({ bars, first, edge, testFrom, range, onChange, palette }: { b
   );
 }
 
-function Timeline({ file, bars, day, onPick, palette }: { file: CompanyOutlook; bars: { date: string; close: number }[]; day: string; onPick: (day: string | null) => void; palette: ChartPalette }) {
+function Timeline({ file, bars, day, onPick, palette, why, onWhy }: { file: CompanyOutlook; bars: { date: string; close: number }[]; day: string; onPick: (day: string | null) => void; palette: ChartPalette; why: string | null; onWhy: (family: string) => void }) {
   const [ref, width] = useWidth<HTMLDivElement>();
   const forecast = file.forecast ?? null;
   const today = file.asOf;
@@ -710,7 +710,10 @@ function Timeline({ file, bars, day, onPick, palette }: { file: CompanyOutlook; 
               const top = stripsTop + index * rowH;
               return (
                 <g key={row.family}>
-                  <text className="desk-ol-rowlabel" x={LABELS - 10} y={top + rowH / 2 + 3} textAnchor="end">{row.label}</text>
+                  <text className={`desk-ol-rowlabel link${why === row.family ? " on" : ""}`} x={LABELS - 10} y={top + rowH / 2 + 3} textAnchor="end" role="button" tabIndex={0}
+                    onClick={() => onWhy(row.family)} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); onWhy(row.family); } }}>
+                    <title>Why: what this topic reads and its record</title>{row.label}
+                  </text>
                   <line x1={LABELS} x2={LABELS + plot} y1={top + rowH / 2 - 1} y2={top + rowH / 2 - 1} stroke={palette.grid} strokeWidth={1} strokeDasharray="1 4" />
                   <g clipPath="url(#desk-ol-plot)">
                     {(layers.strips[index] ?? []).map((run, at) => (
@@ -765,6 +768,101 @@ function Timeline({ file, bars, day, onPick, palette }: { file: CompanyOutlook; 
       </div>
       <Overview bars={bars} first={first} edge={edge} testFrom={forecast?.split.testFrom ?? null} range={range} onChange={(next) => { setRange(clamp(next)); setPreset(null); }} palette={palette} />
     </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// the why of one topic: what its signals read, what that does to the number, and the decision matrix (each signal's
+// vote in every test quarter under what the stock then did)
+// ---------------------------------------------------------------------------
+function FamilyWhy({ file, family, day, live, end, onOpen, onClose }: { file: CompanyOutlook; family: string; day: string; live: boolean; end: string; onOpen: (id: string) => void; onClose: () => void }) {
+  const forecast = file.forecast ?? null;
+  const label = file.families.find((row) => row.family === family)?.label ?? family;
+  const theses = file.theses.filter((thesis) => thesis.family === family);
+  const voters = new Map((forecast?.voters ?? []).map((voter) => [voter.id, voter]));
+  const quarters: OutlookForecastQuarter[] = forecast?.quarters ?? [];
+  const row = forecast && !live ? forecastOn(forecast, day) : null;
+  const push = !forecast ? null : live ? (forecast.now?.families.find((entry) => entry.family === family)?.push ?? null) : row ? (forecast.series.push[family]?.[row.index] ?? null) : null;
+  const words = push !== null ? pushWords(push) : null;
+  // a signal's vote in a quarter: its last reading before the report (in the open quarter, by the day the page is read as of)
+  const voteIn = (thesis: OutlookThesis, quarter: OutlookForecastQuarter) => leanOf(thesis, readingOn(thesis, quarter.end, quarter.test ? quarter.last : day));
+  const short = (date: string) => new Date(`${date}T00:00:00Z`).toLocaleString("en-US", { month: "short", year: "2-digit", timeZone: "UTC" });
+  const gated = forecast?.settings.gate === true;
+  return (
+    <section className="desk-ol-why" aria-label={`Why: ${label}`}>
+      <header>
+        <div>
+          <h3>{label}</h3>
+          <p>{forecast ? (words ? `${live ? "Today" : "That day"} this topic ${words}.` : `${live ? "Today" : "That day"} this topic moves nothing in the number.`) : "No forecast is made for this company yet."} Each signal below votes with its own record at {file.ticker}.</p>
+        </div>
+        <button type="button" className="desk-button" onClick={onClose}>Close</button>
+      </header>
+      <div className="desk-ol-why-grid">
+        <div className="desk-ol-why-signals">
+          <h4>What it reads {live ? "today" : "that day"}, and what each reading is worth</h4>
+          {theses.map((thesis) => {
+            const entry = readingOn(thesis, end, day);
+            const lean = leanOf(thesis, entry);
+            const voter = voters.get(thesis.id);
+            const standing = voter ? voterStanding(voter, gated) : null;
+            const bar = voter ? barWords(voter, forecast?.settings.minRecord) : null;
+            const counted = voter ? Math.round(voter.fell + voter.rose) : 0;
+            return (
+              <article key={thesis.id}>
+                <p className="desk-ol-why-title"><LeanMark lean={lean} /><button type="button" onClick={() => onOpen(thesis.id)}>{thesis.id}</button><strong>{thesis.title}</strong></p>
+                <p>{thesis.status === "todo" ? `To do. ${thesis.todo ?? ""}` : entry ? <>{entry.sentence}{entry.pending ? "" : <span className="desk-muted"> As of {fmtDate(entry.at, "short")}.</span>}</> : "Nothing was known that day."}</p>
+                {voter && standing ? (
+                  <p className="desk-ol-why-worth">
+                    <span className={standing.quiet ? "desk-muted" : undefined}>{standing.push === "—" ? "It moves nothing in the number" : standing.push === "candidate" ? "A candidate: it does not vote yet" : `Its vote ${standing.push}`}{standing.note ? ` (${standing.note})` : ""}.</span>
+                    {counted >= 1 && <> Before {file.ticker}'s rises it had said up {pct0(1 - voter.eMinus)} of the time, before its falls {pct0(voter.ePlus)} ({counted} {counted === 1 ? "quarter" : "quarters"} counted).</>}
+                    {bar && <span className="desk-muted"> Against the bar: {bar.side}, {bar.note}.</span>}
+                  </p>
+                ) : (
+                  thesis.status !== "todo" && <p className="desk-ol-why-worth desk-muted">It has no reading that votes: {thesis.status === "context" ? "it is shown for context" : thesis.status === "at report" ? "it is known only on the report day" : "no history to count a record from yet"}.</p>
+                )}
+                {thesis.items.length > 0 && (
+                  <ul>
+                    {thesis.items.slice(0, 4).map((item) => (
+                      <li key={`${item.url}-${item.at}`}><a href={item.url} target="_blank" rel="noreferrer">{item.title}</a><span className="desk-muted"> · {item.publisher} · {fmtDate(item.at, "short")}{item.direction ? ` · ${item.direction}` : ""}{item.unconfirmed ? " · unconfirmed" : ""}</span></li>
+                    ))}
+                  </ul>
+                )}
+              </article>
+            );
+          })}
+        </div>
+        {quarters.length > 0 && (
+          <div className="desk-ol-why-matrix">
+            <h4>The decision matrix: each signal's vote before every report since {fmtDate(forecast!.split.testFrom, "short")}, under what the stock then did</h4>
+            <div className="desk-ol-why-scroll">
+              <table>
+                <thead>
+                  <tr><th>Quarter to</th>{quarters.map((quarter) => <th key={quarter.end}>{short(quarter.end)}</th>)}</tr>
+                </thead>
+                <tbody>
+                  <tr className="stock">
+                    <th>{file.ticker}, from the quarter's opening to after its report</th>
+                    {quarters.map((quarter) => <td key={quarter.end} className={quarter.change === null ? undefined : quarter.change > 0 ? "up" : "down"}>{quarter.change === null ? "open" : fmtPct(quarter.change, 0)}</td>)}
+                  </tr>
+                  {theses.filter((thesis) => voters.has(thesis.id)).map((thesis) => (
+                    <tr key={thesis.id}>
+                      <th><button type="button" onClick={() => onOpen(thesis.id)}>{thesis.id}</button> {thesis.title}</th>
+                      {quarters.map((quarter) => {
+                        const lean = voteIn(thesis, quarter);
+                        const said = lean === "for" ? "up" : lean === "against" ? "down" : "no vote";
+                        const agreed = quarter.rose === null || (lean !== "for" && lean !== "against") ? null : (lean === "for") === quarter.rose;
+                        return <td key={quarter.end}><i className={`${lean}${agreed === null ? "" : agreed ? " agreed" : " missed"}`} title={`${thesis.id}, quarter to ${fmtDate(quarter.end, "short")}: ${said}${agreed === null ? "" : agreed ? "; the stock went that way" : "; the stock went the other way"}`} /></td>;
+                      })}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p className="desk-muted">A filled square is a vote the stock then followed, a hollow one a vote it did not follow; blue is up, red is down, grey no vote. The vote is the signal's last reading before the report (in the open quarter, {live ? "today's" : "that day's"}).</p>
+          </div>
+        )}
+      </div>
+    </section>
   );
 }
 
@@ -966,6 +1064,7 @@ export default function CompanyOutlookPage() {
   const outlook = trpc.desk.companyOutlook.useQuery({ cik }, { enabled: isAdmin && cik > 0, staleTime: 10 * 60_000 });
   const history = trpc.prices.history.useQuery({ cik, range: "ALL" }, { enabled: isAdmin && cik > 0, staleTime: 5 * 60_000 });
   const [filter, setFilter] = useState<LeanFilter>("all");
+  const [why, setWhy] = useState<string | null>(null);
   const [opened, setOpened] = useState<Set<string>>(new Set());
   const scrollTo = useRef<string | null>(null);
   const file = outlook.data ?? null;
@@ -1030,13 +1129,14 @@ export default function CompanyOutlookPage() {
           <button type="button" className="desk-button" onClick={() => pickDay(null)}>Back to today</button>
         </div>
       )}
-      <TheForecast file={file} day={day} live={live} onOpen={openThesis} />
+      <TheForecast file={file} day={day} live={live} onOpen={openThesis} onWhy={(family) => { setWhy(family); requestAnimationFrame(() => document.querySelector(".desk-ol-why")?.scrollIntoView({ behavior: "smooth", block: "nearest" })); }} />
       <Card
         title="Through time"
-        subtitle="The stock with the forecast drawn over it as a bell: the bands hold half and 8 in 10 of the outcomes, leaning by the engine's number. Under it the number day by day, and what pushed it. Each past quarter keeps the bell of its opening day, with the price that followed running through it. Click a day to read the page as of then; drag across the chart to zoom."
+        subtitle="The stock with the forecast drawn over it as a bell: the bands hold half and 8 in 10 of the outcomes, leaning by the engine's number. Under it the number day by day, and what pushed it. Each past quarter keeps the bell of its opening day, with the price that followed running through it. Click a day to read the page as of then; drag across the chart to zoom; click a topic's name for its why."
         action={<span className="desk-legend"><span><span className="desk-swatch" style={{ background: palette.pos }} />Pushes the number up</span><span><span className="desk-swatch" style={{ background: palette.neg }} />Pushes it down</span><span><span className="desk-swatch" style={{ background: palette.mid }} />Votes, no weight yet</span><span className="desk-muted">blank: no vote</span></span>}
       >
-        {history.isLoading ? <Shimmer height={460} /> : <Timeline key={file.builtAt} file={file} bars={bars} day={day} onPick={pickDay} palette={palette} />}
+        {history.isLoading ? <Shimmer height={460} /> : <Timeline key={file.builtAt} file={file} bars={bars} day={day} onPick={pickDay} palette={palette} why={why} onWhy={(family) => setWhy(why === family ? null : family)} />}
+        {why && <FamilyWhy file={file} family={why} day={day} live={live} end={open.end} onOpen={openThesis} onClose={() => setWhy(null)} />}
       </Card>
       <div className="desk-ol-board-head">
         <div>

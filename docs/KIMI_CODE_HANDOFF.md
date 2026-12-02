@@ -2033,3 +2033,17 @@ estimates source I had made no recommendation. Design record: `docs/desk/COMPANY
 - **Next:** nothing is waiting on a rule. What can change the engine's standing at AMD is information with a record
   of its own and the reports ahead. Open: the reading of AMD's backfilled headlines (owner's Haiku session), the
   Sunday `std-insiders-db-load` error of 2026-11-29, CVX and JPM.
+
+## 360. Company Outlook: the why of a topic, first version (2026-12-02)
+
+- **Owner (2026-12-02):** wants a "WHY" for each signal topic, opened from its name: the crowd's messages, the
+  prediction markets, and for macro, holders, flows and the rest a brief snapshot of the decision matrix, "some in
+  heat map, some in graph". Recorded in `docs/desk/COMPANY_OUTLOOK.md` section 14.
+- **Built (client only, from the file as it is):** `FamilyWhy` in `src/desk/pages/company/Outlook.tsx`. A topic's
+  name beside the strips and in "What moves it today" opens a panel under the timeline: what the topic does to the
+  number, each signal's reading with what its vote is worth and its record in plain counts, the stories behind a
+  reading, and the decision matrix (each voting signal's vote before every report of the test stretch, under what the
+  stock then did; filled where the stock followed).
+- **Not built yet:** the topic's own data views (messages, market odds, funds in and out, daily balances, series
+  through time). The outlook file does not carry them; each is a builder addition and a form to agree with the owner.
+- **Gates:** main `npm run check` clean; 334 test files, 2,014 tests pass (`--maxWorkers=6`); `npm run build` clean; `git diff --check` clean.

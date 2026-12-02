@@ -251,6 +251,49 @@ describe("the company outlook, for the owner", () => {
     expect(card("W1").textContent).toContain("ForW1");
   });
 
+  it("opens a topic's why: what it reads, what each reading is worth, and its decision matrix", async () => {
+    desk = await mountDesk("admin", "/desk/company/AAPL/outlook", "The chain");
+    await waitUntil(() => text().includes("The forecast"));
+    expect(desk.host.querySelector(".desk-ol-why")).toBeNull();
+    // the topic's name in "What moves it today" is the way in (beside the strips it is the same name)
+    const link = [...desk.host.querySelectorAll(".desk-ol-why-link")].find((node) => node.textContent === "Customers and rivals")!;
+    await act(async () => { link.dispatchEvent(new MouseEvent("click", { bubbles: true })); });
+    const why = desk.host.querySelector(".desk-ol-why")!;
+    expect(why.getAttribute("aria-label")).toBe("Why: Customers and rivals");
+    expect(why.querySelector("header div")?.textContent).toBe("Customers and rivalsToday this topic raises the odds 1.27 times. Each signal below votes with its own record at AAPL.");
+    // every signal of the topic: its reading, what its vote does, and its record in plain counts
+    const signals = [...why.querySelectorAll(".desk-ol-why-signals article")].map((node) => node.textContent);
+    expect(signals).toHaveLength(2);
+    expect(signals[0]).toBe(
+      "ForW1Customers' spending leads revenue"
+      + "Customers' spending rose 12% on a year earlier. As of Nov 1."
+      + "Its vote raises the odds 1.27 times. Before AAPL's rises it had said up 60% of the time, before its falls 30% (24 quarters counted). Against the bar: over, 2% of its time shifts as strong.");
+    // a signal without data says what has to be done
+    expect(signals[1]).toBe("To doW6The console cycle sets Gaming revenueTo do. Console sales are not collected. To do: read them from the makers' quarterly reports.");
+    // the decision matrix: the stock in each quarter, and under it each voting signal's vote
+    const table = why.querySelector(".desk-ol-why-matrix table")!;
+    expect([...table.querySelectorAll("thead th")].map((cell) => cell.textContent)).toEqual(["Quarter to", "Sep 26", "Dec 26"]);
+    const stock = [...table.querySelectorAll("tr.stock td")];
+    expect(stock.map((cell) => [cell.textContent, cell.className])).toEqual([["+8%", "up"], ["open", ""]]);
+    const votes = [...table.querySelectorAll("tbody tr:not(.stock)")];
+    expect(votes.map((row) => row.querySelector("th")?.textContent)).toEqual(["W1 Customers' spending leads revenue"]);
+    // before the report of the quarter to Sep 26 it said down and the stock rose: a hollow red square; in the open
+    // quarter it says up, with nothing to compare yet
+    expect([...votes[0].querySelectorAll("td i")].map((mark) => mark.className)).toEqual(["against missed", "for"]);
+    expect(votes[0].querySelector("td i")?.getAttribute("title")).toBe("W1, quarter to Sep 26: down; the stock went the other way");
+    // a signal's id opens its card on the board; Close shuts the panel
+    await act(async () => { why.querySelector(".desk-ol-why-title button")!.dispatchEvent(new MouseEvent("click", { bubbles: true })); });
+    expect(card("W1").textContent).toContain("Measured by");
+    const close = [...why.querySelectorAll("button")].find((node) => node.textContent === "Close")!;
+    await act(async () => { close.dispatchEvent(new MouseEvent("click", { bubbles: true })); });
+    expect(desk.host.querySelector(".desk-ol-why")).toBeNull();
+    // a topic whose signals have no record yet says so
+    const guidance = [...desk.host.querySelectorAll(".desk-ol-why-link")].find((node) => node.textContent === "Guidance")!;
+    await act(async () => { guidance.dispatchEvent(new MouseEvent("click", { bubbles: true })); });
+    expect(desk.host.querySelector(".desk-ol-why header div")?.textContent).toContain("GuidanceToday this topic raises the odds 1.07 times.");
+    expect(desk.host.querySelector(".desk-ol-why-signals article")?.textContent).toContain("Its vote raises the odds 1.07 times (the stock went the other way). Before AAPL's rises it had said up 45% of the time, before its falls 60% (9 quarters counted). Against the bar: under, 44% of its time shifts as strong.");
+  });
+
   it("offers the outlook from the company page where a file exists", async () => {
     desk = await mountDesk("admin", "/desk/company/AAPL", "Key statistics");
     await waitUntil(() => desk!.host.querySelector(".desk-views") !== null);

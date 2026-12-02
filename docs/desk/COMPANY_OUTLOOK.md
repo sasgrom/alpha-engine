@@ -557,3 +557,25 @@ today and 79 right of 146, 0.2587, 71%. The bell drawn holds its half band 45% a
 - The bell's size holds: each side as large as AMD's own past rises and falls against its own volatility.
 - What can change the picture is new information with a record of its own, and the reports ahead: the signals read
   only since November 2026 (news, analysts' items, rumors, the crowd, the buy and sell split) have no history yet.
+
+## 14. The why of a topic (owner, 2026-12-02)
+
+**The request:** "i think individual view lookd very nice, i would like to see the "WHY" explanation for each signal
+topic, clickable on its name description ex. crowd would show the twits, polymarket etc., macro, holders, flows etc
+would give brief easy to digest snapshot of the decision matrix, some in heat map, some in graph etc".
+
+**First version, built from what the file already holds** (`FamilyWhy` in `Outlook.tsx`): a topic's name is a link
+beside the strips and in "What moves it today". It opens a panel under the timeline:
+- what the topic does to the number today (or on the day the page is read as of);
+- every signal of the topic: its reading in words, what its vote does to the odds, its record in plain counts
+  ("before the rises it had said up 60% of the time, before the falls 42%"), and where it stands against the bar;
+  the stories behind a reading where the thesis carries them; what has to be done where it has no data;
+- the decision matrix: one row per voting signal, one column per report since the test stretch began, under a row
+  with what the stock did from the quarter's opening to after its report. A filled square is a vote the stock then
+  followed, a hollow one a vote it did not follow; blue is up, red is down.
+
+**Still to build, topic by topic** (each needs its own data in the file, which the builder does not carry yet): the
+crowd's messages and its bullish share through time; the prediction markets' odds for the Fed and inflation days
+under Macro; the funds that opened and closed positions under Holders; the daily buy and sell balance under Money
+flows; the short share through time; the skew and the priced move under Options; the peers' reports under Customers
+and rivals. The form of each (a list, a heat map, a line) is to be agreed with the owner topic by topic.
