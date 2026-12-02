@@ -4,7 +4,7 @@ import { setTimeout as sleep } from "node:timers/promises";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { MACRO_RESEARCH_START, realtimeResearchStart, selectMacroSeries, type MacroGroup, type MacroSeriesDefinition } from "./lib/macro-sources";
-import { dedupeFredObservations, fetchFredText, isEmptyVintageError, mergeVintageDates, normalizeFredObservations, openEndedRealtimeChunks, sha256Text, type FredObservation, type FredSeriesMetadata, type NormalizedMacroPoint } from "./lib/fred";
+import { dedupeFredObservations, fetchFredText, fetchFredTextRetrying, isEmptyVintageError, mergeVintageDates, normalizeFredObservations, openEndedRealtimeChunks, sha256Text, type FredObservation, type FredSeriesMetadata, type NormalizedMacroPoint } from "./lib/fred";
 import { prepareMacroRoot, writeTextAtomic } from "./lib/macro-io";
 import { writeJsonAtomic } from "./lib/json-file";
 import { startProgress } from "./lib/progress";
@@ -52,7 +52,8 @@ async function fetchLimited(endpoint: Parameters<typeof fetchFredText>[0], param
   const waitMs = Math.max(0, Number(process.env.FRED_MIN_INTERVAL_MS ?? 600) - (Date.now() - lastFredRequestAt));
   if (waitMs) await sleep(waitMs);
   lastFredRequestAt = Date.now();
-  return fetchFredText(endpoint, params, apiKey);
+  // a transient failure (FRED's HTTP 5xx or 429, no answer) is asked again twice before the series is given up
+  return fetchFredTextRetrying(endpoint, params, apiKey, { onRetry: (attempt, error) => prog.log(`retry ${attempt} of 2 for ${params.series_id ?? endpoint}: ${error.slice(0, 200)}`) });
 }
 
 function pathsFor(seriesId: string) {
@@ -102,8 +103,8 @@ for (const [index, definition] of selected.entries()) {
       prog.log(`${definition.seriesId}: resumed ${prior.rows} rows`);
     } else {
       capturedAt = new Date().toISOString();
-      const rawMetadata = await fetchLimited("series", { series_id: definition.seriesId }, apiKey);
-      const rawFirstVintage = await fetchLimited("series/vintagedates", { series_id: definition.seriesId, sort_order: "asc", limit: "1" }, apiKey);
+      const rawMetadata = await fetchLimited("series", { series_id: definition.seriesId });
+      const rawFirstVintage = await fetchLimited("series/vintagedates", { series_id: definition.seriesId, sort_order: "asc", limit: "1" });
       writeTextAtomic(path.join(root, "raw", "fred", definition.seriesId, "vintage-first.json"), rawFirstVintage);
       const firstVintage = (JSON.parse(rawFirstVintage) as { vintage_dates?: string[] }).vintage_dates?.[0] ?? null;
       const observationChunks: FredObservation[][] = [];
@@ -125,14 +126,14 @@ for (const [index, definition] of selected.entries()) {
               output_type: "1",
               sort_order: "asc",
               limit: "100000",
-            }, apiKey);
+            });
             rawVintageDates = await fetchLimited("series/vintagedates", {
               series_id: definition.seriesId,
               realtime_start: chunk.start,
               realtime_end: chunk.end,
               sort_order: "asc",
               limit: "10000",
-            }, apiKey);
+            });
           } catch (error) {
             if (isEmptyVintageError(error)) {
               const range = `${chunk.start}…${chunk.end}`;
@@ -158,7 +159,7 @@ for (const [index, definition] of selected.entries()) {
           output_type: "1",
           sort_order: "asc",
           limit: "100000",
-        }, apiKey);
+        });
         observationChunks.push((JSON.parse(rawCurrent) as { observations?: FredObservation[] }).observations ?? []);
       }
       const combinedObservations = JSON.stringify({ observations: dedupeFredObservations(observationChunks.flat()) });

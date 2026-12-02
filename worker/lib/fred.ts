@@ -92,6 +92,33 @@ export async function fetchFredText(endpoint: "series" | "series/observations" |
   return text;
 }
 
+/** A failure worth asking again: FRED's own server errors, a refusal for pace, or a request that got no answer. */
+export function isTransientFredError(error: unknown): boolean {
+  return /FRED HTTP (?:5\d\d|429)\b|fetch failed|TimeoutError|operation was aborted|ECONNRESET|ECONNREFUSED|ETIMEDOUT|UND_ERR/i.test(String(error));
+}
+
+/** fetchFredText, asked again after a transient failure: two more attempts with a pause before each (5 s, then 30 s).
+ * Any other failure, and the third failure in a row, is thrown as it is. One HTTP 500 on one of some 400 requests
+ * failed a whole series and the nightly run on 2026-12-01. */
+export async function fetchFredTextRetrying(
+  endpoint: Parameters<typeof fetchFredText>[0],
+  params: Record<string, string>,
+  apiKey: string,
+  options: { waitsMs?: number[]; sleep?: (ms: number) => Promise<void>; onRetry?: (attempt: number, error: string) => void } = {},
+): Promise<string> {
+  const waits = options.waitsMs ?? [5_000, 30_000];
+  const sleep = options.sleep ?? ((ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms)));
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await fetchFredText(endpoint, params, apiKey);
+    } catch (error) {
+      if (attempt >= waits.length || !isTransientFredError(error)) throw error;
+      options.onRetry?.(attempt + 1, redactFredSecrets(String(error), apiKey));
+      await sleep(waits[attempt]);
+    }
+  }
+}
+
 export function normalizeFredObservations(
   seriesId: string,
   observations: FredObservation[],

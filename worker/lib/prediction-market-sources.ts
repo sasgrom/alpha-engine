@@ -44,7 +44,9 @@ export function httpPredictionSources(http: PublicHttp): PredictionSources {
       return rows;
     },
     async candles(series, market) {
-      const open = Date.parse(String(market.open_time)) / 1000 - 86_400, close = Date.parse(String(market.close_time ?? market.open_time)) / 1000 + 86_400;
+      // whole seconds: a market's times can carry fractions (close_time "…T00:47:48.973389Z"), and Kalshi refuses a
+      // fractional start_ts or end_ts with HTTP 400. Rounded outward, so the window still covers the market's life.
+      const open = Math.floor(Date.parse(String(market.open_time)) / 1000) - 86_400, close = Math.ceil(Date.parse(String(market.close_time ?? market.open_time)) / 1000) + 86_400;
       if (!Number.isFinite(open) || !Number.isFinite(close)) throw new Error(`Invalid market time for ${String(market.ticker)}`);
       const query = `start_ts=${open}&end_ts=${close}&period_interval=1440`;
       const path = market._section === "historical" ? `/historical/markets/${encodeURIComponent(String(market.ticker))}/candlesticks?${query}` : `/series/${encodeURIComponent(series)}/markets/${encodeURIComponent(String(market.ticker))}/candlesticks?${query}`;

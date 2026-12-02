@@ -23,6 +23,16 @@ describe("prediction-market source scope", () => {
     expect((await sources.polyEvents("cpi")).map(event => event.slug)).toEqual(["us-cpi-november-2026"]);
   });
 
+  it("asks for candles in whole seconds when a market's times carry fractions", async () => {
+    const asked: string[] = [];
+    const recording: PublicHttp = { get: async (url: string) => { asked.push(url); return { candlesticks: [] }; }, requests: 0, retries: 0 };
+    await httpPredictionSources(recording).candles("KXMETADAP", { ticker: "KXMETADAP-26-Q4-3.54", _section: "historical", open_time: "2025-12-11T15:00:00.5Z", close_time: "2026-01-29T00:47:48.973389Z" });
+    const query = new URL(asked[0]).searchParams;
+    // a day before the opening second (rounded down) and a day after the closing second (rounded up)
+    expect(query.get("start_ts")).toBe(String(Date.parse("2025-12-10T15:00:00Z") / 1000));
+    expect(query.get("end_ts")).toBe(String(Date.parse("2026-01-30T00:47:49Z") / 1000));
+  });
+
   it("accepts the actual Fed event slug with a numeric suffix", async () => {
     expect((await httpPredictionSources(http()).polyEvents("fed")).map(event => event.slug)).toEqual(["fed-decision-in-december-20260729232808632"]);
   });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dedupeFredObservations, fetchFredText, isEmptyVintageError, mergeVintageDates, normalizeFredObservations, openEndedRealtimeChunks, realtimeChunks, redactFredSecrets, type FredSeriesMetadata } from "./fred";
+import { dedupeFredObservations, fetchFredText, fetchFredTextRetrying, isEmptyVintageError, isTransientFredError, mergeVintageDates, normalizeFredObservations, openEndedRealtimeChunks, realtimeChunks, redactFredSecrets, type FredSeriesMetadata } from "./fred";
 import { realtimeResearchStart, selectMacroSeries } from "./macro-sources";
 
 const metadata: FredSeriesMetadata = { id: "GDP", title: "GDP", frequency: "Quarterly", units: "Billions", seasonal_adjustment: "SAAR", last_updated: "2026-10-30" };
@@ -73,6 +73,40 @@ describe("FRED vintage normalization", () => {
       expect(requestUrl).toContain("output_type=1");
       expect(requestUrl).toContain("file_type=json");
       expect(text).not.toContain("abcdefghijklmnopqrstuvwxyz123456");
+    } finally {
+      globalThis.fetch = original;
+    }
+  });
+
+  it("asks again after a server error and gives the answer of the attempt that succeeds", async () => {
+    const original = globalThis.fetch;
+    const answers = [new Response('{"error_code":500,"error_message":"Internal Server Error"}', { status: 500 }), new Response(JSON.stringify({ observations: [] }), { status: 200 })];
+    const waited: number[] = [], retries: string[] = [];
+    globalThis.fetch = async () => answers.shift()!;
+    try {
+      const text = await fetchFredTextRetrying("series/observations", { series_id: "DGS30" }, "abcdefghijklmnopqrstuvwxyz123456", { sleep: async (ms) => { waited.push(ms); }, onRetry: (attempt, error) => retries.push(`${attempt}: ${error}`) });
+      expect(JSON.parse(text)).toEqual({ observations: [] });
+      expect(waited).toEqual([5_000]);
+      expect(retries).toHaveLength(1);
+      expect(retries[0]).toContain("FRED HTTP 500");
+    } finally {
+      globalThis.fetch = original;
+    }
+  });
+
+  it("gives up after two retries, and never retries a refusal of the request itself", async () => {
+    const original = globalThis.fetch;
+    let asked = 0;
+    try {
+      globalThis.fetch = async () => { asked += 1; return new Response("busy", { status: 503 }); };
+      await expect(fetchFredTextRetrying("series", { series_id: "GDP" }, "abcdefghijklmnopqrstuvwxyz123456", { sleep: async () => {} })).rejects.toThrow("FRED HTTP 503");
+      expect(asked).toBe(3);
+      asked = 0;
+      globalThis.fetch = async () => { asked += 1; return new Response('{"error_code":400,"error_message":"Bad Request. No vintage dates exist for the specified real-time period."}', { status: 400 }); };
+      await expect(fetchFredTextRetrying("series/vintagedates", { series_id: "GDP" }, "abcdefghijklmnopqrstuvwxyz123456", { sleep: async () => {} })).rejects.toThrow("FRED HTTP 400");
+      expect(asked).toBe(1);
+      expect(isTransientFredError(new Error("fetch failed"))).toBe(true);
+      expect(isTransientFredError(new Error("FRED HTTP 404: not found"))).toBe(false);
     } finally {
       globalThis.fetch = original;
     }
