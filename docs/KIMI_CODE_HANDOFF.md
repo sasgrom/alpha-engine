@@ -1787,3 +1787,66 @@ complete?" and, on reading historical news, "whats your estimate running it on h
   (one reading a report: the option history has no daily implied move built yet); prices behind the outlook are the
   weekly standard prices (two sessions old on 12-01); the two pending peer readings (Intel, Nvidia) until they report.
 - **Running detached on the machine:** the Stocktwits sampler for AMD.
+
+## 353. Claude: five failed jobs fixed and rerun; the Outlook page redone for wide screens; fresh prices, an options thesis and the news backfill for AMD — 2026-12-01
+
+Owner (2026-12-01, evening): "we have errors, lets fix those, desk kpi tiles are way too big on this page and in the
+way, page layout does not allow for very common wide screens (i have 3584x2240), too much empty space, needs
+redesign". Before that, on the news backfill: "go ahead with the backfill ... it is secondary, we can do it last,
+first lets complete other items".
+
+- **The five failed jobs on the desk's banner**, each with its cause:
+  - `prediction-markets-daily` (failed 11-30 and 12-01): 15 settled Kalshi markets carry a closing time with
+    fractions of a second; the fraction went into `end_ts`, and Kalshi refuses that with HTTP 400. The window is now
+    rounded outward to whole seconds (main 4328d97, one test; checked against the live endpoint first). Rerun
+    2026-12-02 03:53Z: complete, the 15 histories fetched, 0 errors.
+  - `macro-fred-weekly` (failed 12-01): FRED answered one HTTP 500 for DGS30 (real-time year 2011). The series was
+    given up, its manifest entry said 0 rows, and `macro-manifest-qa` failed after it; its dependents
+    (`macro-scenarios`, `shock-calibration`, `macro-event-study`, `macro-transmission-atlas`) did not run on 12-01.
+    A transient failure (HTTP 5xx or 429, no answer) is now asked again after 5 s and after 30 s (main 4328d97, two
+    tests). Rerun 2026-12-02 04:00Z to 04:13Z: 23 series, 962,726 rows, 0 errors (no retry was needed);
+    `macro-manifest-qa` at 04:13Z: pass, 0 errors. Its dependents were queued behind it by the scheduler.
+  - `schwab-refresh-manual` (token keepalive) and `schwab-intraday`: their last runs (12-01 10:31Z and 21:20Z) were
+    before the owner's sign-in, with the expired refresh token. Rerun 03:53Z: both done. Outside the session the
+    intraday job checks the token and takes no snapshot.
+  - **Two older errors remain as last runs, outside the banner's one-day window.** `daily-digest` (2026-11-22) is a
+    paused job. `std-insiders-db-load` (weekly, Sunday 2026-11-29) stopped with "Registry or normalizer mismatch in
+    2006Q1": the saved per-quarter readings were made under another registry or normalizer hash than the current
+    one, and the load refuses them. The nightly insider refresh is unaffected (done on 12-01). **Not diagnosed
+    further and not fixed; it will fail again on Sunday 12-06 unless looked at.**
+  - The reruns were queued through `worker/.runs/operations-commands.jsonl`. No scheduler restart: the registry is
+    unchanged.
+- **The Outlook page for wide screens** (main 8898ed7; design record `docs/desk/COMPANY_OUTLOOK.md` section 2,
+  "Layout"): no stat tiles (one line of facts beside the title); the desk's 1,360-pixel column lifted while this
+  page is shown; the timeline across the width; the chain as a board of four stage columns holding the thesis cards
+  (sticky column heads, a filter by reading, open or close all); the segment mix at the foot of the Business column;
+  the re-examined signals and the data gaps in the last row. Looked at with the screenshot helper at 2705x1690,
+  1944x1215 and 1360x900, light and dark, and for a past week. The other desk pages keep the 1,360-pixel column.
+  A client-only change: `npm run build` was run, no web restart.
+- **Prices behind the outlook run to the newest daily bar** (lab 261884d): the signals export carries the last three
+  weeks of Schwab daily bars for the company and the S&P 500 fund; they are appended where the bar of the standard
+  build's last day agrees with it within 0.5%. A dividend inside those few days is not counted in the total return.
+- **Thesis M15, option skew** (lab a6b2724 thesis first, 6fcc023 observer and three tests): "puts priced dearer than
+  calls before a report precede a weaker reaction", the 25-delta put less call implied volatility one to three
+  months out. History: `options-iv-features/AMD/<year>.jsonl` to 2026-10-28, then the archived Schwab chains (the
+  newest session reproduces the desk's own skew figures). First test: reaction +0.14 over 31 reports (33% of time
+  shifts as strong), EPS surprise -0.04: not beyond the control. The Options strip now has a reading every week.
+  AMD: 43 theses (13 for, 8 against, 21 neutral, 1 to do); `docs/desk/outlook/AMD.md` sections 6 and 7 regenerated.
+- **News backfill for AMD** (main 8ec7e29, 4 tests; `worker/news-backfill-company.mts`): 1,034 English headlines
+  from 2026-06-01 to 2026-11-24 from date-bounded Google News searches, 46 requests, no window left at the feed's
+  limit; `D:/research/alpha-engine/news/backfill/AMD/` (raw answers, `items.jsonl`, `state.json`). By month: June 63,
+  July 175, August 138, September 147, October 262, November 249. Older months are thinner: the search returns fewer
+  stories for older windows, so this is a sample of what was published, not all of it.
+- **The reading of those headlines is prepared, not done** (lab f744ac1, 3 tests; the owner's plan: a Haiku session
+  in another chat window). `python -I src/outlook/news_reading.py chunks AMD` wrote
+  `D:/research/alpha-engine/news/backfill/AMD/reading/`: 21 files of 50 headlines, `control.jsonl` (95 newer stories
+  the local model has labelled; its labels are kept outside that folder) and `RUNBOOK.md` with the live reader's
+  rules word for word. The session writes `labels-NN.jsonl`; `news_reading.py merge AMD` accepts a file only whole,
+  in order and inside the rules, and reports the agreement with the local model on the control stories.
+- **Gates:** main `npm run check` clean; 334 test files, 1,998 tests pass (`npm test -- --run --maxWorkers=6`);
+  `npm run build` clean; `git diff --check` clean on every commit. Lab: 26 tests pass.
+- **Running detached on the machine:** the Stocktwits history sampler for AMD (81 pages, back to 2026-10-12 at
+  04:05Z; log `D:/research/alpha-engine/stocktwits-history/AMD/run-20261201.log`).
+- **Next:** the reading session (open `RUNBOOK.md` in a Haiku session), then `merge`, then the news, analyst and
+  rumor history into theses M1, M9 and M10 and the test of news types and publishers on that set (two halves). After
+  that CVX and JPM. The other desk pages for wide screens are not started: the owner's call.

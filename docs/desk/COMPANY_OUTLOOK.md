@@ -1,8 +1,9 @@
 # Company Outlook — design record
 
 A second view of the desk's company page: everything known today that bears on the company's next report, on a
-timeline, with simple dependencies and the factors for and against. Owner's request of 2026-12-01. **Status: design
-agreed in two rounds; no page code yet.** Company files: `docs/desk/outlook/<TICKER>.md`.
+timeline, with simple dependencies and the factors for and against. Owner's request of 2026-12-01. **Status: built
+for AMD (page, builder and nightly refresh, 2026-12-01); the page's layout was redone for wide screens the same
+evening (section 2, "Layout").** Company files: `docs/desk/outlook/<TICKER>.md`.
 
 ## 1. The owner's decisions (2026-12-01)
 
@@ -46,6 +47,25 @@ guidance) → Market's view (analysts, options, flows, holders, crowd).
 
 **Three levels:** one screen (the chain with counts for and against, and the timeline) → a stage's cards → one
 card's chart, test and sources. The counts are unweighted.
+
+**Layout (owner, 2026-12-01 evening).** The owner's words on the first layout: "desk kpi tiles are way too big on
+this page and in the way, page layout does not allow for very common wide screens (i have 3584x2240), too much empty
+space, needs redesign". The page since then:
+- **No stat tiles.** The period ahead is one line of facts beside the title: next report, guided revenue, EPS beats,
+  last report, and today's balance over all theses. On a past day the line shows the quarter then open and what
+  followed.
+- **The whole width of the screen.** While the page is shown, the desk's 1,360-pixel column limit is lifted for the
+  header, the banner, the page and the footer together (`Outlook.css`, first rule). The other desk pages keep the
+  column.
+- **The timeline runs across**, and its height follows the height of the screen, so the board stays in sight on a
+  short one.
+- **The chain is a board:** one column per stage, left to right in the order of the chain. A column's head (name,
+  counts, balance bar) stays in sight while its cards scroll. The theses are cards in their stage's column; inside a
+  column wider than 840 pixels they stand two abreast. A switch filters the board by reading (for, against, neutral,
+  no reading), and one button opens or closes every card.
+- **Below the board:** the segment mix sits at the foot of the Business column; the re-examined signals and the data
+  not yet held share the last row.
+- Four columns from 1,500 pixels of width, two below that, one below 860.
 
 **The timeline:**
 - the price with report markers and outcomes (surprise, reaction);

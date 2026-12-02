@@ -256,10 +256,10 @@ of those shifts at least as strong. "Held" means 5% or fewer; "leaned" means 20%
 | M5 Named investors and politicians | neutral | context |
 | M6 A low share of short sales in daily volume precedes a better stretch | against | the stock's stretch before the report: -0.22 over 32, control 16%: leaned the stated way |
 | M7 Heavy trading with net buying before a report precedes a positive reaction | neutral | no history yet |
-| M8 A crowd already loud and bullish leaves less room for a rise | against | the report-day reaction: too few reports (0) |
+| M8 A crowd already loud and bullish leaves less room for a rise | against | the report-day reaction: too few reports (1) |
 | M9 The balance of new business, contract and legal news leans the guidance | neutral | no history yet |
 | M10 Rumors | neutral | context |
-| M11 A strong run into the report leaves less room on a beat | for | the report-day reaction: -0.06 over 70, control 67%: not beyond the control |
+| M11 A strong run into the report leaves less room on a beat | neutral | the report-day reaction: -0.06 over 70, control 67%: not beyond the control |
 
 **What the first theses say:**
 - **Three hold, and all three speak to the figure:** the chip cycle and the PC market track AMD's revenue growth, and
@@ -288,6 +288,7 @@ what the earlier test could not see. They were committed to the lab (d2483a8) be
 - **M13. The reaction to one report is partly taken back at the next.** Corrects the reaction entry of the ledger, which found no drift after a report across the market. This asks the company's own pattern from one report to the next. Measured by: the report-day move at the last report, beyond the S&P 500.
 - **W12. PC shipments in the quarter lead Client revenue.** Corrects W5, which could only use the whole revenue of Intel, HP and Dell as stand-ins. The research firms publish worldwide PC unit shipments about ten days after each quarter ends, three weeks before AMD reports; Client was 31% of AMD's 2025 revenue. Measured by: worldwide PC unit shipments of the quarter against a year earlier (IDC's figure, else Gartner's), from their press releases.
 - **M14. Heavy trading on rising days before a report precedes a positive reaction.** Corrects M7, which needs the buy and sell split of intraday trading and so has only three reports. Daily bars give a coarser reading of the same idea for the whole history: whether the heavy days were rising days. Measured by: over the 15 sessions before the report: the share of dollar volume traded on days the stock rose, less one half, weighted by how heavy the trading was against the year before.
+- **M15. Puts priced dearer than calls before a report precede a weaker reaction.** Corrects M2, which reads the size of the move options price and so cannot lean either way. The broad test asked whether option readings at the release give the direction across all companies; this asks whether AMD's own skew, set against its own past, leans its report. Measured by: the implied volatility of the put a quarter out of the money by delta less that of the matching call, for options one to three months out (else one to four weeks), on the last option snapshot before the report, against the company's own earlier values.
 
 | Thesis | Today | Record at AMD |
 |---|---|---|
@@ -300,6 +301,7 @@ what the earlier test could not see. They were committed to the lab (d2483a8) be
 | M13 The reaction to one report is partly taken back at the next | neutral | the report-day reaction: -0.17 over 69, control 15%: leaned the stated way |
 | W12 PC shipments in the quarter lead Client revenue | pending | Client revenue growth on the year: +0.49 over 13, control 33%: not beyond the control; revenue growth on the year: +0.41 over 50, control 14%: leaned the stated way; revenue against the guided midpoint: +0.68 over 24, control 4%: held |
 | M14 Heavy trading on rising days before a report precedes a positive reaction | neutral | the report-day reaction: -0.11 over 70, control 38%: not beyond the control; EPS against consensus: +0.01 over 70, control 97%: not beyond the control |
+| M15 Puts priced dearer than calls before a report precede a weaker reaction | against | the report-day reaction: +0.14 over 31, control 33%: not beyond the control; EPS against consensus: -0.04 over 31, control 90%: not beyond the control |
 
 **What round two says:**
 - **None of the corrected theses beats its control.** Two lean the stated way: customers' spending that speeds up
@@ -333,7 +335,7 @@ what the earlier test could not see. They were committed to the lab (d2483a8) be
 - **Linked companies:** TSMC's and Sony's SEC filings since 2006, their Stocktwits messages and news from
   2026-12-01, and twenty years of daily prices and volume (`docs/desk/COMPANY_OUTLOOK.md` section 7).
 
-**Today, over all 42 theses:** 14 for, 7 against, 20 neutral, 1 to do.
+**Today, over all 43 theses:** 13 for, 8 against, 21 neutral, 1 to do.
 
 **Where this leaves AMD.** What can be read ahead of an AMD report is the figure: revenue follows its industry, and
 the company's own guidance is accurate and cautious (revenue above the guided midpoint in 24 of 25 reports). What
