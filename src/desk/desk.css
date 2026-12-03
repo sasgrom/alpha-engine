@@ -3594,3 +3594,15 @@ a.desk-news-chip:hover { border-color: var(--d-accent); color: var(--d-accent-in
 .desk-quality-table td.q-none { color: var(--d-muted); }
 .desk-quality-table td.q-latest { font-weight: 620; }
 .desk-quality-note { margin: 10px 0 0; font-size: 11.5px; line-height: 1.45; }
+
+/* large displays (owner, 2026-12-02): stat tiles keep a tile's width instead of stretching across the page, and two
+   cards that read together sit side by side (the company page's news and filings) */
+@media (min-width: 1181px) {
+  .desk-kpis, .desk-kpis.four, .desk-kpis.three { grid-template-columns: repeat(auto-fill, minmax(210px, 280px)); }
+  .desk-kpi { padding: 13px 16px; }
+  .desk-kpi-value { font-size: 23px; }
+}
+@media (min-width: 1500px) {
+  .desk-pair-7 { grid-column: span 7; align-self: start; }
+  .desk-pair-5 { grid-column: span 5; align-self: start; }
+}

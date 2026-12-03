@@ -77,7 +77,7 @@ export function CompanyFilings({ cik }: { cik: number }) {
   const rows = all ? matching : matching.slice(0, SHOWN);
   return (
     <Card
-      className="desk-span-12"
+      className="desk-span-12 desk-pair-5"
       title="Filings"
       subtitle={data
         ? `Annual, quarterly and current reports of the last five years · the engine's release calendar, filings to ${fmtDate(data.asOf, "medium")}`

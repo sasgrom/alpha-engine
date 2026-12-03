@@ -30,7 +30,7 @@ export function CompanyNews({ cik }: { cik: number }) {
   const since = data?.days[0];
   return (
     <Card
-      className="desk-span-12"
+      className="desk-span-12 desk-pair-7"
       title="News"
       subtitle={data
         ? `${(data.stories.length).toLocaleString("en-US")} stories since ${fmtDate(since, "medium")} from the wires, the SEC, market news and its company feeds · each story once, however many outlets carried it`
