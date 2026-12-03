@@ -2337,3 +2337,26 @@ estimates source I had made no recommendation. Design record: `docs/desk/COMPANY
 - **Scheduler** restarted to register the new job (see the restart line below, if present).
 - **Next:** populating the universe (publication-date reading of monthly series, field wording, peers from the
   sub-industry, `market_window`, the composer) after the owner's review of the templates.
+
+## 376. The S&P 500 on the Company Outlook; wide pages; Claude's desk account; four fixes (2026-12-02 night)
+
+- **Outlook for the whole S&P 500** (owner: "lets just go with that, lets see what happens"). Lab 58687c9 and d5ce60a:
+  `src/outlook/sectors/compose.py` writes `companies/sector/<TICKER>.json` for the 498 companies without a hand-written
+  file (template world theses + common layer + business theses; peers = five largest of the sub-industry);
+  `sectors/build_universe.py` exports signals and builds four at a time without the daily copy. Build changes:
+  weekly/monthly/quarterly FRED series read by publication day (vintages), `market_window` (SPY), field wording,
+  predecessor CIKs in the release calendar (ExxonMobil 34088 -> 2115436), share-count fallback, no revenue multiple
+  without revenue. Result: 495 of 498 built (to do: OKTA and P have no standard fundamentals, VYLR has no reports);
+  `scripts/build-desk-outlook.mts` now skips and lists a defective file (main 4820199): 497 served, CRM skipped (its
+  report is due 2026-12-03; the forecast's target checks fail on the report day). Not yet scheduled: the nightly
+  refresh builds only the hand-written AMD, CVX, JPM.
+- **Wide pages** (main e5a7190): `--d-max` 3400px for every page, paragraphs capped at 150ch, engine charts at 900px;
+  the Flows money map's root class is `desk-money-map` (as `desk-map` it also styled the Today/Markets treemap).
+- **Claude's local admin account** (owner's request): user `claude`, id 14, role admin, made with the app's password
+  hash; browse scripts in git-ignored `worker/.runs/local-admin/`. Password not in the repository.
+- **Fixes found browsing:** sign-out showed the old reviewer error screen and kept the account (main d985bff: the
+  account query is reset at sign-out; the screen removed, the server enforces the agreement); the insider readers'
+  SEC quarter folder was wrong for the last month of each quarter and asked for QTR5 on 2026-12-01 (lab d164671; both
+  readers start 2026-10-01, no day lost); the production build is judged by its outputs because Node 23+ on Windows
+  can abort at shutdown (main 75103e1, `scripts/build.mts`, owner's decision recorded in AGENTS.md section 5).
+- **Next:** schedule the universe refresh with a compact daily record; owner's ideas (Buffett quality rules).
