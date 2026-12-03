@@ -2360,3 +2360,20 @@ estimates source I had made no recommendation. Design record: `docs/desk/COMPANY
   readers start 2026-10-01, no day lost); the production build is judged by its outputs because Node 23+ on Windows
   can abort at shutdown (main 75103e1, `scripts/build.mts`, owner's decision recorded in AGENTS.md section 5).
 - **Next:** schedule the universe refresh with a compact daily record; owner's ideas (Buffett quality rules).
+
+## 377. The S&P 500 outlook nightly, Buffett's rules on the page and tested, large-display polish (2026-12-03 night)
+
+- **Owner:** "go on with all recommended" (nightly refresh of the 500 outlook files; a Buffett quality card; a fair test
+  of the rules; UI polish).
+- **Nightly universe refresh** (main e5e8dea, lab b15941d): job `desk-outlook-universe` 18:30, `scripts/refresh-desk-
+  outlook-universe.mts` -> `build_universe.py --workers 8 --record` -> `build-desk-outlook.mts`. The forward record of
+  version one's forecasts: `D:/research/alpha-engine/outlook/forward/<day>.jsonl` (2026-12-02: 467 companies). 112 jobs;
+  a scheduler restart to register it was waiting for an idle moment (check the "N registered jobs" log line).
+- **Buffett's quality rules on every company page** (main b6e2b44, 43f1593): `src/desk/quality.ts` (tested) and
+  `pages/company/Quality.tsx` after the financial statements. b6e2b44 was committed while the suite ran and broke the
+  colour-token test (an undefined token); 43f1593 fixed it, all tests pass.
+- **The rules tested** (lab 2a00ac9, set-up b1 before its run; `docs/engine/BUFFETT_RULES.md`): every rule beat the
+  index without financials, energy, utilities and real estate (+0.3 to +2.9 points a year, no t above 2), but the
+  stacked three beat their own sector in only 2 of 7 sectors: a technology tilt, not stock picking. Does not pay by
+  the pre-stated bar. Companies failing all three trailed by 5.1 points a year (t -1.33).
+- **Large displays** (main 8807a8a): stat tiles 210-280 px wide over 1180 px; news and filings side by side over 1500 px.

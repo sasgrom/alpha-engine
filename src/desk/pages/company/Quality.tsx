@@ -62,8 +62,10 @@ export function CompanyQuality({ cik, sector }: { cik: number; sector: string | 
         Two readings differ from the book. The ten-year earnings test reads net income ({view.earningsYears} years on record), not EPS: per-share
         figures stay as each year reported them, so a stock split would read as a collapse. The adjusted debt-to-equity adds back the buybacks of
         the years on record, not all treasury stock. "The three stacked" are net margin, long-term debt against earnings and overhead against
-        gross profit, the combination a study of these rules found most robust. Whether they pay is being tested on our own data, with the
-        companies of each date and within each sector.
+        gross profit, the combination a study of these rules found most robust. Tested on our own data (S&P 500 members of each date,
+        November 2019 to November 2026, the owner's $10M portfolio rule): the stacked three beat the index outside the four sectors by 1.5
+        points a year, but inside each sector they beat that sector in only 2 of 7; the lead came from leaning toward technology, not
+        from picking better companies within a business. Information, not a forecast.
       </p>
     </Card>
   );
