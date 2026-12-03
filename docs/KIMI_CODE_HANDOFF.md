@@ -2316,3 +2316,24 @@ estimates source I had made no recommendation. Design record: `docs/desk/COMPANY
 - **Main:** `docs/desk/SECTOR_TEMPLATES.md` (the readable form). Nothing populated, built or run.
 - **Next, after the owner's review:** the FRED series as their own collector group; publication-date reading of monthly
   series; general wording of the field theses; peers from the sub-industry; the composer; then the universe build.
+
+## 375. The sector templates' data: 35 FRED series collected, nightly job macro-fred-sector (2026-12-02)
+
+- **Owner (2026-12-02):** "lets do data collection you had proposed".
+- **Main:** `worker/lib/macro-sources.ts` `SECTOR_SERIES` (35, group "sector"; "all" still selects the 23 macro series,
+  so the daily macro refresh, the macro reports, the health check and the production lane are unchanged);
+  `fredManifestName` sends a sector fetch to `manifest-fred-sector.json`. `worker/macro-fred-fetch.mts`: when FRED's
+  vintagedates request fails with a server error for a real-time window whose observations came back, the window's
+  vintage dates are read from the observations and marked `derivedFrom: "observations"` (FRED answers 500 for a window
+  without a new vintage for the IMF commodity prices, 2018). New job `macro-fred-sector` (05:35, before the 05:40
+  outlook refresh). Tests in `fred.test.ts` and `macro-sources.test.ts`. `docs/OPERATIONS.md` regenerated (111 jobs).
+- **Collected** on D: (`macro/normalized/fred/`, raw chunks under `macro/raw/fred/`, log `macro/logs/
+  fred-sector-20261202.log`): all 35 complete, about 615,000 vintage rows. ID changes from the first list: no FRED
+  consumer price index for car insurance (CUSR0000SETE and CUUR0000SETE do not exist) -> premiums PCU5241265241261 and
+  repair costs CUSR0000SETD; SP500 is not in ALFRED -> the template reads our SPY prices. The three dropped IDs' error
+  entries were removed from the sector manifest (backup `.bak-20261202-ids`).
+- **Lab** `src/outlook/sectors/make_templates.py`: the insurers' template has the two theses; the asset managers' market
+  thesis reads SPY (`market_window`, to build at populating). `docs/desk/SECTOR_TEMPLATES.md` updated.
+- **Scheduler** restarted to register the new job (see the restart line below, if present).
+- **Next:** populating the universe (publication-date reading of monthly series, field wording, peers from the
+  sub-industry, `market_window`, the composer) after the owner's review of the templates.

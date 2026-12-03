@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MACRO_GROUP_ORDER, MACRO_SERIES, selectMacroSeries } from "./macro-sources";
+import { fredManifestName, MACRO_GROUP_ORDER, MACRO_SERIES, SECTOR_SERIES, selectMacroSeries } from "./macro-sources";
 
 describe("macro series registry", () => {
   it("registers VIXCLS as a separate volatility channel", () => {
@@ -18,5 +18,17 @@ describe("macro series registry", () => {
 
   it("registers the 3-month Treasury bill as a rates channel", () => {
     expect(selectMacroSeries(null, "dtb3")[0]).toMatchObject({ seriesId: "DTB3", group: "rates", channel: "treasury_bill_3m" });
+  });
+
+  it("keeps the sector templates' series in their own group and manifest, outside all", () => {
+    expect(SECTOR_SERIES).toHaveLength(35);
+    expect(new Set(SECTOR_SERIES.map((series) => series.seriesId)).size).toBe(35);
+    expect(SECTOR_SERIES.some((series) => MACRO_SERIES.some((macro) => macro.seriesId === series.seriesId))).toBe(false);
+    expect(selectMacroSeries("all", null)).toHaveLength(23);
+    expect(selectMacroSeries("sector", null)).toHaveLength(35);
+    expect(selectMacroSeries(null, "houst")[0]).toMatchObject({ seriesId: "HOUST", group: "sector" });
+    expect(fredManifestName(selectMacroSeries("sector", null))).toBe("manifest-fred-sector.json");
+    expect(fredManifestName(selectMacroSeries("all", null))).toBe("manifest-fred.json");
+    expect(() => fredManifestName([...selectMacroSeries("oil", null), ...selectMacroSeries(null, "HOUST")])).toThrow(/apart/);
   });
 });

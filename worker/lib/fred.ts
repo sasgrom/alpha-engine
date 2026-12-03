@@ -78,6 +78,17 @@ export function mergeVintageDates(chunks: string[][]): string[] {
 export function redactFredSecrets(value: string, apiKey: string): string {
   return value.split(apiKey).join("[redacted]").replace(/api_key=[^&\s]+/gi, "api_key=[redacted]");
 }
+/**
+ * The vintage dates of a real-time window read from its observation rows (each row carries the day its value was
+ * published). Used when FRED's vintagedates request fails for a window although its observations came back: for some
+ * series (the IMF commodity prices) FRED answers HTTP 500 for a window without any new vintage instead of an empty list.
+ */
+export function vintageDatesFromObservations(observations: FredObservation[], start: string, end: string): string[] {
+  return [...new Set(observations.map((row) => row.realtime_start).filter((day) => day >= start && day <= end))].sort();
+}
+export function isServerError(error: unknown): boolean {
+  return error instanceof Error && /FRED HTTP 5\d\d/.test(error.message);
+}
 export function isEmptyVintageError(error: unknown): boolean {
   return error instanceof Error && error.message.includes("No vintage dates exist for the specified real-time period");
 }

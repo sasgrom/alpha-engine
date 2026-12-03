@@ -3,8 +3,8 @@ import "dotenv/config";
 import { setTimeout as sleep } from "node:timers/promises";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
-import { MACRO_RESEARCH_START, realtimeResearchStart, selectMacroSeries, type MacroGroup, type MacroSeriesDefinition } from "./lib/macro-sources";
-import { dedupeFredObservations, fetchFredText, fetchFredTextRetrying, isEmptyVintageError, mergeVintageDates, normalizeFredObservations, openEndedRealtimeChunks, sha256Text, type FredObservation, type FredSeriesMetadata, type NormalizedMacroPoint } from "./lib/fred";
+import { fredManifestName, MACRO_RESEARCH_START, realtimeResearchStart, selectMacroSeries, type MacroGroup, type MacroSeriesDefinition } from "./lib/macro-sources";
+import { dedupeFredObservations, fetchFredText, fetchFredTextRetrying, isEmptyVintageError, isServerError, mergeVintageDates, vintageDatesFromObservations, normalizeFredObservations, openEndedRealtimeChunks, sha256Text, type FredObservation, type FredSeriesMetadata, type NormalizedMacroPoint } from "./lib/fred";
 import { prepareMacroRoot, writeTextAtomic } from "./lib/macro-io";
 import { writeJsonAtomic } from "./lib/json-file";
 import { startProgress } from "./lib/progress";
@@ -41,7 +41,8 @@ if (!/^\d{4}-\d{2}-\d{2}$/.test(from) || !/^\d{4}-\d{2}-\d{2}$/.test(to)) throw 
 if (from < MACRO_RESEARCH_START) throw new Error(`--from must be ${MACRO_RESEARCH_START} or later; pre-2000 history is outside the Alpha Engine research window.`);
 const selected = selectMacroSeries(group, series);
 const root = prepareMacroRoot(outRoot);
-const manifestPath = path.join(root, "manifest-fred.json");
+// the sector group (the Company Outlook's sector templates) keeps its own manifest
+const manifestPath = path.join(root, fredManifestName(selected));
 const previous: FredManifest = existsSync(manifestPath)
   ? JSON.parse(readFileSync(manifestPath, "utf8")) as FredManifest
   : { schemaVersion: 1, generatedAt: "", researchSince: MACRO_RESEARCH_START, entries: [] };
@@ -127,13 +128,22 @@ for (const [index, definition] of selected.entries()) {
               sort_order: "asc",
               limit: "100000",
             });
-            rawVintageDates = await fetchLimited("series/vintagedates", {
-              series_id: definition.seriesId,
-              realtime_start: chunk.start,
-              realtime_end: chunk.end,
-              sort_order: "asc",
-              limit: "10000",
-            });
+            try {
+              rawVintageDates = await fetchLimited("series/vintagedates", {
+                series_id: definition.seriesId,
+                realtime_start: chunk.start,
+                realtime_end: chunk.end,
+                sort_order: "asc",
+                limit: "10000",
+              });
+            } catch (vintageError) {
+              // FRED answers 500 for a window without a new vintage for some series (the IMF commodity prices, 2018):
+              // the window's observations came back, so its vintage dates are read from them and marked as derived
+              if (!isServerError(vintageError)) throw vintageError;
+              const rows = (JSON.parse(rawObservations) as { observations?: FredObservation[] }).observations ?? [];
+              rawVintageDates = JSON.stringify({ derivedFrom: "observations", reason: "FRED vintagedates answered a server error after two retries", vintage_dates: vintageDatesFromObservations(rows, chunk.start, chunk.end) });
+              prog.log(`${definition.seriesId}: vintage dates of ${chunk.start}…${chunk.end} read from the observations (FRED's vintagedates failed)`);
+            }
           } catch (error) {
             if (isEmptyVintageError(error)) {
               const range = `${chunk.start}…${chunk.end}`;

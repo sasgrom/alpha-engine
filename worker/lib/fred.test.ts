@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { dedupeFredObservations, fetchFredText, fetchFredTextRetrying, isEmptyVintageError, isTransientFredError, mergeVintageDates, normalizeFredObservations, openEndedRealtimeChunks, realtimeChunks, redactFredSecrets, type FredSeriesMetadata } from "./fred";
+import { isServerError, vintageDatesFromObservations } from "./fred";
 import { realtimeResearchStart, selectMacroSeries } from "./macro-sources";
 
 const metadata: FredSeriesMetadata = { id: "GDP", title: "GDP", frequency: "Quarterly", units: "Billions", seasonal_adjustment: "SAAR", last_updated: "2026-10-30" };
@@ -125,5 +126,24 @@ describe("FRED vintage normalization", () => {
     expect(selectMacroSeries(null, null).every((series) => series.group === "rates")).toBe(true);
     expect(selectMacroSeries("oil", null).map((series) => series.seriesId)).toEqual(["DCOILWTICO", "DCOILBRENTEU"]);
     expect(selectMacroSeries("all", null).length).toBeGreaterThan(15);
+  });
+});
+
+describe("vintage dates read from the observations", () => {
+  it("takes the publication days inside the window, once each, in order", () => {
+    const rows = [
+      { realtime_start: "2017-07-12", date: "2017-05-01", value: "5.6" },
+      { realtime_start: "2018-03-05", date: "2018-01-01", value: "7.1" },
+      { realtime_start: "2018-03-05", date: "2018-02-01", value: "7.0" },
+      { realtime_start: "2018-01-08", date: "2017-12-01", value: "6.9" },
+    ];
+    expect(vintageDatesFromObservations(rows, "2018-01-01", "2018-12-31")).toEqual(["2018-01-08", "2018-03-05"]);
+    expect(vintageDatesFromObservations(rows.slice(0, 1), "2018-01-01", "2018-12-31")).toEqual([]);
+  });
+
+  it("recognizes FRED's server errors only", () => {
+    expect(isServerError(new Error('FRED HTTP 500: {"error_code":500}'))).toBe(true);
+    expect(isServerError(new Error("FRED HTTP 400: Bad Request"))).toBe(false);
+    expect(isServerError("FRED HTTP 500")).toBe(false);
   });
 });

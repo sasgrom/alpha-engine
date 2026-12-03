@@ -363,6 +363,12 @@ export const OPERATION_JOBS: OperationJob[] = [
     destination: "Normalized vintage rows automatically pushed through macroPoints after exit-ok; raw FRED chunks stay local.", requirements: ["network", "driveD"], notes: "Daily since 2026-11-24 (it ran on Sundays only, so yields, VIX and credit spreads were up to a week old); the job keeps its old id. The full-vintage refresh preserves sourceHash and realtimeStart/End. Conflicting vintages are rejected with reasons rather than overwritten. Request spacing remains capped at 100 requests per minute.",
   }),
   job({
+    id: "macro-fred-sector", name: "FRED series of the sector templates", group: "research", mode: "scheduled", cron: "35 5 * * *", defaultEnabled: true, dependsOn: [],
+    ...npx("worker/macro-fred-fetch.mts", ["--group", "sector"]), purpose: "Refresh the FRED series that the Company Outlook's sector templates read (energy and commodity prices, production, orders, housing, retail, prices, credit), with every vintage and its publication day.",
+    input: "FRED/ALFRED API with the configured server-side key, and the existing D:-only macro archive.", output: "Raw chunks, normalized vintage rows under normalized/fred/ and manifest-fred-sector.json from 2000 onward.",
+    destination: "Local D: archive only, read by the lab's outlook builds; no production write and no database write.", requirements: ["network", "driveD"], notes: "Owner, 2026-12-02: collect the data of the sector templates (lab src/outlook/sectors/templates.json, docs/desk/SECTOR_TEMPLATES.md). Its own group and manifest: the macro refresh, the macro reports, the health check and the production lane keep their 23 series. Runs before the 05:40 outlook refresh in the scheduler's queue. A series that fails is recorded as an error in its manifest and the others go on.",
+  }),
+  job({
     id: "desk-macro", name: "Desk macro card", group: "research", mode: "scheduled", cron: null, defaultEnabled: true, dependsOn: ["macro-fred-weekly"],
     ...npx("scripts/build-desk-macro.mts"), purpose: "Write the Today page's macro card from the macro archive: the newest published value of each of its eight FRED series.",
     input: "On D:, manifest-fred.json and the normalized vintage files of the card's series.", output: "worker/.runs/desk-macro.json.",

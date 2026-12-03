@@ -32,7 +32,7 @@ Sub-industries: Integrated Oil & Gas, Oil & Gas Exploration & Production.
 |---|---|---|---|
 | Oil prices set the quarter's revenue | FRED DCOILBRENTEU, quarter average on a year earlier | up | revYoy, surprise |
 | Oil's move from the quarter before carries into the quarter | FRED DCOILWTICO, quarter average on the quarter before | up | revQoq, surprise |
-| Natural gas prices set the gas revenue | FRED DHHNGSP, quarter average on a year earlier *(to add)* | up | revYoy, surprise |
+| Natural gas prices set the gas revenue | FRED DHHNGSP, quarter average on a year earlier | up | revYoy, surprise |
 | Oil's move between reports moves the stock | FRED DCOILBRENTEU, its move between reports against the stock's | up | before |
 | The peers' revenue shows the industry's quarter | revenue of the sub-industry's largest companies, on a year earlier | up | revYoy, surprise |
 | The peers' report-day moves lean the reaction | report-day moves of the sub-industry's largest companies | up | reaction |
@@ -45,8 +45,8 @@ Sub-industries: Oil & Gas Refining & Marketing.
 
 | World thesis | Measured by | Direction | Speaks to |
 |---|---|---|---|
-| Gasoline prices set the refined product revenue | FRED DGASNYH, quarter average on a year earlier *(to add)* | up | revYoy, surprise |
-| Distillate prices set the refined product revenue | FRED DHOILNYH, quarter average on a year earlier *(to add)* | up | revYoy, surprise |
+| Gasoline prices set the refined product revenue | FRED DGASNYH, quarter average on a year earlier | up | revYoy, surprise |
+| Distillate prices set the refined product revenue | FRED DHOILNYH, quarter average on a year earlier | up | revYoy, surprise |
 | Crude is the refiner's cost | FRED DCOILWTICO, quarter average on a year earlier | down | surprise |
 | The peers' revenue shows the industry's quarter | revenue of the sub-industry's largest companies, on a year earlier | up | revYoy, surprise |
 | The peers' report-day moves lean the reaction | report-day moves of the sub-industry's largest companies | up | reaction |
@@ -59,7 +59,7 @@ Sub-industries: Oil & Gas Storage & Transportation.
 
 | World thesis | Measured by | Direction | Speaks to |
 |---|---|---|---|
-| Gas prices drive the volumes shipped | FRED DHHNGSP, quarter average on a year earlier *(to add)* | up | revYoy, surprise |
+| Gas prices drive the volumes shipped | FRED DHHNGSP, quarter average on a year earlier | up | revYoy, surprise |
 | Long yields weigh on income stocks between reports | FRED DGS10, its move between reports against the stock's | down | before |
 | The peers' revenue shows the industry's quarter | revenue of the sub-industry's largest companies, on a year earlier | up | revYoy, surprise |
 
@@ -85,8 +85,8 @@ Sub-industries: Commodity Chemicals, Industrial Gases, Specialty Chemicals.
 
 | World thesis | Measured by | Direction | Speaks to |
 |---|---|---|---|
-| Industrial production sets the demand for chemicals | FRED INDPRO, quarter average on a year earlier *(to add)* | up | revYoy, surprise |
-| Natural gas is the feedstock and energy cost | FRED DHHNGSP, quarter average on a year earlier *(to add)* | down | surprise |
+| Industrial production sets the demand for chemicals | FRED INDPRO, quarter average on a year earlier | up | revYoy, surprise |
+| Natural gas is the feedstock and energy cost | FRED DHHNGSP, quarter average on a year earlier | down | surprise |
 | A strong dollar shrinks foreign sales in dollars | FRED DTWEXBGS, quarter average on a year earlier | down | revYoy |
 | The peers' revenue shows the industry's quarter | revenue of the sub-industry's largest companies, on a year earlier | up | revYoy, surprise |
 
@@ -98,8 +98,8 @@ Sub-industries: Copper, Gold, Steel.
 
 | World thesis | Measured by | Direction | Speaks to |
 |---|---|---|---|
-| The metal's price sets the revenue (copper) | FRED PCOPPUSDM, quarter average on a year earlier *(to add)* | up | revYoy, surprise |
-| Steel prices set the revenue (steel) | FRED WPU101, quarter average on a year earlier *(to add)* | up | revYoy, surprise |
+| The metal's price sets the revenue (copper) | FRED PCOPPUSDM, quarter average on a year earlier | up | revYoy, surprise |
+| Steel prices set the revenue (steel) | FRED WPU101, quarter average on a year earlier | up | revYoy, surprise |
 | The gold price sets the revenue (gold) | a gold price series *(no source yet)* | — | — |
 | The peers' revenue shows the industry's quarter | revenue of the sub-industry's largest companies, on a year earlier | up | revYoy, surprise |
 
@@ -111,8 +111,8 @@ Sub-industries: Metal, Glass & Plastic Containers, Paper & Plastic Packaging Pro
 
 | World thesis | Measured by | Direction | Speaks to |
 |---|---|---|---|
-| Retail sales drive packaging volumes | FRED RSAFS, quarter average on a year earlier *(to add)* | up | revYoy, surprise |
-| Paperboard prices set the revenue | FRED WPU0913, quarter average on a year earlier *(to add)* | up | revYoy, surprise |
+| Retail sales drive packaging volumes | FRED RSAFS, quarter average on a year earlier | up | revYoy, surprise |
+| Paperboard prices set the revenue | FRED WPU0913, quarter average on a year earlier | up | revYoy, surprise |
 | The peers' revenue shows the industry's quarter | revenue of the sub-industry's largest companies, on a year earlier | up | revYoy, surprise |
 
 Business theses added: inventory growing faster than sales precedes discounting (inventory against revenue).
@@ -123,8 +123,8 @@ Sub-industries: Construction Materials.
 
 | World thesis | Measured by | Direction | Speaks to |
 |---|---|---|---|
-| Construction spending drives aggregates and cement | FRED TTLCONS, quarter average on a year earlier *(to add)* | up | revYoy, surprise |
-| Housing starts drive residential demand | FRED HOUST, quarter average on a year earlier *(to add)* | up | revYoy, surprise |
+| Construction spending drives aggregates and cement | FRED TTLCONS, quarter average on a year earlier | up | revYoy, surprise |
+| Housing starts drive residential demand | FRED HOUST, quarter average on a year earlier | up | revYoy, surprise |
 | The peers' revenue shows the industry's quarter | revenue of the sub-industry's largest companies, on a year earlier | up | revYoy, surprise |
 
 ### Fertilizers and agricultural chemicals (2 companies; `materials_agriculture`)
@@ -133,8 +133,8 @@ Sub-industries: Fertilizers & Agricultural Chemicals.
 
 | World thesis | Measured by | Direction | Speaks to |
 |---|---|---|---|
-| Crop prices set farmers' spending on fertilizer | FRED PMAIZMTUSDM, quarter average on a year earlier *(to add)* | up | revYoy, surprise |
-| Natural gas is the cost of nitrogen fertilizer | FRED DHHNGSP, quarter average on a year earlier *(to add)* | down | surprise |
+| Crop prices set farmers' spending on fertilizer | FRED PMAIZMTUSDM, quarter average on a year earlier | up | revYoy, surprise |
+| Natural gas is the cost of nitrogen fertilizer | FRED DHHNGSP, quarter average on a year earlier | down | surprise |
 | The peers' revenue shows the industry's quarter | revenue of the sub-industry's largest companies, on a year earlier | up | revYoy, surprise |
 
 Business theses added: inventory growing faster than sales precedes discounting (inventory against revenue).
@@ -147,7 +147,7 @@ Sub-industries: Aerospace & Defense.
 
 | World thesis | Measured by | Direction | Speaks to |
 |---|---|---|---|
-| Defense spending sets defense revenue | FRED FDEFX, quarter average on a year earlier *(to add)* | up | revYoy, surprise |
+| Defense spending sets defense revenue | FRED FDEFX, quarter average on a year earlier | up | revYoy, surprise |
 | The airlines' revenue leads commercial aircraft and parts | revenue of named companies, on a year earlier | up | revYoy |
 | The peers' revenue shows the industry's quarter | revenue of the sub-industry's largest companies, on a year earlier | up | revYoy, surprise |
 | The peers' report-day moves lean the reaction | report-day moves of the sub-industry's largest companies | up | reaction |
@@ -160,9 +160,9 @@ Sub-industries: Agricultural & Farm Machinery, Construction Machinery & Heavy Tr
 
 | World thesis | Measured by | Direction | Speaks to |
 |---|---|---|---|
-| Orders for capital goods lead machinery revenue | FRED NEWORDER, quarter average on a year earlier *(to add)* | up | revYoy, surprise |
-| Industrial production sets the demand for equipment | FRED INDPRO, quarter average on a year earlier *(to add)* | up | revYoy, surprise |
-| Capacity use leads investment | FRED TCU, quarter average on a year earlier (difference) *(to add)* | up | revYoy, surprise |
+| Orders for capital goods lead machinery revenue | FRED NEWORDER, quarter average on a year earlier | up | revYoy, surprise |
+| Industrial production sets the demand for equipment | FRED INDPRO, quarter average on a year earlier | up | revYoy, surprise |
+| Capacity use leads investment | FRED TCU, quarter average on a year earlier (difference) | up | revYoy, surprise |
 | The peers' revenue shows the industry's quarter | revenue of the sub-industry's largest companies, on a year earlier | up | revYoy, surprise |
 | The peers' report-day moves lean the reaction | report-day moves of the sub-industry's largest companies | up | reaction |
 
@@ -174,8 +174,8 @@ Sub-industries: Building Products, Construction & Engineering.
 
 | World thesis | Measured by | Direction | Speaks to |
 |---|---|---|---|
-| Housing starts drive building products | FRED HOUST, quarter average on a year earlier *(to add)* | up | revYoy, surprise |
-| Non-residential construction drives the contractors | FRED TLNRESCONS, quarter average on a year earlier *(to add)* | up | revYoy, surprise |
+| Housing starts drive building products | FRED HOUST, quarter average on a year earlier | up | revYoy, surprise |
+| Non-residential construction drives the contractors | FRED TLNRESCONS, quarter average on a year earlier | up | revYoy, surprise |
 | Mortgage rates move housing-linked stocks between reports | FRED MORTGAGE30US, its move between reports against the stock's | down | before |
 | The peers' revenue shows the industry's quarter | revenue of the sub-industry's largest companies, on a year earlier | up | revYoy, surprise |
 
@@ -187,9 +187,9 @@ Sub-industries: Air Freight & Logistics, Cargo Ground Transportation, Passenger 
 
 | World thesis | Measured by | Direction | Speaks to |
 |---|---|---|---|
-| Freight shipments set the volumes | FRED FRGSHPUSM649NCIS, quarter average on a year earlier *(to add)* | up | revYoy, surprise |
-| Industrial production fills the trains and trucks | FRED INDPRO, quarter average on a year earlier *(to add)* | up | revYoy, surprise |
-| Diesel is the carriers' fuel cost | FRED DHOILNYH, quarter average on a year earlier *(to add)* | down | surprise |
+| Freight shipments set the volumes | FRED FRGSHPUSM649NCIS, quarter average on a year earlier | up | revYoy, surprise |
+| Industrial production fills the trains and trucks | FRED INDPRO, quarter average on a year earlier | up | revYoy, surprise |
+| Diesel is the carriers' fuel cost | FRED DHOILNYH, quarter average on a year earlier | down | surprise |
 | The peers' revenue shows the industry's quarter | revenue of the sub-industry's largest companies, on a year earlier | up | revYoy, surprise |
 | The peers' report-day moves lean the reaction | report-day moves of the sub-industry's largest companies | up | reaction |
 
@@ -199,9 +199,9 @@ Sub-industries: Passenger Airlines.
 
 | World thesis | Measured by | Direction | Speaks to |
 |---|---|---|---|
-| Jet fuel is the largest cost after labor | FRED DJFUELUSGULF, quarter average on a year earlier *(to add)* | down | surprise |
-| Passenger traffic sets the revenue | FRED AIRRPMTSID11, quarter average on a year earlier *(to add)* | up | revYoy, surprise |
-| Consumer confidence leads leisure travel | FRED UMCSENT, quarter average on a year earlier (difference) *(to add)* | up | revYoy, surprise |
+| Jet fuel is the largest cost after labor | FRED DJFUELUSGULF, quarter average on a year earlier | down | surprise |
+| Passenger traffic sets the revenue | FRED AIRRPMTSID11, quarter average on a year earlier | up | revYoy, surprise |
+| Consumer confidence leads leisure travel | FRED UMCSENT, quarter average on a year earlier (difference) | up | revYoy, surprise |
 | The peers' revenue shows the industry's quarter | revenue of the sub-industry's largest companies, on a year earlier | up | revYoy, surprise |
 | The peers' report-day moves lean the reaction | report-day moves of the sub-industry's largest companies | up | reaction |
 
@@ -212,8 +212,8 @@ Sub-industries: Data Processing & Outsourced Services, Diversified Support Servi
 | World thesis | Measured by | Direction | Speaks to |
 |---|---|---|---|
 | Hiring sets the demand for staffing and services | FRED PAYEMS, quarter average on a year earlier | up | revYoy, surprise |
-| Temporary help employment is staffing revenue | FRED TEMPHELPS, quarter average on a year earlier *(to add)* | up | revYoy, surprise |
-| Industrial production drives the distributors | FRED INDPRO, quarter average on a year earlier *(to add)* | up | revYoy, surprise |
+| Temporary help employment is staffing revenue | FRED TEMPHELPS, quarter average on a year earlier | up | revYoy, surprise |
+| Industrial production drives the distributors | FRED INDPRO, quarter average on a year earlier | up | revYoy, surprise |
 | The peers' revenue shows the industry's quarter | revenue of the sub-industry's largest companies, on a year earlier | up | revYoy, surprise |
 
 Business theses added: receivables growing faster than sales precede a weaker quarter (acctRec against revenue).
@@ -226,7 +226,7 @@ Sub-industries: Automobile Manufacturers, Automotive Parts & Equipment, Automoti
 
 | World thesis | Measured by | Direction | Speaks to |
 |---|---|---|---|
-| Vehicle sales set the revenue | FRED TOTALSA, quarter average on a year earlier *(to add)* | up | revYoy, surprise |
+| Vehicle sales set the revenue | FRED TOTALSA, quarter average on a year earlier | up | revYoy, surprise |
 | Short rates set car loan costs | FRED DGS2, its move between reports against the stock's | down | before |
 | The peers' revenue shows the industry's quarter | revenue of the sub-industry's largest companies, on a year earlier | up | revYoy, surprise |
 | The peers' report-day moves lean the reaction | report-day moves of the sub-industry's largest companies | up | reaction |
@@ -239,8 +239,8 @@ Sub-industries: Home Improvement Retail, Homebuilding, Homefurnishing Retail.
 
 | World thesis | Measured by | Direction | Speaks to |
 |---|---|---|---|
-| Housing starts set the builders' volume | FRED HOUST, quarter average on a year earlier *(to add)* | up | revYoy, surprise |
-| New home sales lead the builders' revenue | FRED HSN1F, quarter average on a year earlier *(to add)* | up | revYoy, surprise |
+| Housing starts set the builders' volume | FRED HOUST, quarter average on a year earlier | up | revYoy, surprise |
+| New home sales lead the builders' revenue | FRED HSN1F, quarter average on a year earlier | up | revYoy, surprise |
 | Mortgage rates move the stocks between reports | FRED MORTGAGE30US, its move between reports against the stock's | down | before |
 | The peers' revenue shows the industry's quarter | revenue of the sub-industry's largest companies, on a year earlier | up | revYoy, surprise |
 | The peers' report-day moves lean the reaction | report-day moves of the sub-industry's largest companies | up | reaction |
@@ -253,9 +253,9 @@ Sub-industries: Apparel Retail, Apparel, Accessories & Luxury Goods, Broadline R
 
 | World thesis | Measured by | Direction | Speaks to |
 |---|---|---|---|
-| Retail sales set the revenue | FRED RSAFS, quarter average on a year earlier *(to add)* | up | revYoy, surprise |
-| Consumer confidence leads discretionary spending | FRED UMCSENT, quarter average on a year earlier (difference) *(to add)* | up | revYoy, surprise |
-| Online's share of retail moves sales between channels | FRED ECOMPCTSA, quarter average on a year earlier (difference) *(to add)* | up | revYoy, surprise |
+| Retail sales set the revenue | FRED RSAFS, quarter average on a year earlier | up | revYoy, surprise |
+| Consumer confidence leads discretionary spending | FRED UMCSENT, quarter average on a year earlier (difference) | up | revYoy, surprise |
+| Online's share of retail moves sales between channels | FRED ECOMPCTSA, quarter average on a year earlier (difference) | up | revYoy, surprise |
 | The peers' revenue shows the industry's quarter | revenue of the sub-industry's largest companies, on a year earlier | up | revYoy, surprise |
 | The peers' report-day moves lean the reaction | report-day moves of the sub-industry's largest companies | up | reaction |
 
@@ -267,9 +267,9 @@ Sub-industries: Casinos & Gaming, Hotels, Resorts & Cruise Lines, Restaurants, S
 
 | World thesis | Measured by | Direction | Speaks to |
 |---|---|---|---|
-| Spending at restaurants and bars | FRED RSFSDP, quarter average on a year earlier *(to add)* | up | revYoy, surprise |
-| Consumer confidence leads travel and leisure | FRED UMCSENT, quarter average on a year earlier (difference) *(to add)* | up | revYoy, surprise |
-| Gasoline prices take money from leisure | FRED DGASNYH, quarter average on a year earlier *(to add)* | down | surprise |
+| Spending at restaurants and bars | FRED RSFSDP, quarter average on a year earlier | up | revYoy, surprise |
+| Consumer confidence leads travel and leisure | FRED UMCSENT, quarter average on a year earlier (difference) | up | revYoy, surprise |
+| Gasoline prices take money from leisure | FRED DGASNYH, quarter average on a year earlier | down | surprise |
 | The peers' revenue shows the industry's quarter | revenue of the sub-industry's largest companies, on a year earlier | up | revYoy, surprise |
 | The peers' report-day moves lean the reaction | report-day moves of the sub-industry's largest companies | up | reaction |
 
@@ -281,8 +281,8 @@ Sub-industries: Agricultural Products & Services, Distillers & Vintners, Househo
 
 | World thesis | Measured by | Direction | Speaks to |
 |---|---|---|---|
-| Food prices are the pricing power | FRED CUSR0000SAF11, quarter average on a year earlier *(to add)* | up | revYoy, surprise |
-| Crop prices are the input cost | FRED PMAIZMTUSDM, quarter average on a year earlier *(to add)* | down | surprise |
+| Food prices are the pricing power | FRED CUSR0000SAF11, quarter average on a year earlier | up | revYoy, surprise |
+| Crop prices are the input cost | FRED PMAIZMTUSDM, quarter average on a year earlier | down | surprise |
 | A strong dollar shrinks foreign sales in dollars | FRED DTWEXBGS, quarter average on a year earlier | down | revYoy |
 | The peers' revenue shows the industry's quarter | revenue of the sub-industry's largest companies, on a year earlier | up | revYoy, surprise |
 
@@ -294,8 +294,8 @@ Sub-industries: Consumer Staples Merchandise Retail, Food Distributors, Food Ret
 
 | World thesis | Measured by | Direction | Speaks to |
 |---|---|---|---|
-| Grocery store sales set the revenue | FRED RSGCS, quarter average on a year earlier *(to add)* | up | revYoy, surprise |
-| Food inflation lifts the ticket | FRED CUSR0000SAF11, quarter average on a year earlier *(to add)* | up | revYoy, surprise |
+| Grocery store sales set the revenue | FRED RSGCS, quarter average on a year earlier | up | revYoy, surprise |
+| Food inflation lifts the ticket | FRED CUSR0000SAF11, quarter average on a year earlier | up | revYoy, surprise |
 | The peers' revenue shows the industry's quarter | revenue of the sub-industry's largest companies, on a year earlier | up | revYoy, surprise |
 
 Business theses added: inventory growing faster than sales precedes discounting (inventory against revenue).
@@ -321,7 +321,7 @@ Sub-industries: Health Care Equipment, Health Care Supplies.
 
 | World thesis | Measured by | Direction | Speaks to |
 |---|---|---|---|
-| Medical care prices | FRED CPIMEDSL, quarter average on a year earlier *(to add)* | up | revYoy, surprise |
+| Medical care prices | FRED CPIMEDSL, quarter average on a year earlier | up | revYoy, surprise |
 | Procedure volumes | hospital procedure volumes *(no source yet)* | — | — |
 | The peers' revenue shows the industry's quarter | revenue of the sub-industry's largest companies, on a year earlier | up | revYoy, surprise |
 | The peers' report-day moves lean the reaction | report-day moves of the sub-industry's largest companies | up | reaction |
@@ -334,7 +334,7 @@ Sub-industries: Health Care Distributors, Health Care Facilities, Health Care Se
 
 | World thesis | Measured by | Direction | Speaks to |
 |---|---|---|---|
-| Medical cost trend | FRED CPIMEDSL, quarter average on a year earlier *(to add)* | up | revYoy, surprise |
+| Medical cost trend | FRED CPIMEDSL, quarter average on a year earlier | up | revYoy, surprise |
 | Employment carries health coverage | FRED UNRATE, quarter average on a year earlier (difference) | down | revYoy, surprise |
 | The peers' revenue shows the industry's quarter | revenue of the sub-industry's largest companies, on a year earlier | up | revYoy, surprise |
 | The peers' report-day moves lean the reaction | report-day moves of the sub-industry's largest companies | up | reaction |
@@ -364,7 +364,7 @@ Sub-industries: Diversified Banks, Regional Banks.
 | Higher short rates lift net interest income | FRED DFF, quarter average on a year earlier (difference) | up | revYoy, surprise |
 | A steeper yield curve widens the lending margin | FRED T10Y2Y, quarter average on the quarter before (difference) | up | revQoq, surprise |
 | Credit stress raises provisions | FRED BAMLH0A0HYM2, quarter average on a year earlier (difference) | down | surprise |
-| Loan growth of US banks | FRED TOTLL, quarter average on a year earlier *(to add)* | up | revYoy, surprise |
+| Loan growth of US banks | FRED TOTLL, quarter average on a year earlier | up | revYoy, surprise |
 | Rising long yields lift bank stocks between reports | FRED DGS10, its move between reports against the stock's | up | before |
 | The peers' revenue shows the industry's quarter | revenue of the sub-industry's largest companies, on a year earlier | up | revYoy, surprise |
 
@@ -377,7 +377,7 @@ Sub-industries: Asset Management & Custody Banks, Financial Exchanges & Data, In
 | World thesis | Measured by | Direction | Speaks to |
 |---|---|---|---|
 | Market volatility lifts trading revenue | FRED VIXCLS, quarter average on a year earlier | up | revYoy, surprise |
-| The stock market's level sets fees on assets | FRED SP500, its move between reports against the stock's *(to add)* | up | before |
+| The stock market's move sets fees on assets | spy-prices | up | before |
 | Credit spreads move issuance and fees | FRED BAMLC0A0CM, quarter average on a year earlier (difference) | down | surprise |
 | The peers' revenue shows the industry's quarter | revenue of the sub-industry's largest companies, on a year earlier | up | revYoy, surprise |
 | The peers' report-day moves lean the reaction | report-day moves of the sub-industry's largest companies | up | reaction |
@@ -389,7 +389,8 @@ Sub-industries: Insurance Brokers, Life & Health Insurance, Multi-line Insurance
 | World thesis | Measured by | Direction | Speaks to |
 |---|---|---|---|
 | Long yields lift investment income | FRED DGS10, its move between reports against the stock's | up | before |
-| Car repair and replacement costs raise claims | FRED CUSR0000SETE, quarter average on a year earlier *(to add)* | up | revYoy, surprise |
+| Higher auto premiums lift revenue | FRED PCU5241265241261, quarter average on a year earlier | up | revYoy, surprise |
+| Car repair costs raise claims | FRED CUSR0000SETD, quarter average on a year earlier | down | surprise |
 | Catastrophe losses | catastrophe loss estimates *(no source yet)* | — | — |
 | The peers' revenue shows the industry's quarter | revenue of the sub-industry's largest companies, on a year earlier | up | revYoy, surprise |
 
@@ -399,9 +400,9 @@ Sub-industries: Consumer Finance, Transaction & Payment Processing Services.
 
 | World thesis | Measured by | Direction | Speaks to |
 |---|---|---|---|
-| Spending volumes set payment revenue | FRED RSAFS, quarter average on a year earlier *(to add)* | up | revYoy, surprise |
-| Consumer credit growth | FRED TOTALSL, quarter average on a year earlier *(to add)* | up | revYoy, surprise |
-| Card delinquencies raise losses | FRED DRCCLACBS, quarter average on a year earlier (difference) *(to add)* | down | surprise |
+| Spending volumes set payment revenue | FRED RSAFS, quarter average on a year earlier | up | revYoy, surprise |
+| Consumer credit growth | FRED TOTALSL, quarter average on a year earlier | up | revYoy, surprise |
+| Card delinquencies raise losses | FRED DRCCLACBS, quarter average on a year earlier (difference) | down | surprise |
 | The peers' revenue shows the industry's quarter | revenue of the sub-industry's largest companies, on a year earlier | up | revYoy, surprise |
 | The peers' report-day moves lean the reaction | report-day moves of the sub-industry's largest companies | up | reaction |
 
@@ -417,7 +418,7 @@ Sub-industries: Semiconductor Materials & Equipment, Semiconductors.
 |---|---|---|---|
 | The hyperscalers' capital spending buys data-center chips | capex of named companies, on a year earlier | up | revYoy, surprise |
 | The foundry's monthly sales show the quarter early | TSMC's monthly sales (held) | up | revYoy, surprise |
-| US chip output | FRED IPG3344S, quarter average on a year earlier *(to add)* | up | revYoy, surprise |
+| US chip output | FRED IPG3344S, quarter average on a year earlier | up | revYoy, surprise |
 | Export rules on advanced chips | Federal Register export rules (held) | down | before |
 | The peers' revenue shows the industry's quarter | revenue of the sub-industry's largest companies, on a year earlier | up | revYoy, surprise |
 | The peers' report-day moves lean the reaction | report-day moves of the sub-industry's largest companies | up | reaction |
@@ -459,8 +460,8 @@ Sub-industries: Advertising, Broadcasting, Interactive Home Entertainment, Inter
 
 | World thesis | Measured by | Direction | Speaks to |
 |---|---|---|---|
-| Retail sales lead advertising budgets | FRED RSAFS, quarter average on a year earlier *(to add)* | up | revYoy, surprise |
-| Consumer confidence leads entertainment spending | FRED UMCSENT, quarter average on a year earlier (difference) *(to add)* | up | revYoy, surprise |
+| Retail sales lead advertising budgets | FRED RSAFS, quarter average on a year earlier | up | revYoy, surprise |
+| Consumer confidence leads entertainment spending | FRED UMCSENT, quarter average on a year earlier (difference) | up | revYoy, surprise |
 | The peers' revenue shows the industry's quarter | revenue of the sub-industry's largest companies, on a year earlier | up | revYoy, surprise |
 | The peers' report-day moves lean the reaction | report-day moves of the sub-industry's largest companies | up | reaction |
 
@@ -488,8 +489,8 @@ Sub-industries: Electric Utilities, Gas Utilities, Independent Power Producers &
 | World thesis | Measured by | Direction | Speaks to |
 |---|---|---|---|
 | Long yields weigh on utilities between reports | FRED DGS10, its move between reports against the stock's | down | before |
-| Gas prices set fuel costs and power prices | FRED DHHNGSP, quarter average on a year earlier *(to add)* | down | surprise |
-| Power output | FRED IPG2211S, quarter average on a year earlier *(to add)* | up | revYoy, surprise |
+| Gas prices set fuel costs and power prices | FRED DHHNGSP, quarter average on a year earlier | down | surprise |
+| Power output | FRED IPG2211S, quarter average on a year earlier | up | revYoy, surprise |
 | Weather (heating and cooling days) | degree days *(no source yet)* | — | — |
 | The peers' revenue shows the industry's quarter | revenue of the sub-industry's largest companies, on a year earlier | up | revYoy, surprise |
 
@@ -504,7 +505,7 @@ Sub-industries: Data Center REITs, Health Care REITs, Hotel & Resort REITs, Indu
 | World thesis | Measured by | Direction | Speaks to |
 |---|---|---|---|
 | Long yields weigh on REITs between reports | FRED DGS10, its move between reports against the stock's | down | before |
-| Rents set the revenue (residential) | FRED CUSR0000SEHA, quarter average on a year earlier *(to add)* | up | revYoy, surprise |
+| Rents set the revenue (residential) | FRED CUSR0000SEHA, quarter average on a year earlier | up | revYoy, surprise |
 | Credit spreads set the cost of refinancing | FRED BAMLC0A0CM, quarter average on a year earlier (difference) | down | surprise |
 | The hyperscalers' spending fills data centers and towers (data center and tower REITs) | capex of named companies, on a year earlier | up | revYoy |
 | The peers' revenue shows the industry's quarter | revenue of the sub-industry's largest companies, on a year earlier | up | revYoy, surprise |
@@ -513,8 +514,11 @@ Business theses added: interest cost growing faster than revenue (intexp against
 
 ## What populating needs (the next step, after review)
 
-- **35 FRED series** for the existing FRED collector, as their own group so the macro reports that read the
-  current list are not changed: AIRRPMTSID11, CPIMEDSL, CUSR0000SAF11, CUSR0000SEHA, CUSR0000SETE, DGASNYH, DHHNGSP, DHOILNYH, DJFUELUSGULF, DRCCLACBS, ECOMPCTSA, FDEFX, FRGSHPUSM649NCIS, HOUST, HSN1F, INDPRO, IPG2211S, IPG3344S, NEWORDER, PCOPPUSDM, PMAIZMTUSDM, RSAFS, RSFSDP, RSGCS, SP500, TCU, TEMPHELPS, TLNRESCONS, TOTALSA, TOTALSL, TOTLL, TTLCONS, UMCSENT, WPU0913, WPU101. Each identifier is checked against FRED when it is added.
+- **Data: collected (2026-12-02).** The 35 FRED series are fetched with every vintage and its publication day by the
+  nightly job `macro-fred-sector` (05:35, before the 05:40 outlook refresh), into their own manifest
+  `manifest-fred-sector.json`. Two changes from the first list: FRED has no consumer price index for car insurance, so
+  the insurers' template reads premiums (producer prices of private passenger auto insurance) and claims cost (consumer
+  prices of vehicle repair) as two theses; the S&P 500 level comes from our SPY prices, not FRED.
 - **Reading monthly and quarterly series by publication date** in the series thesis (it reads daily market series
   by date today), with tests.
 - **General wording** for the business theses that today name one field (share count, operating expenses).
