@@ -31,15 +31,22 @@ const number = (value: unknown): number | null => {
 };
 
 /**
+ * A notice as it may be logged and stored. Alpha Vantage's daily-limit notice repeats the caller's key ("We have
+ * detected your API key as XXXX and our standard API rate limit is ..."), so the key is cut out before anything keeps
+ * the text.
+ */
+export const noticeText = (notice: string): string => notice.replace(/(API key as\s+)\S+/gi, "$1[key]").slice(0, 200);
+
+/**
  * What an answer is. Alpha Vantage answers HTTP 200 for everything: a rate limit or a premium-only notice comes as
  * {"Information": ...} or {"Note": ...}, an unknown symbol as {} or {"Error Message": ...}. The notice text is kept
- * short and never contains the key (Alpha Vantage does not echo it).
+ * short and without the key (noticeText).
  */
 export function classifyAnswer(body: unknown): Answer {
   if (!body || typeof body !== "object") throw new Error("The answer is not a JSON object");
   const doc = body as Record<string, unknown>;
   const notice = String(doc.Information ?? doc.Note ?? "");
-  if (notice) return /rate limit|requests per day|per minute|frequency|spreading out/i.test(notice) ? { kind: "limit", message: notice.slice(0, 200) } : { kind: "refused", message: notice.slice(0, 200) };
+  if (notice) return /rate limit|requests per day|per minute|frequency|spreading out/i.test(notice) ? { kind: "limit", message: noticeText(notice) } : { kind: "refused", message: noticeText(notice) };
   if (doc["Error Message"] !== undefined || Object.keys(doc).length === 0) return { kind: "empty" };
   const quarterly = doc.quarterlyEarnings;
   if (!Array.isArray(quarterly)) throw new Error("The answer has no quarterlyEarnings list");

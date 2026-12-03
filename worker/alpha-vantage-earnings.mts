@@ -61,6 +61,8 @@ if (dryRun) {
 }
 
 let requests = 0, stored = 0, empty = 0, stoppedBy: string | null = null;
+// Alpha Vantage repeats the key in its limit notice: the library cuts it by its wording, this cuts it by its value.
+const withoutKey = (text: string) => text.split(apiKey).join("[key]");
 const ask = async (symbol: string) => {
   if (requests > 0) await new Promise(resolve => setTimeout(resolve, SPACING_MS));
   requests++;
@@ -84,8 +86,8 @@ try {
     for (const symbol of entry.symbol ? [entry.symbol] : symbolsFor(company.ticker)) {
       if (requests >= limit) break outer;
       const { body, answer } = await ask(symbol);
-      if (answer.kind === "limit") { stoppedBy = `rate limit: ${answer.message}`; break outer; }
-      if (answer.kind === "refused") throw new Error(`Alpha Vantage refused ${symbol}: ${answer.message}`);
+      if (answer.kind === "limit") { stoppedBy = `rate limit: ${withoutKey(answer.message)}`; break outer; }
+      if (answer.kind === "refused") throw new Error(`Alpha Vantage refused ${symbol}: ${withoutKey(answer.message)}`);
       if (answer.kind === "empty") continue;
       if (answer.symbol && answer.symbol.toUpperCase() !== symbol) throw new Error(`Asked ${symbol}, the answer is for ${answer.symbol}; nothing was stored`);
       const dir = path.join(raw, company.ticker), file = path.join(dir, `${today}.json`);

@@ -2377,3 +2377,28 @@ estimates source I had made no recommendation. Design record: `docs/desk/COMPANY
   stacked three beat their own sector in only 2 of 7 sectors: a technology tilt, not stock picking. Does not pay by
   the pre-stated bar. Companies failing all three trailed by 5.1 points a year (t -1.33).
 - **Large displays** (main 8807a8a): stat tiles 210-280 px wide over 1180 px; news and filings side by side over 1500 px.
+
+## 378. Alpha Vantage's limit notice repeated the key into a log and the manifest: cut out; Outlook version two in planning (2026-12-03)
+
+- **Found** while asking Alpha Vantage's `EARNINGS_CALL_TRANSCRIPT` function once (answered by the daily-limit notice:
+  the estimates job had used the day's 25 requests). The notice reads "We have detected your API key as <key> and ...",
+  and `classifyAnswer` kept its first 200 characters. The run of 2026-11-25T14:40Z wrote it into
+  `estimates/alphavantage/earnings/manifest.json` (`runs[].stoppedBy`) and into
+  `worker/.runs/1795617628223-alpha-vantage-earnings.log`. Both are local and git-ignored. The `jobs` table, this
+  handoff, the bridge and every tracked file were counted: none holds it.
+- **Fix (this commit):** `noticeText` in `worker/lib/alpha-vantage-earnings.ts` cuts the key by the notice's wording,
+  the worker also cuts it by its value, and a test holds both. In the two stored copies the key was replaced by
+  `[key]` (one occurrence each, none left). Rotating the key is the owner's decision.
+- **Gates:** `npm run check`, 2,046 tests, `npm run build`, `git diff --check` pass.
+- **Outlook version two: planning only, nothing built.** The owner's decisions so far: one company (AMD); a
+  frontier-model analyst as a second opinion beside version one, run by a Claude Code agent (no API), on demand later;
+  it sees every signal's own calculation; two variants to try, with and without the e+ / e- weights (the prompt has
+  to explain them); the forecast's horizon is the next quarter with a wider timeline, not only the day after the
+  report; call transcripts: history from where it already exists, going forward only the government's or the
+  company's own source.
+- **Verified for it:** AMD publishes its own call transcripts as PDF on ir.amd.com (listed from the first quarter of
+  2021); the third-quarter 2026 one is saved as received in `D:/research/alpha-engine/transcripts/company/AMD/raw/`
+  (15 pages, 8,367 words, the text extracts, speaker labels, complete to the operator's close). 1,034 backfilled AMD
+  headlines cover June to November 2026 (`news/backfill/AMD`). Alpha Vantage's transcript function is not marked
+  premium in its documentation, but the free key's answer is untested (limit reached).
+- **Next:** the owner's go on the design, then the design document and the evidence-packet builder.

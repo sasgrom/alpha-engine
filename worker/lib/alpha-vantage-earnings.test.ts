@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { classifyAnswer, pickTickers, symbolsFor, type Manifest } from "./alpha-vantage-earnings";
+import { classifyAnswer, noticeText, pickTickers, symbolsFor, type Manifest } from "./alpha-vantage-earnings";
 
 const quarter = (end: string, overrides: Record<string, unknown> = {}) => ({ fiscalDateEnding: end, reportedDate: "2026-10-21", reportedEPS: "2.95", estimatedEPS: "2.88", surprise: "0.07", surprisePercentage: "2.4306", reportTime: "post-market", ...overrides });
 const manifest = (tickers: Manifest["tickers"] = {}): Manifest => ({ schemaVersion: 1, source: "test", tickers, runs: [] });
@@ -21,6 +21,14 @@ describe("Alpha Vantage earnings answers", () => {
     expect(classifyAnswer({})).toEqual({ kind: "empty" });
     expect(classifyAnswer({ "Error Message": "Invalid API call." })).toEqual({ kind: "empty" });
     expect(classifyAnswer({ symbol: "X", quarterlyEarnings: [] })).toEqual({ kind: "empty" });
+  });
+
+  it("never keeps the key that the daily-limit notice repeats", () => {
+    const answer = classifyAnswer({ Information: "We have detected your API key as MADEUPKEY0123456 and our standard API rate limit is 25 requests per day. Please subscribe to any of the premium plans." });
+    if (answer.kind !== "limit") throw new Error("expected a limit");
+    expect(answer.message).not.toContain("MADEUPKEY0123456");
+    expect(answer.message).toContain("API key as [key] and our standard API rate limit");
+    expect(noticeText("your api key as  OTHERKEY99 is over the limit")).toBe("your api key as  [key] is over the limit");
   });
 
   it("refuses an answer it cannot trust", () => {
