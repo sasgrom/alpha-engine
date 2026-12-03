@@ -2500,3 +2500,15 @@ estimates source I had made no recommendation. Design record: `docs/desk/COMPANY
   wrong on the quarter. Design record section 12 has the table.
 - **Main:** documents only; `git diff --check` passes. **Next, on the owner's word:** recommended B and C in the story
   form on the same eve rather than more copies of A.
+
+## 383. Outlook version two: analysts B and C, opening and the August eve, in the story form (2026-12-03)
+
+- **Owner:** "go ahead with B and C on the same eve". Each ran opening 2026-05-12 (practice) then eve 2026-08-04
+  (`run.py pass AMD B|C opening 2026-05-12`, then `... eve 2026-08-04`); all four accepted on the second run; $8.11
+  notional. The old-form evidence of 2026-05-12 was moved (not deleted) to `evidence/2026-05-12-opening.form1/` and
+  rebuilt in the story form. No code changed (lab 1b520f7).
+- **Result:** B and C make the same eve calls as A's storytellers: down after the report and at the month (right), up
+  at the quarter (wrong), all four report figures above (right). The signal list made no difference. Their practice
+  openings called the month and quarter down; the stock rose. Design record section 12 has the table.
+- **Main:** documents only; `git diff --check` passes. **Next:** the owner's reading; then section 5's remaining
+  passes (cards 2026-06-27 and 2026-09-26, afters, the November eve, today). A's own eve pass has not been made.

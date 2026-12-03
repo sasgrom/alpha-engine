@@ -607,8 +607,32 @@ lens is marked. The vote is graded like a single call.
 - **Sureness sticks at 60**, the floor of the scale, on every price call of all ten: on price the model commits to
   a side and a level but not to how likely it is.
 
+**The third test: analysts B and C in the story form** (2026-12-03, on the owner's go: "go ahead with B and C on the
+same eve"). Each needs an opening pass first, so each ran the same chain as A: an opening as of 2026-05-12 (practice),
+then the eve of 2026-08-04 with its own notebook and scorecard. The evidence of 2026-05-12 had been built in the
+earlier form (chances and ranges); it was moved aside as `evidence/2026-05-12-opening.form1/` (what A's opening was
+given; A's own copy is in its pass folder) and rebuilt in the story form. Every pass was returned once for figures
+and accepted on its second run. Four passes, eight runs: 1.66 million tokens in, 0.14 million out, $8.11 notional.
+
+| Checkpoint (the eve, $518.58) | A: vote of five | B: signals, no records | C: raw data, no signal list | Came |
+|---|---|---|---|---|
+| After the report | down 62, $498 | down 70, $492 | down 70, $490 | $479.71 |
+| One month | down 60, $500 | down 60, $488 | down 60, $500 | $464.22 |
+| The quarter | up 60, $560 | up 60, $555 | up 60, $550 | $502.15 |
+| Two quarters | up 60, $600 | up 60, $590 | up 60, $585 | not yet decided |
+| Revenue / EPS / margin / next guidance | above 90 / 80 / 70 / 90 | the same | the same (guidance $13,200M) | all four above |
+
+- **The three variants agree on every call.** Signals with records, signals without, and no signals at all give the
+  same story and the same sides; levels differ by a few dollars. On this eve the signal list made no difference: C,
+  which saw none of version 1's signals, reached what A and B reached.
+- The openings (practice, 2026-05-12): B and C both called the month, the report week and the quarter **down** (a
+  give-back after the doubling) and all three went up (+10% to +8%); both called the two quarters up (right) and
+  every report figure on the right side. A's opening in the earlier form had put every stretch near a coin.
+- So across fifteen eve forecasts (A five plus five with lenses, B, C) there is one view. Whatever spread a second
+  opinion can have here does not come from rerunning, from lenses, or from the signal list.
+
 **Waiting for the owner's word:**
-- His reading of the two sets (`analysts/A/stories/2026-08-04-eve/<1-5|lens-1..5>/story.md`; `grade.py stories AMD A
-  2026-08-04-eve [--set lens]`). Claude's recommendation: no more copies of one storyteller; get the spread from B
-  and C (different evidence), in the story form, on the same eve.
-- B and C have not run. A's notebook is still as left on 2026-05-12: the storytellers do not amend it.
+- His reading of B and C (`analysts/B|C/passes/2026-08-04-eve/view.md`, their notebooks) beside A's two sets.
+- Next steps still in section 5's table: the card of 2026-06-27 and the after-passes of 2026-08-11, the eve of
+  2026-11-03, the card of 2026-09-26 and the after-passes of 2026-11-10, and today's pass. A's notebook is still as
+  left on 2026-05-12 (its eve was told by storytellers, which do not amend it); A's own eve pass has not been made.
