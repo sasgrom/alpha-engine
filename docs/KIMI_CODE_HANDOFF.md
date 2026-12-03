@@ -2441,3 +2441,26 @@ estimates source I had made no recommendation. Design record: `docs/desk/COMPANY
   2026-03-28, oldest first: each card reads the one before), then
   `python -I src/outlook/v2/run.py pass AMD A opening 2026-05-12`, measured, for him to read; then the rest of the
   design's section 5 table. The page is not started.
+
+## 380. Outlook version two: the eight bootstrap cards and analyst A's opening pass, on Opus 5.5 (2026-12-03)
+
+- **Owner, after reading the two trial cards:** "go, however use opus5.5 high effort". The runner now starts every
+  agent on `claude-opus-5-5` with `--effort high` (lab cf0c5f8); an answer by another model is not filed. Anthropic's
+  model table gives June 2026 as the knowledge cutoff of both Opus 5.5 and Fable 5.2, so the rule for which forecasts
+  count is unchanged. The two Fable 5.2 trial cards stay as filed.
+- **Cards:** the six other bootstrap quarters are filed (2024-12-28 to 2026-03-28), eight in all under
+  `D:/research/alpha-engine/outlook/v2/AMD/cards/`. Nine runs: 1,023 thousand tokens in, 91 thousand out. Three cards
+  were returned once (two for length, one for a figure its cited item did not carry). The word count is now checked
+  with an 8% tolerance (lab 30c1aa6); the reader is still told 600.
+- **Analyst A's opening pass (as of 2026-05-12) is accepted** on its second run (the first was returned for two
+  figures in facts): 51 amendments (the business sheet, four theses, nine questions, a use for each of 37 signals)
+  and a sealed forecast, marked practice. 269 thousand tokens in, 36 thousand out, 291 seconds. Files:
+  `analysts/A/notebook.md`, `analysts/A/passes/2026-05-12-opening/view.md` and `forecast.json`.
+- **The grader ran on it** (`python -I src/outlook/v2/grade.py AMD`; `analysts/A/scorecards/`): all 11 claims decided.
+  The figures and what they do and do not show are in the design record's section 12.
+- **Lab:** 30c1aa6, clean. **Main:** this commit changes two documents; `git diff --check` passes; the type check,
+  the test suite and the build were not rerun (no source changed since e39a020).
+- **Next, on the owner's go after he reads A's opening pass:** `run.py pass AMD B opening 2026-05-12` and the same
+  for C; then for each of A, B, C: `eve 2026-08-04`; the card of 2026-06-27 (`run.py card AMD 2026-06-27`), then
+  `after 2026-08-11`; `eve 2026-11-03`; the card of 2026-09-26, then `after 2026-11-10`; then `between <the last
+  session>`. Seventeen analyst runs and two reader runs, estimated at about five million tokens in.

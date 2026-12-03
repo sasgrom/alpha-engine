@@ -2,8 +2,9 @@
 
 Version 1 of the outlook (`docs/desk/COMPANY_OUTLOOK.md`) and version 1.1 (`COMPANY_OUTLOOK_V1_1.md`) stay as they
 are. Version 2 is a second voice beside them. **Status (2026-12-03): the design is agreed, the owner gave the go, and
-the mechanism is built and tested in the lab (`src/outlook/v2/`, lab 8261c6b). Two trial quarter cards are filed. No
-analyst has run yet. Section 12 says what is built and what waits for the owner.**
+the mechanism is built and tested in the lab (`src/outlook/v2/`, lab 30c1aa6). The eight quarter cards of the
+bootstrap are filed and analyst A's opening pass is accepted. Section 12 says what is built and what waits for the
+owner.**
 
 ## 1. What v2 is
 
@@ -33,6 +34,7 @@ merges signals by the Bayes rule; version 2 merges the same evidence by judgemen
 | Price measure | Not the price of one day, "which can give false local min and max": "the slope of the trend line in the forecasted period or at least the weighted average on few neighbor sessions". Agreed as section 7 has it ("yes to both"): levels as five-session averages, the slope beside them |
 | The go to build | "yes to both" (the price measure and the build) |
 | How an agent is run | "Headless run": a separate headless Claude Code process per run, in the run's own folder, with the Read and Write tools only, on the same subscription (section 10) |
+| The model | After reading the two trial cards: "go, however use opus5.5 high effort". The reader and the analysts run on Claude Opus 5.5 at high effort. The two trial cards are Fable 5.2's and stay as filed; every card and forecast names its model |
 | Call transcripts | Yes. "our own source of data, not depend on other people parcing it, we can collect historicals, because it is already there, but going forward it needs to be reliable source, gov or each company source" |
 
 **Why AMD.** It is the only company with two quarters of news on disk (1,034 backfilled headlines, June to November
@@ -42,7 +44,8 @@ about 2027-02-02.
 
 ## 2. Two limits, stated before anything runs
 
-**The model remembers the past.** The model's own knowledge runs to about June 2026. It may know how AMD's earlier
+**The model remembers the past.** The model's own knowledge runs to about June 2026 (Anthropic's model table gives
+June 2026 for both Claude Opus 5.5 and Claude Fable 5.2; read 2026-12-03). It may know how AMD's earlier
 quarters and prices turned out, so a forecast "made" for those dates proves nothing. Rule: a forecast counts for the
 record only if it is made as of 2026-07-01 or later; earlier ones are marked practice and never counted. For AMD the
 record can hold the reports of 2026-08-04 and 2026-11-03 (replayed from what was known then) and the report of
@@ -179,8 +182,18 @@ any pass a user asks for. Nothing is scheduled; a pass runs when the owner or a 
 thousand tokens in (half of them read again from the cache) and 9 to 11 thousand out, in 80 to 105 seconds; priced as
 the API would price it, about $1.10 to $1.30 (not charged: the subscription pays). One card was returned once for
 length (609 words against 600) and its second run took 33 thousand tokens; the brief now says to aim for 550. An
-analyst's opening folder is about 150 thousand bytes (38 thousand tokens to read); its run is not measured yet. The
-first analyst run is shown to the owner before the rest run.
+analyst's opening folder is about 150 thousand bytes (38 thousand tokens to read).
+
+On Claude Opus 5.5 at high effort (the owner's choice, same day):
+
+| Runs | Tokens in | Tokens out | Time | At API prices |
+|---|---|---|---|---|
+| Six cards, nine runs (three cards returned once: two for length, one for a figure not in its cited item) | 1,023 thousand | 91 thousand | 94 to 117 seconds a first run | $4.80 |
+| Analyst A's opening pass, two runs (the first returned for two figures in facts that their cited items did not carry) | 269 thousand | 36 thousand | 202 and 89 seconds | $1.83 |
+
+Later cards cost more tokens than earlier ones (up to 274 thousand in): the reader takes more steps, and each step
+reads the folder again from the cache. The seventeen analyst runs and two reader runs still to come are estimated at
+about five million tokens in, $30 to $35 at API prices; the subscription pays.
 
 ## 6. What is stored
 
@@ -394,6 +407,12 @@ forecast.
   signal shown has a stated use (A, B); every missed claim has its post-mortem entry. Nothing of an answer is
   applied unless all of it stands. A rejected output gets one more attempt with the checker's message, then the pass
   is recorded as failed.
+- **Not checked:** names. A statement's figures are held to its cited items, its names are not (analyst A's opening
+  view names three customers and cites the card that holds one of them; the other two stand in other cards).
+- **A card's length** is told to the reader as 600 words and checked with a tolerance of 8%: a model cannot count its
+  words, and two of the first three cards came back 9 and 23 words over.
+- **The model of a run** is read from the run's own events; an answer by another model than the one asked for is not
+  filed.
 - **The brief** an agent gets is the template with paths filled in by code. The session that starts the agents knows
   how AMD's quarters turned out; it may not write or edit a brief by hand, and it never edits an output.
 - **The agent is always fresh**, never a copy of the session that starts it.
@@ -433,10 +452,21 @@ three analysts side by side.
 |---|---|
 | 1. The packet builder | Built and tested; the date scan runs on every build |
 | 2. The transcripts | Collected: AMD's own PDFs for the twelve calls from the fourth quarter of 2023 to the third of 2026, all with speaker labels |
-| 3. The reader | Built; two trial cards filed (the quarters ended 2024-06-29 and 2024-09-28) for the owner to read |
-| 4. The analysts | Built and tested (prompt, notebook, check, seal); analyst A's opening folder is prepared; no analyst has run |
-| 5. The grader | Built and tested. The page is not started |
+| 3. The reader | Built; the eight cards of the bootstrap are filed (quarters ended 2024-06-29 to 2026-03-28; the first two by Fable 5.2, six by Opus 5.5) |
+| 4. The analysts | Built and tested; analyst A's opening pass of 2026-05-12 is accepted: business sheet, four theses, nine questions, a use for each of the 37 signals, a sealed forecast (practice) |
+| 5. The grader | Built and tested; run on A's practice forecast (all 11 claims decided). The page is not started |
+
+**Analyst A's opening forecast against what happened** (practice: made as of a day before the model's knowledge
+ends, so it never counts; shown because it is the first run of the whole chain):
+
+- The price claims: A put every stretch near a coin (0.49 to 0.56), below the base rates it was given, naming the
+  run-up, the record valuation and the high share of short sales. Every stretch rose (+7% to +16%). Its mean miss on
+  the four price claims that carry a base rate was 0.23; the base rates' was 0.14.
+- The report of 2026-08-04: revenue $11,536M against A's $11,600M (range $11,250M to $12,000M); adjusted EPS $1.66
+  against $1.68; adjusted gross margin 56.2% against 56.3%; the next quarter guided at $13,000M against $13,100M.
+- All nine ranges held the outcome, which is more than eight in ten: on this one forecast the ranges were wide.
 
 **Waiting for the owner's word:**
-- His reading of the two trial cards. On his go: the six other cards of the bootstrap, then analyst A's opening pass,
-  measured, for him to read; then the rest of section 5's table.
+- His reading of analyst A's opening pass (`analysts/A/notebook.md`, `passes/2026-05-12-opening/view.md`). On his go:
+  the openings of B and C, then the eves, the after-passes with the two remaining cards, and today's pass, as section
+  5's table has them.
