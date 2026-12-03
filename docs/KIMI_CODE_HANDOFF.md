@@ -2488,3 +2488,15 @@ estimates source I had made no recommendation. Design record: `docs/desk/COMPANY
   changed, so the type check, tests and build were not rerun.
 - **Next, on the owner's word:** whether storytellers get different starting premises so that they branch; then the
   passes of A, B and C in the story form. B and C have not run; A's notebook is as left on 2026-05-12.
+
+## 382. Outlook version two: a storyteller set with lenses, and one vote per checkpoint (2026-12-03)
+
+- **Owner:** storyteller 1 told to watch for bear signals, 5 for bull signals, 2 to 4 nothing, "not to instruct
+  specific outcome"; and one vote from the five. **Lab 1b520f7:** `run.py stories AMD A eve 2026-08-04 5 --lenses`
+  (storytellers lens-1..lens-5, the note in `passes.LENS_NOTE`), `grade.vote` (calls read as chances, averaged; median
+  level), `grade.py stories AMD A 2026-08-04-eve --set lens`. 25 tests pass.
+- **Result:** five sealed ($10.21 notional). The lenses changed nothing: all ten storytellers of both sets make the
+  same calls, every price call sure 60; both votes right on the report week, the month and all four report figures,
+  wrong on the quarter. Design record section 12 has the table.
+- **Main:** documents only; `git diff --check` passes. **Next, on the owner's word:** recommended B and C in the story
+  form on the same eve rather than more copies of A.

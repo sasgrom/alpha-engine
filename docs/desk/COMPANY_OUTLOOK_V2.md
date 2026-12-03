@@ -574,8 +574,41 @@ What it shows, and what it does not:
   call went against the base rate and came right; the quarter call followed the base rate and came wrong.
 - One eve and five copies of one story are one forecast, not five. Nothing here says the voice is worth money.
 
+**The second test: a set with lenses, and one vote per checkpoint** (2026-12-03, lab 1b520f7). The owner: "#1
+instruction watch out, pay attention for bear signals specifically, #2,3,4 no such instruction, #5 pay attention for
+bull signals ... idea is not to instruct specific outcome of the narative. how do we average it to one vote". Set-up:
+the same pass folder; storyteller lens-1's brief ends with "Take particular care not to overlook evidence that the
+stock or the company may do **worse** than the market expects: a warning in the figures or the call, a soft spot in
+the guidance, doubt in the crowd or the headlines. Weigh it as fairly as everything else. Whether your story ends up
+or down is for the evidence to decide, not this note."; lens-5's says **better** (a strength in the figures or the
+call, room in the guidance, conviction in the crowd or the headlines); lens-2 to lens-4 have no note. All five were
+returned once for figures and sealed on the second run: 2.37 million tokens in, 0.16 million out, $10.21 notional.
+
+**The vote** (`grade.vote`): each call is read as a chance of the upper side (up, sure 70 is 0.70; down, sure 70 is
+0.30); the vote is the average, its side where the average lies (exactly one half is no call), its sureness the
+average's distance from a coin, its level the median of the five levels. A lens storyteller that calls against its
+lens is marked. The vote is graded like a single call.
+
+| Checkpoint | First set: vote | Lens set: vote | Came |
+|---|---|---|---|
+| After the report | down 62, $498 (right) | down 60, $500 (right) | $479.71 |
+| One month | down 60, $500 (right) | down 60, $503 (right) | $464.22 |
+| The quarter | up 60, $560 (wrong) | up 60, $552 (wrong) | $502.15 |
+| Two quarters | up 60, $600 | up 60, $600 | not yet decided |
+| Revenue / EPS / margin / next guidance | above 90 / 80 / 70 / 90 (all right) | the same (all right) | |
+
+- **The lenses changed nothing.** Every call of the ten storytellers is on the same side, and every price call is
+  sure 60. The watcher of the downside called the quarter up and every report figure above; the watcher of the
+  upside called the report week and the month down. Each wrote its lens into its signs of going wrong (lens-1:
+  "a Q3 guide midpoint of $13.5 billion or more ... the stock closes above $540"), but not into its calls.
+- So one model on one folder gives one view however many times it is asked, with or without a lens. Ten copies are
+  one forecast. Differences, if any, have to come from different evidence (analysts B and C, section 3) or a
+  different model; the command line gives no control of sampling temperature.
+- **Sureness sticks at 60**, the floor of the scale, on every price call of all ten: on price the model commits to
+  a side and a level but not to how likely it is.
+
 **Waiting for the owner's word:**
-- His reading of the five stories (`analysts/A/stories/2026-08-04-eve/<n>/story.md`) and of the side-by-side
-  grading. Open choices: whether storytellers get different starting premises so that they branch; whether the
-  sureness scale stays as it is; then the passes of A, B and C in the story form as section 5's table has them.
+- His reading of the two sets (`analysts/A/stories/2026-08-04-eve/<1-5|lens-1..5>/story.md`; `grade.py stories AMD A
+  2026-08-04-eve [--set lens]`). Claude's recommendation: no more copies of one storyteller; get the spread from B
+  and C (different evidence), in the story form, on the same eve.
 - B and C have not run. A's notebook is still as left on 2026-05-12: the storytellers do not amend it.
