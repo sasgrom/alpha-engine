@@ -21,6 +21,7 @@ import { CompanyViews } from "./company/ViewSwitch";
 import { OptionChainDialog } from "./company/OptionChain";
 import { CompanyRisk } from "./company/Risk";
 import { CompanyStatements } from "./company/Statements";
+import { CompanyQuality } from "./company/Quality";
 import { CompanyPeers, TradingStrip } from "./company/Trading";
 
 type DailyRange = "1M" | "3M" | "6M" | "YTD" | "1Y" | "5Y" | "ALL";
@@ -342,6 +343,7 @@ export default function CompanyPage() {
         </Card>
 
         <CompanyStatements cik={cik} />
+        <CompanyQuality cik={cik} sector={company.sector ?? null} />
         {isPresentation && <CompanyGuidance cik={cik} />}
         <CompanyActions cik={cik} />
         <CompanyNews cik={cik} />
