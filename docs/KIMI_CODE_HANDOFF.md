@@ -2304,3 +2304,15 @@ estimates source I had made no recommendation. Design record: `docs/desk/COMPANY
   the 5% edge (114 of 194 weekly). The template does not carry as a money rule; it cuts the deepest fall at all
   three. `docs/desk/COMPANY_OUTLOOK.md` section 19.
 - **Next:** JPMorgan rebuilt with its consensus after 2026-12-03; the forward record of version 1 (proposed).
+
+## 374. Company Outlook: sector templates written for review (2026-12-02)
+
+- **Owner (2026-12-02):** "i dont want another dissapointment test on broad logic, lest continue with sector template,
+  lets create categories of thesis for each and after that we will populate the universe".
+- **Lab:** `src/outlook/sectors/make_templates.py` writes `templates.json`: 36 templates covering all
+  126 GICS sub-industries of the S&P 500 (the script checks every registry sub-industry is mapped).
+  Each holds world theses (macro series, customers, suppliers, peers) and business theses; data marked held, to add
+  (35 FRED series) or no source yet.
+- **Main:** `docs/desk/SECTOR_TEMPLATES.md` (the readable form). Nothing populated, built or run.
+- **Next, after the owner's review:** the FRED series as their own collector group; publication-date reading of monthly
+  series; general wording of the field theses; peers from the sub-industry; the composer; then the universe build.
