@@ -33,7 +33,8 @@
   --d-radius: 14px;
   --d-radius-sm: 9px;
   --d-gutter: 24px;
-  --d-max: 1360px;
+  /* every page takes the width of the screen (owner, 2026-12-02: large displays); the Outlook page was first */
+  --d-max: 3400px;
   min-height: 100vh;
   background: var(--d-page);
   color: var(--d-ink);
@@ -378,6 +379,9 @@
   margin: 0 auto;
   padding: 28px var(--d-gutter) 56px;
 }
+
+/* on a wide screen a paragraph keeps a readable line: about 150 characters (the page itself takes the width) */
+.desk-main p { max-width: 150ch; }
 
 .desk-footer {
   max-width: var(--d-max);
@@ -2867,6 +2871,8 @@ button.desk-lib-label {
   display: block;
   width: 100%;
   height: auto;
+  /* drawn to scale, text included: on a wide screen it stops growing at about 1.4 times its drawn size */
+  max-width: 900px;
 }
 
 .eng-axis {
@@ -3417,8 +3423,10 @@ a.desk-news-chip:hover { border-color: var(--d-accent); color: var(--d-accent-in
 .desk-brief-line-text { font-size: 13.5px; line-height: 1.4; color: var(--d-ink); overflow-wrap: anywhere; }
 @media (max-width: 760px) { .desk-brief-updates li { grid-template-columns: 1fr; gap: 0; } .desk-brief-price { margin-left: 0; } }
 
-/* ---- the money map (Flows' main view since 2026-11-26): columns side by side, nothing floats over the map ---- */
-.desk-map {
+/* ---- the money map (Flows' main view since 2026-11-26): columns side by side, nothing floats over the map ----
+   Its root is desk-money-map: as "desk-map" it also styled the market treemap of Today and Markets (a 520-pixel
+   minimum height and a pull of 28 pixels over the card's subtitle). */
+.desk-money-map {
   position: relative;
   width: var(--desk-vw, 100%);
   height: calc(100vh - var(--desk-lib-top, 61px));
@@ -3430,7 +3438,7 @@ a.desk-news-chip:hover { border-color: var(--d-accent); color: var(--d-accent-in
   background: var(--d-page);
   border-bottom: 1px solid var(--d-border);
 }
-.desk-map[data-panel="open"] { grid-template-columns: 300px minmax(0, 1fr) 400px; }
+.desk-money-map[data-panel="open"] { grid-template-columns: 300px minmax(0, 1fr) 400px; }
 .desk-map-bar {
   grid-column: 1 / -1;
   display: flex;
@@ -3551,7 +3559,7 @@ a.desk-news-chip:hover { border-color: var(--d-accent); color: var(--d-accent-in
   border-left: 1px solid var(--d-border);
 }
 @media (max-width: 900px) {
-  .desk-map, .desk-map[data-panel="open"] { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(360px, 1fr) auto auto auto; height: auto; }
+  .desk-money-map, .desk-money-map[data-panel="open"] { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(360px, 1fr) auto auto auto; height: auto; }
   .desk-map-people { grid-row: auto; max-height: 320px; border-right: none; border-top: 1px solid var(--d-border); }
   .desk-map-main { min-height: 420px; }
   .desk-map-foot, .desk-map-panel { grid-column: 1; grid-row: auto; }

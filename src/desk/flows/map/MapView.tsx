@@ -285,7 +285,7 @@ export default function MapView(props: Props) {
   };
 
   return (
-    <div className="desk-map" data-panel={props.panel ? "open" : "closed"}>
+    <div className="desk-money-map" data-panel={props.panel ? "open" : "closed"}>
       <div className="desk-map-bar">{props.bar}</div>
       <aside className="desk-map-people" aria-label="People">
         <div className="desk-map-search">
