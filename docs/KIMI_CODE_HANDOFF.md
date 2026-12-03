@@ -2267,3 +2267,22 @@ estimates source I had made no recommendation. Design record: `docs/desk/COMPANY
   from the quarter's end +70.6%. Since 2023-07-03: hold +53.9%, F +18.9%, S +20.3%, known out for the day +66.7%,
   short +79.5%, out from the quarter's end +48.1%. Design record `docs/desk/COMPANY_OUTLOOK_V1_1.md` section 5.
 - **Next:** the owner's word on the forecaster of "the report will not beat" (set-up s1 proposed in chat).
+
+## 372. Company Outlook v1.1: strategies with only public information, as money; Through time moved (2026-12-02)
+
+- **Owner (2026-12-02):** "thru time block needs to be right after the forecast block" (main e5c94b9: the forecast,
+  Through time, the report ahead, expected fundamentals; a test checks the order). Then: "you pick whatever strategy
+  you want and do the way you see fit, show me results".
+- **Lab** (no remote): set-up m2 `src/outlook/v11/realistic_money.py` (58ac1de, before its run; the guidance vote
+  fixed before the run to use the release before, since a report's own guidance is printed with it); control c2
+  `money_control.py` (78293cb, after m2's run, before its own). 132 lab tests. Results
+  `D:/research/alpha-engine/outlook/v11/AMD/realistic-money-m2.json`, `money-control-c2.json` and logs.
+- **Result** ($100,000, bills when out, 2 bp per side): since 2015-09-28 hold +65.5% a year, report-day rule +71.9%
+  (random report sessions as good 14.8%: luck), out every report +65.6%, trend +40.0%, calm +55.7%, SPY +14.9%. Since
+  2023-05-03 hold +62.4%, version 1's forecast followed +108.1% (deepest fall -37.2% against -63.0%; 0 of 178 time
+  shifts as good), out every report +78.4%, report-day rule +67.8% (random 65.6%).
+- **Reading:** only version 1's forecast beats holding beyond its control, and that is in-sample: rule n5 and its
+  theses were written with the period in view; some exits are a coin's edge (2026-11-04: 0.4989, then -17.3%). Its
+  record from 2026-12-02 on decides. Design record section 5.
+- **Next:** a forward record of version 1's forecast as a $100,000 account, written nightly and never rewritten
+  (proposed to the owner).

@@ -281,6 +281,36 @@ quarters.
 - **Stepping out from the quarter's end is worth less, and since 2023 it loses** (48.1% against 53.9%): the stock rose
   into reports that then only met the consensus.
 
+**Strategies that use only what was public (set-up m2, control c2).** The owner, 2026-12-02: "you pick whatever
+strategy you want and do the way you see fit, show me results". Lab `src/outlook/v11/realistic_money.py` (58ac1de,
+written before its run) and `money_control.py` (78293cb, written after m2's run and before its own). $100,000 in each
+account, bills when out, 2 basis points per side, close to close; every decision from what was public at that close.
+
+| Account | Since 2015-09-28: APR | Deepest fall | Since 2023-05-03: APR | Deepest fall | Control |
+|---|---|---|---|---|---|
+| AMD held | +65.5% | -65.5% | +62.4% | -63.0% | |
+| The S&P 500 fund held | +14.9% | -33.7% | +19.5% | -18.8% | |
+| Treasury bills | +2.3% | 0% | +4.6% | 0% | |
+| Version 1's forecast followed (in when its number is above one half) | | | **+108.1%** | **-37.2%** | 0 of 178 time shifts as good (their median +38.3%) |
+| Out for every report session | +65.6% | -65.5% | +78.4% | -53.6% | ahead of holding in 8 of 12 years; the gain is 2024-2026 |
+| Out for the report session when the engine says "will not beat" | +71.9% | -65.5% | +67.8% | -53.6% | random report sessions as good: 14.8% and 65.6% |
+| Trend: in above the 200-session average | +40.0% | -52.9% | +42.6% | -46.4% | |
+| Calm: less AMD when it is more volatile than usual | +55.7% | -63.9% | +52.9% | -63.1% | |
+
+- **The report-day rule is luck.** Its engine was right on 30 of 45 reports where "it will always beat" is right on
+  32; of the 20 reports it flagged, 9 did not beat (of 13 that did not). Random report sessions do as well 14.8% of
+  the time since 2015 and 65.6% since 2023.
+- **Out for every report session** ties holding since 2015; its gain since 2023 is AMD's last three years of
+  punished reports, and in other years it lost heavily (2016: 133 points behind).
+- **The price rules give up return for a shallower fall**: trend +40.0% against +65.5%, its deepest fall -52.9%
+  against -65.5%.
+- **Version 1's forecast is the one strong result, and it is not clean.** It was out of AMD in 19 stretches (312 of
+  898 sessions), over which AMD fell 56.7%; in, AMD rose twelve-fold. No time shift of its pattern does as well, and
+  without its two best-timed stretches it still multiplies the account by 1.34. But rule n5 and its theses were
+  written on 2026-12-01 and 2026-12-02 with this whole period in view, and n5 was chosen over n4 on this record. Some
+  exits are a coin's edge: on 2026-11-04 the number was 0.4989 on a new quarter's first day, and AMD fell 17.3% the
+  next session. The test that settles it is the forecast's record from 2026-12-02 on, which nobody has seen.
+
 ## 6. What follows for the design (for discussion)
 
 - **The target is the report against the consensus, on the report day.** Both measurements agree: the price does
@@ -289,6 +319,8 @@ quarters.
 - **The forecast that pays is of the report that fails to beat.** Since 2015 a beat does little on the day
   (18 of 32 rose, median +2.1%); a report on the consensus or below it is punished (2 of 13 rose, median
   -6.3% on the consensus).
+- **What is real so far:** the only account that used public information and beat holding beyond its control is
+  version 1's forecast, and that result is in-sample (section 5, set-up m2). Its forward record decides.
 - **What it can add at most, at AMD:** a perfect forecaster stepping out for the reaction session lifts 66.9% a year
   to 78.9%; anything less than perfect earns part of those twelve points, and a wrong step out costs the session's
   move (set-up m1).
