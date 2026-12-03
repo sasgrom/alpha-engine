@@ -2401,4 +2401,8 @@ estimates source I had made no recommendation. Design record: `docs/desk/COMPANY
   (15 pages, 8,367 words, the text extracts, speaker labels, complete to the operator's close). 1,034 backfilled AMD
   headlines cover June to November 2026 (`news/backfill/AMD`). Alpha Vantage's transcript function is not marked
   premium in its documentation, but the free key's answer is untested (limit reached).
-- **Next:** the owner's go on the design, then the design document and the evidence-packet builder.
+- **The design is written** (same day): `docs/desk/COMPANY_OUTLOOK_V2.md` (three analysts A, B, C; the packet, the
+  quarter cards, the notebook kept by amendments, sealed forecasts graded by code; the draft prompts with the
+  explanation of e+ and e-; variant C agreed). Nothing is built.
+- **Next:** the owner's word on the price measure (five-session averages with the trend line's slope beside them,
+  section 7) and his go; then the evidence-packet builder in the lab (`src/outlook/v2`).
