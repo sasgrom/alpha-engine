@@ -2249,3 +2249,21 @@ estimates source I had made no recommendation. Design record: `docs/desk/COMPANY
   `docs/desk/COMPANY_OUTLOOK_V1_1.md`, new section 5, section 6 rewritten. Version 1 untouched.
 - **Next:** the owner's word on the forecaster of the surprise (target: will the report fail to beat the consensus;
   made on the eve of the report).
+
+## 371. Company Outlook v1.1: the walk as money; the Outlook views' layout on wide and narrow screens (2026-12-02)
+
+- **Owner (2026-12-02):** "text overflows on my big resolution. lets run test again with $100,000 budget, on the
+  previous setup, then compare apr%".
+- **Layout:** a table view's figure carried the class `table`, which Tailwind turns into `display: table`, so the
+  figure would not shrink to its grid column and ran past the card (the valuation tables of "Expected fundamentals";
+  the page also scrolled sideways at 2000 px). The view's kind is now the class `kind-<kind>`
+  (`src/desk/pages/company/TopicViews.tsx`), a test checks no bare `table` class, and a table's row names wrap from
+  16 characters (`Outlook.css`). Probed at widths 900 to 3584: no figure runs past its card; the wide forecast tables
+  scroll inside their own box below 1200 px, as before.
+- **Lab** (no remote): `src/outlook/v11/walk_money.py`, set-up m1, committed in 4c6fa02 before its run; 126 lab tests.
+  Result `D:/research/alpha-engine/outlook/v11/AMD/walk-money-m1.json` and log.
+- **Result, $100,000 from 2015-09-28 to 2026-11-04:** AMD held +66.9% a year ($29.4M); SPY +15.3%; bills +2.3%; run F
+  followed +17.8%; run S followed +43.9%; known beat-or-not, out for the reaction session +78.9%, short +89.0%; out
+  from the quarter's end +70.6%. Since 2023-07-03: hold +53.9%, F +18.9%, S +20.3%, known out for the day +66.7%,
+  short +79.5%, out from the quarter's end +48.1%. Design record `docs/desk/COMPANY_OUTLOOK_V1_1.md` section 5.
+- **Next:** the owner's word on the forecaster of "the report will not beat" (set-up s1 proposed in chat).

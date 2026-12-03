@@ -272,7 +272,9 @@ describe("the company outlook, for the owner", () => {
     expect(band.textContent).toContain("what the engine makes of the report's figures at AAPL (rule x1, fixed before its run)");
     // the views: a plain table of written cells (wide: it has five columns) and a heat table
     const figures = [...band.querySelectorAll(".desk-ol-view")];
-    expect(figures.map((figure) => figure.className.replace("desk-ol-view ", ""))).toEqual(["table wide", "heat"]);
+    expect(figures.map((figure) => figure.className.replace("desk-ol-view ", ""))).toEqual(["kind-table wide", "kind-heat"]);
+    // never a bare utility name such as "table", which Tailwind turns into display: table
+    expect(figures.every((figure) => !figure.classList.contains("table"))).toBe(true);
     expect([...figures[0].querySelectorAll("thead th")].map((cell) => cell.textContent)).toEqual(["", "Last four quarters", "Quarter to Dec 26", "Quarter to Mar 27", "Fiscal 2026", "Fiscal 2027"]);
     expect([...figures[0].querySelectorAll("tbody tr")].map((row) => [...row.children].map((cell) => cell.textContent))).toEqual([
       ["Revenue", "$400.00B", "$124.10B", "$98.00B", "$420.00B", "$450.00B"], ["Price over earnings", "33.0", "", "", "30.1", "27.5"]]);
@@ -367,7 +369,7 @@ describe("the company outlook, for the owner", () => {
     expect(votes[0].querySelector("td i")?.getAttribute("title")).toBe("W1, quarter to Sep 26: down; the stock went the other way");
     // the data behind the topic: one figure a view, each kind in its own form
     const figures = [...why.querySelectorAll(".desk-ol-view")];
-    expect(figures.map((figure) => [figure.className.replace("desk-ol-view ", ""), figure.querySelector("figcaption")?.textContent])).toEqual([
+    expect(figures.map((figure) => [figure.className.replace("desk-ol-view kind-", ""), figure.querySelector("figcaption")?.textContent])).toEqual([
       ["line", "Customers' capital spending on a year earlier"], ["bars", "Net buying by day"], ["odds", "The Fed's decision of 2026-12-09"],
       ["list", "The newest messages"], ["heat", "Funds in and out"], ["facts", "Inflation and recession, as the markets price them"]]);
     expect(figures[0].querySelector("p")?.textContent).toBe("Five customers, from their own reports.");

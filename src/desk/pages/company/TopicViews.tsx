@@ -233,12 +233,13 @@ function ViewBody({ view, palette }: { view: OutlookTopicView; palette: ChartPal
 const WIDE_COLUMNS = 9;
 const WIDE_TABLE = 4;
 
-/** A topic's views, side by side where the screen is wide. */
+/** A topic's views, side by side where the screen is wide. The kind is named with a prefix: a bare "table" is
+ * Tailwind's display-table utility, which kept a table view from shrinking to its column. */
 export function TopicViews({ views, palette }: { views: OutlookTopicView[]; palette: ChartPalette }) {
   return (
     <div className="desk-ol-views">
       {views.map((view) => (
-        <figure key={`${view.kind}-${view.title}`} className={`desk-ol-view ${view.kind}${(view.kind === "heat" && view.columns.length > WIDE_COLUMNS) || (view.kind === "table" && view.columns.length > WIDE_TABLE) ? " wide" : ""}`}>
+        <figure key={`${view.kind}-${view.title}`} className={`desk-ol-view kind-${view.kind}${(view.kind === "heat" && view.columns.length > WIDE_COLUMNS) || (view.kind === "table" && view.columns.length > WIDE_TABLE) ? " wide" : ""}`}>
           <figcaption>{view.title}</figcaption>
           <ViewBody view={view} palette={palette} />
           {view.note && <p className="desk-muted">{view.note}</p>}

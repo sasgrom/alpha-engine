@@ -253,6 +253,34 @@ ceiling for the figures is this engine's reading of them (64 voters by sign, eac
 reader could do better, but section 2 found no stretch in which the figures themselves line up with the price
 either. The consensus of the older quarters is the source's final figure before the report.
 
+**The same walk as money (set-up m1).** The owner, 2026-12-02: "lets run test again with $100,000 budget, on the
+previous setup, then compare apr%". Lab `src/outlook/v11/walk_money.py` (4c6fa02, written before its run): $100,000
+in each account; a run followed means in AMD when its number is above one half and in Treasury bills when below,
+changed at each forecast; the "known" accounts step out (or go short) only when the report will not beat the
+consensus. Close to close on the total-return index, cash at the 3-month bill rate, 2 basis points per side.
+
+| Account | Since 2015-09-28: end | APR | Deepest fall | Changes | Since 2023-07-03: end | APR |
+|---|---|---|---|---|---|---|
+| AMD held | $29,438,691 | +66.9% | -65.5% | 0 | $421,933 | +53.9% |
+| The S&P 500 fund held | $488,161 | +15.3% | -33.7% | 0 | $179,764 | +19.2% |
+| Treasury bills | $128,720 | +2.3% | 0% | 0 | $116,167 | +4.6% |
+| Run F followed (the 10-Q's figures known from the quarter's end) | $618,466 | +17.8% | -55.0% | 63 | $178,362 | +18.9% |
+| Run S followed (the release against expectation known from the quarter's end) | $5,663,815 | +43.9% | -54.5% | 45 | $185,232 | +20.3% |
+| Known: out for the reaction session when the report will not beat | $63,733,194 | +78.9% | -60.9% | 26 | $551,579 | +66.7% |
+| Known: short for the reaction session when the report will not beat | $117,494,287 | +89.0% | -60.9% | 26 | $706,042 | +79.5% |
+| Known: out from the quarter's end through the reaction session | $37,622,956 | +70.6% | -60.8% | 25 | $371,667 | +48.1% |
+| Known: short from the quarter's end through the reaction session | $30,048,034 | +67.2% | -60.8% | 25 | $289,482 | +37.5% |
+
+The first period ends on 2026-11-04 (the reaction session of the last report); the second is the walk's last 14
+quarters.
+- **Following either run loses to holding by a wide margin**: 17.8% and 43.9% a year against 66.9%. Being out of a
+  stock that rose about 290-fold costs more than any forecast at a coin can earn back.
+- **The ceiling is the report day**: knowing for certain, stepping out for one session a quarter lifts 66.9% to
+  78.9% a year (53.9% to 66.7% since 2023), and going short instead to 89.0%. Thirteen sessions in eleven years make
+  that difference.
+- **Stepping out from the quarter's end is worth less, and since 2023 it loses** (48.1% against 53.9%): the stock rose
+  into reports that then only met the consensus.
+
 ## 6. What follows for the design (for discussion)
 
 - **The target is the report against the consensus, on the report day.** Both measurements agree: the price does
@@ -261,6 +289,9 @@ either. The consensus of the older quarters is the source's final figure before 
 - **The forecast that pays is of the report that fails to beat.** Since 2015 a beat does little on the day
   (18 of 32 rose, median +2.1%); a report on the consensus or below it is punished (2 of 13 rose, median
   -6.3% on the consensus).
+- **What it can add at most, at AMD:** a perfect forecaster stepping out for the reaction session lifts 66.9% a year
+  to 78.9%; anything less than perfect earns part of those twelve points, and a wrong step out costs the session's
+  move (set-up m1).
 - **It does not have to be early.** There is no way up to catch: a forecast made on the eve of the report, with
   everything we will ever know (section 3), loses nothing against one made at the quarter's end.
 - **A nowcast of the figures is an input, not a target.** Knowing the whole 10-Q early told the engine nothing
