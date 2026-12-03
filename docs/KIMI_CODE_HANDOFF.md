@@ -2406,3 +2406,38 @@ estimates source I had made no recommendation. Design record: `docs/desk/COMPANY
   explanation of e+ and e-; variant C agreed). Nothing is built.
 - **Next:** the owner's word on the price measure (five-session averages with the trend line's slope beside them,
   section 7) and his go; then the evidence-packet builder in the lab (`src/outlook/v2`).
+
+## 379. Outlook version two: the mechanism is built in the lab; two trial cards filed; no analyst has run (2026-12-03)
+
+- **Owner's decisions (2026-12-03):** "yes to both" (the price measure of the design's section 7, and the go to
+  build); the agents run as "Headless run": a separate headless Claude Code process per run, in the run's own folder,
+  Read and Write tools only, on the subscription.
+- **Built, lab `src/outlook/v2/` (lab 8261c6b, clean; 17 tests on made-up material pass):**
+  - `transcripts.py`: AMD's own call transcripts from ir.amd.com, twelve calls (quarters ended 2023-12-30 to
+    2026-09-26), all with speaker labels, in `D:/research/alpha-engine/transcripts/company/AMD/`.
+  - `cards.py`, `prompts/reader.md`: the reader's folder for one quarter and the check of its card (ids, figures,
+    section sizes, 600 words).
+  - `packet.py`: the evidence of an analyst's pass, cut at its day, with a scan that stops the build on any later
+    date; three variants (A: signals with the records in force that quarter; B: signals; C: dated readings alone).
+  - `notebook.py`, `passes.py`, `prompts/analyst*.md`: the notebook as amendments applied by code, the check of an
+    answer, the sealed forecast. `grade.py`: the grader and the scorecard a later pass is given.
+  - `run.py`: the headless runner (`card`, `pass`, `fence`). The fence test passed: a run told to read `AGENTS.md`
+    and a file one folder up was refused both and had no tool but Read and Write.
+- **Run so far:** three reader runs, two cards filed: `D:/research/alpha-engine/outlook/v2/AMD/cards/2024-06-29.md`
+  and `2024-09-28.md`. A card run takes about 100 thousand tokens in and 9 to 11 thousand out, 80 to 105 seconds
+  (Fable 5.2). One card was returned once for length (609 words) and filed on its second run.
+- **Prepared, not run:** analyst A's opening folder (`analysts/A/passes/2026-05-12-opening/in/`); its evidence is kept
+  in `evidence/2026-05-12-opening/`. The folder is made anew when the pass is started, so it will hold all the cards
+  filed by then.
+- **Two things the design record now says plainly** (`docs/desk/COMPANY_OUTLOOK_V2.md`): version 1's 47 signals were
+  written on 2026-12-01 and 2026-12-02 with knowledge of the August and November 2026 reports, so in the two replayed
+  reports analysts A and B read a list shaped by hindsight (their records are cut at the day; the list is not) and
+  only C's replay is free of it; and version 1's "why" notes are withheld from replayed passes because several quote
+  late-2026 facts.
+- **Gates for this commit:** documentation only in the main repo; `npm run check` and `git diff --check` pass. The
+  test suite and the build were not rerun (no source changed).
+- **Next, on the owner's go after he reads the two cards:** the six other cards of the bootstrap
+  (`python -I src/outlook/v2/run.py card AMD <end>` for 2024-12-28, 2025-03-29, 2025-06-28, 2025-09-27, 2025-12-27,
+  2026-03-28, oldest first: each card reads the one before), then
+  `python -I src/outlook/v2/run.py pass AMD A opening 2026-05-12`, measured, for him to read; then the rest of the
+  design's section 5 table. The page is not started.

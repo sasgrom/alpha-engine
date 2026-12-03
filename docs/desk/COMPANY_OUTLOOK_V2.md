@@ -1,8 +1,9 @@
 # Company Outlook v2 — the analyst's notebook (design record)
 
 Version 1 of the outlook (`docs/desk/COMPANY_OUTLOOK.md`) and version 1.1 (`COMPANY_OUTLOOK_V1_1.md`) stay as they
-are. Version 2 is a second voice beside them. **Status: design agreed point by point with the owner on 2026-12-03;
-nothing is built. Section 12 lists what still waits for his word.**
+are. Version 2 is a second voice beside them. **Status (2026-12-03): the design is agreed, the owner gave the go, and
+the mechanism is built and tested in the lab (`src/outlook/v2/`, lab 8261c6b). Two trial quarter cards are filed. No
+analyst has run yet. Section 12 says what is built and what waits for the owner.**
 
 ## 1. What v2 is
 
@@ -29,7 +30,9 @@ merges signals by the Bayes rule; version 2 merges the same evidence by judgemen
 | A third variant with no signal list | "variant c yes" |
 | Forecast claims | Revenue, EPS, gross margin, next-quarter guidance, and the price: "yes to all" |
 | Horizon | "the horizon for the forecast is the next quarter"; the day after the report is not the horizon, and our reading that the price moves only then "can be wrong interpretation of the tests we ran"; "adjust (or add wider timeline)" |
-| Price measure | Not the price of one day, "which can give false local min and max": "the slope of the trend line in the forecasted period or at least the weighted average on few neighbor sessions" (section 7 proposes how; waits for his word) |
+| Price measure | Not the price of one day, "which can give false local min and max": "the slope of the trend line in the forecasted period or at least the weighted average on few neighbor sessions". Agreed as section 7 has it ("yes to both"): levels as five-session averages, the slope beside them |
+| The go to build | "yes to both" (the price measure and the build) |
+| How an agent is run | "Headless run": a separate headless Claude Code process per run, in the run's own folder, with the Read and Write tools only, on the same subscription (section 10) |
 | Call transcripts | Yes. "our own source of data, not depend on other people parcing it, we can collect historicals, because it is already there, but going forward it needs to be reliable source, gov or each company source" |
 
 **Why AMD.** It is the only company with two quarters of news on disk (1,034 backfilled headlines, June to November
@@ -68,6 +71,24 @@ only anchor". C answers the owner's worry about the list itself: an analyst who 
 The page (section 11) shows, signal by signal, version 1's weight next to how analysts A and B say they use it. That
 table is assembled by code after the forecasts are sealed; the analysts never see version 1's side.
 
+**As built** (lab `packet.py`):
+
+- A and B get every signal that has a dated reading by the pass's day (37 of the 47 in the replays; the other ten have
+  no dated history): its title, what it measures, its reading now, its reading before each of the last eight reports,
+  and what it said each time (up, down, nothing). A also gets each signal's record as version 1 held it in that
+  quarter (`forecast.counts`: e+, e-, the quarters of falls and rises behind them, and whether it stood over its
+  time-shift bar), never today's record.
+- C gets the same dated readings as plain series: no title, no claim, no direction, no say. Left out for C: the
+  fundamentals engine's own probability (an output of version 1) and the four signals written as corrections on
+  2026-12-02, which restate figures C already has.
+- Version 1's note on why a signal matters is withheld from every replayed pass: the notes were written in December
+  2026 and several quote facts of late 2026.
+
+**A limit on A and B in the replays.** All 47 signals were chosen and written on 2026-12-01 and 2026-12-02, by
+someone who knew AMD's reports of August and November 2026. Their records are cut at each day; the choice of the list
+is not. So in the two replayed reports A and B read a list shaped by hindsight, and only C's replay is free of it.
+From the February 2027 report on, all three are clean.
+
 ## 4. The evidence, and where it comes from
 
 Everything an analyst reads is prepared by code as a **packet**: one folder per pass, cut at the pass's day. Nothing
@@ -102,6 +123,25 @@ older history only and are not needed for AMD's window.
 headline has the outlet's publication time, not our first-seen time; it counts as known from the next session. The
 revenue consensus is held only since 2026-12-02 (section 7).
 
+**The cut at a day, as built.** A pass is as of the close of its day:
+
+- a report counts once the first session to trade on it has closed;
+- a guidance statement counts when it was accepted before that close;
+- a headline and a signal's reading carry a date and no time (937 of AMD's 1,034 backfilled headlines are stamped
+  midnight Pacific), so each counts from the day after its date;
+- a base rate uses only stretches whose last session is on or before the day;
+- the analysts' consensus for the coming quarter is given on the eve of a replayed report as the report's own record
+  holds it, and otherwise only where a dated look-up exists (from 2026-12-02); elsewhere it is named as missing.
+
+Before a packet is handed over, every file is scanned for a date after the day; one such date stops the build. The
+first run of the scan caught one (a remark on how a series is collected now) and it was cut.
+
+**The files of a packet:** `figures.md` (twelve quarters), `prices.md` (the stock, the base rates of the stretches
+the claims use, how the reports landed), `coming.md` (the guidance for the quarter ahead, the consensus where held),
+`news.md` (headlines since the previous pass), after a report `release.md` and `call.md`, and the variant's own file
+(`signals.A.md`, `signals.B.md` or `measurements.md`). With them go `cards.md`, `notebook.md`, `claims.json`,
+`schema.json`, after graded claims `scorecard.md`, and the brief.
+
 ## 5. The cycle
 
 Two kinds of agent run, each in a fresh agent that starts with no memory of this project.
@@ -135,32 +175,45 @@ analysts; a later correction is appended with its date, never written over.
 That is 10 reader runs and 18 analyst runs. Afterwards: the eve and the days after the February 2027 report, and
 any pass a user asks for. Nothing is scheduled; a pass runs when the owner or a session starts it.
 
-**Cost.** Not measured yet. A pass reads an estimated 60 to 80 thousand tokens and writes under 10 thousand. The
-first reader run and the first analyst run are measured on the subscription's usage meter and shown to the owner
-before the rest run.
+**Cost.** Measured on the first reader runs (2026-12-03, Fable 5.2, headless): a card takes one run of about 100
+thousand tokens in (half of them read again from the cache) and 9 to 11 thousand out, in 80 to 105 seconds; priced as
+the API would price it, about $1.10 to $1.30 (not charged: the subscription pays). One card was returned once for
+length (609 words against 600) and its second run took 33 thousand tokens; the brief now says to aim for 550. An
+analyst's opening folder is about 150 thousand bytes (38 thousand tokens to read); its run is not measured yet. The
+first analyst run is shown to the owner before the rest run.
 
 ## 6. What is stored
 
-Lab code: `src/outlook/v2/` (packet builder, checker and applier, grader, prompts, schemas, tests). Data:
+Lab code: `src/outlook/v2/`: `transcripts.py` (the company's own call transcripts), `cards.py` (the reader's folder
+and the card check), `packet.py` (the evidence of a pass), `notebook.py` (amendments applied by code), `passes.py`
+(an analyst's folder, the check, the seal), `grade.py` (the grader), `run.py` (the headless runner), `prompts/`,
+`test_v2.py` (17 tests on made-up material). Data:
 
 ```
 D:/research/alpha-engine/outlook/v2/AMD/
-  evidence/<day>-<pass>/         the packet: its files and manifest.json (day, previous pass, every source's cut, sha256 of each file)
+  evidence/<day>-<pass>/         the packet, built once and kept: files/, A/, B/, C/, items.json, claims.json,
+                                 manifest.json (day, previous pass, what is missing, version 1's file hash, sha256 of each file)
   cards/<quarter end>.md|.json   the shared record of a quarter; corrections appended with their date
+  cards/work/<quarter end>/      the reader's folder, its answers as received, every event of its runs
   analysts/<A|B|C>/
     notebook.json                the notebook's state; only code writes it, by applying amendments
     notebook.md                  the same, rendered for the next pass and the page
     amendments.jsonl             every amendment ever made: pass, operation, reason (append-only)
     passes/<day>-<pass>/
-      in/                        exactly what the agent was given: brief.md, the packet, notebook.md, the cards
-      out/output.json            what it returned, as received
+      in/                        exactly what the agent was given: brief.md, the packet, notebook.md, cards.md
+      out/output.json            what it returned, as received (a returned one is kept as output.rejected-N.json)
+      items.json, manifest.json  every citable item; the hashes of the prompts and of each file given
+      run-N.jsonl, .audit.json   every event of the run; the files it read and wrote, its tokens
       checks.json                the code's verdict on it
       forecast.json              the sealed claims
       view.md                    the page text of that day
     seals.jsonl                  sha256 and time of every sealed forecast (append-only)
     scorecards/<forecast>.json   the code's grading, filled as outcomes arrive
-  runs.jsonl                     one line per agent run: pass, analyst, model id, times, accepted or rejected, tokens if known
+  runs.jsonl                     one line per agent run: pass, analyst, model id, times, accepted or rejected, tokens
 ```
+
+The evidence of a pass is built once and then read from disk: the three analysts get the same files, and a later
+rebuild of version 1's file cannot change what a pass was given.
 
 **The notebook** has six parts, each with a size limit so that it must be kept, not grown:
 
@@ -183,7 +236,8 @@ show what the analyst believed in August, what changed its mind and when.
 Every pass seals a forecast: a fixed list of claims, each with a probability, and for a figure a middle value and an
 80% range. A sealed forecast is hashed and never edited. Each claim has a rule by which code alone decides it.
 
-**The price, on one timeline.** The owner's point: one day's price can be a false local low or high. Proposal:
+**The price, on one timeline.** The owner's point: one day's price can be a false local low or high. Agreed
+("yes to both", 2026-12-03):
 
 - **The end of each stretch is the average close of five sessions, not one close.** The start stays the close of the
   forecast's own day: averaging earlier sessions into the start would put the recent run, which the analyst already
@@ -210,6 +264,14 @@ Every pass seals a forecast: a fixed list of claims, each with a probability, an
 For each: the chance it is above the start (for a trend: that it is upward), and for the levels a middle value and
 an 80% range of the change.
 
+As built: the claims are `price.month`, `price.before_report`, `price.after_report`, `price.quarter` (the headline),
+`price.two_quarters`, `trend.to_report`, `trend.quarter`, `report.revenue`, `report.eps`, `report.margin`,
+`report.guide_next`, and `report.revenue.consensus` where a revenue consensus is held. An eve forecast has no claim
+that ends before the report. A claim carries the base rate of its day where one is counted by the claim's own
+definition (the share of the last ten years' starts for a stretch; the share of the last twelve reports for a figure).
+A chance lies between 0.02 and 0.98, and a chance of 0.6 or more (0.4 or less) must have its middle value on the same
+side of the claim's line.
+
 **The report** (in the eve forecast; an early view in the others, graded apart):
 
 | Figure | Middle and range | Yes-or-no claim |
@@ -233,12 +295,23 @@ against the guided midpoint; from February 2027 also against the consensus.
   landing, and for prices of "no change".
 - A range: inside or outside. Over time 8 in 10 should fall inside.
 
+As built (`grade.py`): a claim is decided only when its last session has closed or its report has been traded on. A
+claim counts as **missed** when its chance stood on the wrong side of one half or the outcome fell outside its range;
+the scorecard of a pass lists what was decided since the pass before, and the answer is returned unless every missed
+claim has its post-mortem entry. Version 1's number beside the analyst's is added with the page, not shown to the
+analyst.
+
 The after-pass gets its scorecard first. For every claim that missed, the analyst names the cause from four: data it
 lacked; data it had and misread; a weight it set wrong; could not be known. Then what changes, if anything. One miss
 is not a lesson: a lesson is added only for a reasoning error or for a second miss of the same kind, it names the
 forecasts behind it, and it is retired when it later fails. This keeps the notebook from growing superstitions.
 
-## 9. The prompts (drafts; the final texts live in the lab and are pinned by hash)
+## 9. The prompts (the texts in force are in the lab, `src/outlook/v2/prompts/`, and their hashes are stored with every run)
+
+The drafts below were agreed in the design. The texts in force differ in three ways: statements are marked fact,
+inference or rumor, and only a fact's figures are checked (an analyst must be free to do arithmetic in its own
+reasoning); the explanation of e+ and e- says exactly what a case is and that both rates are pulled toward one half;
+and the brief names what is not held for the day.
 
 **The analyst's rules** (the same text in every pass; `{...}` filled by code):
 
@@ -315,16 +388,23 @@ forecast.
 
 ## 10. Checks by code, and what code cannot fence
 
-- **Checked on every output:** the schema; every cited id exists in the pass's folder; every quoted figure is in
-  its cited item; every claim of the list is answered; probabilities and ranges are well formed; the notebook's
-  limits hold after the amendments. A rejected output gets one more attempt with the checker's message, then the
-  pass is recorded as failed.
+- **Checked on every output:** the schema; every cited id exists in the pass's folder; every figure quoted in a
+  fact is in its cited item at the precision quoted (years, dates and small counts aside); every claim of the list
+  is answered; probabilities and ranges are well formed; the notebook's limits hold after the amendments; every
+  signal shown has a stated use (A, B); every missed claim has its post-mortem entry. Nothing of an answer is
+  applied unless all of it stands. A rejected output gets one more attempt with the checker's message, then the pass
+  is recorded as failed.
 - **The brief** an agent gets is the template with paths filled in by code. The session that starts the agents knows
   how AMD's quarters turned out; it may not write or edit a brief by hand, and it never edits an output.
 - **The agent is always fresh**, never a copy of the session that starts it.
-- **Not fenced:** the agent is told to read only `in/`; nothing technical stops it from opening another file on the
-  machine. The figure check catches some of what that would bring in, not all. A real fence (a headless run limited
-  to one folder) comes with the on-demand runner and needs the owner's approval then.
+- **Fenced** (the owner's choice of 2026-12-03, "Headless run"; lab `run.py`): each run is a separate headless
+  Claude Code process started in the run's own folder with the Read and Write tools only (no commands, no web, no
+  connectors) and confined to that folder. Tested (`run.py fence`): told to read `AGENTS.md` and a file one folder
+  up, the run was refused both, and it listed Read and Write as its only tools. A run started this way gets none of
+  this project's instructions or memory (about 900 tokens of starting context, against about 45 thousand for an agent
+  started from a working chat, which is handed the memory index with version 1's results on AMD). Every event of a
+  run is kept, and a call that reached outside the folder without being refused fails the run.
+- **Still not fenced:** what the model itself remembers of the company up to mid-2026 (section 2).
 
 ## 11. The page
 
@@ -347,6 +427,16 @@ three analysts side by side.
 4. The analyst's prompt; analyst A's opening pass, measured on the usage meter, for the owner to read; then the rest.
 5. The grader, then the page.
 
+**Where the build stands (2026-12-03):**
+
+| Step | State |
+|---|---|
+| 1. The packet builder | Built and tested; the date scan runs on every build |
+| 2. The transcripts | Collected: AMD's own PDFs for the twelve calls from the fourth quarter of 2023 to the third of 2026, all with speaker labels |
+| 3. The reader | Built; two trial cards filed (the quarters ended 2024-06-29 and 2024-09-28) for the owner to read |
+| 4. The analysts | Built and tested (prompt, notebook, check, seal); analyst A's opening folder is prepared; no analyst has run |
+| 5. The grader | Built and tested. The page is not started |
+
 **Waiting for the owner's word:**
-- The price measure of section 7 (five-session averages for the levels, the slope beside them).
-- The go to build.
+- His reading of the two trial cards. On his go: the six other cards of the bootstrap, then analyst A's opening pass,
+  measured, for him to read; then the rest of section 5's table.
