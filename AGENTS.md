@@ -97,6 +97,7 @@ git diff --check
 ```
 
 After dependency or snapshot restoration, use `npm install --no-audit --no-fund`. Do not edit the build script to bypass an upstream failure.
+One decided exception (owner, 2026-12-02: "remove restrictions, fix the bug in a permanent correct way"): `npm run build` runs `scripts/build.mts`, which builds in a child process and accepts Node's Windows shutdown abort (nodejs/node#56645, exit 3221226505) only when the run's stamp proves every output was written (`worker/lib/build-outcome.ts`).
 
 Git and generated artifacts:
 
