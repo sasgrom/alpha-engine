@@ -2464,3 +2464,27 @@ estimates source I had made no recommendation. Design record: `docs/desk/COMPANY
   for C; then for each of A, B, C: `eve 2026-08-04`; the card of 2026-06-27 (`run.py card AMD 2026-06-27`), then
   `after 2026-08-11`; `eve 2026-11-03`; the card of 2026-09-26, then `after 2026-11-10`; then `between <the last
   session>`. Seventeen analyst runs and two reader runs, estimated at about five million tokens in.
+
+## 381. Outlook version two: the analyst tells one committed story, read from a timeline; five storytellers on the August eve (2026-12-03)
+
+- **Owner, after reading analyst A's opening pass:** wants the model more decisive, "the most likely story of
+  development of market, not ... statistical ranges", the news, rumors, Stocktwits and prediction markets leading up
+  to the day in time order, and "multiple agents creating each new story, each with prediction".
+- **Memory test** (lab e805f1d, `run.py knows AMD`): Opus 5.5 with no data recalls AMD exactly to November 2025 (eleven
+  month-end prices within 0.4%, every report to Q3 2025) and the February 2026 report; "do not know" for every price
+  from December 2025 and the reports of May, August and November 2026. Answer in
+  `D:/research/alpha-engine/outlook/v2/AMD/knowledge/2026-12-03-claude-opus-5-5/out/answer.md`.
+- **Lab 194186e:** `timeline.py` (weekly then daily blocks since the last report: the stock, short sales, options,
+  sampled Stocktwits posts and labels, Polymarket's Fed odds, headlines; cut at the day's close); the answer is now a
+  story (chapters in time order to the quarter's checkpoint, dated signs of going wrong) and per claim a call, one
+  level and how sure (60/70/80/90); storytellers (`run.py stories AMD A eve 2026-08-04 5`) are checked, sealed and
+  graded but never amend the notebook; `grade.py stories ...` sets them side by side. 24 tests pass.
+- **First test:** five storytellers sealed on the eve of 2026-08-04 (2.29M tokens in, 0.16M out, $10.04 notional).
+  All five tell the same story with the same calls. Right: down after the report, down at the month, all four report
+  figures on the right side, the guidance level within $100M. Wrong: up at the quarter (came $502.15 against
+  $518.58; the rally they foresaw came earlier, peaked at $649 on 2026-10-06 and faded before the checkpoint). Every
+  price call was sure 60. Design record section 12 has the table.
+- **Main:** this commit changes two documents only (design record, handoff); `git diff --check` passes; no source
+  changed, so the type check, tests and build were not rerun.
+- **Next, on the owner's word:** whether storytellers get different starting premises so that they branch; then the
+  passes of A, B and C in the story form. B and C have not run; A's notebook is as left on 2026-05-12.

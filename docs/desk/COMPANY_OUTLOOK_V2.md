@@ -3,8 +3,9 @@
 Version 1 of the outlook (`docs/desk/COMPANY_OUTLOOK.md`) and version 1.1 (`COMPANY_OUTLOOK_V1_1.md`) stay as they
 are. Version 2 is a second voice beside them. **Status (2026-12-03): the design is agreed, the owner gave the go, and
 the mechanism is built and tested in the lab (`src/outlook/v2/`, lab 30c1aa6). The eight quarter cards of the
-bootstrap are filed and analyst A's opening pass is accepted. Section 12 says what is built and what waits for the
-owner.**
+bootstrap are filed and analyst A's opening pass is accepted. On the owner's word of 2026-12-03 the answer became one
+committed story (section 7) read from a timeline of the lead-up (section 4); five storytellers ran on the eve of
+2026-08-04 (lab 194186e). Section 12 says what is built and what waits for the owner.**
 
 ## 1. What v2 is
 
@@ -36,6 +37,9 @@ merges signals by the Bayes rule; version 2 merges the same evidence by judgemen
 | How an agent is run | "Headless run": a separate headless Claude Code process per run, in the run's own folder, with the Read and Write tools only, on the same subscription (section 10) |
 | The model | After reading the two trial cards: "go, however use opus5.5 high effort". The reader and the analysts run on Claude Opus 5.5 at high effort. The two trial cards are Fable 5.2's and stay as filed; every card and forecast names its model |
 | Call transcripts | Yes. "our own source of data, not depend on other people parcing it, we can collect historicals, because it is already there, but going forward it needs to be reliable source, gov or each company source" |
+| The answer's form (after reading analyst A's opening pass) | "i want him to provide the most likely story of development of market, not give statistical ranges from -36% to +52%, we already calculate that"; "we need to get agent to be more decisive". The forecast became one committed story with a call, one level and how sure at each checkpoint (section 7) |
+| The lead-up to the day | "the big influence will be news leading up to the decision day, how ever we should have rumors stocktwits, polymarket etc ... is there any time structure to it?" A timeline in the order of time was added to the packet (section 4) |
+| Several stories | "we can even test with multiple agents creating each new story, each with prediction", with his own caveat: "there is no way to tell which branch would actually realize". Built as storytellers (section 7) |
 
 **Why AMD.** It is the only company with two quarters of news on disk (1,034 backfilled headlines, June to November
 2026, `news/backfill/AMD`; the live archive starts 2026-11-25). Version 1 is most developed there (47 signals), so
@@ -51,6 +55,23 @@ record only if it is made as of 2026-07-01 or later; earlier ones are marked pra
 record can hold the reports of 2026-08-04 and 2026-11-03 (replayed from what was known then) and the report of
 February 2027 (live). The model id is stored with every run; a later model with later knowledge may not replay
 dates it remembers.
+
+**What the model does remember, asked in plain English** (the owner, 2026-12-03: "can we check what does he knows").
+`run.py knows AMD` gives the model no data and asks what it remembers of the company, each answer marked sure, vague
+or do not know. Claude Opus 5.5, 2026-12-03, checked against our data:
+
+| Asked | Its answer | Our data |
+|---|---|---|
+| The month-end close of each month, January to November 2025 | eleven prices | all eleven within 0.4% |
+| The reports from the second quarter of 2024 to the third of 2025 | revenue, EPS, margin, guidance | all correct |
+| The report of 2026-02-03 | $10.3 billion, EPS $1.53, margin 57%, guide $9.8 billion, the stock about -17% (it called this "vague") | all correct |
+| Prices from December 2025 on | "do not know" | |
+| The reports of May, August and November 2026 and the prices around them | "do not know", all five | |
+
+So its memory of this company is exact to November 2025, holds the February 2026 report, and ends there: earlier
+than the table's June 2026. The counting rule stays at July 2026, the cautious side. This is what the model can recall
+when asked; it is not proof that nothing later sits in it. It also knows the MI450, Helios, OpenAI and Oracle story
+of late 2025 by heart, which the cards tell it again. The answer is kept in `knowledge/<day>-<model>/out/answer.md`.
 
 **Three reports are an anecdote.** With three reports and about a dozen claims each, the scorecard shows what
 happened; it cannot separate skill from luck. The pilot tests the mechanism and the quality of the reasoning. A
@@ -104,7 +125,7 @@ date is left out of a replayed packet and listed as missing, never included as o
 | Guidance of each quarter and where the figure landed | guidance standard; version 1's report list | standing table |
 | Estimates: EPS consensus and surprise per past report; the coming quarter's consensus as known that day | Yahoo nightly since 2026-12-02; Alpha Vantage history, under the consensus-pair rule | standing table |
 | The release and the call transcript of a just-reported quarter, as text | SEC 8-K exhibit; the company's own transcript | fresh, read once |
-| News since the previous pass: headline, outlet, time, the "unconfirmed" mark; article text where held | `news/backfill/AMD` to November 2026, the live archive after | fresh |
+| The timeline since the last report, in the order of time (below): the stock, short sales, options, the crowd's posts, the Fed odds, the headlines | standard prices; FINRA's daily short-sale files; the option history; the Stocktwits sample; Polymarket's Fed markets; `news/backfill/AMD` to November 2026, the live archive after | fresh |
 | Prices to the day; how often the stock rose over a month, a quarter, two quarters in the past | standard prices | standing |
 | Data tables behind the signals | version 1's topic views and their series | fresh rows since the previous pass |
 | Signals (A, B) and their records (A) | version 1's theses with dated readings; the counts in force that quarter (`forecast.counts`) | standing, cut at the day |
@@ -141,9 +162,31 @@ first run of the scan caught one (a remark on how a series is collected now) and
 
 **The files of a packet:** `figures.md` (twelve quarters), `prices.md` (the stock, the base rates of the stretches
 the claims use, how the reports landed), `coming.md` (the guidance for the quarter ahead, the consensus where held),
-`news.md` (headlines since the previous pass), after a report `release.md` and `call.md`, and the variant's own file
-(`signals.A.md`, `signals.B.md` or `measurements.md`). With them go `cards.md`, `notebook.md`, `claims.json`,
-`schema.json`, after graded claims `scorecard.md`, and the brief.
+`timeline.md` (below), after a report `release.md` and `call.md`, and the variant's own file (`signals.A.md`,
+`signals.B.md` or `measurements.md`). With them go `cards.md`, `notebook.md`, `claims.json`, `schema.json`, after
+graded claims `scorecard.md`, and the brief.
+
+**The timeline (added 2026-12-03, `timeline.py`).** Analyst A's opening pass had every item dated but arranged by
+quarter and by signal: nothing told it what happened last week, and it saw no headline, no post and no prediction
+market. The timeline is the lead-up to the day in the order it happened: one block per week from the session that
+first traded on the last report, then one block per session for the last fifteen. A block carries, as it stood at
+its own last close:
+
+- the stock's move beside the S&P 500 fund's, the volume against its usual, the share of short sales, and the swing
+  options priced;
+- the crowd: the Stocktwits posts sampled in the block (about two pages of thirty a day, some 4% of the stream),
+  their count, their pace, the share of the authors' own Bullish labels, and up to four posts of the most-followed
+  authors as written (two in a daily block). A post quoted is unchecked talk; a claim taken from one is a rumor;
+- the prediction market's odds on the Fed's next decision (Polymarket: a cut, no change, a rise), and a decision
+  made inside the block;
+- the headlines dated inside the block.
+
+The cut is the day's close like everywhere else: a post counts when it was written before 20:00 UTC of the day
+(never later than the close); FINRA publishes a day's short sales that evening, so the pass's own day is not in; a
+headline dated on the pass's day is not in. A scheduled Fed meeting is a later date that was public, and the date
+scan lets it pass. On the eve of the report of 2026-08-04 the timeline is 26 blocks and about 11,800 words, with 255
+headlines and 74 posts. What it does not hold: a prediction market on AMD itself (Kalshi's company markets are saved
+daily since 2026-11-13 and none is on AMD), Stocktwits before December 2025, headlines before June 2026.
 
 ## 5. The cycle
 
@@ -246,8 +289,27 @@ show what the analyst believed in August, what changed its mind and when.
 
 ## 7. The forecast
 
-Every pass seals a forecast: a fixed list of claims, each with a probability, and for a figure a middle value and an
-80% range. A sealed forecast is hashed and never edited. Each claim has a rule by which code alone decides it.
+**The form changed on 2026-12-03.** As first built, every claim asked for a chance and, for a figure, a middle value
+with an 80% range; analyst A's opening pass answered that way (chances of 0.49 to 0.56 on every price stretch, a
+range of -36% to +52% for the quarter). The owner, on reading it: "i want him to provide the most likely story of
+development of market, not give statistical ranges from -36% to +52%, we already calculate that"; "we need to get
+agent to be more decisive". The coin-flip chances were the brief's doing, not the model's: it said "if you cannot
+tell, give the base rate; an honest 'cannot tell' costs nothing; false confidence is graded hard". The form in force
+now:
+
+- **A story.** The single most likely course of events, at most 500 words: a title; three to seven chapters in the
+  order of time, the first "now" (where things stand and what the market expects), each later one a stretch of days
+  with what happens in it, why, and where the stock stands at its end, reaching at least to the quarter's
+  checkpoint; and two to five dated signs that would show the investor the story is going wrong.
+- **A call at every checkpoint.** Each claim is drawn at a line. The answer names the side of the line (up or down
+  for a price, above or below for a figure), one level (the single most likely value, no range) and how sure the
+  call is: 60, 70, 80 or 90 in a hundred, meant literally. Nothing nearer a coin is taken, and a price level within
+  1% of the day's close is no call. The level must stand on the side the call names.
+- The brief tells the analyst that the investor already has the base rates and does not want them handed back, to
+  work out what the market already expects before deciding what would surprise it, and to decide every call.
+
+A sealed forecast is hashed and never edited. Each claim has a rule by which code alone decides it. The sealed
+forecast of the earlier form (A's opening) stays as sealed and is graded by its own rules.
 
 **The price, on one timeline.** The owner's point: one day's price can be a false local low or high. Agreed
 ("yes to both", 2026-12-03):
@@ -255,47 +317,51 @@ Every pass seals a forecast: a fixed list of claims, each with a probability, an
 - **The end of each stretch is the average close of five sessions, not one close.** The start stays the close of the
   forecast's own day: averaging earlier sessions into the start would put the recent run, which the analyst already
   knows, into the claim.
-- **The trend line's slope is recorded beside it, as a second measure, not instead.** Two reasons. Over a quarter of
-  63 sessions the slope gives a move on the last day about 6% of the weight of a move in the middle, and the same at
-  the start, so it cannot see a report-day jump at either edge: it measures the trend between. And its sign can differ
-  from what a holder earned (a fall on the first day and a slow climb after is an upward slope and a loss). Read
-  together, the two say where a call was right: in the trend between reports, or in the jump.
+- **The trend line's slope beside it** was asked as a claim in the earlier form (the sign of the least-squares slope
+  of the log closes). The story form does not ask it; the grader can still compute it beside a level.
 - Size of the matter, for honesty: by option prices AMD moves about 4% a day and about 31% over a quarter, so one
   day's noise is a small part of a quarter's outcome. The averaging is cheap insurance; it will rarely change a
   result.
 
-| Claim | Decided by |
-|---|---|
-| One month ahead | average close of sessions 19 to 23 against the start |
-| Before the next report | average close of the five sessions ending at the last close before it (only when 10 or more sessions away) |
-| After the next report | average close of the five sessions from the first one after it |
-| **One quarter ahead (the headline)** | average close of sessions 61 to 65 against the start |
-| Two quarters ahead | average close of sessions 124 to 128 against the start |
-| The trend to the next report | sign of the least-squares slope of the log closes from the next session to the last close before the report (20 or more sessions) |
-| The trend over the quarter | the same over sessions 1 to 63 |
-
-For each: the chance it is above the start (for a trend: that it is upward), and for the levels a middle value and
-an 80% range of the change.
-
-As built: the claims are `price.month`, `price.before_report`, `price.after_report`, `price.quarter` (the headline),
-`price.two_quarters`, `trend.to_report`, `trend.quarter`, `report.revenue`, `report.eps`, `report.margin`,
-`report.guide_next`, and `report.revenue.consensus` where a revenue consensus is held. An eve forecast has no claim
-that ends before the report. A claim carries the base rate of its day where one is counted by the claim's own
-definition (the share of the last ten years' starts for a stretch; the share of the last twelve reports for a figure).
-A chance lies between 0.02 and 0.98, and a chance of 0.6 or more (0.4 or less) must have its middle value on the same
-side of the claim's line.
-
-**The report** (in the eve forecast; an early view in the others, graded apart):
-
-| Figure | Middle and range | Yes-or-no claim |
+| Checkpoint | Decided by | The line |
 |---|---|---|
-| Revenue | yes | above the midpoint of the company's own guidance; above the consensus where one is held |
-| Adjusted EPS | yes | above the consensus (source by the consensus-pair rule) |
-| Adjusted gross margin | yes | above the guided margin |
-| The revenue guided for the quarter after | yes | above the consensus for that quarter where one is held; otherwise above this quarter's reported revenue |
+| One month ahead | average close of sessions 19 to 23 | the close of the forecast's day |
+| Before the next report | average close of the five sessions ending at the last close before it (only when 10 or more sessions away) | the same |
+| After the next report | average close of the five sessions from the first one after it | the same |
+| **One quarter ahead (the headline)** | average close of sessions 61 to 65 | the same |
+| Two quarters ahead | average close of sessions 124 to 128 | the same |
+| Revenue of the quarter reported next | the release | the midpoint of the company's own guidance |
+| Adjusted EPS | the release | the analysts' consensus (source by the consensus-pair rule) |
+| Adjusted gross margin | the release | the guided margin |
+| The revenue guided for the quarter after | the release | the revenue reported for this quarter |
 
-The revenue consensus is kept only since 2026-12-02. For the two replayed reports the revenue claims are therefore
-against the guided midpoint; from February 2027 also against the consensus.
+As built: `price.month`, `price.before_report`, `price.after_report`, `price.quarter` (the headline),
+`price.two_quarters`, `report.revenue`, `report.eps`, `report.margin`, `report.guide_next`. The price claims are
+given in the order of time, each with the day it falls about, so that they are the story's checkpoints. An eve
+forecast has no claim that ends before the report. A claim carries the base rate of its day where one is counted by
+the claim's own definition (the share of the last ten years' starts that ended above the line for a stretch; the
+share of the last twelve reports for a figure): for the grader's comparison and as background, not as the answer.
+
+The revenue consensus is kept only since 2026-12-02. For the two replayed reports the revenue claim is therefore
+against the guided midpoint.
+
+**Several storytellers.** The owner: "we can even test with multiple agents creating each new story, each with
+prediction (i had seen it before with youtuber ... running dosens of the naratives and one out of 20 was very close
+to what actually happened, however there is no way to tell which branch would actually realize)". Built
+(`run.py stories AMD A eve 2026-08-04 5`): several independent runs of the same brief on the very folder a pass
+was prepared with. Each answer is checked like the pass's own, its calls are sealed and graded, and none amends the
+notebook. `grade.py stories` sets them side by side. What several stories can honestly give:
+
+- **the count of calls**: five of five calling the same side is itself a conviction that one run's "sure 70" is not;
+  three of five says the evidence does not decide;
+- **the forks**: the chapter where the stories part names the event that decides between them;
+- **which are already broken**: every story carries dated signs of going wrong and dated checkpoints, so as days
+  pass the stories that reality has left can be struck. That does not pick the winner in advance, which nobody can;
+  it tells early which branch we are in.
+
+What they cannot give: picking the story that came closest after the fact is hindsight, and with twenty stories one
+landing close is what chance alone produces. Five runs of one model on one folder are also not five independent
+minds: they share every blind spot of the model and of the evidence.
 
 ## 8. Grading and self-evaluation
 
@@ -308,11 +374,15 @@ against the guided midpoint; from February 2027 also against the consensus.
   landing, and for prices of "no change".
 - A range: inside or outside. Over time 8 in 10 should fall inside.
 
-As built (`grade.py`): a claim is decided only when its last session has closed or its report has been traded on. A
-claim counts as **missed** when its chance stood on the wrong side of one half or the outcome fell outside its range;
-the scorecard of a pass lists what was decided since the pass before, and the answer is returned unless every missed
-claim has its post-mortem entry. Version 1's number beside the analyst's is added with the page, not shown to the
-analyst.
+As built (`grade.py`): a claim is decided only when its last session has closed or its report has been traded on.
+In the story form a call is **right or wrong** by the side of its line the outcome fell on, and a wrong call is a
+**miss** the post-mortem must explain. Beside it stand the squared miss of the call read as a chance (its sureness
+for the side it named), a coin's (0.25) and the base rate's; and the level's distance from the outcome beside the
+plain alternative's (no change for a price; the line for a figure; for the next guidance, the revenue the company
+had guided for the quarter being reported). The scorecard of a pass lists what was decided since the pass before,
+and the answer is returned unless every missed claim has its post-mortem entry. A forecast of the earlier form is
+graded as it was asked: a miss is a chance on the wrong side of one half or an outcome outside its range. Version
+1's number beside the analyst's is added with the page, not shown to the analyst.
 
 The after-pass gets its scorecard first. For every claim that missed, the analyst names the cause from four: data it
 lacked; data it had and misread; a weight it set wrong; could not be known. Then what changes, if anything. One miss
@@ -466,7 +536,46 @@ ends, so it never counts; shown because it is the first run of the whole chain):
   against $1.68; adjusted gross margin 56.2% against 56.3%; the next quarter guided at $13,000M against $13,100M.
 - All nine ranges held the outcome, which is more than eight in ten: on this one forecast the ranges were wide.
 
+**The first test of the story form: five storytellers as analyst A on the eve of 2026-08-04** (2026-12-03, lab
+194186e; not practice: the day is after the model's knowledge ends, and by its own account its memory of the
+company stops in February 2026). Set-up: the pass folder as prepared for A's eve (A's notebook of 2026-05-12, its
+scorecard, the timeline, the cards, the tables, the 37 signals with records), five independent runs of the same
+brief, three at a time. All five were sealed; four were returned once for a figure in a fact that its cited items
+did not carry. 2.29 million tokens in and 0.16 million out over nine runs, $10.04 at list prices (paid by the
+subscription), about 23 minutes of runs, three at a time.
+
+Graded as of 2026-11-27 (`grade.py stories AMD A 2026-08-04-eve`; `analysts/A/stories/2026-08-04-eve/graded.json`).
+The eve's close was $518.58:
+
+| Checkpoint | The five calls | Their levels | What came | Calls right | Past share above the line |
+|---|---|---|---|---|---|
+| After the report (about 08-11) | down, sure 60 / 70 / 60 / 60 / 60 | $492 to $500 | $479.71 | 5 of 5 | 25% |
+| One month (about 09-04) | down, sure 60 (all) | $492 to $505 | $464.22 | 5 of 5 | 56% |
+| **The quarter (about 11-03)** | up, sure 60 (all) | $555 to $565 | $502.15 | **0 of 5** | 63% |
+| Two quarters (about 2027-01-29) | up, sure 60 (all) | $590 to $600 | not yet decided | | 70% |
+| Revenue against the guided $11,200M | above, sure 90 (all) | $11,700M to $11,800M | $11,536M | 5 of 5 | 12 of 12 |
+| Adjusted EPS against $1.61 | above, sure 80 (all) | $1.71 to $1.72 | $1.66 | 5 of 5 | 8 of 12 |
+| Adjusted gross margin against 56.0% | above, sure 70 (all) | 56.3% to 56.4% | 56.2% | 5 of 5 | 8 of 12 |
+| Next quarter's guidance against the revenue reported | above, sure 90 (all) | $12,900M to $13,100M | $13,000M | 5 of 5 | 8 of 12 |
+
+What it shows, and what it does not:
+
+- **The five are one story told five times.** Every call is on the same side in all five; levels differ by a few
+  dollars. One model on one folder does not branch by itself. Real alternatives would need different starting
+  premises given to each storyteller (for example one told to build the strongest bear case).
+- **The shape of the story was largely what happened, the timing was not.** The stories: a sell-off on a beat the
+  run-up had priced, a September rate scare, a rally on the MI450/Helios ramp into the November report. What came:
+  the stock fell to $456 on 2026-09-03; the Fed raised its rate on 2026-09-16 (the market had priced a rise at 56%
+  on the eve); the rally came straight after and peaked at $649 on 2026-10-06, then faded to $489 on 2026-11-04.
+  The quarter's checkpoint fell after the rally had reversed, so all five called it wrong.
+- **The report figures were all on the right side**, as twelve of twelve beats made likely; the levels were a
+  little high (revenue $164M to $264M over, EPS 5 to 6 cents over). The guidance level was within $100M.
+- **Decisive in direction, timid in sureness.** Every price call is sure 60, the least the form allows. The month
+  call went against the base rate and came right; the quarter call followed the base rate and came wrong.
+- One eve and five copies of one story are one forecast, not five. Nothing here says the voice is worth money.
+
 **Waiting for the owner's word:**
-- His reading of analyst A's opening pass (`analysts/A/notebook.md`, `passes/2026-05-12-opening/view.md`). On his go:
-  the openings of B and C, then the eves, the after-passes with the two remaining cards, and today's pass, as section
-  5's table has them.
+- His reading of the five stories (`analysts/A/stories/2026-08-04-eve/<n>/story.md`) and of the side-by-side
+  grading. Open choices: whether storytellers get different starting premises so that they branch; whether the
+  sureness scale stays as it is; then the passes of A, B and C in the story form as section 5's table has them.
+- B and C have not run. A's notebook is still as left on 2026-05-12: the storytellers do not amend it.
