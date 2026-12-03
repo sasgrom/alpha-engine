@@ -16,7 +16,7 @@
  */
 import "dotenv/config";
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { getDb } from "../api/queries/connection";
 import { ALPHA_VANTAGE_URL, classifyAnswer, DAILY_LIMIT, pickTickers, SPACING_MS, symbolsFor, type Manifest } from "./lib/alpha-vantage-earnings";
@@ -47,8 +47,13 @@ await client.end();
 const registry = companies.map(row => ({ cik: Number(row.cik), ticker: String(row.ticker).trim().toUpperCase() }));
 const today = new Date().toISOString().slice(0, 10);
 // the Russell companies outside the S&P scope joined the registry on 2026-11-30: they get their first answers only after
-// every S&P and research company has one
-const todo = pickTickers(registry, manifest, today, limit, new Set(russellOtherCompanies().map(row => row.cik)));
+// every S&P and research company has one. Companies with a Company Outlook thesis file in the lab come first: their
+// outlook needs the consensus history (owner, 2026-12-02: the template is tried on CVX and JPM)
+const outlookFiles = path.resolve("../alpha-engine-lab/src/outlook/companies");
+const outlookCiks = new Set(existsSync(outlookFiles)
+  ? readdirSync(outlookFiles).filter(name => name.endsWith(".json") && !name.startsWith("_")).map(name => Number((JSON.parse(readFileSync(path.join(outlookFiles, name), "utf8")) as { cik?: number }).cik)).filter(Number.isInteger)
+  : []);
+const todo = pickTickers(registry, manifest, today, limit, new Set(russellOtherCompanies().map(row => row.cik)), outlookCiks);
 const prog = startProgress("alpha-vantage-earnings", `${registry.length} registry tickers · ${Object.values(manifest.tickers).filter(entry => entry.files.length).length} stored · today ${todo.length}${dryRun ? " · dry run" : ""}`);
 if (dryRun) {
   prog.done(`dry run · would ask: ${todo.map(row => row.ticker).join(", ")}`);

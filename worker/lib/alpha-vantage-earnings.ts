@@ -71,13 +71,16 @@ export interface Manifest { schemaVersion: 1; source: string; tickers: Record<st
  * Russell companies outside the S&P scope, after all others), then those whose newest answer is oldest. A ticker found
  * empty under every symbol is asked again only after 30 days.
  */
-export function pickTickers(registry: { cik: number; ticker: string }[], manifest: Manifest, today: string, limit: number, later: ReadonlySet<number> = new Set()): { cik: number; ticker: string }[] {
+/** `first`: companies whose first answer comes before every other's (those with a Company Outlook thesis file);
+ * `later`: companies asked for the first time only after every other company has an answer. */
+export function pickTickers(registry: { cik: number; ticker: string }[], manifest: Manifest, today: string, limit: number, later: ReadonlySet<number> = new Set(), first: ReadonlySet<number> = new Set()): { cik: number; ticker: string }[] {
   const age = (entry: ManifestEntry | undefined) => entry?.files.at(-1)?.date ?? null;
   const emptyRecently = (entry: ManifestEntry | undefined) => {
     const last = entry?.empty?.at(-1);
     return Boolean(last && !entry?.files.length && (Date.parse(`${today}T00:00:00Z`) - Date.parse(`${last}T00:00:00Z`)) / 86_400_000 < 30);
   };
-  const rows = [...registry].sort((a, b) => Number(later.has(a.cik)) - Number(later.has(b.cik)) || a.ticker.localeCompare(b.ticker));
+  const rank = (cik: number) => (first.has(cik) ? 0 : later.has(cik) ? 2 : 1);
+  const rows = [...registry].sort((a, b) => rank(a.cik) - rank(b.cik) || a.ticker.localeCompare(b.ticker));
   const missing = rows.filter(row => !age(manifest.tickers[row.ticker]) && !emptyRecently(manifest.tickers[row.ticker]));
   const stale = rows.filter(row => age(manifest.tickers[row.ticker]) && age(manifest.tickers[row.ticker])! < today)
     .sort((a, b) => age(manifest.tickers[a.ticker])!.localeCompare(age(manifest.tickers[b.ticker])!) || a.ticker.localeCompare(b.ticker));

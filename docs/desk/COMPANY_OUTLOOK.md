@@ -919,3 +919,52 @@ figures to the window's return. What it found:
   than the stock, and a signal's record is counted there.
 - What is missing for that at AMD: analysts' figures by day (held from 2026-12-02 only), and what the street expects
   the next guidance to be.
+
+## 19. The template on two more companies: Chevron and JPMorgan (2026-12-02)
+
+The owner: "lets stick with v1 forecast, and do 2 other companies per plan, we need to check how well template would
+scale to other companies". Lab 97ba034 and f6acc43 (thesis files, written before their first build), a510e50 (set-up
+m3, written before its run).
+
+**What was built.** Chevron (30 theses) and JPMorgan (31): the template's general theses, reworded from AMD's file,
+and each company's world theses from its 2025 10-K. Chevron: Brent's quarter average on a year earlier, WTI on the
+quarter before, oil's move between reports, the revenue and report-day moves of ExxonMobil, ConocoPhillips,
+Occidental and EOG. JPMorgan: the fed funds rate, the yield curve, the VIX, the high-yield spread (over the quarter
+and between reports), the ten-year yield and the revenue of five other large banks. One new thesis kind,
+`series_growth` (a FRED series over the quarter so far against a year or a quarter earlier); the rate theses' words
+now name the series they read.
+
+**What carried over without work:** every general kind read on both companies (insiders, funds, short sales,
+options, filings, tone, prices, valuation); both outlook files passed the desk's checks and show on the page.
+
+**What did not:**
+- No revenue guidance at either company, so the guidance theses, the report-ahead revenue bell and the expected
+  fundamentals' run C are empty. A bank has no gross margin.
+- JPMorgan had no analysts' consensus before 2025 (Alpha Vantage had not reached it). The Alpha Vantage job now
+  fetches companies with an outlook file first; JPMorgan's history comes with the run of 2026-12-03.
+- The fundamentals engine's reading (B7) exists only for AMD.
+- ExxonMobil's history sits under its new CIK (2115436); found by the first build, corrected before any result.
+- The high-yield spread from FRED goes back only three years.
+
+**The world theses describe the figures.** Chevron: Brent's quarter average against revenue growth on the year,
+rank correlation 0.95 (no time shift as strong); WTI against the quarter before, 0.83; the peers' revenue, 0.77;
+oil's move between reports against the stock's, 0.37. JPMorgan: the ten-year yield's move against the stock's,
+0.41; the rate, curve and VIX theses show nothing beyond their controls on revenue.
+
+**Version 1's forecast at each company** (its own test quarters; money as in set-ups m2 and m3: $100,000, bills
+when out, 2 basis points per side):
+
+| Company | Test from | Weekly right | Openings right | Shifts as good (direction) | v1 followed, APR | Holding, APR | Deepest fall, v1 / hold | Shifts as good (money) |
+|---|---|---|---|---|---|---|---|---|
+| AMD | 2023-05-03 | 106 of 182 | 7 of 14 | 19% | +108.1% | +62.4% | -37% / -63% | 0% |
+| CVX | 2023-01-30 | 97 of 193 | 6 of 15 | 15% | +8.9% | +10.0% | -12% / -21% | 32% |
+| JPM | 2023-01-17 | 114 of 194 | 11 of 15 | 5% | +16.0% | +26.8% | -14% / -24% | 39% |
+
+- **It does not carry.** At Chevron v1 is a coin and loses to holding; at JPMorgan it points the right way more often
+  than a coin (at the 5% edge) and still loses 11 points a year to holding, being out of a rising stock half the
+  time. Neither money result is beyond its time shifts.
+- **What it does at all three is cut the falls** (Chevron -12% against -21%, JPMorgan -14% against -24%, AMD -37%
+  against -63%), at the cost of return where the stock rose.
+- **AMD's result reads as AMD's.** Its theses and rule were written with its history in view; on two companies whose
+  theses were written before their first build, the forecast followed earns less than holding. The forward record
+  decides AMD; the template, as it stands, is not a money rule.

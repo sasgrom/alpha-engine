@@ -2286,3 +2286,21 @@ estimates source I had made no recommendation. Design record: `docs/desk/COMPANY
   record from 2026-12-02 on decides. Design record section 5.
 - **Next:** a forward record of version 1's forecast as a $100,000 account, written nightly and never rewritten
   (proposed to the owner).
+
+## 373. Company Outlook on Chevron and JPMorgan: does the template scale (2026-12-02)
+
+- **Owner (2026-12-02):** "lets stick with v1 forecast, and do 2 other companies per plan, we need to check how well
+  template would scale to other companies".
+- **Lab** (no remote): 97ba034 CVX and JPM thesis files (before their first build) and the `series_growth` kind;
+  f6acc43 ExxonMobil's CIK 2115436 (before any build ran); a510e50 set-up m3 (`src/outlook/v11/template_money.py`,
+  before its run). 135 lab tests. Outlook files `D:/research/alpha-engine/outlook/o1/{CVX,JPM}.json`, build logs
+  `D:/research/alpha-engine/outlook/logs/build-{CVX,JPM}-20261202.log`, money `outlook/v11/template-money-m3.json`.
+- **Desk:** `scripts/build-desk-outlook.mts` checked and copied all three files; the CVX and JPM Outlook pages render
+  (no page errors). The nightly `desk-outlook-refresh` now builds all three (it builds every lab thesis file).
+- **Main:** `worker/alpha-vantage-earnings.mts` and `worker/lib/alpha-vantage-earnings.ts` fetch companies with an
+  outlook thesis file first (JPMorgan's consensus history on the run of 2026-12-03, 06:40); test added.
+- **Result:** version 1 followed since its test start: AMD +108.1% a year against +62.4% holding (in-sample); CVX
+  +8.9% against +10.0% (32% of shifts as good); JPM +16.0% against +26.8% (39%), though JPM's direction record is at
+  the 5% edge (114 of 194 weekly). The template does not carry as a money rule; it cuts the deepest fall at all
+  three. `docs/desk/COMPANY_OUTLOOK.md` section 19.
+- **Next:** JPMorgan rebuilt with its consensus after 2026-12-03; the forward record of version 1 (proposed).
