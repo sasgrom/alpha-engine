@@ -28,6 +28,9 @@ export function useAuth(options?: UseAuthOptions) {
 
   const logoutMutation = trpc.auth.logout.useMutation({
     onSuccess: async () => {
+      // the account's cached answer is dropped at once: auth.me fails once signed out, and a failed query keeps its last
+      // data, which left the app "signed in" (and the reviewer check failing) after signing out
+      void utils.auth.me.reset();
       await utils.invalidate();
       navigate(redirectPath);
     },

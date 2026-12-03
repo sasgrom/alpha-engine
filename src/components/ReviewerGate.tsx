@@ -9,16 +9,9 @@ export default function ReviewerGate({ children }: { children: ReactNode }) {
   const { status } = useReviewer();
   if (!user) return <>{children}</>;
   if (status.isLoading) return <div style={{ minHeight: "100vh" }} aria-hidden="true" />;
-  if (status.isError) return (
-    <div className="reviewer-modal-backdrop" role="alert">
-      <section className="reviewer-nda-panel">
-        <span className="t-label">Reviewer access check failed</span>
-        <h1>We could not verify the presentation access.</h1>
-        <p>Please retry. No content is being inferred or unlocked by this error.</p>
-        <button type="button" className="ops-icon-button" onClick={() => void status.refetch()}>Retry</button>
-      </section>
-    </div>
-  );
+  // a failed check (a signed-out session, the server away) shows the page as it is: the server itself refuses reviewer
+  // content before the agreement, so the old "access check failed" screen guarded nothing (owner, 2026-12-02: removed)
+  if (status.isError) return <>{children}</>;
   if (!status.data?.isReviewer) return <>{children}</>;
   if (!status.data.ndaAccepted) return <ReviewerNdaGate />;
   // the guided tour and page hints went with the classic view (owner, 2026-11-24): the agreement and the restrictions stay

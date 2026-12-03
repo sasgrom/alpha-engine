@@ -26,11 +26,19 @@ describe("Reviewer access gate", () => {
   beforeEach(() => {
     mocks.user = { id: 42, role: "user", name: "Reviewer" };
     mocks.status.data = null;
+    mocks.status.isError = false;
     host = document.createElement("div");
     document.body.appendChild(host);
     root = createRoot(host);
   });
   afterEach(() => { if (root) act(() => root!.unmount()); host?.remove(); root = null; host = null; });
+
+  it("shows the page, not an error screen, when the check fails (for example right after signing out)", async () => {
+    mocks.status.isError = true;
+    await act(async () => { root!.render(<MemoryRouter><ReviewerGate><div>Sign in</div></ReviewerGate></MemoryRouter>); });
+    expect(host!.textContent).toContain("Sign in");
+    expect(host!.textContent).not.toContain("could not verify");
+  });
 
   it("shows NDA instead of content until accepted", async () => {
     mocks.status.data = { isReviewer: true, ndaAccepted: false, tours: [] };
