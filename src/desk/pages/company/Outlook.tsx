@@ -1349,8 +1349,6 @@ export default function CompanyOutlookPage() {
         </div>
       )}
       <TheForecast file={file} day={day} live={live} onOpen={openThesis} onWhy={(family) => { setWhy(family); requestAnimationFrame(() => document.querySelector(".desk-ol-why")?.scrollIntoView({ behavior: "smooth", block: "nearest" })); }} />
-      <TheReport file={file} live={live} end={open.end} />
-      {live && <TheExpected file={file} palette={palette} />}
       <Card
         title="Through time"
         subtitle="The stock with the forecast drawn over it as a bell: the bands hold half and 8 in 10 of the outcomes, leaning by the engine's number. Under it the number day by day, and what pushed it. Each past quarter keeps the bell of its opening day, with the price that followed running through it. Click a day to read the page as of then; drag across the chart to zoom; click a topic's name for its why."
@@ -1359,6 +1357,8 @@ export default function CompanyOutlookPage() {
         {history.isLoading ? <Shimmer height={460} /> : <Timeline key={file.builtAt} file={file} bars={bars} day={day} onPick={pickDay} palette={palette} why={why} onWhy={(family) => setWhy(why === family ? null : family)} />}
         {why && <FamilyWhy file={file} family={why} day={day} live={live} end={open.end} onOpen={openThesis} onClose={() => setWhy(null)} palette={palette} />}
       </Card>
+      <TheReport file={file} live={live} end={open.end} />
+      {live && <TheExpected file={file} palette={palette} />}
       <div className="desk-ol-board-head">
         <div>
           <h2>The chain</h2>

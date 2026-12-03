@@ -232,6 +232,12 @@ describe("the company outlook, for the owner", () => {
   it("shows the report ahead: where revenue and EPS land by the company's habit, the bell, and the signals' vote with its record", async () => {
     desk = await mountDesk("admin", "/desk/company/AAPL/outlook", "The chain");
     await waitUntil(() => text().includes("The report ahead"));
+    // the owner's order: the forecast, then the stock through time, then the report ahead and the expected figures
+    const titles = [...desk.host.querySelectorAll(".desk-card-head h2")].map((title) => title.textContent);
+    const at = (name: string) => titles.indexOf(name);
+    expect(at("Through time")).toBeGreaterThan(-1);
+    expect(at("Through time")).toBe(at("The report ahead") - 1);
+    expect(at("Expected fundamentals")).toBe(at("The report ahead") + 1);
     const band = desk.host.querySelector(".desk-ol-rf")!;
     expect(band.textContent).toContain("rule r2, fixed before its run");
     const [revenue, eps] = [...band.querySelectorAll(".desk-ol-rf-figure")];
