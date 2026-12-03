@@ -3586,7 +3586,7 @@ a.desk-news-chip:hover { border-color: var(--d-accent); color: var(--d-accent-in
 
 /* Buffett's quality rules on the company page (owner, 2026-12-02): blue passes, red fails, as everywhere on the desk */
 .desk-quality-score { font-size: 12.5px; color: var(--d-ink-2); }
-.desk-quality-caveat { margin: 0 0 10px; padding: 8px 12px; border-radius: var(--d-radius-sm); background: var(--d-surface-2, var(--d-page)); font-size: 12.5px; color: var(--d-ink-2); }
+.desk-quality-caveat { margin: 0 0 10px; padding: 8px 12px; border-radius: var(--d-radius-sm); background: var(--d-page); font-size: 12.5px; color: var(--d-ink-2); }
 .desk-quality-table th[scope="row"] { font-weight: 500; white-space: nowrap; }
 .desk-quality-table td.q-pass { color: var(--d-accent-ink); }
 .desk-quality-table td.q-near { color: var(--d-ink-2); }
