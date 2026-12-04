@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { mountDesk, OPS_HEALTH, waitUntil, type MountedDesk } from "./desk-test-harness";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -74,11 +74,27 @@ describe("desk view for the owner", () => {
     expect(desk.host.textContent).not.toContain("Dry-run excess");
   });
 
-  it("lists reports with the reaction and the move since", async () => {
-    desk = await mountDesk("admin", "/desk/research/earnings", "Rose on the report");
-    const text = desk.host.textContent ?? "";
-    expect(text).toContain("Reported in 14 days3");
-    expect(text).toContain("continued");
-    expect(text).toContain("Coming up · 30 days");
+  it("lists reports with the reaction, the surprise against consensus and the move since", async () => {
+    // "Coming up" counts from today: hold the clock at the fixture's session (only Date, timers stay real)
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-11-11T18:00:00Z"));
+    try {
+      desk = await mountDesk("admin", "/desk/research/earnings", "Median reaction");
+      const text = desk.host.textContent ?? "";
+      expect(text).toContain("Reported in 14 days3");
+      expect(text).toContain("continued");
+      // AAPL beat its consensus by 14 cents; the other two have no consensus
+      expect(text).toContain("+$0.14");
+      expect(text).toContain("1.85 vs 1.71");
+      expect(text).toContain("Beat the consensus100%");
+      expect(text).toContain("1 beat · 0 missed of 1");
+      expect(text).toContain("Coming up · 30 days");
+      // an announced date carries no ~ and names its session; a projected one keeps the ~ and its basis
+      expect(text).toContain("Thu, Nov 19in 8 days · announced · after the close");
+      expect(text).toContain("~Wed, Nov 18in 7 days · from last year");
+      expect(text).toContain("2.40+4.3% in 90 days");
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

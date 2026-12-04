@@ -13,9 +13,9 @@ export const DEV_NOTES = {
   today: {
     missing: [
       "Official daily closes still arrive after the session; intraday prices and paths are provisional five-minute snapshots.",
-      "Confirmed report dates. “Coming up” is projected from each company's own calendar (same quarter last year + 52 weeks, else + 13 weeks).",
+      "Report dates: a date the company has announced comes from Yahoo's calendar (255 of 501 companies on 3 December 2026); the others are projected from each company's own calendar (same quarter last year + 52 weeks, else + 13 weeks) and carry a ~.",
       "Guidance changes and the engine's reading for companies that just reported.",
-      "“Latest filings” covers watchlist companies with stored filings only (the 50 research companies).",
+      "“Latest filings” covers the watchlist's S&P 500 companies, from the desk's own SEC file (rebuilt nightly); a followed company outside the index has none.",
       "News briefs (since 25 November 2026, owner and NDA reviewers only): written by the local model from headlines and feed summaries, not the articles; every number and name is checked against the cited stories, and a part that fails shows its headline. The model can still misread who said something (a Seeking Alpha contributor's “rating upgrade” read as analysts') or join two true items wrongly (Costco's special dividend and a $30 membership offer); the check cannot catch either.",
     ],
     better: [
@@ -37,7 +37,7 @@ export const DEV_NOTES = {
   },
   outlook: {
     missing: [
-      "Built for AMD only: every company needs its own thesis file first (CVX and JPM are next).",
+      "AMD, CVX and JPM have hand-written thesis files; the other S&P 500 companies are built from 36 sector templates (since 2 December 2026). Not built: OKTA and P (no standard fundamentals) and VYLR (no reports yet). The figures quoted below are AMD's.",
       "Drivers without data are listed on the page under “Not held yet”, each with what has to be done.",
       "News, analyst items, rumors, Stocktwits and the buy and sell split of trading have no history before November 2026 (trading: March 2026), so their theses show a reading but no record yet.",
       "The records are in-sample: the theses were written before their tests, but on the company's whole history. The forward record starts with the next report.",
@@ -98,15 +98,14 @@ export const DEV_NOTES = {
   company: {
     missing: [
       "Valuation, probability and sentiment panels: not carried from the old company page on purpose (the old factor engine never passed an out-of-sample test).",
-      "Filings: 10-K, 10-Q and 8-K only, to the release calendar's last run (November 12, 2026); the calendar is rebuilt by hand, not on a schedule. Proxy statements, prospectuses and insider forms are not listed.",
+      "Filings: 10-K, 10-Q and 8-K with their amendments: the release calendar to 12 November 2026, then the nightly SEC cache. Proxy statements, prospectuses and insider forms are not listed.",
       "The reader shows earnings releases only, as plain text (tables as rows of cells). Annual and quarterly reports open at the SEC.",
       "Statements: 197 filed share counts and per-share figures of the last ten years are out of scale (a filing gave millions or thousands) and are named, not shown; their years have no per-share figure (McDonald's since 2023). The standard fundamentals could repair them.",
       "Guidance: the reported adjusted figure is read from the releases' reconciliation tables for about half of the adjusted quarterly guidance (890 of 1,672 periods, 149 companies) and a quarter of the yearly guidance. Not read yet: Nvidia, Broadcom, Procter & Gamble, Oracle, Medtronic, Clorox, Equifax and others with table layouts the reader does not know.",
       "Guidance: some adjusted rows are GAAP figures the extraction labelled adjusted (Analog Devices' 0.97 for a quarter that came in at 1.85); they show as another measure.",
-      "Fund holdings end at the June 2026 quarter: the September quarter's 13F reports (due November 16) are not in the fund books and the 13F standard yet.",
-      "The engine's reading for this company.",
+      "The engine's reading is on the Outlook view for the S&P 500 companies; the Russell companies outside the index have none.",
       "Exact times for 8-Ks absent from the release calendar: those markers are explicitly filing-date only; calendar releases carry their exact ET publication time.",
-      "Analyst consensus: Alpha Vantage's EPS estimates are collected since 25 November 2026 (25 companies a day, all within about three weeks), not shown here yet.",
+      "Analysts' consensus (Earnings card): Yahoo's, looked up nightly since 2 December 2026 for the S&P 500 companies and shown to the owner and NDA reviewers; the Russell companies outside the index have none. Alpha Vantage's longer history (back to 1996) is used in research, not shown.",
       "Peers (since 2026-11-28) are measured: daily moves after the market correlate at 0.30 or more over two years, and the two share an industry ETF (N-PORT holdings). They are measured once a quarter, on the Russell 1000 research panel, so they lag by up to a quarter; a company in no industry ETF shows its measured peers marked as such, one with none shows the largest of its industry, labelled as not measured. A peer outside the index has no trading figure.",
       "Trading strip under the price chart: the last 60 sessions' dollar volume against the usual day; it has no direction (buying and selling are not split).",
       "News: the last 30 days of stories since collection began on 25 November 2026; “About it” needs the model's reading, the company's own SEC filing or a wire's ticker tag, so a story not yet read shows only under “Every mention” when its company feed returned it. A followed company's News card opens with its brief (owner and NDA reviewers): the morning brief since the previous close and the day's updates, shown for three days.",
@@ -122,7 +121,6 @@ export const DEV_NOTES = {
   signals: {
     missing: [
       "A view of the later engines (per-company, pooled, the ceilings, the miss forecaster): the Engine page shows version 1 only.",
-      "Analysts' consensus, the one input not yet tested: no data.",
       "An evidence history: the ledger is written by hand from the research record, it is not generated from test runs.",
     ],
     better: [
@@ -134,8 +132,8 @@ export const DEV_NOTES = {
     missing: [
       "Guidance raised or lowered beside each report here: it is on the Guidance page and each company's page, not joined to this list.",
       "Reaction measured against the move the options had priced.",
-      "Report time of day, so the reaction window is exact instead of two sessions.",
-      "Surprise against consensus: there is no estimates feed.",
+      "The reaction window is still two sessions. The report's time of day is known now (Yahoo's time falls in the same session as the company's SEC filing in 1,856 of 1,901 quarters; most of the rest are releases sent before the open and filed later) and is shown for the next report, but it does not yet cut the window to one session.",
+      "The consensus is Yahoo's, looked up once a night since 2 December 2026 (S&P 500 only). A report shows its surprise when Yahoo's report date is within three days of ours (497 of 500 on 3 December), and readers without the agreement do not see it.",
     ],
     better: [
       ["Each company's history of reactions and drifts, and season statistics by sector", "the K06 calendar loaded into the database (36,900 releases with their exhibits are on D:)"],
@@ -169,7 +167,7 @@ export const DEV_NOTES = {
     missing: [
       "Measures other than revenue and earnings per share (margins, cash flow, capital spending): the standard holds them, the page does not show them.",
       "A link from a change to the release itself.",
-      "Releases after the guidance standard's last build: it is built by hand, and the page says to which day it reads.",
+      "Releases since the guidance standard's last nightly build (02:25): the page says to which day it reads.",
     ],
     better: [
       ["Fewer misread figures among the large changes", "a guidance standard that checks a figure against the company's own scale before accepting it"],
@@ -178,12 +176,12 @@ export const DEV_NOTES = {
   },
   ownership: {
     missing: [
-      "Insider filings after the insider standard's last build: the page says to which day it reads.",
+      "Insider filings since the insider standard's last nightly build (03:35, Monday to Saturday): the page says to which day it reads.",
       "Ranking companies by institutional accumulation.",
       "Short-interest history and readings for the whole index.",
     ],
     better: [
-      ["Insider filings of this week", "a scheduled rebuild of the insider standard (it is built by hand)"],
+      ["Ranking companies by discretionary insider selling before their reports", "a test fixed in advance: study i1 found it a weak candidate for the reaction only (about 0.2% a report, not since 2021)"],
     ],
   },
   flows: {
@@ -248,7 +246,6 @@ export const DEV_NOTES = {
     missing: [
       "History of runs: the scheduler keeps only the last run of each job, so durations and failures over time are not shown.",
       "Owner-only reports: the daily operations, coverage and data-health reports still open for any reviewer who accepted the NDA (task K24).",
-      "A weekly coverage report that is current: the job last wrote one on 10 November.",
       "The registry check lives in the snapshot build, not in the daily report.",
     ],
     better: [

@@ -18,7 +18,13 @@ function snapshotFile(body: unknown): string {
   return file;
 }
 
-const company = { ticker: "AAPL", options: { capturedAt: "2026-11-11T12:00:00Z", rv20: 0.2, ivRvSpread: 0.05, buckets: [] } };
+const company = {
+  ticker: "AAPL",
+  nextEarnings: "2027-01-28",
+  nextEarningsBasis: "announced",
+  options: { capturedAt: "2026-11-11T12:00:00Z", rv20: 0.2, ivRvSpread: 0.05, buckets: [] },
+  consensus: { asOf: "2026-12-03", last: null, next: { quarterEnd: "2026-12-31", eps: 2.6, epsLow: null, epsHigh: null, analysts: 30, eps90dAgo: null, revenue: null, revenueAnalysts: null } },
+};
 
 describe("desk snapshot service", () => {
   it("returns null before a snapshot exists and re-reads the file when it changes", () => {
@@ -34,10 +40,15 @@ describe("desk snapshot service", () => {
     expect(() => readDeskSnapshot(snapshotFile({ schemaVersion: 2, companies: [] }))).toThrow(/schema 2/);
   });
 
-  it("removes option fields for users outside the presentation audience only", () => {
+  it("removes option fields and the analysts' consensus for users outside the presentation audience only", () => {
     const snapshot = { schemaVersion: 1, companies: [company] } as unknown as DeskSnapshot;
     expect(deskSnapshotFor(snapshot, true).companies[0].options).not.toBeNull();
-    expect(deskSnapshotFor(snapshot, false).companies[0].options).toBeNull();
+    expect(deskSnapshotFor(snapshot, true).companies[0].consensus).not.toBeNull();
+    const member = deskSnapshotFor(snapshot, false).companies[0];
+    expect(member.options).toBeNull();
+    expect(member.consensus).toBeNull();
+    // the announced report date is a public fact and stays
+    expect(member.nextEarningsBasis).toBe("announced");
     expect(snapshot.companies[0].options).not.toBeNull();
   });
 });

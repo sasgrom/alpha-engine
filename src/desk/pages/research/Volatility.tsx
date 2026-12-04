@@ -4,7 +4,7 @@ import type { DeskCompany } from "@contracts/desk-snapshot";
 import { ScatterChart } from "../../charts/ScatterChart";
 import { Card, CompanyLink, Delta, Kpi, Notice, Segmented, Shimmer } from "../../components";
 import { useDesk, useDocumentTitle } from "../../context";
-import { useDeskSnapshot } from "../../data";
+import { nextReportDate, useDeskSnapshot } from "../../data";
 import { DevNotes } from "../../DevNotes";
 import { fmtDate, fmtNum, fmtPct, fmtPrice } from "../../format";
 import { EvidenceNote, ResearchFrame } from "../../ResearchParts";
@@ -192,7 +192,7 @@ export default function Volatility() {
                     <td className="num">{fmtNum(row.putCall, 2)}</td>
                     <td className="num">{row.move1w === null ? "—" : `±${fmtPct(row.move1w, 1, false)}`}</td>
                     <td className="num">{row.move1m === null ? "—" : `±${fmtPct(row.move1m, 1, false)}`}</td>
-                    <td className="desk-ink-2">{row.company.nextEarnings ? `~${fmtDate(row.company.nextEarnings, "short")}` : "—"}</td>
+                    <td className="desk-ink-2">{nextReportDate(row.company)}</td>
                   </tr>
                 ))}
               </tbody>

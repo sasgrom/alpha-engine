@@ -6,7 +6,7 @@ import { DESK_PERIODS, type DeskCompany, type DeskSectorSource } from "@contract
 import { PriceChart, type ImpliedCone } from "../charts/PriceChart";
 import { Card, CompanyLink, Delta, Notice, RangeBar, Segmented, Shimmer, TickerMark } from "../components";
 import { useDesk, useDocumentTitle } from "../context";
-import { allCompanies, findCompany, impliedMoveFor, isRussellOther, peersOf, periodLabel, searchCompanies, useDeskSnapshot, useWatchlist } from "../data";
+import { allCompanies, findCompany, impliedMoveFor, isRussellOther, nextReportDate, peersOf, periodLabel, REPORT_SESSION, searchCompanies, useDeskSnapshot, useWatchlist } from "../data";
 import { DevNotes } from "../DevNotes";
 import { daysBetween, fmtCap, fmtClock, fmtCompact, fmtDate, fmtNum, fmtPct, fmtPrice, localToday, relativeDay } from "../format";
 import { useDeskIntraday } from "../intraday";
@@ -276,11 +276,25 @@ export default function CompanyPage() {
           <div className="desk-stats" style={{ gridTemplateColumns: "1fr" }}>
             <Stat label="Last report" value={company.lastEarnings ? `${fmtDate(company.lastEarnings)} · ${relativeDay(company.lastEarnings, today)}` : "—"} />
             <Stat label={`Reaction (${company.lastEarningsReactionSessions === 1 ? "report day" : "two sessions"})`} value={<Delta value={company.lastEarningsReaction} digits={1} />} />
-            <Stat label="Next report (projected)" value={company.nextEarnings ? `~${fmtDate(company.nextEarnings)} · ${relativeDay(company.nextEarnings, today)}` : "—"} />
+            {company.consensus?.last ? (
+              <Stat
+                label="EPS against the consensus"
+                value={`${fmtNum(company.consensus.last.eps)} vs ${fmtNum(company.consensus.last.consensus)} · ${company.consensus.last.eps - company.consensus.last.consensus >= 0.005 ? `beat by $${fmtNum(company.consensus.last.eps - company.consensus.last.consensus)}` : company.consensus.last.eps - company.consensus.last.consensus <= -0.005 ? `missed by $${fmtNum(company.consensus.last.consensus - company.consensus.last.eps)}` : "in line"}`}
+              />
+            ) : null}
+            <Stat label={company.nextEarningsBasis === "announced" ? "Next report (announced)" : "Next report (projected)"} value={company.nextEarnings ? `${nextReportDate(company, "medium")} · ${relativeDay(company.nextEarnings, today)}` : "—"} />
+            {company.consensus?.next ? (
+              <Stat
+                label={`Consensus for the quarter to ${fmtDate(company.consensus.next.quarterEnd, "short")}`}
+                value={`EPS ${fmtNum(company.consensus.next.eps)}${company.consensus.next.epsLow !== null && company.consensus.next.epsHigh !== null ? ` (${fmtNum(company.consensus.next.epsLow)} to ${fmtNum(company.consensus.next.epsHigh)})` : ""}${company.consensus.next.analysts ? ` · ${company.consensus.next.analysts} analysts` : ""}${company.consensus.next.revenue ? ` · revenue ${fmtCap(company.consensus.next.revenue)}` : ""}${company.consensus.next.eps90dAgo !== null ? ` · EPS ${fmtNum(company.consensus.next.eps90dAgo)} 90 days ago` : ""}`}
+              />
+            ) : null}
             {isPresentation && implied && <Stat label={`Options-implied move over ${implied.days} days`} value={`±${fmtPct(implied.pct, 1, false)}`} />}
           </div>
           <p className="desk-muted" style={{ fontSize: 12, margin: "10px 0 0" }}>
-            {company.nextEarningsBasis === "history" ? "Projected 52 weeks after the same quarter's report last year." : company.nextEarningsBasis === "cadence" ? "Projected 13 weeks after the last report." : "No projection: the next date is not yet clear from the reporting calendar."}
+            {company.nextEarningsBasis === "announced" ? "The date the company announced (as Yahoo holds it)." : company.nextEarningsBasis === "history" ? "Projected 52 weeks after the same quarter's report last year." : company.nextEarningsBasis === "cadence" ? "Projected 13 weeks after the last report." : "No projection: the next date is not yet clear from the reporting calendar."}
+            {company.nextEarningsSession ? ` It comes ${REPORT_SESSION[company.nextEarningsSession.session]}${company.nextEarningsSession.basis === "habit" ? ", as the last reports did" : ""}.` : ""}
+            {company.consensus ? ` Consensus: analysts' estimates as Yahoo held them on ${fmtDate(company.consensus.asOf, "short")}, on the basis the release headlines.` : ""}
           </p>
         </Card>
 

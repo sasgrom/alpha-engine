@@ -62,6 +62,32 @@ export interface DeskInsiderSummary {
 
 export type DeskSectorSource = "sp400" | "yahoo" | "sic";
 
+/** When a report comes out, New York time: before the open (to 9:30), during the session, or after the close. */
+export type DeskReportSession = "before" | "during" | "after";
+
+/**
+ * Analysts' consensus from the nightly Yahoo look-up (job yahoo-estimates-daily, the S&P 500 companies). Yahoo keeps
+ * the reported EPS and the consensus on one basis, the figure the release headlines, so the surprise compares like
+ * with like. Checks against our own report dates and SEC times: worker/lib/yahoo-consensus.ts.
+ */
+export interface DeskConsensus {
+  /** The UTC day of the look-up. */
+  asOf: string;
+  /** The latest report, when it is the one in `lastEarnings` (within three days): its EPS and the consensus before it. */
+  last: { reported: string; quarterEnd: string; eps: number; consensus: number } | null;
+  /** The quarter reported next: the EPS consensus, its range and analysts, where it stood 90 days earlier, and revenue. */
+  next: {
+    quarterEnd: string;
+    eps: number;
+    epsLow: number | null;
+    epsHigh: number | null;
+    analysts: number | null;
+    eps90dAgo: number | null;
+    revenue: number | null;
+    revenueAnalysts: number | null;
+  } | null;
+}
+
 export interface DeskCompany {
   /** The traded common share (the ticker its stored prices were fetched under). */
   ticker: string;
@@ -102,9 +128,15 @@ export interface DeskCompany {
   /** Close before the report day to the close of the session after it (1 when only the report day exists). */
   lastEarningsReaction: number | null;
   lastEarningsReactionSessions: 1 | 2 | null;
-  /** Projected next report date: same quarter last year + 52 weeks when the history allows, else + 13 weeks. */
+  /**
+   * Next report date: the company's announced date where Yahoo holds one ("announced"), else projected from the same
+   * quarter last year + 52 weeks ("history") or the last report + 13 weeks ("cadence").
+   */
   nextEarnings: string | null;
-  nextEarningsBasis: "history" | "cadence" | null;
+  nextEarningsBasis: "announced" | "history" | "cadence" | null;
+  /** The next report's session: announced with the date, else the habit of the last reports when they agree. */
+  nextEarningsSession?: { session: DeskReportSession; basis: "announced" | "habit" } | null;
+  consensus?: DeskConsensus | null;
   /** Return from the close that ends the reaction window to the latest close, and the sessions it spans. */
   lastEarningsDrift?: number | null;
   lastEarningsDriftSessions?: number | null;
@@ -164,6 +196,9 @@ export interface DeskSnapshotInputs {
   companiesWithoutPrices: string[];
   /** Registry rows of index members that disagree with the GICS snapshot ("BAC stored as MER-PK"); empty when clean. */
   registryIssues?: string[];
+  /** Companies with a Yahoo look-up of the last four days, and the newest look-up's day. */
+  consensusLookups?: number;
+  consensusAsOf?: string | null;
 }
 
 /** During a session: the intraday prices (every five minutes) used as the session's provisional closes. */

@@ -9,6 +9,8 @@ import {
   DESK_SNAPSHOT_SCHEMA_VERSION,
   type DeskBreadth,
   type DeskCompany,
+  type DeskConsensus,
+  type DeskReportSession,
   type DeskInsiderSummary,
   type DeskLive,
   type DeskOptions,
@@ -19,6 +21,7 @@ import {
   type DeskSnapshot,
   type DeskSnapshotInputs,
 } from "../../contracts/desk-snapshot";
+import type { YahooReading } from "./yahoo-consensus";
 
 export interface StoredCloseRow {
   date: string;
@@ -295,6 +298,38 @@ export function projectNextEarnings(history: string[], last: string | null, sess
   return { date: projected, basis: match ? "history" : "cadence" };
 }
 
+/**
+ * The next report: the company's announced date where Yahoo holds one after the session, at least four weeks after the
+ * last report and within 200 days, else the projection; its session as announced, else the last reports' habit.
+ */
+export function nextReport(
+  projected: { date: string; basis: "history" | "cadence" } | null,
+  reading: YahooReading | null,
+  lastEarnings: string | null,
+  session: string,
+): { date: string; basis: "announced" | "history" | "cadence"; session: { session: DeskReportSession; basis: "announced" | "habit" } | null } | null {
+  const next = reading?.next;
+  const announced = next?.announced && next.date > session && daysBetween(session, next.date) <= 200 && (!lastEarnings || daysBetween(lastEarnings, next.date) >= 28) ? next : null;
+  const date = announced ? { date: announced.date, basis: "announced" as const } : projected;
+  if (!date) return null;
+  const when = announced?.session ? { session: announced.session, basis: "announced" as const } : reading?.habit ? { session: reading.habit, basis: "habit" as const } : null;
+  return { ...date, session: when };
+}
+
+/**
+ * The consensus shown with a company: the latest report only when it is the desk's last report (within three days),
+ * and the quarter ahead only when Yahoo has already taken in the desk's last report (else its "next" quarter may be the
+ * one just reported).
+ */
+export function deskConsensus(reading: YahooReading | null, lastEarnings: string | null): DeskConsensus | null {
+  if (!reading) return null;
+  const { asOf, last, next } = reading.consensus;
+  const behind = !!lastEarnings && (!last || daysBetween(last.reported, lastEarnings) > 3);
+  const matched = last && lastEarnings && Math.abs(daysBetween(last.reported, lastEarnings)) <= 3 ? last : null;
+  const ahead = behind ? null : next;
+  return matched || ahead ? { asOf, last: matched, next: ahead } : null;
+}
+
 // ---------------------------------------------------------------------------
 // Schwab inputs
 // ---------------------------------------------------------------------------
@@ -443,6 +478,8 @@ export interface DeskBuildInput {
   shortInterest?: Map<number, DeskShortInterest>;
   /** Form 4 rows per cik (any period); the snapshot keeps the 90 days up to the session. */
   insiderRows?: Map<number, InsiderTradeRow[]>;
+  /** The latest Yahoo look-up per company, keyed by normalizeTicker() (worker/lib/yahoo-consensus.ts). */
+  yahoo?: Map<string, YahooReading>;
   inputs: Omit<DeskSnapshotInputs, "companiesWithoutPrices" | "priceSeries" | "latestPriceDate">;
   /** The intraday prices already added to `closes` as the session's provisional closes (withLiveClose). */
   live?: DeskLive | null;
@@ -465,7 +502,8 @@ export function buildDeskSnapshot(input: DeskBuildInput): DeskSnapshot {
     const candidates = [history.at(-1) ?? null, fundamentals?.lastEarnings && fundamentals.lastEarnings <= session ? fundamentals.lastEarnings : null].filter((date): date is string => !!date);
     const lastEarnings = candidates.length ? candidates.sort().at(-1)! : null;
     const reaction = lastEarnings ? earningsReaction(series, lastEarnings) : null;
-    const next = projectNextEarnings(history, lastEarnings, session);
+    const yahoo = input.yahoo?.get(normalizeTicker(company.ticker)) ?? null;
+    const next = nextReport(projectNextEarnings(history, lastEarnings, session), yahoo, lastEarnings, session);
     const drift = lastEarnings && metrics.lastDate === session ? earningsDrift(series, lastEarnings) : null;
     companies.push({
       ticker: company.ticker,
@@ -494,6 +532,8 @@ export function buildDeskSnapshot(input: DeskBuildInput): DeskSnapshot {
       lastEarningsReactionSessions: reaction?.sessions ?? null,
       nextEarnings: next?.date ?? null,
       nextEarningsBasis: next?.basis ?? null,
+      nextEarningsSession: next?.session ?? null,
+      consensus: deskConsensus(yahoo, lastEarnings),
       lastEarningsDrift: drift?.drift ?? null,
       lastEarningsDriftSessions: drift?.sessions ?? null,
       momentum12m1: metrics.lastDate === session ? momentum12m1(series, session) : null,

@@ -3,19 +3,43 @@ import { Link } from "react-router";
 import type { DeskCompany } from "@contracts/desk-snapshot";
 import { Card, CompanyLink, Delta, Kpi, Notice, Segmented, Shimmer } from "../../components";
 import { useDocumentTitle } from "../../context";
-import { impliedMoveFor, periodBreadth, useDeskSnapshot } from "../../data";
+import { epsSurprise, impliedMoveFor, nextReportBasis, nextReportDate, periodBreadth, useDeskSnapshot } from "../../data";
 import { DevNotes } from "../../DevNotes";
-import { daysBetween, fmtCap, fmtDate, fmtPct, localToday, relativeDay } from "../../format";
+import { daysBetween, fmtCap, fmtDate, fmtNum, fmtPct, localToday, relativeDay } from "../../format";
 import { EvidenceNote, ResearchFrame } from "../../ResearchParts";
 
 type Span = "7" | "14" | "30";
-type SortKey = "date" | "reaction" | "drift" | "cap";
+type SortKey = "date" | "reaction" | "surprise" | "drift" | "cap";
 
 function median(values: number[]): number | null {
   if (!values.length) return null;
   const sorted = [...values].sort((a, b) => a - b);
   const middle = sorted.length >> 1;
   return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
+}
+
+/** Beat, in line or missed: the reported EPS against the consensus, to the cent the figures are reported in. */
+function verdict(company: DeskCompany): "beat" | "in line" | "missed" | null {
+  const last = company.consensus?.last;
+  if (!last) return null;
+  const difference = last.eps - last.consensus;
+  return difference >= 0.005 ? "beat" : difference <= -0.005 ? "missed" : "in line";
+}
+
+/** The EPS against the consensus: "+$0.14" with "2.09 vs 1.95" beneath; the share only where the consensus is 10 cents or more. */
+function SurpriseCell({ company }: { company: DeskCompany }) {
+  const last = company.consensus?.last;
+  if (!last) return <span className="desk-muted">—</span>;
+  const difference = last.eps - last.consensus;
+  const share = Math.abs(last.consensus) >= 0.1 ? epsSurprise(company) : null;
+  const sign = difference >= 0.005 ? "+" : difference <= -0.005 ? "−" : "±";
+  return (
+    <span title={`Reported EPS ${fmtNum(last.eps)} against a consensus of ${fmtNum(last.consensus, 3)} (Yahoo, quarter to ${fmtDate(last.quarterEnd, "short")})`}>
+      <span className={difference >= 0.005 ? "desk-up" : difference <= -0.005 ? "desk-down" : "desk-ink-2"}>{sign}${fmtNum(Math.abs(difference))}</span>
+      {share !== null ? <span className="desk-muted"> · {fmtPct(share, 1)}</span> : null}
+      <span className="desk-muted" style={{ display: "block", fontSize: 11.5 }}>{fmtNum(last.eps)} vs {fmtNum(last.consensus)}</span>
+    </span>
+  );
 }
 
 /** "continued" when the move after the reaction window has the reaction's sign, "reversed" when the opposite. */
@@ -40,7 +64,7 @@ export default function Earnings() {
     const rows = data.companies.filter(
       (company) => company.lastEarnings && daysBetween(company.lastEarnings, data.session) >= 0 && daysBetween(company.lastEarnings, data.session) <= Number(span) && (sector === "all" || company.sector === sector),
     );
-    const value = (company: DeskCompany) => (sort === "reaction" ? company.lastEarningsReaction : sort === "drift" ? company.lastEarningsDrift ?? null : sort === "cap" ? company.marketCap : null);
+    const value = (company: DeskCompany) => (sort === "reaction" ? company.lastEarningsReaction : sort === "surprise" ? epsSurprise(company) : sort === "drift" ? company.lastEarningsDrift ?? null : sort === "cap" ? company.marketCap : null);
     return rows.sort((a, b) => (sort === "date" ? b.lastEarnings!.localeCompare(a.lastEarnings!) || (b.marketCap ?? 0) - (a.marketCap ?? 0) : (value(b) ?? -Infinity) - (value(a) ?? -Infinity)));
   }, [data, span, sector, sort]);
 
@@ -60,6 +84,10 @@ export default function Earnings() {
   const down = reported.filter((company) => (company.lastEarningsReaction ?? 0) < 0);
   const drifts = (rows: DeskCompany[]) => rows.map((company) => company.lastEarningsDrift).filter((value): value is number => value !== null && value !== undefined);
   const market = periodBreadth(data.companies, "w1");
+  const judged = reported.filter((company) => verdict(company) !== null);
+  const beat = judged.filter((company) => verdict(company) === "beat");
+  const missed = judged.filter((company) => verdict(company) === "missed");
+  const reactionsOf = (rows: DeskCompany[]) => rows.map((company) => company.lastEarningsReaction).filter((value): value is number => value !== null);
 
   return (
     <ResearchFrame>
@@ -67,7 +95,7 @@ export default function Earnings() {
         <div>
           <span className="desk-eyebrow">Research · reports, first reactions and what followed</span>
           <h1>Earnings</h1>
-          <p className="desk-lede">Who reported, how the stock reacted over the two sessions around the report, and how it has moved since. Upcoming dates are projected from each company's own calendar.</p>
+          <p className="desk-lede">Who reported, how the earnings compared with what analysts expected, how the stock reacted over the two sessions around the report, and how it has moved since. Upcoming dates are the company's announced date where there is one, else projected from its own calendar.</p>
         </div>
       </div>
 
@@ -83,19 +111,27 @@ export default function Earnings() {
           <option value="all">All sectors</option>
           {data.sectors.map((row) => <option key={row.name} value={row.name}>{row.name}</option>)}
         </select>
-        <Segmented label="Sort reported by" options={[{ value: "date", label: "Newest" }, { value: "reaction", label: "Reaction" }, { value: "drift", label: "Since then" }, { value: "cap", label: "Size" }]} value={sort} onChange={setSort} />
+        <Segmented label="Sort reported by" options={[{ value: "date", label: "Newest" }, { value: "reaction", label: "Reaction" }, { value: "surprise", label: "Surprise" }, { value: "drift", label: "Since then" }, { value: "cap", label: "Size" }]} value={sort} onChange={setSort} />
       </div>
 
       <div className="desk-kpis">
         <Kpi label={`Reported in ${span} days`} value={String(reported.length)} note={sector === "all" ? "index companies" : sector} />
-        <Kpi label="Rose on the report" value={reactions.length ? fmtPct(up.length / reactions.length, 0, false) : "—"} note={`${up.length} up · ${down.length} down`} />
-        <Kpi label="Median reaction" value={<Delta value={median(reactions)} digits={1} />} note="close before the report to the session after" />
+        <Kpi
+          label="Median reaction"
+          value={<Delta value={median(reactions)} digits={1} />}
+          note={`close before the report to the session after · ${up.length} rose, ${down.length} fell${reactions.length ? ` (${fmtPct(up.length / reactions.length, 0, false)} rose)` : ""}`}
+        />
+        <Kpi
+          label="Beat the consensus"
+          value={judged.length ? fmtPct(beat.length / judged.length, 0, false) : "—"}
+          note={judged.length ? `${beat.length} beat · ${missed.length} missed of ${judged.length} · median reaction ${fmtPct(median(reactionsOf(beat)), 1)} after a beat, ${fmtPct(median(reactionsOf(missed)), 1)} after a miss` : "no consensus for these reports"}
+        />
         <Kpi label="Since then, after a rise" value={<Delta value={median(drifts(up))} digits={1} />} note={`median of ${drifts(up).length} companies`} />
         <Kpi label="Since then, after a fall" value={<Delta value={median(drifts(down))} digits={1} />} note={`median of ${drifts(down).length} · index median 1W ${fmtPct(market.median, 1)}`} />
       </div>
 
       <div className="desk-grid">
-        <Card className="desk-span-7" flush title="Reported" subtitle="Reaction: two sessions around the report · Since then: from the end of that window to the latest close">
+        <Card className="desk-span-7" flush title="Reported" subtitle="Reaction: two sessions around the report · EPS against the analysts' consensus before it (Yahoo, one basis) · Since then: from the end of that window to the latest close">
           <div className="desk-table-wrap scroll" style={{ maxHeight: 620 }}>
             <table className="desk-table">
               <thead>
@@ -103,6 +139,7 @@ export default function Earnings() {
                   <th>Company</th>
                   <th>Report</th>
                   <th className="num">Reaction</th>
+                  <th className="num">EPS vs consensus</th>
                   <th className="num">Since then</th>
                   <th>Followed</th>
                   <th className="num">Market value</th>
@@ -119,6 +156,7 @@ export default function Earnings() {
                     </td>
                     <td className="desk-ink-2">{fmtDate(company.lastEarnings, "short")}</td>
                     <td className="num"><Delta value={company.lastEarningsReaction} digits={1} /></td>
+                    <td className="num"><SurpriseCell company={company} /></td>
                     <td className="num">
                       <Delta value={company.lastEarningsDrift ?? null} digits={1} />
                       {company.lastEarningsDriftSessions ? <span className="desk-muted" style={{ fontSize: 11.5 }}> · {company.lastEarningsDriftSessions}d</span> : null}
@@ -133,13 +171,14 @@ export default function Earnings() {
           {!reported.length && <div className="desk-empty" style={{ padding: 20 }}>No reports in this window.</div>}
         </Card>
 
-        <Card className="desk-span-5" flush title="Coming up · 30 days" subtitle="Projected dates · implied move where option data exists">
+        <Card className="desk-span-5" flush title="Coming up · 30 days" subtitle="Dates announced by the company (Yahoo), else projected with ~ · consensus EPS and where it stood 90 days ago · implied move where option data exists">
           <div className="desk-table-wrap scroll" style={{ maxHeight: 620 }}>
             <table className="desk-table">
               <thead>
                 <tr>
                   <th>Company</th>
-                  <th>Projected</th>
+                  <th>Date</th>
+                  <th className="num">Consensus EPS</th>
                   <th className="num">Implied</th>
                   <th className="num">Last reaction</th>
                 </tr>
@@ -156,8 +195,20 @@ export default function Earnings() {
                         </CompanyLink>
                       </td>
                       <td>
-                        {fmtDate(company.nextEarnings, "weekday")}
-                        <span className="desk-muted" style={{ display: "block", fontSize: 11.5 }}>{relativeDay(company.nextEarnings!, today)} · {company.nextEarningsBasis === "history" ? "from last year" : "13-week step"}</span>
+                        {nextReportDate(company, "weekday")}
+                        <span className="desk-muted" style={{ display: "block", fontSize: 11.5 }}>{relativeDay(company.nextEarnings!, today)} · {nextReportBasis(company)}</span>
+                      </td>
+                      <td className="num">
+                        {company.consensus?.next ? (
+                          <span title={`${company.consensus.next.analysts ?? "?"} analysts · range ${fmtNum(company.consensus.next.epsLow)} to ${fmtNum(company.consensus.next.epsHigh)} · quarter to ${fmtDate(company.consensus.next.quarterEnd, "short")}`}>
+                            {fmtNum(company.consensus.next.eps)}
+                            {company.consensus.next.eps90dAgo !== null && Math.abs(company.consensus.next.eps90dAgo) >= 0.1 ? (
+                              <span className="desk-muted" style={{ display: "block", fontSize: 11.5 }}>
+                                <Delta value={(company.consensus.next.eps - company.consensus.next.eps90dAgo) / Math.abs(company.consensus.next.eps90dAgo)} digits={1} /> in 90 days
+                              </span>
+                            ) : null}
+                          </span>
+                        ) : <span className="desk-muted">—</span>}
                       </td>
                       <td className="num">{implied ? `±${fmtPct(implied.pct, 1, false)}` : <span className="desk-muted">—</span>}</td>
                       <td className="num"><Delta value={company.lastEarningsReaction} digits={1} /></td>
@@ -167,7 +218,7 @@ export default function Earnings() {
               </tbody>
             </table>
           </div>
-          {!upcoming.length && <div className="desk-empty" style={{ padding: 20 }}>No projected reports in the next 30 days.</div>}
+          {!upcoming.length && <div className="desk-empty" style={{ padding: 20 }}>No reports expected in the next 30 days.</div>}
         </Card>
       </div>
 

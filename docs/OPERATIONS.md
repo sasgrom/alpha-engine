@@ -708,8 +708,8 @@ npx tsx scripts/build-r1000-current-panel.mts --root D:/research/alpha-engine/sc
 - **Cron:** none
 - **Dependencies:** `schwab-daily-bars`
 - **Purpose:** Rebuild the one precomputed file behind the desk view (market map, screener, earnings, research tools) once the day's closes are stored.
-- **Input:** Local companies, daily closes (Stooq history, Schwab bars after it), earnings events, short interest, Form 4 rows, the Schwab fundamentals and latest quotes of both archives on D:, and the option features report.
-- **Output:** public/reports/desk-snapshot.json and its dist copy: one row per index company with returns, range, fundamentals, earnings dates, option features, plus breadth, sectors and the registry check.
+- **Input:** Local companies, daily closes (Stooq history, Schwab bars after it), earnings events, short interest, Form 4 rows, the Schwab fundamentals and latest quotes of both archives on D:, the option features report, and each company's newest Yahoo estimates look-up of the last four days (consensus, last surprise, announced report date and session).
+- **Output:** public/reports/desk-snapshot.json and its dist copy: one row per index company with returns, range, fundamentals, earnings dates, analysts' consensus, option features, plus breadth, sectors and the registry check.
 - **Destination:** Local static UI artifact read by desk.snapshot; no production write and no push lane.
 - **Requirements:** mysql, driveD
 - **Operational note:** Stops without writing when a Schwab archive root is missing, so the previous snapshot stays in place. Option-derived fields reach only the owner and NDA reviewers. Reports registry rows that disagree with the GICS snapshot.

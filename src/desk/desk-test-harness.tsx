@@ -39,6 +39,11 @@ export const SNAPSHOT: DeskSnapshot = {
   companies: [
     {
       ...row("AAPL", "Apple Inc.", 320193, 5.1e12, 0.012),
+      consensus: {
+        asOf: "2026-11-10",
+        last: { reported: "2026-11-05", quarterEnd: "2026-09-30", eps: 1.85, consensus: 1.71 },
+        next: { quarterEnd: "2026-12-31", eps: 2.4, epsLow: 2.2, epsHigh: 2.6, analysts: 30, eps90dAgo: 2.3, revenue: 1.3e11, revenueAnalysts: 28 },
+      },
       shortInterest: { date: "2026-10-15", shares: 131_600_000, pctFloat: null, daysToCover: 3.7, changePct: null },
       insiders: { buys: 2, buyers: 2, buyUsd: 469_274, lastBuy: "2026-11-02", sells: 1, sellUsd: 824_000 },
       options: {
@@ -52,7 +57,7 @@ export const SNAPSHOT: DeskSnapshot = {
         ],
       },
     },
-    row("NVDA", "Nvidia", 1045810, 4.3e12, -0.0547),
+    { ...row("NVDA", "Nvidia", 1045810, 4.3e12, -0.0547), nextEarnings: "2026-11-19", nextEarningsBasis: "announced", nextEarningsSession: { session: "after", basis: "announced" } },
     row("MSFT", "Microsoft", 789019, 3.9e12, 0.02),
   ],
 };

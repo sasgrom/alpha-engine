@@ -7,7 +7,7 @@
  */
 export type EvidenceStatus = "candidate" | "risk" | "none" | "invalid" | "untested" | "reference";
 
-export const LEDGER_REVIEWED = "2026-11-23";
+export const LEDGER_REVIEWED = "2026-12-04";
 
 export const EVIDENCE_LABEL: Record<EvidenceStatus, string> = {
   candidate: "Candidate, not yet confirmed",
@@ -38,7 +38,7 @@ export const SIGNAL_FAMILIES: SignalFamily[] = [
     finding:
       "The ceiling every input is measured against: with the real next quarter fed in, the twenty best-ranked companies made 27.6% a year against 15.6% for the index fund from late 2019 to 2026, and the rank correlation with the following quarter's return against the sector is +0.12 (+0.15 for the surprise against what guidance and our own estimate expected). Our estimates of those figures from public data earn nothing: the price already holds what they hold.",
     testedOn: "451 companies, decisions from 2014 to 2026; portfolios from late 2019 with former index members included",
-    next: "An input the market lacks on the decision day. The untested one is analysts' consensus, to measure the surprise against it.",
+    next: "An input the market lacks on the decision day. Analysts' consensus, the last public input untested, is now measured (its line below): priced on the day.",
     tool: { label: "Engine", path: "/desk/engine" },
   },
   {
@@ -72,6 +72,17 @@ export const SIGNAL_FAMILIES: SignalFamily[] = [
     testedOn: "Guidance standard g1.2: 48,351 releases, 176,459 statements; 150 companies with guided quarters, 2015 to 2026",
     next: "Settled for guidance alone. It stays an input to the estimate of the next quarter.",
     tool: { label: "Guidance", path: "/desk/research/guidance" },
+  },
+  {
+    id: "consensus",
+    title: "Earnings against analysts' consensus",
+    question: "Does a report that beats or misses what analysts expected keep moving, and can the surprise be told in advance?",
+    status: "none",
+    finding:
+      "The price moves on it the day it is published and not after. The first reaction's rank correlation with the surprise against consensus is 0.28 (t 25), twice that of the naive year-on-year surprise (0.13); misses fell 1.95% on the day and beats rose 1.06%. Over the following 60 sessions there is no drift (t 1.3), and the owner's quarterly rule lost on it (−0.3% and −1.4% a year). The surprise is partly predictable from the company's own habit (0.30, mostly its last four surprises), but that part moves no price (−0.02): the market expects the consensus plus the habit. Knowing the next surprise for certain would have been worth +1.3 to +1.5% a year.",
+    testedOn: "Study c1 (fixed in advance, 2026-11-30): 10,143 releases of 148 S&P 500 companies (tickers A to E, today's members), 2006 to 2026; Alpha Vantage estimates, dated by our own release calendar",
+    next: "A rerun on the whole index once the estimates are collected for it. Peers' earlier reports (study p1) do not predict the surprise either: the price and the consensus take them at once.",
+    tool: { label: "Earnings", path: "/desk/research/earnings" },
   },
   {
     id: "fundamentals",
@@ -142,9 +153,9 @@ export const SIGNAL_FAMILIES: SignalFamily[] = [
     question: "Do open-market trades by insiders precede better or worse returns?",
     status: "none",
     finding:
-      "Not reliably. Index members with at least one insider buyer in 90 days made 0.13 to 0.22% a month more than the others (t 0.7 to 1.3) in each of three periods; heavy insider selling leaned the other way (−4.7% a year at index weights, t −1.3). Neither passes. The earlier dry run on the 50 (545 purchase windows) had no interval and no controls.",
+      "Not reliably. Index members with at least one insider buyer in 90 days made 0.13 to 0.22% a month more than the others (t 0.7 to 1.3) in each of three periods; heavy insider selling leaned the other way (−4.7% a year at index weights, t −1.3). Neither passes. The earlier dry run on the 50 (545 purchase windows) had no interval and no controls. Around the reports (study i1, 2026-11-30, 32,418 releases): selling outside pre-set trading plans between two reports goes with a slightly worse reaction to the next one (rank correlation −0.029, t −5.1; about 0.2% a report between none and three or more sellers), and pre-set sales do not, so it is information. It held in every year from 2007 to 2020 and not since 2021, and it says nothing reliable about the surprise itself.",
     testedOn: "Form 4 filings of S&P 500 members, officers and directors, three periods to 2026",
-    next: "Nothing open. Shown as a description of who traded.",
+    next: "A weak candidate for the reaction only, like the short-sale share: one input of an engine, not tradable alone. Shown as a description of who traded.",
     tool: { label: "Ownership", path: "/desk/research/ownership" },
   },
   {
@@ -179,6 +190,16 @@ export const SIGNAL_FAMILIES: SignalFamily[] = [
     testedOn: "FINRA short interest, 213 reports from late 2017 to 2026, S&P 500 members as they were",
     next: "Nothing open.",
     tool: { label: "Ownership", path: "/desk/research/ownership" },
+  },
+  {
+    id: "quality",
+    title: "Buffett's quality rules",
+    question: "Do companies that pass Buffett's financial-statement rules do better than their sector?",
+    status: "none",
+    finding:
+      "Not inside sectors. Outside financials, energy, utilities and real estate, each of the eight rules beat that index by 0.3 to 2.9 points a year and the three stacked (net margin, debt, overhead) by 1.5 (t 1.11), none with t above 2; inside sectors the stacked rule beat its own sector in only 2 of 7. The lead is a lean toward technology, not stock picking. Companies failing all three trailed by 5.1 points a year (t −1.33): avoiding them may matter more than choosing, but seven years cannot show it.",
+    testedOn: "Study b1 (fixed in advance, 2026-12-03): the owner's $10M rule, S&P 500 members as they were, late 2019 to 2026, quarters as first filed",
+    next: "Shown on every company page as a description, not a vote.",
   },
   {
     id: "engine",

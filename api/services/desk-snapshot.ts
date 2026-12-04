@@ -2,7 +2,7 @@
  * Desk view: the precomputed snapshot (scripts/build-desk-snapshot.mts) read from the reports folder the server
  * already serves, re-read only when the file changes. Option-derived fields are presentation content — the classic
  * Market data page is limited to the owner and to reviewers who accepted the NDA — so they are removed for everyone
- * else before the snapshot leaves the server.
+ * else before the snapshot leaves the server, and so is the analysts' consensus.
  */
 import { existsSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
@@ -30,6 +30,7 @@ export function readDeskSnapshot(file: string = deskSnapshotFile()): DeskSnapsho
 
 export function deskSnapshotFor(snapshot: DeskSnapshot, presentation: boolean): DeskSnapshot {
   if (presentation) return snapshot;
-  const withoutOptions = (company: DeskCompany) => ({ ...company, options: null });
+  // the analysts' consensus (Yahoo) is presentation content like the option features; announced report dates are public
+  const withoutOptions = (company: DeskCompany) => ({ ...company, options: null, consensus: null });
   return { ...snapshot, companies: snapshot.companies.map(withoutOptions), ...(snapshot.others ? { others: snapshot.others.map(withoutOptions) } : {}) };
 }

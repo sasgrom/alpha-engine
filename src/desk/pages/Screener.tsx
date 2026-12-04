@@ -7,7 +7,7 @@ import { trpc } from "@/providers/trpc";
 import { Sparkline } from "../charts/Sparkline";
 import { Card, CompanyLink, Delta, Notice, RangeBar, Segmented, Shimmer } from "../components";
 import { useDocumentTitle } from "../context";
-import { useDeskSnapshot } from "../data";
+import { nextReportBasis, nextReportDate, useDeskSnapshot } from "../data";
 import { DevNotes } from "../DevNotes";
 import { fmtCap, fmtDate, fmtNum, fmtPct, fmtPrice } from "../format";
 
@@ -107,7 +107,7 @@ const COLUMNS: Column[] = [
   },
   { key: "trend", label: "3 months", views: ["performance"], numeric: false, value: () => null, render: (c) => <Sparkline values={c.spark} width={96} height={26} /> },
   { key: "reported", label: "Quarter", hint: "The last quarter the company has reported: the four quarters end there", views: ["fundamentals"], numeric: false, value: (c) => c.screen?.periodEnd ?? null, render: (c) => (c.screen ? <span className="desk-ink-2">{quarterLabel(c.screen.periodEnd)}</span> : none), csv: (c) => c.screen?.periodEnd ?? "" },
-  { key: "nextEarnings", label: "Next report", views: ["performance"], numeric: false, value: (c) => c.nextEarnings, render: (c) => (c.nextEarnings ? <span className="desk-ink-2">~{fmtDate(c.nextEarnings, "short")}</span> : none), csv: (c) => c.nextEarnings ?? "" },
+  { key: "nextEarnings", label: "Next report", views: ["performance"], numeric: false, value: (c) => c.nextEarnings, render: (c) => (c.nextEarnings ? <span className="desk-ink-2" title={nextReportBasis(c)}>{nextReportDate(c)}</span> : none), csv: (c) => c.nextEarnings ?? "" },
 ];
 
 function exportCsv(rows: Row[]) {

@@ -1,0 +1,87 @@
+import { describe, expect, it } from "vitest";
+import { readYahooConsensus, reportSession } from "./yahoo-consensus";
+import { deskConsensus, nextReport } from "./desk-snapshot";
+
+// Unix seconds of a New York wall-clock time in December (EST, UTC-5)
+const et = (date: string, time: string) => Date.parse(`${date}T${time}:00-05:00`) / 1000;
+const quarter = (reported: number, end: string, actual: number, estimate: number) => ({ reportedDate: { raw: reported }, periodEndDate: { fmt: end }, actual: { raw: actual }, estimate: { raw: estimate } });
+
+function answer(over: { chart?: unknown[]; trend?: unknown[]; dates?: number[]; estimate?: boolean } = {}) {
+  return {
+    quoteSummary: {
+      error: null,
+      result: [{
+        earnings: { earningsChart: { quarterly: over.chart ?? [
+          quarter(et("2025-11-04", "16:15"), "2025-09-30", 1.20, 1.17),
+          quarter(et("2026-02-03", "16:15"), "2025-12-31", 1.53, 1.32),
+          quarter(et("2026-05-05", "16:10"), "2026-03-31", 1.37, 1.29),
+          quarter(et("2026-11-03", "16:16"), "2026-09-30", 2.09, 1.95),
+        ] } },
+        earningsTrend: { trend: over.trend ?? [
+          { period: "0q", endDate: "2026-12-31", earningsEstimate: { avg: { raw: 2.93 }, low: { raw: 2.72 }, high: { raw: 3.05 }, numberOfAnalysts: { raw: 38 } }, revenueEstimate: { avg: { raw: 17.06e9 }, numberOfAnalysts: { raw: 36 } }, epsTrend: { "90daysAgo": { raw: 2.65 } } },
+          { period: "+1q", endDate: "2027-03-31", earningsEstimate: { avg: { raw: 3.3 } } },
+        ] },
+        calendarEvents: { earnings: { earningsDate: (over.dates ?? [et("2027-02-02", "16:00")]).map((raw) => ({ raw })), isEarningsDateEstimate: over.estimate ?? true } },
+      }],
+    },
+  };
+}
+
+describe("Yahoo consensus reading", () => {
+  it("places a report in its New York session", () => {
+    expect(reportSession(et("2026-12-14", "06:55"))).toEqual({ date: "2026-12-14", session: "before" });
+    expect(reportSession(et("2026-12-14", "09:30"))).toEqual({ date: "2026-12-14", session: "during" });
+    expect(reportSession(et("2026-12-14", "16:00"))).toEqual({ date: "2026-12-14", session: "after" });
+    // an evening report late in the New York day is still that day, though it is the next day in UTC
+    expect(reportSession(et("2026-12-14", "20:30"))).toEqual({ date: "2026-12-14", session: "after" });
+  });
+
+  it("reads the latest report, the quarter ahead and the reporting habit", () => {
+    const reading = readYahooConsensus(answer(), "2026-12-03")!;
+    expect(reading.consensus).toEqual({
+      asOf: "2026-12-03",
+      last: { reported: "2026-11-03", quarterEnd: "2026-09-30", eps: 2.09, consensus: 1.95 },
+      next: { quarterEnd: "2026-12-31", eps: 2.93, epsLow: 2.72, epsHigh: 3.05, analysts: 38, eps90dAgo: 2.65, revenue: 17.06e9, revenueAnalysts: 36 },
+    });
+    expect(reading.habit).toBe("after");
+    // Yahoo's own estimate of the date is a date, not an announcement, and carries no session
+    expect(reading.next).toEqual({ date: "2027-02-02", announced: false, session: null });
+  });
+
+  it("takes an announced date with its session, and refuses a range or a date already past", () => {
+    expect(readYahooConsensus(answer({ estimate: false, dates: [et("2027-01-14", "07:00")] }), "2026-12-03")!.next).toEqual({ date: "2027-01-14", announced: true, session: "before" });
+    expect(readYahooConsensus(answer({ estimate: false, dates: [et("2027-01-14", "07:00"), et("2027-01-20", "07:00")] }), "2026-12-03")!.next).toMatchObject({ date: "2027-01-14", announced: false });
+    expect(readYahooConsensus(answer({ estimate: false, dates: [et("2026-12-01", "07:00")] }), "2026-12-03")!.next).toBeNull();
+  });
+
+  it("drops a quarter ahead that is the quarter already reported, and a habit the reports do not share", () => {
+    const stale = readYahooConsensus(answer({ trend: [{ period: "0q", endDate: "2026-09-30", earningsEstimate: { avg: { raw: 1.95 } } }] }), "2026-12-03")!;
+    expect(stale.consensus.next).toBeNull();
+    const mixed = readYahooConsensus(answer({ chart: [quarter(et("2026-05-05", "07:00"), "2026-03-31", 1, 1), quarter(et("2026-08-04", "16:15"), "2026-06-30", 1, 1), quarter(et("2026-11-03", "16:15"), "2026-09-30", 1, 1)] }), "2026-12-03")!;
+    expect(mixed.habit).toBeNull();
+    expect(readYahooConsensus({ quoteSummary: { result: [{}] } }, "2026-12-03")).toBeNull();
+    expect(readYahooConsensus({}, "2026-12-03")).toBeNull();
+  });
+});
+
+describe("Consensus and the next report on the desk", () => {
+  const reading = readYahooConsensus(answer({ estimate: false, dates: [et("2027-02-02", "16:05")] }), "2026-12-03")!;
+
+  it("uses an announced date over the projection, with its session", () => {
+    expect(nextReport({ date: "2027-02-04", basis: "history" }, reading, "2026-11-03", "2026-12-03")).toEqual({ date: "2027-02-02", basis: "announced", session: { session: "after", basis: "announced" } });
+    // without an announcement the projection stands, with the habit of the last reports
+    const estimated = readYahooConsensus(answer(), "2026-12-03")!;
+    expect(nextReport({ date: "2027-02-04", basis: "history" }, estimated, "2026-11-03", "2026-12-03")).toEqual({ date: "2027-02-04", basis: "history", session: { session: "after", basis: "habit" } });
+    expect(nextReport(null, null, "2026-11-03", "2026-12-03")).toBeNull();
+    // an announced date under four weeks after the last report is not the next report
+    expect(nextReport(null, reading, "2027-01-20", "2027-01-25")).toBeNull();
+  });
+
+  it("shows the surprise only for the desk's own last report, and no quarter ahead while Yahoo is behind", () => {
+    expect(deskConsensus(reading, "2026-11-03")?.last?.eps).toBe(2.09);
+    expect(deskConsensus(reading, "2026-11-05")?.last?.eps).toBe(2.09);                       // within three days
+    // the desk knows a newer report than Yahoo: neither Yahoo's last report nor its "next" quarter belongs to it
+    expect(deskConsensus(reading, "2026-11-16")).toBeNull();
+    expect(deskConsensus(null, "2026-11-03")).toBeNull();
+  });
+});

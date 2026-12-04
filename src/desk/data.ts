@@ -5,8 +5,8 @@
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { trpc } from "@/providers/trpc";
-import { DESK_PERIOD_LABELS, type DeskCompany, type DeskPeriod, type DeskSnapshot } from "@contracts/desk-snapshot";
-import { daysBetween, fmtPct } from "./format";
+import { DESK_PERIOD_LABELS, type DeskCompany, type DeskPeriod, type DeskReportSession, type DeskSnapshot } from "@contracts/desk-snapshot";
+import { daysBetween, fmtDate, fmtPct } from "./format";
 
 export function useDeskSnapshot() {
   // while a session is live the snapshot is rebuilt after every 5-minute price snapshot: follow it while the page is visible
@@ -200,4 +200,29 @@ export function marketBrief(snapshot: DeskSnapshot): BriefPart[][] {
     sentences.push([{ strong: String(breadth.newHighs) }, ` closed at a 52-week high and `, { strong: String(breadth.newLows) }, " at a 52-week low."]);
   }
   return sentences;
+}
+
+// ---------------------------------------------------------------------------
+// the next report and the analysts' consensus
+// ---------------------------------------------------------------------------
+export const REPORT_SESSION: Record<DeskReportSession, string> = { before: "before the open", during: "during the session", after: "after the close" };
+
+/** The next report's date as the desk writes it: plain when the company announced it, "~" when it is projected. */
+export function nextReportDate(company: Pick<DeskCompany, "nextEarnings" | "nextEarningsBasis">, style: "short" | "medium" | "weekday" = "short"): string {
+  if (!company.nextEarnings) return "—";
+  return `${company.nextEarningsBasis === "announced" ? "" : "~"}${fmtDate(company.nextEarnings, style)}`;
+}
+
+/** Where the next report's date comes from, in a few words. */
+export function nextReportBasis(company: Pick<DeskCompany, "nextEarningsBasis" | "nextEarningsSession">): string {
+  const basis = company.nextEarningsBasis === "announced" ? "announced" : company.nextEarningsBasis === "history" ? "from last year" : company.nextEarningsBasis === "cadence" ? "13-week step" : "";
+  const session = company.nextEarningsSession ? `${REPORT_SESSION[company.nextEarningsSession.session]}${company.nextEarningsSession.basis === "habit" ? " as usual" : ""}` : "";
+  return [basis, session].filter(Boolean).join(" · ");
+}
+
+/** The latest report's EPS against the consensus before it, as a fraction of the consensus (null without one). */
+export function epsSurprise(company: Pick<DeskCompany, "consensus">): number | null {
+  const last = company.consensus?.last;
+  if (!last || !Number.isFinite(last.eps) || !Number.isFinite(last.consensus) || last.consensus === 0) return null;
+  return (last.eps - last.consensus) / Math.abs(last.consensus);
 }

@@ -2585,3 +2585,32 @@ estimates source I had made no recommendation. Design record: `docs/desk/COMPANY
 - **Release reading:** 18 batches collected; S&P 39,014 of 39,201 read; this round $44.84 measured, run total $143.44.
   171 answers cut at max_tokens are resubmitted (batch msgbatch_01EMvwhaf3RxvxQrSxv9eMma, about $0.39), with wait and
   collect running; 16 filings have no exhibit text. **Next:** after the collect, rebuild the r1 and g2 candidates.
+
+## 389. Desk: analysts' consensus and announced report dates; the ledger and page notes brought up to date; HTZ close settled (2026-12-04)
+
+- **Owner (2026-12-04):** when idle, work through the desk pages' "not done / could be better" notes, only what pays.
+- **Consensus on the desk** (main, this commit): `worker/lib/yahoo-consensus.ts` reads each company's newest Yahoo
+  look-up (job yahoo-estimates-daily) into the snapshot: `consensus` (latest report's EPS against the consensus before
+  it, matched to the desk's report within three days; the quarter ahead with range, analysts, the figure 90 days ago,
+  revenue), `nextEarningsBasis: "announced"` where Yahoo marks the date as the company's, and `nextEarningsSession`
+  (announced, else the habit of the last reports). Checked on the 2026-12-03 look-ups: Yahoo's last report date equals
+  ours for 493 of 500 and is within three days for 4 more (ATO and EXPD are our error: a Schwab date and an item 2.02
+  8-K that is not results); Yahoo's report time falls in the SEC filing's session in 1,856 of 1,901 quarters. Snapshot
+  of 2026-12-03: 496 companies with consensus, 255 announced dates. The consensus is withheld from reviewers without
+  the agreement, like the option fields. Pages: Earnings (EPS vs consensus column, Surprise sort, "Beat the
+  consensus" tile with the median reaction after a beat and a miss, consensus EPS and its 90-day change in Coming up,
+  announced dates without ~), company Earnings card, and the next-report date on Today, Screener, Watchlist and
+  Volatility. Revision counts are not used: Yahoo's 7-day and 30-day counts contradict each other.
+- **Ledger** (`src/desk/evidence.ts`, reviewed 2026-12-04): consensus study c1, Buffett rules b1, insiders around
+  reports i1 and peers p1, from the lab findings documents. **Page notes:** stale lines replaced (filings and fund
+  holdings now nightly and September 2026, insiders and guidance nightly, weekly coverage current, the outlook covers
+  the S&P 500, latest filings cover the watchlist's S&P companies).
+- **Market run of 2026-12-03:** `schwab-daily-bars` exited 1 on one close conflict (HTZ 2026-12-02 stored 1.095914, a
+  provisional evening price; Schwab's final 1.09, confirmed by Yahoo's daily close). Settled with
+  `npx tsx worker/schwab-daily-bars.mts --accept-close HTZ:2026-12-02:1.09` (exit 0, 0 conflicts), then the job was
+  queued through the scheduler so its dependents run. Seen on the way: RIVN's 2026-12-03 volume flips between two
+  archives' values on every run (harmless).
+- **Web server** rebuilt and restarted (one server on 3000, pid 2832). Gates: check clean, 338 files / 2,052 tests,
+  build passes, `git diff --check` clean.
+- **Next on the notes:** macro tiles with the change against the prior period; the reaction window cut to one session
+  by the report's time; peers' and customers' reports beside each company's next report.

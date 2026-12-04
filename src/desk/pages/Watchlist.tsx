@@ -8,7 +8,7 @@ import { Sparkline } from "../charts/Sparkline";
 import { IntradaySpark } from "../charts/IntradayChart";
 import { Card, CompanyLink, Delta, Notice, Shimmer } from "../components";
 import { useDocumentTitle } from "../context";
-import { searchCompanies, useDeskSnapshot, useWatchlist } from "../data";
+import { nextReportDate, searchCompanies, useDeskSnapshot, useWatchlist } from "../data";
 import { DevNotes } from "../DevNotes";
 import { fmtCap, fmtClock, fmtDate, fmtPrice } from "../format";
 import { useDeskIntradayMarket } from "../intraday";
@@ -96,7 +96,7 @@ export default function Watchlist() {
                       <td>{company ? <IntradaySpark points={intraday.data?.paths[company.ticker] ?? []} width={96} height={26} label={`${company.ticker} today · 5-minute snapshots`} /> : null}</td>
                       <td>{company ? <Sparkline values={company.spark} width={96} height={26} /> : null}</td>
                       <td className="desk-ink-2">{company?.lastEarnings ? <>{fmtDate(company.lastEarnings, "short")} <Delta value={company.lastEarningsReaction} /></> : "—"}</td>
-                      <td className="desk-ink-2">{company?.nextEarnings ? `~${fmtDate(company.nextEarnings, "short")}` : "—"}</td>
+                      <td className="desk-ink-2">{company ? nextReportDate(company) : "—"}</td>
                       <td>
                         <button type="button" className="desk-icon-button" disabled={watch.busy} onClick={() => watch.unfollow(row.cik)} aria-label={`Unfollow ${row.ticker}`} title="Unfollow">
                           <X size={15} aria-hidden="true" />

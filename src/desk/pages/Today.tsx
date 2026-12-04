@@ -10,7 +10,7 @@ import { Sparkline } from "../charts/Sparkline";
 import { IntradaySpark } from "../charts/IntradayChart";
 import { Card, CompanyLink, Delta, Kpi, Notice, Segmented, Shimmer, TickerMark } from "../components";
 import { useDesk, useDocumentTitle } from "../context";
-import { earningsRadar, impliedMoveFor, marketBrief, movers, periodBreadth, periodLabel, useDeskSnapshot, useWatchlist } from "../data";
+import { earningsRadar, impliedMoveFor, marketBrief, movers, nextReportBasis, nextReportDate, periodBreadth, periodLabel, useDeskSnapshot, useWatchlist } from "../data";
 import { DevNotes } from "../DevNotes";
 import { daysBetween, fmtClock, fmtDate, fmtNum, fmtPct, fmtPrice, localToday, relativeDay } from "../format";
 import { useDeskIntradayMarket } from "../intraday";
@@ -271,7 +271,7 @@ export default function Today() {
                     </span>
                     <span className="desk-list-side">
                       {implied && <span className="desk-badge desk-hide-narrow" title={`Options price a move of about ±${fmtPct(implied.pct, 1, false)} over ${implied.days} days`}>±{fmtPct(implied.pct, 1, false)} implied</span>}
-                      <span style={{ fontSize: 12.5 }}>{fmtDate(company.nextEarnings, "weekday")}</span>
+                      <span style={{ fontSize: 12.5 }} title={nextReportBasis(company)}>{nextReportDate(company, "weekday")}</span>
                       <span className="desk-muted desk-hide-narrow" style={{ fontSize: 12, minWidth: 64, textAlign: "right" }}>{relativeDay(company.nextEarnings!, today)}</span>
                     </span>
                   </CompanyLink>
@@ -302,7 +302,7 @@ export default function Today() {
                   </span>
                   {company && <IntradaySpark points={intraday.data?.paths[company.ticker] ?? []} width={200} height={34} label={`${company.ticker} today · 5-minute snapshots`} />}
                   <span className="desk-muted" style={{ fontSize: 12 }}>
-                    {company?.nextEarnings ? `Next report ~${fmtDate(company.nextEarnings, "short")}` : company?.lastEarnings ? `Reported ${fmtDate(company.lastEarnings, "short")}` : company ? " " : "Outside the index"}
+                    {company?.nextEarnings ? `Next report ${nextReportDate(company)}` : company?.lastEarnings ? `Reported ${fmtDate(company.lastEarnings, "short")}` : company ? " " : "Outside the index"}
                   </span>
                 </CompanyLink>
               ))}

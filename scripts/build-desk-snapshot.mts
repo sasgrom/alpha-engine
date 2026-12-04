@@ -6,6 +6,8 @@
  *   - the Schwab archives on D: — instruments (fundamentals) and the latest quotes folder of the S&P 500 root and
  *     of the research root (never the token file);
  *   - public/reports/schwab-features.json (option features of the research companies), when present;
+ *   - each company's newest Yahoo look-up of the last four days (D:/research/alpha-engine/estimates/yahoo/lookups, job
+ *     yahoo-estimates-daily): the analysts' consensus, the latest report's surprise and the announced next report date;
  *   - the Russell 1000 members outside the S&P 500 (worker/research-universe-r1000-current.json, sectors from the
  *     published Russell sector build — GICS from the S&P 400 list, else Yahoo's mapped to GICS, see
  *     scripts/build-russell-sectors.mts — and the accepted Russell panel's SIC-mapped sector where the build has none,
@@ -33,6 +35,8 @@ import type { DeskShortInterestFile } from "../worker/lib/finra-short-interest";
 import { writeJsonAtomic } from "../worker/lib/json-file";
 import type { LivePrices } from "../worker/lib/schwab-intraday";
 import { readRussellSectors } from "../worker/lib/russell-sectors";
+import { YAHOO_ESTIMATES_ROOT } from "../worker/lib/yahoo-estimates";
+import { readYahooConsensus, type YahooReading } from "../worker/lib/yahoo-consensus";
 import type { DeskLive, DeskOptions, DeskSectorSource } from "../contracts/desk-snapshot";
 
 const SCHWAB_ROOTS = ["D:/research/alpha-engine/schwab-sp500", "D:/research/alpha-engine/schwab"];
@@ -52,7 +56,7 @@ const dryRun = process.argv.includes("--dry-run");
 
 const here = fileURLToPath(import.meta.url);
 const codeVersion = createHash("sha256")
-  .update([here, path.resolve("worker/lib/desk-snapshot.ts"), path.resolve("contracts/desk-snapshot.ts")].map((file) => readFileSync(file, "utf8")).join("\n"))
+  .update([here, path.resolve("worker/lib/desk-snapshot.ts"), path.resolve("worker/lib/yahoo-consensus.ts"), path.resolve("contracts/desk-snapshot.ts")].map((file) => readFileSync(file, "utf8")).join("\n"))
   .digest("hex")
   .slice(0, 12);
 
@@ -241,6 +245,26 @@ if (existsSync(LIVE_FILE)) {
 const events = new Map<number, string[]>();
 for (const row of eventRows) events.set(Number(row.cik), [...(events.get(Number(row.cik)) ?? []), row.date]);
 
+// --- analysts' consensus and announced report dates: each company's newest Yahoo look-up of the last four days ----------
+const YAHOO_LOOKUPS = path.join(YAHOO_ESTIMATES_ROOT, "lookups");
+const yahoo = new Map<string, YahooReading>();
+let consensusAsOf: string | null = null;
+if (existsSync(YAHOO_LOOKUPS)) {
+  const oldest = new Date(Date.now() - 4 * 86_400_000).toISOString().slice(0, 10).replace(/-/g, "");
+  for (const ticker of readdirSync(YAHOO_LOOKUPS)) {
+    if (!/^[A-Z][A-Z0-9.-]{0,9}$/.test(ticker)) continue;
+    const newest = readdirSync(path.join(YAHOO_LOOKUPS, ticker)).filter((name) => /^\d{8}T\d{6}Z\.json$/.test(name)).sort().at(-1);
+    if (!newest || newest.slice(0, 8) < oldest) continue;
+    const asOf = `${newest.slice(0, 4)}-${newest.slice(4, 6)}-${newest.slice(6, 8)}`;
+    const reading = readYahooConsensus(readJson(path.join(YAHOO_LOOKUPS, ticker, newest)), asOf);
+    if (!reading) continue;
+    yahoo.set(normalizeTicker(ticker), reading);
+    if (!consensusAsOf || asOf > consensusAsOf) consensusAsOf = asOf;
+  }
+} else {
+  console.warn(`[desk-snapshot] no Yahoo look-ups at ${YAHOO_LOOKUPS}: no consensus and no announced report dates in this snapshot`);
+}
+
 const snapshot = buildDeskSnapshot({
   generatedAt: new Date().toISOString(),
   codeVersion,
@@ -261,6 +285,7 @@ const snapshot = buildDeskSnapshot({
   events,
   shortInterest,
   insiderRows,
+  yahoo,
   inputs: {
     registryIssues,
     priceRows: priceRows.length,
@@ -270,6 +295,8 @@ const snapshot = buildDeskSnapshot({
     optionTickers: options.size,
     optionsGeneratedAt,
     earningsEvents: eventRows.length,
+    consensusLookups: yahoo.size,
+    consensusAsOf,
   },
 });
 
@@ -298,6 +325,7 @@ const russellBuild = russellPriced.length
       events,
       shortInterest,
       insiderRows,
+      yahoo,
       inputs: snapshot.inputs,
     })
   : null;
@@ -315,7 +343,7 @@ const covered = snapshot.companies.filter((company) => company.marketCap !== nul
 const sectorSources = Object.entries(output.others.reduce<Record<string, number>>((counts, company) => ({ ...counts, [company.sectorSource ?? "none"]: (counts[company.sectorSource ?? "none"] ?? 0) + 1 }), {}))
   .map(([source, count]) => `${count} ${source}`).join(", ");
 if (registryIssues.length) console.warn(`[desk-snapshot] registry: ${registryIssues.length} rows disagree with the GICS snapshot, e.g. ${registryIssues.slice(0, 3).join("; ")} — run scripts/remediate-registry-tickers.mts`);
-const summary = `[desk-snapshot] session ${snapshot.session} (previous ${snapshot.previousSession})${snapshot.live ? ` · live prices as of ${snapshot.live.asOf} for ${snapshot.live.quotes} series` : " · official closes"} · ${snapshot.companies.length} companies, ${covered} with market cap, ${snapshot.companies.filter((company) => company.options).length} with option features · breadth ${snapshot.breadth.advancers} up / ${snapshot.breadth.decliners} down · ${snapshot.inputs.companiesWithoutPrices.length} without prices · ${output.others.length} of ${russellRows.length} Russell companies outside the S&P (sectors: ${sectorSources || "none"}) · code ${codeVersion}${intradayMarket ? ` · intraday ${intradayMarket.coverage.measured}/${intradayMarket.coverage.expected}` : ""}`;
+const summary = `[desk-snapshot] session ${snapshot.session} (previous ${snapshot.previousSession})${snapshot.live ? ` · live prices as of ${snapshot.live.asOf} for ${snapshot.live.quotes} series` : " · official closes"} · ${snapshot.companies.length} companies, ${covered} with market cap, ${snapshot.companies.filter((company) => company.options).length} with option features, ${snapshot.companies.filter((company) => company.consensus).length} with consensus, ${snapshot.companies.filter((company) => company.nextEarningsBasis === "announced").length} announced report dates · breadth ${snapshot.breadth.advancers} up / ${snapshot.breadth.decliners} down · ${snapshot.inputs.companiesWithoutPrices.length} without prices · ${output.others.length} of ${russellRows.length} Russell companies outside the S&P (sectors: ${sectorSources || "none"}) · code ${codeVersion}${intradayMarket ? ` · intraday ${intradayMarket.coverage.measured}/${intradayMarket.coverage.expected}` : ""}`;
 if (dryRun) {
   console.log(`${summary} · dry run, nothing written`);
 } else {
