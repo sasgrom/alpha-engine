@@ -2568,3 +2568,20 @@ estimates source I had made no recommendation. Design record: `docs/desk/COMPANY
 - **Library:** lab db91d18 and 52928b4, 33 tests. `library.py facts AMD 2015 2025`, `causes AMD 2015 2025` (11 runs,
   $2.61 notional, log `outlook/v2/AMD/library-causes-2026-12-03.log`), `table AMD 2023 2025` and `table AMD 2015 2022`.
   The design record has the tables. Main: documents only.
+
+## 388. Outlook version two: news register built; analysts H, I and J (touch calls); S&P release reading collected (2026-12-04)
+
+- **Register:** lab cf4423f, `register.py build AMD` (Haiku on the API, $0.11 for 139 news days 2026-06-01..11-25,
+  no bad citations). Snapshots point in time under `outlook/v2/AMD/register/snapshots/`; the 09-24 China allegation is
+  open entry R31. Warrant posts were Stocktwits only, so they are not in it.
+- **H** (lab 7534788): touch calls with register, library, touch rates, both ways first. Stopped by me after 4 sealed
+  passes (06-10..07-24) on the owner's word: all probabilities 0.36-0.55 (hedging). The 08-07 answer was written but not
+  accepted. **I** (5d6e311): H plus a commit rule (one call at 0.70 or more, 0.10 above the stock's own rate); stopped
+  after 1 pass (its committed call rested on distance, not news). **J** (601a445): I whose committed call rests on an
+  event (a dated event inside the sessions or an open register risk), with a peers' report calendar by habit. Running:
+  `run.py paths AMD J 2026-06-10`, log `outlook/v2/AMD/analysts/J-event-run-2026-12-04.log`. 37 tests pass.
+- **Caveat:** the touch method was designed after G's debrief of October-November, so J's passes from October on are
+  not a clean out-of-sample test.
+- **Release reading:** 18 batches collected; S&P 39,014 of 39,201 read; this round $44.84 measured, run total $143.44.
+  171 answers cut at max_tokens are resubmitted (batch msgbatch_01EMvwhaf3RxvxQrSxv9eMma, about $0.39), with wait and
+  collect running; 16 filings have no exhibit text. **Next:** after the collect, rebuild the r1 and g2 candidates.
