@@ -2527,3 +2527,18 @@ estimates source I had made no recommendation. Design record: `docs/desk/COMPANY
   section 12.
 - **Main:** documents only; `git diff --check` passes. **Next:** the owner's reading of F; a fresh-every-quarter F only
   if he wants the anchoring check; the v2 page is not started. Later passes of F are graded as their stretches close.
+
+## 385. Outlook version two: analyst G draws a 30-session path every 20 sessions; a results page for the owner (2026-12-03)
+
+- **Owner:** "predict for the next 30 sessions ... and reevaluate every 20sessions ... show me on graph predict and
+  realized, run just one agent". I chose F's set-up. Lab e103201 adds the path form (packet `path_claims`, sessions from
+  the exchange holiday calendar, checked against all 198 held sessions of 2026), `prompts/analyst-path.md`, path checks,
+  sealing (schemaVersion 3), grading (`grade_path`, `path_lines` in the living story), `run.py paths|path-schedule`;
+  32 tests pass.
+- **Run:** `python -I src/outlook/v2/run.py paths AMD G 2026-05-12` (log `analysts/G-paths-run-2026-12-03.log`), exit 0:
+  7 passes, 13 runs, 36 minutes, $17.27 notional. End side right 2 of 6 decided; path miss $73.27 against $67.76 for a
+  flat line; paths span 7-13% while the stock ranged 20-39% in each window. Design record section 12 has the table.
+- **Results page:** a Claude artifact in the owner's account (analysts' runs, target prices against the closes, $100,000
+  following each analyst, G's paths). Its data files are on D: under `outlook/v2/AMD/exports/page-2026-12-03/`; the export
+  scripts sit in the session scratchpad and their code is inside each file's meta.
+- **Main:** documents only; `git diff --check` passes. **Next:** the owner's reading; nothing is scheduled.

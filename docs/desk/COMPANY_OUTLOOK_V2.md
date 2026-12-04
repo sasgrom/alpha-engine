@@ -679,8 +679,38 @@ column is about the next report from that pass (August for the passes before 08-
 - So the eve calls split one right, one wrong, and the living story's main lesson on AMD, "the print is sold",
   was dropped on the one eve where the tape had already fallen.
 
+**The fifth test: analyst G, a 30-session path redrawn every 20 sessions** (2026-12-03, the owner: "i dont think the
+horizon of 3-4-5 month from one day predict is realistic, we should do predict for the next 30 sessions predict and
+reevaluate every 20sessions again for the next 30 sessions so that they overlap, show me on graph predict and
+realized, run just one agent, u make a decision which one is most promissing"). I chose F's set-up (A's evidence, the
+raw files, the living story): it had the most evidence and the best account of the four. G answers with one number
+per session, the close it expects on each of the next 30 sessions (`prompts/analyst-path.md`, lab e103201). The
+sessions come from the exchange's published holiday calendar, not from the prices (checked against all 198 sessions
+held in 2026). A path is graded session by session against the closes, beside a flat line at the start close, and by
+the side of the start close its last session ends on. The schedule was fixed by rule (`run.py path-schedule`): a
+pass every 20 sessions from 2026-05-12. Seven passes, 13 runs (six returned once), 36 minutes, $17.27 notional.
+
+| Drawn on (close) | Path: low to high, end | Realized end (session 30) | End side | Path miss | Flat-line miss |
+|---|---|---|---|---|---|
+| 05-12 ($448.29), practice | $394 to $452, $428 | $532.57 | wrong | $76.22 | $49.75 |
+| 06-10 ($452.40), practice | $428 to $480, $476 | $521.95 | right | $69.85 | $77.25 |
+| 07-10 ($557.89) | $548 to $610, $576 | $473.25 | wrong | $78.58 | $61.47 |
+| 08-07 after ($483.36) | $452 to $489, $474 | $615.52 | wrong | $25.70 | $23.87 |
+| 09-04 ($477.57) | $474 to $509, $504 | $538.05 | right | $86.52 | $102.68 |
+| 10-05 ($631.75) | $620 to $672, $642 | $504.28 | wrong | $102.74 | $91.52 |
+| 11-02 ($466.84) | $472 to $525, $524 | (18 of 30 traded) | open | $44.52 | $47.39 |
+
+- **End side:** 2 right of 6 decided.
+- **Path miss:** better than a flat line in 2 of 6 decided paths (06-10, 09-04) and so far in the open one. Over the six,
+  $73.27 on average against $67.76 for the flat line.
+- **The paths are narrow:** from low to high each spans 7% to 13% of the start close, while the stock's own range in
+  the same six windows was 20% to 39% (Schwab's daily bars confirm the closes, e.g. $404.40 on 11-05 and $585.30 on
+  11-12). Where the path picked the wrong side (07-10 up before the fall to $429.56, 08-07 down before the rise to
+  $615, 10-05 up before the fall to $404.40), the miss was large.
+- Data for the results page: `exports/page-2026-12-03/paths.json` and `path-passes.json` (scratchpad
+  `export_paths.py`; the code is inside each file).
+
 **Waiting for the owner's word:**
+- His reading of G's seven paths (`analysts/G/passes/*/view.md`) and of the chart of paths against the closes.
 - His reading of F (`analysts/F/notebook.md`, each pass's `view.md` with its revisions) beside A, B and C.
-- Whether a fresh-every-quarter F is worth running beside the living one (the anchoring check of section 5).
-- The page for version two is not started. A's notebook is still as left on 2026-05-12 (its eve was told by
-  storytellers, which do not amend it).
+- The page for version two on the desk is not started; a results page was built as a Claude artifact on 2026-12-03.
