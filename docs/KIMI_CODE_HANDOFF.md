@@ -9,7 +9,9 @@ Sections 1–300 (2026-11-03 to 2026-11-28) are in `docs/archive/KIMI_CODE_HANDO
 ## Current state — 2026-12-01, written by Claude for K46
 
 A summary for a session that starts here. Each item names its evidence; verify the live state before acting, because
-this summary ages.
+this summary ages. **Since 2026-12-04 the platform's state is described in full in the rewritten manuals**
+(`docs/ALPHA_ENGINE_MANUAL_EN.md`, the Russian `docs/ALPHA_ENGINE_MANUAL.md`, the compact `docs/LLM_CONTEXT.md`);
+read `docs/LLM_CONTEXT.md` first.
 
 **Rules and process**
 - **Rules:** AGENTS.md.
@@ -47,8 +49,8 @@ The desk company files read the fundamentals, guidance and insider pointers (`sc
 - **Run `full-1`:** `D:/research/alpha-engine/engine/release-read/full/full-1/`.
   - Russell 1000 done: 46,559 filings read.
   - S&P read from 2020-04-13 on, plus 368 filings of Jan–Apr 2020 from the session trial.
-  - **25,778 S&P filings (2003 to April 2020) wait for the Batch API after the credit reset of December 11–12**
-    (about $42).
+  - The rest of the S&P went through the Batch API on 2026-12-03/04 (section 388): the run is complete, S&P
+    39,185 of 39,201 and Russell 46,580 of 48,183 filings read, $144.63 in all.
   - API key `ANTHROPIC_RESEARCH_API_KEY` only; never `ANTHROPIC_API_KEY` or `ant auth login`.
 - **Candidates for the owner's review, built 2026-12-01; nothing loads them yet:**
   - reported figures r1, `D:/research/alpha-engine/engine/release-read/figures/20261201T144644Z/README.md`;
@@ -2649,3 +2651,35 @@ estimates source I had made no recommendation. Design record: `docs/desk/COMPANY
   - Details: docs/desk/COMPANY_OUTLOOK_V2.md section 12.
 - Next, on the owner's word: a bar from the volatility known that day.
 - Also today: lab docs/survey-falsified-edges-2026-12-04.md (literature survey, lab 8ae0025).
+
+## 393. The findings finished one by one; the manuals rewritten to the platform's actual state (2026-12-04)
+
+- **Owner (2026-12-04):** "go ahead with your findings, one by one, finish them all", and rewrite the manual to the
+  actual state in Russian, English and LLM format, discarding old, unproven logic.
+- **Findings** (lab `docs/findings-survey-tests-2026-12-04.md`, lab c2162be; each test's set-up committed before its
+  run):
+  - touch-call bar (lab 8b39ffa): the implied-volatility race chance beats analysts H and J (0.233 vs 0.263, 0.247 vs
+    0.287); it is the bar for any touch call from now on. Recorded in `docs/desk/COMPANY_OUTLOOK_V2.md` section 12.
+  - Maker-191 (1e5d464): +0.30% a trade, but −0.24% (t −3.6) against holding the same members; the dip alone does
+    better. No evidence.
+  - harness (6cb65d7, 913c16f): volatility, falling-month correlation and volatility drag in every summary; float
+    multipliers, `rdates=`, `monthly_dates()`.
+  - survey tests s1 (913c16f) under the owner's rule, 2019-11..2026-11: opportunistic insider buys −1.97%/yr,
+    seasonality +1.53% (10 of 200 controls, at the bar; follow-up ef23c20 failed), announcement premium +0.52%, net
+    issuance +1.12%, industry momentum −0.20%, gpa+bp −0.58%. No evidence.
+  - volatility-managed SPY (93bb96c): alpha +1.42%/yr (t 1.12), negative after 2017; halves the worst fall. Risk only.
+  - release tone t1 (b5e809b): 30,788 releases, tone change −0.010 (t −1.47), wrong sign in both halves. No evidence.
+  - trial log + deflated Sharpe (`src/engine2/portfolio/trials.py`, annual units since c2162be): N 50, luck bar 0.67,
+    best = seasonality 0.43, deflated 0.26.
+- **Desk ledger** (`src/desk/evidence.ts`): the results added to insiders, momentum, fundamentals, quality and tone;
+  new families "Calendar effects" (none), "Less exposure after turbulent months" (risk), "A frontier model as the
+  analyst" (none).
+- **Manuals rewritten** from scratch: `docs/ALPHA_ENGINE_MANUAL_EN.md`, `docs/ALPHA_ENGINE_MANUAL.md` (Russian,
+  same content), `docs/LLM_CONTEXT.md` (compact, read first at startup). The old design memo is no longer in the
+  Admin manuals list (admin router, Manuals page, generator, test harness); the file stays in `docs/`. Bundle
+  regenerated with `npx tsx scripts/gen-manuals-content.mts`.
+- **Registry texts:** nine destinations or notes in `contracts/operations.ts` still said "automatically pushed" to
+  production; they now say the push is off since 2026-11-13. `docs/OPERATIONS.md` regenerated.
+- **Release reading `full-1` is complete:** S&P 39,185 of 39,201, Russell 46,580 of 48,183, $144.63. Next: rebuild
+  the reported-figures r1 and guidance g2 candidates on it, then the owner's review.
+- Not committed, as before: the scheduled jobs' `public/reports/*` and `research/engine/*.json` changes.

@@ -206,7 +206,6 @@ const MANUALS = [
   { id: "engine-manual-en", title: "Engine Manual (EN)", bundledAt: "2026-11-13" },
   { id: "engine-manual-ru", title: "Engine Manual (RU)", bundledAt: "2026-11-13" },
   { id: "llm-context", title: "LLM Context", bundledAt: "2026-11-13" },
-  { id: "design-value-signals", title: "Design: Value & Signals", bundledAt: "2026-11-13" },
 ];
 
 const COMPANY_STATEMENTS = {

@@ -785,11 +785,27 @@ clean.
 - **Reading:** J's committed calls are the stock's own rate stated with more confidence, and the event behind them added
   nothing measurable in 10 calls. Where J and H beat the own rate, they did it by leaning toward more movement, which a
   rate taken from the volatility known that day would also do. That bar is the next comparison: the chance of each race
-  from that day's implied or 20-day volatility, no model. It is not run yet.
+  from that day's implied or 20-day volatility, no model.
+
+**The volatility bar** (2026-12-04, set-up v1 fixed before its run; lab `src/outlook/v2/touch_bar.py`, 8b39ffa; output
+`D:/research/alpha-engine/outlook/v2/AMD/touch-bar-v1.json`). Each graded call got the chance that a price with no
+drift reaches the target before the level against it within its 30 sessions (Monte Carlo, 40,000 paths, seed
+20261204). The volatility was the options' 31-90 day at-the-money implied volatility of that day (else 8-30 days, at
+most 10 days old), or the realized volatility of the last 63 or 20 sessions. Squared miss, lower is better:
+
+| Calls | Analyst | Implied vol | 63-session vol | 20-session vol | Own 2023-26 rate | Coin |
+|---|---|---|---|---|---|---|
+| H, 15 | 0.263 | 0.233 | 0.238 | 0.240 | 0.310 | 0.250 |
+| J, 30 | 0.287 | 0.247 | 0.248 | 0.254 | 0.299 | 0.250 |
+| J committed, 10 | 0.246 | 0.220 | 0.226 | 0.214 | 0.229 | 0.250 |
+
+- Every volatility bar beats both analysts, by 0.03-0.04, more than the 0.02 set in advance as the reach of chance
+  on 30 calls. The bars themselves are about a coin.
+- J's committed calls stated 0.75 where the implied-volatility bar gave 0.70 for the same levels: the commit rule
+  picked targets that volatility alone already put near 0.70, and moving away from it lost ground.
+- **Rule from now on:** the bar for any touch call is the implied-volatility race chance, not the stock's past rate.
 
 **Waiting for the owner's word:**
-- The next bar for the touch calls: each race's chance from the volatility known that day (above), proposed
-  2026-12-04.
 - The touch-call set-up (the call, the bar, the playbook study on 2015-2025, the 2026 test), proposed 2026-12-03.
 - His reading of G's seven paths (`analysts/G/passes/*/view.md`) and of the chart of paths against the closes.
 - His reading of F (`analysts/F/notebook.md`, each pass's `view.md` with its revisions) beside A, B and C.

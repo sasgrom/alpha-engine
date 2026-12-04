@@ -56,8 +56,6 @@ const MANUAL_FILES = [
   { id: "engine-manual-en", title: "Engine Manual (EN)", file: "ALPHA_ENGINE_MANUAL_EN.md" },
   { id: "engine-manual-ru", title: "Engine Manual (RU)", file: "ALPHA_ENGINE_MANUAL.md" },
   { id: "llm-context", title: "LLM Context", file: "LLM_CONTEXT.md" },
-  // 4i: the factor/value/signals design memo (D41–D43) reads here too
-  { id: "design-value-signals", title: "Design: Value & Signals", file: "DESIGN_VALUE_SIGNALS.md" },
 ] as const;
 
 type ManualId = (typeof MANUAL_FILES)[number]["id"];
@@ -95,7 +93,7 @@ export const adminRouter = createRouter({
    * bundled snapshot as the fallback that keeps prod working.
    */
   manualContent: adminQuery
-    .input(z.object({ id: z.enum(["engine-manual-en", "engine-manual-ru", "llm-context", "design-value-signals"]) }))
+    .input(z.object({ id: z.enum(["engine-manual-en", "engine-manual-ru", "llm-context"]) }))
     .query(async ({ input }) => {
       const m = MANUAL_FILES.find((x) => x.id === input.id);
       if (!m) throw new Error(`unknown manual: ${input.id}`);

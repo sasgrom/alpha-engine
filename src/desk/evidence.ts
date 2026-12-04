@@ -90,8 +90,8 @@ export const SIGNAL_FAMILIES: SignalFamily[] = [
     question: "Do the filed numbers themselves predict the following weeks?",
     status: "none",
     finding:
-      "A small pattern, not a tradable one. After a quarterly report is public, rising costs lean against the next weeks (research and development −0.05, inventory −0.04, selling costs −0.04 as rank correlations; 27 of 64 readings outside the range of chance, about 3 expected). Traded as an account it lost 0.2 to 0.7% a year to simply holding. Value, quality and the pooled engine on reported figures earned nothing inside sectors.",
-    testedOn: "430 to 481 companies, 64 reported figures as known on each day; the account 2014 to 2026",
+      "A small pattern, not a tradable one. After a quarterly report is public, rising costs lean against the next weeks (research and development −0.05, inventory −0.04, selling costs −0.04 as rank correlations; 27 of 64 readings outside the range of chance, about 3 expected). Traded as an account it lost 0.2 to 0.7% a year to simply holding. Value, quality and the pooled engine on reported figures earned nothing inside sectors. Net share issuance (survey test D, 2026-12-04): the lower-issuing half of each sector made 1.12% a year more than the index (t 0.81), and 27 of 200 random tilts did as well or better.",
+    testedOn: "430 to 481 companies, 64 reported figures as known on each day; the account 2014 to 2026; issuance under the owner's $10M rule, S&P 500 members as they were, late 2019 to 2026",
     next: "Nothing open. Reported figures serve as inputs, not as a signal.",
   },
   {
@@ -132,8 +132,8 @@ export const SIGNAL_FAMILIES: SignalFamily[] = [
     question: "Does the language of a report carry information beyond its numbers?",
     status: "none",
     finding:
-      "Nothing at the release, and a small unproven lift from the tone of the 10-Q/10-K on the 50. How much a filing's text changed from the year before has no link with the next month (rank correlation +0.4 per 100, t 0.5); the companies that changed their text did better, not worse, the opposite of the published effect.",
-    testedOn: "50 research companies; 31,013 pairs of filings of index members",
+      "Nothing at the release, and a small unproven lift from the tone of the 10-Q/10-K on the 50. How much a filing's text changed from the year before has no link with the next month (rank correlation +0.4 per 100, t 0.5); the companies that changed their text did better, not worse, the opposite of the published effect. The tone of the earnings release itself (test t1, 2026-12-04; Loughran and McDonald's word lists): a release that sounds better than the company's last four is followed by a slightly weaker 60 sessions against its sector, not a stronger one (rank coefficient −0.010, t −1.47, the same sign in 2010–2018 and 2019–2026); the tone's level carries nothing (t −0.16).",
+    testedOn: "50 research companies; 31,013 pairs of filings of index members; 30,788 first earnings releases of today's S&P 500 companies, 2010 to 2026",
     next: "Nothing open.",
   },
   {
@@ -153,7 +153,7 @@ export const SIGNAL_FAMILIES: SignalFamily[] = [
     question: "Do open-market trades by insiders precede better or worse returns?",
     status: "none",
     finding:
-      "Not reliably. Index members with at least one insider buyer in 90 days made 0.13 to 0.22% a month more than the others (t 0.7 to 1.3) in each of three periods; heavy insider selling leaned the other way (−4.7% a year at index weights, t −1.3). Neither passes. The earlier dry run on the 50 (545 purchase windows) had no interval and no controls. Around the reports (study i1, 2026-11-30, 32,418 releases): selling outside pre-set trading plans between two reports goes with a slightly worse reaction to the next one (rank correlation −0.029, t −5.1; about 0.2% a report between none and three or more sellers), and pre-set sales do not, so it is information. It held in every year from 2007 to 2020 and not since 2021, and it says nothing reliable about the surprise itself.",
+      "Not reliably. Index members with at least one insider buyer in 90 days made 0.13 to 0.22% a month more than the others (t 0.7 to 1.3) in each of three periods; heavy insider selling leaned the other way (−4.7% a year at index weights, t −1.3). Neither passes. The earlier dry run on the 50 (545 purchase windows) had no interval and no controls. Around the reports (study i1, 2026-11-30, 32,418 releases): selling outside pre-set trading plans between two reports goes with a slightly worse reaction to the next one (rank correlation −0.029, t −5.1; about 0.2% a report between none and three or more sellers), and pre-set sales do not, so it is information. It held in every year from 2007 to 2020 and not since 2021, and it says nothing reliable about the surprise itself. Purchases by insiders who do not buy in the same month every year (Cohen, Malloy and Pomorski's opportunistic buyers; survey test A, 2026-12-04), held alone under the owner's rule: 12.49% a year against 15.24% for the index (t −0.46; 48 of 200 random lists at or above). Routine buyers were never five companies in a month, too few to hold.",
     testedOn: "Form 4 filings of S&P 500 members, officers and directors, three periods to 2026",
     next: "A weak candidate for the reaction only, like the short-sale share: one input of an engine, not tradable alone. Shown as a description of who traded.",
     tool: { label: "Ownership", path: "/desk/research/ownership" },
@@ -175,8 +175,8 @@ export const SIGNAL_FAMILIES: SignalFamily[] = [
     question: "Do recent winners keep winning, or recent losers bounce?",
     status: "none",
     finding:
-      "Momentum earned nothing inside sectors (−0.9% a year). Short-term reversal is real but small: the last one to five days lean against the next days (rank correlation about −0.013), and five-session losers beat the list by 6.9% a year with a 56% deepest fall and no gain over the index fund. A monthly model built on price patterns made 8% a year after costs, all of it from 2020 on and from companies that joined the index later: hindsight in the list, not skill.",
-    testedOn: "495 companies, 39 price and volume readings, 2005 to 2026; members as they were from late 2019",
+      "Momentum earned nothing inside sectors (−0.9% a year). Short-term reversal is real but small: the last one to five days lean against the next days (rank correlation about −0.013), and five-session losers beat the list by 6.9% a year with a 56% deepest fall and no gain over the index fund. A monthly model built on price patterns made 8% a year after costs, all of it from 2020 on and from companies that joined the index later: hindsight in the list, not skill. Leaving out the three sectors with the weakest year (industry momentum, 2026-12-04): −0.20% a year (t −0.16). Maker-191 (buy a pullback in a 151-day uptrend): +0.30% a trade after costs and a profit factor of 1.14, but −0.24% a trade (t −3.6) against holding the same members over the same days, and the pullback alone, without the trend filter, did better in every period.",
+    testedOn: "495 companies, 39 price and volume readings, 2005 to 2026; members as they were from late 2019; Maker-191 on the S&P 500 members of each day, 2005 to 2026",
     next: "Nothing open. Any test on today's members must use the list as it was on each day.",
     tool: { label: "Screener", path: "/desk/screener" },
   },
@@ -197,9 +197,39 @@ export const SIGNAL_FAMILIES: SignalFamily[] = [
     question: "Do companies that pass Buffett's financial-statement rules do better than their sector?",
     status: "none",
     finding:
-      "Not inside sectors. Outside financials, energy, utilities and real estate, each of the eight rules beat that index by 0.3 to 2.9 points a year and the three stacked (net margin, debt, overhead) by 1.5 (t 1.11), none with t above 2; inside sectors the stacked rule beat its own sector in only 2 of 7. The lead is a lean toward technology, not stock picking. Companies failing all three trailed by 5.1 points a year (t −1.33): avoiding them may matter more than choosing, but seven years cannot show it.",
+      "Not inside sectors. Outside financials, energy, utilities and real estate, each of the eight rules beat that index by 0.3 to 2.9 points a year and the three stacked (net margin, debt, overhead) by 1.5 (t 1.11), none with t above 2; inside sectors the stacked rule beat its own sector in only 2 of 7. The lead is a lean toward technology, not stock picking. Companies failing all three trailed by 5.1 points a year (t −1.33): avoiding them may matter more than choosing, but seven years cannot show it. Gross profitability with book to market (Novy-Marx; survey test H, 2026-12-04), the better half of each sector: −0.58% a year against the index (t −0.44; 128 of 200 random tilts at or above).",
     testedOn: "Study b1 (fixed in advance, 2026-12-03): the owner's $10M rule, S&P 500 members as they were, late 2019 to 2026, quarters as first filed",
     next: "Shown on every company page as a description, not a vote.",
+  },
+  {
+    id: "calendar",
+    title: "Calendar effects",
+    question: "Do a company's own best calendar months, or the months it reports in, pay?",
+    status: "none",
+    finding:
+      "No. Same-month seasonality (the half of each sector with the best average return in this calendar month over the past twenty years) made 1.53% a year more than the index (t 1.13) with 10 of 200 random tilts at or above it: exactly at the bar set in advance. A follow-up across all members found no effect: in the same seven years the signal's rank correlation with the month's return was −0.69 per 100 (t −0.71), and in earlier years the month six away, a placebo, did as well. The lead came from a few large companies. Holding only the companies expected to report in the month (the announcement premium): +0.52% a year (t 0.21; 107 of 200 random lists at or above).",
+    testedOn: "Survey tests B and C (fixed in advance, 2026-12-04): the owner's $10M rule, S&P 500 members as they were, late 2019 to 2026; the follow-up on members from 2010",
+    next: "Nothing open. Over the 50 tries counted so far, the best result needs an annual Sharpe ratio of about 0.67 to stand out from luck; seasonality reached 0.43.",
+  },
+  {
+    id: "vol-managed",
+    title: "Less exposure after turbulent months",
+    question: "Does holding less of the market after volatile months, and more after calm ones, earn more than holding it?",
+    status: "risk",
+    finding:
+      "A risk setting, not a source of return. With SPY held in inverse proportion to last month's variance (never above 100%), the account made 9.72% a year against 13.90% for SPY from 2010 to 2026, at the same Sharpe ratio (0.89 against 0.88), with half the volatility and a deepest fall of 10% against 24%. Its alpha over SPY was +1.42% a year (t 1.12): +1.95% to 2017 and −0.15% after. With borrowing up to 150%, +2.02% (t 1.15).",
+    testedOn: "Test v1 (fixed in advance, 2026-12-04): SPY with dividends and Treasury bills, monthly decisions from February 2010 to November 2026",
+    next: "Available as a choice of risk, not as an edge.",
+  },
+  {
+    id: "frontier-analysts",
+    title: "A frontier model as the analyst",
+    question: "Can a frontier model reading a company's own news, reports and crowd say where its stock goes?",
+    status: "none",
+    finding:
+      "Not so far, at AMD. Storytellers and a living analyst called the August and November quarters wrong; a path analyst landed on the right side 2 times in 6. Asked whether the stock would reach a level before the level against it within 30 sessions, three analysts' probabilities missed by more than the chance a price with no drift and the implied volatility of that day gives: squared miss 0.287 against 0.247 over 30 calls, 0.263 against 0.233 over 15, and 0.246 against 0.220 for the 10 calls the analyst committed to. That bar is itself about a coin (0.250).",
+    testedOn: "AMD, Claude Opus 5.5 analysts reading only what was public on each day, passes from June to October 2026",
+    next: "The bar for any such call is now the implied-volatility chance, not the stock's past rate.",
   },
   {
     id: "engine",

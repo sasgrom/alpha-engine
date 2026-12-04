@@ -195,7 +195,7 @@ Cloud cannot spawn jobs. Every mutation requires the owner admin role and `LOCAL
 
 | Job | Mode | Cron / trigger | Destination |
 |---|---|---|---|
-| Stocktwits hourly pulse | scheduled | 30 * * * * | Reviewed deterministic rows use the existing direct ingest contract; probation LLM rows follow INGEST_URL. |
+| Stocktwits hourly pulse | scheduled | 30 * * * * | Rows go to the ingest route at INGEST_URL (the local server by default); no production push (off since 2026-11-13). |
 | EDGAR filing cache refresh | scheduled | 0 2 * * * | Local raw cache only; no production write. |
 | Complete EX-99 expectations cache | scheduled | 20 2 * * * | Local expectations cache only. |
 | Companyfacts local snapshot | scheduled | 0 3 * * * | Local MySQL through the local factsSnapshot ingest route; no production write. |
@@ -204,10 +204,10 @@ Cloud cannot spawn jobs. Every mutation requires the owner admin role and `LOCAL
 | Russell 1000 release-calendar addendum | scheduled | 50 2 * * * | Local D: addendum only; no pinned-file or production write. |
 | Russell 1000 incremental companyfacts | scheduled | 50 23 * * * | Local MySQL and the existing D: raw cache; no production or research-database write. |
 | Canonical research series | scheduled | after facts-fetch-daily | Local MySQL. |
-| Schwab REST daily snapshot | scheduled | 45 16 * * 1-5; 0 4 * * * | Raw chains remain local; successful scheduled runs automatically push QA-passed daily OHLCV and daily-prices-schwab.json through /api/worker/ingest. |
-| Schwab normalized UI snapshot | scheduled | after schwab-fetch-daily | Normalized snapshot automatically pushed as schwab-market-data.json after exit-ok; raw chains and the local gzip stay local. |
+| Schwab REST daily snapshot | scheduled | 45 16 * * 1-5; 0 4 * * * | Local D: archive only; raw chains never leave home. The production push of daily OHLCV is off since 2026-11-13 (OPERATIONAL_PUSH unset). |
+| Schwab normalized UI snapshot | scheduled | after schwab-fetch-daily | Local normalized snapshot (schwab-market-data.json) and gzip; no production push (off since 2026-11-13). |
 | Schwab Feature Lab materialization | scheduled | after schwab-snapshot | Local Feature Lab UI only; no production factor promotion. |
-| Schwab market context pack | scheduled | 10 * * * * | schwab-context.json automatically pushed through reportFile after successful scheduled runs; no accounts, orders or full-universe streaming. |
+| Schwab market context pack | scheduled | 10 * * * * | Local schwab-context.json only; no production push (off since 2026-11-13); no accounts, orders or full-universe streaming. |
 | Schwab REST daily snapshot · S&P 500 and funds | scheduled | 10 16 * * 1-5; 30 4 * * * | Local only: no operational push, no normalized UI snapshot and no production write. |
 | Schwab daily bars into local prices | scheduled | after schwab-fetch-sp500 + schwab-fetch-daily | Local MySQL only; no production push (off since 2026-11-13). |
 | Upcoming stock splits (Yahoo calendar) | scheduled | 15 6 * * * | Local D: only; no production write. |
@@ -249,7 +249,7 @@ Cloud cannot spawn jobs. Every mutation requires the owner admin role and `LOCAL
 | Insider standard daily gated refresh | scheduled | 35 3 * * 1-6 | Local D: artifacts only; no production write, no database write (the research tables are loaded by std-insiders-db-load on Sundays). |
 | Russell 1000 insider filings and price basis | scheduled | 0 4 * * * | Local D: artifacts only; no production, research-database or standard-table write. |
 | Insider standard weekly database load | scheduled | 10 4 * * 0 | Local D: artifacts and alpha_research only; no production write and no alpha_engine mutation. |
-| FRED and ALFRED vintage refresh | scheduled | 30 5 * * * | Normalized vintage rows automatically pushed through macroPoints after exit-ok; raw FRED chunks stay local. |
+| FRED and ALFRED vintage refresh | scheduled | 30 5 * * * | Local D: vintage archive; no production push (off since 2026-11-13). |
 | FRED series of the sector templates | scheduled | 35 5 * * * | Local D: archive only, read by the lab's outlook builds; no production write and no database write. |
 | Desk macro card | scheduled | after macro-fred-weekly | Local file read by dashboard.macro; no production write and no database write. |
 | OFAC daily event refresh | scheduled | 40 5 * * * | Local macro archive only; no production write. |
@@ -261,11 +261,11 @@ Cloud cannot spawn jobs. Every mutation requires the owner admin role and `LOCAL
 | OFAC first-release macro event study | scheduled | after macro-manifest-qa | Local research artifact only; no production write or probability promotion. |
 | Macro Transmission Atlas | scheduled | after macro-event-study + research-series | Local research artifact only; no production write or probability promotion. |
 | Production UI rebuild | scheduled | after schwab-daily-bars + schwab-feature-lab | Local production server files only; no cloud deployment. |
-| Local morning brief | paused | 15 7 * * * | Local probation when INGEST_URL is set; no automatic reviewed production promotion is added by the scheduler. |
-| Daily operations health report | scheduled | 20 7 * * * | daily-operations.json and .md automatically pushed through reportFile after exit-ok and served from the fresher of DB/static. |
+| Local morning brief | paused | 15 7 * * * | Local only; no production push. |
+| Daily operations health report | scheduled | 20 7 * * * | Local daily-operations.json and .md, read by the Operations page; no production push (off since 2026-11-13). |
 | Data health and quarantine | scheduled | after research-series + schwab-daily-bars + edgar-exhibits-daily + schwab-feature-lab | Local read-only QA artifacts; no production write, schema change or retroactive data removal. |
 | Run log retention | scheduled | 20 3 * * * | Local worker/.runs only. |
-| Weekly coverage and drift report | scheduled | 45 7 * * 1 | weekly-coverage.json and .md automatically pushed through reportFile after exit-ok and exposed in Workers → Weekly coverage. |
+| Weekly coverage and drift report | scheduled | 45 7 * * 1 | Local weekly-coverage.json and .md, read by the Operations page; no production push (off since 2026-11-13). |
 | Alpha Bridge captain executor | paused | */2 * * * * | Local command protocol only; no production transport. |
 | 13F holdings and full-book refresh | scheduled | 0 5 * * 1,4 | Local MySQL; production transfer is a separate reviewed manual job. |
 | Schwab token keepalive | scheduled | 0 2 */2 * * | Local credential store only. |
@@ -319,7 +319,7 @@ Cloud cannot spawn jobs. Every mutation requires the owner admin role and `LOCAL
 - **Purpose:** Capture the latest public message window without disturbing EDGAR or the GPU.
 - **Input:** worker/universe.json; public 30-message stream per active ticker.
 - **Output:** Deterministic buzz and labeled-sentiment rows; optional local-LLM crowd rows (gemma4:12b since 2026-11-27, qwen3.5:9b before) when Ollama is available.
-- **Destination:** Reviewed deterministic rows use the existing direct ingest contract; probation LLM rows follow INGEST_URL.
+- **Destination:** Rows go to the ingest route at INGEST_URL (the local server by default); no production push (off since 2026-11-13).
 - **Requirements:** network, server
 - **Operational note:** Reruns dedupe by newest message payload key. The GPU is never a hard dependency for deterministic rows. The crowd model is in the payload key, so gemma and qwen rows never mix.
 
@@ -472,9 +472,9 @@ npx tsx scripts/build-research-series.mts --universe research-universe-50.json
 - **Purpose:** Capture chains, quotes, daily price history and instruments with hashes and availability timestamps.
 - **Input:** Schwab Market Data Production; local token file; research-universe-50.json.
 - **Output:** D:-only raw snapshots and a resumable manifest; User Preference status is recorded separately for streaming setup.
-- **Destination:** Raw chains remain local; successful scheduled runs automatically push QA-passed daily OHLCV and daily-prices-schwab.json through /api/worker/ingest.
+- **Destination:** Local D: archive only; raw chains never leave home. The production push of daily OHLCV is off since 2026-11-13 (OPERATIONAL_PUSH unset).
 - **Requirements:** network, driveD
-- **Operational note:** Same-day complete tickers resume without redownloading. Automatic operational push is allowed only after exit-ok with one retry; a push failure marks the job error. No raw option chains, accounts or orders leave home. User Preference 401 does not invalidate REST data.
+- **Operational note:** Same-day complete tickers resume without redownloading. The operational push lane is off (owner, 2026-11-13); only the owner can turn it on. No raw option chains, accounts or orders leave home. User Preference 401 does not invalidate REST data.
 
 ```powershell
 npx tsx worker/schwab-fetch.mts --universe research-universe-50.json
@@ -489,7 +489,7 @@ npx tsx worker/schwab-fetch.mts --universe research-universe-50.json
 - **Purpose:** Normalize the latest valid chain per ticker and expose credential-free static data to /market-data.
 - **Input:** Latest Schwab manifest entries and raw chains.
 - **Output:** public/reports/schwab-market-data.json with OSI IDs, DTE and QA, plus a local hash-verified gzip artifact under worker/.runs/precomputed-page-data.
-- **Destination:** Normalized snapshot automatically pushed as schwab-market-data.json after exit-ok; raw chains and the local gzip stay local.
+- **Destination:** Local normalized snapshot (schwab-market-data.json) and gzip; no production push (off since 2026-11-13).
 - **Requirements:** review
 - **Operational note:** Hash mismatches, truncated chains and provider failures remain visible. Only the normalized report enters the automatic operational lane; no factor promotion. The existing writer also produces local gzip after the public and bundled JSON writes, independent of the later push outcome.
 
@@ -523,7 +523,7 @@ npx tsx worker/schwab-features.mts
 - **Purpose:** Refresh market hours, S&P/Nasdaq/Dow movers, instrument profiles and AAPL/SPY five-minute bars separately from option chains.
 - **Input:** Schwab Market Data Production, existing instrument files and the local token.
 - **Output:** schwab-context.json with sessions, movers, primitive fundamental fields, intraday VWAP/opening range and per-endpoint provenance.
-- **Destination:** schwab-context.json automatically pushed through reportFile after successful scheduled runs; no accounts, orders or full-universe streaming.
+- **Destination:** Local schwab-context.json only; no production push (off since 2026-11-13); no accounts, orders or full-universe streaming.
 - **Requirements:** network, driveD
 - **Operational note:** Hourly context is independent of daily option features. Missing endpoints remain visible; push failure marks the job error after one retry. No GPU is used.
 
@@ -1237,7 +1237,7 @@ npx tsx ../alpha-engine-lab/src/insiders/std-insiders-refresh.mts --load
 - **Purpose:** Refresh all registered FRED series with raw yearly chunks, vintage availability and resumable manifests.
 - **Input:** FRED/ALFRED API, existing D:-only macro archive and the configured server-side API key.
 - **Output:** Raw hashes, normalized first-to-current vintage rows and manifest-fred.json from 2000 onward.
-- **Destination:** Normalized vintage rows automatically pushed through macroPoints after exit-ok; raw FRED chunks stay local.
+- **Destination:** Local D: vintage archive; no production push (off since 2026-11-13).
 - **Requirements:** network, driveD
 - **Operational note:** Daily since 2026-11-24 (it ran on Sundays only, so yields, VIX and credit spreads were up to a week old); the job keeps its old id. The full-vintage refresh preserves sourceHash and realtimeStart/End. Conflicting vintages are rejected with reasons rather than overwritten. Request spacing remains capped at 100 requests per minute.
 
@@ -1441,7 +1441,7 @@ npm run build
 - **Purpose:** Summarize the last 36 hours of actual local signals into a short owner brief.
 - **Input:** Local signals, local Ollama and the currently configured model.
 - **Output:** One morning digest with model and window metadata.
-- **Destination:** Local probation when INGEST_URL is set; no automatic reviewed production promotion is added by the scheduler.
+- **Destination:** Local only; no production push.
 - **Requirements:** server, gpu, mysql
 - **Operational note:** Paused on 2026-11-24: the owner paused the morning brief and the local model is stopped, so the job failed every morning; its only reader, the classic dashboard, is gone. SEC facts and crowd comments stay separate. An empty signal window exits successfully without generating filler.
 
@@ -1458,7 +1458,7 @@ npx tsx scripts/daily-digest.mts --hours 36
 - **Purpose:** Record scheduler health, same-day Schwab evidence, job failures and pending automation in one owner-only static report.
 - **Input:** Persistent scheduler state, current registry configuration and credential-free Schwab report summaries.
 - **Output:** daily-operations.json and .md in public/reports and an existing dist/public/reports bundle.
-- **Destination:** daily-operations.json and .md automatically pushed through reportFile after exit-ok and served from the fresher of DB/static.
+- **Destination:** Local daily-operations.json and .md, read by the Operations page; no production push (off since 2026-11-13).
 - **Requirements:** offline computation only
 - **Operational note:** Runs independently after the morning jobs so failed parents cannot suppress the health report. A critical report is evidence, not a scheduler process failure; its push failure still marks the job error.
 
@@ -1509,7 +1509,7 @@ npx tsx scripts/prune-run-logs.mts --days 14
 - **Purpose:** Compare the latest two inventory snapshots per table with row deltas, content hashes and latest dates.
 - **Input:** The current reviewed inventory and the previous local inventory snapshot.
 - **Output:** weekly-coverage.json and .md with per-table counts, deltas and hash drift.
-- **Destination:** weekly-coverage.json and .md automatically pushed through reportFile after exit-ok and exposed in Workers → Weekly coverage.
+- **Destination:** Local weekly-coverage.json and .md, read by the Operations page; no production push (off since 2026-11-13).
 - **Requirements:** offline computation only
 - **Operational note:** Baseline-missing is explicit, never a zero-coverage claim. Decreases and hash drift remain visible. The report is operational evidence, not a model evaluation.
 

@@ -3,7 +3,7 @@ import { trpc } from "@/providers/trpc";
 import { Card, Notice, Shimmer } from "../components";
 import { Markdown } from "../Markdown";
 
-type ManualId = "engine-manual-en" | "engine-manual-ru" | "llm-context" | "design-value-signals";
+type ManualId = "engine-manual-en" | "engine-manual-ru" | "llm-context";
 
 export default function Manuals() {
   const manuals = trpc.admin.manuals.useQuery(undefined, { retry: false });
