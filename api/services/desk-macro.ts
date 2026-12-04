@@ -7,7 +7,18 @@ import { existsSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { DESK_MACRO_SCHEMA_VERSION, type DeskMacroFile } from "../../worker/lib/desk-macro";
 
-export interface DeskMacroReading { seriesId: string; label: string; unit: string; date: string; value: number | null }
+export interface DeskMacroReading {
+  seriesId: string;
+  label: string;
+  unit: string;
+  date: string;
+  value: number | null;
+  /** The period before, as it stands now; null in files built before 2026-12-04. */
+  previous: { date: string; value: number } | null;
+  /** CPI: the change against the same month a year earlier (newest month that has one) and for the month before it. */
+  yoy?: { date: string; value: number } | null;
+  previousYoy?: { date: string; value: number } | null;
+}
 
 let cached: { file: string; mtimeMs: number; size: number; value: DeskMacroReading[] } | null = null;
 
@@ -21,7 +32,15 @@ export function readDeskMacro(file: string = deskMacroFile()): DeskMacroReading[
   if (cached && cached.file === file && cached.mtimeMs === mtimeMs && cached.size === size) return cached.value;
   const parsed = JSON.parse(readFileSync(file, "utf8")) as DeskMacroFile;
   if (parsed.schemaVersion !== DESK_MACRO_SCHEMA_VERSION) throw new Error(`Desk macro file schema ${String(parsed.schemaVersion)} is not the expected ${DESK_MACRO_SCHEMA_VERSION}; rebuild it`);
-  const value = parsed.series.map((point) => ({ seriesId: point.seriesId, label: point.label, unit: point.unit, date: point.date, value: point.value }));
+  const value = parsed.series.map((point) => ({
+    seriesId: point.seriesId,
+    label: point.label,
+    unit: point.unit,
+    date: point.date,
+    value: point.value,
+    previous: point.previous ?? null,
+    ...(point.yoy !== undefined ? { yoy: point.yoy, previousYoy: point.previousYoy ?? null } : {}),
+  }));
   cached = { file, mtimeMs, size, value };
   return value;
 }

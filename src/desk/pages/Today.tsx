@@ -22,11 +22,33 @@ const MACRO_LABELS: Record<string, string> = {
   DGS2: "2-year Treasury",
   T10Y2Y: "10y − 2y spread",
   FEDFUNDS: "Fed funds rate",
-  CPIAUCSL: "CPI (index level)",
+  CPIAUCSL: "CPI inflation, year on year",
   UNRATE: "Unemployment rate",
   BAMLH0A0HYM2: "High-yield spread",
   VIXCLS: "VIX",
 };
+
+type Dated = { date: string; value: number };
+interface MacroPoint { seriesId: string; unit: string; date: string; value: number | null; previous?: Dated | null; yoy?: Dated | null; previousYoy?: Dated | null }
+
+/** The reading shown: CPI as its change over a year, a rate in percent, a level as a plain number. */
+function macroValue(point: MacroPoint): string {
+  if (point.yoy !== undefined) return point.yoy === null ? "—" : `${fmtNum(point.yoy.value * 100, 1)}%`;
+  if (point.value === null) return "—";
+  return point.unit === "pct" ? `${fmtNum(point.value, 2)}%` : fmtNum(point.value, point.unit === "index" ? 1 : 2);
+}
+
+/** The change against the period before, in the reading's own terms (percentage points for rates and CPI). */
+function macroChange(point: MacroPoint): string {
+  const now = point.yoy !== undefined ? (point.yoy?.value ?? null) : point.value;
+  const before = point.yoy !== undefined ? (point.previousYoy?.value ?? null) : (point.previous?.value ?? null);
+  if (now === null || before === null) return "";
+  const change = point.yoy !== undefined ? (now - before) * 100 : now - before;
+  const digits = point.yoy !== undefined ? 1 : 2;
+  const text = fmtNum(Math.abs(change), digits);
+  const sign = Number(text) === 0 ? "±" : change > 0 ? "+" : "−";
+  return `${sign}${text}${point.unit === "pct" || point.yoy !== undefined ? " pt" : ""}`;
+}
 
 const FORM_LABELS: Record<string, string> = {
   "10-K": "Annual report",
@@ -341,7 +363,7 @@ export default function Today() {
           )}
         </Card>
 
-        <Card className="desk-span-5" title="Macro backdrop" subtitle="Latest published values (FRED)">
+        <Card className="desk-span-5" title="Macro backdrop" subtitle="Latest published values (FRED) · change against the period before">
           {macro.isLoading ? (
             <Shimmer height={160} />
           ) : macro.data?.length ? (
@@ -350,10 +372,9 @@ export default function Today() {
                 <div key={point.seriesId} className="desk-list-row">
                   <span className="desk-list-main"><span>{MACRO_LABELS[point.seriesId] ?? point.label}</span></span>
                   <span className="desk-list-side">
-                    <strong className="desk-num" style={{ fontWeight: 560 }}>
-                      {point.value === null ? "—" : point.unit === "pct" ? `${fmtNum(point.value, 2)}%` : fmtNum(point.value, point.unit === "index" ? 1 : 2)}
-                    </strong>
-                    <span className="desk-muted" style={{ fontSize: 12, minWidth: 54, textAlign: "right" }}>{fmtDate(point.date, "short")}</span>
+                    <strong className="desk-num" style={{ fontWeight: 560 }}>{macroValue(point)}</strong>
+                    <span className="desk-muted desk-num" style={{ fontSize: 12, minWidth: 64, textAlign: "right" }} title={point.previous ? `Period before: ${fmtDate(point.previous.date, "short")}` : undefined}>{macroChange(point)}</span>
+                    <span className="desk-muted" style={{ fontSize: 12, minWidth: 54, textAlign: "right" }}>{fmtDate(point.yoy?.date ?? point.date, "short")}</span>
                   </span>
                 </div>
               ))}

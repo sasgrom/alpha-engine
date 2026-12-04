@@ -15,13 +15,14 @@ export const DEV_NOTES = {
       "Official daily closes still arrive after the session; intraday prices and paths are provisional five-minute snapshots.",
       "Report dates: a date the company has announced comes from Yahoo's calendar (255 of 501 companies on 3 December 2026); the others are projected from each company's own calendar (same quarter last year + 52 weeks, else + 13 weeks) and carry a ~.",
       "Guidance changes and the engine's reading for companies that just reported.",
+      "CPI inflation is shown for the newest month that has a year-earlier month: October 2025 was never published (the 2025 shutdown), so October 2026 has none and the card shows September.",
       "“Latest filings” covers the watchlist's S&P 500 companies, from the desk's own SEC file (rebuilt nightly); a followed company outside the index has none.",
       "News briefs (since 25 November 2026, owner and NDA reviewers only): written by the local model from headlines and feed summaries, not the articles; every number and name is checked against the cited stories, and a part that fails shows its headline. The model can still misread who said something (a Seeking Alpha contributor's “rating upgrade” read as analysts') or join two true items wrongly (Costco's special dividend and a $30 membership offer); the check cannot catch either.",
     ],
     better: [
       ["True interval highs and lows and streaming quotes", "tick or streaming data; the current highs and lows are approximations from snapshots"],
       ["An implied move on every upcoming report", "option features for the whole index: the chains are captured daily since 11 November, the feature build still runs on the research 50"],
-      ["Macro tiles with change and trend", "a history endpoint over the stored FRED vintages"],
+      ["Macro tiles with a trend line and each series' next release date", "the release calendars of FRED's sources (the change against the period before is shown since 4 December 2026)"],
     ],
   },
   markets: {

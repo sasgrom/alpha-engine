@@ -2614,3 +2614,11 @@ estimates source I had made no recommendation. Design record: `docs/desk/COMPANY
   build passes, `git diff --check` clean.
 - **Next on the notes:** macro tiles with the change against the prior period; the reaction window cut to one session
   by the report's time; peers' and customers' reports beside each company's next report.
+
+## 390. Today's macro card: the change against the period before; CPI as inflation (2026-12-04)
+
+- `worker/lib/desk-macro.ts`: each series' period before as it stands now (`previous`), and for CPI the change over a
+  year for the newest month that has a year-earlier month (`yoy`, `previousYoy`). October 2025 was never published,
+  so the card shows September 2026: 3.7% (August 3.4%). The card shows the CPI's inflation instead of its index level,
+  and a change column (percentage points for rates). Files built before keep reading (no `previous`).
+- Gates: check clean, 338 files / 2,054 tests, build passes. Web server restarted (one server on 3000).
