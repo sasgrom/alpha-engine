@@ -744,6 +744,26 @@ closes, with no forecast, every day as a start: within 30 sessions it touched +1
 in 2026; within 63 sessions on 70% and 98%; +10% came before -10% within 30 sessions on 51% (2020-2025). A touch call
 is judged against the rate of its own level, not as right or wrong alone.
 
+**The reaction library** (2026-12-03, lab db91d18, 52928b4; `library.py`, `prompts/library.md`). It covers every AMD
+day of ±5% from 2015 to 2025, 361 days. Our facts for each day: the move, the S&P 500 fund that day, the close, the 20
+sessions before, the 5 sessions after, AMD's own report, and the reports of Intel, Nvidia, Micron, Qualcomm, Broadcom,
+Microsoft, Meta, Alphabet and Amazon, dated from their SEC filings by reaction session. The cause comes from the model's
+memory: one Opus run per year, 11 runs, all accepted at the first try, $2.61 notional. Each day is marked sure, vague or
+do not know, and is put in one of 16 kinds. Causes stay labeled "model memory". Check: every day the model calls "own
+report" is one in our data and the reverse; its peers' reports match our filing dates where we hold the peer (it also
+names TSMC, ASML and Dell, which we do not hold). The owner: "ai boom is a recent history 2023 and forward ... too old has
+little value today", so the tables are per regime (`library-2023-2025.md`, `library-2015-2022.md`):
+- **2015-2022 (289 days):** 95 with no known cause and 77 market-wide moves; own report days averaged 12.9%.
+- **2023-2025 (72 days):**
+  - own report 8 (6 down, mean 8.8%, next 5 sessions +5.2%);
+  - peers' and customers' reports 12 (all dated in advance);
+  - export rule or trade policy 11 (7 down; the 2025 tariffs);
+  - sector moves 12 (9 down; AI-spending and bubble scares: DeepSeek, the MIT study, AI financing worries);
+  - macro or Fed 6; deals 3 (OpenAI +23.7%, MI300X launch, Oracle); analysts 4; no known cause 8.
+  - 34 of the 72 were dated in advance.
+- Rule for the playbook: data from before the company's current business is background, not evidence. Each company has
+  its own break date, which the agent proposes and the owner confirms.
+
 **Waiting for the owner's word:**
 - The touch-call set-up (the call, the bar, the playbook study on 2015-2025, the 2026 test), proposed 2026-12-03.
 - His reading of G's seven paths (`analysts/G/passes/*/view.md`) and of the chart of paths against the closes.

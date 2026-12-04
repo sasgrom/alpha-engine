@@ -2556,3 +2556,15 @@ estimates source I had made no recommendation. Design record: `docs/desk/COMPANY
 - **Owner's direction:** overfitting is acceptable; find the key points; a prediction succeeds when the price touches the
   level the agent (or the probability engine) sets, with confidence over the owner's bar, within the window. AMD's touch
   base rates are in the design record. Set-up proposed; **next:** the owner's word on it. Main: documents only.
+
+## 387. Outlook version two: the AMD reaction library; the S&P release-reading rest sent to the Batch API (2026-12-03)
+
+- **Plan:** the owner upgraded to the $200 plan (twice the weekly usage); the API bonus put $178.82 in the Console
+  credits. The owner: Haiku costs the same on the subscription as on the API, so Haiku jobs use the API key.
+- **Release reading:** `python -I read.py submit --run full-1 --index sp500 --batches 20 --max-usd 150` (lab
+  `src/engine/release_read`, log `engine/release-read/full-1-submit-sp500-2026-12-03.log`). Before the submit: S&P
+  13,417 of 39,201 filings read, Russell 46,559 of 48,183, $98.60 spent. **Next:** `read.py wait|collect --run full-1`,
+  then rebuild the r1 and g2 candidates.
+- **Library:** lab db91d18 and 52928b4, 33 tests. `library.py facts AMD 2015 2025`, `causes AMD 2015 2025` (11 runs,
+  $2.61 notional, log `outlook/v2/AMD/library-causes-2026-12-03.log`), `table AMD 2023 2025` and `table AMD 2015 2022`.
+  The design record has the tables. Main: documents only.
