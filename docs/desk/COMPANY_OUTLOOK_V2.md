@@ -710,7 +710,42 @@ pass every 20 sessions from 2026-05-12. Seven passes, 13 runs (six returned once
 - Data for the results page: `exports/page-2026-12-03/paths.json` and `path-passes.json` (scratchpad
   `export_paths.py`; the code is inside each file).
 
+**A debrief of G's 10-05 pass** (2026-12-03, the owner: "can we question him on the logic, why all of them pedict
+october growth and whats the real reason of drop ... whats the trigger for a drop?"). No pass keeps a session, so the
+debrief is a new run (`run.py debrief AMD G 2026-10-05-between`, lab 50a5eac, `prompts/debrief.md`): G's exact 10-05
+folder, its sealed answer, and `afterwards.md` (every close through 11-27, and the headlines of each day the stock moved
+5% or more, dated from the session before through the day after). One run, 289 s, $2.89 notional; it read every file and
+wrote only its answer (`analysts/G/debriefs/2026-10-05-between/out/answer.md`). What it says, checked where it cites:
+- **Why up:** about 40% extending the tape (its own lessons "draw the trend", "no cap without a dated catalyst"), 35%
+  "AMD runs into its report", 15% customers' capex, 10% small extras. The run-into-the-report habit had no base rate in
+  the folder: it came from two cited report-to-report stretches (+46.3%, +71.7%) out of twelve, six of which were
+  negative, and from its own thesis T5, refuted on 08-07. The stock was already in its 99th percentile over 20 sessions.
+- **The falls:** eleven days of -5% or worse from 10-06 to 11-27. Causes in the headlines: AI-spending doubts (10-14),
+  none given (10-16, 10-22), Intel's report and PC warning (10-30, 11-02), none clear (11-05, the session after the
+  report; the report day itself closed +1.0%), an AI-chip sector reversal after a 45% five-day run (11-13), an export
+  rule on Southeast Asia (11-16), a short seller's China allegations (11-19, 11-20), the registration of 337 million
+  warrant shares for resale (11-24). None came from the company's own figures.
+- **Knowable on 10-05:** four causes were in the folder but not at their size (AI-spending scare of 09-14, Intel's dated
+  report, the report-day spread of -17.3% to +18.6%, the export rule in its own notebook); two were in the folder and
+  missed (the 09-24 "treason" headline about chips reaching China, `news.5d0fc181`; the OpenAI and Meta warrant posts,
+  `st.661090674`, `st.663992461`, `st.664075847`: all verified in its folder); one was not knowable (11-13).
+- **Why narrow:** a "most likely" course of typical steps; options priced 47% a year (about ±16% over 30 sessions) and
+  the stock's own swing was 4.0% a day, yet the path moved under 1% a session; one lesson forbade any fall before the
+  report; undated risks got no width.
+- **Its five rules:** set the width from options and own swing before the direction; count a habit over every case
+  before using it; size each dated event (peers' reports too) from the stock's own reactions to that kind of event;
+  log every undated risk as width and a break; after a miss correct the weight that was wrong, not its opposite.
+
+**The owner's next direction (2026-12-03):** "we should not be afraid to overfit the model ... we need to establish the
+key pointss that matter in prediction" and "ideal predict is when model says that above our set level of confidence the
+price would rise for ex. by 10% and we consider if that happened within that time period to be a successful predict,
+even if it drops after"; "10% is just for example ... it has to come from agent or our prob engine". AMD's own rates on
+closes, with no forecast, every day as a start: within 30 sessions it touched +10% on 55% of days (2020-2025) and 67%
+in 2026; within 63 sessions on 70% and 98%; +10% came before -10% within 30 sessions on 51% (2020-2025). A touch call
+is judged against the rate of its own level, not as right or wrong alone.
+
 **Waiting for the owner's word:**
+- The touch-call set-up (the call, the bar, the playbook study on 2015-2025, the 2026 test), proposed 2026-12-03.
 - His reading of G's seven paths (`analysts/G/passes/*/view.md`) and of the chart of paths against the closes.
 - His reading of F (`analysts/F/notebook.md`, each pass's `view.md` with its revisions) beside A, B and C.
 - The page for version two on the desk is not started; a results page was built as a Claude artifact on 2026-12-03.

@@ -2542,3 +2542,17 @@ estimates source I had made no recommendation. Design record: `docs/desk/COMPANY
   following each analyst, G's paths). Its data files are on D: under `outlook/v2/AMD/exports/page-2026-12-03/`; the export
   scripts sit in the session scratchpad and their code is inside each file's meta.
 - **Main:** documents only; `git diff --check` passes. **Next:** the owner's reading; nothing is scheduled.
+
+## 386. Outlook version two: a debrief of analyst G's 10-05 pass; the owner's touch-call direction (2026-12-03)
+
+- **Owner:** "can we question him on the logic ... whats the trigger for a drop?" No pass keeps a session, so lab 50a5eac
+  adds `run.py debrief <ticker> <analyst> <pass>` and `prompts/debrief.md`: the pass's own folder, its sealed answer and
+  `afterwards.md` (closes after the pass, headlines of each day moving 5% or more). 32 tests pass.
+- **Run:** `python -I src/outlook/v2/run.py debrief AMD G 2026-10-05-between` (log `analysts/G-debrief-2026-10-05.log`),
+  exit 0, 289 s, $2.89 notional, fence clean. Answer: `analysts/G/debriefs/2026-10-05-between/out/answer.md`. Design
+  record section 12 has the findings: the October rise rested on extending the tape and a refuted "runs into its report"
+  habit; of the falls, four causes were in the folder but not at their size, two in the folder and missed (China
+  allegation 09-24, warrant overhang), one not knowable; the path was a quarter of the option-priced width.
+- **Owner's direction:** overfitting is acceptable; find the key points; a prediction succeeds when the price touches the
+  level the agent (or the probability engine) sets, with confidence over the owner's bar, within the window. AMD's touch
+  base rates are in the design record. Set-up proposed; **next:** the owner's word on it. Main: documents only.
