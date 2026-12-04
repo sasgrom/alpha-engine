@@ -2512,3 +2512,18 @@ estimates source I had made no recommendation. Design record: `docs/desk/COMPANY
   openings called the month and quarter down; the stock rose. Design record section 12 has the table.
 - **Main:** documents only; `git diff --check` passes. **Next:** the owner's reading; then section 5's remaining
   passes (cards 2026-06-27 and 2026-09-26, afters, the November eve, today). A's own eve pass has not been made.
+
+## 384. Outlook version two: analyst F tells one living story through ten passes, 2026-05-12 to 2026-11-27 (2026-12-03)
+
+- **Owner:** "give one analyst the full story ... a living story that evolves; A with more raw data". Analyst F (lab
+  dbadc4a, 28 tests pass) reads A's evidence plus `daily.md` and `crowd.md`, and revises its last story each pass
+  (was / now / because). Old forecasts stay sealed and come back on the scorecard.
+- **Run:** `python -I src/outlook/v2/run.py life AMD F 2026-05-12` (log `D:/.../AMD/analysts/F-life-run-2026-12-03.log`),
+  exit 0. Ten passes on the fixed schedule plus the cards of 2026-06-27 and 2026-09-26 (filed in `cards/`). 20 runs,
+  61 minutes, 7.98M tokens in, 0.44M out, $29.76 notional. Graded with `grade.py AMD` (scorecards for A, B, C, F).
+- **Result:** on the August eve F makes the same calls as A, B and C. Price calls 13 right of 27 decided (overlapping);
+  levels miss by $44.5 against $38.8 for no change. On the November eve it turned "the print is sold" into "bought"
+  and was wrong. Revenue and guidance right in every decided pass; Q3 margin wrong in five. Table in design record
+  section 12.
+- **Main:** documents only; `git diff --check` passes. **Next:** the owner's reading of F; a fresh-every-quarter F only
+  if he wants the anchoring check; the v2 page is not started. Later passes of F are graded as their stretches close.

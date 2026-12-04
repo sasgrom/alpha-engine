@@ -631,8 +631,56 @@ and accepted on its second run. Four passes, eight runs: 1.66 million tokens in,
 - So across fifteen eve forecasts (A five plus five with lenses, B, C) there is one view. Whatever spread a second
   opinion can have here does not come from rerunning, from lenses, or from the signal list.
 
+**The fourth test: analyst F, the whole story told as it happens** (2026-12-03, the owner: "give one analyst the full
+story ... a living story that evolves; A with more raw data"). F reads everything A reads, plus two raw files cut at
+the pass's day: `daily.md` (every session since the last report: close and move, the move against the S&P 500 fund,
+volume against its usual, the short-sale share, options' priced swing 8-30 and 31-90 days out with their skew, five
+chip peers, the Fed odds) and `crowd.md` (up to 15 Stocktwits posts a day instead of four a week). Its story lives:
+each pass first checks the last story's signs of going wrong, then keeps, changes or drops each part and lists every
+change as was / now / because, the because citing evidence (`prompts/analyst-living.md`). Old forecasts stay sealed
+and come back graded on its scorecard; no call is kept for consistency. The schedule was fixed by rule before
+anything ran (`run.py schedule`): an opening, a pass every 22 sessions while the next eve is at least 10 away, each
+report's eve and its 5th session after, and today. Ten passes from 2026-05-12 to 2026-11-27 and the cards of
+2026-06-27 and 2026-09-26: 20 runs (eight passes returned once and accepted on the second run, two accepted first
+time), 61 minutes, 7.98 million tokens in, 0.44 million out, $29.76 notional.
+
+| Pass (close) | After the report | One month | Before the report | The quarter | Report figures |
+|---|---|---|---|---|---|
+| 05-12 opening ($448.29), practice | down 60 (wrong) | down 60 (wrong) | down 60 (wrong) | down 60 (wrong) | 3 of 3 right |
+| 06-12 ($511.57), practice | up 60 (wrong) | up 60 (right) | up 60 (wrong) | up 60 (wrong) | 3 of 3 right |
+| 07-16 ($500.94) | up 60 (wrong) | up 60 (wrong) | up 60 (wrong) | up 60 (right) | 3 of 3 right |
+| **08-04 eve ($518.58)** | **down 70, $497 (right; $479.71)** | down 60, $495 (right) | | up 60, $560 (wrong; $502.15) | 4 of 4 right |
+| 08-11 after ($474.32) | up 60 (wrong) | up 60 (right) | up 60 (right) | up 60 (right) | 2 of 3 (margin wrong) |
+| 09-11 ($516.13) | down 60 (right) | up 60 (right) | up 60 (right) | not yet | 2 of 3 (margin wrong) |
+| 10-13 ($605.53) | down 60 (right) | down 60 (right) | up 60, $618 (wrong; $520.10) | not yet | 2 of 3 (margin wrong) |
+| **11-03 eve ($483.90)** | **up 60, $508 (wrong; $473.20)** | not yet | | not yet | 3 of 4 (margin wrong) |
+| 11-10 after, 11-27 | not yet | not yet | not yet | not yet | not yet |
+
+Two quarters: the opening's up call (to 2026-11-06) came right; the rest are not yet decided. The report's after
+column is about the next report from that pass (August for the passes before 08-04, November for those from 08-11).
+
+- **On the August eve F made the same calls as A, B and C** (down, down, up, up; every report figure above). The full
+  story, the raw files and the crowd changed no side of any call; the report week came at sure 70, as for B and C.
+- **Price calls, all passes:** 13 right of 27 decided (48%). From 07-16 on (out of the model's memory): 11 of 18. The
+  27 overlap heavily (the August report week was called four times, the November one four times), so they are far
+  fewer than 27 separate tests. For scale: 15 of the 27 stretches went down, so "always down" would have scored 15.
+- **Levels:** F's price levels missed the outcome by $44.5 on average; "no change" (the close of the pass's day)
+  missed by $38.8. B and C on their two passes: $47.7 and $47.1 against $41.1. No analyst's levels have beaten no
+  change.
+- **Sureness** stayed at 60 on every price call but the August report week (70).
+- **The living story did revise**: 3 to 6 changes a pass, each with its because. Two revisions decided the two eves:
+  - On 08-04 it moved the report week from "above the 07-16 close" to "below the eve", citing the 7.0% sector-wide
+    day before the eve; right.
+  - On 11-03 it turned "the print is sold" (called on 09-11 and 10-13, and right) into "the print is bought from a
+    washed-out eve" after the chip rout to $466.84 on 11-02 (`news.ef58dc4d`, `sig.W11.now`); wrong, the five
+    sessions after averaged $473.20 against the $483.90 eve.
+- **Report figures:** revenue and next guidance right in all eight passes that are decided, EPS right on both eves.
+  Margin was called above for Q3 in five passes (56.1-56.2%) and came 55.94%.
+- So the eve calls split one right, one wrong, and the living story's main lesson on AMD, "the print is sold",
+  was dropped on the one eve where the tape had already fallen.
+
 **Waiting for the owner's word:**
-- His reading of B and C (`analysts/B|C/passes/2026-08-04-eve/view.md`, their notebooks) beside A's two sets.
-- Next steps still in section 5's table: the card of 2026-06-27 and the after-passes of 2026-08-11, the eve of
-  2026-11-03, the card of 2026-09-26 and the after-passes of 2026-11-10, and today's pass. A's notebook is still as
-  left on 2026-05-12 (its eve was told by storytellers, which do not amend it); A's own eve pass has not been made.
+- His reading of F (`analysts/F/notebook.md`, each pass's `view.md` with its revisions) beside A, B and C.
+- Whether a fresh-every-quarter F is worth running beside the living one (the anchoring check of section 5).
+- The page for version two is not started. A's notebook is still as left on 2026-05-12 (its eve was told by
+  storytellers, which do not amend it).
