@@ -275,7 +275,7 @@ export default function CompanyPage() {
         <Card className="desk-span-4" title="Earnings" subtitle="Report dates and how the stock reacted">
           <div className="desk-stats" style={{ gridTemplateColumns: "1fr" }}>
             <Stat label="Last report" value={company.lastEarnings ? `${fmtDate(company.lastEarnings)} · ${relativeDay(company.lastEarnings, today)}` : "—"} />
-            <Stat label={`Reaction (${company.lastEarningsReactionSessions === 1 ? "report day" : "two sessions"})`} value={<Delta value={company.lastEarningsReaction} digits={1} />} />
+            <Stat label={`Reaction (${company.lastEarningsReactionTimed ? "last close before the release to the first after" : company.lastEarningsReactionSessions === 1 ? "report day" : "two sessions"})`} value={<Delta value={company.lastEarningsReaction} digits={1} />} />
             {company.consensus?.last ? (
               <Stat
                 label="EPS against the consensus"

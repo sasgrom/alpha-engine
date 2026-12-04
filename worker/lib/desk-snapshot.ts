@@ -207,18 +207,31 @@ export function resolveSession(lastDates: string[], calendar: string[]): { sessi
 // earnings
 // ---------------------------------------------------------------------------
 /** Close before the report day to the close of the session after it; the report day alone when that is all there is. */
-export function earningsReaction(series: Close[], reportDate: string): { reaction: number; sessions: 1 | 2 } | null {
+/**
+ * The first reaction to a report. With the release's session known, from the last close before the release to the
+ * first close after it (`timed`, one session): a report after the close runs from that day's close, one before the
+ * open from the day before. Without it (or during the session), the two sessions around the report day.
+ */
+export function earningsReaction(series: Close[], reportDate: string, session: DeskReportSession | null = null): { reaction: number; sessions: 1 | 2; timed: boolean; end: string } | null {
+  if (session === "after" || session === "before") {
+    const start = session === "after" ? series.find((point) => point.date === reportDate) : closeOnOrBefore(series, addDays(reportDate, -1));
+    const end = session === "after" ? series.find((point) => point.date > reportDate) : series.find((point) => point.date === reportDate);
+    if (start && end) return { reaction: end.close / start.close - 1, sessions: 1, timed: true, end: end.date };
+  }
   const before = closeOnOrBefore(series, addDays(reportDate, -1));
   if (!before) return null;
   const after = series.find((point) => point.date > reportDate);
-  if (after) return { reaction: after.close / before.close - 1, sessions: 2 };
+  if (after) return { reaction: after.close / before.close - 1, sessions: 2, timed: false, end: after.date };
   const onDay = series.find((point) => point.date === reportDate);
-  return onDay ? { reaction: onDay.close / before.close - 1, sessions: 1 } : null;
+  return onDay ? { reaction: onDay.close / before.close - 1, sessions: 1, timed: false, end: onDay.date } : null;
 }
 
-/** Return from the close that ends the reaction window (the first session after the report) to the latest close. */
-export function earningsDrift(series: Close[], reportDate: string): { drift: number; sessions: number } | null {
-  const start = series.findIndex((point) => point.date > reportDate);
+/**
+ * Return from the close that ends the reaction window to the latest close: `windowEnd` is that close's date (the
+ * reaction's `end`); without it, the first session after the report.
+ */
+export function earningsDrift(series: Close[], reportDate: string, windowEnd: string | null = null): { drift: number; sessions: number } | null {
+  const start = windowEnd ? series.findIndex((point) => point.date === windowEnd) : series.findIndex((point) => point.date > reportDate);
   if (start < 0 || start >= series.length - 1) return null;
   return { drift: series[series.length - 1].close / series[start].close - 1, sessions: series.length - 1 - start };
 }
@@ -501,10 +514,12 @@ export function buildDeskSnapshot(input: DeskBuildInput): DeskSnapshot {
     const history = [...(input.events.get(company.cik) ?? [])].filter((date) => date <= session).sort();
     const candidates = [history.at(-1) ?? null, fundamentals?.lastEarnings && fundamentals.lastEarnings <= session ? fundamentals.lastEarnings : null].filter((date): date is string => !!date);
     const lastEarnings = candidates.length ? candidates.sort().at(-1)! : null;
-    const reaction = lastEarnings ? earningsReaction(series, lastEarnings) : null;
     const yahoo = input.yahoo?.get(normalizeTicker(company.ticker)) ?? null;
+    // the release's session counts only when Yahoo's latest report is the desk's, on the same day
+    const releaseSession = yahoo?.latestReport && yahoo.latestReport.date === lastEarnings ? yahoo.latestReport.session : null;
+    const reaction = lastEarnings ? earningsReaction(series, lastEarnings, releaseSession) : null;
     const next = nextReport(projectNextEarnings(history, lastEarnings, session), yahoo, lastEarnings, session);
-    const drift = lastEarnings && metrics.lastDate === session ? earningsDrift(series, lastEarnings) : null;
+    const drift = lastEarnings && metrics.lastDate === session ? earningsDrift(series, lastEarnings, reaction?.end ?? null) : null;
     companies.push({
       ticker: company.ticker,
       registryTicker: company.registryTicker,
@@ -530,6 +545,7 @@ export function buildDeskSnapshot(input: DeskBuildInput): DeskSnapshot {
       lastEarnings,
       lastEarningsReaction: reaction?.reaction ?? null,
       lastEarningsReactionSessions: reaction?.sessions ?? null,
+      lastEarningsReactionTimed: reaction?.timed ?? false,
       nextEarnings: next?.date ?? null,
       nextEarningsBasis: next?.basis ?? null,
       nextEarningsSession: next?.session ?? null,

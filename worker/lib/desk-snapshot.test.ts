@@ -128,10 +128,21 @@ describe("earnings", () => {
   it("measures the reaction from the close before the report to the session after it", () => {
     const before = closeOnOrBefore(series, "2026-10-28")!.close;
     const after = closeOnOrBefore(series, "2026-10-30")!.close;
-    expect(earningsReaction(series, "2026-10-29")).toEqual({ reaction: after / before - 1, sessions: 2 });
+    expect(earningsReaction(series, "2026-10-29")).toEqual({ reaction: after / before - 1, sessions: 2, timed: false, end: "2026-10-30" });
     const onDay = closeOnOrBefore(series, "2026-11-10")!.close;
-    expect(earningsReaction(series, "2026-11-10")).toEqual({ reaction: onDay / closeOnOrBefore(series, "2026-11-09")!.close - 1, sessions: 1 });
+    expect(earningsReaction(series, "2026-11-10")).toEqual({ reaction: onDay / closeOnOrBefore(series, "2026-11-09")!.close - 1, sessions: 1, timed: false, end: "2026-11-10" });
     expect(earningsReaction(series, "2026-09-01")).toBeNull();
+  });
+
+  it("measures a timed reaction from the last close before the release to the first close after it", () => {
+    const close = (date: string) => series.find((point) => point.date === date)!.close;
+    // after the close on Thursday 10-29: Thursday's close to Friday's
+    expect(earningsReaction(series, "2026-10-29", "after")).toEqual({ reaction: close("2026-10-30") / close("2026-10-29") - 1, sessions: 1, timed: true, end: "2026-10-30" });
+    // before the open on Thursday 10-29: Wednesday's close to Thursday's
+    expect(earningsReaction(series, "2026-10-29", "before")).toEqual({ reaction: close("2026-10-29") / close("2026-10-28") - 1, sessions: 1, timed: true, end: "2026-10-29" });
+    // during the session, or after the close with no later close yet: the untimed window
+    expect(earningsReaction(series, "2026-10-29", "during")).toMatchObject({ sessions: 2, timed: false });
+    expect(earningsReaction(series, "2026-11-10", "after")).toMatchObject({ sessions: 1, timed: false, end: "2026-11-10" });
   });
 
   it("projects from the same quarter a year earlier, else 13 weeks on, and drops a projection already passed", () => {
@@ -151,6 +162,8 @@ describe("after the report, momentum, short interest and insiders", () => {
     const start = closeOnOrBefore(series, "2026-10-30")!.close;
     const last = series.at(-1)!.close;
     expect(earningsDrift(series, "2026-10-29")).toEqual({ drift: last / start - 1, sessions: 7 });
+    // a timed window that ends on the report day itself (a release before the open) starts the drift there
+    expect(earningsDrift(series, "2026-10-29", "2026-10-29")).toEqual({ drift: last / closeOnOrBefore(series, "2026-10-29")!.close - 1, sessions: 8 });
     // the report day is the last or the second-to-last stored session: no drift yet
     expect(earningsDrift(series, "2026-11-10")).toBeNull();
     expect(earningsDrift(series, "2026-11-09")).toBeNull();

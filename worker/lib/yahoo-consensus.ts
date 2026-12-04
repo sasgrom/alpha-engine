@@ -9,6 +9,8 @@
  * - Yahoo's report time falls in the same session as the SEC acceptance time of that day's item 2.02 8-K in 1,856 of
  *   1,901 quarters (97.6%). Most of the rest are releases sent on the wire before the open and filed later, where
  *   Yahoo holds the release time.
+ * - 8 of 1,996 report times sit at exactly midnight UTC (APA, APTV, DOW, NTAP, SYF on 2026-12-03): a date without a
+ *   time. Those keep the UTC date and no session.
  * Yahoo keeps the reported EPS and the consensus on its own basis (the figure the release headlines), so a surprise
  * read here compares like with like (docs/desk/COMPANY_OUTLOOK.md, section 16).
  */
@@ -40,6 +42,8 @@ export interface YahooReading {
   next: { date: string; announced: boolean; session: DeskReportSession | null } | null;
   /** The session of the last reports when they all fell in the same one (at least three), else null. */
   habit: DeskReportSession | null;
+  /** The latest report's New York day and session, by Yahoo's release time (no session when Yahoo holds only the date). */
+  latestReport: { date: string; session: DeskReportSession | null } | null;
 }
 
 /** Reads one saved answer; `asOf` is the UTC day of the look-up. Null when the answer holds nothing to show. */
@@ -52,7 +56,9 @@ export function readYahooConsensus(body: unknown, asOf: string): YahooReading | 
   const reports = chart
     .map((row) => {
       const seconds = number(row?.reportedDate);
-      const when = seconds === null ? null : reportSession(seconds);
+      // a time of exactly midnight UTC is Yahoo's date without a time: keep the date, not a session
+      const when: { date: string; session: DeskReportSession | null } | null = seconds === null ? null
+        : seconds % 86_400 === 0 ? { date: new Date(seconds * 1000).toISOString().slice(0, 10), session: null } : reportSession(seconds);
       return { when, quarterEnd: day(row?.periodEndDate), eps: number(row?.actual), consensus: number(row?.estimate) };
     })
     .filter((row) => row.when && row.when.date <= asOf)
@@ -60,7 +66,7 @@ export function readYahooConsensus(body: unknown, asOf: string): YahooReading | 
   const latest = reports.filter((row) => row.quarterEnd && row.eps !== null && row.consensus !== null).at(-1);
   const last = latest ? { reported: latest.when!.date, quarterEnd: latest.quarterEnd!, eps: latest.eps!, consensus: latest.consensus! } : null;
   const sessions = reports.slice(-4).map((row) => row.when!.session);
-  const habit = sessions.length >= 3 && sessions.every((session) => session === sessions[0]) ? sessions[0] : null;
+  const habit = sessions.length >= 3 && sessions[0] !== null && sessions.every((session) => session === sessions[0]) ? sessions[0] : null;
 
   // the quarter reported next: Yahoo's "0q", provided it ends after the latest reported quarter
   const trend: any[] = Array.isArray(result.earningsTrend?.trend) ? result.earningsTrend.trend : [];
@@ -89,5 +95,6 @@ export function readYahooConsensus(body: unknown, asOf: string): YahooReading | 
   const nextReport = when && when.date > asOf ? { date: when.date, announced, session: announced ? when.session : null } : null;
 
   if (!last && !next && !nextReport) return null;
-  return { consensus: { asOf, last, next }, next: nextReport, habit };
+  const newest = reports.at(-1)?.when ?? null;
+  return { consensus: { asOf, last, next }, next: nextReport, habit, latestReport: newest ? { date: newest.date, session: newest.session } : null };
 }

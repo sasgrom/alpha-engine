@@ -2622,3 +2622,17 @@ estimates source I had made no recommendation. Design record: `docs/desk/COMPANY
   so the card shows September 2026: 3.7% (August 3.4%). The card shows the CPI's inflation instead of its index level,
   and a change column (percentage points for rates). Files built before keep reading (no `previous`).
 - Gates: check clean, 338 files / 2,054 tests, build passes. Web server restarted (one server on 3000).
+
+## 391. Desk: the first reaction to a report is timed by the release (2026-12-04)
+
+- `worker/lib/desk-snapshot.ts` `earningsReaction`: where Yahoo's latest report falls on the desk's report day, its
+  release session sets the window. After the close: report-day close → next close. Before the open: the close before
+  → report-day close. During the session, an unknown time or another day: the two sessions around the report, as
+  before (marked ² on the Earnings page). The "since then" drift starts where the reaction window ends.
+- Snapshot of 2026-12-03: 484 of 501 reactions timed. AMD 2026-11-03 now reads +1.0% (two sessions gave +4.7%, most
+  of it the report day's own move before the release).
+- `worker/lib/yahoo-consensus.ts`: 8 of 1,996 Yahoo report times sit at exactly midnight UTC (APA, APTV, DOW, NTAP,
+  SYF): a date without a time. They keep the UTC date and no session, and break a habit.
+- Labels: company page "Reaction (last close before the release to the first after)", Earnings page subtitle and
+  median-reaction note; the page note about the two-session window rewritten.
+- Gates: check clean, 338 files / 2,055 tests, build passes. Web server restarted (one server on 3000).

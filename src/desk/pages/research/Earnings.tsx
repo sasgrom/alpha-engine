@@ -95,7 +95,7 @@ export default function Earnings() {
         <div>
           <span className="desk-eyebrow">Research · reports, first reactions and what followed</span>
           <h1>Earnings</h1>
-          <p className="desk-lede">Who reported, how the earnings compared with what analysts expected, how the stock reacted over the two sessions around the report, and how it has moved since. Upcoming dates are the company's announced date where there is one, else projected from its own calendar.</p>
+          <p className="desk-lede">Who reported, how the earnings compared with what analysts expected, how the stock reacted to the release, and how it has moved since. Upcoming dates are the company's announced date where there is one, else projected from its own calendar.</p>
         </div>
       </div>
 
@@ -119,7 +119,7 @@ export default function Earnings() {
         <Kpi
           label="Median reaction"
           value={<Delta value={median(reactions)} digits={1} />}
-          note={`close before the report to the session after · ${up.length} rose, ${down.length} fell${reactions.length ? ` (${fmtPct(up.length / reactions.length, 0, false)} rose)` : ""}`}
+          note={`last close before the release to the first after · ${up.length} rose, ${down.length} fell${reactions.length ? ` (${fmtPct(up.length / reactions.length, 0, false)} rose)` : ""}`}
         />
         <Kpi
           label="Beat the consensus"
@@ -131,7 +131,7 @@ export default function Earnings() {
       </div>
 
       <div className="desk-grid">
-        <Card className="desk-span-7" flush title="Reported" subtitle="Reaction: two sessions around the report · EPS against the analysts' consensus before it (Yahoo, one basis) · Since then: from the end of that window to the latest close">
+        <Card className="desk-span-7" flush title="Reported" subtitle="Reaction: from the last close before the release to the first close after it (two sessions around the report, marked ², where the release time is not known) · EPS against the analysts' consensus before it (Yahoo, one basis) · Since then: from the end of that window to the latest close">
           <div className="desk-table-wrap scroll" style={{ maxHeight: 620 }}>
             <table className="desk-table">
               <thead>
@@ -155,7 +155,10 @@ export default function Earnings() {
                       </CompanyLink>
                     </td>
                     <td className="desk-ink-2">{fmtDate(company.lastEarnings, "short")}</td>
-                    <td className="num"><Delta value={company.lastEarningsReaction} digits={1} /></td>
+                    <td className="num">
+                      <Delta value={company.lastEarningsReaction} digits={1} />
+                      {company.lastEarningsReaction !== null && !company.lastEarningsReactionTimed && company.lastEarningsReactionSessions === 2 ? <span className="desk-muted" title="Two sessions around the report: the release time is not known">²</span> : null}
+                    </td>
                     <td className="num"><SurpriseCell company={company} /></td>
                     <td className="num">
                       <Delta value={company.lastEarningsDrift ?? null} digits={1} />

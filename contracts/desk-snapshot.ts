@@ -125,9 +125,14 @@ export interface DeskCompany {
   epsTtm: number | null;
   /** Latest earnings report date: stored 8-K events for research companies, else Schwab's last earnings date. */
   lastEarnings: string | null;
-  /** Close before the report day to the close of the session after it (1 when only the report day exists). */
+  /**
+   * The first reaction. Timed (the release's session known from Yahoo's release time, on the desk's report day): from
+   * the last close before the release to the first close after it. Otherwise the close before the report day to the
+   * close of the session after it (1 when only the report day exists).
+   */
   lastEarningsReaction: number | null;
   lastEarningsReactionSessions: 1 | 2 | null;
+  lastEarningsReactionTimed?: boolean;
   /**
    * Next report date: the company's announced date where Yahoo holds one ("announced"), else projected from the same
    * quarter last year + 52 weeks ("history") or the last report + 13 weeks ("cadence").
@@ -137,7 +142,7 @@ export interface DeskCompany {
   /** The next report's session: announced with the date, else the habit of the last reports when they agree. */
   nextEarningsSession?: { session: DeskReportSession; basis: "announced" | "habit" } | null;
   consensus?: DeskConsensus | null;
-  /** Return from the close that ends the reaction window to the latest close, and the sessions it spans. */
+  /** Return from the close that ends the reaction window (timed or not) to the latest close, and the sessions it spans. */
   lastEarningsDrift?: number | null;
   lastEarningsDriftSessions?: number | null;
   /** Return from the close a year ago to the close a month ago (the classic 12-minus-1 momentum reading). */

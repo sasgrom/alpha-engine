@@ -44,6 +44,7 @@ describe("Yahoo consensus reading", () => {
       next: { quarterEnd: "2026-12-31", eps: 2.93, epsLow: 2.72, epsHigh: 3.05, analysts: 38, eps90dAgo: 2.65, revenue: 17.06e9, revenueAnalysts: 36 },
     });
     expect(reading.habit).toBe("after");
+    expect(reading.latestReport).toEqual({ date: "2026-11-03", session: "after" });
     // Yahoo's own estimate of the date is a date, not an announcement, and carries no session
     expect(reading.next).toEqual({ date: "2027-02-02", announced: false, session: null });
   });
@@ -59,6 +60,11 @@ describe("Yahoo consensus reading", () => {
     expect(stale.consensus.next).toBeNull();
     const mixed = readYahooConsensus(answer({ chart: [quarter(et("2026-05-05", "07:00"), "2026-03-31", 1, 1), quarter(et("2026-08-04", "16:15"), "2026-06-30", 1, 1), quarter(et("2026-11-03", "16:15"), "2026-09-30", 1, 1)] }), "2026-12-03")!;
     expect(mixed.habit).toBeNull();
+    // midnight UTC is a date without a time: the date stands, the session is unknown and no habit forms
+    const dated = readYahooConsensus(answer({ chart: [quarter(et("2026-05-05", "16:15"), "2026-03-31", 1, 1), quarter(et("2026-08-04", "16:15"), "2026-06-30", 1, 1), quarter(Date.parse("2026-12-01T00:00:00Z") / 1000, "2026-09-30", 1, 1)] }), "2026-12-03")!;
+    expect(dated.latestReport).toEqual({ date: "2026-12-01", session: null });
+    expect(dated.consensus.last?.reported).toBe("2026-12-01");
+    expect(dated.habit).toBeNull();
     expect(readYahooConsensus({ quoteSummary: { result: [{}] } }, "2026-12-03")).toBeNull();
     expect(readYahooConsensus({}, "2026-12-03")).toBeNull();
   });
