@@ -764,7 +764,32 @@ little value today", so the tables are per regime (`library-2023-2025.md`, `libr
 - Rule for the playbook: data from before the company's current business is background, not evidence. Each company has
   its own break date, which the agent proposes and the owner confirms.
 
+**Analysts H, I and J on touch calls** (2026-12-04; lab 7534788, 5d6e311, 601a445; `grade.py touch AMD <analyst>`, lab
+46f83a0). Each pass makes two to four calls over the next 30 sessions: a target close, a close against it, and the
+chance that the closes reach the target first. They are graded as of 2026-11-27, beside the stock's own rate for those
+levels (2023-2026 closes) and a coin. Passes 06-10 and 06-25 are practice (before the model's knowledge ends). Passes
+from October on were made after the touch method was designed from G's debrief of October-November, so they are not
+clean.
+- **H** (5 passes, 15 calls, no commit rule): squared miss 0.263, own rate 0.310, coin 0.250. Every chance was
+  0.36-0.55; 8 of 15 happened, against 0.46 stated on average and an own rate of 0.35.
+- **I** (1 pass): its committed call, down to $429 before $543 at 0.75, was stopped on 06-15.
+- **J** (10 passes, 30 calls). Pass 11-02 was refused twice by the citation check ("the figure 28 is not in the cited
+  items"), so the chain stopped; its 30 sessions would not be decided before mid-December.
+  - All calls: squared miss 0.288, own rate 0.299, coin 0.250. Outside practice: 0.299 and 0.319.
+  - Committed calls (one per pass, at 0.70 or more): 6 of 10 reached the target. They stated 0.75 on average against an
+    own rate of 0.62; squared miss 0.247, own rate 0.229.
+  - The events: 5 of the 6 hits came before the event the call rested on. Of the 4 calls whose event came first, 3 were
+    stopped and 1 hit three weeks after Micron's report.
+  - Long shots: the calls at 0.24-0.32 (own rate 0.17) happened 5 of 9. 2026 moved more than the 2023-2026 rate
+    expects: across J's calls the own rate gave 0.46 on average and 0.60 happened.
+- **Reading:** J's committed calls are the stock's own rate stated with more confidence, and the event behind them added
+  nothing measurable in 10 calls. Where J and H beat the own rate, they did it by leaning toward more movement, which a
+  rate taken from the volatility known that day would also do. That bar is the next comparison: the chance of each race
+  from that day's implied or 20-day volatility, no model. It is not run yet.
+
 **Waiting for the owner's word:**
+- The next bar for the touch calls: each race's chance from the volatility known that day (above), proposed
+  2026-12-04.
 - The touch-call set-up (the call, the bar, the playbook study on 2015-2025, the 2026 test), proposed 2026-12-03.
 - His reading of G's seven paths (`analysts/G/passes/*/view.md`) and of the chart of paths against the closes.
 - His reading of F (`analysts/F/notebook.md`, each pass's `view.md` with its revisions) beside A, B and C.

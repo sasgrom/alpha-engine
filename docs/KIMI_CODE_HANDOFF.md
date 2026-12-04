@@ -2636,3 +2636,16 @@ estimates source I had made no recommendation. Design record: `docs/desk/COMPANY
 - Labels: company page "Reaction (last close before the release to the first after)", Earnings page subtitle and
   median-reaction note; the page note about the two-session window rewritten.
 - Gates: check clean, 338 files / 2,055 tests, build passes. Web server restarted (one server on 3000).
+
+## 392. Outlook version two: analyst J graded; touch-call summary in the grader (2026-12-04)
+
+- J's run ended with 10 sealed passes (06-10..10-19). Pass 11-02 was refused twice by the citation check, so the chain
+  stopped by design; its window would not be decided before mid-December.
+- Graded as of 2026-11-27 (`python -I src/outlook/v2/grade.py touch AMD J`, lab 46f83a0):
+  - 30 calls: squared miss 0.288, own rate 0.299, coin 0.250.
+  - Committed calls: 6 of 10 hit at 0.75 stated, own rate 0.62; squared miss 0.247, own rate 0.229.
+  - 5 of the 6 hits came before the event the call rested on.
+  - H: 15 calls, 0.263 against own rate 0.310.
+  - Details: docs/desk/COMPANY_OUTLOOK_V2.md section 12.
+- Next, on the owner's word: a bar from the volatility known that day.
+- Also today: lab docs/survey-falsified-edges-2026-12-04.md (literature survey, lab 8ae0025).
