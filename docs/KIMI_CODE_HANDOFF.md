@@ -52,9 +52,10 @@ The desk company files read the fundamentals, guidance and insider pointers (`sc
   - The rest of the S&P went through the Batch API on 2026-12-03/04 (section 388): the run is complete, S&P
     39,185 of 39,201 and Russell 46,580 of 48,183 filings read, $144.63 in all.
   - API key `ANTHROPIC_RESEARCH_API_KEY` only; never `ANTHROPIC_API_KEY` or `ant auth login`.
-- **Candidates for the owner's review, built 2026-12-01; nothing loads them yet:**
-  - reported figures r1, `D:/research/alpha-engine/engine/release-read/figures/20261201T144644Z/README.md`;
-  - guidance g2, `D:/research/alpha-engine/guidance/candidates/20261201T145048Z/README.md`.
+- **Candidates for the owner's review, rebuilt 2026-12-04 on the complete reading (section 394); nothing loads
+  them yet:**
+  - reported figures r1, `D:/research/alpha-engine/engine/release-read/figures/20261204T111325Z/README.md`;
+  - guidance g2, `D:/research/alpha-engine/guidance/candidates/20261204T111431Z/README.md`.
 
 **Open limitations**
 - **Russell fundamentals:**
@@ -2683,3 +2684,26 @@ estimates source I had made no recommendation. Design record: `docs/desk/COMPANY
 - **Release reading `full-1` is complete:** S&P 39,185 of 39,201, Russell 46,580 of 48,183, $144.63. Next: rebuild
   the reported-figures r1 and guidance g2 candidates on it, then the owner's review.
 - Not committed, as before: the scheduled jobs' `public/reports/*` and `research/engine/*.json` changes.
+
+## 394. The reported-figures r1 and guidance g2 candidates rebuilt on the complete reading (2026-12-04)
+
+- **Owner (2026-12-04):** "go ahead, rebuild the r1 and g2 candidates". No API spending, no pointer moved, nothing
+  loaded into a database; lab code unchanged (runs only).
+- **r1:** `python -I figures.py build --run full-1` → `D:/research/alpha-engine/engine/release-read/figures/20261204T111325Z/`
+  (60 s): 85,765 filings (S&P 39,185, Russell 46,580), 82,906 earnings releases, 285,920 figures, 78,802
+  company-quarters. Confirmed or restated against the 10-Q/10-K: revenue 95.2%, GAAP diluted EPS 97.7%, net income
+  96.2%; from 2013 on 95.3–98.4%. The years to 2012 are weaker (revenue 88.5–89.0%): of 1,355 early differences 892
+  compare with a reference first filed in a later year (XBRL's first filings restate comparatives); a hand review of
+  12 found 8 reference restatements, 3 reading errors, 1 undecided. `figures_av_check.py`: adjusted EPS agrees with
+  Alpha Vantage to the cent in 78.3% of 11,133 (65.2% to 2012, 85.8% from 2020); a hand review of 12 found mostly
+  definitions (REIT FFO) and Alpha Vantage's basis, and one reader error kind the flags miss: a full-year adjusted EPS
+  in a fourth-quarter release read as the quarter (BDX, AEE).
+- **g2:** `g2_input.py --run full-1` → `guidance/g2-input/20261204T111406Z/` (454,869 statements, 6,475 refused), then
+  the g1.2 builder with the four `GUIDANCE_*` variables → `guidance/candidates/20261204T111431Z/`, version
+  `g2.20261204-candidate`. Gates pass; guidance view 434,408; label coverage 99.94%. Against today's g1.2
+  (`20261204T103932Z`) on the 39,185 S&P filings: core rows 131,608 against 64,551 (2.04×), g1.2's core rows held
+  75.2% strict and 85.3% loose. Six random g1.2-only core rows before 2020: 4 g1.2 errors, 2 real forecasts g2 lacks
+  (BAX organic growth, TDG EBITDA As Defined).
+- Both folders have a README with the rules, checks and reviews; they supersede the 2026-12-01 builds, which stay.
+- **For the owner:** review the two READMEs. For g2 also: keep segment and other-scope rows in the view or not, and
+  how the nightly refresh would read new releases (today the local model into g1.2).

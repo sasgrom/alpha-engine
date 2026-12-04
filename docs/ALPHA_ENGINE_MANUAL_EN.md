@@ -227,9 +227,15 @@ last runs early; only the owner can sign in again.
 | Consensus pairing | rule `consensus_pair`: the consensus is taken from a source whose own reported figure equals the release's (Yahoo first) | lab | nightly Yahoo look-up kept on D: |
 
 **Candidates waiting for the owner's review** (built from the Claude Haiku release reading, not loaded anywhere):
-reported figures r1 (96–98% agreement with the 10-Q/10-K) and guidance g2 (2.16 times g1.2's core rows). The reading
-run `full-1` is complete: S&P 39,185 of 39,201 filings, Russell 46,580 of 48,183, $144.63 in all. The candidates are
-to be rebuilt on the complete reading.
+reported figures r1 and guidance g2, rebuilt on 2026-12-04 on the complete reading run `full-1` (S&P 39,185 of
+39,201 filings, 2003–2026; Russell 46,580 of 48,183; $144.63 in all).
+- **r1** (`engine/release-read/figures/20261204T111325Z/`): 285,920 figures, 78,802 company-quarters; against the
+  10-Q/10-K, revenue 95.2%, GAAP diluted EPS 97.7% and net income 96.2% confirmed (96.9–98.4% from 2013 on; the
+  years to 2012 are weaker mostly because XBRL's first filings restate the comparatives). Adjusted EPS agrees with
+  Alpha Vantage to the cent in 78.3% (85.8% from 2020).
+- **g2** (`guidance/candidates/20261204T111431Z/`): 434,408 rows in the guidance view; on the S&P it has 2.04 times
+  g1.2's core rows and 85% of g1.2's core rows by period and values.
+- Each folder's README has the checks and the hand reviews.
 
 Known limits worth remembering:
 
@@ -439,8 +445,9 @@ Test beds: fable1 (`D:\research\alpha-engine\engine\fable1\data`: prices, member
 
 - **Owner's parked items** (`docs/TODO.md`): the low short-sale share and discretionary insider selling as engine
   inputs.
-- **Waiting for the owner:** the review of the reported-figures r1 and guidance g2 candidates (to be rebuilt on the
-  complete reading first); the v1.1 forecaster of "the report fails to beat"; the Zacks history files (owner: "no
+- **Waiting for the owner:** the review of the reported-figures r1 and guidance g2 candidates (rebuilt on the
+  complete reading on 2026-12-04), and for g2 whether the view keeps segment rows and how the nightly refresh would
+  read new releases; the v1.1 forecaster of "the report fails to beat"; the Zacks history files (owner: "no
   yet"); paper trading (deferred until an edge is proven).
 - **Not built:** Russell standard prices (K39), 13F k16.7 (K40), the a8 incremental job (K43). Option features are
   built for the research 50 only, though chains for the S&P 500 are captured daily since 2026-11-11.
