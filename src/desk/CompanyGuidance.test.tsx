@@ -39,7 +39,7 @@ describe("desk company guidance, splits and dividends", () => {
     const year = rowOf(table, "FY 2025");
     const cells = [...year.querySelectorAll("td")];
     expect(cells[0].textContent).toBe("about $410.0B · changed once");
-    expect(cells[0].getAttribute("title")).toBe("Jan 30, 2025: about $400.0B · Jul 31, 2025: about $410.0B · Repeated unchanged in 1 later release");
+    expect(cells[0].getAttribute("title")).toBe("Jan 30, 2025: about $400.0B · Jul 31, 2025: about $410.0B · Repeated unchanged in 1 later release · One release's figure for the year's revenue was left out: below a third of the company's revenue over its last four reported quarters, so a quarter's figure, a segment or a target, not the year's revenue");
     expect(cells[2].getAttribute("title")).toContain("the sum of the year's four quarters");
     expect(cells[3].textContent).toBe("−1.2% · below");
     // the period opens to what each release said, newest first, in the release's own words where they are kept
@@ -50,7 +50,7 @@ describe("desk company guidance, splits and dividends", () => {
       ["Jul 31, 2025", "about $410.0B", "“We now expect revenue of about $410 billion for the year”"],
       ["Jan 30, 2025", "about $400.0B", "The release's words are not kept for this figure."],
     ]);
-    expect(table.querySelector(".desk-guidance-history p")?.textContent).toBe("Repeated unchanged in 1 later release.");
+    expect([...table.querySelectorAll(".desk-guidance-history p")].map(p => p.textContent)).toEqual(["Repeated unchanged in 1 later release.", "One release's figure for the year's revenue was left out: below a third of the company's revenue over its last four reported quarters, so a quarter's figure, a segment or a target, not the year's revenue."]);
     // a release whose filing is known opens in the reader on this page
     expect([...table.querySelectorAll(".desk-guidance-history li a")].map(link => link.getAttribute("href"))).toEqual(["/desk/company/AAPL?read=0000320193-25-000070"]);
   });

@@ -54,6 +54,26 @@ describe("desk company guidance", () => {
     expect(period.actual).toEqual({ value: 460e6, filed: "2026-02-10", how: "four_quarters" });
   });
 
+  it("leaves out a year's revenue below a third of the last four reported quarters, and reads spending in parentheses as spending", () => {
+    const year = { periodKind: "FY", periodEnd: "2026-12-31" };
+    // on 2026-02-11 the last four quarters reported come to 460 million: a quarter's 140 million is not the year's
+    const [period] = build([
+      row({ ...year, low: 138, high: 142, mid: 140, quote: "For the first quarter, revenue of $138 million to $142 million" }),
+      row({ ...year, availableFrom: "2026-05-02", acceptedEt: "2026-05-01T16:05:00", low: 500, high: 520, mid: 510 }),
+    ]).periods;
+    expect(period.updates.map((update) => [update.issued, update.mid])).toEqual([["2026-05-02", 510e6]]);
+    expect(period.offScale).toBe(1);
+    // a quarter is not checked, and a figure at the floor's height stays
+    expect(build([row({ low: 10, high: 12, mid: 11 })]).periods[0].offScale).toBeUndefined();
+    expect(build([row({ ...year, low: 150, high: 160, mid: 155 })]).periods[0].updates).toHaveLength(1);
+    // "Capital expenditures | (480) - (420)": the same 420 to 480 million as in the text, so the release is one figure
+    const [capex] = build([
+      row({ ...year, metric: "capex", low: -480, high: -420, mid: -450 }),
+      row({ ...year, metric: "capex", low: 420, high: 480, mid: 450 }),
+    ]).periods;
+    expect(capex.updates).toEqual([{ issued: "2026-02-11", low: 420e6, high: 480e6, mid: 450e6 }]);
+  });
+
   it("takes the range from the statement the midpoint is from, not from the figure the release says it replaces", () => {
     const eps = { metric: "eps", basis: "non_gaap", unit: "usd_per_share", periodKind: "FY", periodEnd: "2026-12-31", high: null };
     // "at least $9.50" in the headline and in the outlook, "up from at least $9.00" beside it

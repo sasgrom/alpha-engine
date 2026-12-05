@@ -197,6 +197,11 @@ export interface DeskGuidancePeriod {
   actual: { value: number; filed: string; how: "quarter" | "four_quarters" | "annual_report" | "release"; reader?: "table" | "haiku" } | null;
   /** Why there is nothing to compare with, when `actual` is null. */
   note: DeskGuidanceNote | null;
+  /**
+   * Releases whose figure for a fiscal year's revenue was left out: below a third of the company's last four reported
+   * quarters as known then (a quarter's figure read as the year's, a segment, a run-rate target). Since 2026-12-05.
+   */
+  offScale?: number;
 }
 
 export interface DeskCompanyGuidance {

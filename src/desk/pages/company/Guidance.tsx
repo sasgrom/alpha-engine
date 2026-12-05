@@ -99,9 +99,14 @@ export function guidanceHabit(periods: DeskGuidancePeriod[]): string | null {
 
 const READERS_TITLE = "Who found the figure in the release: Claude Haiku 5.5, the local GPU reader, or both (guidance g3)";
 
+/** Releases whose figure for the year's revenue was left out as off the company's own scale (DeskGuidancePeriod.offScale). */
+const offScaleText = (count: number) =>
+  `${count === 1 ? "One release's figure" : `${count} releases' figures`} for the year's revenue ${count === 1 ? "was" : "were"} left out: below a third of the company's revenue over its last four reported quarters, so a quarter's figure, a segment or a target, not the year's revenue`;
+
 function updatesTitle(period: DeskGuidancePeriod): string {
   const lines = period.updates.map((update) => `${fmtDate(update.issued, "medium")}: ${guidedText(update, period.metric)}`);
   if (period.reaffirmed) lines.push(`Repeated unchanged in ${period.reaffirmed} later release${period.reaffirmed === 1 ? "" : "s"}`);
+  if (period.offScale) lines.push(offScaleText(period.offScale));
   return lines.join(" · ");
 }
 
@@ -185,6 +190,7 @@ export function GuidanceTable({ data, metric, limit }: { data: DeskCompanyGuidan
                         ))}
                       </ol>
                       {period.reaffirmed > 0 && <p className="desk-muted">Repeated unchanged in {period.reaffirmed} later release{period.reaffirmed === 1 ? "" : "s"}.</p>}
+                      {period.offScale ? <p className="desk-muted">{offScaleText(period.offScale)}.</p> : null}
                     </td>
                   </tr>
                 )}

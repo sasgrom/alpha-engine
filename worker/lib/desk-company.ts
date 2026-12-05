@@ -442,6 +442,16 @@ const AMBIGUOUS = 0.1;
 const OTHER_MEANING = 0.5;
 /** The same for a measure written as a share (a margin, the tax rate): ten points away. */
 const OTHER_MEANING_POINTS = 0.1;
+/**
+ * A fiscal year's guided revenue below this share of the company's last four reported quarters (as known at the
+ * release) is not its revenue for the year: a quarter's figure read as the year's, a segment, a run-rate target. On
+ * 5 December 2026 all 68 such figures of the S&P 500 and Russell 1000 were one of these; the lowest real yearly
+ * guidance was 0.375 (Moderna 2024, Howmet 2020). Quarters are not checked: a quarter can fall to a twentieth of the
+ * year before (Moderna, the second quarter of 2023).
+ */
+export const REVENUE_YEAR_FLOOR = 1 / 3;
+/** Spending guided as a negative amount (a cash-flow table's parentheses) is the same spending: its sign is dropped. */
+const SPENDING = new Set<DeskGuidanceMetric>(["capex", "operating_expenses"]);
 
 type FiledSums = Record<string, number | null>;
 /**
@@ -562,21 +572,35 @@ export function buildDeskCompanyGuidance(params: {
     }
     return best;
   };
+  // the company's revenue over its last four reported quarters as known on a day (each quarter as first reported)
+  const reportedRevenue = own.map(({ q, index }) => ({ q, first: firstReported(doc, "revenue", index) })).filter((item) => item.first !== null);
+  const yearOfRevenue = (day: string): number | null => {
+    const known = reportedRevenue.filter((item) => item.first!.filed < day);
+    const four = known.slice(-4);
+    if (four.length < 4) return null;
+    const days = daysApart(four[0].q.start ?? four[0].q.end, four[3].q.end);
+    const sum = four.reduce((total, item) => total + item.first!.value, 0);
+    return days > 350 && days < 380 && sum > 0 ? sum : null;
+  };
   const groups = new Map<string, { metric: DeskGuidanceMetric; basis: DeskGuidancePeriod["basis"]; kind: "Q" | "FY"; periodEnd: string; byRelease: Map<string, GuidanceStatementRow[]> }>();
-  for (const row of params.rows) {
-    if (!isGuidanceRow(row) || !row.periodEnd || !row.availableFrom || !(row.unit in GUIDANCE_SCALE)) continue;
-    if (!isGuidanceMetric(row.metric) || (row.periodKind !== "Q" && row.periodKind !== "FY")) continue;
-    const measure = DESK_GUIDANCE_METRICS[row.metric];
+  for (const statement of params.rows) {
+    if (!isGuidanceRow(statement) || !statement.periodEnd || !statement.availableFrom || !(statement.unit in GUIDANCE_SCALE)) continue;
+    if (!isGuidanceMetric(statement.metric) || (statement.periodKind !== "Q" && statement.periodKind !== "FY")) continue;
+    const { metric, periodKind } = statement;
+    const row: GuidanceStatementRow = SPENDING.has(metric) && statement.mid < 0
+      ? { ...statement, mid: -statement.mid, low: statement.high === null ? null : -statement.high, high: statement.low === null ? null : -statement.low }
+      : statement;
+    const measure = DESK_GUIDANCE_METRICS[metric];
     // a zero is a figure only for growth ("flat"); a zero amount, per-share figure, margin or rate is a misreading
-    if (!GUIDANCE_UNITS[measure.unit].has(row.unit) || !Number.isFinite(row.mid) || (row.mid === 0 && row.metric !== "revenue_growth")) continue;
-    const periodEnd = quarterAt(row.periodEnd)?.q.end ?? row.periodEnd;
+    if (!GUIDANCE_UNITS[measure.unit].has(row.unit) || !Number.isFinite(row.mid) || (row.mid === 0 && metric !== "revenue_growth")) continue;
+    const periodEnd = quarterAt(statement.periodEnd)?.q.end ?? statement.periodEnd;
     if (periodEnd < cutoff) continue;
     // The basis matters for earnings per share, margins, income, expenses and the tax rate (GAAP against adjusted) and
     // for growth (reported against organic). For revenue, EBITDA, cash flows and capital spending the label is noise:
     // the same series comes out as GAAP, adjusted or unlabelled from one release to the next, so each is one series.
     const basis = !measure.basis ? "unclear" : row.basis === "gaap" || row.basis === "non_gaap" ? row.basis : "unclear";
-    const key = `${row.metric}|${basis}|${row.periodKind}|${periodEnd}`;
-    const group = groups.get(key) ?? { metric: row.metric, basis, kind: row.periodKind, periodEnd, byRelease: new Map() };
+    const key = `${metric}|${basis}|${periodKind}|${periodEnd}`;
+    const group = groups.get(key) ?? { metric, basis, kind: periodKind, periodEnd, byRelease: new Map() };
     groups.set(key, group);
     const release = `${row.availableFrom}|${row.acceptedEt}`;
     group.byRelease.set(release, [...(group.byRelease.get(release) ?? []), row]);
@@ -584,13 +608,20 @@ export function buildDeskCompanyGuidance(params: {
   const periods: DeskGuidancePeriod[] = [];
   for (const group of groups.values()) {
     const updates: DeskGuidanceUpdate[] = [];
-    let reaffirmed = 0;
+    let reaffirmed = 0, offScale = 0;
     for (const [release, rows] of [...group.byRelease].sort((a, b) => a[0].localeCompare(b[0]))) {
       const mids = rows.map((row) => row.mid * GUIDANCE_SCALE[row.unit]);
       const lowest = Math.min(...mids), highest = Math.max(...mids);
       if (DESK_GUIDANCE_METRICS[group.metric].unit === "share" ? highest - lowest > AMBIGUOUS_POINTS + 1e-9 : (highest - lowest) / Math.abs(lowest) > AMBIGUOUS) continue;
       const sorted = [...mids].sort((a, b) => a - b);
       const mid = sorted.length % 2 ? sorted[(sorted.length - 1) / 2] : (sorted[sorted.length / 2 - 1] + sorted[sorted.length / 2]) / 2;
+      if (group.metric === "revenue" && group.kind === "FY") {
+        const year = yearOfRevenue(release.slice(0, 10));
+        if (year !== null && mid < year * REVENUE_YEAR_FLOOR) {
+          offScale++;
+          continue;
+        }
+      }
       // The range belongs to the statement the midpoint is from: a release that says "at least $9.50, up from at
       // least $9.00" gives two statements for the period, and the earlier one's bound is not this figure's.
       const defining = rows.filter((row) => row.mid * GUIDANCE_SCALE[row.unit] === mid);
@@ -678,7 +709,7 @@ export function buildDeskCompanyGuidance(params: {
     }
     periods.push({
       metric: group.metric, basis: group.basis, kind: group.kind, periodEnd: group.periodEnd, fy: quarter?.q.fy ?? null,
-      fq: group.kind === "Q" ? quarter?.q.fq ?? null : null, updates, reaffirmed, actual, note,
+      fq: group.kind === "Q" ? quarter?.q.fq ?? null : null, updates, reaffirmed, actual, note, ...(offScale ? { offScale } : {}),
     });
   }
   periods.sort((a, b) => b.periodEnd.localeCompare(a.periodEnd) || a.metric.localeCompare(b.metric) || a.kind.localeCompare(b.kind) || a.basis.localeCompare(b.basis));

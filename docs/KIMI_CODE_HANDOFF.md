@@ -3549,3 +3549,26 @@ done.
   BRK.B (identical, 2,098 days).
 - The scheduler loads its registry at start: it needs a restart (when no job runs) before the job runs on its own.
 - Gates: check, 367 files / 2,192 tests, build, diff check.
+
+## 431. Claude: guidance figures off the company's own scale (2026-12-05)
+
+- The Guidance page's largest changes held misread figures. Two rules in `buildDeskCompanyGuidance`
+  (worker/lib/desk-company.ts), applied by the nightly desk builds:
+  - a fiscal year's guided revenue below a third of the company's revenue over its last four reported quarters (each
+    as first reported, filed before the release; `REVENUE_YEAR_FLOOR`) is left out and counted in the period's new
+    `offScale` (contracts/desk-company.ts); the company card names it in the period's history and tooltip;
+  - capital spending and operating expenses guided as negative amounts (a table's parentheses) are mirrored to the
+    spending they state, so a release that gives "(450)" in a table and "$450 million" in the text is one figure.
+- Measured before deciding (scratchpad eval-revenue-scale.py, 10,907 revenue updates with a scale): every fiscal-year
+  figure below a third (68) was a quarter read as the year (Intel, UPS, Ingram Micro, Owens Corning), a segment
+  (Marriott's gross fee revenues, Coinbase's monthly transaction revenue, Brandywine's speculative revenue) or a
+  target; the lowest real yearly guidance was 0.375 (Moderna 2024, Howmet 2020). Quarters are not checked (Moderna's
+  second quarter of 2023 was a twentieth of the year before, Zillow's fourth quarter of 2022 a tenth), nor is the
+  upper side (multi-year targets and real jumps: Applied Digital, Iovance, SMCI).
+- Scratch builds on D: (`verify/desk-company-scale-20261205`, `verify/desk-company-r1000-scale-20261205`) against the
+  current files: S&P 14 periods and 6 more updates left out, Russell 20 periods and 7 updates; 236 negative spending
+  figures (66 S&P, 170 Russell) mirrored, so 89 more spending periods are compared with the filed statements; the
+  revenue habit unchanged (S&P 1,294 compared, Russell 2,033). WM's 2026 EBITDA ($620 million to $8.2 billion) stays:
+  EBITDA and EPS are not checked (a real change can be as large: Gilead 2026, FMC).
+- Gates: check, 367 files / 2,193 tests, build, diff check. `std-guidance-g3-refresh` was running at commit time and
+  builds the desk files with this code.
