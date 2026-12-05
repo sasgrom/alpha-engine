@@ -87,7 +87,7 @@ export const DEV_NOTES = {
     missing: [
       "Market value, yield and beta from our own data: they are Schwab's. Share counts of companies with several share classes and the dividends after April 2024 have gaps in the standards.",
       "Per-share figures for about twenty companies (several share classes, a changed registrant): Schwab's stand in, shown grey.",
-      "Saved screens and column choice.",
+      "Column choice beyond the two views. Saved screens (since 5 December 2026) are kept in one browser: they do not follow you to another device.",
       "The Russell 1000 companies outside the S&P 500 (a Companies switch since 5 December 2026) have no dollar volume: there are no standard prices for them yet.",
       "Valuation as it stood on past dates: the as-traded prices and the point-in-time fundamentals are in the research database, but nothing joins them for the screener yet.",
     ],

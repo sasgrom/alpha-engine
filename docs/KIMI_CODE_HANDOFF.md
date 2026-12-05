@@ -3372,3 +3372,20 @@ Factor wiki note "Measured evidence beside each definition" — done for the ent
 - The page (owner and NDA reviewers) shows a Measured block per entry with links to the Signals cards; members see
   none of it. Tests: factor-evidence.test.ts, LibraryDocuments tests. Devnotes, manuals EN/RU. Gates: check, 364 files /
   2,172 tests, build, diff check. Web server restarted (one on 3000).
+
+## 422. Claude: range filters and saved screens on the Screener (2026-12-05)
+
+Screener note "Range filters and saved screens" — done.
+
+- `src/desk/screen-filters.ts`: a filter keeps the companies whose figure lies within a lower and an upper bound, ends
+  included, either bound open; a company without the figure is left out by a filter on it. Filters live in the
+  address (`f=key:min:max`, fractions for percentages, dollars for amounts; typed as "12", "12%", "500M", "2.5B"),
+  and so does the sort (`sort=pe`, `sort=-d1`; the default market value descending writes nothing). Any of the 19
+  columns with a figure can be filtered.
+- `src/desk/pages/Screener.tsx`: a filter row under the controls (chips with from/to inputs, a bad bound marked and not
+  applied, "Add another filter…"), "Save screen" with a name, a saved-screens list and Delete. Saved screens are kept
+  in this browser (localStorage `desk.screener.saved`): no schema change; they do not follow the owner to another
+  device (devnotes says so).
+- Tests: screen-filters.test.tsx, ScreenerFilters.test.tsx. Devnotes, manuals EN/RU. Gates: check, 366 files / 2,178
+  tests, build, diff check. Web server restarted (one on 3000); screenshot of P/E ≤ 15 and growth ≥ 10% sorted by P/E:
+  34 of 501 S&P companies.

@@ -816,6 +816,37 @@ button.desk-list-row {
   white-space: nowrap;
 }
 
+/* the Screener's range filters: a figure, two bounds and a remove button */
+.desk-screen-filters {
+  margin-top: -4px;
+}
+
+.desk-filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 4px 3px 10px;
+  border: 1px solid var(--d-border);
+  border-radius: 8px;
+  background: var(--d-surface);
+  font-size: 13px;
+}
+
+.desk-filter-chip .desk-input {
+  width: 72px;
+  height: 28px;
+  padding: 0 8px;
+}
+
+.desk-filter-chip .desk-input.bad {
+  border-color: var(--d-down);
+}
+
+.desk-filter-label {
+  font-weight: 560;
+  white-space: nowrap;
+}
+
 /* the Watchlist's alerts: reports ahead beside what happened, one column when narrow */
 .desk-watch-alerts {
   margin-bottom: 16px;

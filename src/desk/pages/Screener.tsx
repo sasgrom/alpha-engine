@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router";
-import { ArrowDown, ArrowUp, Download } from "lucide-react";
+import { ArrowDown, ArrowUp, Download, X } from "lucide-react";
 import type { DeskScreenCompany } from "@contracts/desk-company";
 import type { DeskCompany } from "@contracts/desk-snapshot";
 import { trpc } from "@/providers/trpc";
@@ -10,6 +10,7 @@ import { useDocumentTitle } from "../context";
 import { nextReportBasis, nextReportDate, useDeskSnapshot } from "../data";
 import { DevNotes } from "../DevNotes";
 import { fmtCap, fmtDate, fmtNum, fmtPct, fmtPrice } from "../format";
+import { canonicalSearch, filterParam, formatBound, parseBound, parseFilters, passes, readSavedScreens, SAVED_SCREENS_KEY, saveScreen, type FilterUnit, type SavedScreen, type ScreenFilter } from "../screen-filters";
 
 type View = "performance" | "fundamentals";
 /** values: the figures as they are; sector: each figure with its place among the companies of the same sector. */
@@ -116,6 +117,59 @@ const COLUMNS: Column[] = [
   { key: "nextEarnings", label: "Next report", views: ["performance"], numeric: false, value: (c) => c.nextEarnings, render: (c) => (c.nextEarnings ? <span className="desk-ink-2" title={nextReportBasis(c)}>{nextReportDate(c)}</span> : none), csv: (c) => c.nextEarnings ?? "" },
 ];
 
+/** The figures a range filter can bound, and how each is typed. */
+const UNITS: Record<string, FilterUnit> = {
+  close: "num", d1: "pct", w1: "pct", m1: "pct", ytd: "pct", y1: "pct", momentum12m1: "pct", marketCap: "usd", pe: "num", eps: "num", revenue: "usd",
+  revenueGrowth: "pct", netMargin: "pct", fcfMargin: "pct", dividendYield: "pct", dollarVolume: "usd", beta: "num", vol20: "pct", pos52: "pct",
+};
+const FILTERABLE = COLUMNS.filter((column) => column.numeric && UNITS[column.key]);
+const COLUMN_BY_KEY = new Map(COLUMNS.map((column) => [column.key, column]));
+/** The place in the 52-week range reads as a share of the range: 0 at the low, 100 at the high. */
+const FILTER_LABEL: Record<string, string> = { pos52: "Place in 52-week range" };
+
+/** One range filter: the figure, its two bounds as typed (applied on Enter or on leaving the box), and its removal. */
+function FilterChip({ filter, onChange, onRemove }: { filter: ScreenFilter; onChange: (next: ScreenFilter) => void; onRemove: () => void }) {
+  const column = COLUMN_BY_KEY.get(filter.key)!;
+  const unit = UNITS[filter.key];
+  const label = FILTER_LABEL[filter.key] ?? column.label;
+  const [low, setLow] = useState(formatBound(unit, filter.min));
+  const [high, setHigh] = useState(formatBound(unit, filter.max));
+  // bounds changed from outside (a saved screen, the address): the boxes take them
+  const [shown, setShown] = useState(filter);
+  if (shown.min !== filter.min || shown.max !== filter.max) {
+    setShown(filter);
+    setLow(formatBound(unit, filter.min));
+    setHigh(formatBound(unit, filter.max));
+  }
+  const min = parseBound(unit, low), max = parseBound(unit, high);
+  const commit = () => {
+    if (min === undefined || max === undefined) return;
+    if (min !== filter.min || max !== filter.max) onChange({ key: filter.key, min, max });
+  };
+  const box = (value: string, set: (text: string) => void, bad: boolean, which: string) => (
+    <input
+      className={`desk-input${bad ? " bad" : ""}`}
+      aria-label={`${label} ${which}`}
+      aria-invalid={bad || undefined}
+      placeholder={which === "from" ? "min" : "max"}
+      value={value}
+      onChange={(event) => set(event.target.value)}
+      onBlur={commit}
+      onKeyDown={(event) => { if (event.key === "Enter") commit(); }}
+    />
+  );
+  return (
+    <span className="desk-filter-chip" data-filter={filter.key} title={column.hint}>
+      <span className="desk-filter-label">{label}</span>
+      {box(low, setLow, min === undefined, "from")}
+      <span className="desk-muted">to</span>
+      {box(high, setHigh, max === undefined, "to")}
+      {unit === "pct" ? <span className="desk-muted">%</span> : unit === "usd" ? <span className="desk-muted" title="Dollars: 500M, 2.5B, 1T">$</span> : null}
+      <button type="button" className="desk-icon-button" onClick={onRemove} aria-label={`Remove the ${label} filter`} title="Remove"><X size={13} aria-hidden="true" /></button>
+    </span>
+  );
+}
+
 /** A figure with a place in its sector: every number but the price (a price level says nothing against other companies). */
 const RANKED = (column: Column) => column.numeric && column.key !== "close";
 
@@ -184,7 +238,12 @@ export default function Screener() {
   const screen = trpc.desk.screen.useQuery(undefined, { staleTime: 30 * 60_000, refetchOnWindowFocus: false });
   const [params, setParams] = useSearchParams();
   const [query, setQuery] = useState("");
-  const [sort, setSort] = useState<{ key: string; dir: 1 | -1 }>({ key: "marketCap", dir: -1 });
+  // the sort, the filters and the switches live in the address, so a screen can be linked and saved
+  const sortParam = params.get("sort");
+  const sort: { key: string; dir: 1 | -1 } = sortParam ? { key: sortParam.replace(/^-/, ""), dir: sortParam.startsWith("-") ? -1 : 1 } : { key: "marketCap", dir: -1 };
+  const filters = useMemo(() => parseFilters(params.getAll("f")).filter((filter) => UNITS[filter.key] && COLUMN_BY_KEY.has(filter.key)), [params]);
+  const [saved, setSaved] = useState<SavedScreen[]>(() => readSavedScreens());
+  const [naming, setNaming] = useState(false);
   const sector = params.get("sector") ?? "all";
   const researchOnly = params.get("research") === "1";
   const view: View = params.get("view") === "fundamentals" ? "fundamentals" : "performance";
@@ -192,15 +251,29 @@ export default function Screener() {
   const universe: Universe = params.get("companies") === "others" ? "others" : params.get("companies") === "all" ? "all" : "sp500";
   const columns = useMemo(() => COLUMNS.filter((column) => column.views.includes(view)), [view]);
   // a sort by a column the other view does not show falls back to the market value
-  useEffect(() => {
-    if (sort.key !== "ticker" && !columns.some((column) => column.key === sort.key)) setSort({ key: "marketCap", dir: -1 });
-  }, [columns, sort.key]);
   const setParam = (key: string, value: string | null) => {
     const next = new URLSearchParams(params);
     if (value === null) next.delete(key);
     else next.set(key, value);
     setParams(next, { replace: true });
   };
+  const setSort = (next: { key: string; dir: 1 | -1 }) => setParam("sort", next.key === "marketCap" && next.dir === -1 ? null : `${next.dir === -1 ? "-" : ""}${next.key}`);
+  useEffect(() => {
+    if (sort.key !== "ticker" && !columns.some((column) => column.key === sort.key)) setSort({ key: "marketCap", dir: -1 });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [columns, sort.key]);
+  const setFilters = (next: ScreenFilter[]) => {
+    const search = new URLSearchParams(params);
+    search.delete("f");
+    for (const filter of next) search.append("f", filterParam(filter));
+    setParams(search, { replace: true });
+  };
+  const keep = (list: SavedScreen[]) => {
+    setSaved(list);
+    try { localStorage.setItem(SAVED_SCREENS_KEY, JSON.stringify(list)); } catch { /* a full or blocked store keeps the list for this visit */ }
+  };
+  const current = canonicalSearch(params);
+  const match = saved.find((screen) => canonicalSearch(new URLSearchParams(screen.search)) === current);
 
   // every company of the list with its fundamentals row, and their places in their sectors
   const all = useMemo(() => {
@@ -226,7 +299,8 @@ export default function Screener() {
       (company) =>
         (sector === "all" || company.sector === sector) &&
         (!researchOnly || company.research) &&
-        (!q || company.ticker.toUpperCase().includes(q) || company.name.toUpperCase().includes(q)),
+        (!q || company.ticker.toUpperCase().includes(q) || company.name.toUpperCase().includes(q)) &&
+        filters.every((filter) => passes(filter, COLUMN_BY_KEY.get(filter.key)!.value(company))),
     );
     if (!column) return filtered;
     return [...filtered].sort((a, b) => {
@@ -236,7 +310,7 @@ export default function Screener() {
       if (y === null || y === undefined) return -1;
       return (x < y ? -1 : x > y ? 1 : 0) * sort.dir;
     });
-  }, [all, places, query, sector, researchOnly, sort]);
+  }, [all, places, query, sector, researchOnly, sort.key, sort.dir, filters]);
 
   if (snapshot.isLoading) return <Shimmer height={600} />;
   if (snapshot.error) return <Notice title="The market snapshot could not be loaded">{snapshot.error.message}</Notice>;
@@ -287,6 +361,46 @@ export default function Screener() {
           <Download size={15} aria-hidden="true" /> Export CSV
         </button>
       </div>
+      <div className="desk-controls desk-screen-filters">
+        {filters.map((filter) => (
+          <FilterChip
+            key={filter.key}
+            filter={filter}
+            onChange={(next) => setFilters(filters.map((entry) => (entry.key === next.key ? next : entry)))}
+            onRemove={() => setFilters(filters.filter((entry) => entry.key !== filter.key))}
+          />
+        ))}
+        <select className="desk-select" aria-label="Add a filter" value="" onChange={(event) => { if (event.target.value) setFilters([...filters, { key: event.target.value, min: null, max: null }]); }}>
+          <option value="">{filters.length ? "Add another filter…" : "Filter by a figure…"}</option>
+          {FILTERABLE.filter((column) => !filters.some((filter) => filter.key === column.key)).map((column) => <option key={column.key} value={column.key}>{FILTER_LABEL[column.key] ?? column.label}</option>)}
+        </select>
+        <span style={{ marginLeft: "auto", display: "inline-flex", gap: 8, alignItems: "center" }}>
+          <select className="desk-select" aria-label="Saved screens" value={match?.name ?? ""} onChange={(event) => { const screen = saved.find((entry) => entry.name === event.target.value); if (screen) setParams(new URLSearchParams(screen.search)); }}>
+            <option value="">{saved.length ? "Saved screens…" : "No saved screens"}</option>
+            {saved.map((screen) => <option key={screen.name} value={screen.name}>{screen.name}</option>)}
+          </select>
+          {naming ? (
+            <input
+              className="desk-input"
+              autoFocus
+              aria-label="Name of the screen"
+              placeholder="Name, then Enter"
+              style={{ width: 180 }}
+              onBlur={() => setNaming(false)}
+              onKeyDown={(event) => {
+                if (event.key === "Escape") setNaming(false);
+                if (event.key === "Enter" && event.currentTarget.value.trim()) {
+                  keep(saveScreen(saved, { name: event.currentTarget.value, search: params.toString() }));
+                  setNaming(false);
+                }
+              }}
+            />
+          ) : (
+            <button type="button" className="desk-button" onClick={() => setNaming(true)}>Save screen</button>
+          )}
+          {match && <button type="button" className="desk-button" onClick={() => keep(saved.filter((screen) => screen.name !== match.name))}>Delete “{match.name}”</button>}
+        </span>
+      </div>
       <Card flush>
         <div className="desk-table-wrap scroll">
           <table className="desk-table">
@@ -325,6 +439,7 @@ export default function Screener() {
         Prices are daily closes adjusted for splits and dividends; volatility is the annualized spread of the last 20
         daily returns; report dates are projected from each company's own calendar. Market value, yield and beta are
         Schwab's figures.
+        {" "}A range filter keeps the companies whose figure lies within it, both ends included; a company without the figure is left out (a loss has no P/E). Saved screens are kept in this browser.
         {places ? " Under each figure, its place in the company's sector: 0 is the sector's lowest, 100 its highest (the share of the sector's companies below it); a ranked column then sorts by that place, so each sector's highest come first together." : ""}
       </p>
       <p className="desk-muted" style={{ fontSize: 12.5, marginTop: 6 }}>
