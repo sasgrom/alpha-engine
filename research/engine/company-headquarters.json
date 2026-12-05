@@ -1,6 +1,6 @@
 {
  "schemaVersion": 1,
- "generatedAt": "2026-11-12T08:20:02.422Z",
+ "generatedAt": "2026-12-05T05:45:45.763Z",
  "source": "SEC EDGAR submissions (data.sec.gov/submissions), business address (mailing address when no business address); today's address only",
  "companies": [
   {
@@ -44,6 +44,14 @@
    "place": "PA"
   },
   {
+   "cik": 4457,
+   "ticker": "UHAL",
+   "name": "U-Haul Holding Co",
+   "city": "RENO",
+   "state": "NV",
+   "place": "NV"
+  },
+  {
    "cik": 4904,
    "ticker": "AEP",
    "name": "American Electric Power",
@@ -76,6 +84,22 @@
    "place": "NY"
   },
   {
+   "cik": 5513,
+   "ticker": "UNM",
+   "name": "Unum Group",
+   "city": "CHATTANOOGA",
+   "state": "TN",
+   "place": "TN"
+  },
+  {
+   "cik": 6201,
+   "ticker": "AAL",
+   "name": "American Airlines Group Inc.",
+   "city": "FORT WORTH",
+   "state": "TX",
+   "place": "TX"
+  },
+  {
    "cik": 6281,
    "ticker": "ADI",
    "name": "Analog Devices",
@@ -100,6 +124,22 @@
    "place": "IL"
   },
   {
+   "cik": 7536,
+   "ticker": "ARW",
+   "name": "ARROW ELECTRONICS, INC.",
+   "city": "CENTENNIAL",
+   "state": "CO",
+   "place": "CO"
+  },
+  {
+   "cik": 7789,
+   "ticker": "ASB",
+   "name": "ASSOCIATED BANC-CORP",
+   "city": "GREEN BAY",
+   "state": "WI",
+   "place": "WI"
+  },
+  {
    "cik": 8670,
    "ticker": "ADP",
    "name": "Automatic Data Processing",
@@ -114,6 +154,14 @@
    "city": "MENTOR",
    "state": "OH",
    "place": "OH"
+  },
+  {
+   "cik": 8858,
+   "ticker": "AVT",
+   "name": "AVNET INC",
+   "city": "TEMPE",
+   "state": "AZ",
+   "place": "AZ"
   },
   {
    "cik": 9389,
@@ -148,6 +196,14 @@
    "place": "CT"
   },
   {
+   "cik": 12659,
+   "ticker": "HRB",
+   "name": "H&R BLOCK INC",
+   "city": "KANSAS CITY",
+   "state": "MO",
+   "place": "MO"
+  },
+  {
    "cik": 12927,
    "ticker": "BA",
    "name": "Boeing",
@@ -172,6 +228,38 @@
    "place": "KY"
   },
   {
+   "cik": 14930,
+   "ticker": "BC",
+   "name": "BRUNSWICK CORP",
+   "city": "METTAWA",
+   "state": "IL",
+   "place": "IL"
+  },
+  {
+   "cik": 15615,
+   "ticker": "MTZ",
+   "name": "MASTEC INC",
+   "city": "CORAL GABLES",
+   "state": "FL",
+   "place": "FL"
+  },
+  {
+   "cik": 16040,
+   "ticker": "CBT",
+   "name": "CABOT CORP",
+   "city": "BOSTON",
+   "state": "MA",
+   "place": "MA"
+  },
+  {
+   "cik": 16732,
+   "ticker": "CPB",
+   "name": "CAMPBELL'S Co",
+   "city": "CAMDEN",
+   "state": "NJ",
+   "place": "NJ"
+  },
+  {
    "cik": 16918,
    "ticker": "STZ",
    "name": "Constellation Brands",
@@ -180,12 +268,36 @@
    "place": "NY"
   },
   {
+   "cik": 17843,
+   "ticker": "CRS",
+   "name": "CARPENTER TECHNOLOGY CORP",
+   "city": "PHILADELPHIA",
+   "state": "PA",
+   "place": "PA"
+  },
+  {
    "cik": 18230,
    "ticker": "CAT",
    "name": "Caterpillar Inc.",
    "city": "IRVING",
    "state": "TX",
    "place": "TX"
+  },
+  {
+   "cik": 18926,
+   "ticker": "LUMN",
+   "name": "Lumen Technologies, Inc.",
+   "city": "MONROE",
+   "state": "LA",
+   "place": "LA"
+  },
+  {
+   "cik": 19584,
+   "ticker": "CHE",
+   "name": "CHEMED CORP",
+   "city": "CINCINNATI",
+   "state": "OH",
+   "place": "OH"
   },
   {
    "cik": 19617,
@@ -212,6 +324,14 @@
    "place": "CA"
   },
   {
+   "cik": 21175,
+   "ticker": "CNA",
+   "name": "CNA FINANCIAL CORP",
+   "city": "CHICAGO",
+   "state": "IL",
+   "place": "IL"
+  },
+  {
    "cik": 21344,
    "ticker": "KO",
    "name": "The Coca-Cola Company",
@@ -228,12 +348,52 @@
    "place": "NY"
   },
   {
+   "cik": 22356,
+   "ticker": "CBSH",
+   "name": "COMMERCE BANCSHARES INC",
+   "city": "KANSAS CITY",
+   "state": "MO",
+   "place": "MO"
+  },
+  {
+   "cik": 23217,
+   "ticker": "CAG",
+   "name": "CONAGRA BRANDS INC.",
+   "city": "CHICAGO",
+   "state": "IL",
+   "place": "IL"
+  },
+  {
+   "cik": 24545,
+   "ticker": "TAP",
+   "name": "MOLSON COORS BEVERAGE CO",
+   "city": "GOLDEN",
+   "state": "CO",
+   "place": "CO"
+  },
+  {
    "cik": 24741,
    "ticker": "GLW",
    "name": "Corning Inc.",
    "city": "CORNING",
    "state": "NY",
    "place": "NY"
+  },
+  {
+   "cik": 25232,
+   "ticker": "CUZ",
+   "name": "COUSINS PROPERTIES INC",
+   "city": "ATLANTA",
+   "state": "GA",
+   "place": "GA"
+  },
+  {
+   "cik": 25445,
+   "ticker": "CXT",
+   "name": "Crane NXT, Co.",
+   "city": "WALTHAM",
+   "state": "MA",
+   "place": "MA"
   },
   {
    "cik": 26172,
@@ -244,6 +404,22 @@
    "place": "IN"
   },
   {
+   "cik": 26324,
+   "ticker": "CW",
+   "name": "CURTISS WRIGHT CORP",
+   "city": "DAVIDSON",
+   "state": "NC",
+   "place": "NC"
+  },
+  {
+   "cik": 27419,
+   "ticker": "TGT",
+   "name": "Target Corporation",
+   "city": "MINNEAPOLIS",
+   "state": "MN",
+   "place": "MN"
+  },
+  {
    "cik": 27904,
    "ticker": "DAL",
    "name": "Delta Air Lines",
@@ -252,12 +428,28 @@
    "place": "GA"
   },
   {
+   "cik": 28917,
+   "ticker": "DDS",
+   "name": "DILLARD'S, INC.",
+   "city": "LITTLE ROCK",
+   "state": "AR",
+   "place": "AR"
+  },
+  {
    "cik": 29534,
    "ticker": "DG",
    "name": "Dollar General",
    "city": "GOODLETTSVILLE",
    "state": "TN",
    "place": "TN"
+  },
+  {
+   "cik": 29644,
+   "ticker": "DCI",
+   "name": "DONALDSON Co INC",
+   "city": "BLOOMINGTON",
+   "state": "MN",
+   "place": "MN"
   },
   {
    "cik": 29905,
@@ -274,6 +466,22 @@
    "city": "NEW YORK",
    "state": "NY",
    "place": "NY"
+  },
+  {
+   "cik": 30625,
+   "ticker": "FLS",
+   "name": "FLOWSERVE CORP",
+   "city": "IRVING",
+   "state": "TX",
+   "place": "TX"
+  },
+  {
+   "cik": 30697,
+   "ticker": "WEN",
+   "name": "Wendy's Co",
+   "city": "DUBLIN",
+   "state": "OH",
+   "place": "OH"
   },
   {
    "cik": 31462,
@@ -348,6 +556,30 @@
    "place": "NY"
   },
   {
+   "cik": 36377,
+   "ticker": "FHB",
+   "name": "FIRST HAWAIIAN, INC.",
+   "city": "HONOLULU",
+   "state": "HI",
+   "place": "HI"
+  },
+  {
+   "cik": 37785,
+   "ticker": "FMC",
+   "name": "FMC CORP",
+   "city": "PHILADELPHIA",
+   "state": "PA",
+   "place": "PA"
+  },
+  {
+   "cik": 37808,
+   "ticker": "FNB",
+   "name": "FNB CORP",
+   "city": "PITTSBURGH",
+   "state": "PA",
+   "place": "PA"
+  },
+  {
    "cik": 37996,
    "ticker": "F",
    "name": "Ford Motor Company",
@@ -360,6 +592,22 @@
    "ticker": "BEN",
    "name": "Franklin Resources",
    "city": "SAN MATEO",
+   "state": "CA",
+   "place": "CA"
+  },
+  {
+   "cik": 39263,
+   "ticker": "CFR",
+   "name": "CULLEN/FROST BANKERS, INC.",
+   "city": "SAN ANTONIO",
+   "state": "TX",
+   "place": "TX"
+  },
+  {
+   "cik": 39911,
+   "ticker": "GAP",
+   "name": "GAP INC",
+   "city": "SAN FRANCISCO",
    "state": "CA",
    "place": "CA"
   },
@@ -396,12 +644,60 @@
    "place": "GA"
   },
   {
+   "cik": 42582,
+   "ticker": "GT",
+   "name": "GOODYEAR TIRE & RUBBER CO",
+   "city": "AKRON",
+   "state": "OH",
+   "place": "OH"
+  },
+  {
+   "cik": 42888,
+   "ticker": "GGG",
+   "name": "GRACO INC",
+   "city": "MINNEAPOLIS",
+   "state": "MN",
+   "place": "MN"
+  },
+  {
    "cik": 45012,
    "ticker": "HAL",
    "name": "Halliburton",
    "city": "HOUSTON",
    "state": "TX",
    "place": "TX"
+  },
+  {
+   "cik": 46080,
+   "ticker": "HAS",
+   "name": "Hasbro",
+   "city": "PAWTUCKET",
+   "state": "RI",
+   "place": "RI"
+  },
+  {
+   "cik": 46195,
+   "ticker": "BOH",
+   "name": "BANK OF HAWAII CORP",
+   "city": "HONOLULU",
+   "state": "HI",
+   "place": "HI"
+  },
+  {
+   "cik": 46619,
+   "ticker": "HEI",
+   "name": "HEICO CORP",
+   "city": "HOLLYWOOD",
+   "state": "FL",
+   "place": "FL"
+  },
+  {
+   "cik": 46765,
+   "ticker": "HP",
+   "name": "Helmerich & Payne, Inc.",
+   "city": "TULSA",
+   "state": "OK",
+   "place": "OK"
   },
   {
    "cik": 47111,
@@ -452,6 +748,14 @@
    "place": "OH"
   },
   {
+   "cik": 49600,
+   "ticker": "EGP",
+   "name": "EASTGROUP PROPERTIES INC",
+   "city": "RIDGELAND",
+   "state": "MS",
+   "place": "MS"
+  },
+  {
    "cik": 49826,
    "ticker": "ITW",
    "name": "Illinois Tool Works",
@@ -492,6 +796,14 @@
    "place": "TN"
   },
   {
+   "cik": 52827,
+   "ticker": "RYN",
+   "name": "RAYONIER INC",
+   "city": "WILDLIGHT",
+   "state": "FL",
+   "place": "FL"
+  },
+  {
    "cik": 52988,
    "ticker": "J",
    "name": "Jacobs Solutions",
@@ -504,6 +816,14 @@
    "ticker": "KMB",
    "name": "Kimberly-Clark",
    "city": "IRVING",
+   "state": "TX",
+   "place": "TX"
+  },
+  {
+   "cik": 56047,
+   "ticker": "KEX",
+   "name": "KIRBY CORP",
+   "city": "HOUSTON",
    "state": "TX",
    "place": "TX"
   },
@@ -524,12 +844,36 @@
    "place": "IN"
   },
   {
+   "cik": 59527,
+   "ticker": "LECO",
+   "name": "LINCOLN ELECTRIC HOLDINGS INC",
+   "city": "CLEVELAND",
+   "state": "OH",
+   "place": "OH"
+  },
+  {
+   "cik": 59558,
+   "ticker": "LNC",
+   "name": "LINCOLN NATIONAL CORP",
+   "city": "RADNOR",
+   "state": "PA",
+   "place": "PA"
+  },
+  {
    "cik": 60086,
    "ticker": "L",
    "name": "Loews Corporation",
    "city": "NEW YORK",
    "state": "NY",
    "place": "NY"
+  },
+  {
+   "cik": 60519,
+   "ticker": "LPX",
+   "name": "LOUISIANA-PACIFIC CORP",
+   "city": "NASHVILLE",
+   "state": "TN",
+   "place": "TN"
   },
   {
    "cik": 60667,
@@ -554,6 +898,14 @@
    "city": "LIVONIA",
    "state": "MI",
    "place": "MI"
+  },
+  {
+   "cik": 63276,
+   "ticker": "MAT",
+   "name": "MATTEL INC",
+   "city": "EL SEGUNDO",
+   "state": "CA",
+   "place": "CA"
   },
   {
    "cik": 63754,
@@ -588,12 +940,28 @@
    "place": "RI"
   },
   {
+   "cik": 64996,
+   "ticker": "MCY",
+   "name": "MERCURY GENERAL CORP",
+   "city": "LOS ANGELES",
+   "state": "CA",
+   "place": "CA"
+  },
+  {
    "cik": 65984,
    "ticker": "ETR",
    "name": "Entergy",
    "city": "NEW ORLEANS",
    "state": "LA",
    "place": "LA"
+  },
+  {
+   "cik": 66570,
+   "ticker": "MSA",
+   "name": "MSA Safety Inc",
+   "city": "CRANBERRY TOWNSHIP",
+   "state": "PA",
+   "place": "PA"
   },
   {
    "cik": 66740,
@@ -604,6 +972,30 @@
    "place": "MN"
   },
   {
+   "cik": 67215,
+   "ticker": "DY",
+   "name": "DYCOM INDUSTRIES INC",
+   "city": "WEST PALM BEACH",
+   "state": "FL",
+   "place": "FL"
+  },
+  {
+   "cik": 67347,
+   "ticker": "MOD",
+   "name": "MODEXUS SOLUTIONS, INC.",
+   "city": "RACINE",
+   "state": "WI",
+   "place": "WI"
+  },
+  {
+   "cik": 67716,
+   "ticker": "MDU",
+   "name": "MDU RESOURCES GROUP INC",
+   "city": "BISMARCK",
+   "state": "ND",
+   "place": "ND"
+  },
+  {
    "cik": 68505,
    "ticker": "MSI",
    "name": "Motorola Solutions",
@@ -612,12 +1004,44 @@
    "place": "IL"
   },
   {
+   "cik": 70145,
+   "ticker": "NFG",
+   "name": "NATIONAL FUEL GAS CO",
+   "city": "WILLIAMSVILLE",
+   "state": "NY",
+   "place": "NY"
+  },
+  {
+   "cik": 70318,
+   "ticker": "THC",
+   "name": "TENET HEALTHCARE CORP",
+   "city": "DALLAS",
+   "state": "TX",
+   "place": "TX"
+  },
+  {
    "cik": 70858,
    "ticker": "BAC",
    "name": "Bank of America",
    "city": "CHARLOTTE",
    "state": "NC",
    "place": "NC"
+  },
+  {
+   "cik": 70866,
+   "ticker": "VYX",
+   "name": "NCR Voyix Corp",
+   "city": "ATLANTA",
+   "state": "GA",
+   "place": "GA"
+  },
+  {
+   "cik": 71691,
+   "ticker": "NYT",
+   "name": "NEW YORK TIMES CO",
+   "city": "NEW YORK",
+   "state": "NY",
+   "place": "NY"
   },
   {
    "cik": 72331,
@@ -676,6 +1100,22 @@
    "place": "CO"
   },
   {
+   "cik": 74260,
+   "ticker": "ORI",
+   "name": "OLD REPUBLIC INTERNATIONAL CORP",
+   "city": "CHICAGO",
+   "state": "IL",
+   "place": "IL"
+  },
+  {
+   "cik": 74303,
+   "ticker": "OLN",
+   "name": "OLIN Corp",
+   "city": "CLAYTON",
+   "state": "MO",
+   "place": "MO"
+  },
+  {
    "cik": 75362,
    "ticker": "PCAR",
    "name": "Paccar",
@@ -690,6 +1130,14 @@
    "city": "LAKE FOREST",
    "state": "IL",
    "place": "IL"
+  },
+  {
+   "cik": 76334,
+   "ticker": "PH",
+   "name": "Parker Hannifin",
+   "city": "CLEVELAND",
+   "state": "OH",
+   "place": "OH"
   },
   {
    "cik": 77360,
@@ -716,6 +1164,22 @@
    "place": "NY"
   },
   {
+   "cik": 78128,
+   "ticker": "WTRG",
+   "name": "Essential Utilities, Inc.",
+   "city": "BRYN MAWR",
+   "state": "PA",
+   "place": "PA"
+  },
+  {
+   "cik": 78239,
+   "ticker": "PVH",
+   "name": "PVH CORP.",
+   "city": "NEW YORK",
+   "state": "NY",
+   "place": "NY"
+  },
+  {
    "cik": 79282,
    "ticker": "BRO",
    "name": "Brown & Brown",
@@ -730,6 +1194,14 @@
    "city": "PITTSBURGH",
    "state": "PA",
    "place": "PA"
+  },
+  {
+   "cik": 80420,
+   "ticker": "POWL",
+   "name": "POWELL INDUSTRIES INC",
+   "city": "HOUSTON",
+   "state": "TX",
+   "place": "TX"
   },
   {
    "cik": 80424,
@@ -748,12 +1220,44 @@
    "place": "OH"
   },
   {
+   "cik": 82811,
+   "ticker": "RRX",
+   "name": "REGAL REXNORD CORP",
+   "city": "MILWAUKEE",
+   "state": "WI",
+   "place": "WI"
+  },
+  {
+   "cik": 84246,
+   "ticker": "RLI",
+   "name": "RLI CORP",
+   "city": "PEORIA",
+   "state": "IL",
+   "place": "IL"
+  },
+  {
    "cik": 84839,
    "ticker": "ROL",
    "name": "Rollins, Inc.",
    "city": "ATLANTA",
    "state": "GA",
    "place": "GA"
+  },
+  {
+   "cik": 85535,
+   "ticker": "RGLD",
+   "name": "ROYAL GOLD INC",
+   "city": "DENVER",
+   "state": "CO",
+   "place": "CO"
+  },
+  {
+   "cik": 85961,
+   "ticker": "R",
+   "name": "RYDER SYSTEM INC",
+   "city": "MIAMI",
+   "state": "FL",
+   "place": "FL"
   },
   {
    "cik": 86312,
@@ -772,6 +1276,38 @@
    "place": "TX"
   },
   {
+   "cik": 88121,
+   "ticker": "SEB",
+   "name": "SEABOARD CORP",
+   "city": "SHAWNEE MISSION",
+   "state": "KS",
+   "place": "KS"
+  },
+  {
+   "cik": 88941,
+   "ticker": "SMTC",
+   "name": "SEMTECH CORP",
+   "city": "CAMARILLO",
+   "state": "CA",
+   "place": "CA"
+  },
+  {
+   "cik": 89089,
+   "ticker": "SCI",
+   "name": "SERVICE CORP INTERNATIONAL",
+   "city": "HOUSTON",
+   "state": "TX",
+   "place": "TX"
+  },
+  {
+   "cik": 89439,
+   "ticker": "MLI",
+   "name": "MUELLER INDUSTRIES INC",
+   "city": "COLLIERVILLE",
+   "state": "TN",
+   "place": "TN"
+  },
+  {
    "cik": 89800,
    "ticker": "SHW",
    "name": "Sherwin-Williams",
@@ -786,6 +1322,14 @@
    "city": "MILWAUKEE",
    "state": "WI",
    "place": "WI"
+  },
+  {
+   "cik": 91388,
+   "ticker": "SFD",
+   "name": "SMITHFIELD FOODS INC",
+   "city": "SMITHFIELD",
+   "state": "VA",
+   "place": "VA"
   },
   {
    "cik": 91419,
@@ -810,6 +1354,14 @@
    "city": "CLEVELAND",
    "state": "OH",
    "place": "OH"
+  },
+  {
+   "cik": 91767,
+   "ticker": "SON",
+   "name": "SONOCO PRODUCTS CO",
+   "city": "HARTSVILLE",
+   "state": "SC",
+   "place": "SC"
   },
   {
    "cik": 92122,
@@ -868,6 +1420,14 @@
    "place": "TX"
   },
   {
+   "cik": 96943,
+   "ticker": "TFX",
+   "name": "TELEFLEX INC",
+   "city": "WAYNE",
+   "state": "PA",
+   "place": "PA"
+  },
+  {
    "cik": 97210,
    "ticker": "TER",
    "name": "Teradyne",
@@ -890,6 +1450,22 @@
    "city": "WALTHAM",
    "state": "MA",
    "place": "MA"
+  },
+  {
+   "cik": 98362,
+   "ticker": "TKR",
+   "name": "TIMKEN CO",
+   "city": "NORTH CANTON",
+   "state": "OH",
+   "place": "OH"
+  },
+  {
+   "cik": 99780,
+   "ticker": "TRN",
+   "name": "TRINITY INDUSTRIES INC",
+   "city": "DALLAS",
+   "state": "TX",
+   "place": "TX"
   },
   {
    "cik": 100493,
@@ -924,12 +1500,44 @@
    "place": "VA"
   },
   {
+   "cik": 102729,
+   "ticker": "VMI",
+   "name": "VALMONT INDUSTRIES INC",
+   "city": "OMAHA",
+   "state": "NE",
+   "place": "NE"
+  },
+  {
+   "cik": 103379,
+   "ticker": "VFC",
+   "name": "V F CORP",
+   "city": "DENVER",
+   "state": "CO",
+   "place": "CO"
+  },
+  {
    "cik": 104169,
    "ticker": "WMT",
    "name": "Walmart",
    "city": "BENTONVILLE",
    "state": "AR",
    "place": "AR"
+  },
+  {
+   "cik": 104889,
+   "ticker": "GHC",
+   "name": "Graham Holdings Co",
+   "city": "ARLINGTON",
+   "state": "VA",
+   "place": "VA"
+  },
+  {
+   "cik": 105016,
+   "ticker": "WSO",
+   "name": "WATSCO INC",
+   "city": "COCONUT GROVE",
+   "state": "FL",
+   "place": "FL"
   },
   {
    "cik": 105634,
@@ -964,6 +1572,22 @@
    "place": "WA"
   },
   {
+   "cik": 106640,
+   "ticker": "WHR",
+   "name": "WHIRLPOOL CORP",
+   "city": "BENTON HARBOR",
+   "state": "MI",
+   "place": "MI"
+  },
+  {
+   "cik": 107140,
+   "ticker": "WLY",
+   "name": "JOHN WILEY & SONS, INC.",
+   "city": "HOBOKEN",
+   "state": "NJ",
+   "place": "NJ"
+  },
+  {
    "cik": 107263,
    "ticker": "WMB",
    "name": "Williams Companies",
@@ -972,12 +1596,44 @@
    "place": "OK"
   },
   {
+   "cik": 108312,
+   "ticker": "WWD",
+   "name": "Woodward, Inc.",
+   "city": "FORT COLLINS",
+   "state": "CO",
+   "place": "CO"
+  },
+  {
    "cik": 109198,
    "ticker": "TJX",
    "name": "TJX Companies",
    "city": "FRAMINGHAM",
    "state": "MA",
    "place": "MA"
+  },
+  {
+   "cik": 109380,
+   "ticker": "ZION",
+   "name": "ZIONS BANCORPORATION, NATIONAL ASSOCIATION",
+   "city": "SALT LAKE CITY",
+   "state": "UT",
+   "place": "UT"
+  },
+  {
+   "cik": 109563,
+   "ticker": "AIT",
+   "name": "APPLIED INDUSTRIAL TECHNOLOGIES INC",
+   "city": "CLEVELAND",
+   "state": "OH",
+   "place": "OH"
+  },
+  {
+   "cik": 110621,
+   "ticker": "RPM",
+   "name": "RPM INTERNATIONAL INC",
+   "city": "MEDINA",
+   "state": "OH",
+   "place": "OH"
   },
   {
    "cik": 200406,
@@ -996,12 +1652,36 @@
    "place": "FL"
   },
   {
+   "cik": 215466,
+   "ticker": "CDE",
+   "name": "Coeur Mining, Inc.",
+   "city": "CHICAGO",
+   "state": "IL",
+   "place": "IL"
+  },
+  {
+   "cik": 216228,
+   "ticker": "ITT",
+   "name": "ITT INC.",
+   "city": "STAMFORD",
+   "state": "CT",
+   "place": "CT"
+  },
+  {
    "cik": 217346,
    "ticker": "TXT",
    "name": "Textron",
    "city": "PROVIDENCE",
    "state": "RI",
    "place": "RI"
+  },
+  {
+   "cik": 275880,
+   "ticker": "PSN",
+   "name": "PARSONS CORP",
+   "city": "CENTREVILLE",
+   "state": "VA",
+   "place": "VA"
   },
   {
    "cik": 277135,
@@ -1036,6 +1716,14 @@
    "place": "MI"
   },
   {
+   "cik": 313143,
+   "ticker": "HAE",
+   "name": "HAEMONETICS CORP",
+   "city": "BOSTON",
+   "state": "MA",
+   "place": "MA"
+  },
+  {
    "cik": 313616,
    "ticker": "DHR",
    "name": "Danaher Corporation",
@@ -1060,6 +1748,14 @@
    "place": "IL"
   },
   {
+   "cik": 315213,
+   "ticker": "RHI",
+   "name": "ROBERT HALF INC.",
+   "city": "MENLO PARK",
+   "state": "CA",
+   "place": "CA"
+  },
+  {
    "cik": 315293,
    "ticker": "AON",
    "name": "Aon plc",
@@ -1068,12 +1764,28 @@
    "place": "Ireland"
   },
   {
+   "cik": 315852,
+   "ticker": "RRC",
+   "name": "RANGE RESOURCES CORP",
+   "city": "FT WORTH",
+   "state": "TX",
+   "place": "TX"
+  },
+  {
    "cik": 316709,
    "ticker": "SCHW",
    "name": "Charles Schwab Corporation",
    "city": "WESTLAKE",
    "state": "TX",
    "place": "TX"
+  },
+  {
+   "cik": 317540,
+   "ticker": "COKE",
+   "name": "Coca-Cola Consolidated, Inc.",
+   "city": "CHARLOTTE",
+   "state": "NC",
+   "place": "NC"
   },
   {
    "cik": 318154,
@@ -1116,6 +1828,14 @@
    "place": "TX"
   },
   {
+   "cik": 350894,
+   "ticker": "SEIC",
+   "name": "SEI INVESTMENTS CO",
+   "city": "OAKS",
+   "state": "PA",
+   "place": "PA"
+  },
+  {
    "cik": 352541,
    "ticker": "LNT",
    "name": "Alliant Energy",
@@ -1140,6 +1860,14 @@
    "place": "IL"
   },
   {
+   "cik": 354707,
+   "ticker": "HE",
+   "name": "HAWAIIAN ELECTRIC INDUSTRIES INC",
+   "city": "HONOLULU",
+   "state": "HI",
+   "place": "HI"
+  },
+  {
    "cik": 354950,
    "ticker": "HD",
    "name": "The Home Depot",
@@ -1148,12 +1876,36 @@
    "place": "GA"
   },
   {
+   "cik": 355811,
+   "ticker": "GNTX",
+   "name": "GENTEX CORP",
+   "city": "ZEELAND",
+   "state": "MI",
+   "place": "MI"
+  },
+  {
+   "cik": 701985,
+   "ticker": "BBWI",
+   "name": "Bath & Body Works, Inc.",
+   "city": "COLUMBUS",
+   "state": "OH",
+   "place": "OH"
+  },
+  {
    "cik": 702165,
    "ticker": "NSC",
    "name": "Norfolk Southern",
    "city": "ATLANTA",
    "state": "GA",
    "place": "GA"
+  },
+  {
+   "cik": 704532,
+   "ticker": "ONTO",
+   "name": "ONTO INNOVATION INC.",
+   "city": "WILMINGTON",
+   "state": "MA",
+   "place": "MA"
   },
   {
    "cik": 707549,
@@ -1188,6 +1940,30 @@
    "place": "VA"
   },
   {
+   "cik": 717423,
+   "ticker": "MUR",
+   "name": "MURPHY OIL CORP",
+   "city": "HOUSTON",
+   "state": "TX",
+   "place": "TX"
+  },
+  {
+   "cik": 717605,
+   "ticker": "HXL",
+   "name": "HEXCEL CORP",
+   "city": "STAMFORD",
+   "state": "CT",
+   "place": "CT"
+  },
+  {
+   "cik": 719413,
+   "ticker": "HL",
+   "name": "HECLA MINING CO",
+   "city": "COEUR D'ALENE",
+   "state": "ID",
+   "place": "ID"
+  },
+  {
    "cik": 719955,
    "ticker": "WSM",
    "name": "Williams-Sonoma, Inc.",
@@ -1202,6 +1978,14 @@
    "city": "ST PETERSBURG",
    "state": "FL",
    "place": "FL"
+  },
+  {
+   "cik": 720672,
+   "ticker": "SF",
+   "name": "STIFEL FINANCIAL CORP",
+   "city": "ST. LOUIS",
+   "state": "MO",
+   "place": "MO"
   },
   {
    "cik": 721371,
@@ -1260,6 +2044,22 @@
    "place": "AR"
   },
   {
+   "cik": 730263,
+   "ticker": "THO",
+   "name": "THOR INDUSTRIES INC",
+   "city": "ELKHART",
+   "state": "IN",
+   "place": "IN"
+  },
+  {
+   "cik": 730272,
+   "ticker": "RGEN",
+   "name": "REPLIGEN CORP",
+   "city": "WALTHAM",
+   "state": "MA",
+   "place": "MA"
+  },
+  {
    "cik": 731766,
    "ticker": "UNH",
    "name": "UnitedHealth Group",
@@ -1290,6 +2090,14 @@
    "city": "DALLAS",
    "state": "TX",
    "place": "TX"
+  },
+  {
+   "cik": 737758,
+   "ticker": "TTC",
+   "name": "TORO CO",
+   "city": "BLOOMINGTON",
+   "state": "MN",
+   "place": "MN"
   },
   {
    "cik": 740260,
@@ -1324,6 +2132,22 @@
    "place": "CT"
   },
   {
+   "cik": 751364,
+   "ticker": "NNN",
+   "name": "NNN REIT, INC.",
+   "city": "ORLANDO",
+   "state": "FL",
+   "place": "FL"
+  },
+  {
+   "cik": 751978,
+   "ticker": "VICR",
+   "name": "VICOR CORP",
+   "city": "ANDOVER",
+   "state": "MA",
+   "place": "MA"
+  },
+  {
    "cik": 753308,
    "ticker": "NEE",
    "name": "NextEra Energy",
@@ -1338,6 +2162,30 @@
    "city": "PROVIDENCE",
    "state": "RI",
    "place": "RI"
+  },
+  {
+   "cik": 763901,
+   "ticker": "BPOP",
+   "name": "POPULAR, INC.",
+   "city": "HATO REY",
+   "state": "PR",
+   "place": "PR"
+  },
+  {
+   "cik": 764038,
+   "ticker": "SSB",
+   "name": "SouthState Bank Corp",
+   "city": "WINTER HAVEN",
+   "state": "FL",
+   "place": "FL"
+  },
+  {
+   "cik": 764065,
+   "ticker": "CLF",
+   "name": "CLEVELAND-CLIFFS INC.",
+   "city": "CLEVELAND",
+   "state": "OH",
+   "place": "OH"
   },
   {
    "cik": 764180,
@@ -1372,6 +2220,22 @@
    "place": "CO"
   },
   {
+   "cik": 766421,
+   "ticker": "ALK",
+   "name": "ALASKA AIR GROUP, INC.",
+   "city": "SEATTLE",
+   "state": "WA",
+   "place": "WA"
+  },
+  {
+   "cik": 766704,
+   "ticker": "WELL",
+   "name": "Welltower",
+   "city": "TOLEDO",
+   "state": "OH",
+   "place": "OH"
+  },
+  {
    "cik": 769397,
    "ticker": "ADSK",
    "name": "Autodesk",
@@ -1380,12 +2244,36 @@
    "place": "CA"
   },
   {
+   "cik": 769520,
+   "ticker": "MIDD",
+   "name": "MIDDLEBY Corp",
+   "city": "ELGIN",
+   "state": "IL",
+   "place": "IL"
+  },
+  {
+   "cik": 772406,
+   "ticker": "CRUS",
+   "name": "CIRRUS LOGIC, INC.",
+   "city": "AUSTIN",
+   "state": "TX",
+   "place": "TX"
+  },
+  {
    "cik": 773840,
    "ticker": "HON",
    "name": "Honeywell Technologies",
    "city": "CHARLOTTE",
    "state": "NC",
    "place": "NC"
+  },
+  {
+   "cik": 775158,
+   "ticker": "OSK",
+   "name": "OSHKOSH CORP",
+   "city": "OSHKOSH",
+   "state": "WI",
+   "place": "WI"
   },
   {
    "cik": 779152,
@@ -1402,6 +2290,14 @@
    "city": "MILWAUKEE",
    "state": "WI",
    "place": "WI"
+  },
+  {
+   "cik": 785161,
+   "ticker": "EHC",
+   "name": "Encompass Health Corp",
+   "city": "BIRMINGHAM",
+   "state": "AL",
+   "place": "AL"
   },
   {
    "cik": 788784,
@@ -1428,6 +2324,54 @@
    "place": "NV"
   },
   {
+   "cik": 790051,
+   "ticker": "CSL",
+   "name": "CARLISLE COMPANIES INC",
+   "city": "SCOTTSDALE",
+   "state": "AZ",
+   "place": "AZ"
+  },
+  {
+   "cik": 790816,
+   "ticker": "BDN",
+   "name": "BRANDYWINE REALTY TRUST",
+   "city": "PHILADELPHIA",
+   "state": "PA",
+   "place": "PA"
+  },
+  {
+   "cik": 793952,
+   "ticker": "HOG",
+   "name": "HARLEY-DAVIDSON, INC.",
+   "city": "MILWAUKEE",
+   "state": "WI",
+   "place": "WI"
+  },
+  {
+   "cik": 794170,
+   "ticker": "TOL",
+   "name": "Toll Brothers, Inc.",
+   "city": "FORT WASHINGTON",
+   "state": "PA",
+   "place": "PA"
+  },
+  {
+   "cik": 794367,
+   "ticker": "M",
+   "name": "Macy's, Inc.",
+   "city": "NEW YORK",
+   "state": "NY",
+   "place": "NY"
+  },
+  {
+   "cik": 795403,
+   "ticker": "WTS",
+   "name": "WATTS WATER TECHNOLOGIES INC",
+   "city": "NORTH ANDOVER",
+   "state": "MA",
+   "place": "MA"
+  },
+  {
    "cik": 796343,
    "ticker": "ADBE",
    "name": "Adobe Inc.",
@@ -1442,6 +2386,14 @@
    "city": "HOUSTON",
    "state": "TX",
    "place": "TX"
+  },
+  {
+   "cik": 797721,
+   "ticker": "VSAT",
+   "name": "VIASAT INC",
+   "city": "CARLSBAD",
+   "state": "CA",
+   "place": "CA"
   },
   {
    "cik": 798354,
@@ -1468,12 +2420,28 @@
    "place": "MI"
   },
   {
+   "cik": 812011,
+   "ticker": "MTN",
+   "name": "VAIL RESORTS INC",
+   "city": "BROOMFIELD",
+   "state": "CO",
+   "place": "CO"
+  },
+  {
    "cik": 813672,
    "ticker": "CDNS",
    "name": "Cadence Design Systems",
    "city": "SAN JOSE",
    "state": "CA",
    "place": "CA"
+  },
+  {
+   "cik": 814453,
+   "ticker": "NWL",
+   "name": "NEWELL BRANDS INC.",
+   "city": "ATLANTA",
+   "state": "GA",
+   "place": "GA"
   },
   {
    "cik": 814547,
@@ -1500,6 +2468,22 @@
    "place": "MN"
   },
   {
+   "cik": 816761,
+   "ticker": "TDC",
+   "name": "TERADATA CORP",
+   "city": "SAN DIEGO",
+   "state": "CA",
+   "place": "CA"
+  },
+  {
+   "cik": 818479,
+   "ticker": "XRAY",
+   "name": "DENTSPLY SIRONA Inc.",
+   "city": "CHARLOTTE",
+   "state": "NC",
+   "place": "NC"
+  },
+  {
    "cik": 820027,
    "ticker": "AMP",
    "name": "Ameriprise Financial",
@@ -1524,6 +2508,14 @@
    "place": "PA"
   },
   {
+   "cik": 821130,
+   "ticker": "AD",
+   "name": "ARRAY DIGITAL INFRASTRUCTURE, INC.",
+   "city": "CHICAGO",
+   "state": "IL",
+   "place": "IL"
+  },
+  {
    "cik": 821189,
    "ticker": "EOG",
    "name": "EOG Resources",
@@ -1540,12 +2532,36 @@
    "place": "GA"
   },
   {
+   "cik": 822818,
+   "ticker": "CLH",
+   "name": "CLEAN HARBORS INC",
+   "city": "NORWELL",
+   "state": "MA",
+   "place": "MA"
+  },
+  {
    "cik": 823768,
    "ticker": "WM",
    "name": "Waste Management",
    "city": "HOUSTON",
    "state": "TX",
    "place": "TX"
+  },
+  {
+   "cik": 824142,
+   "ticker": "AAON",
+   "name": "AAON, INC.",
+   "city": "TULSA",
+   "state": "OK",
+   "place": "OK"
+  },
+  {
+   "cik": 825542,
+   "ticker": "SMG",
+   "name": "SCOTTS MIRACLE-GRO CO",
+   "city": "MARYSVILLE",
+   "state": "OH",
+   "place": "OH"
   },
   {
    "cik": 827052,
@@ -1588,6 +2604,14 @@
    "place": "AZ"
   },
   {
+   "cik": 831641,
+   "ticker": "TTEK",
+   "name": "TETRA TECH INC",
+   "city": "PASADENA",
+   "state": "CA",
+   "place": "CA"
+  },
+  {
    "cik": 832101,
    "ticker": "IEX",
    "name": "IDEX Corporation",
@@ -1612,6 +2636,14 @@
    "place": "MN"
   },
   {
+   "cik": 842162,
+   "ticker": "LEA",
+   "name": "LEAR CORP",
+   "city": "SOUTHFIELD",
+   "state": "MI",
+   "place": "MI"
+  },
+  {
    "cik": 849395,
    "ticker": "CRH",
    "name": "CRH plc",
@@ -1626,6 +2658,46 @@
    "city": "TEMPE",
    "state": "AZ",
    "place": "AZ"
+  },
+  {
+   "cik": 849869,
+   "ticker": "SLGN",
+   "name": "SILGAN HOLDINGS INC",
+   "city": "NORWALK",
+   "state": "CT",
+   "place": "CT"
+  },
+  {
+   "cik": 851205,
+   "ticker": "CGNX",
+   "name": "COGNEX CORP",
+   "city": "NATICK",
+   "state": "MA",
+   "place": "MA"
+  },
+  {
+   "cik": 851968,
+   "ticker": "MHK",
+   "name": "MOHAWK INDUSTRIES INC",
+   "city": "CALHOUN",
+   "state": "GA",
+   "place": "GA"
+  },
+  {
+   "cik": 853816,
+   "ticker": "LSTR",
+   "name": "LANDSTAR SYSTEM INC",
+   "city": "JACKSONVILLE",
+   "state": "FL",
+   "place": "FL"
+  },
+  {
+   "cik": 855658,
+   "ticker": "LSCC",
+   "name": "LATTICE SEMICONDUCTOR CORP",
+   "city": "HILLSBORO",
+   "state": "OR",
+   "place": "OR"
   },
   {
    "cik": 857005,
@@ -1644,6 +2716,14 @@
    "place": "CA"
   },
   {
+   "cik": 860546,
+   "ticker": "CDP",
+   "name": "COPT DEFENSE PROPERTIES",
+   "city": "COLUMBIA",
+   "state": "MD",
+   "place": "MD"
+  },
+  {
    "cik": 860730,
    "ticker": "HCA",
    "name": "HCA Healthcare",
@@ -1658,6 +2738,14 @@
    "city": "PLANO",
    "state": "TX",
    "place": "TX"
+  },
+  {
+   "cik": 861884,
+   "ticker": "RS",
+   "name": "RELIANCE, INC.",
+   "city": "PHOENIX",
+   "state": "AZ",
+   "place": "AZ"
   },
   {
    "cik": 864749,
@@ -1676,6 +2764,14 @@
    "place": "CA"
   },
   {
+   "cik": 866291,
+   "ticker": "ALGM",
+   "name": "ALLEGRO MICROSYSTEMS, INC.",
+   "city": "MANCHESTER",
+   "state": "NH",
+   "place": "NH"
+  },
+  {
    "cik": 866374,
    "ticker": "FLEX",
    "name": "Flex Ltd.",
@@ -1692,12 +2788,28 @@
    "place": "TN"
   },
   {
+   "cik": 871763,
+   "ticker": "MAN",
+   "name": "ManpowerGroup Inc.",
+   "city": "MILWAUKEE",
+   "state": "WI",
+   "place": "WI"
+  },
+  {
    "cik": 872589,
    "ticker": "REGN",
    "name": "Regeneron Pharmaceuticals",
    "city": "TARRYTOWN",
    "state": "NY",
    "place": "NY"
+  },
+  {
+   "cik": 873303,
+   "ticker": "SRPT",
+   "name": "Sarepta Therapeutics, Inc.",
+   "city": "CAMBRIDGE",
+   "state": "MA",
+   "place": "MA"
   },
   {
    "cik": 874716,
@@ -1740,6 +2852,22 @@
    "place": "MA"
   },
   {
+   "cik": 875357,
+   "ticker": "BOKF",
+   "name": "BOK FINANCIAL CORP",
+   "city": "TULSA",
+   "state": "OK",
+   "place": "OK"
+  },
+  {
+   "cik": 876437,
+   "ticker": "MTG",
+   "name": "MGIC INVESTMENT CORP",
+   "city": "MILWAUKEE",
+   "state": "WI",
+   "place": "WI"
+  },
+  {
    "cik": 877212,
    "ticker": "ZBRA",
    "name": "Zebra Technologies",
@@ -1770,6 +2898,22 @@
    "city": "WILMINGTON",
    "state": "DE",
    "place": "DE"
+  },
+  {
+   "cik": 879407,
+   "ticker": "ARWR",
+   "name": "ARROWHEAD PHARMACEUTICALS, INC.",
+   "city": "PASADENA",
+   "state": "CA",
+   "place": "CA"
+  },
+  {
+   "cik": 880266,
+   "ticker": "AGCO",
+   "name": "AGCO CORP",
+   "city": "DULUTH",
+   "state": "GA",
+   "place": "GA"
   },
   {
    "cik": 882095,
@@ -1804,12 +2948,44 @@
    "place": "CA"
   },
   {
+   "cik": 883984,
+   "ticker": "ICUI",
+   "name": "ICU MEDICAL INC",
+   "city": "SAN CLEMENTE",
+   "state": "CA",
+   "place": "CA"
+  },
+  {
+   "cik": 884614,
+   "ticker": "UGI",
+   "name": "UGI CORP",
+   "city": "KING OF PRUSSIA",
+   "state": "PA",
+   "place": "PA"
+  },
+  {
    "cik": 884887,
    "ticker": "RCL",
    "name": "Royal Caribbean Group",
    "city": "MIAMI",
    "state": "FL",
    "place": "FL"
+  },
+  {
+   "cik": 885550,
+   "ticker": "CACC",
+   "name": "CREDIT ACCEPTANCE CORP",
+   "city": "SOUTHFIELD",
+   "state": "MI",
+   "place": "MI"
+  },
+  {
+   "cik": 885639,
+   "ticker": "KSS",
+   "name": "KOHLS Corp",
+   "city": "MENOMONEE FALLS",
+   "state": "WI",
+   "place": "WI"
   },
   {
    "cik": 885725,
@@ -1828,12 +3004,76 @@
    "place": "NY"
   },
   {
+   "cik": 887343,
+   "ticker": "COLB",
+   "name": "COLUMBIA BANKING SYSTEM, INC.",
+   "city": "TACOMA",
+   "state": "WA",
+   "place": "WA"
+  },
+  {
+   "cik": 887936,
+   "ticker": "FCN",
+   "name": "FTI CONSULTING, INC",
+   "city": "WASHINGTON",
+   "state": "DC",
+   "place": "DC"
+  },
+  {
+   "cik": 888491,
+   "ticker": "OHI",
+   "name": "OMEGA HEALTHCARE INVESTORS INC",
+   "city": "HUNT VALLEY",
+   "state": "MD",
+   "place": "MD"
+  },
+  {
+   "cik": 889331,
+   "ticker": "LFUS",
+   "name": "LITTELFUSE INC",
+   "city": "ROSEMONT",
+   "state": "IL",
+   "place": "IL"
+  },
+  {
+   "cik": 889900,
+   "ticker": "PTEN",
+   "name": "PATTERSON UTI ENERGY INC",
+   "city": "HOUSTON",
+   "state": "TX",
+   "place": "TX"
+  },
+  {
+   "cik": 891103,
+   "ticker": "MTCH",
+   "name": "Match Group, Inc.",
+   "city": "DALLAS",
+   "state": "TX",
+   "place": "TX"
+  },
+  {
    "cik": 895126,
    "ticker": "EXE",
    "name": "Expand Energy",
    "city": "SPRING",
    "state": "TX",
    "place": "TX"
+  },
+  {
+   "cik": 895417,
+   "ticker": "ELS",
+   "name": "EQUITY LIFESTYLE PROPERTIES INC",
+   "city": "CHICAGO",
+   "state": "IL",
+   "place": "IL"
+  },
+  {
+   "cik": 895419,
+   "ticker": "WOLF",
+   "name": "WOLFSPEED, INC.",
+   "city": "DURHAM",
+   "state": "NC",
+   "place": "NC"
   },
   {
    "cik": 895421,
@@ -1852,6 +3092,14 @@
    "place": "Switzerland"
   },
   {
+   "cik": 896622,
+   "ticker": "ATR",
+   "name": "APTARGROUP, INC.",
+   "city": "CRYSTAL LAKE",
+   "state": "IL",
+   "place": "IL"
+  },
+  {
    "cik": 896878,
    "ticker": "INTU",
    "name": "Intuit",
@@ -1860,10 +3108,26 @@
    "place": "CA"
   },
   {
+   "cik": 897723,
+   "ticker": "SANM",
+   "name": "SANMINA CORP",
+   "city": "SAN JOSE",
+   "state": "CA",
+   "place": "CA"
+  },
+  {
    "cik": 898173,
    "ticker": "ORLY",
    "name": "O'Reilly Automotive",
    "city": "SPRINGFIELD",
+   "state": "MO",
+   "place": "MO"
+  },
+  {
+   "cik": 898174,
+   "ticker": "RGA",
+   "name": "REINSURANCE GROUP OF AMERICA INC",
+   "city": "CHESTERFIELD",
    "state": "MO",
    "place": "MO"
   },
@@ -1882,6 +3146,14 @@
    "city": "NORTHBROOK",
    "state": "IL",
    "place": "IL"
+  },
+  {
+   "cik": 899689,
+   "ticker": "VNO",
+   "name": "VORNADO REALTY TRUST",
+   "city": "NEW YORK",
+   "state": "NY",
+   "place": "NY"
   },
   {
    "cik": 900075,
@@ -1916,12 +3188,52 @@
    "place": "TX"
   },
   {
+   "cik": 906553,
+   "ticker": "BYD",
+   "name": "BOYD GAMING CORP",
+   "city": "LAS VEGAS",
+   "state": "NV",
+   "place": "NV"
+  },
+  {
+   "cik": 906709,
+   "ticker": "NKTR",
+   "name": "NEKTAR THERAPEUTICS",
+   "city": "SAN FRANCISCO",
+   "state": "CA",
+   "place": "CA"
+  },
+  {
+   "cik": 908255,
+   "ticker": "BWA",
+   "name": "BORGWARNER INC",
+   "city": "AUBURN HILLS",
+   "state": "MI",
+   "place": "MI"
+  },
+  {
+   "cik": 908937,
+   "ticker": "SIRI",
+   "name": "SIRIUS XM HOLDINGS INC.",
+   "city": "NEW YORK",
+   "state": "NY",
+   "place": "NY"
+  },
+  {
    "cik": 909832,
    "ticker": "COST",
    "name": "Costco",
    "city": "ISSAQUAH",
    "state": "WA",
    "place": "WA"
+  },
+  {
+   "cik": 910406,
+   "ticker": "HAIN",
+   "name": "HAIN CELESTIAL GROUP INC",
+   "city": "HOBOKEN",
+   "state": "NJ",
+   "place": "NJ"
   },
   {
    "cik": 910521,
@@ -1940,6 +3252,30 @@
    "place": "FL"
   },
   {
+   "cik": 912093,
+   "ticker": "VIAV",
+   "name": "VIAVI SOLUTIONS INC.",
+   "city": "CHANDLER",
+   "state": "AZ",
+   "place": "AZ"
+  },
+  {
+   "cik": 912242,
+   "ticker": "MAC",
+   "name": "MACERICH CO",
+   "city": "SANTA MONICA",
+   "state": "CA",
+   "place": "CA"
+  },
+  {
+   "cik": 912593,
+   "ticker": "SUI",
+   "name": "SUN COMMUNITIES INC",
+   "city": "SOUTHFIELD",
+   "state": "MI",
+   "place": "MI"
+  },
+  {
    "cik": 912595,
    "ticker": "MAA",
    "name": "Mid-America Apartment Communities",
@@ -1948,12 +3284,28 @@
    "place": "TN"
   },
   {
+   "cik": 912615,
+   "ticker": "URBN",
+   "name": "URBAN OUTFITTERS INC",
+   "city": "PHILADELPHIA",
+   "state": "PA",
+   "place": "PA"
+  },
+  {
    "cik": 914208,
    "ticker": "IVZ",
    "name": "Invesco",
    "city": "ATLANTA",
    "state": "GA",
    "place": "GA"
+  },
+  {
+   "cik": 915389,
+   "ticker": "EMN",
+   "name": "EASTMAN CHEMICAL CO",
+   "city": "KINGSPORT",
+   "state": "TN",
+   "place": "TN"
   },
   {
    "cik": 915913,
@@ -1980,12 +3332,52 @@
    "place": "TN"
   },
   {
+   "cik": 916540,
+   "ticker": "DAR",
+   "name": "DARLING INGREDIENTS INC.",
+   "city": "IRVING",
+   "state": "TX",
+   "place": "TX"
+  },
+  {
+   "cik": 917251,
+   "ticker": "ADC",
+   "name": "AGREE REALTY CORP",
+   "city": "ROYAL OAK",
+   "state": "MI",
+   "place": "MI"
+  },
+  {
+   "cik": 917520,
+   "ticker": "IART",
+   "name": "INTEGRA LIFESCIENCES HOLDINGS CORP",
+   "city": "PRINCETON",
+   "state": "NJ",
+   "place": "NJ"
+  },
+  {
+   "cik": 918646,
+   "ticker": "EXP",
+   "name": "EAGLE MATERIALS INC",
+   "city": "DALLAS",
+   "state": "TX",
+   "place": "TX"
+  },
+  {
    "cik": 920148,
    "ticker": "LH",
    "name": "Labcorp",
    "city": "BURLINGTON",
    "state": "NC",
    "place": "NC"
+  },
+  {
+   "cik": 920371,
+   "ticker": "SSD",
+   "name": "Simpson Manufacturing Co., Inc.",
+   "city": "PLEASANTON",
+   "state": "CA",
+   "place": "CA"
   },
   {
    "cik": 920522,
@@ -2004,6 +3396,38 @@
    "place": "FL"
   },
   {
+   "cik": 921082,
+   "ticker": "HIW",
+   "name": "HIGHWOODS PROPERTIES, INC.",
+   "city": "RALEIGH",
+   "state": "NC",
+   "place": "NC"
+  },
+  {
+   "cik": 921638,
+   "ticker": "SSRM",
+   "name": "SSR MINING INC.",
+   "city": "DENVER",
+   "state": "CO",
+   "place": "CO"
+  },
+  {
+   "cik": 921738,
+   "ticker": "PENN",
+   "name": "PENN Entertainment, Inc.",
+   "city": "WYOMISSING",
+   "state": "PA",
+   "place": "PA"
+  },
+  {
+   "cik": 921825,
+   "ticker": "FR",
+   "name": "FIRST INDUSTRIAL REALTY TRUST INC",
+   "city": "CHICAGO",
+   "state": "IL",
+   "place": "IL"
+  },
+  {
    "cik": 922224,
    "ticker": "PPL",
    "name": "PPL Corporation",
@@ -2018,6 +3442,30 @@
    "city": "ERIE",
    "state": "PA",
    "place": "PA"
+  },
+  {
+   "cik": 922864,
+   "ticker": "AIV",
+   "name": "APARTMENT INVESTMENT & MANAGEMENT CO",
+   "city": "DENVER",
+   "state": "CO",
+   "place": "CO"
+  },
+  {
+   "cik": 924805,
+   "ticker": "FRHC",
+   "name": "Freedom Holding Corp.",
+   "city": "NEW YORK, NY",
+   "state": "NY",
+   "place": "NY"
+  },
+  {
+   "cik": 927003,
+   "ticker": "AEIS",
+   "name": "ADVANCED ENERGY INDUSTRIES INC",
+   "city": "DENVER",
+   "state": "CO",
+   "place": "CO"
   },
   {
    "cik": 927066,
@@ -2042,6 +3490,46 @@
    "city": "IRVING",
    "state": "TX",
    "place": "TX"
+  },
+  {
+   "cik": 929008,
+   "ticker": "WCC",
+   "name": "WESCO INTERNATIONAL INC",
+   "city": "PITTSBURGH",
+   "state": "PA",
+   "place": "PA"
+  },
+  {
+   "cik": 929351,
+   "ticker": "STRZ",
+   "name": "STARZ ENTERTAINMENT CORP",
+   "city": "SANTA MONICA",
+   "state": "CA",
+   "place": "CA"
+  },
+  {
+   "cik": 931015,
+   "ticker": "PII",
+   "name": "Polaris Inc.",
+   "city": "MEDINA",
+   "state": "MN",
+   "place": "MN"
+  },
+  {
+   "cik": 931148,
+   "ticker": "EAF",
+   "name": "GRAFTECH INTERNATIONAL LTD",
+   "city": "BROOKLYN HEIGHTS",
+   "state": "OH",
+   "place": "OH"
+  },
+  {
+   "cik": 933974,
+   "ticker": "AZTA",
+   "name": "Azenta, Inc.",
+   "city": "BURLINGTON",
+   "state": "MA",
+   "place": "MA"
   },
   {
    "cik": 935703,
@@ -2100,6 +3588,22 @@
    "place": "CA"
   },
   {
+   "cik": 944695,
+   "ticker": "THG",
+   "name": "HANOVER INSURANCE GROUP, INC.",
+   "city": "WORCESTER",
+   "state": "MA",
+   "place": "MA"
+  },
+  {
+   "cik": 945841,
+   "ticker": "POOL",
+   "name": "POOL CORP",
+   "city": "COVINGTON",
+   "state": "LA",
+   "place": "LA"
+  },
+  {
    "cik": 946581,
    "ticker": "TTWO",
    "name": "Take-Two Interactive",
@@ -2114,6 +3618,14 @@
    "city": "PEMBROKE",
    "state": "D0",
    "place": "Bermuda"
+  },
+  {
+   "cik": 949870,
+   "ticker": "SAM",
+   "name": "BOSTON BEER CO INC",
+   "city": "BOSTON",
+   "state": "MA",
+   "place": "MA"
   },
   {
    "cik": 1000228,
@@ -2140,6 +3652,14 @@
    "place": "NY"
   },
   {
+   "cik": 1001838,
+   "ticker": "SCCO",
+   "name": "SOUTHERN COPPER CORP/",
+   "city": "PHOENIX",
+   "state": "AZ",
+   "place": "AZ"
+  },
+  {
    "cik": 1002047,
    "ticker": "NTAP",
    "name": "NetApp",
@@ -2156,6 +3676,22 @@
    "place": "MO"
   },
   {
+   "cik": 1003078,
+   "ticker": "MSM",
+   "name": "MSC INDUSTRIAL DIRECT CO INC",
+   "city": "MELVILLE",
+   "state": "NY",
+   "place": "NY"
+  },
+  {
+   "cik": 1004434,
+   "ticker": "AMG",
+   "name": "AFFILIATED MANAGERS GROUP, INC.",
+   "city": "JUPITER",
+   "state": "FL",
+   "place": "FL"
+  },
+  {
    "cik": 1004980,
    "ticker": "PCG",
    "name": "PG&E Corporation",
@@ -2164,12 +3700,28 @@
    "place": "CA"
   },
   {
+   "cik": 1005284,
+   "ticker": "OLED",
+   "name": "UNIVERSAL DISPLAY CORP \\PA\\",
+   "city": "EWING",
+   "state": "NJ",
+   "place": "NJ"
+  },
+  {
    "cik": 1013237,
    "ticker": "FDS",
    "name": "FactSet",
    "city": "NORWALK",
    "state": "CT",
    "place": "CT"
+  },
+  {
+   "cik": 1013857,
+   "ticker": "PEGA",
+   "name": "PEGASYSTEMS INC",
+   "city": "WALTHAM",
+   "state": "MA",
+   "place": "MA"
   },
   {
    "cik": 1013871,
@@ -2196,12 +3748,44 @@
    "place": "WA"
   },
   {
+   "cik": 1019849,
+   "ticker": "PAG",
+   "name": "PENSKE AUTOMOTIVE GROUP, INC.",
+   "city": "BLOOMFIELD HILLS",
+   "state": "MI",
+   "place": "MI"
+  },
+  {
    "cik": 1020569,
    "ticker": "IRM",
    "name": "Iron Mountain",
    "city": "PORTSMOUTH",
    "state": "NH",
    "place": "NH"
+  },
+  {
+   "cik": 1021561,
+   "ticker": "NUS",
+   "name": "NU SKIN ENTERPRISES, INC.",
+   "city": "PROVO",
+   "state": "UT",
+   "place": "UT"
+  },
+  {
+   "cik": 1021635,
+   "ticker": "OGE",
+   "name": "OGE ENERGY CORP.",
+   "city": "OKLAHOMA CITY",
+   "state": "OK",
+   "place": "OK"
+  },
+  {
+   "cik": 1021860,
+   "ticker": "NOV",
+   "name": "NOV Inc.",
+   "city": "HOUSTON",
+   "state": "TX",
+   "place": "TX"
   },
   {
    "cik": 1022079,
@@ -2220,12 +3804,52 @@
    "place": "IN"
   },
   {
+   "cik": 1023128,
+   "ticker": "LAD",
+   "name": "LITHIA MOTORS INC",
+   "city": "MEDFORD",
+   "state": "OR",
+   "place": "OR"
+  },
+  {
+   "cik": 1024305,
+   "ticker": "COTY",
+   "name": "COTY INC.",
+   "city": "NEW YORK",
+   "state": "NY",
+   "place": "NY"
+  },
+  {
    "cik": 1024478,
    "ticker": "ROK",
    "name": "Rockwell Automation",
    "city": "MILWAUKEE",
    "state": "WI",
    "place": "WI"
+  },
+  {
+   "cik": 1025378,
+   "ticker": "WPC",
+   "name": "W. P. Carey Inc.",
+   "city": "NEW YORK",
+   "state": "NY",
+   "place": "NY"
+  },
+  {
+   "cik": 1025996,
+   "ticker": "KRC",
+   "name": "KILROY REALTY CORP",
+   "city": "LOS ANGELES",
+   "state": "CA",
+   "place": "CA"
+  },
+  {
+   "cik": 1029199,
+   "ticker": "EEFT",
+   "name": "EURONET WORLDWIDE, INC.",
+   "city": "LEAWOOD",
+   "state": "KS",
+   "place": "KS"
   },
   {
    "cik": 1031296,
@@ -2316,12 +3940,28 @@
    "place": "PA"
   },
   {
+   "cik": 1037976,
+   "ticker": "JLL",
+   "name": "JONES LANG LASALLE INC",
+   "city": "CHICAGO",
+   "state": "IL",
+   "place": "IL"
+  },
+  {
    "cik": 1039684,
    "ticker": "OKE",
    "name": "Oneok",
    "city": "TULSA",
    "state": "OK",
    "place": "OK"
+  },
+  {
+   "cik": 1040971,
+   "ticker": "SLG",
+   "name": "SL GREEN REALTY CORP",
+   "city": "NEW YORK",
+   "state": "NY",
+   "place": "NY"
   },
   {
    "cik": 1041061,
@@ -2332,12 +3972,36 @@
    "place": "KY"
   },
   {
+   "cik": 1042046,
+   "ticker": "AFG",
+   "name": "AMERICAN FINANCIAL GROUP INC",
+   "city": "CINCINNATI",
+   "state": "OH",
+   "place": "OH"
+  },
+  {
+   "cik": 1043219,
+   "ticker": "NLY",
+   "name": "ANNALY CAPITAL MANAGEMENT INC",
+   "city": "NEW YORK",
+   "state": "NY",
+   "place": "NY"
+  },
+  {
    "cik": 1043277,
    "ticker": "CHRW",
    "name": "C.H. Robinson",
    "city": "EDEN PRAIRIE",
    "state": "MN",
    "place": "MN"
+  },
+  {
+   "cik": 1045450,
+   "ticker": "EPR",
+   "name": "EPR PROPERTIES",
+   "city": "KANSAS CITY",
+   "state": "MO",
+   "place": "MO"
   },
   {
    "cik": 1045609,
@@ -2356,6 +4020,38 @@
    "place": "CA"
   },
   {
+   "cik": 1046102,
+   "ticker": "RBA",
+   "name": "RB GLOBAL INC.",
+   "city": "BURNABY",
+   "state": null,
+   "place": null
+  },
+  {
+   "cik": 1046257,
+   "ticker": "INGR",
+   "name": "Ingredion Inc",
+   "city": "WESTCHESTER",
+   "state": "IL",
+   "place": "IL"
+  },
+  {
+   "cik": 1046311,
+   "ticker": "CHH",
+   "name": "CHOICE HOTELS INTERNATIONAL INC",
+   "city": "NORTH BETHESDA",
+   "state": "MD",
+   "place": "MD"
+  },
+  {
+   "cik": 1047127,
+   "ticker": "AMKR",
+   "name": "AMKOR TECHNOLOGY, INC.",
+   "city": "TEMPE",
+   "state": "AZ",
+   "place": "AZ"
+  },
+  {
    "cik": 1047862,
    "ticker": "ED",
    "name": "Consolidated Edison",
@@ -2364,12 +4060,28 @@
    "place": "NY"
   },
   {
+   "cik": 1048268,
+   "ticker": "IESC",
+   "name": "IES Holdings, Inc.",
+   "city": "HOUSTON",
+   "state": "TX",
+   "place": "TX"
+  },
+  {
    "cik": 1048286,
    "ticker": "MAR",
    "name": "Marriott International",
    "city": "BETHESDA",
    "state": "MD",
    "place": "MD"
+  },
+  {
+   "cik": 1048477,
+   "ticker": "BMRN",
+   "name": "BIOMARIN PHARMACEUTICAL INC",
+   "city": "NOVATO",
+   "state": "CA",
+   "place": "CA"
   },
   {
    "cik": 1048695,
@@ -2388,6 +4100,30 @@
    "place": "TN"
   },
   {
+   "cik": 1049502,
+   "ticker": "MKSI",
+   "name": "MKS INC",
+   "city": "ANDOVER",
+   "state": "MA",
+   "place": "MA"
+  },
+  {
+   "cik": 1049521,
+   "ticker": "MRCY",
+   "name": "MERCURY SYSTEMS INC",
+   "city": "ANDOVER",
+   "state": "MA",
+   "place": "MA"
+  },
+  {
+   "cik": 1050797,
+   "ticker": "COLM",
+   "name": "COLUMBIA SPORTSWEAR CO",
+   "city": "PORTLAND",
+   "state": "OR",
+   "place": "OR"
+  },
+  {
    "cik": 1050915,
    "ticker": "PWR",
    "name": "Quanta Services",
@@ -2404,6 +4140,14 @@
    "place": "TX"
   },
   {
+   "cik": 1051512,
+   "ticker": "TDS",
+   "name": "TELEPHONE & DATA SYSTEMS INC",
+   "city": "CHICAGO",
+   "state": "IL",
+   "place": "IL"
+  },
+  {
    "cik": 1053507,
    "ticker": "AMT",
    "name": "American Tower",
@@ -2412,12 +4156,36 @@
    "place": "MA"
   },
   {
+   "cik": 1055160,
+   "ticker": "MFA",
+   "name": "MFA FINANCIAL, INC.",
+   "city": "NEW YORK",
+   "state": "NY",
+   "place": "NY"
+  },
+  {
+   "cik": 1056696,
+   "ticker": "MANH",
+   "name": "MANHATTAN ASSOCIATES INC",
+   "city": "ATLANTA",
+   "state": "GA",
+   "place": "GA"
+  },
+  {
    "cik": 1057352,
    "ticker": "CSGP",
    "name": "CoStar Group",
    "city": "ARLINGTON",
    "state": "VA",
    "place": "VA"
+  },
+  {
+   "cik": 1057877,
+   "ticker": "IDA",
+   "name": "IDACORP INC",
+   "city": "BOISE",
+   "state": "ID",
+   "place": "ID"
   },
   {
    "cik": 1058090,
@@ -2450,6 +4218,14 @@
    "city": "PHOENIX",
    "state": "AZ",
    "place": "AZ"
+  },
+  {
+   "cik": 1060822,
+   "ticker": "CRI",
+   "name": "CARTERS INC",
+   "city": "ATLANTA",
+   "state": "GA",
+   "place": "GA"
   },
   {
    "cik": 1063761,
@@ -2492,6 +4268,22 @@
    "place": "NE"
   },
   {
+   "cik": 1068851,
+   "ticker": "PB",
+   "name": "PROSPERITY BANCSHARES INC",
+   "city": "HOUSTON",
+   "state": "TX",
+   "place": "TX"
+  },
+  {
+   "cik": 1069157,
+   "ticker": "EWBC",
+   "name": "EAST WEST BANCORP INC",
+   "city": "PASADENA",
+   "state": "CA",
+   "place": "CA"
+  },
+  {
    "cik": 1069183,
    "ticker": "AXON",
    "name": "Axon Enterprise",
@@ -2506,6 +4298,30 @@
    "city": "RICHARDSON",
    "state": "TX",
    "place": "TX"
+  },
+  {
+   "cik": 1069258,
+   "ticker": "KTOS",
+   "name": "KRATOS DEFENSE & SECURITY SOLUTIONS, INC.",
+   "city": "SAN DIEGO",
+   "state": "CA",
+   "place": "CA"
+  },
+  {
+   "cik": 1069878,
+   "ticker": "TREX",
+   "name": "TREX CO INC",
+   "city": "WINCHESTER",
+   "state": "VA",
+   "place": "VA"
+  },
+  {
+   "cik": 1070494,
+   "ticker": "ACAD",
+   "name": "ACADIA PHARMACEUTICALS INC",
+   "city": "SAN DIEGO",
+   "state": "CA",
+   "place": "CA"
   },
   {
    "cik": 1070750,
@@ -2532,6 +4348,14 @@
    "place": "CT"
   },
   {
+   "cik": 1083301,
+   "ticker": "WULF",
+   "name": "TERAWULF INC.",
+   "city": "EASTON",
+   "state": "MD",
+   "place": "MD"
+  },
+  {
    "cik": 1086222,
    "ticker": "AKAM",
    "name": "Akamai Technologies",
@@ -2540,12 +4364,28 @@
    "place": "MA"
   },
   {
+   "cik": 1089063,
+   "ticker": "DKS",
+   "name": "DICK'S SPORTING GOODS, INC.",
+   "city": "CORAOPOLIS",
+   "state": "PA",
+   "place": "PA"
+  },
+  {
    "cik": 1090012,
    "ticker": "DVN",
    "name": "Devon Energy",
    "city": "HOUSTON",
    "state": "TX",
    "place": "TX"
+  },
+  {
+   "cik": 1090425,
+   "ticker": "LAMR",
+   "name": "LAMAR ADVERTISING CO",
+   "city": "BATON ROUGE",
+   "state": "LA",
+   "place": "LA"
   },
   {
    "cik": 1090727,
@@ -2596,6 +4436,14 @@
    "place": "Bermuda"
   },
   {
+   "cik": 1096343,
+   "ticker": "MKL",
+   "name": "MARKEL GROUP INC.",
+   "city": "GLEN ALLEN",
+   "state": "VA",
+   "place": "VA"
+  },
+  {
    "cik": 1097149,
    "ticker": "ALGN",
    "name": "Align Technology",
@@ -2636,6 +4484,14 @@
    "place": "MA"
   },
   {
+   "cik": 1101215,
+   "ticker": "BFH",
+   "name": "BREAD FINANCIAL HOLDINGS, INC.",
+   "city": "COLUMBUS",
+   "state": "OH",
+   "place": "OH"
+  },
+  {
    "cik": 1101239,
    "ticker": "EQIX",
    "name": "Equinix",
@@ -2658,6 +4514,14 @@
    "city": "SAN FRANCISCO",
    "state": "CA",
    "place": "CA"
+  },
+  {
+   "cik": 1109354,
+   "ticker": "BRKR",
+   "name": "BRUKER CORP",
+   "city": "BILLERICA",
+   "state": "MA",
+   "place": "MA"
   },
   {
    "cik": 1109357,
@@ -2684,6 +4548,30 @@
    "place": "IN"
   },
   {
+   "cik": 1113169,
+   "ticker": "TROW",
+   "name": "T. Rowe Price",
+   "city": "BALTIMORE",
+   "state": "MD",
+   "place": "MD"
+  },
+  {
+   "cik": 1116132,
+   "ticker": "TPR",
+   "name": "Tapestry, Inc.",
+   "city": "NEW YORK",
+   "state": "NY",
+   "place": "NY"
+  },
+  {
+   "cik": 1116942,
+   "ticker": "TTMI",
+   "name": "TTM TECHNOLOGIES INC",
+   "city": "SANTA ANA",
+   "state": "CA",
+   "place": "CA"
+  },
+  {
    "cik": 1120193,
    "ticker": "NDAQ",
    "name": "Nasdaq, Inc.",
@@ -2708,12 +4596,36 @@
    "place": "GA"
   },
   {
+   "cik": 1124198,
+   "ticker": "FLR",
+   "name": "FLUOR CORP",
+   "city": "IRVING",
+   "state": "TX",
+   "place": "TX"
+  },
+  {
+   "cik": 1125376,
+   "ticker": "ENSG",
+   "name": "ENSIGN GROUP, INC",
+   "city": "SAN JUAN CAPISTRANO",
+   "state": "CA",
+   "place": "CA"
+  },
+  {
    "cik": 1126328,
    "ticker": "PFG",
    "name": "Principal Financial Group",
    "city": "DES MOINES",
    "state": "IA",
    "place": "IA"
+  },
+  {
+   "cik": 1128928,
+   "ticker": "FLO",
+   "name": "FLOWERS FOODS INC",
+   "city": "THOMASVILLE",
+   "state": "GA",
+   "place": "GA"
   },
   {
    "cik": 1130310,
@@ -2796,6 +4708,22 @@
    "place": "NY"
   },
   {
+   "cik": 1144215,
+   "ticker": "AYI",
+   "name": "ACUITY INC. (DE)",
+   "city": "ATLANTA",
+   "state": "GA",
+   "place": "GA"
+  },
+  {
+   "cik": 1144879,
+   "ticker": "APLD",
+   "name": "Applied Digital Corp.",
+   "city": "DALLAS",
+   "state": "TX",
+   "place": "TX"
+  },
+  {
    "cik": 1145197,
    "ticker": "PODD",
    "name": "Insulet Corporation",
@@ -2820,6 +4748,38 @@
    "place": "IL"
   },
   {
+   "cik": 1157601,
+   "ticker": "MDGL",
+   "name": "MADRIGAL PHARMACEUTICALS, INC.",
+   "city": "WEST CONSHOHOCKEN",
+   "state": "PA",
+   "place": "PA"
+  },
+  {
+   "cik": 1158114,
+   "ticker": "AAOI",
+   "name": "APPLIED OPTOELECTRONICS, INC.",
+   "city": "SUGAR LAND",
+   "state": "TX",
+   "place": "TX"
+  },
+  {
+   "cik": 1158463,
+   "ticker": "JBLU",
+   "name": "JETBLUE AIRWAYS CORP",
+   "city": "LONG ISLAND CITY",
+   "state": "NY",
+   "place": "NY"
+  },
+  {
+   "cik": 1159036,
+   "ticker": "HALO",
+   "name": "HALOZYME THERAPEUTICS, INC.",
+   "city": "SAN DIEGO",
+   "state": "CA",
+   "place": "CA"
+  },
+  {
    "cik": 1163165,
    "ticker": "COP",
    "name": "ConocoPhillips",
@@ -2836,12 +4796,28 @@
    "place": "CO"
   },
   {
+   "cik": 1166003,
+   "ticker": "XPO",
+   "name": "XPO, Inc.",
+   "city": "GREENWICH",
+   "state": "CT",
+   "place": "CT"
+  },
+  {
    "cik": 1166691,
    "ticker": "CMCSA",
    "name": "Comcast",
    "city": "PHILADELPHIA",
    "state": "PA",
    "place": "PA"
+  },
+  {
+   "cik": 1170010,
+   "ticker": "KMX",
+   "name": "CARMAX INC",
+   "city": "RICHMOND",
+   "state": "VA",
+   "place": "VA"
   },
   {
    "cik": 1174922,
@@ -2868,12 +4844,76 @@
    "place": "CA"
   },
   {
+   "cik": 1177609,
+   "ticker": "FIVE",
+   "name": "FIVE BELOW, INC",
+   "city": "PHILADELPHIA",
+   "state": "PA",
+   "place": "PA"
+  },
+  {
+   "cik": 1177702,
+   "ticker": "SAIA",
+   "name": "SAIA INC",
+   "city": "JOHNS CREEK",
+   "state": "GA",
+   "place": "GA"
+  },
+  {
+   "cik": 1179929,
+   "ticker": "MOH",
+   "name": "MOLINA HEALTHCARE, INC.",
+   "city": "LONG BEACH",
+   "state": "CA",
+   "place": "CA"
+  },
+  {
+   "cik": 1181412,
+   "ticker": "SPCX",
+   "name": "SPACE EXPLORATION TECHNOLOGIES CORP",
+   "city": "STARBASE",
+   "state": "TX",
+   "place": "TX"
+  },
+  {
+   "cik": 1219601,
+   "ticker": "CCK",
+   "name": "CROWN HOLDINGS, INC.",
+   "city": "TAMPA",
+   "state": "FL",
+   "place": "FL"
+  },
+  {
+   "cik": 1236275,
+   "ticker": "QXO",
+   "name": "QXO, Inc.",
+   "city": "GREENWICH",
+   "state": "CT",
+   "place": "CT"
+  },
+  {
+   "cik": 1237831,
+   "ticker": "GMED",
+   "name": "GLOBUS MEDICAL INC",
+   "city": "AUDUBON",
+   "state": "PA",
+   "place": "PA"
+  },
+  {
    "cik": 1260221,
    "ticker": "TDG",
    "name": "TransDigm Group",
    "city": "CLEVELAND",
    "state": "OH",
    "place": "OH"
+  },
+  {
+   "cik": 1261333,
+   "ticker": "DOCU",
+   "name": "DOCUSIGN, INC.",
+   "city": "SAN FRANCISCO",
+   "state": "CA",
+   "place": "CA"
   },
   {
    "cik": 1262039,
@@ -2900,6 +4940,14 @@
    "place": "AZ"
   },
   {
+   "cik": 1278021,
+   "ticker": "MKTX",
+   "name": "MARKETAXESS HOLDINGS INC",
+   "city": "NEW YORK",
+   "state": "NY",
+   "place": "NY"
+  },
+  {
    "cik": 1280452,
    "ticker": "MPWR",
    "name": "Monolithic Power Systems",
@@ -2914,6 +4962,14 @@
    "city": "BIRMINGHAM",
    "state": "AL",
    "place": "AL"
+  },
+  {
+   "cik": 1282637,
+   "ticker": "NEU",
+   "name": "NEWMARKET CORP",
+   "city": "RICHMOND",
+   "state": "VA",
+   "place": "VA"
   },
   {
    "cik": 1283699,
@@ -2932,12 +4988,52 @@
    "place": "FL"
   },
   {
+   "cik": 1286139,
+   "ticker": "LZ",
+   "name": "LEGALZOOM.COM, INC.",
+   "city": "MOUNTAIN VIEW",
+   "state": "CA",
+   "place": "CA"
+  },
+  {
    "cik": 1286681,
    "ticker": "DPZ",
    "name": "Domino's",
    "city": "ANN ARBOR",
    "state": "MI",
    "place": "MI"
+  },
+  {
+   "cik": 1287865,
+   "ticker": "MPT",
+   "name": "MEDICAL PROPERTIES TRUST INC",
+   "city": "BIRMINGHAM",
+   "state": "AL",
+   "place": "AL"
+  },
+  {
+   "cik": 1288847,
+   "ticker": "FIVN",
+   "name": "Five9, Inc.",
+   "city": "SAN RAMON",
+   "state": "CA",
+   "place": "CA"
+  },
+  {
+   "cik": 1289419,
+   "ticker": "MORN",
+   "name": "Morningstar, Inc.",
+   "city": "CHICAGO",
+   "state": "IL",
+   "place": "IL"
+  },
+  {
+   "cik": 1289460,
+   "ticker": "TXRH",
+   "name": "Texas Roadhouse, Inc.",
+   "city": "LOUISVILLE",
+   "state": "KY",
+   "place": "KY"
   },
   {
    "cik": 1289490,
@@ -2948,6 +5044,14 @@
    "place": "UT"
   },
   {
+   "cik": 1297989,
+   "ticker": "EXLS",
+   "name": "ExlService Holdings, Inc.",
+   "city": "NEW YORK",
+   "state": "NY",
+   "place": "NY"
+  },
+  {
    "cik": 1297996,
    "ticker": "DLR",
    "name": "Digital Realty",
@@ -2956,12 +5060,68 @@
    "place": "TX"
   },
   {
+   "cik": 1298675,
+   "ticker": "CUBE",
+   "name": "CubeSmart",
+   "city": "MALVERN",
+   "state": "PA",
+   "place": "PA"
+  },
+  {
    "cik": 1300514,
    "ticker": "LVS",
    "name": "Las Vegas Sands",
    "city": "LAS VEGAS",
    "state": "NV",
    "place": "NV"
+  },
+  {
+   "cik": 1302215,
+   "ticker": "HLI",
+   "name": "HOULIHAN LOKEY, INC.",
+   "city": "LOS ANGELES",
+   "state": "CA",
+   "place": "CA"
+  },
+  {
+   "cik": 1306830,
+   "ticker": "CE",
+   "name": "Celanese Corp",
+   "city": "IRVING",
+   "state": "TX",
+   "place": "TX"
+  },
+  {
+   "cik": 1307954,
+   "ticker": "HUN",
+   "name": "Huntsman CORP",
+   "city": "THE WOODLANDS",
+   "state": "TX",
+   "place": "TX"
+  },
+  {
+   "cik": 1309108,
+   "ticker": "WEX",
+   "name": "WEX Inc.",
+   "city": "PORTLAND",
+   "state": "ME",
+   "place": "ME"
+  },
+  {
+   "cik": 1311370,
+   "ticker": "LAZ",
+   "name": "Lazard, Inc.",
+   "city": "NEW YORK",
+   "state": "NY",
+   "place": "NY"
+  },
+  {
+   "cik": 1315098,
+   "ticker": "RBLX",
+   "name": "Roblox Corp",
+   "city": "SAN MATEO",
+   "state": "CA",
+   "place": "CA"
   },
   {
    "cik": 1318605,
@@ -2980,6 +5140,14 @@
    "place": "FL"
   },
   {
+   "cik": 1321732,
+   "ticker": "PEN",
+   "name": "Penumbra Inc",
+   "city": "ALAMEDA",
+   "state": "CA",
+   "place": "CA"
+  },
+  {
    "cik": 1324404,
    "ticker": "CF",
    "name": "CF Industries",
@@ -2996,12 +5164,28 @@
    "place": "WA"
   },
   {
+   "cik": 1324948,
+   "ticker": "RBC",
+   "name": "RBC Bearings INC",
+   "city": "OXFORD",
+   "state": "CT",
+   "place": "CT"
+  },
+  {
    "cik": 1326160,
    "ticker": "DUK",
    "name": "Duke Energy",
    "city": "CHARLOTTE",
    "state": "NC",
    "place": "NC"
+  },
+  {
+   "cik": 1326380,
+   "ticker": "GME",
+   "name": "GameStop Corp.",
+   "city": "GRAPEVINE",
+   "state": "TX",
+   "place": "TX"
   },
   {
    "cik": 1326801,
@@ -3028,12 +5212,28 @@
    "place": "CA"
   },
   {
+   "cik": 1334036,
+   "ticker": "CROX",
+   "name": "Crocs, Inc.",
+   "city": "BROOMFIELD",
+   "state": "CO",
+   "place": "CO"
+  },
+  {
    "cik": 1335258,
    "ticker": "LYV",
    "name": "Live Nation Entertainment",
    "city": "BEVERLY HILLS",
    "state": "CA",
    "place": "CA"
+  },
+  {
+   "cik": 1336917,
+   "ticker": "UA",
+   "name": "Under Armour, Inc.",
+   "city": "BALTIMORE",
+   "state": "MD",
+   "place": "MD"
   },
   {
    "cik": 1336920,
@@ -3050,6 +5250,70 @@
    "city": "AUSTIN",
    "state": "TX",
    "place": "TX"
+  },
+  {
+   "cik": 1341766,
+   "ticker": "CELH",
+   "name": "Celsius Holdings, Inc.",
+   "city": "BOCA RATON",
+   "state": "FL",
+   "place": "FL"
+  },
+  {
+   "cik": 1360604,
+   "ticker": "HR",
+   "name": "Healthcare Realty Trust Inc",
+   "city": "NASHVILLE",
+   "state": "TN",
+   "place": "TN"
+  },
+  {
+   "cik": 1360901,
+   "ticker": "EVR",
+   "name": "Evercore Inc.",
+   "city": "NEW YORK",
+   "state": "NY",
+   "place": "NY"
+  },
+  {
+   "cik": 1361538,
+   "ticker": "PRIM",
+   "name": "Primoris Services Corp",
+   "city": "DALLAS",
+   "state": "TX",
+   "place": "TX"
+  },
+  {
+   "cik": 1364250,
+   "ticker": "DEI",
+   "name": "Douglas Emmett Inc",
+   "city": "SANTA MONICA",
+   "state": "CA",
+   "place": "CA"
+  },
+  {
+   "cik": 1364954,
+   "ticker": "CHGG",
+   "name": "CHEGG, INC",
+   "city": "SAN FRANCISCO",
+   "state": "CA",
+   "place": "CA"
+  },
+  {
+   "cik": 1366868,
+   "ticker": "GSAT",
+   "name": "Globalstar, Inc.",
+   "city": "COVINGTON,",
+   "state": "LA",
+   "place": "LA"
+  },
+  {
+   "cik": 1370946,
+   "ticker": "OC",
+   "name": "Owens Corning",
+   "city": "TOLEDO",
+   "state": "OH",
+   "place": "OH"
   },
   {
    "cik": 1373715,
@@ -3084,6 +5348,14 @@
    "place": "CT"
   },
   {
+   "cik": 1381668,
+   "ticker": "TFSL",
+   "name": "TFS Financial CORP",
+   "city": "CLEVELAND",
+   "state": "OH",
+   "place": "OH"
+  },
+  {
    "cik": 1383312,
    "ticker": "BR",
    "name": "Broadridge Financial Solutions",
@@ -3092,12 +5364,28 @@
    "place": "NY"
   },
   {
+   "cik": 1384905,
+   "ticker": "RNG",
+   "name": "RingCentral, Inc.",
+   "city": "BELMONT",
+   "state": "CA",
+   "place": "CA"
+  },
+  {
    "cik": 1385157,
    "ticker": "TEL",
    "name": "TE Connectivity",
    "city": "GALWAY",
    "state": null,
    "place": null
+  },
+  {
+   "cik": 1385280,
+   "ticker": "CNK",
+   "name": "Cinemark Holdings, Inc.",
+   "city": "PLANO",
+   "state": "TX",
+   "place": "TX"
   },
   {
    "cik": 1389170,
@@ -3132,12 +5420,28 @@
    "place": "TX"
   },
   {
+   "cik": 1393584,
+   "ticker": "AMWL",
+   "name": "American Well Corp",
+   "city": "Boston",
+   "state": "MA",
+   "place": "MA"
+  },
+  {
    "cik": 1393818,
    "ticker": "BX",
    "name": "Blackstone Inc.",
    "city": "NEW YORK",
    "state": "NY",
    "place": "NY"
+  },
+  {
+   "cik": 1395942,
+   "ticker": "OPLN",
+   "name": "OPENLANE, Inc.",
+   "city": "CARMEL",
+   "state": "IN",
+   "place": "IN"
   },
   {
    "cik": 1396009,
@@ -3164,6 +5468,14 @@
    "place": "IL"
   },
   {
+   "cik": 1402436,
+   "ticker": "SSNC",
+   "name": "SS&C Technologies Holdings Inc",
+   "city": "WINDSOR",
+   "state": "CT",
+   "place": "CT"
+  },
+  {
    "cik": 1403161,
    "ticker": "V",
    "name": "Visa Inc.",
@@ -3180,6 +5492,14 @@
    "place": "IL"
   },
   {
+   "cik": 1404655,
+   "ticker": "HUBS",
+   "name": "HUBSPOT INC",
+   "city": "CAMBRIDGE",
+   "state": "MA",
+   "place": "MA"
+  },
+  {
    "cik": 1404912,
    "ticker": "KKR",
    "name": "KKR & Co.",
@@ -3188,9 +5508,25 @@
    "place": "NY"
   },
   {
+   "cik": 1408075,
+   "ticker": "GPK",
+   "name": "GRAPHIC PACKAGING HOLDING CO",
+   "city": "ATLANTA",
+   "state": "GA",
+   "place": "GA"
+  },
+  {
    "cik": 1408198,
    "ticker": "MSCI",
    "name": "MSCI",
+   "city": "NEW YORK",
+   "state": "NY",
+   "place": "NY"
+  },
+  {
+   "cik": 1409493,
+   "ticker": "CIM",
+   "name": "CHIMERA INVESTMENT CORP",
    "city": "NEW YORK",
    "state": "NY",
    "place": "NY"
@@ -3202,6 +5538,14 @@
    "city": "CAMDEN",
    "state": "NJ",
    "place": "NJ"
+  },
+  {
+   "cik": 1411579,
+   "ticker": "AMC",
+   "name": "AMC ENTERTAINMENT HOLDINGS, INC.",
+   "city": "LEAWOOD",
+   "state": "KS",
+   "place": "KS"
   },
   {
    "cik": 1413329,
@@ -3228,12 +5572,92 @@
    "place": "CO"
   },
   {
+   "cik": 1418121,
+   "ticker": "APLE",
+   "name": "Apple Hospitality REIT, Inc.",
+   "city": "RICHMOND",
+   "state": "VA",
+   "place": "VA"
+  },
+  {
    "cik": 1418135,
    "ticker": "KDP",
    "name": "Keurig Dr Pepper",
    "city": "FRISCO",
    "state": "TX",
    "place": "TX"
+  },
+  {
+   "cik": 1418819,
+   "ticker": "IRDM",
+   "name": "Iridium Communications Inc.",
+   "city": "MCLEAN",
+   "state": "VA",
+   "place": "VA"
+  },
+  {
+   "cik": 1420800,
+   "ticker": "ENOV",
+   "name": "Enovis CORP",
+   "city": "LEWISVILLE",
+   "state": "TX",
+   "place": "TX"
+  },
+  {
+   "cik": 1425205,
+   "ticker": "IOVA",
+   "name": "IOVANCE BIOTHERAPEUTICS, INC.",
+   "city": "SAN CARLOS",
+   "state": "CA",
+   "place": "CA"
+  },
+  {
+   "cik": 1433195,
+   "ticker": "APPF",
+   "name": "APPFOLIO INC",
+   "city": "SANTA BARBARA",
+   "state": "CA",
+   "place": "CA"
+  },
+  {
+   "cik": 1433270,
+   "ticker": "AR",
+   "name": "ANTERO RESOURCES Corp",
+   "city": "DENVER",
+   "state": "CO",
+   "place": "CO"
+  },
+  {
+   "cik": 1433642,
+   "ticker": "HLNE",
+   "name": "Hamilton Lane INC",
+   "city": "CONSHOHOCKEN",
+   "state": "PA",
+   "place": "PA"
+  },
+  {
+   "cik": 1437578,
+   "ticker": "BFAM",
+   "name": "BRIGHT HORIZONS FAMILY SOLUTIONS INC.",
+   "city": "NEWTON",
+   "state": "MA",
+   "place": "MA"
+  },
+  {
+   "cik": 1438133,
+   "ticker": "TNDM",
+   "name": "TANDEM DIABETES CARE INC",
+   "city": "San Diego",
+   "state": "CA",
+   "place": "CA"
+  },
+  {
+   "cik": 1439222,
+   "ticker": "AGIO",
+   "name": "AGIOS PHARMACEUTICALS, INC.",
+   "city": "CAMBRIDGE",
+   "state": "MA",
+   "place": "MA"
   },
   {
    "cik": 1442145,
@@ -3244,12 +5668,44 @@
    "place": "NJ"
   },
   {
+   "cik": 1443646,
+   "ticker": "BAH",
+   "name": "Booz Allen Hamilton Holding Corp",
+   "city": "MCLEAN",
+   "state": "VA",
+   "place": "VA"
+  },
+  {
    "cik": 1447669,
    "ticker": "TWLO",
    "name": "Twilio",
    "city": "San Francisco",
    "state": "CA",
    "place": "CA"
+  },
+  {
+   "cik": 1451809,
+   "ticker": "SITM",
+   "name": "SITIME Corp",
+   "city": "SANTA CLARA",
+   "state": "CA",
+   "place": "CA"
+  },
+  {
+   "cik": 1463101,
+   "ticker": "ENPH",
+   "name": "Enphase Energy, Inc.",
+   "city": "FREMONT",
+   "state": "CA",
+   "place": "CA"
+  },
+  {
+   "cik": 1465128,
+   "ticker": "STWD",
+   "name": "STARWOOD PROPERTY TRUST, INC.",
+   "city": "MIAMI BEACH",
+   "state": "FL",
+   "place": "FL"
   },
   {
    "cik": 1466258,
@@ -3276,12 +5732,52 @@
    "place": "MI"
   },
   {
+   "cik": 1468174,
+   "ticker": "H",
+   "name": "Hyatt Hotels Corp",
+   "city": "CHICAGO",
+   "state": "IL",
+   "place": "IL"
+  },
+  {
+   "cik": 1469367,
+   "ticker": "RUN",
+   "name": "Sunrun Inc.",
+   "city": "SAN FRANCISCO",
+   "state": "CA",
+   "place": "CA"
+  },
+  {
+   "cik": 1472787,
+   "ticker": "FAF",
+   "name": "First American Financial Corp",
+   "city": "SANTA ANA",
+   "state": "CA",
+   "place": "CA"
+  },
+  {
+   "cik": 1474432,
+   "ticker": "P",
+   "name": "Everpure",
+   "city": "SANTA CLARA",
+   "state": "CA",
+   "place": "CA"
+  },
+  {
    "cik": 1474735,
    "ticker": "GNRC",
    "name": "Generac",
    "city": "WAUKESHA",
    "state": "WI",
    "place": "WI"
+  },
+  {
+   "cik": 1475922,
+   "ticker": "PRI",
+   "name": "Primerica, Inc.",
+   "city": "DULUTH",
+   "state": "GA",
+   "place": "GA"
   },
   {
    "cik": 1478242,
@@ -3292,12 +5788,60 @@
    "place": "NC"
   },
   {
+   "cik": 1478320,
+   "ticker": "ADPT",
+   "name": "Adaptive Biotechnologies Corp",
+   "city": "SEATTLE",
+   "state": "WA",
+   "place": "WA"
+  },
+  {
+   "cik": 1479094,
+   "ticker": "STAG",
+   "name": "STAG Industrial, Inc.",
+   "city": "BOSTON",
+   "state": "MA",
+   "place": "MA"
+  },
+  {
+   "cik": 1482512,
+   "ticker": "HPP",
+   "name": "Hudson Pacific Properties, Inc.",
+   "city": "LOS ANGELES",
+   "state": "CA",
+   "place": "CA"
+  },
+  {
+   "cik": 1486159,
+   "ticker": "CHRD",
+   "name": "Chord Energy Corp",
+   "city": "HOUSTON",
+   "state": "TX",
+   "place": "TX"
+  },
+  {
    "cik": 1489393,
    "ticker": "LYB",
    "name": "LyondellBasell",
    "city": "HOUSTON",
    "state": "TX",
    "place": "TX"
+  },
+  {
+   "cik": 1492691,
+   "ticker": "KNX",
+   "name": "Knight-Swift Transportation Holdings Inc.",
+   "city": "PHOENIX",
+   "state": "AZ",
+   "place": "AZ"
+  },
+  {
+   "cik": 1493594,
+   "ticker": "MTSI",
+   "name": "MACOM Technology Solutions Holdings, Inc.",
+   "city": "LOWELL",
+   "state": "MA",
+   "place": "MA"
   },
   {
    "cik": 1501585,
@@ -3308,10 +5852,42 @@
    "place": "VA"
   },
   {
+   "cik": 1504008,
+   "ticker": "BKU",
+   "name": "BankUnited, Inc.",
+   "city": "MIAMI LAKES",
+   "state": "FL",
+   "place": "FL"
+  },
+  {
+   "cik": 1506293,
+   "ticker": "PINS",
+   "name": "PINTEREST, INC.",
+   "city": "SAN FRANCISCO",
+   "state": "CA",
+   "place": "CA"
+  },
+  {
    "cik": 1506307,
    "ticker": "KMI",
    "name": "Kinder Morgan",
    "city": "HOUSTON",
+   "state": "TX",
+   "place": "TX"
+  },
+  {
+   "cik": 1507079,
+   "ticker": "FND",
+   "name": "Floor & Decor Holdings, Inc.",
+   "city": "ATLANTA",
+   "state": "GA",
+   "place": "GA"
+  },
+  {
+   "cik": 1509991,
+   "ticker": "KOS",
+   "name": "Kosmos Energy Ltd.",
+   "city": "DALLAS",
    "state": "TX",
    "place": "TX"
   },
@@ -3322,6 +5898,14 @@
    "city": "FINDLAY",
    "state": "OH",
    "place": "OH"
+  },
+  {
+   "cik": 1511737,
+   "ticker": "UI",
+   "name": "Ubiquiti Inc.",
+   "city": "NEW YORK",
+   "state": "NY",
+   "place": "NY"
   },
   {
    "cik": 1512673,
@@ -3340,6 +5924,62 @@
    "place": "FL"
   },
   {
+   "cik": 1514991,
+   "ticker": "AMCX",
+   "name": "AMC Global Media Inc.",
+   "city": "NEW YORK",
+   "state": "NY",
+   "place": "NY"
+  },
+  {
+   "cik": 1515673,
+   "ticker": "RARE",
+   "name": "Ultragenyx Pharmaceutical Inc.",
+   "city": "NOVATO",
+   "state": "CA",
+   "place": "CA"
+  },
+  {
+   "cik": 1516513,
+   "ticker": "DOCS",
+   "name": "Doximity, Inc.",
+   "city": "SAN FRANCISCO",
+   "state": "CA",
+   "place": "CA"
+  },
+  {
+   "cik": 1517228,
+   "ticker": "VISN",
+   "name": "Vistance Networks, Inc.",
+   "city": "RICHARDSON",
+   "state": "TX",
+   "place": "TX"
+  },
+  {
+   "cik": 1517413,
+   "ticker": "FSLY",
+   "name": "Fastly, Inc.",
+   "city": "SAN FRANCISCO",
+   "state": "CA",
+   "place": "CA"
+  },
+  {
+   "cik": 1519751,
+   "ticker": "FBIN",
+   "name": "Fortune Brands Innovations, Inc.",
+   "city": "DEERFIELD",
+   "state": "IL",
+   "place": "IL"
+  },
+  {
+   "cik": 1520006,
+   "ticker": "MTDR",
+   "name": "Matador Resources Co",
+   "city": "DALLAS",
+   "state": "TX",
+   "place": "TX"
+  },
+  {
    "cik": 1521332,
    "ticker": "APTV",
    "name": "Aptiv",
@@ -3348,12 +5988,60 @@
    "place": "Switzerland"
   },
   {
+   "cik": 1524358,
+   "ticker": "VAC",
+   "name": "MARRIOTT VACATIONS WORLDWIDE Corp",
+   "city": "ORLANDO",
+   "state": "FL",
+   "place": "FL"
+  },
+  {
    "cik": 1524472,
    "ticker": "XYL",
    "name": "Xylem Inc.",
    "city": "WASHINGTON",
    "state": "DC",
    "place": "DC"
+  },
+  {
+   "cik": 1526520,
+   "ticker": "TRIP",
+   "name": "TripAdvisor, Inc.",
+   "city": "NEEDHAM",
+   "state": "MA",
+   "place": "MA"
+  },
+  {
+   "cik": 1527166,
+   "ticker": "CG",
+   "name": "Carlyle Group Inc.",
+   "city": "WASHINGTON",
+   "state": "DC",
+   "place": "DC"
+  },
+  {
+   "cik": 1528396,
+   "ticker": "GWRE",
+   "name": "Guidewire Software, Inc.",
+   "city": "SAN MATEO",
+   "state": "CA",
+   "place": "CA"
+  },
+  {
+   "cik": 1530950,
+   "ticker": "POST",
+   "name": "Post Holdings, Inc.",
+   "city": "ST. LOUIS",
+   "state": "MO",
+   "place": "MO"
+  },
+  {
+   "cik": 1531152,
+   "ticker": "BJ",
+   "name": "BJ's Wholesale Club Holdings, Inc.",
+   "city": "MARLBOROUGH",
+   "state": "MA",
+   "place": "MA"
   },
   {
    "cik": 1534701,
@@ -3372,12 +6060,28 @@
    "place": "TX"
   },
   {
+   "cik": 1535929,
+   "ticker": "VOYA",
+   "name": "Voya Financial, Inc.",
+   "city": "NEW YORK",
+   "state": "NY",
+   "place": "NY"
+  },
+  {
    "cik": 1539838,
    "ticker": "FANG",
    "name": "Diamondback Energy",
    "city": "MIDLAND",
    "state": "TX",
    "place": "TX"
+  },
+  {
+   "cik": 1541401,
+   "ticker": "ESRT",
+   "name": "Empire State Realty Trust, Inc.",
+   "city": "NEW YORK",
+   "state": "NY",
+   "place": "NY"
   },
   {
    "cik": 1543151,
@@ -3404,6 +6108,14 @@
    "place": "Ireland"
   },
   {
+   "cik": 1552033,
+   "ticker": "TRU",
+   "name": "TransUnion",
+   "city": "CHICAGO",
+   "state": "IL",
+   "place": "IL"
+  },
+  {
    "cik": 1555280,
    "ticker": "ZTS",
    "name": "Zoetis",
@@ -3420,6 +6132,14 @@
    "place": "CA"
   },
   {
+   "cik": 1560385,
+   "ticker": "FWONA",
+   "name": "Liberty Media Corp",
+   "city": "ENGLEWOOD",
+   "state": "CO",
+   "place": "CO"
+  },
+  {
    "cik": 1561550,
    "ticker": "DDOG",
    "name": "Datadog",
@@ -3428,12 +6148,60 @@
    "place": "NY"
   },
   {
+   "cik": 1562088,
+   "ticker": "DUOL",
+   "name": "Duolingo, Inc.",
+   "city": "PITTSBURGH",
+   "state": "PA",
+   "place": "PA"
+  },
+  {
+   "cik": 1562401,
+   "ticker": "AMH",
+   "name": "American Homes 4 Rent",
+   "city": "LAS VEGAS",
+   "state": "NV",
+   "place": "NV"
+  },
+  {
    "cik": 1564708,
    "ticker": "NWSA",
    "name": "News Corp",
    "city": "NEW YORK",
    "state": "NY",
    "place": "NY"
+  },
+  {
+   "cik": 1567683,
+   "ticker": "CWEN",
+   "name": "Clearway Energy, Inc.",
+   "city": "PRINCETON",
+   "state": "NJ",
+   "place": "NJ"
+  },
+  {
+   "cik": 1568100,
+   "ticker": "PD",
+   "name": "PagerDuty, Inc.",
+   "city": "SAN FRANCISCO",
+   "state": "CA",
+   "place": "CA"
+  },
+  {
+   "cik": 1571123,
+   "ticker": "SAIC",
+   "name": "Science Applications International Corp",
+   "city": "RESTON",
+   "state": "VA",
+   "place": "VA"
+  },
+  {
+   "cik": 1571283,
+   "ticker": "REXR",
+   "name": "Rexford Industrial Realty, Inc.",
+   "city": "LOS ANGELES",
+   "state": "CA",
+   "place": "CA"
   },
   {
    "cik": 1571949,
@@ -3452,12 +6220,116 @@
    "place": "TX"
   },
   {
+   "cik": 1573516,
+   "ticker": "MUSA",
+   "name": "Murphy USA Inc.",
+   "city": "EL DORADO",
+   "state": "AR",
+   "place": "AR"
+  },
+  {
+   "cik": 1575515,
+   "ticker": "SFM",
+   "name": "Sprouts Farmers Market, Inc.",
+   "city": "PHOENIX",
+   "state": "AZ",
+   "place": "AZ"
+  },
+  {
+   "cik": 1575965,
+   "ticker": "GLPI",
+   "name": "Gaming & Leisure Properties, Inc.",
+   "city": "WYOMISSING",
+   "state": "PA",
+   "place": "PA"
+  },
+  {
+   "cik": 1576280,
+   "ticker": "GH",
+   "name": "Guardant Health, Inc.",
+   "city": "PALO ALTO",
+   "state": "CA",
+   "place": "CA"
+  },
+  {
+   "cik": 1577526,
+   "ticker": "AI",
+   "name": "C3.ai, Inc.",
+   "city": "REDWOOD CITY",
+   "state": "CA",
+   "place": "CA"
+  },
+  {
+   "cik": 1579091,
+   "ticker": "CART",
+   "name": "Maplebear Inc.",
+   "city": "SAN FRANCISCO",
+   "state": "CA",
+   "place": "CA"
+  },
+  {
    "cik": 1579241,
    "ticker": "ALLE",
    "name": "Allegion",
    "city": "CARMEL",
    "state": "IN",
    "place": "IN"
+  },
+  {
+   "cik": 1579298,
+   "ticker": "BURL",
+   "name": "Burlington Stores, Inc.",
+   "city": "BURLINGTON",
+   "state": "NJ",
+   "place": "NJ"
+  },
+  {
+   "cik": 1579428,
+   "ticker": "AXSM",
+   "name": "Axsome Therapeutics, Inc.",
+   "city": "NEW YORK",
+   "state": "NY",
+   "place": "NY"
+  },
+  {
+   "cik": 1579877,
+   "ticker": "OUT",
+   "name": "OUTFRONT Media Inc.",
+   "city": "NEW YORK",
+   "state": "NY",
+   "place": "NY"
+  },
+  {
+   "cik": 1579878,
+   "ticker": "FIG",
+   "name": "Figma, Inc.",
+   "city": "SAN FRANCISCO",
+   "state": "CA",
+   "place": "CA"
+  },
+  {
+   "cik": 1580864,
+   "ticker": "VRM",
+   "name": "Vroom, Inc.",
+   "city": "FORT WORTH",
+   "state": "TX",
+   "place": "TX"
+  },
+  {
+   "cik": 1582961,
+   "ticker": "DOCN",
+   "name": "DigitalOcean Holdings, Inc.",
+   "city": "BROOMFIELD",
+   "state": "CO",
+   "place": "CO"
+  },
+  {
+   "cik": 1583708,
+   "ticker": "S",
+   "name": "SentinelOne, Inc.",
+   "city": "MOUNTAIN VIEW",
+   "state": "CA",
+   "place": "CA"
   },
   {
    "cik": 1585689,
@@ -3468,10 +6340,58 @@
    "place": "VA"
   },
   {
+   "cik": 1590895,
+   "ticker": "CZR",
+   "name": "Caesars Entertainment, Inc.",
+   "city": "RENO",
+   "state": "NV",
+   "place": "NV"
+  },
+  {
+   "cik": 1591698,
+   "ticker": "PCTY",
+   "name": "Paylocity Holding Corp",
+   "city": "SCHAUMBURG",
+   "state": "IL",
+   "place": "IL"
+  },
+  {
+   "cik": 1592386,
+   "ticker": "VIRT",
+   "name": "Virtu Financial, Inc.",
+   "city": "NEW YORK",
+   "state": "NY",
+   "place": "NY"
+  },
+  {
    "cik": 1596532,
    "ticker": "ANET",
    "name": "Arista Networks",
    "city": "SANTA CLARA",
+   "state": "CA",
+   "place": "CA"
+  },
+  {
+   "cik": 1597033,
+   "ticker": "SABR",
+   "name": "Sabre Corp",
+   "city": "SOUTHLAKE",
+   "state": "TX",
+   "place": "TX"
+  },
+  {
+   "cik": 1599298,
+   "ticker": "SMMT",
+   "name": "Summit Therapeutics Inc.",
+   "city": "MIAMI",
+   "state": "FL",
+   "place": "FL"
+  },
+  {
+   "cik": 1600033,
+   "ticker": "ELF",
+   "name": "e.l.f. Beauty, Inc.",
+   "city": "OAKLAND",
    "state": "CA",
    "place": "CA"
   },
@@ -3492,6 +6412,38 @@
    "place": "CT"
   },
   {
+   "cik": 1604028,
+   "ticker": "WMS",
+   "name": "ADVANCED DRAINAGE SYSTEMS, INC.",
+   "city": "HILLIARD",
+   "state": "OH",
+   "place": "OH"
+  },
+  {
+   "cik": 1604821,
+   "ticker": "NTRA",
+   "name": "Natera, Inc.",
+   "city": "AUSTIN",
+   "state": "TX",
+   "place": "TX"
+  },
+  {
+   "cik": 1607678,
+   "ticker": "VKTX",
+   "name": "Viking Therapeutics, Inc.",
+   "city": "SAN DIEGO",
+   "state": "CA",
+   "place": "CA"
+  },
+  {
+   "cik": 1609550,
+   "ticker": "INSP",
+   "name": "Inspire Medical Systems, Inc.",
+   "city": "GOLDEN VALLEY",
+   "state": "MN",
+   "place": "MN"
+  },
+  {
    "cik": 1609711,
    "ticker": "GDDY",
    "name": "GoDaddy",
@@ -3500,12 +6452,116 @@
    "place": "AZ"
   },
   {
+   "cik": 1611052,
+   "ticker": "PCOR",
+   "name": "PROCORE TECHNOLOGIES, INC.",
+   "city": "CARPINTERIA",
+   "state": "CA",
+   "place": "CA"
+  },
+  {
+   "cik": 1611647,
+   "ticker": "FRPT",
+   "name": "Freshpet, Inc.",
+   "city": "BEDMINSTER",
+   "state": "NJ",
+   "place": "NJ"
+  },
+  {
    "cik": 1613103,
    "ticker": "MDT",
    "name": "Medtronic",
    "city": "GALWAY",
    "state": null,
    "place": null
+  },
+  {
+   "cik": 1616707,
+   "ticker": "W",
+   "name": "Wayfair Inc.",
+   "city": "BOSTON",
+   "state": "MA",
+   "place": "MA"
+  },
+  {
+   "cik": 1617406,
+   "ticker": "PK",
+   "name": "Park Hotels & Resorts Inc.",
+   "city": "TYSONS",
+   "state": "VA",
+   "place": "VA"
+  },
+  {
+   "cik": 1618673,
+   "ticker": "PFGC",
+   "name": "Performance Food Group Co",
+   "city": "RICHMOND",
+   "state": "VA",
+   "place": "VA"
+  },
+  {
+   "cik": 1618732,
+   "ticker": "NTNX",
+   "name": "Nutanix, Inc.",
+   "city": "SAN JOSE",
+   "state": "CA",
+   "place": "CA"
+  },
+  {
+   "cik": 1622536,
+   "ticker": "TLN",
+   "name": "Talen Energy Corp",
+   "city": "HOUSTON",
+   "state": "TX",
+   "place": "TX"
+  },
+  {
+   "cik": 1626450,
+   "ticker": "CMRC",
+   "name": "Commerce.com, Inc.",
+   "city": "AUSTIN",
+   "state": "TX",
+   "place": "TX"
+  },
+  {
+   "cik": 1627223,
+   "ticker": "CC",
+   "name": "Chemours Co",
+   "city": "WILMINGTON",
+   "state": "DE",
+   "place": "DE"
+  },
+  {
+   "cik": 1628171,
+   "ticker": "RVMD",
+   "name": "Revolution Medicines, Inc.",
+   "city": "REDWOOD CITY",
+   "state": "CA",
+   "place": "CA"
+  },
+  {
+   "cik": 1632127,
+   "ticker": "CABO",
+   "name": "Cable One, Inc.",
+   "city": "PHOENIX",
+   "state": "AZ",
+   "place": "AZ"
+  },
+  {
+   "cik": 1632790,
+   "ticker": "ENR",
+   "name": "ENERGIZER HOLDINGS, INC.",
+   "city": "SAINT LOUIS",
+   "state": "MO",
+   "place": "MO"
+  },
+  {
+   "cik": 1632970,
+   "ticker": "AHR",
+   "name": "American Healthcare REIT, Inc.",
+   "city": "IRVINE",
+   "state": "CA",
+   "place": "CA"
   },
   {
    "cik": 1633917,
@@ -3524,12 +6580,60 @@
    "place": "CA"
   },
   {
+   "cik": 1636222,
+   "ticker": "WING",
+   "name": "Wingstop Inc.",
+   "city": "DALLAS",
+   "state": "TX",
+   "place": "TX"
+  },
+  {
+   "cik": 1637207,
+   "ticker": "PLNT",
+   "name": "Planet Fitness, Inc.",
+   "city": "HAMPTON",
+   "state": "NH",
+   "place": "NH"
+  },
+  {
    "cik": 1637459,
    "ticker": "KHC",
    "name": "Kraft Heinz",
    "city": "PITTSBURGH",
    "state": "PA",
    "place": "PA"
+  },
+  {
+   "cik": 1639300,
+   "ticker": "OLLI",
+   "name": "Ollie's Bargain Outlet Holdings, Inc.",
+   "city": "HARRISBURG",
+   "state": "PA",
+   "place": "PA"
+  },
+  {
+   "cik": 1639438,
+   "ticker": "CAVA",
+   "name": "CAVA GROUP, INC.",
+   "city": "WASHINGTON",
+   "state": "DC",
+   "place": "DC"
+  },
+  {
+   "cik": 1640147,
+   "ticker": "SNOW",
+   "name": "Snowflake Inc.",
+   "city": "MENLO PARK",
+   "state": "CA",
+   "place": "CA"
+  },
+  {
+   "cik": 1642896,
+   "ticker": "IOT",
+   "name": "Samsara Inc.",
+   "city": "SAN FRANCISCO",
+   "state": "CA",
+   "place": "CA"
   },
   {
    "cik": 1645590,
@@ -3540,12 +6644,60 @@
    "place": "TX"
   },
   {
+   "cik": 1646972,
+   "ticker": "ACI",
+   "name": "Albertsons Companies, Inc.",
+   "city": "BOISE",
+   "state": "ID",
+   "place": "ID"
+  },
+  {
+   "cik": 1647088,
+   "ticker": "WSC",
+   "name": "WillScot Holdings Corp",
+   "city": "SCOTTSDALE",
+   "state": "AZ",
+   "place": "AZ"
+  },
+  {
+   "cik": 1647639,
+   "ticker": "UPST",
+   "name": "Upstart Holdings, Inc.",
+   "city": "BURLINGAME",
+   "state": "CA",
+   "place": "CA"
+  },
+  {
+   "cik": 1650164,
+   "ticker": "TOST",
+   "name": "Toast, Inc.",
+   "city": "BOSTON",
+   "state": "MA",
+   "place": "MA"
+  },
+  {
    "cik": 1652044,
    "ticker": "GOOGL",
    "name": "Alphabet Inc.",
    "city": "MOUNTAIN VIEW",
    "state": "CA",
    "place": "CA"
+  },
+  {
+   "cik": 1657853,
+   "ticker": "HTZ",
+   "name": "HERTZ GLOBAL HOLDINGS, INC",
+   "city": "ESTERO",
+   "state": "FL",
+   "place": "FL"
+  },
+  {
+   "cik": 1658566,
+   "ticker": "PR",
+   "name": "Permian Resources Corp",
+   "city": "MIDLAND",
+   "state": "TX",
+   "place": "TX"
   },
   {
    "cik": 1659166,
@@ -3556,12 +6708,28 @@
    "place": "WA"
   },
   {
+   "cik": 1660134,
+   "ticker": "OKTA",
+   "name": "Okta, Inc.",
+   "city": "SAN FRANCISCO",
+   "state": "CA",
+   "place": "CA"
+  },
+  {
    "cik": 1664703,
    "ticker": "BE",
    "name": "Bloom Energy",
    "city": "SAN JOSE",
    "state": "CA",
    "place": "CA"
+  },
+  {
+   "cik": 1665918,
+   "ticker": "USFD",
+   "name": "US Foods Holding Corp.",
+   "city": "ROSEMONT",
+   "state": "IL",
+   "place": "IL"
   },
   {
    "cik": 1666700,
@@ -3572,12 +6740,76 @@
    "place": "DE"
   },
   {
+   "cik": 1668397,
+   "ticker": "MEDP",
+   "name": "Medpace Holdings, Inc.",
+   "city": "CINCINNATI",
+   "state": "OH",
+   "place": "OH"
+  },
+  {
+   "cik": 1669162,
+   "ticker": "KNSL",
+   "name": "Kinsale Capital Group, Inc.",
+   "city": "RICHMOND",
+   "state": "VA",
+   "place": "VA"
+  },
+  {
+   "cik": 1670061,
+   "ticker": "ALM",
+   "name": "Almonty Industries Inc.",
+   "city": "DILLON",
+   "state": "MT",
+   "place": "MT"
+  },
+  {
+   "cik": 1670592,
+   "ticker": "YETI",
+   "name": "YETI Holdings, Inc.",
+   "city": "AUSTIN",
+   "state": "TX",
+   "place": "TX"
+  },
+  {
    "cik": 1674101,
    "ticker": "VRT",
    "name": "Vertiv",
    "city": "WESTERVILLE",
    "state": "OH",
    "place": "OH"
+  },
+  {
+   "cik": 1674168,
+   "ticker": "HGV",
+   "name": "Hilton Grand Vacations Inc.",
+   "city": "ORLANDO",
+   "state": "FL",
+   "place": "FL"
+  },
+  {
+   "cik": 1674862,
+   "ticker": "ASH",
+   "name": "ASHLAND INC.",
+   "city": "WILMINGTON",
+   "state": "DE",
+   "place": "DE"
+  },
+  {
+   "cik": 1675149,
+   "ticker": "AA",
+   "name": "Alcoa Corp",
+   "city": "PITTSBURGH",
+   "state": "PA",
+   "place": "PA"
+  },
+  {
+   "cik": 1679273,
+   "ticker": "LW",
+   "name": "Lamb Weston Holdings, Inc.",
+   "city": "EAGLE",
+   "state": "ID",
+   "place": "ID"
   },
   {
    "cik": 1679788,
@@ -3596,12 +6828,28 @@
    "place": "MA"
   },
   {
+   "cik": 1685040,
+   "ticker": "BHF",
+   "name": "Brighthouse Financial, Inc.",
+   "city": "CHARLOTTE",
+   "state": "NC",
+   "place": "NC"
+  },
+  {
    "cik": 1687229,
    "ticker": "INVH",
    "name": "Invitation Homes",
    "city": "DALLAS",
    "state": "TX",
    "place": "TX"
+  },
+  {
+   "cik": 1689796,
+   "ticker": "JBGS",
+   "name": "JBG SMITH Properties",
+   "city": "BETHESDA",
+   "state": "MD",
+   "place": "MD"
   },
   {
    "cik": 1690820,
@@ -3612,12 +6860,36 @@
    "place": "AZ"
   },
   {
+   "cik": 1691421,
+   "ticker": "LMND",
+   "name": "Lemonade, Inc.",
+   "city": "NEW YORK",
+   "state": "NY",
+   "place": "NY"
+  },
+  {
+   "cik": 1692063,
+   "ticker": "SNDR",
+   "name": "Schneider National, Inc.",
+   "city": "GREEN BAY",
+   "state": "WI",
+   "place": "WI"
+  },
+  {
    "cik": 1692819,
    "ticker": "VST",
    "name": "Vistra Corp .",
    "city": "IRVING",
    "state": "TX",
    "place": "TX"
+  },
+  {
+   "cik": 1699031,
+   "ticker": "GRAL",
+   "name": "GRAIL, Inc.",
+   "city": "SUNNYVALE",
+   "state": "CA",
+   "place": "CA"
   },
   {
    "cik": 1699150,
@@ -3636,12 +6908,36 @@
    "place": "TX"
   },
   {
+   "cik": 1702780,
+   "ticker": "OPTU",
+   "name": "Optimum Communications, Inc.",
+   "city": "LONG ISLAND CITY",
+   "state": "NY",
+   "place": "NY"
+  },
+  {
+   "cik": 1703056,
+   "ticker": "ADT",
+   "name": "ADT Inc.",
+   "city": "BOCA RATON",
+   "state": "FL",
+   "place": "FL"
+  },
+  {
    "cik": 1705696,
    "ticker": "VICI",
    "name": "Vici Properties",
    "city": "NEW YORK",
    "state": "NY",
    "place": "NY"
+  },
+  {
+   "cik": 1706946,
+   "ticker": "SPCE",
+   "name": "Virgin Galactic Holdings, Inc",
+   "city": "TUSTIN",
+   "state": "CA",
+   "place": "CA"
   },
   {
    "cik": 1707925,
@@ -3668,10 +6964,58 @@
    "place": "CA"
   },
   {
+   "cik": 1713683,
+   "ticker": "ZS",
+   "name": "Zscaler, Inc.",
+   "city": "SANTA CLARA",
+   "state": "CA",
+   "place": "CA"
+  },
+  {
+   "cik": 1717115,
+   "ticker": "TEM",
+   "name": "Tempus AI, Inc.",
+   "city": "CHICAGO",
+   "state": "IL",
+   "place": "IL"
+  },
+  {
+   "cik": 1722482,
+   "ticker": "AVTR",
+   "name": "Avantor, Inc.",
+   "city": "RADNOR",
+   "state": "PA",
+   "place": "PA"
+  },
+  {
+   "cik": 1722684,
+   "ticker": "WH",
+   "name": "WYNDHAM HOTELS & RESORTS, INC.",
+   "city": "PARSIPPANY",
+   "state": "NJ",
+   "place": "NJ"
+  },
+  {
+   "cik": 1727263,
+   "ticker": "FTDR",
+   "name": "Frontdoor, Inc.",
+   "city": "MEMPHIS",
+   "state": "TN",
+   "place": "TN"
+  },
+  {
    "cik": 1730168,
    "ticker": "AVGO",
    "name": "Broadcom",
    "city": "PALO ALTO",
+   "state": "CA",
+   "place": "CA"
+  },
+  {
+   "cik": 1736297,
+   "ticker": "ALAB",
+   "name": "Astera Labs, Inc.",
+   "city": "SAN JOSE",
    "state": "CA",
    "place": "CA"
   },
@@ -3682,6 +7026,22 @@
    "city": "BLOOMFIELD",
    "state": "CT",
    "place": "CT"
+  },
+  {
+   "cik": 1740332,
+   "ticker": "REZI",
+   "name": "RESIDEO TECHNOLOGIES, INC.",
+   "city": "AUSTIN",
+   "state": "TX",
+   "place": "TX"
+  },
+  {
+   "cik": 1743881,
+   "ticker": "BBIO",
+   "name": "BridgeBio Pharma, Inc.",
+   "city": "PALO ALTO",
+   "state": "CA",
+   "place": "CA"
   },
   {
    "cik": 1744489,
@@ -3724,12 +7084,132 @@
    "place": "NY"
   },
   {
+   "cik": 1757073,
+   "ticker": "NVST",
+   "name": "Envista Holdings Corp",
+   "city": "BREA",
+   "state": "CA",
+   "place": "CA"
+  },
+  {
    "cik": 1757898,
    "ticker": "STE",
    "name": "Steris",
    "city": "DUBLIN",
    "state": "L2",
    "place": "Ireland"
+  },
+  {
+   "cik": 1758730,
+   "ticker": "TW",
+   "name": "Tradeweb Markets Inc.",
+   "city": "NEW YORK",
+   "state": "NY",
+   "place": "NY"
+  },
+  {
+   "cik": 1759509,
+   "ticker": "LYFT",
+   "name": "Lyft, Inc.",
+   "city": "SAN FRANCISCO",
+   "state": "CA",
+   "place": "CA"
+  },
+  {
+   "cik": 1766502,
+   "ticker": "CHWY",
+   "name": "Chewy, Inc.",
+   "city": "PLANTATION",
+   "state": "FL",
+   "place": "FL"
+  },
+  {
+   "cik": 1768267,
+   "ticker": "CRNC",
+   "name": "Cerence Inc.",
+   "city": "BURLINGTON",
+   "state": "MA",
+   "place": "MA"
+  },
+  {
+   "cik": 1769628,
+   "ticker": "CRWV",
+   "name": "CoreWeave, Inc.",
+   "city": "LIVINGSTON",
+   "state": "NJ",
+   "place": "NJ"
+  },
+  {
+   "cik": 1770121,
+   "ticker": "SANA",
+   "name": "Sana Biotechnology, Inc.",
+   "city": "SEATTLE",
+   "state": "WA",
+   "place": "WA"
+  },
+  {
+   "cik": 1770450,
+   "ticker": "XRX",
+   "name": "Xerox Holdings Corp",
+   "city": "NORWALK",
+   "state": "CT",
+   "place": "CT"
+  },
+  {
+   "cik": 1770787,
+   "ticker": "TXG",
+   "name": "10x Genomics, Inc.",
+   "city": "PLEASANTON",
+   "state": "CA",
+   "place": "CA"
+  },
+  {
+   "cik": 1771515,
+   "ticker": "GO",
+   "name": "Grocery Outlet Holding Corp.",
+   "city": "EMERYVILLE",
+   "state": "CA",
+   "place": "CA"
+  },
+  {
+   "cik": 1772016,
+   "ticker": "BRBR",
+   "name": "BELLRING BRANDS, INC.",
+   "city": "CLAYTON",
+   "state": "MO",
+   "place": "MO"
+  },
+  {
+   "cik": 1773383,
+   "ticker": "DT",
+   "name": "Dynatrace, Inc.",
+   "city": "BOSTON",
+   "state": "MA",
+   "place": "MA"
+  },
+  {
+   "cik": 1777393,
+   "ticker": "CHPT",
+   "name": "ChargePoint Holdings, Inc.",
+   "city": "CAMPBELL",
+   "state": "CA",
+   "place": "CA"
+  },
+  {
+   "cik": 1780232,
+   "ticker": "GFL",
+   "name": "GFL Environmental Inc.",
+   "city": "MIAMI",
+   "state": "FL",
+   "place": "FL"
+  },
+  {
+   "cik": 1780312,
+   "ticker": "ASTS",
+   "name": "AST SpaceMobile, Inc.",
+   "city": "MIDLAND",
+   "state": "TX",
+   "place": "TX"
   },
   {
    "cik": 1781335,
@@ -3748,12 +7228,52 @@
    "place": "FL"
   },
   {
+   "cik": 1783398,
+   "ticker": "UWMC",
+   "name": "UWM Holdings Corp",
+   "city": "PONTIAC",
+   "state": "MI",
+   "place": "MI"
+  },
+  {
    "cik": 1783879,
    "ticker": "HOOD",
    "name": "Robinhood Markets",
    "city": "MENLO PARK",
    "state": "CA",
    "place": "CA"
+  },
+  {
+   "cik": 1786352,
+   "ticker": "BILL",
+   "name": "BILL Holdings, Inc.",
+   "city": "SAN JOSE",
+   "state": "CA",
+   "place": "CA"
+  },
+  {
+   "cik": 1786431,
+   "ticker": "REYN",
+   "name": "Reynolds Consumer Products Inc.",
+   "city": "LAKE FOREST",
+   "state": "IL",
+   "place": "IL"
+  },
+  {
+   "cik": 1786842,
+   "ticker": "VNT",
+   "name": "Vontier Corp",
+   "city": "RALEIGH",
+   "state": "NC",
+   "place": "NC"
+  },
+  {
+   "cik": 1791863,
+   "ticker": "BEPC",
+   "name": "Brookfield Renewable Corp",
+   "city": "NEW YORK",
+   "state": "NY",
+   "place": "NY"
   },
   {
    "cik": 1792044,
@@ -3772,12 +7292,276 @@
    "place": "CA"
   },
   {
+   "cik": 1794515,
+   "ticker": "GTM",
+   "name": "ZoomInfo Technologies Inc.",
+   "city": "VANCOUVER",
+   "state": "WA",
+   "place": "WA"
+  },
+  {
+   "cik": 1794669,
+   "ticker": "FOUR",
+   "name": "Shift4 Payments, Inc.",
+   "city": "CENTER VALLEY",
+   "state": "PA",
+   "place": "PA"
+  },
+  {
+   "cik": 1795250,
+   "ticker": "SPHR",
+   "name": "Sphere Entertainment Co.",
+   "city": "NEW YORK",
+   "state": "NY",
+   "place": "NY"
+  },
+  {
+   "cik": 1795586,
+   "ticker": "CHYM",
+   "name": "Chime Financial, Inc.",
+   "city": "SAN FRANCISCO",
+   "state": "CA",
+   "place": "CA"
+  },
+  {
+   "cik": 1796209,
+   "ticker": "APG",
+   "name": "APi Group Corp",
+   "city": "NEW BRIGHTON",
+   "state": "MN",
+   "place": "MN"
+  },
+  {
+   "cik": 1801169,
+   "ticker": "OPEN",
+   "name": "Opendoor Technologies Inc.",
+   "city": "TEMPE",
+   "state": "AZ",
+   "place": "AZ"
+  },
+  {
+   "cik": 1801368,
+   "ticker": "MP",
+   "name": "MP Materials Corp. / DE",
+   "city": "LAS VEGAS",
+   "state": "NV",
+   "place": "NV"
+  },
+  {
+   "cik": 1801661,
+   "ticker": "FIRY",
+   "name": "Firy Inc.",
+   "city": "LAS VEGAS",
+   "state": "NV",
+   "place": "NV"
+  },
+  {
+   "cik": 1803599,
+   "ticker": "CNXC",
+   "name": "Concentrix Corp",
+   "city": "NEWARK",
+   "state": "CA",
+   "place": "CA"
+  },
+  {
+   "cik": 1804745,
+   "ticker": "DRVN",
+   "name": "Driven Brands Holdings Inc.",
+   "city": "CHARLOTTE",
+   "state": "NC",
+   "place": "NC"
+  },
+  {
    "cik": 1811074,
    "ticker": "TPL",
    "name": "Texas Pacific Land Corporation",
    "city": "DALLAS",
    "state": "TX",
    "place": "TX"
+  },
+  {
+   "cik": 1811210,
+   "ticker": "LCID",
+   "name": "Lucid Group, Inc.",
+   "city": "NEWARK",
+   "state": "CA",
+   "place": "CA"
+  },
+  {
+   "cik": 1811414,
+   "ticker": "QS",
+   "name": "QuantumScape Corp",
+   "city": "SAN JOSE",
+   "state": "CA",
+   "place": "CA"
+  },
+  {
+   "cik": 1818201,
+   "ticker": "CCC",
+   "name": "CCC Intelligent Solutions Holdings Inc.",
+   "city": "CHICAGO",
+   "state": "IL",
+   "place": "IL"
+  },
+  {
+   "cik": 1818874,
+   "ticker": "SOFI",
+   "name": "SoFi Technologies, Inc.",
+   "city": "SAN FRANCISCO",
+   "state": "CA",
+   "place": "CA"
+  },
+  {
+   "cik": 1819928,
+   "ticker": "DV",
+   "name": "DoubleVerify Holdings, Inc.",
+   "city": "NEW YORK",
+   "state": "NY",
+   "place": "NY"
+  },
+  {
+   "cik": 1820721,
+   "ticker": "ARRY",
+   "name": "Array Technologies, Inc.",
+   "city": "ALBUQUERQUE",
+   "state": "NM",
+   "place": "NM"
+  },
+  {
+   "cik": 1820953,
+   "ticker": "AFRM",
+   "name": "Affirm Holdings, Inc.",
+   "city": "SAN FRANCISCO",
+   "state": "CA",
+   "place": "CA"
+  },
+  {
+   "cik": 1822479,
+   "ticker": "SHC",
+   "name": "Sotera Health Co",
+   "city": "BROADVIEW HEIGHTS",
+   "state": "OH",
+   "place": "OH"
+  },
+  {
+   "cik": 1823239,
+   "ticker": "MRVI",
+   "name": "MARAVAI LIFESCIENCES HOLDINGS, INC.",
+   "city": "SAN DIEGO",
+   "state": "CA",
+   "place": "CA"
+  },
+  {
+   "cik": 1823945,
+   "ticker": "OWL",
+   "name": "BLUE OWL CAPITAL INC.",
+   "city": "NEW YORK",
+   "state": "NY",
+   "place": "NY"
+  },
+  {
+   "cik": 1824920,
+   "ticker": "IONQ",
+   "name": "IonQ, Inc.",
+   "city": "COLLEGE PARK",
+   "state": "MD",
+   "place": "MD"
+  },
+  {
+   "cik": 1826470,
+   "ticker": "WOOF",
+   "name": "Petco Health & Wellness Company, Inc.",
+   "city": "SAN DIEGO",
+   "state": "CA",
+   "place": "CA"
+  },
+  {
+   "cik": 1827090,
+   "ticker": "CERT",
+   "name": "Certara, Inc.",
+   "city": "RADNOR",
+   "state": "PA",
+   "place": "PA"
+  },
+  {
+   "cik": 1828016,
+   "ticker": "PLTK",
+   "name": "Playtika Holding Corp.",
+   "city": "HERZLIYA PITUARCH",
+   "state": "L3",
+   "place": "Israel"
+  },
+  {
+   "cik": 1828108,
+   "ticker": "AUR",
+   "name": "Aurora Innovation, Inc.",
+   "city": "PITTSBURGH",
+   "state": "PA",
+   "place": "PA"
+  },
+  {
+   "cik": 1829311,
+   "ticker": "BMNR",
+   "name": "BITMINE IMMERSION TECHNOLOGIES, INC.",
+   "city": "NORWALK",
+   "state": "CT",
+   "place": "CT"
+  },
+  {
+   "cik": 1830214,
+   "ticker": "DNA",
+   "name": "Ginkgo Bioworks Holdings, Inc.",
+   "city": "BOSTON",
+   "state": "MA",
+   "place": "MA"
+  },
+  {
+   "cik": 1831097,
+   "ticker": "AGL",
+   "name": "agilon health, inc.",
+   "city": "WESTERVILLE",
+   "state": "OH",
+   "place": "OH"
+  },
+  {
+   "cik": 1831651,
+   "ticker": "SHLS",
+   "name": "Shoals Technologies Group, Inc.",
+   "city": "PORTLAND",
+   "state": "TN",
+   "place": "TN"
+  },
+  {
+   "cik": 1833756,
+   "ticker": "DRS",
+   "name": "Leonardo DRS, Inc.",
+   "city": "ARLINGTON",
+   "state": "VA",
+   "place": "VA"
+  },
+  {
+   "cik": 1834488,
+   "ticker": "NABL",
+   "name": "N-able, Inc.",
+   "city": "WILMINGTON",
+   "state": "DE",
+   "place": "DE"
+  },
+  {
+   "cik": 1834584,
+   "ticker": "CPNG",
+   "name": "Coupang, Inc.",
+   "city": "SEATTLE",
+   "state": "WA",
+   "place": "WA"
+  },
+  {
+   "cik": 1834622,
+   "ticker": "HAYW",
+   "name": "Hayward Holdings, Inc.",
+   "city": "CHARLOTTE",
+   "state": "NC",
+   "place": "NC"
   },
   {
    "cik": 1835632,
@@ -3788,12 +7572,116 @@
    "place": "DE"
   },
   {
+   "cik": 1835830,
+   "ticker": "KVYO",
+   "name": "Klaviyo, Inc.",
+   "city": "BOSTON",
+   "state": "MA",
+   "place": "MA"
+  },
+  {
+   "cik": 1836833,
+   "ticker": "PL",
+   "name": "Planet Labs PBC",
+   "city": "SAN FRANCISCO",
+   "state": "CA",
+   "place": "CA"
+  },
+  {
    "cik": 1841666,
    "ticker": "APA",
    "name": "APA Corporation",
    "city": "HOUSTON",
    "state": "TX",
    "place": "TX"
+  },
+  {
+   "cik": 1842022,
+   "ticker": "DTM",
+   "name": "DT Midstream, Inc.",
+   "city": "DETROIT",
+   "state": "MI",
+   "place": "MI"
+  },
+  {
+   "cik": 1846576,
+   "ticker": "FIGS",
+   "name": "FIGS, Inc.",
+   "city": "SANTA MONICA",
+   "state": "CA",
+   "place": "CA"
+  },
+  {
+   "cik": 1849056,
+   "ticker": "OKLO",
+   "name": "Oklo Inc.",
+   "city": "SANTA CLARA",
+   "state": "CA",
+   "place": "CA"
+  },
+  {
+   "cik": 1849253,
+   "ticker": "RYAN",
+   "name": "RYAN SPECIALTY HOLDINGS, INC.",
+   "city": "CHICAGO",
+   "state": "IL",
+   "place": "IL"
+  },
+  {
+   "cik": 1849635,
+   "ticker": "DJT",
+   "name": "Trump Media & Technology Group Corp.",
+   "city": "SARASOTA",
+   "state": "FL",
+   "place": "FL"
+  },
+  {
+   "cik": 1852131,
+   "ticker": "NXT",
+   "name": "Nextpower Inc.",
+   "city": "FREMONT",
+   "state": "CA",
+   "place": "CA"
+  },
+  {
+   "cik": 1852244,
+   "ticker": "GXO",
+   "name": "GXO Logistics, Inc.",
+   "city": "GREENWICH",
+   "state": "CT",
+   "place": "CT"
+  },
+  {
+   "cik": 1853868,
+   "ticker": "FRVO",
+   "name": "Fervo Energy Co",
+   "city": "HOUSTON",
+   "state": "TX",
+   "place": "TX"
+  },
+  {
+   "cik": 1856437,
+   "ticker": "VSXY",
+   "name": "Victoria's Secret & Co.",
+   "city": "REYNOLDSBURG",
+   "state": "OH",
+   "place": "OH"
+  },
+  {
+   "cik": 1856485,
+   "ticker": "SLVM",
+   "name": "Sylvamo Corp",
+   "city": "MEMPHIS",
+   "state": "TN",
+   "place": "TN"
+  },
+  {
+   "cik": 1856525,
+   "ticker": "CNM",
+   "name": "Core & Main, Inc.",
+   "city": "ST. LOUIS",
+   "state": "MO",
+   "place": "MO"
   },
   {
    "cik": 1858681,
@@ -3804,12 +7692,68 @@
    "place": "NY"
   },
   {
+   "cik": 1859392,
+   "ticker": "GLXY",
+   "name": "Galaxy Digital Inc.",
+   "city": "NEW YORK",
+   "state": "NY",
+   "place": "NY"
+  },
+  {
+   "cik": 1861795,
+   "ticker": "DH",
+   "name": "Definitive Healthcare Corp.",
+   "city": "FRAMINGHAM",
+   "state": "MA",
+   "place": "MA"
+  },
+  {
+   "cik": 1866581,
+   "ticker": "BROS",
+   "name": "Dutch Bros Inc.",
+   "city": "TEMPE",
+   "state": "AZ",
+   "place": "AZ"
+  },
+  {
+   "cik": 1867072,
+   "ticker": "KD",
+   "name": "Kyndryl Holdings, Inc.",
+   "city": "NEW YORK",
+   "state": "NY",
+   "place": "NY"
+  },
+  {
+   "cik": 1868159,
+   "ticker": "LINE",
+   "name": "Lineage, Inc.",
+   "city": "NOVI",
+   "state": "MI",
+   "place": "MI"
+  },
+  {
    "cik": 1868275,
    "ticker": "CEG",
    "name": "Constellation Energy",
    "city": "BALTIMORE",
    "state": "MD",
    "place": "MD"
+  },
+  {
+   "cik": 1868941,
+   "ticker": "FLNC",
+   "name": "Fluence Energy, Inc.",
+   "city": "ARLINGTON",
+   "state": "VA",
+   "place": "VA"
+  },
+  {
+   "cik": 1873923,
+   "ticker": "ONL",
+   "name": "Orion Properties Inc.",
+   "city": "PHOENIX",
+   "state": "AZ",
+   "place": "AZ"
   },
   {
    "cik": 1874178,
@@ -3820,12 +7764,148 @@
    "place": "CA"
   },
   {
+   "cik": 1876042,
+   "ticker": "CRCL",
+   "name": "Circle Internet Group, Inc.",
+   "city": "NEW YORK",
+   "state": "NY",
+   "place": "NY"
+  },
+  {
+   "cik": 1877322,
+   "ticker": "ESAB",
+   "name": "ESAB Corp",
+   "city": "NORTH BETHESDA",
+   "state": "MD",
+   "place": "MD"
+  },
+  {
+   "cik": 1880661,
+   "ticker": "TPG",
+   "name": "TPG Inc.",
+   "city": "FORT WORTH",
+   "state": "TX",
+   "place": "TX"
+  },
+  {
+   "cik": 1883685,
+   "ticker": "DKNG",
+   "name": "DraftKings Inc.",
+   "city": "BOSTON",
+   "state": "MA",
+   "place": "MA"
+  },
+  {
+   "cik": 1889539,
+   "ticker": "CRBG",
+   "name": "Corebridge Financial, Inc.",
+   "city": "HOUSTON",
+   "state": "TX",
+   "place": "TX"
+  },
+  {
+   "cik": 1897762,
+   "ticker": "INGM",
+   "name": "Ingram Micro Holding Corp",
+   "city": "IRVINE",
+   "state": "CA",
+   "place": "CA"
+  },
+  {
+   "cik": 1901440,
+   "ticker": "ULS",
+   "name": "UL Solutions Inc.",
+   "city": "NORTHBROOK",
+   "state": "IL",
+   "place": "IL"
+  },
+  {
+   "cik": 1902733,
+   "ticker": "NCNO",
+   "name": "nCino, Inc.",
+   "city": "WILMINGTON",
+   "state": "NC",
+   "place": "NC"
+  },
+  {
+   "cik": 1906324,
+   "ticker": "QDEL",
+   "name": "QuidelOrtho Corp",
+   "city": "SAN DIEGO",
+   "state": "CA",
+   "place": "CA"
+  },
+  {
+   "cik": 1915657,
+   "ticker": "DINO",
+   "name": "HF Sinclair Corp",
+   "city": "DALLAS",
+   "state": "TX",
+   "place": "TX"
+  },
+  {
+   "cik": 1922641,
+   "ticker": "ENLT",
+   "name": "Enlight Renewable Energy Ltd.",
+   "city": "ROSH HAAYIN",
+   "state": "L3",
+   "place": "Israel"
+  },
+  {
+   "cik": 1929561,
+   "ticker": "RXO",
+   "name": "RXO, Inc.",
+   "city": "CHARLOTTE",
+   "state": "NC",
+   "place": "NC"
+  },
+  {
    "cik": 1932393,
    "ticker": "GEHC",
    "name": "GE HealthCare",
    "city": "CHICAGO",
    "state": "IL",
    "place": "IL"
+  },
+  {
+   "cik": 1934850,
+   "ticker": "FG",
+   "name": "F&G Annuities & Life, Inc.",
+   "city": "DES MOINES",
+   "state": "IA",
+   "place": "IA"
+  },
+  {
+   "cik": 1937926,
+   "ticker": "BAM",
+   "name": "Brookfield Asset Management Ltd.",
+   "city": "NEW YORK",
+   "state": "NY",
+   "place": "NY"
+  },
+  {
+   "cik": 1941365,
+   "ticker": "MBC",
+   "name": "MasterBrand, Inc.",
+   "city": "BEACHWOOD",
+   "state": "OH",
+   "place": "OH"
+  },
+  {
+   "cik": 1943896,
+   "ticker": "RBRK",
+   "name": "Rubrik, Inc.",
+   "city": "PALO ALTO",
+   "state": "CA",
+   "place": "CA"
+  },
+  {
+   "cik": 1944013,
+   "ticker": "CR",
+   "name": "Crane Co",
+   "city": "STAMFORD",
+   "state": "CT",
+   "place": "CT"
   },
   {
    "cik": 1944048,
@@ -3836,12 +7916,44 @@
    "place": "NJ"
   },
   {
+   "cik": 1944558,
+   "ticker": "VTS",
+   "name": "Vitesse Energy, Inc.",
+   "city": "GREENWOOD VILLAGE",
+   "state": "CO",
+   "place": "CO"
+  },
+  {
+   "cik": 1952976,
+   "ticker": "NLOP",
+   "name": "Net Lease Office Properties",
+   "city": "NEW YORK",
+   "state": "NY",
+   "place": "NY"
+  },
+  {
    "cik": 1964738,
    "ticker": "SOLV",
    "name": "Solventum",
    "city": "EAGAN",
    "state": "MN",
    "place": "MN"
+  },
+  {
+   "cik": 1965040,
+   "ticker": "FTRE",
+   "name": "Fortrea Holdings Inc.",
+   "city": "DURHAM",
+   "state": "NC",
+   "place": "NC"
+  },
+  {
+   "cik": 1967649,
+   "ticker": "VSTS",
+   "name": "Vestis Corp",
+   "city": "ROSWELL",
+   "state": "GA",
+   "place": "GA"
   },
   {
    "cik": 1967680,
@@ -3852,12 +7964,36 @@
    "place": "MA"
   },
   {
+   "cik": 1968915,
+   "ticker": "PHIN",
+   "name": "PHINIA INC.",
+   "city": "AUBURN HILLS",
+   "state": "MI",
+   "place": "MI"
+  },
+  {
    "cik": 1973266,
    "ticker": "TKO",
    "name": "TKO Group Holdings",
    "city": "NEW YORK",
    "state": "NY",
    "place": "NY"
+  },
+  {
+   "cik": 1974138,
+   "ticker": "NATL",
+   "name": "NCR Atleos Corp",
+   "city": "ATLANTA",
+   "state": "GA",
+   "place": "GA"
+  },
+  {
+   "cik": 1981792,
+   "ticker": "HHH",
+   "name": "Howard Hughes Holdings Inc.",
+   "city": "THE WOODLANDS",
+   "state": "TX",
+   "place": "TX"
   },
   {
    "cik": 1996810,
@@ -3876,12 +8012,36 @@
    "place": "Switzerland"
   },
   {
+   "cik": 2000178,
+   "ticker": "LOAR",
+   "name": "Loar Holdings Inc.",
+   "city": "WHITE PLAINS",
+   "state": "NY",
+   "place": "NY"
+  },
+  {
    "cik": 2005951,
    "ticker": "SW",
    "name": "Smurfit Westrock",
    "city": "DUBLIN 4",
    "state": null,
    "place": null
+  },
+  {
+   "cik": 2009684,
+   "ticker": "SEG",
+   "name": "Seaport Entertainment Group Inc.",
+   "city": "NEW YORK",
+   "state": "NY",
+   "place": "NY"
+  },
+  {
+   "cik": 2011286,
+   "ticker": "AMTM",
+   "name": "Amentum Holdings, Inc.",
+   "city": "CHANTILLY",
+   "state": "VA",
+   "place": "VA"
   },
   {
    "cik": 2011641,
@@ -3900,12 +8060,68 @@
    "place": "NY"
   },
   {
+   "cik": 2015845,
+   "ticker": "ECG",
+   "name": "Everus Construction Group, Inc.",
+   "city": "BISMARCK",
+   "state": "ND",
+   "place": "ND"
+  },
+  {
+   "cik": 2017206,
+   "ticker": "MRP",
+   "name": "Millrose Properties, Inc.",
+   "city": "CHEVY CHASE",
+   "state": "MD",
+   "place": "MD"
+  },
+  {
+   "cik": 2019410,
+   "ticker": "CAI",
+   "name": "Caris Life Sciences, Inc.",
+   "city": "IRVING",
+   "state": "TX",
+   "place": "TX"
+  },
+  {
    "cik": 2023554,
    "ticker": "SNDK",
    "name": "Sandisk",
    "city": "MILPITAS",
    "state": "CA",
    "place": "CA"
+  },
+  {
+   "cik": 2025410,
+   "ticker": "SARO",
+   "name": "StandardAero, Inc.",
+   "city": "SCOTTSDALE",
+   "state": "AZ",
+   "place": "AZ"
+  },
+  {
+   "cik": 2030781,
+   "ticker": "SAIL",
+   "name": "SailPoint, Inc.",
+   "city": "AUSTIN",
+   "state": "TX",
+   "place": "TX"
+  },
+  {
+   "cik": 2040127,
+   "ticker": "KRMN",
+   "name": "Karman Holdings Inc.",
+   "city": "HUNTINGTON BEACH",
+   "state": "CA",
+   "place": "CA"
+  },
+  {
+   "cik": 2041385,
+   "ticker": "RAL",
+   "name": "Ralliant Corp",
+   "city": "RALEIGH",
+   "state": "NC",
+   "place": "NC"
   },
   {
    "cik": 2041610,
@@ -3916,12 +8132,108 @@
    "place": "NY"
   },
   {
+   "cik": 2042694,
+   "ticker": "PRMB",
+   "name": "Primo Brands Corp",
+   "city": "TAMPA",
+   "state": "FL",
+   "place": "FL"
+  },
+  {
+   "cik": 2046386,
+   "ticker": "MDLN",
+   "name": "Medline Inc.",
+   "city": "NORTHFIELD",
+   "state": "IL",
+   "place": "IL"
+  },
+  {
+   "cik": 2057463,
+   "ticker": "GLIBA",
+   "name": "Liberty Capital Corp",
+   "city": "ENGLEWOOD",
+   "state": "CO",
+   "place": "CO"
+  },
+  {
    "cik": 2058873,
    "ticker": "Q",
    "name": "Qnity Electronics",
    "city": "WILMINGTON",
    "state": "DE",
    "place": "DE"
+  },
+  {
+   "cik": 2064124,
+   "ticker": "FIGR",
+   "name": "Figure Technology Solutions, Inc.",
+   "city": "RENO",
+   "state": "NV",
+   "place": "NV"
+  },
+  {
+   "cik": 2064953,
+   "ticker": "SOLS",
+   "name": "Solstice Advanced Materials Inc.",
+   "city": "MORRIS PLAINS",
+   "state": "NJ",
+   "place": "NJ"
+  },
+  {
+   "cik": 2065601,
+   "ticker": "CBC",
+   "name": "Central Bancompany, Inc.",
+   "city": "JEFFERSON CITY",
+   "state": "MO",
+   "place": "MO"
+  },
+  {
+   "cik": 2065636,
+   "ticker": "MWH",
+   "name": "SOLV Energy, Inc.",
+   "city": "SAN DIEGO",
+   "state": "CA",
+   "place": "CA"
+  },
+  {
+   "cik": 2067876,
+   "ticker": "VSNT",
+   "name": "Versant Media Group, Inc.",
+   "city": "PHILADELPHIA",
+   "state": "PA",
+   "place": "PA"
+  },
+  {
+   "cik": 2071778,
+   "ticker": "FRMI",
+   "name": "Fermi Inc.",
+   "city": "DALLAS",
+   "state": "TX",
+   "place": "TX"
+  },
+  {
+   "cik": 2074176,
+   "ticker": "VNOM",
+   "name": "Viper Energy, Inc.",
+   "city": "MIDLAND",
+   "state": "TX",
+   "place": "TX"
+  },
+  {
+   "cik": 2078416,
+   "ticker": "LLYVA",
+   "name": "Liberty Live Holdings, Inc.",
+   "city": "ENGLEWOOD",
+   "state": "CO",
+   "place": "CO"
+  },
+  {
+   "cik": 2080126,
+   "ticker": "FPS",
+   "name": "Forgent Power Solutions, Inc.",
+   "city": "COMMERCE",
+   "state": "CA",
+   "place": "CA"
   },
   {
    "cik": 2082247,
@@ -3932,12 +8244,52 @@
    "place": "TN"
   },
   {
+   "cik": 2082866,
+   "ticker": "PNFP",
+   "name": "Pinnacle Financial Partners, Inc.",
+   "city": "ATLANTA",
+   "state": "GA",
+   "place": "GA"
+  },
+  {
+   "cik": 2083785,
+   "ticker": "SUNB",
+   "name": "Sunbelt Rentals Holdings, Inc.",
+   "city": "FORT MILL",
+   "state": "SC",
+   "place": "SC"
+  },
+  {
+   "cik": 2088896,
+   "ticker": "XE",
+   "name": "X-Energy, Inc.",
+   "city": "WILMINGTON",
+   "state": "DE",
+   "place": "DE"
+  },
+  {
    "cik": 2089271,
    "ticker": "HONA",
    "name": "Honeywell Aerospace",
    "city": "PHOENIX",
    "state": "AZ",
    "place": "AZ"
+  },
+  {
+   "cik": 2100805,
+   "ticker": "JAN",
+   "name": "Janus Living, Inc.",
+   "city": "DENVER",
+   "state": "CO",
+   "place": "CO"
+  },
+  {
+   "cik": 2110105,
+   "ticker": "QNT",
+   "name": "Quantinuum Inc.",
+   "city": "BROOMFIELD",
+   "state": "CO",
+   "place": "CO"
   },
   {
    "cik": 2115436,
