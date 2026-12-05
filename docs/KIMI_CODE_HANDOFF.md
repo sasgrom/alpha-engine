@@ -3531,3 +3531,21 @@ done.
   (job gdelt-gkg-files) but the page does not read them yet.
 - Gates: check, 366 files / 2,190 tests, build, diff check. The snapshot is rebuilt with the new code by the next
   `desk-snapshot` run (queued behind the morning's jobs).
+
+## 430. Claude: FINRA daily short-sale volume collected every weekday (2026-12-05)
+
+- The company outlooks read the 60-session short-selling share from FINRA's daily Regulation SHO files on D:
+  (`D:/research/alpha-engine/shortvol/finra/raw`), but the lab's one-off fetch of 2026-11-16 ended with 2026-11-10, so
+  every report after mid-December would have had no reading.
+- New job `finra-short-volume` (worker/finra-short-volume.mts, lib worker/lib/finra-short-volume.ts, weekdays 17:10
+  PT): asks for every weekday of the last 40 days the archive lacks, one request a second; 403/404 = not out yet or
+  a holiday. A file is stored only when its header, every row's date and the trailer's row count check out, with
+  `flag: "wx"`, and is listed in the new `manifest-daily.json` (the lab's manifest.json and manifest-reverse.json are
+  left as they are). A date failing twice otherwise is listed and skipped; the run then ends with exit 1.
+- First run 05:33 PT: 17 files stored (2026-11-11 to 2026-12-04, 12,235 to 12,522 rows each); 2026-11-26
+  (Thanksgiving) not served. AMD's share: 0.573 on 11-10, 0.621 on 11-11, 0.521 on 12-04.
+- Lab 48c5df7: the outlook's per-ticker short cache (`short_series`, build_outlook.py) reads only files after the
+  newest it has seen, and rebuilds fully when an earlier file changed; checked against a full rebuild for AMD and
+  BRK.B (identical, 2,098 days).
+- The scheduler loads its registry at start: it needs a restart (when no job runs) before the job runs on its own.
+- Gates: check, 367 files / 2,192 tests, build, diff check.

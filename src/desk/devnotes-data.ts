@@ -123,7 +123,7 @@ export const DEV_NOTES = {
     ],
     better: [
       ["A hit-rate per family that updates nightly", "the engine running inside this repository (it lives in the research repository)"],
-      ["The less-shorted tilt followed forward as a paper portfolio", "a scheduled build of the FINRA short-sale files"],
+      ["The less-shorted tilt followed forward as a paper portfolio", "the owner's go (parked for later in docs/TODO.md); FINRA's daily short-sale files are collected every weekday since 5 December 2026 (job finra-short-volume)"],
     ],
   },
   earnings: {
