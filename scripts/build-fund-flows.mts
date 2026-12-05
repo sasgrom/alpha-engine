@@ -150,7 +150,8 @@ const ret = (cik: number, from: string, to: string | null): number | null => {
   return a && b ? b / a - 1 : null;
 };
 
-const cpiRows = await select<{ d: string; value: number | null; realtimeStart: string | null }>("SELECT DATE_FORMAT(date,'%Y-%m-%d') d, value, DATE_FORMAT(realtimeStart,'%Y-%m-%d') realtimeStart FROM macro_points WHERE seriesId='CPIAUCSL' AND date >= '2020-01-01' ORDER BY date, realtimeStart");
+// from a year before the first quarter of the books (2013 since the history fetch of 2026-12-05)
+const cpiRows = await select<{ d: string; value: number | null; realtimeStart: string | null }>("SELECT DATE_FORMAT(date,'%Y-%m-%d') d, value, DATE_FORMAT(realtimeStart,'%Y-%m-%d') realtimeStart FROM macro_points WHERE seriesId='CPIAUCSL' AND date >= ? ORDER BY date, realtimeStart", [`${Number(quarters[0].slice(0, 4)) - 1}-01-01`]);
 const cpi = new Map<string, number>();
 for (const row of cpiRows) if (row.value !== null) cpi.set(row.d.slice(0, 7), Number(row.value)); // the latest vintage of a month wins
 const cpiAt = (quarter: string): number | null => {

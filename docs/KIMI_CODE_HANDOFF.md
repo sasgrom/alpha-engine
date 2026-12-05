@@ -3669,3 +3669,38 @@ done.
     live desk.
 - Company devnote updated. Test: CompanyHoldersBooks.test.tsx (2 tests).
 - Gates: check, 2,204 tests, build, diff check. Web server restarted.
+
+## 435. Claude: one Yahoo split check for the desk and the 13F standard, 20 years of Schwab history for the Russell companies (2026-12-05)
+
+- `checkedYahooActions` (worker/lib/desk-company.ts) is now the one rule for Yahoo's splits: build the actions, read
+  every filed share count of the company's document (not only the forty quarters a page shows), and turn a split the
+  counts contradict into a distribution. `scripts/build-desk-company.mts` and the lab's 13F standard (K40, lab
+  `12504a8`, `1f1b38e`, `src/thirteenf/russell.mts`) both call it. New test in desk-company-yahoo-actions.test.ts.
+  - Russell desk files rebuilt (hash d2946e6cca9b): 108 splits agree, 18 have no counts around them, MDGL 2016-07-25
+    (1-for-35 with the merger's shares) differs and stays, SNX 2020-12-01 is contradicted and is a distribution.
+    The old 40-quarter check gave 53 / 74 / 1. Company devnote updated.
+- Schwab daily history for the Russell universe:
+  - `npx tsx worker/schwab-history-backfill.mts --years 20 --universe research-universe-r1000-current.json --out
+    D:/research/alpha-engine/schwab-r1000/pricehistory-backfill/2026-12-05-20y --min-interval-ms 1200`: 716/716
+    tickers, 0 failed, 14 minutes.
+  - Loaded with `worker/schwab-daily-bars.mts --history-dir <that folder>` after a dry run with the same counts:
+    2,362,245 `schwab-hist` rows for 703 series (first bars 2006-12-04), 0 conflicts, 0 basis changes, 0
+    distributions, 0 field differences, 694 volume finalisations of the 2026-12-04 candle (close moved at most
+    0.04%), 13 second share classes skipped (not price series). Summary
+    `worker/.runs/local-generated/schwab-daily-bars.backfill.json`.
+  - Why: the fund books match a security to a company by price levels against Schwab's split-only closes. Before
+    the load, 167 registry companies had no matched security and 538 securities were matched by "map and price
+    moves" (no split factors).
+  - Trial books (`D:/research/alpha-engine/fund-books-trial-20261205`, same code 054992dfd00a): 1,189 of 1,204
+    companies matched (was 1,037), all by price levels or share class, none by price moves; 137 splits (was 54);
+    2026-06-30 covered $48.78tn of $60.78tn filed (was $47.49tn). SNX, ALNY, ALLY, ARMK, ACM and AAP now match.
+  - Still without a match, 15: new listings (BLSH, DPC, INIO, NIQ, VYLR, MSGK, AUGO, VISN, JMKE, TXCP), XOM_PRE,
+    distribution-adjusted Schwab histories (AD ×1.66, NLOP ×3.74, SITC ×1.42), and CTVA. CTVA's cusip_map row is
+    empty and its Schwab and Stooq closes before October 2026 are about a sixth of the traded price (77.65 filed at
+    2026-09-30 against 11.65 stored), so no clean level exists; the 13F standard has CTVA through the standard
+    prices.
+- `scripts/build-fund-flows.mts`: the CPI rows are read from the year before the first books quarter, so the flows
+  in today's dollars cover the history fetched back to 2013.
+- Running: the 13F history fetch since 2013-03-31 (`scripts/fetch-13f-cache.mts --all-cached --since 2013-03-31`,
+  SEC_RPS 5, started 15:41Z, two todo entries after three 5xx attempts each). After it: books, flows, 13F standard
+  k16.10 with the Russell companies, desk files (next section).

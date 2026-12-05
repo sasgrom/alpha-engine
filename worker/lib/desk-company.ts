@@ -1008,6 +1008,20 @@ export function withContradictedSplitsAsDistributions(actions: DeskCompanyAction
   };
 }
 
+/**
+ * Yahoo's actions for a company without standard prices, each split since 2010 checked against every filed share count
+ * of the company's standard fundamentals document (read with no split applied: a split's restatements are the
+ * evidence), a contradicted split moved to the distributions. One rule for the desk files and the 13F standard (lab,
+ * k16.10).
+ */
+export function checkedYahooActions(params: { doc: StandardCompanyDoc; fields: StandardField[]; chart: YahooChartActions; ticker: string; builtAt: string }): { actions: DeskCompanyActions; checks: SplitCheck[] } | null {
+  const actions = buildDeskCompanyActionsFromYahoo({ cik: params.doc.cik, ticker: params.ticker, chart: params.chart, builtAt: params.builtAt });
+  if (!actions) return null;
+  const statements = buildDeskCompanyStatements({ doc: params.doc, fields: params.fields, standard: "", standardGeneratedAt: params.builtAt, builtAt: params.builtAt, quarters: params.doc.quarters.length, splits: null });
+  const checks = splitsAgainstShareCounts(actions.splits, shareCountLines(statements));
+  return { actions: withContradictedSplitsAsDistributions(actions, checks), checks };
+}
+
 // --- holders: the 13F standard --------------------------------------------------------------------------------------------
 
 /** One row of the 13F standard's company quarters (only the fields used here). */

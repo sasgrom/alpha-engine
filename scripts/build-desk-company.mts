@@ -60,7 +60,7 @@ import path from "node:path";
 import { createInterface } from "node:readline";
 import { DESK_COMPANY_SCHEMA_VERSION, DESK_GUIDANCE_METRICS, type DeskCompanyFilings, type DeskCompanyGuidance, type DeskCompanyIndex, type DeskCompanyInsiders, type DeskScreen, type DeskScreenCompany } from "../contracts/desk-company";
 import {
-  buildDeskCompanyActions, buildDeskCompanyActionsFromYahoo, buildDeskCompanyFilings, buildDeskLatestFilings, calendarRowsFromCache, buildDeskCompanyGuidance, buildDeskCompanyHolders, buildDeskCompanyInsiders, buildDeskCompanyStatements, buildDeskGuidanceMarket, buildDeskInsiderMarket, buildDeskInsiderPersons, buildDeskScreenCompany, fiscalYearEpsFromFacts, isGuidanceRow, mergeAdjustedActuals, shareCountLines, splitsAgainstShareCounts, withContradictedSplitsAsDistributions,
+  buildDeskCompanyActions, buildDeskCompanyFilings, checkedYahooActions, buildDeskLatestFilings, calendarRowsFromCache, buildDeskCompanyGuidance, buildDeskCompanyHolders, buildDeskCompanyInsiders, buildDeskCompanyStatements, buildDeskGuidanceMarket, buildDeskInsiderMarket, buildDeskInsiderPersons, buildDeskScreenCompany, fiscalYearEpsFromFacts, isGuidanceRow, mergeAdjustedActuals,
   type AdjustedEpsActual, type CachedFilingEntry, type CalendarFilingRow, type GuidanceStatementRow, type InsiderFilingDoc, type StandardCompanyDoc, type StandardField, type StandardPriceRow, type ThirteenFCompanyQuarter, type YahooChartActions,
 } from "../worker/lib/desk-company";
 import { writeJsonAtomic } from "../worker/lib/json-file";
@@ -347,21 +347,19 @@ for (const name of files) {
   if (ticker !== doc.ticker) { doc.ticker = ticker; relabelled++; }
   const prices = priceRows(doc.cik);
   const yahoo = prices ? null : yahooChart(doc.ticker);
-  let actions = prices ? buildDeskCompanyActions({ cik: doc.cik, ticker: doc.ticker, rows: prices, builtAt }) : yahoo ? buildDeskCompanyActionsFromYahoo({ cik: doc.cik, ticker: doc.ticker, chart: yahoo, builtAt }) : null;
-  // without standard prices or Yahoo's actions the splits are unknown: no share basis, so no fiscal-year or trailing-year per-share figures
-  const statementsWith = (splits: Array<{ date: string; ratio: number }> | null) => buildDeskCompanyStatements({ doc, fields: index.fields, standard, standardGeneratedAt: index.generatedAt, builtAt, quarters, splits });
-  if (actions?.source === "yahoo") {
+  // Yahoo's splits against every filed share count of the company (checkedYahooActions): a split the counts contradict
+  // is a distribution; the others that do not agree are named
+  const checkedYahoo = yahoo ? checkedYahooActions({ doc, fields: index.fields, chart: yahoo, ticker: doc.ticker, builtAt }) : null;
+  const actions = prices ? buildDeskCompanyActions({ cik: doc.cik, ticker: doc.ticker, rows: prices, builtAt }) : checkedYahoo?.actions ?? null;
+  if (checkedYahoo) {
     withYahooActions++;
-    // Yahoo's splits against the filed share counts, read from statements built without any split (with splits the
-    // statements drop the restatements a split explains, which are the evidence here): a split the counts contradict is a
-    // distribution; the others that do not agree are named
-    const checks = splitsAgainstShareCounts(actions.splits, shareCountLines(statementsWith(null)));
-    for (const check of checks) {
+    for (const check of checkedYahoo.checks) {
       yahooSplitChecks[check.verdict]++;
       if (check.verdict === "contradicted" || check.verdict === "differs") yahooSplitsNamed.push(`${doc.ticker} ${check.date} ${check.ratio} ${check.verdict} (counts ${check.counted.join("/")})`);
     }
-    actions = withContradictedSplitsAsDistributions(actions, checks);
   }
+  // without standard prices or Yahoo's actions the splits are unknown: no share basis, so no fiscal-year or trailing-year per-share figures
+  const statementsWith = (splits: Array<{ date: string; ratio: number }> | null) => buildDeskCompanyStatements({ doc, fields: index.fields, standard, standardGeneratedAt: index.generatedAt, builtAt, quarters, splits });
   const statements = statementsWith(actions ? actions.splits : null);
   const screened = buildDeskScreenCompany({ statements, prices });
   if (screened) screen.push(screened);

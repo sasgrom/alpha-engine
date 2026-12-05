@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildDeskCompanyActionsFromYahoo, splitsAgainstShareCounts, withContradictedSplitsAsDistributions, yahooEventIsSplit, type YahooChartActions } from "./desk-company";
+import { buildDeskCompanyActionsFromYahoo, checkedYahooActions, splitsAgainstShareCounts, withContradictedSplitsAsDistributions, yahooEventIsSplit, type YahooChartActions } from "./desk-company";
 
 // a session's open in New York, as Yahoo times its events (14:30 UTC in winter, 13:30 UTC in summer)
 const at = (day: string) => Date.parse(`${day}T14:30:00Z`) / 1000;
@@ -76,6 +76,22 @@ describe("Yahoo's splits against the filed share counts", () => {
     expect(out.splits).toEqual([{ date: "2004-03-01", ratio: 2 }]);
     expect(out.distributions).toEqual([{ date: "2022-01-03", factor: 1.1 }, { date: "2020-12-01", factor: 2 }]);
     expect(withContradictedSplitsAsDistributions(actions, [])).toBe(actions);
+  });
+
+  it("checks a split against every filed count of the document, also one older than the forty quarters a page shows", () => {
+    // 48 quarters from 2014; Yahoo's 2-for-1 of 2014-08 sits before the newest forty, and the counts never moved
+    const ends = Array.from({ length: 48 }, (_, index) => new Date(Date.UTC(2014, 3 + 3 * index, 0)).toISOString().slice(0, 10));
+    const filedOf = (end: string) => new Date(Date.parse(end) + 40 * 86_400_000).toISOString().slice(0, 10);
+    const doc = {
+      schemaVersion: 2, cik: 9, ticker: "CIK9", name: "Nine", sources: ["us-gaap:CommonStockSharesOutstanding"],
+      quarters: ends.map((end, index) => ({ end, start: new Date(Date.parse(end) - 89 * 86_400_000).toISOString().slice(0, 10), filed: filedOf(end), form: index % 4 === 3 ? "10-K" : "10-Q", fy: 2014 + Math.floor(index / 4), fq: (index % 4) + 1 })),
+      fields: { sharesBasic: ends.map((end, index): [number, Array<[string, number, number]>] => [index, [[filedOf(end), 50e6, 0]]]) },
+    };
+    const fields = [{ code: "sharesBasic", statement: "balance", kind: "instant", unit: "shares", meaning: "Shares outstanding at the quarter end" }];
+    const out = checkedYahooActions({ doc, fields, chart: chart({ days: ["2014-01-02", "2026-11-27"], closes: [10, 20], splits: [["2014-08-04", 2, 1]] }), ticker: "NINE", builtAt: "2026-12-05T00:00:00Z" })!;
+    expect(out.checks).toEqual([{ date: "2014-08-04", ratio: 2, counted: [1], verdict: "contradicted" }]);
+    expect(out.actions.splits).toEqual([]);
+    expect(out.actions.distributions).toEqual([{ date: "2014-08-04", factor: 2 }]);
   });
 
   it("names moves that are neither, and leaves a split without bracketing counts unchecked", () => {
