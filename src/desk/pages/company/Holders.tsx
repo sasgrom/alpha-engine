@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { trpc } from "@/providers/trpc";
 import type { DeskCompanyHolders, DeskHoldersQuarter } from "@contracts/desk-company";
+import type { FundFlowsCompany } from "@contracts/fund-flows";
 import { PeriodBars } from "../../charts/PeriodBars";
 import { Card, Shimmer } from "../../components";
 import { useDesk } from "../../context";
@@ -46,7 +47,7 @@ export function CompanyHolders({ cik }: { cik: number }) {
   if (query.error) return <div className="desk-empty" style={{ padding: "6px 0" }}>The fund holdings could not be loaded: {query.error.message}</div>;
   const data = query.data;
   const last = data?.quarters.at(-1);
-  if (!data || !last) return <div className="desk-empty" style={{ padding: "6px 0" }}>The funds we read report no holding of this company.</div>;
+  if (!data || !last) return <FundBooksHolders flows={flows.data ?? null} loading={flows.isLoading} />;
   const net = netShares(last);
   const top = (flows.data?.holders ?? []).slice(0, 3);
   return (
@@ -65,6 +66,36 @@ export function CompanyHolders({ cik }: { cik: number }) {
       <p className="desk-muted" style={{ fontSize: 12, margin: "8px 0 0" }}>
         13F standard {data.version}, as known on {fmtDate(last.knownAt, "medium")}.
         {holdersBehind(data, localToday()) ? " The reports for the quarter after it are not collected yet." : ""}
+      </p>
+    </>
+  );
+}
+
+/** "+$23.6M" / "−$4.1M": dollars bought less dollars sold. */
+const usd = (value: number) => (value > 0 ? fmtCap(value) : "$0");
+const signedUsd = (value: number) => `${value > 0 ? "+" : value < 0 ? "−" : ""}${usd(Math.abs(value))}`;
+
+/**
+ * A company the 13F standard does not cover (the Russell 1000 companies outside the S&P 500): its latest quarter in the
+ * fund books behind the Flows page, which follow fewer funds and carry no share of the stock.
+ */
+function FundBooksHolders({ flows, loading }: { flows: FundFlowsCompany | null; loading: boolean }) {
+  if (loading) return <Shimmer height={16} />;
+  const point = flows?.series.at(-1);
+  if (!flows || !point || point.holders === 0) {
+    return <div className="desk-empty" style={{ padding: "6px 0" }}>No fund the fund books follow holds this company. The 13F standard, which reads every large fund's report, covers the S&amp;P 500 companies.</div>;
+  }
+  return (
+    <>
+      <div className="desk-stats" style={{ gridTemplateColumns: "1fr" }} data-fund-books>
+        <Stat label={`Funds holding (${fmtDate(point.quarter, "medium")})`} value={point.holders.toLocaleString("en-US")} title="Funds of the fund books with a position at the quarter's end" />
+        <Stat label="Value held" value={fmtCap(point.held)} title="At the quarter's end prices" />
+        <Stat label="New holders / full exits in the quarter" value={`${point.opened} / ${point.closed}`} />
+        <Stat label="Bought less sold in the quarter" value={signedUsd(point.net)} title={`${point.buyers} funds bought ${usd(point.bought)}, ${point.sellers} sold ${usd(point.sold)}`} />
+        {flows.holders.slice(0, 3).map((holder) => <Stat key={holder.cik} label={entityName(holder.name)} value={fmtCap(holder.usd)} />)}
+      </div>
+      <p className="desk-muted" style={{ fontSize: 12, margin: "8px 0 0" }}>
+        From the fund books behind the Flows page. The 13F standard (every large fund's report, the share of the stock) covers the S&amp;P 500 companies.
       </p>
     </>
   );

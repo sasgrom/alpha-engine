@@ -3337,3 +3337,20 @@ Watchlist note "Alerts on reports, insider purchases and large moves" — done i
 - Tests: watch-alerts.test.tsx, WatchAlerts.test.tsx, WatchAlerts.member.test.tsx, WatchlistRussell.test.tsx (Today),
   desk-company-files.test.ts. Devnotes, manuals EN/RU. Gates: check, 362 files / 2,169 tests, build, diff check. Web
   server restarted (one on 3000).
+
+## 420. Claude: the ownership card of the Russell companies; the 5 December desk rebuild checked (2026-12-05)
+
+- Found: the company page's Ownership card said "The funds we read report no holding of this company" on all 712
+  Russell pages outside the S&P 500. The 13F standard k16.6 holds the 500 S&P companies only (25,433 company quarters),
+  so its file is missing, not empty. The card now shows the latest quarter of the fund books behind the Flows page
+  when the standard has no file: funds holding, value held, new holders and full exits, bought less sold, the three
+  largest holders, and a note that the standard (every large fund, the share of the stock) covers the S&P 500. 533 of
+  the 712 are held at the end of September 2026 (LAMR: 166 funds, $9.47B); the rest say no fund the books follow holds
+  them. `src/desk/pages/company/Holders.tsx` (`FundBooksHolders`).
+- Checked, the scheduler's 03:34–03:35 rebuild (`desk-company`, `desk-company-r1000`): guidance-market.json carries
+  `byKind` (S&P 282 of 286 records, Russell 301 of 308) and every miss its kind (handoff 414); the Russell files name
+  their companies by listed ticker (index 37 of 712 keep a CIK label, the former members off the list; guidance changes
+  39 of 6,487; latest filings 8 of 2,522) (handoff 415).
+- Tests: CompanyHoldersBooks.test.tsx (harness flag `DESK_DATA.noHolders`); CompanyOwners.test.tsx now reads the
+  card with neither file. Devnotes, manuals EN/RU. Gates: check, 363 files / 2,170 tests, build, diff check. Web server
+  restarted (one on 3000).
