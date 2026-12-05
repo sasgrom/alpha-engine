@@ -241,7 +241,7 @@ Cloud cannot spawn jobs. Every mutation requires the owner admin role and `LOCAL
 | Desk news files | scheduled | after news-extract | Local static files read by desk.news and desk.companyNews; no production write and no database write. |
 | News briefs for followed companies | scheduled | after desk-news | Local D: archive and local static files; no production write and no database write. |
 | Alpha Vantage analysts' EPS estimates | scheduled | 40 6 * * * | Local D: archive only; research input; no production write and no database write. |
-| Yahoo analysts' estimates · S&P 500 | scheduled | 22 5 * * * | Local D: files only, read by the lab's outlook build; no production write and no database write. |
+| Yahoo analysts' estimates · S&P 500 and Russell 1000 | scheduled | 22 5 * * * | Local D: files only, read by the lab's outlook build; no production write and no database write. |
 | Export-control rules (Federal Register) | scheduled | 20 5 * * * | Local D: files only; no production write and no database write. |
 | Linked companies: SEC filings | scheduled | 50 4 * * * | Local D: files only; no production write and no database write. |
 | Linked companies: Stocktwits messages | scheduled | 35 * * * * | Local D: files only; no production write and no database write. |
@@ -1101,18 +1101,18 @@ npx tsx worker/news-briefs.mts --minutes 4
 npx tsx worker/alpha-vantage-earnings.mts
 ```
 
-### 47. Yahoo analysts' estimates · S&P 500
+### 47. Yahoo analysts' estimates · S&P 500 and Russell 1000
 
 - **ID:** `yahoo-estimates-daily`
 - **Mode:** scheduled; **enabled by default:** yes
 - **Cron:** 22 5 * * *
 - **Dependencies:** none
-- **Purpose:** Keep, for every S&P 500 company of the desk and every company with an outlook file, what analysts expect as it stood each day: the consensus EPS and revenue for the quarters and years ahead with the number of analysts, where the EPS consensus stood 7 to 90 days before, how many analysts raised or cut, and the reported EPS beside the consensus for the last four quarters. Yahoo shows only today's state and four quarters back, so a day not looked up cannot be had later.
-- **Input:** Yahoo quoteSummary (earningsHistory, earningsTrend, earnings, calendarEvents), one request a company; public/reports/desk-snapshot.json for the S&P 500 list; the lab's outlook thesis files.
+- **Purpose:** Keep, for every S&P 500 company of the desk, every company with an outlook file and the Russell 1000 companies outside the S&P 500, what analysts expect as it stood each day: the consensus EPS and revenue for the quarters and years ahead with the number of analysts, where the EPS consensus stood 7 to 90 days before, how many analysts raised or cut, and the reported EPS beside the consensus for the last four quarters. Yahoo shows only today's state and four quarters back, so a day not looked up cannot be had later.
+- **Input:** Yahoo quoteSummary (earningsHistory, earningsTrend, earnings, calendarEvents), one request a company; public/reports/desk-snapshot.json for the S&P 500 list and the Russell 1000 companies outside it (others); the lab's outlook thesis files.
 - **Output:** D:/research/alpha-engine/estimates/yahoo/lookups/<TICKER>/<time stamp>.json (the raw answer) and runs/<time stamp>.json with its to-do file.
 - **Destination:** Local D: files only, read by the lab's outlook build; no production write and no database write.
 - **Requirements:** network, driveD
-- **Operational note:** The owner's go of 2026-12-02 ("1. yes" to widening the look-up to the S&P 500). About 500 requests a second apart, twelve minutes; two retries, then the company goes to the run's to-do file and the run moves on; the run counts as failed only where two or more companies and more than one in a hundred failed. A company already looked up that UTC day is not asked again, so a rerun resumes. About 5 MB a night. Runs before the outlook refresh, which then finds its companies already looked up.
+- **Operational note:** The owner's go of 2026-12-02 ("1. yes" to widening the look-up to the S&P 500); the Russell 1000 joined on 2026-12-05 (owner: the two lists are a common filter, not separate standards), looked up after the S&P 500 and the outlook companies. About 1,200 requests a second apart, about 25 minutes; two retries, then the company goes to the run's to-do file and the run moves on; the run counts as failed only where two or more companies and more than one in a hundred failed. A company already looked up that UTC day is not asked again, so a rerun resumes. About 5 MB a night. Runs before the outlook refresh, which then finds its companies already looked up.
 
 ```powershell
 npx tsx worker/yahoo-estimates.mts

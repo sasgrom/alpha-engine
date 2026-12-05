@@ -10,6 +10,9 @@ describe("Yahoo estimates look-up", () => {
   it("looks up every desk company and every outlook company once, in order", () => {
     expect(estimateTargets([{ ticker: "msft" }, { ticker: "BRK-B" }, { ticker: "AMD" }], ["AMD", "TSM", ""])).toEqual(["AMD", "BRK-B", "MSFT", "TSM"]);
     expect(() => estimateTargets([{ ticker: "../x" }], [])).toThrow(/Unsafe ticker/);
+    // the Russell companies outside the S&P 500 come after the S&P 500 and the outlook companies, once
+    expect(estimateTargets([{ ticker: "MSFT" }], ["TSM"], [{ ticker: "spot" }, { ticker: "BAM" }, { ticker: "TSM" }])).toEqual(["MSFT", "TSM", "BAM", "SPOT"]);
+    expect(() => estimateTargets([], [], [{ ticker: "a b" }])).toThrow(/Unsafe ticker/);
   });
 
   it("asks Yahoo for the four modules, with a class share written Yahoo's way", () => {

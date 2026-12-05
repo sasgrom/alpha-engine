@@ -11,17 +11,27 @@ export const YAHOO_ESTIMATES_ROOT = "D:/research/alpha-engine/estimates/yahoo";
 export const YAHOO_ESTIMATE_MODULES = "earningsHistory,earningsTrend,earnings,calendarEvents";
 const AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64)";
 
-/** The tickers to look up: the desk's S&P 500 companies and every company with an outlook thesis file, once each. */
-export function estimateTargets(snapshot: Array<{ ticker: string }>, outlook: string[]): string[] {
+/**
+ * The tickers to look up, once each: the desk's S&P 500 companies and every company with an outlook thesis file
+ * first (the outlook refresh that follows reads them), then the Russell 1000 companies outside the S&P 500 (the
+ * snapshot's `others`, since 5 December 2026), each group in alphabetical order.
+ */
+export function estimateTargets(snapshot: Array<{ ticker: string }>, outlook: string[], others: Array<{ ticker: string }> = []): string[] {
   const tickers = new Set<string>();
-  for (const value of [...snapshot.map((row) => row.ticker), ...outlook]) {
-    const ticker = String(value ?? "").trim().toUpperCase();
-    if (!ticker) continue;
-    // a ticker names a folder: letters, digits, a dot or a dash, and nothing else
-    if (!/^[A-Z][A-Z0-9.-]{0,9}$/.test(ticker)) throw new Error(`Unsafe ticker ${ticker}`);
-    tickers.add(ticker);
-  }
-  return [...tickers].sort((a, b) => a.localeCompare(b));
+  const group = (values: unknown[]) => {
+    const fresh = new Set<string>();
+    for (const value of values) {
+      const ticker = String(value ?? "").trim().toUpperCase();
+      if (!ticker) continue;
+      // a ticker names a folder: letters, digits, a dot or a dash, and nothing else
+      if (!/^[A-Z][A-Z0-9.-]{0,9}$/.test(ticker)) throw new Error(`Unsafe ticker ${ticker}`);
+      if (!tickers.has(ticker)) fresh.add(ticker);
+    }
+    for (const ticker of [...fresh].sort((a, b) => a.localeCompare(b))) tickers.add(ticker);
+  };
+  group([...snapshot.map((row) => row.ticker), ...outlook]);
+  group(others.map((row) => row.ticker));
+  return [...tickers];
 }
 
 /** Yahoo writes a class share with a dash (BRK-B), where a registry may write a dot. */

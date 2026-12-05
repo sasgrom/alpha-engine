@@ -3433,3 +3433,21 @@ year's EPS (each divides by its own shares).
   counts before the code ran.
 - Tests: desk-company-guidance.test.ts. Devnotes (company, guidance), STANDARD_GUIDANCE.md, OPERATIONS.md. Gates:
   check, 366 files / 2,181 tests, build, diff check. Web server restarted (one on 3000).
+
+## 425. Claude: Yahoo's consensus for the Russell 1000 too (2026-12-05)
+
+Company page note "the Russell companies outside the index have none" (consensus), under the owner's rule of
+2026-12-05 that the S&P 500 and the Russell 1000 are one filter, not two standards.
+
+- `worker/yahoo-estimates.mts` (job `yahoo-estimates-daily`, 05:22) now also looks up the snapshot's `others` (701
+  Russell companies outside the S&P 500), after the S&P 500 and the outlook companies so the 05:40 outlook refresh
+  finds its own first (`estimateTargets`). About 1,200 requests a second apart, about 25 minutes. Same retries,
+  to-do file and one look-up a company per UTC day. A test look-up of SPOT at 12:35 UTC saved its answer.
+- `readYahooConsensus`: a company whose Yahoo figures are in another currency (`earnings.financialCurrency`; of the
+  501 S&P answers only SPOT's, in euros, which is a Russell company) keeps its report dates but shows no consensus
+  figures, since the desk's EPS are dollars.
+- The snapshot already passes the look-ups to its Russell build, so the Earnings card, the announced report dates
+  and the surprise reach the Russell pages with the next snapshot build. No scheduler restart: the job's command is
+  unchanged (name, purpose and notes in contracts/operations.ts updated).
+- Tests: yahoo-estimates.test.ts, yahoo-consensus.test.ts. Devnotes (company, earnings), COMPANY_OUTLOOK.md,
+  OPERATIONS.md. Gates: check, 366 files / 2,181 tests, build, diff check.

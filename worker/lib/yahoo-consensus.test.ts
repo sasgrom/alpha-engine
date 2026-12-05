@@ -66,6 +66,16 @@ describe("Yahoo consensus reading", () => {
     expect(dated.consensus.last?.reported).toBe("2026-12-01");
     expect(dated.habit).toBeNull();
     expect(readYahooConsensus({ quoteSummary: { result: [{}] } }, "2026-12-03")).toBeNull();
+    // figures in euros are left out; the next report's date and the sessions stay
+    const euros = answer();
+    (euros.quoteSummary.result[0].earnings as Record<string, unknown>).financialCurrency = "EUR";
+    const read = readYahooConsensus(euros, "2026-12-03")!;
+    expect(read.consensus).toEqual({ asOf: "2026-12-03", last: null, next: null });
+    expect(read.next).toEqual({ date: "2027-02-02", announced: false, session: null });
+    expect(read.latestReport).toEqual({ date: "2026-11-03", session: "after" });
+    const dollars = answer();
+    (dollars.quoteSummary.result[0].earnings as Record<string, unknown>).financialCurrency = "USD";
+    expect(readYahooConsensus(dollars, "2026-12-03")!.consensus.last?.eps).toBe(2.09);
     expect(readYahooConsensus({}, "2026-12-03")).toBeNull();
   });
 });

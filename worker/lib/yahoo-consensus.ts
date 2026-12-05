@@ -13,6 +13,8 @@
  *   time. Those keep the UTC date and no session.
  * Yahoo keeps the reported EPS and the consensus on its own basis (the figure the release headlines), so a surprise
  * read here compares like with like (docs/desk/COMPANY_OUTLOOK.md, section 16).
+ * A company that reports in another currency (Yahoo's `financialCurrency`, e.g. Spotify's euros) has its EPS and
+ * consensus in that currency: the desk shows dollars, so those figures are left out and only the dates are read.
  */
 import type { DeskConsensus, DeskReportSession } from "../../contracts/desk-snapshot";
 
@@ -63,7 +65,10 @@ export function readYahooConsensus(body: unknown, asOf: string): YahooReading | 
     })
     .filter((row) => row.when && row.when.date <= asOf)
     .sort((a, b) => a.when!.date.localeCompare(b.when!.date));
-  const latest = reports.filter((row) => row.quarterEnd && row.eps !== null && row.consensus !== null).at(-1);
+  // figures in another currency than the dollar are not shown (the desk's EPS are dollars); the dates still are
+  const currency = result.earnings?.financialCurrency;
+  const dollars = typeof currency !== "string" || currency === "USD";
+  const latest = dollars ? reports.filter((row) => row.quarterEnd && row.eps !== null && row.consensus !== null).at(-1) : undefined;
   const last = latest ? { reported: latest.when!.date, quarterEnd: latest.quarterEnd!, eps: latest.eps!, consensus: latest.consensus! } : null;
   const sessions = reports.slice(-4).map((row) => row.when!.session);
   const habit = sessions.length >= 3 && sessions[0] !== null && sessions.every((session) => session === sessions[0]) ? sessions[0] : null;
@@ -73,7 +78,7 @@ export function readYahooConsensus(body: unknown, asOf: string): YahooReading | 
   const current = trend.find((row) => row?.period === "0q");
   const quarterEnd = day(current?.endDate);
   const eps = number(current?.earningsEstimate?.avg);
-  const next = current && quarterEnd && eps !== null && (!last || quarterEnd > last.quarterEnd)
+  const next = dollars && current && quarterEnd && eps !== null && (!last || quarterEnd > last.quarterEnd)
     ? {
         quarterEnd,
         eps,

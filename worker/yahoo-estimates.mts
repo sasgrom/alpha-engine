@@ -1,6 +1,7 @@
 /**
- * Yahoo's earnings history and analysts' estimates for the desk's S&P 500 companies and every company with an
- * outlook thesis file: one look-up a company a day, the raw answer kept on D: (owner's go of 2026-12-02).
+ * Yahoo's earnings history and analysts' estimates for the desk's S&P 500 companies, every company with an outlook
+ * thesis file and the Russell 1000 companies outside the S&P 500 (since 2026-12-05: the owner's "S&P 500 and Russell
+ * 1000 are just a common filter"): one look-up a company a day, the raw answer kept on D: (owner's go of 2026-12-02).
  *
  *   npx tsx worker/yahoo-estimates.mts [--only TICKER] [--limit N]
  *
@@ -34,12 +35,12 @@ if (free.bavail * free.bsize < 2 * 1024 ** 3) throw new Error("Less than 2 GiB f
 
 const snapshotFile = path.resolve("public/reports/desk-snapshot.json");
 if (!existsSync(snapshotFile)) throw new Error(`No desk snapshot at ${snapshotFile}; the S&P 500 list comes from it`);
-const snapshot = JSON.parse(readFileSync(snapshotFile, "utf8")) as { companies: Array<{ ticker: string }> };
+const snapshot = JSON.parse(readFileSync(snapshotFile, "utf8")) as { companies: Array<{ ticker: string }>; others?: Array<{ ticker: string }> };
 const outlookFolder = path.resolve("../alpha-engine-lab/src/outlook/companies");
 const outlook = existsSync(outlookFolder)
   ? readdirSync(outlookFolder).filter((name) => name.endsWith(".json") && !name.startsWith("_")).map((name) => String(JSON.parse(readFileSync(path.join(outlookFolder, name), "utf8")).ticker ?? ""))
   : [];
-let targets = estimateTargets(snapshot.companies, outlook);
+let targets = estimateTargets(snapshot.companies, outlook, snapshot.others ?? []);
 if (only) targets = targets.filter((ticker) => ticker === only);
 if (only && targets.length !== 1) throw new Error(`Unknown --only ${only}`);
 if (limit !== null) targets = targets.slice(0, limit);
@@ -67,7 +68,7 @@ function save(status: string): void {
   const todo = results.filter((row) => row.status === "todo");
   writeJsonAtomic(runFile, {
     schemaVersion: 1, status, startedAt: started.toISOString(), savedAt: new Date().toISOString(), source: `Yahoo quoteSummary ${YAHOO_ESTIMATE_MODULES}`, lookups,
-    universe: { deskSnapshot: snapshot.companies.length, outlook: outlook.length, only, limit },
+    universe: { deskSnapshot: snapshot.companies.length, russellOthers: snapshot.others?.length ?? 0, outlook: outlook.length, only, limit },
     counts: { targets: targets.length, saved: results.filter((row) => row.status === "saved").length, held: results.filter((row) => row.status === "held").length, todo: todo.length },
     requests, sessions, todoFile, results, productionWrite: false, databaseWrite: false,
   }, true);
