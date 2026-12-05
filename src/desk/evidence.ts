@@ -121,8 +121,8 @@ export const SIGNAL_FAMILIES: SignalFamily[] = [
     question: "Do the priced-in move, the skew or a change in implied volatility predict where the stock goes?",
     status: "none",
     finding:
-      "No. Four readings around a release showed nothing beyond noise on the 50, and on the full list weekly option readings did not pass a test for many readings at once; the put-call skew even leaned the wrong way. Against the miss versus guidance the skew leans the expected way for earnings per share (−0.14 to −0.18), but not against returns.",
-    testedOn: "918 release decisions of the 50 since 2019; option standard o1, all companies, 2019 to 2026",
+      "No. Four readings around a release showed nothing beyond noise on the 50, and on the full list weekly option readings did not pass a test for many readings at once; the put-call skew even leaned the wrong way. Against the miss versus guidance the skew leans the expected way for earnings per share (−0.14 to −0.18), but not against returns. Away from reports, a monthly tilt inside sectors onto the better half by the published direction found nothing either (5 December 2026): the call-put volatility spread −0.89% a year (t −0.74), the put skew −0.68% (t −0.70), implied minus realized volatility +0.32% (t 0.28), each inside its 200 random controls.",
+    testedOn: "918 release decisions of the 50 since 2019; option standard o1, all companies, 2019 to 2026; monthly tilts on every S&P 500 member, November 2019 to November 2026, a company within 30 days of a report left out",
     next: "Nothing open.",
     tool: { label: "Volatility", path: "/desk/research/volatility" },
   },

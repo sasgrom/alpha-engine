@@ -1873,9 +1873,9 @@ npx tsx scripts/build-flow-activists.mts
 - **Mode:** scheduled; **enabled by default:** yes
 - **Cron:** none
 - **Dependencies:** `edgar-fetch-daily`, `std-fundamentals-r1000-refresh`, `r1000-insiders-refresh`
-- **Purpose:** Rebuild the per-company files of the Russell 1000 companies outside the S&P 500 (statements, insider transactions and the filings list) into their own folder, which the desk reads after the S&P folder.
-- **Input:** The published Russell standard fundamentals and insiders, the Russell release calendar (filings-r1000.jsonl) and the nightly SEC cache's manifests.
-- **Output:** worker/.runs/desk-company-r1000 (statements/, insiders/, filings/, index.json and the other across-company files, which nothing reads). No Russell insiders-market.json is written.
+- **Purpose:** Rebuild the per-company files of the Russell 1000 companies outside the S&P 500 (statements, insider transactions, the filings list, and splits and dividends from Yahoo's corporate actions, whose splits also set the statements' share basis) into their own folder, which the desk reads after the S&P folder.
+- **Input:** The published Russell standard fundamentals and insiders, the Russell release calendar (filings-r1000.jsonl), the nightly SEC cache's manifests and the newest weekly Yahoo corporate-actions archive of the Russell universe (job yahoo-actions-r1000-weekly; a split the filed share counts contradict becomes a distribution).
+- **Output:** worker/.runs/desk-company-r1000 (statements/, insiders/, filings/, actions/, index.json and the other across-company files, which nothing reads). No Russell insiders-market.json is written.
 - **Destination:** Local files read by the desk procedures; no production write.
 - **Requirements:** driveD
 - **Operational note:** Added 2026-12-01 (owner: Russell 1000 on the desk). K37 follows the gated Russell insider pointer. --no-insider-market is deliberate: api/services/desk-company-files.ts falls back per company only, and the S&P Ownership page keeps the S&P market file. No guidance, holders or actions yet (no Russell rows in those standards; no standard price files, so no splits and no per-share yearly figures).

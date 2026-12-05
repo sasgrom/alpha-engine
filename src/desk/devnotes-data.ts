@@ -101,7 +101,7 @@ export const DEV_NOTES = {
       "Filings: 10-K, 10-Q and 8-K with their amendments: the release calendar to 12 November 2026, then the nightly SEC cache. Proxy statements, prospectuses and insider forms are not listed.",
       "The reader shows earnings releases only, as plain text (tables as rows of cells). Annual and quarterly reports open at the SEC.",
       "Statements: 24 filed share counts and per-share figures of the last ten years at ten S&P 500 companies (Brown & Brown has six) and 97 at 23 Russell companies are out of scale (a filing gave millions or thousands) and are named, not shown; their years have no per-share figure. The standard fundamentals could repair them.",
-      "Russell companies outside the S&P 500 have statements, insiders, filings, the earnings history and guidance (g3, since 5 December 2026), but no splits and dividends yet. Their ownership card shows the latest quarter of the fund books behind the Flows page (533 of the 712 held at the end of September 2026), not the 13F standard: fewer funds, no share of the stock.",
+      "Russell companies outside the S&P 500 have statements, insiders, filings, the earnings history, guidance (g3, since 5 December 2026) and splits and dividends from Yahoo's corporate actions (since 5 December 2026, refreshed weekly; the standard prices hold the S&P 500 only). Yahoo's splits since 2010 are checked against the filed share counts: on 5 December 53 agree, 74 have no counts around them, and one is not a split (SYNNEX's 2020 spin-off of Concentrix, which Yahoo lists as 2-for-1, is shown as a distribution). Their ownership card shows the latest quarter of the fund books behind the Flows page (533 of the 712 held at the end of September 2026), not the 13F standard: fewer funds, no share of the stock.",
       "Guidance: a quarter's reported adjusted EPS is the figure its release printed, read from the release's reconciliation table (S&P 500: 1,299 of the 2,203 adjusted quarterly periods) or, where that reader read none, by Claude Haiku (the figures standard f1, since 5 December 2026: 679 S&P and 1,817 Russell periods; where both read a quarter they agree to the cent in 98.3% of 12,635). 31 S&P and 65 Russell quarterly periods have no figure; 92 and 90 are not reported yet. A fiscal year's adjusted EPS comes from the tables only (342 of the 1,452 S&P years; Haiku's reading holds quarters), so a Russell company's adjusted years have none. A fiscal year's GAAP EPS is the 10-K's figure as first filed (SEC companyfacts, since 5 December 2026: 720 S&P and 528 Russell years compared; the quarters cannot be summed, each divides by its own shares).",
       "Guidance: a guided EPS more than half away from the reported figure is shown as another measure, not compared (S&P 500: 323 GAAP and 109 adjusted periods; Russell: 416 and 267): the basis was misread, the figure changed meaning after the guidance, or a small figure was beaten or missed by more than half (most of eight adjusted Russell periods checked: Five Below printed $0.86 against a guided $0.50 to $0.61).",
       "The engine's reading is on the Outlook view for the S&P 500 companies; the Russell companies outside the index have none.",
@@ -146,7 +146,7 @@ export const DEV_NOTES = {
       "Earnings moves against the priced move per company are on the company page and the Earnings page; a company has at most one season of them (chains since 11 November 2026).",
     ],
     better: [
-      ["Skew and term-structure readings with their own evidence", "a direction test of option readings outside releases"],
+      ["Term-structure readings with their own evidence (the skew and the call-put spread were tested away from reports on 5 December 2026 and carry no direction: Signals, “Option readings and direction”)", "60- and 91-day history: DoltHub's are flat extrapolations, so the term slope's own record starts with Schwab's chains in October 2026"],
       ["Sizing for a whole portfolio with sector and liquidity caps", "stored positions: the platform has no portfolio object"],
     ],
   },
@@ -177,7 +177,7 @@ export const DEV_NOTES = {
     missing: [
       "Insider filings since the insider standard's last nightly build (03:35, Monday to Saturday): the page says to which day it reads.",
       "Institutional accumulation reads a merger paid in shares as buying: the ranking leaves out the companies whose index-like books changed their shares by 20% or more in a quarter (shown on request) instead of checking the company's own share count.",
-      "Short interest: the desk keeps FINRA's last 24 settlements (a year; the archive on D: goes back to December 2017). A share of shares is split-corrected from the standard prices' split list (S&P 500); a Russell company without one gets no share at a settlement whose share count may straddle a split (its next quarter's count a split ratio away).",
+      "Short interest: the desk keeps FINRA's last 24 settlements (a year; the archive on D: goes back to December 2017). A share of shares is split-corrected from the company's split list (the standard prices for the S&P 500, Yahoo's corporate actions for the other Russell companies, since 5 December 2026); past the list's last day, a settlement whose share count may straddle a split (its next quarter's count a split ratio away) gets no share.",
     ],
     better: [
       ["Ranking companies by discretionary insider selling before their reports", "a test fixed in advance: study i1 found it a weak candidate for the reaction only (about 0.2% a report, not since 2021)"],
@@ -185,7 +185,7 @@ export const DEV_NOTES = {
   },
   flows: {
     missing: [
-      "Successor links between filers: when a manager starts reporting under a new entity (BlackRock in 2024, Vanguard in 2026) the old and the new are two funds here, and the quarter of the change has no flows for them.",
+      "Successor links between filers are set by hand: BlackRock (BlackRock Inc. until mid-2024) and Vanguard (one filer until 2025, seven entities since 2026) are each read as one fund across the change, with flows in the quarter of the change (since 5 December 2026). Another manager that starts reporting under a new entity would show as two funds, with no flows for it in that quarter.",
       "Stock-funded mergers where the acquirer's holder list changes (many holders of the target become new holders of the acquirer) still read as purchases. Exchanges that leave the holder list unchanged are recognised and left out.",
       "Options: puts and calls are read from the reports and shown per fund, but not drawn in the hall or counted in any flow.",
       "Securities outside the covered companies (funds, bonds, foreign shares) are the entrance, marked Outside; the reports hold them, the hall does not show them. Covered since 2026-12-05: the S&P 500 and the other Russell 1000 members the funds hold (1,037 companies in the third quarter of 2026), with the sectors the desk shows.",
@@ -208,7 +208,7 @@ export const DEV_NOTES = {
       ["The walk through the quarter with more stops: each sector in turn, the largest buyers and sellers, a fund's own story", "time; the six stops shown are computed from the quarter's figures"],
       ["Names on every ribbon and on the threads of a selected book or fund", "label room: the five or six widest ribbons are named, the rest only on hover"],
       ["Talking, typing and sitting people", "animation clips the free figures do not have (Mixamo or hand-made loops)"],
-      ["History before the third quarter of 2020", "the older 13F reports, which were never downloaded"],
+      ["History before the third quarter of 2020", "the older 13F reports: the tracked funds' reports from mid-2020 on are all in the cache (the missing 571 were fetched on 5 December 2026), the earlier ones were never downloaded"],
     ],
   },
   library: {

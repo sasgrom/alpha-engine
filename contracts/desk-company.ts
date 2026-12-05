@@ -577,6 +577,11 @@ export interface DeskCompanyActions {
   /** Cash dividends of the 365 days up to `pricesAsOf`. */
   dividendsLastYear: number;
   builtAt: string;
+  /**
+   * Absent: the standard prices. "yahoo": Yahoo's corporate actions, for a company without standard prices (the Russell
+   * companies outside the S&P 500); `pricesAsOf` and `lastClose` are then Yahoo's last session.
+   */
+  source?: "yahoo";
 }
 
 /** One quarter of the 13F standard for a company: the funds read, as known a set time after the quarter. */

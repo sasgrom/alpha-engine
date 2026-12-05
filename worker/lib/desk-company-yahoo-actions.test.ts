@@ -1,0 +1,86 @@
+import { describe, expect, it } from "vitest";
+import { buildDeskCompanyActionsFromYahoo, splitsAgainstShareCounts, withContradictedSplitsAsDistributions, yahooEventIsSplit, type YahooChartActions } from "./desk-company";
+
+// a session's open in New York, as Yahoo times its events (14:30 UTC in winter, 13:30 UTC in summer)
+const at = (day: string) => Date.parse(`${day}T14:30:00Z`) / 1000;
+const chart = (params: { days: string[]; closes: Array<number | null>; splits?: Array<[string, number, number]>; dividends?: Array<[string, number]> }): YahooChartActions => ({
+  chart: {
+    result: [{
+      timestamp: params.days.map(at),
+      indicators: { quote: [{ close: params.closes }] },
+      events: {
+        splits: Object.fromEntries((params.splits ?? []).map(([day, numerator, denominator]) => [String(at(day)), { date: at(day), numerator, denominator }])),
+        dividends: Object.fromEntries((params.dividends ?? []).map(([day, amount]) => [String(at(day)), { date: at(day), amount }])),
+      },
+    }],
+  },
+});
+
+describe("Yahoo's corporate actions for the companies without standard prices", () => {
+  it("tells a split (two whole numbers up to 50) from a distribution Yahoo lists among its splits", () => {
+    expect(yahooEventIsSplit(3, 2)).toBe(true);
+    expect(yahooEventIsSplit(1, 8)).toBe(true);
+    expect(yahooEventIsSplit(11, 10)).toBe(true);
+    expect(yahooEventIsSplit(1.398, 1)).toBe(false);
+    expect(yahooEventIsSplit(103, 100)).toBe(false);
+    expect(yahooEventIsSplit(1000, 2052)).toBe(false);
+  });
+
+  it("turns Yahoo's dividends back into amounts as paid with every later split and distribution", () => {
+    const out = buildDeskCompanyActionsFromYahoo({
+      cik: 9, ticker: "YHOO", builtAt: "2026-12-05T00:00:00Z",
+      chart: chart({
+        days: ["2019-06-03", "2020-01-02", "2026-11-25", "2026-11-27"],
+        closes: [10, 11, 74.9000015258789, 75.9000015258789],
+        // a 2-for-1 split in 2021 and a spin-off that halved the price in 2023
+        splits: [["2021-06-01", 2, 1], ["2023-03-01", 1.5, 1], ["1998-05-01", 3, 2]],
+        dividends: [["2019-06-03", 0.1], ["2026-02-20", 0.25], ["2026-11-25", 0.26]],
+      }),
+    })!;
+    expect(out).toMatchObject({ source: "yahoo", pricesAsOf: "2026-11-27", lastClose: 75.9 });
+    expect(out.splits).toEqual([{ date: "2021-06-01", ratio: 2 }]);
+    expect(out.distributions).toEqual([{ date: "2023-03-01", factor: 1.5 }]);
+    // 0.1 on today's basis was 0.1 x 2 x 1.5 = 0.3 as paid in 2019
+    expect(out.dividends).toEqual([{ date: "2026-11-25", amount: 0.26 }, { date: "2026-02-20", amount: 0.25 }, { date: "2019-06-03", amount: 0.3 }]);
+    expect(out.dividendsLastYear).toBe(0.51);
+  });
+
+  it("takes the last session with a close and returns nothing without one", () => {
+    const out = buildDeskCompanyActionsFromYahoo({ cik: 9, ticker: "YHOO", builtAt: "", chart: chart({ days: ["2026-11-25", "2026-11-26"], closes: [12, null] }) })!;
+    expect(out).toMatchObject({ pricesAsOf: "2026-11-25", lastClose: 12, splits: [], dividends: [], dividendsLastYear: 0 });
+    expect(buildDeskCompanyActionsFromYahoo({ cik: 9, ticker: "YHOO", builtAt: "", chart: { chart: { result: null } } })).toBeNull();
+  });
+});
+
+describe("Yahoo's splits against the filed share counts", () => {
+  const count = (end: string, filed: string, shares: number, restated?: { shares: number; filed: string }) => ({ end, filed, shares, ...(restated ? { restated } : {}) });
+
+  it("agrees when the count steps by the ratio across the split", () => {
+    const lines = [[count("2017-09-30", "2017-10-30", 86.6e6), count("2017-12-31", "2018-02-15", 85.9e6)], [count("2017-09-30", "2017-10-30", 86.6e6), count("2017-12-31", "2018-02-15", 174e6)]];
+    expect(splitsAgainstShareCounts([{ date: "2017-12-04", ratio: 2 }], lines)).toEqual([{ date: "2017-12-04", ratio: 2, counted: [0.9919, 2.0092], verdict: "agrees" }]);
+  });
+
+  it("takes a restatement by the ratio as the split even when shares were issued in between", () => {
+    // a 1-for-5 reverse split after a fourfold issuance: the step says 0.77, the restated December count says 0.2
+    const lines = [[count("2025-12-31", "2026-02-25", 168_070_129, { shares: 33_614_025, filed: "2026-08-05" }), count("2026-03-31", "2026-05-06", 168_054_570), count("2026-06-30", "2026-08-05", 129_527_433)]];
+    expect(splitsAgainstShareCounts([{ date: "2026-07-07", ratio: 0.2 }], lines)[0].verdict).toBe("agrees");
+  });
+
+  it("calls a split contradicted when the counts did not move and none were restated, and moves it to the distributions", () => {
+    // the November count was filed after the split, so the step runs from August to February
+    const lines = [[count("2020-08-31", "2020-10-09", 51.54e6), count("2020-11-30", "2021-01-28", 51.6e6), count("2021-02-28", "2021-04-08", 51.85e6)], [count("2020-08-31", "2020-10-09", 50.89e6), count("2021-02-28", "2021-04-08", 51.145e6)]];
+    const checks = splitsAgainstShareCounts([{ date: "2020-12-01", ratio: 2 }, { date: "2004-03-01", ratio: 2 }], lines);
+    expect(checks).toEqual([{ date: "2020-12-01", ratio: 2, counted: [1.006, 1.005], verdict: "contradicted" }]);
+    const actions = { schemaVersion: 1 as never, cik: 9, ticker: "SNX", pricesAsOf: "2026-11-27", lastClose: 225, splits: [{ date: "2020-12-01", ratio: 2 }, { date: "2004-03-01", ratio: 2 }], distributions: [{ date: "2022-01-03", factor: 1.1 }], dividends: [], dividendsLastYear: 0, builtAt: "", source: "yahoo" as const };
+    const out = withContradictedSplitsAsDistributions(actions, checks);
+    expect(out.splits).toEqual([{ date: "2004-03-01", ratio: 2 }]);
+    expect(out.distributions).toEqual([{ date: "2022-01-03", factor: 1.1 }, { date: "2020-12-01", factor: 2 }]);
+    expect(withContradictedSplitsAsDistributions(actions, [])).toBe(actions);
+  });
+
+  it("names moves that are neither, and leaves a split without bracketing counts unchecked", () => {
+    const lines = [[count("2023-06-30", "2023-08-01", 100e6), count("2023-09-30", "2023-11-01", 13e6)]];
+    expect(splitsAgainstShareCounts([{ date: "2023-08-24", ratio: 0.1 }], lines)[0].verdict).toBe("differs");
+    expect(splitsAgainstShareCounts([{ date: "2015-08-24", ratio: 0.1 }], lines)[0].verdict).toBe("unchecked");
+  });
+});

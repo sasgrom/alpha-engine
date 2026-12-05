@@ -871,6 +871,143 @@ export function buildDeskCompanyActions(params: { cik: number; ticker: string; r
   };
 }
 
+/** A Yahoo chart answer with its events (worker/yahoo-r1000-actions.mts); only the parts read here. */
+export interface YahooChartActions {
+  chart: {
+    result: Array<{
+      timestamp?: number[];
+      events?: {
+        dividends?: Record<string, { amount: number; date: number }>;
+        splits?: Record<string, { date: number; numerator: number; denominator: number }>;
+      };
+      indicators?: { quote?: Array<{ close?: Array<number | null> }> };
+    }> | null;
+  };
+}
+
+/**
+ * Yahoo lists spin-offs and special distributions among its splits, as odd ratios (1.398 for 1, 103 for 100). A split
+ * is a ratio of two whole numbers up to 50 (3 for 2, 1 for 8, 11 for 10); anything else is a distribution, and its
+ * ratio is the factor the price history was adjusted by, as in the standard prices (checked on the S&P 500: 368 of
+ * 369 splits and every one of 106 distributions agree since 2001).
+ */
+export function yahooEventIsSplit(numerator: number, denominator: number): boolean {
+  const whole = (value: number) => Number.isFinite(value) && value > 0 && value <= 50 && Math.abs(value - Math.round(value)) < 1e-9;
+  return whole(numerator) && whole(denominator) && numerator !== denominator;
+}
+
+const newYorkDay = (seconds: number) => new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(seconds * 1000));
+
+/**
+ * The splits and dividends of a company without standard prices (the Russell companies outside the S&P 500), from
+ * Yahoo's corporate actions. Yahoo states every dividend on today's share basis and lowers it for later spin-offs too,
+ * so an amount as paid is Yahoo's times every later event's ratio (split or distribution); on the S&P 500 that gives
+ * the standard prices' amount for 16,159 of 16,227 dividends since 2016. The last close is Yahoo's last session.
+ */
+export function buildDeskCompanyActionsFromYahoo(params: { cik: number; ticker: string; chart: YahooChartActions; builtAt: string; dividendYears?: number }): DeskCompanyActions | null {
+  const result = params.chart.chart.result?.[0];
+  if (!result?.timestamp?.length) return null;
+  const closes = result.indicators?.quote?.[0]?.close ?? [];
+  let lastAt = -1;
+  for (let index = result.timestamp.length - 1; index >= 0; index--) {
+    const close = closes[index];
+    if (typeof close === "number" && close > 0) { lastAt = index; break; }
+  }
+  if (lastAt < 0) return null;
+  const pricesAsOf = newYorkDay(result.timestamp[lastAt]);
+  const events = Object.values(result.events?.splits ?? {})
+    .filter((event) => event.numerator > 0 && event.denominator > 0)
+    .map((event) => ({ date: newYorkDay(event.date), ratio: event.numerator / event.denominator, split: yahooEventIsSplit(event.numerator, event.denominator) }))
+    .filter((event) => event.date <= pricesAsOf && event.ratio !== 1)
+    .sort((a, b) => a.date.localeCompare(b.date));
+  const later = (date: string) => events.reduce((factor, event) => (event.date > date ? factor * event.ratio : factor), 1);
+  const since = new Date(Date.parse(pricesAsOf) - (params.dividendYears ?? 10) * 365.25 * DAY).toISOString().slice(0, 10);
+  const yearAgo = new Date(Date.parse(pricesAsOf) - 365 * DAY).toISOString().slice(0, 10);
+  const round = (value: number) => Math.round(value * 1e6) / 1e6;
+  const dividends: DeskCompanyActions["dividends"] = [];
+  let dividendsLastYear = 0;
+  for (const dividend of Object.values(result.events?.dividends ?? {}).sort((a, b) => a.date - b.date)) {
+    const date = newYorkDay(dividend.date);
+    if (!(dividend.amount > 0) || date > pricesAsOf) continue;
+    const amount = round(dividend.amount * later(date));
+    if (date >= since) dividends.push({ date, amount });
+    if (date > yearAgo) dividendsLastYear += amount;
+  }
+  // the standard prices begin in 2000; so does this list
+  const kept = events.filter((event) => event.date >= "2000-01-01");
+  return {
+    schemaVersion: DESK_COMPANY_SCHEMA_VERSION, cik: params.cik, ticker: params.ticker, pricesAsOf, lastClose: Math.round(closes[lastAt]! * 1e4) / 1e4,
+    splits: kept.filter((event) => event.split).map(({ date, ratio }) => ({ date, ratio: round(ratio) })).reverse(),
+    distributions: kept.filter((event) => !event.split).map(({ date, ratio }) => ({ date, factor: round(ratio) })).reverse(),
+    dividends: dividends.reverse(), dividendsLastYear: round(dividendsLastYear), builtAt: params.builtAt, source: "yahoo",
+  };
+}
+
+/** One quarter's filed share count as first reported, and its latest restatement where one differs. */
+export interface FiledShareCount { end: string; filed: string; shares: number; restated?: { shares: number; filed: string } }
+
+/** A company's filed share counts per quarter: period-end shares outstanding and the weighted average. */
+export function shareCountLines(statements: Pick<DeskCompanyStatements, "quarters" | "statements">): FiledShareCount[][] {
+  const rows = Object.values(statements.statements).flat();
+  return ["sharesBasic", "shareswa"].map((code) => {
+    const row = rows.find((line) => line.code === code);
+    return statements.quarters.flatMap((quarter, index) => {
+      const cell = row?.cells[index];
+      if (!cell || cell.suspect || !(cell.value > 0)) return [];
+      return [{ end: quarter.end, filed: cell.filed, shares: cell.value, ...(cell.restated && cell.restated.value > 0 ? { restated: { shares: cell.restated.value, filed: cell.restated.filed } } : {}) }];
+    });
+  });
+}
+
+export type SplitCheck = { date: string; ratio: number; counted: number[]; verdict: "agrees" | "contradicted" | "differs" | "unchecked" };
+
+/**
+ * Each split since `from` against the company's filed share counts (each line of `lines`: shares outstanding, the
+ * weighted average). Two kinds of evidence:
+ * - a restatement: a split restates the earlier quarters' counts in the reports filed after it (SEC SAB Topic 4C), so a
+ *   count first filed before the split and restated after it by the ratio (within 2%, together with any other split of
+ *   the list in between) shows the split;
+ * - the step: the last count filed before the split and the first of a quarter ending on or after it (within 200 days)
+ *   should differ by about the ratio.
+ * "agrees": a restatement or a step within 25% of the ratio. "contradicted": no restatement, and every step nearer no
+ * change than the ratio (half its size, in logs), so no split happened (Yahoo lists SYNNEX's 2020 spin-off of Concentrix
+ * as a 2-for-1 split). "differs": counts that moved, but not by the ratio (shares issued in the same quarters).
+ * "unchecked": no evidence either way.
+ */
+export function splitsAgainstShareCounts(splits: Array<{ date: string; ratio: number }>, lines: FiledShareCount[][], from = "2010-01-01"): SplitCheck[] {
+  const sortedLines = lines.map((counts) => [...counts].filter((count) => count.shares > 0).sort((a, b) => a.end.localeCompare(b.end)));
+  const usable = splits.filter((split) => split.ratio > 0 && split.ratio !== 1);
+  const restates = (split: { date: string }) => lines.flat().some((count) => {
+    if (!count.restated || count.filed >= split.date || count.restated.filed < split.date) return false;
+    const expected = usable.filter((other) => other.date > count.filed && other.date <= count.restated!.filed).reduce((product, other) => product * other.ratio, 1);
+    return Math.abs(Math.log(count.restated.shares / count.shares / expected)) <= Math.log(1.02);
+  });
+  return usable.filter((split) => split.date >= from).map((split) => {
+    const counted = sortedLines.flatMap((sorted) => {
+      const before = sorted.filter((count) => count.end < split.date && count.filed < split.date).at(-1);
+      const after = sorted.find((count) => count.end >= split.date);
+      return before && after && Date.parse(after.end) - Date.parse(before.end) <= 200 * DAY ? [Math.round((after.shares / before.shares) * 1e4) / 1e4] : [];
+    });
+    const size = Math.abs(Math.log(split.ratio));
+    const verdict: SplitCheck["verdict"] = restates(split) || counted.some((value) => Math.abs(Math.log(value / split.ratio)) <= Math.log(1.25)) ? "agrees"
+      : !counted.length ? "unchecked"
+      : counted.every((value) => Math.abs(Math.log(value)) < size / 2) ? "contradicted"
+      : "differs";
+    return { ...split, counted, verdict };
+  });
+}
+
+/** Yahoo's actions with each split the share counts contradict moved to the distributions (the price was still adjusted by it). */
+export function withContradictedSplitsAsDistributions(actions: DeskCompanyActions, checks: SplitCheck[]): DeskCompanyActions {
+  const wrong = new Set(checks.filter((check) => check.verdict === "contradicted").map((check) => check.date));
+  if (!wrong.size) return actions;
+  return {
+    ...actions,
+    splits: actions.splits.filter((split) => !wrong.has(split.date)),
+    distributions: [...actions.distributions, ...actions.splits.filter((split) => wrong.has(split.date)).map((split) => ({ date: split.date, factor: split.ratio }))].sort((a, b) => b.date.localeCompare(a.date)),
+  };
+}
+
 // --- holders: the 13F standard --------------------------------------------------------------------------------------------
 
 /** One row of the 13F standard's company quarters (only the fields used here). */

@@ -13,19 +13,14 @@ export interface FundNote {
   note: string;
 }
 
-const VANGUARD = "Part of Vanguard, the firm John C. Bogle founded in 1975 that brought the index fund to ordinary investors and is owned by its own funds. Vanguard reports its holdings through several entities.";
+const VANGUARD = "The firm John C. Bogle founded in 1975 that brought the index fund to ordinary investors, owned by its own funds. The Vanguard Group reported for itself and its affiliates until 2025; since 2026 seven Vanguard entities report for themselves, read here as one.";
 const CAPITAL = "One of the investment groups of Capital Group, the Los Angeles manager of the American Funds, founded in 1931. Its groups invest independently, each portfolio split among several managers, and are known for holding for years.";
 
 export const FUND_NOTES: Record<number, FundNote> = {
-  2100119: { category: "index", note: VANGUARD },
-  2100121: { category: "index", note: VANGUARD },
-  933478: { category: "index", note: VANGUARD },
-  1811242: { category: "index", note: VANGUARD },
-  1680208: { category: "index", note: VANGUARD },
-  1550100: { category: "index", note: VANGUARD },
-  947529: { category: "index", note: VANGUARD },
+  // the Vanguard entities are read as one fund (worker/lib/fund-flows.ts FUND_FAMILIES)
+  102909: { display: "Vanguard", category: "index", note: VANGUARD },
   93751: { display: "State Street", category: "index", note: "Boston bank and custodian. Its asset-management arm launched the first US-listed exchange-traded fund, SPY, in 1993, and most of what it reports is index money." },
-  2012383: { display: "BlackRock", category: "index", note: "The world's largest asset manager, founded in 1988 by Larry Fink and partners in New York; its iShares funds make it a top holder of almost every large company." },
+  2012383: { display: "BlackRock", category: "index", note: "The world's largest asset manager, founded in 1988 by Larry Fink and partners in New York; its iShares funds make it a top holder of almost every large company. It reported as BlackRock Inc. until mid-2024, read here as one fund." },
   1214717: { display: "Geode Capital Management", category: "index", note: "Boston index manager that runs Fidelity's index funds as sub-adviser." },
   884546: { display: "Charles Schwab Investment Management", category: "index", note: "The fund arm of the Schwab brokerage: mostly index funds and ETFs." },
   764068: { display: "Legal & General", category: "index", note: "British insurer whose investment arm is one of Europe's largest index managers." },

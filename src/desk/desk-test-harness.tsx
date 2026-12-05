@@ -549,7 +549,9 @@ function answer(procedure: string, role: string, input?: unknown): unknown {
     case "desk.companyStatements": return DESK_DATA.empty || DESK_DATA.noStatements ? null : COMPANY_STATEMENTS;
     case "desk.companyGuidance": return DESK_DATA.empty || DESK_DATA.noStatements || !owner ? null : COMPANY_GUIDANCE;
     case "prices.history": return DESK_DATA.empty ? null : PRICE_HISTORY;
-    case "desk.companyActions": return DESK_DATA.empty || DESK_DATA.noStatements ? null : COMPANY_ACTIONS;
+    // a Russell company outside the S&P 500 has Yahoo's corporate actions instead of the standard prices
+    case "desk.companyActions": return DESK_DATA.empty || DESK_DATA.noStatements ? null : (input as { cik?: number } | undefined)?.cik === 1090425
+      ? { ...COMPANY_ACTIONS, cik: 1090425, ticker: "LAMR", splits: [], distributions: [{ date: "2021-03-01", factor: 1.5 }], source: "yahoo" } : COMPANY_ACTIONS;
     case "desk.companyFilings": return DESK_DATA.empty || DESK_DATA.noStatements ? null : COMPANY_FILINGS;
     case "desk.companyDocument": return DESK_DATA.empty ? null : { accession: "0000320193-26-000099", file: "000032019326000099.ex-a8kex991.htm", paragraphs: ["Apple reports fourth quarter results", "Revenue | $114.5 billion"], truncated: false };
     case "desk.companyHolders": return DESK_DATA.empty || DESK_DATA.noStatements || DESK_DATA.noHolders ? null : COMPANY_HOLDERS;

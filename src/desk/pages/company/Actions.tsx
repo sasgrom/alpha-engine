@@ -51,7 +51,9 @@ export function ActionsBody({ data }: { data: DeskCompanyActions }) {
         </div>
       )}
       <p className="desk-muted" style={{ fontSize: 12, margin: "10px 0 0" }}>
-        Amounts are per share as paid on the day, before any later split. Standard prices to {fmtDate(data.pricesAsOf, "medium")}.
+        {data.source === "yahoo"
+          ? `Amounts are per share as paid on the day, before any later split or spin-off (Yahoo states them on today's basis; they are multiplied back). Yahoo's corporate actions to ${fmtDate(data.pricesAsOf, "medium")}: this company has no standard prices yet.`
+          : `Amounts are per share as paid on the day, before any later split. Standard prices to ${fmtDate(data.pricesAsOf, "medium")}.`}
       </p>
     </>
   );
@@ -60,13 +62,13 @@ export function ActionsBody({ data }: { data: DeskCompanyActions }) {
 export function CompanyActions({ cik }: { cik: number }) {
   const query = trpc.desk.companyActions.useQuery({ cik }, { enabled: cik > 0, staleTime: 30 * 60_000 });
   return (
-    <Card className="desk-span-4" title="Splits and dividends" subtitle="From the standard prices: every change to the share basis and every cash dividend">
+    <Card className="desk-span-4" title="Splits and dividends" subtitle={query.data?.source === "yahoo" ? "From Yahoo's corporate actions: every change to the share basis and every cash dividend" : "From the standard prices: every change to the share basis and every cash dividend"}>
       {query.isLoading ? (
         <Shimmer height={200} />
       ) : query.error ? (
         <div className="desk-empty">Splits and dividends could not be loaded: {query.error.message}</div>
       ) : !query.data ? (
-        <div className="desk-empty">No standard price history is built for this company.</div>
+        <div className="desk-empty">No standard price history or corporate actions are held for this company.</div>
       ) : (
         <ActionsBody data={query.data} />
       )}

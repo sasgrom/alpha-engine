@@ -3572,3 +3572,53 @@ done.
   EBITDA and EPS are not checked (a real change can be as large: Gilead 2026, FMC).
 - Gates: check, 367 files / 2,193 tests, build, diff check. `std-guidance-g3-refresh` was running at commit time and
   builds the desk files with this code.
+
+## 432. Claude: option readings away from reports, 13F history and fund families, Russell splits from Yahoo (2026-12-05)
+
+- Option readings tested away from reports (lab a29dead, findings 38be5e0, section 9 of
+  `docs/findings-survey-tests-2026-12-04.md`). The set-up was pre-registered as opt1: monthly sector-neutral tilts on every S&P 500
+  member, November 2019 to November 2026, each company scored by its readings of the 10 days before the rebalance,
+  a company within 30 days of a report left out. Excess a year against the index (15.24%): call-put spread −0.89%
+  (t −0.74), put skew −0.68% (t −0.70), volatility risk premium +0.32% (t +0.28, 39 of 200 random controls at or above).
+  The trial log is at N 53 with a luck bar of 0.63; the best one's deflated value is 0.09, so none of them is evidence.
+  The Signals page finding and the Volatility devnote say so.
+- 13F history: `scripts/fetch-13f-cache.mts --all-cached --since 2020-06-30` (SEC_RPS=3) listed 358 of 358 funds and
+  found 9,268 filings. It fetched 571 new tables (8,697 already cached), with 0 without a table and 0 still failing
+  (log `D:/research/alpha-engine/fund-books/fetch-history-20261205.log`).
+- Fund families: `FUND_FAMILIES` (worker/lib/fund-flows.ts) reads a manager's successor filers as one fund. BlackRock
+  2012383 is read with 1364742; Vanguard 102909 with the seven entities that file since 2026-03. Each family's books
+  are summed with no double count, so they are continuous:
+  - Vanguard's AAPL holding was 1,426.3M shares in 2025-12 and 1,433.9M in 2026-03;
+  - Vanguard's book was $6.90tn in 2025-12 and $6.72tn in 2026-03;
+  - the transition quarters now show real flows (Vanguard 2026-03: $76.1bn bought, $23.0bn sold; BlackRock 2024-09:
+    $86.7bn bought, $24.0bn sold).
+- Books and flows rebuilt:
+  - books (`build-fund-books.mts`): 28 quarters 2019-12-31..2026-09-30, 8,404 fund-quarters;
+  - live flows (`build-fund-flows.mts`, worker/.runs/desk-flows): 25 flow quarters 2020-09-30..2026-09-30, 349 funds,
+    1,037 companies; before this, 24 quarters from 2020-12-31 and 357 funds.
+  - The flows build now removes fund and company files it no longer writes; this run removed 8.
+- Russell companies outside the S&P 500 get splits and dividends from Yahoo's corporate actions. The desk build
+  (`buildDeskCompanyActionsFromYahoo`) reads the newest `D:/research/alpha-engine/prices/yahoo/r1000-actions-*` archive
+  (weekly job yahoo-actions-r1000-weekly, Sundays 06:00 PT).
+  - Splits are pairs of whole numbers up to 50; any other ratio is a distribution with that price factor.
+  - Dividends are multiplied back from today's basis.
+  - Against p1 on the S&P 500, the same rules give the same events: 368 of 369 splits, all 106 distributions, and
+    16,159 of 16,227 dividends.
+- Each Yahoo split since 2010 is checked against the filed share counts, read from statements built without splits.
+  A split agrees on either of two conditions:
+  - a count restated by its ratio;
+  - a step within 25% of its ratio across it.
+  A split is "contradicted" when nothing was restated and every step is nearer no change. A contradicted split
+  becomes a distribution.
+- Live Russell build run by hand (same command as job desk-company-r1000):
+  - 675 of 712 companies have actions; the 37 without are CIK-labelled former members;
+  - 53 splits agree, 1 is contradicted (SNX 2020-12-01, the Concentrix spin-off, counts 1.006/1.005, now shown as a
+    distribution with factor 2), 0 moved otherwise and 74 are unchecked (no counts around them);
+  - the card names Yahoo as its source;
+  - the FINRA short-interest job reads the Russell split lists too.
+- Found, not fixed yet: the 13F standard k16.6 (the S&P holders card) was built before this history was fetched. AAPL's
+  share of stock held jumps from 34.1% to 40.1% at 2023-09 (BlackRock Inc. appears) and from 43.4% to 52.2% at 2025-03
+  (Vanguard's entities appear). The fix is a k16.7 build into a new folder; k16.6 stays.
+- Jobs: the scheduler is running its queue (yahoo-estimates-daily at commit time). It still needs one restart when
+  idle for finra-short-volume (handoff 430), before Monday 17:10 PT. Web server restarted on the new build.
+- Gates: check, 369 files / 2,202 tests, build, diff check.

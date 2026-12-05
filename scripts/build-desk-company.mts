@@ -7,7 +7,10 @@
  *                          income, cash flows, capital spending, the tax rate and growth), and for revenue and EPS what
  *                          it then reported, from the guidance standard and the standard fundamentals (a fiscal year's
  *                          GAAP EPS from the 10-K in SEC companyfacts; adjusted EPS from the releases, a8 and f1)
- *   actions/<cik>.json     splits, dividends and other distributions, from the standard prices
+ *   actions/<cik>.json     splits, dividends and other distributions, from the standard prices; for a company without
+ *                          them (the Russell companies outside the S&P 500), from Yahoo's corporate actions (the newest
+ *                          weekly archive of job yahoo-actions-r1000-weekly, --yahoo-actions), whose splits also set the
+ *                          share basis of the statements
  *   holders/<cik>.json     20 quarters of fund holdings (holders, share of the stock, entries and exits), from the 13F
  *                          standard's company quarters
  *   insiders/<cik>.json    three years of insider stock transactions and 20 quarters of open-market purchases and
@@ -28,7 +31,7 @@
  *                                           [--insiders <insider standard build folder>] [--calendar <release calendar folder>]
  *                                           [--exhibits <EDGAR exhibit cache>] [--adjusted <adjusted-eps build folder>]
  *                                           [--figures <figures standard f1 folder> | --figures-pointer <current.json>]
- *                                           [--facts <SEC companyfacts cache>]
+ *                                           [--facts <SEC companyfacts cache>] [--yahoo-actions <Yahoo actions folder>]
  *                                           [--out <folder>] [--quarters 40] [--dry-run]
  *                                           [--calendar-files <name,name>] [--no-insiders]
  *                                           [--insiders-pointer <current.json>] [--no-insider-market]
@@ -39,8 +42,8 @@
  *   --insiders-pointer D:/research/alpha-engine/insiders/r1000/current.json --no-insider-market
  *   --out worker/.runs/desk-company-r1000
  * --no-insider-market suppresses the unused across-company file; the server falls back per company only, so it cannot
- * replace the S&P insiders-market.json. Guidance comes from g3 when it is published (both lists); holders and actions
- * have no Russell rows yet.
+ * replace the S&P insiders-market.json. Guidance comes from g3 when it is published (both lists); holders have no
+ * Russell rows yet.
  *
  * Defaults: D:\research\alpha-engine\fundamentals\standard\v3.2 (share counts and per-share figures back on their scale,
  * docs/engine/STANDARD_FUNDAMENTALS.md section 10), D:\research\alpha-engine\guidance\std\20261123T033803Z (g1.2 final),
@@ -57,8 +60,8 @@ import path from "node:path";
 import { createInterface } from "node:readline";
 import { DESK_COMPANY_SCHEMA_VERSION, DESK_GUIDANCE_METRICS, type DeskCompanyFilings, type DeskCompanyGuidance, type DeskCompanyIndex, type DeskCompanyInsiders, type DeskScreen, type DeskScreenCompany } from "../contracts/desk-company";
 import {
-  buildDeskCompanyActions, buildDeskCompanyFilings, buildDeskLatestFilings, calendarRowsFromCache, buildDeskCompanyGuidance, buildDeskCompanyHolders, buildDeskCompanyInsiders, buildDeskCompanyStatements, buildDeskGuidanceMarket, buildDeskInsiderMarket, buildDeskInsiderPersons, buildDeskScreenCompany, fiscalYearEpsFromFacts, isGuidanceRow, mergeAdjustedActuals,
-  type AdjustedEpsActual, type CachedFilingEntry, type CalendarFilingRow, type GuidanceStatementRow, type InsiderFilingDoc, type StandardCompanyDoc, type StandardField, type StandardPriceRow, type ThirteenFCompanyQuarter,
+  buildDeskCompanyActions, buildDeskCompanyActionsFromYahoo, buildDeskCompanyFilings, buildDeskLatestFilings, calendarRowsFromCache, buildDeskCompanyGuidance, buildDeskCompanyHolders, buildDeskCompanyInsiders, buildDeskCompanyStatements, buildDeskGuidanceMarket, buildDeskInsiderMarket, buildDeskInsiderPersons, buildDeskScreenCompany, fiscalYearEpsFromFacts, isGuidanceRow, mergeAdjustedActuals, shareCountLines, splitsAgainstShareCounts, withContradictedSplitsAsDistributions,
+  type AdjustedEpsActual, type CachedFilingEntry, type CalendarFilingRow, type GuidanceStatementRow, type InsiderFilingDoc, type StandardCompanyDoc, type StandardField, type StandardPriceRow, type ThirteenFCompanyQuarter, type YahooChartActions,
 } from "../worker/lib/desk-company";
 import { writeJsonAtomic } from "../worker/lib/json-file";
 import { deskCompanyInsiderArgs, listedTicker } from "../worker/lib/desk-company-input";
@@ -293,6 +296,35 @@ function priceRows(cik: number): StandardPriceRow[] | null {
   return lines.map((line) => { const cells = line.split(","); return { date: cells[date], close: cells[close], dividend: cells[dividend], splitRatio: cells[splitRatio], distribution: cells[distribution], volume: cells[volume] }; });
 }
 
+// Yahoo's corporate actions for the companies without standard prices: the newest weekly archive of the Russell 1000
+// universe (job yahoo-actions-r1000-weekly, one chart answer per listed ticker). No archive: those companies keep no
+// actions file, as before.
+const YAHOO_ROOT = "D:/research/alpha-engine/prices/yahoo";
+function newestYahooActions(): string | null {
+  if (!existsSync(YAHOO_ROOT)) return null;
+  for (const name of readdirSync(YAHOO_ROOT).filter((entry) => /^r1000-actions-\d{4}-\d{2}-\d{2}T\d{9}Z$/.test(entry)).sort().reverse()) {
+    const manifestFile = path.join(YAHOO_ROOT, name, "manifest.json");
+    if (!existsSync(manifestFile)) continue;
+    const manifest = JSON.parse(readFileSync(manifestFile, "utf8")) as { universeFiles?: string[]; counts?: { ok?: number } };
+    if ((manifest.universeFiles ?? []).some((file) => /research-universe-r1000-current\.json$/.test(file)) && (manifest.counts?.ok ?? 0) > 0) return path.join(YAHOO_ROOT, name);
+  }
+  return null;
+}
+const yahooActionsDir = arg("--yahoo-actions") ? path.resolve(arg("--yahoo-actions")!) : newestYahooActions();
+const yahooTickers = new Set<string>();
+if (yahooActionsDir) {
+  const manifest = JSON.parse(readFileSync(path.join(yahooActionsDir, "manifest.json"), "utf8")) as { results: Array<{ ticker: string; status: string }> };
+  for (const row of manifest.results) if (row.status === "ok" || row.status === "resumed") yahooTickers.add(row.ticker);
+}
+function yahooChart(ticker: string): YahooChartActions | null {
+  if (!yahooActionsDir || !yahooTickers.has(ticker)) return null;
+  const file = path.join(yahooActionsDir, `${ticker}.json`);
+  return existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) as YahooChartActions : null;
+}
+const yahooSplitChecks = { agrees: 0, contradicted: 0, differs: 0, unchecked: 0 };
+const yahooSplitsNamed: string[] = [];
+let withYahooActions = 0;
+
 // a refreshed build's folder is <rules>-<run time>: the pages show the rules and the day
 const standard = path.basename(source).replace(/-(\d{4})(\d{2})(\d{2})T\d{6}Z$/, " of $1-$2-$3");
 const builtAt = new Date().toISOString();
@@ -314,9 +346,23 @@ for (const name of files) {
   const ticker = listedTicker(doc, listed);
   if (ticker !== doc.ticker) { doc.ticker = ticker; relabelled++; }
   const prices = priceRows(doc.cik);
-  const actions = prices ? buildDeskCompanyActions({ cik: doc.cik, ticker: doc.ticker, rows: prices, builtAt }) : null;
-  // without a standard price file the splits are unknown: no share basis, so no fiscal-year or trailing-year per-share figures
-  const statements = buildDeskCompanyStatements({ doc, fields: index.fields, standard, standardGeneratedAt: index.generatedAt, builtAt, quarters, splits: actions ? actions.splits : null });
+  const yahoo = prices ? null : yahooChart(doc.ticker);
+  let actions = prices ? buildDeskCompanyActions({ cik: doc.cik, ticker: doc.ticker, rows: prices, builtAt }) : yahoo ? buildDeskCompanyActionsFromYahoo({ cik: doc.cik, ticker: doc.ticker, chart: yahoo, builtAt }) : null;
+  // without standard prices or Yahoo's actions the splits are unknown: no share basis, so no fiscal-year or trailing-year per-share figures
+  const statementsWith = (splits: Array<{ date: string; ratio: number }> | null) => buildDeskCompanyStatements({ doc, fields: index.fields, standard, standardGeneratedAt: index.generatedAt, builtAt, quarters, splits });
+  if (actions?.source === "yahoo") {
+    withYahooActions++;
+    // Yahoo's splits against the filed share counts, read from statements built without any split (with splits the
+    // statements drop the restatements a split explains, which are the evidence here): a split the counts contradict is a
+    // distribution; the others that do not agree are named
+    const checks = splitsAgainstShareCounts(actions.splits, shareCountLines(statementsWith(null)));
+    for (const check of checks) {
+      yahooSplitChecks[check.verdict]++;
+      if (check.verdict === "contradicted" || check.verdict === "differs") yahooSplitsNamed.push(`${doc.ticker} ${check.date} ${check.ratio} ${check.verdict} (counts ${check.counted.join("/")})`);
+    }
+    actions = withContradictedSplitsAsDistributions(actions, checks);
+  }
+  const statements = statementsWith(actions ? actions.splits : null);
   const screened = buildDeskScreenCompany({ statements, prices });
   if (screened) screen.push(screened);
   const guidance = buildDeskCompanyGuidance({ doc, rows: guidanceRows.get(doc.cik) ?? [], guidanceVersion: guidanceBuild.guidanceVersion, standard, builtAt, adjusted: mergeAdjustedActuals(adjustedActuals.get(doc.cik), haikuActuals.get(doc.cik)), adjustedVersion, haikuVersion, fiscalYearEps: fiscalYearEps(doc.cik) });
@@ -401,4 +447,4 @@ const summary: DeskCompanyIndex = {
 };
 if (!dryRun) writeJsonAtomic(path.join(out, "index.json"), summary, true);
 const empty = companies.filter((company) => company.quarters === 0).length;
-console.log(`[desk-company] ${dryRun ? "dry run · " : ""}${companies.length} companies${relabelled ? ` (${relabelled} named by their listed ticker for the standard's CIK label)` : ""} · statements from ${standard} (${quarters} quarters, ${empty} without own quarters, ${outOfScale} share or per-share figures marked out of scale) · guidance ${guidanceBuild.guidanceVersion} for ${withGuidance} (adjusted earnings ${adjustedVersion ?? "not read"} for ${adjustedActuals.size} companies, ${haikuVersion} for ${haikuActuals.size}; yearly EPS from companyfacts for ${withYearEps}) · splits and dividends for ${withActions} (prices to ${pricesAsOf}) · holders ${holdersBuild.buildVersion} for ${withHolders} (to ${holdersPeriod}) · insiders ${insidersFinal?.buildVersion ?? "not read"} for ${withInsiders} (filings to ${insidersAsOf}; ${personFiles} person records) · filings for ${withFilings} (calendar to ${calendarAsOf}, with ${filingsFromCache} later ones from the nightly cache to ${filingsAsOf}) · ${(bytes / 1_048_576).toFixed(1)} MB · hash ${summary.contentHash.slice(0, 12)} · ${out}`);
+console.log(`[desk-company] ${dryRun ? "dry run · " : ""}${companies.length} companies${relabelled ? ` (${relabelled} named by their listed ticker for the standard's CIK label)` : ""} · statements from ${standard} (${quarters} quarters, ${empty} without own quarters, ${outOfScale} share or per-share figures marked out of scale) · guidance ${guidanceBuild.guidanceVersion} for ${withGuidance} (adjusted earnings ${adjustedVersion ?? "not read"} for ${adjustedActuals.size} companies, ${haikuVersion} for ${haikuActuals.size}; yearly EPS from companyfacts for ${withYearEps}) · splits and dividends for ${withActions} (prices to ${pricesAsOf}${withYahooActions ? `; ${withYahooActions} from Yahoo's actions ${path.basename(yahooActionsDir!)}, splits since 2010 against filed share counts: ${yahooSplitChecks.agrees} agree, ${yahooSplitChecks.contradicted} contradicted (made distributions), ${yahooSplitChecks.differs} moved otherwise${yahooSplitsNamed.length ? ` (${yahooSplitsNamed.join("; ")})` : ""}, ${yahooSplitChecks.unchecked} unchecked` : ""}) · holders ${holdersBuild.buildVersion} for ${withHolders} (to ${holdersPeriod}) · insiders ${insidersFinal?.buildVersion ?? "not read"} for ${withInsiders} (filings to ${insidersAsOf}; ${personFiles} person records) · filings for ${withFilings} (calendar to ${calendarAsOf}, with ${filingsFromCache} later ones from the nightly cache to ${filingsAsOf}) · ${(bytes / 1_048_576).toFixed(1)} MB · hash ${summary.contentHash.slice(0, 12)} · ${out}`);

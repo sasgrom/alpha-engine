@@ -14,7 +14,7 @@
  */
 import "dotenv/config";
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { getDb } from "../api/queries/connection";
@@ -39,6 +39,8 @@ import {
 import {
   accumulationPoints,
   addLinks,
+  familyBooks,
+  familyHoldings,
   bookReturn,
   bookShape,
   flowOutcome,
@@ -168,12 +170,14 @@ const loadQuarter = (quarter: string): Holding[] => {
   const file = JSON.parse(readFileSync(path.join(BOOKS, "quarters", `${quarter}.json`), "utf8")) as FundBooksQuarter;
   const listed = booksManifest.quarters.find((row) => row.quarter === quarter);
   if (file.codeVersion !== booksManifest.codeVersion || file.positions.length !== listed?.positions) throw new Error(`The fund book of ${quarter} does not match its manifest; run scripts/build-fund-books.mts again.`);
-  for (const entry of file.funds) {
+  // a manager that changed the entities it reports under is one fund (FUND_FAMILIES: BlackRock, Vanguard)
+  const positions = familyHoldings(file.positions.map(([fund, company, shares, value]) => ({ fund, company, shares, value })));
+  for (const entry of familyBooks(file.funds, positions)) {
     filedBooks.set(`${entry.fund}|${quarter}`, entry);
     books.set(`${entry.fund}|${quarter}`, entry.book);
     if (!fundNames.has(entry.fund)) fundNames.set(entry.fund, { name: FUND_NOTES[entry.fund]?.display ?? cleanName(entry.manager ?? `CIK ${entry.fund}`), tier: null });
   }
-  return file.positions.map(([fund, company, shares, value]) => ({ fund, company, shares, value }));
+  return positions;
 };
 
 // --- pass over the quarters ---------------------------------------------------------------------------------------------
@@ -737,6 +741,14 @@ if (dryRun) {
   for (const file of fundFiles) writeJsonAtomic(path.join(OUT, "fund", `${file.cik}.json`), file);
   for (const file of companyFiles) writeJsonAtomic(path.join(OUT, "company", `${file.cik}.json`), file);
   writeJsonAtomic(path.join(OUT, "accumulation.json"), accumulation);
-  console.log(`${summary} · accumulation ${accumulation.companies.length} companies over ${accumulation.quarters.length} quarters · ${OUT}`);
+  // a fund or company this run did not write is gone from the books (a filer read as part of a family, a company no
+  // longer covered): its old file would still answer a direct link
+  let removed = 0;
+  for (const [folder, written] of [["fund", new Set(fundFiles.map((file) => `${file.cik}.json`))], ["company", new Set(companyFiles.map((file) => `${file.cik}.json`))]] as const) {
+    for (const name of readdirSync(path.join(OUT, folder))) {
+      if (/^\d+\.json$/.test(name) && !written.has(name)) { rmSync(path.join(OUT, folder, name)); removed++; }
+    }
+  }
+  console.log(`${summary} · accumulation ${accumulation.companies.length} companies over ${accumulation.quarters.length} quarters${removed ? ` · ${removed} files of funds or companies no longer in the books removed` : ""} · ${OUT}`);
 }
 process.exit(0);

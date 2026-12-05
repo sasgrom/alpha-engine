@@ -3,6 +3,7 @@
  * quarter-end 13F books, the estimated sector rotation, what followed the money, and the description of a fund
  * from its own record. The builder script does the reading; everything here is deterministic and unit-tested.
  */
+import type { FundBookEntry } from "../../contracts/fund-books";
 import { FLOW_OUTSIDE, type FlowLink, type FlowOutcome, type FundCategory } from "../../contracts/fund-flows";
 
 export interface Holding {
@@ -18,6 +19,71 @@ export interface PositionFlow {
   /** Positive = bought, negative = sold, in dollars at the later quarter-end price. */
   usd: number;
   kind: "new" | "add" | "trim" | "exit";
+}
+
+// ---------------------------------------------------------------------------
+// one manager across a change of reporting entity
+// ---------------------------------------------------------------------------
+/**
+ * Managers that changed the entities they report under, by the CIK the desk shows them as: every member's books are
+ * read as that fund's. BlackRock reported as BlackRock Inc. (1364742) to the second quarter of 2024 and as BlackRock,
+ * Inc. (2012383) since. The Vanguard Group (102909) reported for itself and the affiliates its cover pages name as
+ * other included managers to the fourth quarter of 2025; since 2026 seven Vanguard entities file for themselves.
+ */
+export const FUND_FAMILIES: Readonly<Record<number, readonly number[]>> = {
+  2012383: [1364742],
+  102909: [2100119, 2100121, 933478, 1811242, 1680208, 947529, 1550100],
+};
+const FAMILY_OF = new Map(Object.entries(FUND_FAMILIES).flatMap(([family, members]) => [[Number(family), Number(family)] as const, ...members.map((member) => [member, Number(family)] as const)]));
+
+/** The fund a filer's books are read as: its family's, else its own. */
+export const familyOf = (fund: number): number => FAMILY_OF.get(fund) ?? fund;
+
+/** A quarter's positions with the members of a family read as the family, one row per fund and company. */
+export function familyHoldings(rows: Holding[]): Holding[] {
+  const merged = new Map<string, Holding>();
+  const out: Holding[] = [];
+  for (const row of rows) {
+    if (!FAMILY_OF.has(row.fund)) {
+      out.push(row);
+      continue;
+    }
+    const fund = familyOf(row.fund), key = `${fund}|${row.company}`;
+    const known = merged.get(key);
+    if (known) {
+      known.shares += row.shares;
+      known.value += row.value;
+    } else {
+      const copy = { ...row, fund };
+      merged.set(key, copy);
+      out.push(copy);
+    }
+  }
+  return out;
+}
+
+/** A quarter's filed books with the members of a family summed into one; `positions` counts the family's companies. */
+export function familyBooks(entries: FundBookEntry[], holdings: Holding[]): FundBookEntry[] {
+  const groups = new Map<number, FundBookEntry[]>();
+  for (const entry of entries) {
+    const fund = familyOf(entry.fund);
+    (groups.get(fund) ?? groups.set(fund, []).get(fund)!).push(entry);
+  }
+  const companies = new Map<number, number>();
+  for (const row of holdings) if (FUND_FAMILIES[row.fund]) companies.set(row.fund, (companies.get(row.fund) ?? 0) + 1);
+  return [...groups].map(([fund, members]) => {
+    if (members.length === 1 && members[0].fund === fund) return members[0];
+    const total = (pick: (entry: FundBookEntry) => number) => members.reduce((sum, entry) => sum + pick(entry), 0);
+    const head = members.find((entry) => entry.fund === fund) ?? [...members].sort((a, b) => b.book - a.book)[0];
+    const signed = members.map((entry) => entry.signed).filter((day): day is string => day !== null).sort().at(-1) ?? null;
+    return {
+      fund, manager: head.manager, filings: members.flatMap((entry) => entry.filings), filed: total((entry) => entry.filed), signed,
+      book: total((entry) => entry.book), covered: total((entry) => entry.covered), positions: companies.get(fund) ?? 0, securities: total((entry) => entry.securities),
+      optionsCovered: { puts: total((entry) => entry.optionsCovered.puts), calls: total((entry) => entry.optionsCovered.calls) },
+      options: { puts: total((entry) => entry.options.puts), calls: total((entry) => entry.options.calls) },
+      principal: total((entry) => entry.principal), thousands: members.some((entry) => entry.thousands), totalsAgree: members.every((entry) => entry.totalsAgree),
+    };
+  });
 }
 
 // ---------------------------------------------------------------------------

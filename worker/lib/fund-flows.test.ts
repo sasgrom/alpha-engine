@@ -6,6 +6,9 @@ import {
   bookReturn,
   bookShape,
   commonRatio,
+  familyBooks,
+  familyHoldings,
+  familyOf,
   flowOutcome,
   fundCategory,
   fundPlace,
@@ -23,6 +26,36 @@ import {
   styleTags,
   type Holding,
 } from "./fund-flows";
+
+describe("one manager across a change of reporting entity", () => {
+  const entry = (fund: number, book: number, signed: string) => ({
+    fund, manager: `filer ${fund}`, filings: [`a${fund}`], filed: 1, signed, book, covered: book / 2, positions: 1, securities: 10,
+    optionsCovered: { puts: 1, calls: 2 }, options: { puts: 3, calls: 4 }, principal: 0, thousands: false, totalsAgree: true,
+  });
+
+  it("reads BlackRock's earlier filer and Vanguard's 2026 entities as one fund each", () => {
+    expect([1364742, 2012383, 2100119, 933478, 102909, 1067983].map(familyOf)).toEqual([2012383, 2012383, 102909, 102909, 102909, 1067983]);
+    // two Vanguard entities holding Apple in one quarter are one position of Vanguard
+    const rows = familyHoldings([
+      { fund: 2100119, company: 320193, shares: 900, value: 9000 },
+      { fund: 2100121, company: 320193, shares: 300, value: 3000 },
+      { fund: 1364742, company: 320193, shares: 500, value: 5000 },
+      { fund: 1067983, company: 320193, shares: 100, value: 1000 },
+    ]);
+    expect(rows).toEqual([
+      { fund: 102909, company: 320193, shares: 1200, value: 12000 },
+      { fund: 2012383, company: 320193, shares: 500, value: 5000 },
+      { fund: 1067983, company: 320193, shares: 100, value: 1000 },
+    ]);
+    const books = familyBooks([entry(2100119, 4000, "2026-05-10"), entry(2100121, 2000, "2026-05-14"), entry(1067983, 300, "2026-05-15")], rows);
+    expect(books.map((book) => [book.fund, book.book, book.positions, book.signed, book.filings.join(",")])).toEqual([
+      [102909, 6000, 1, "2026-05-14", "a2100119,a2100121"],
+      [1067983, 300, 1, "2026-05-15", "a1067983"],
+    ]);
+    // the largest member names the family when its own filer is not among them
+    expect(books[0].manager).toBe("filer 2100119");
+  });
+});
 
 describe("splits", () => {
   it("snaps a ratio to a plausible split and leaves ordinary moves alone", () => {

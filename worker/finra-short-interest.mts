@@ -101,11 +101,13 @@ for (const row of companies) {
   const file = statementsDirs.map((dir) => path.join(dir, `${Number(row.cik)}.json`)).find((candidate) => existsSync(candidate));
   if (file) shareCounts.set(Number(row.cik), shareCountsFromStatements(JSON.parse(readFileSync(file, "utf8"))));
 }
-// splits from the desk's actions files (the standard prices, S&P 500); a company without one is checked by its counts alone
+// splits from the desk's actions files (the standard prices for the S&P 500; Yahoo's corporate actions for the other
+// Russell companies, in their own folder second); a company without one is checked by its counts alone
+const actionsDirs = [path.resolve("worker/.runs/desk-company/actions"), path.resolve("worker/.runs/desk-company-r1000/actions")];
 const splits = new Map<number, SplitList>();
 for (const row of companies) {
-  const file = path.resolve("worker/.runs/desk-company/actions", `${Number(row.cik)}.json`);
-  if (!existsSync(file)) continue;
+  const file = actionsDirs.map((dir) => path.join(dir, `${Number(row.cik)}.json`)).find((candidate) => existsSync(candidate));
+  if (!file) continue;
   const actions = JSON.parse(readFileSync(file, "utf8")) as { pricesAsOf: string; splits: { date: string; ratio: number }[] };
   splits.set(Number(row.cik), { through: actions.pricesAsOf, events: actions.splits });
 }
