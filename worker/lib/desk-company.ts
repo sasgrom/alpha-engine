@@ -14,7 +14,7 @@
 import {
   DESK_COMPANY_SCHEMA_VERSION, type DeskCompanyActions, type DeskCompanyFilings, type DeskLatestFilings, type DeskCompanyGuidance, type DeskCompanyHolders, type DeskCompanyInsiders,
   type DeskCompanyStatements, type DeskScreenCompany,
-  type DeskGuidanceChange, type DeskGuidanceMarket, type DeskGuidanceRecord,
+  type DeskGuidanceChange, type DeskGuidanceMarket, type DeskGuidanceRecord, type DeskGuidanceMiss,
   type DeskInsiderCompanyNet, type DeskInsiderMarket, type DeskInsiderPerson, type DeskInsiderPersonCompany, type DeskInsiderMarketTrade, type DeskInsiderWindow,
   DESK_GUIDANCE_METRICS, type DeskGuidanceMetric, type DeskGuidancePeriod, type DeskGuidanceUpdate,
   type DeskStatementCell, type DeskStatementKind, type DeskStatementName, type DeskStatementQuarter, type DeskStatementRow, type DeskStatementSum,
@@ -599,15 +599,15 @@ export function buildDeskGuidanceMarket(params: {
   const since = back(params.days ?? 365), threeYears = back(3 * 365.25);
   const changes: DeskGuidanceChange[] = [];
   const records: DeskGuidanceRecord[] = [];
-  const all: Record<"revenue" | "eps", Array<[number, number]>> = { revenue: [], eps: [] };
+  const all: Record<"revenue" | "eps", DeskGuidanceMiss[]> = { revenue: [], eps: [] };
   const rounded = (value: number) => Math.round(value * 1e4) / 1e4;
   for (const { guidance } of guided) {
-    const misses: Record<"revenue" | "eps", number[]> = { revenue: [], eps: [] };
+    const misses: Record<"revenue" | "eps", Array<{ miss: number; kind: DeskGuidancePeriod["kind"] }>> = { revenue: [], eps: [] };
     for (const period of guidance.periods) {
       const miss = guidanceMiss(period);
       if (miss !== null && (period.metric === "revenue" || period.metric === "eps")) {
-        misses[period.metric].push(miss);
-        if (period.periodEnd > threeYears) all[period.metric].push([guidance.cik, rounded(miss)]);
+        misses[period.metric].push({ miss, kind: period.kind });
+        if (period.periodEnd > threeYears) all[period.metric].push([guidance.cik, rounded(miss), period.kind]);
       }
       // a measure written as a share changes by points; the others by their own size
       const share = DESK_GUIDANCE_METRICS[period.metric].unit === "share";
@@ -623,8 +623,16 @@ export function buildDeskGuidanceMarket(params: {
         });
       });
     }
+    // a record needs four periods to compare; so does each kind of period within it
+    const record = (values: number[]) => ({ compared: values.length, above: values.filter((miss) => miss > 0).length, median: rounded(median(values)) });
     for (const metric of ["revenue", "eps"] as const) {
-      if (misses[metric].length >= 4) records.push({ cik: guidance.cik, ticker: guidance.ticker, metric, compared: misses[metric].length, above: misses[metric].filter((miss) => miss > 0).length, median: rounded(median(misses[metric])) });
+      if (misses[metric].length < 4) continue;
+      const byKind: NonNullable<DeskGuidanceRecord["byKind"]> = {};
+      for (const kind of ["Q", "FY"] as const) {
+        const values = misses[metric].filter((row) => row.kind === kind).map((row) => row.miss);
+        if (values.length >= 4) byKind[kind] = record(values);
+      }
+      records.push({ cik: guidance.cik, ticker: guidance.ticker, metric, ...record(misses[metric].map((row) => row.miss)), byKind });
     }
   }
   changes.sort((a, b) => b.issued.localeCompare(a.issued) || a.ticker.localeCompare(b.ticker) || b.periodEnd.localeCompare(a.periodEnd) || a.metric.localeCompare(b.metric) || a.kind.localeCompare(b.kind) || a.basis.localeCompare(b.basis));

@@ -4,7 +4,7 @@
  * the Russell 1000 are a filter on the page, not two records. The habit of all companies is recomputed from both
  * files' differences; a file built before it carried them leaves the habit to the registry file alone.
  */
-import type { DeskGuidanceChange, DeskGuidanceMarket } from "@contracts/desk-company";
+import type { DeskGuidanceChange, DeskGuidanceMarket, DeskGuidanceMiss } from "@contracts/desk-company";
 import { guidanceHabitOf } from "../../worker/lib/desk-company";
 import { deskCompanyRussellRoot, readDeskCompanyFile } from "./desk-company-files";
 
@@ -26,7 +26,7 @@ export function joinGuidanceMarkets(files: Array<DeskGuidanceMarket | null>): De
   const allMisses = present.every((file) => file.misses);
   // the differences of a company the registry file already lists are not counted twice
   const taken = new Set<number>();
-  const misses = allMisses ? { revenue: [] as Array<[number, number]>, eps: [] as Array<[number, number]> } : undefined;
+  const misses = allMisses ? { revenue: [] as DeskGuidanceMiss[], eps: [] as DeskGuidanceMiss[] } : undefined;
   if (misses) {
     for (const file of present) {
       const own = new Set([...file.misses!.revenue, ...file.misses!.eps].map(([cik]) => cik));

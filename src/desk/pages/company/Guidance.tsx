@@ -75,14 +75,19 @@ export function againstGuidance(period: DeskGuidancePeriod): { miss: number; pla
   return { miss, place: Math.abs(miss) < 0.005 ? "as guided" : miss > 0 ? "above" : "below" };
 }
 
-/** "Reported above its own midpoint in 14 of 16 periods, by a median 2.1%." Null with fewer than four comparisons. */
+/**
+ * "Reported above its own guided midpoint in 14 of 16 periods; the median difference was +2.1%." With both kinds of
+ * period compared, quarters and fiscal years apart. Null with fewer than four comparisons.
+ */
 export function guidanceHabit(periods: DeskGuidancePeriod[]): string | null {
-  const misses = periods.map((period) => againstGuidance(period)?.miss).filter((miss): miss is number => miss !== undefined);
-  if (misses.length < 4) return null;
-  const sorted = [...misses].sort((a, b) => a - b);
+  const rows = periods.flatMap((period) => { const against = againstGuidance(period); return against ? [{ miss: against.miss, kind: period.kind }] : []; });
+  if (rows.length < 4) return null;
+  const sorted = rows.map((row) => row.miss).sort((a, b) => a - b);
   const median = sorted.length % 2 ? sorted[(sorted.length - 1) / 2] : (sorted[sorted.length / 2 - 1] + sorted[sorted.length / 2]) / 2;
-  const above = misses.filter((miss) => miss > 0).length;
-  return `Reported above its own guided midpoint in ${above} of ${misses.length} periods; the median difference was ${fmtPct(median, 1)}.`;
+  const above = (kind?: DeskGuidancePeriod["kind"]) => rows.filter((row) => row.miss > 0 && (!kind || row.kind === kind)).length;
+  const count = (kind: DeskGuidancePeriod["kind"]) => rows.filter((row) => row.kind === kind).length;
+  const apart = count("Q") && count("FY") ? ` Quarters: ${above("Q")} of ${count("Q")} above; fiscal years: ${above("FY")} of ${count("FY")}.` : "";
+  return `Reported above its own guided midpoint in ${above()} of ${rows.length} periods; the median difference was ${fmtPct(median, 1)}.${apart}`;
 }
 
 const READERS_TITLE = "Who found the figure in the release: Claude Haiku 5.5, the local GPU reader, or both (guidance g3)";

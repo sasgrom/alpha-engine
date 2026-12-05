@@ -175,7 +175,7 @@ export const SOURCES = [
   { id: "filings", label: "SEC filings (10-K, 10-Q, 8-K)", newest: "2026-11-23", what: "newest filing on the desk", arrives: "nightly 02:00, then the desk files", maxAgeDays: 4, run: { status: "done", endedAt: "2026-11-24T10:06:42.000Z", error: null }, detail: null, ageDays: 1, state: "current" },
 ];
 
-export const DESK_DATA = { empty: false, unread: 0, noStatements: false, russellFollowed: false };
+export const DESK_DATA = { empty: false, unread: 0, noStatements: false, russellFollowed: false, guidanceKinds: false };
 /** Russell 1000 companies outside the S&P 500 (snapshot "others") when DESK_DATA.russellFollowed is set; LAMR is followed. */
 const RUSSELL_OTHERS = [{ ...row("LAMR", "Lamar Advertising", 1090425, 1.2e10, -0.004), sector: "Real Estate" }, { ...row("FHN", "First Horizon", 36966, 1.1e10, 0.002), sector: "Financials" }];
 /** Procedures that answer with an error until removed, as the server would: { "auth.login": { code: "UNAUTHORIZED", httpStatus: 401, message: "..." } }. */
@@ -322,6 +322,20 @@ const GUIDANCE_MARKET = {
     { cik: 320193, ticker: "AAPL", metric: "eps", compared: 6, above: 5, median: 0.05 },
   ],
   habit: { revenue: { compared: 1064, above: 903, median: 0.015 }, eps: { compared: 977, above: 802, median: 0.045 } },
+};
+/** The same file as built from 5 December 2026 (DESK_DATA.guidanceKinds): quarters and fiscal years told apart. */
+const GUIDANCE_MARKET_KINDS = {
+  ...GUIDANCE_MARKET,
+  records: [
+    { ...GUIDANCE_MARKET.records[0], byKind: { Q: { compared: 12, above: 11, median: 0.025 }, FY: { compared: 4, above: 3, median: 0.01 } } },
+    { ...GUIDANCE_MARKET.records[1], byKind: { Q: { compared: 12, above: 12, median: 0.034 } } },
+    { ...GUIDANCE_MARKET.records[2], byKind: {} },
+    { ...GUIDANCE_MARKET.records[3], byKind: { Q: { compared: 6, above: 5, median: 0.05 } } },
+  ],
+  misses: {
+    revenue: [[320193, 0.02, "Q"], [320193, 0.03, "Q"], [320193, -0.01, "FY"], [1045810, 0.04, "Q"], [789019, -0.02, "FY"]],
+    eps: [[320193, 0.05, "Q"], [1045810, -0.01, "Q"], [789019, 0.02, "FY"]],
+  },
 };
 
 /** AAPL's report of Nov 5 against the straddle of the Nov 4 close; NVDA's coming report of Nov 19 priced from the Nov 10 chain. */
@@ -549,7 +563,7 @@ function answer(procedure: string, role: string, input?: unknown): unknown {
     case "desk.insiderMarket": return DESK_DATA.empty ? null : INSIDER_MARKET;
     case "desk.screen": return DESK_DATA.empty ? null : SCREEN;
     case "desk.companyOptionChain": return DESK_DATA.empty || !owner ? null : optionChain((input as { expiration?: string } | undefined)?.expiration, (input as { capture?: string } | undefined)?.capture);
-    case "desk.guidanceMarket": return DESK_DATA.empty || !owner ? null : GUIDANCE_MARKET;
+    case "desk.guidanceMarket": return DESK_DATA.empty || !owner ? null : DESK_DATA.guidanceKinds ? GUIDANCE_MARKET_KINDS : GUIDANCE_MARKET;
     case "desk.guidanceRecent": return DESK_DATA.empty || !owner ? null : { asOf: GUIDANCE_MARKET.asOf, changes: GUIDANCE_MARKET.changes.filter((row) => row.issued >= "2026-10-27") };
     case "desk.earningsMoves": return DESK_DATA.empty || !owner ? null : EARNINGS_MOVES;
     case "desk.companyEarningsMoves": {

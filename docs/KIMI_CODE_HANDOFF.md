@@ -3241,3 +3241,21 @@ Company note "Option chains of earlier evenings" — done.
 - The Operations devnote on the registry check corrected (it runs at the scheduler's start and in the tests).
 - Devnotes (Company), manuals EN/RU (Company row). Gates: check, 356 files / 2,149 tests, build, diff check. Web
   server restarted (one on 3000).
+
+## 414. Claude: the guidance record, quarters and fiscal years apart (2026-12-05)
+
+Guidance note "The record split by quarters and fiscal years" — done.
+
+- `buildDeskGuidanceMarket` (`worker/lib/desk-company.ts`) gives each record `byKind` (Q and FY, each where that kind
+  has four periods to compare) and each difference behind the habit its kind (`DeskGuidanceMiss` = [cik, miss, kind]).
+  The join (`api/services/desk-guidance-market.ts`) carries both.
+- Guidance page: a "Periods of the record" switch (All periods / Quarters / Fiscal years), shown only when the file
+  tells the kinds apart (`tellsKinds`); the habit KPIs add the quarters' and fiscal years' shares. The company page's
+  habit line adds "Quarters: x of y above; fiscal years: x of y" when it has both.
+- The files on disk were built before this; tonight's desk-company builds write the new fields. Checked by rebuilding in
+  memory from the same company files (nothing written): S&P revenue quarters 836 of 934 above (median +2.0%), fiscal
+  years 273 of 358 (+0.4%); EPS quarters 985 of 1,194 (+5.5%), fiscal years 151 of 196 (+0.9%). Joined: 255 revenue
+  records with four quarters, 277 with four fiscal years. Russell fiscal-year EPS has no reported figure (0 compared).
+- Tests: builder (kinds, a kind with three periods left out), page (GuidanceKinds.test.tsx, harness flag
+  `DESK_DATA.guidanceKinds`), company habit line. Devnotes, manuals EN/RU. Gates: check, 357 files / 2,152 tests,
+  build, diff check. Web server restarted (one on 3000).

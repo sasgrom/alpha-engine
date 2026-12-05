@@ -70,12 +70,27 @@ describe("guidance across companies", () => {
       ],
     })!;
     // five periods, four above; the median of 0.5, 0.04, 0.03, 0.02, -0.01
-    expect(market.records).toEqual([{ cik: 5, ticker: "BEAT", metric: "revenue", compared: 5, above: 4, median: 0.03 }]);
+    expect(market.records).toEqual([{ cik: 5, ticker: "BEAT", metric: "revenue", compared: 5, above: 4, median: 0.03, byKind: { Q: { compared: 5, above: 4, median: 0.03 } } }]);
     // the period of 2021 is older than three years: four revenue periods, three above
     expect(market.habit).toEqual({ revenue: { compared: 4, above: 3, median: 0.025 }, eps: { compared: 3, above: 1, median: -0.02 } });
-    expect(market.misses).toEqual({ revenue: [[5, 0.04], [5, 0.02], [5, -0.01], [5, 0.03]], eps: [[6, -0.02], [6, -0.04], [6, 0.06]] });
+    expect(market.misses).toEqual({ revenue: [[5, 0.04, "Q"], [5, 0.02, "Q"], [5, -0.01, "Q"], [5, 0.03, "Q"]], eps: [[6, -0.02, "Q"], [6, -0.04, "Q"], [6, 0.06, "Q"]] });
     expect(guidanceHabitOf([...market.misses!.revenue, ...market.misses!.eps].map(([, miss]) => miss))).toEqual({ compared: 7, above: 4, median: 0.02 });
     expect(buildDeskGuidanceMarket({ standard: "v-test", builtAt: "", companies: [{ guidance: guidance(7, "NONE", []) }] })).toBeNull();
+  });
+
+  it("reads each record on quarters and fiscal years apart, a kind with fewer than four periods left out", () => {
+    const year = (end: string, miss: number) => ({ ...compared(end, miss), kind: "FY" as const });
+    const market = buildDeskGuidanceMarket({
+      standard: "v-test", builtAt: "",
+      companies: [{ guidance: guidance(5, "MIXD", [
+        compared("2026-09-30", 0.04), compared("2026-06-30", 0.02), compared("2026-03-31", 0.01), compared("2025-12-31", 0.03),
+        year("2025-12-31", -0.02), year("2024-12-31", 0.01), year("2023-12-31", -0.03),
+      ]) }],
+    })!;
+    // seven periods in all; the three fiscal years are too few for a record of their own
+    expect(market.records).toEqual([{ cik: 5, ticker: "MIXD", metric: "revenue", compared: 7, above: 5, median: 0.01, byKind: { Q: { compared: 4, above: 4, median: 0.025 } } }]);
+    // the differences behind the habit keep their kind
+    expect(market.misses!.revenue.filter(([, , kind]) => kind === "FY")).toEqual([[5, -0.02, "FY"], [5, 0.01, "FY"], [5, -0.03, "FY"]]);
   });
 
   it("measures a change of a margin, a rate or growth in points, and keeps those measures out of the record", () => {

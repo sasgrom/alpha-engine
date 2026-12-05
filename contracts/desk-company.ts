@@ -245,7 +245,12 @@ export interface DeskGuidanceRecord {
   compared: number;
   above: number;
   median: number;
+  /** The same for quarters and for fiscal years apart, each where that kind has at least four periods to compare (files built from 5 December 2026). */
+  byKind?: Partial<Record<DeskGuidancePeriod["kind"], { compared: number; above: number; median: number }>>;
 }
+
+/** One difference behind the habit: [cik, (reported - midpoint) / |midpoint| rounded to 1e-4, the period's kind (files built from 5 December 2026)]. */
+export type DeskGuidanceMiss = [cik: number, miss: number, kind?: DeskGuidancePeriod["kind"]];
 
 /** Guidance across companies, for the research page: the changes of the last year and each company's record. */
 export interface DeskGuidanceMarket {
@@ -263,8 +268,8 @@ export interface DeskGuidanceMarket {
   records: DeskGuidanceRecord[];
   /** All companies together, periods ending in the three years to `asOf`. */
   habit: Record<"revenue" | "eps", { compared: number; above: number; median: number | null }>;
-  /** The differences behind `habit`, [cik, (reported - midpoint) / |midpoint| rounded to 1e-4], so a page can read them for any list of companies. */
-  misses?: Record<"revenue" | "eps", Array<[number, number]>>;
+  /** The differences behind `habit`, so a page can read them for any list of companies and either kind of period. */
+  misses?: Record<"revenue" | "eps", DeskGuidanceMiss[]>;
 }
 
 /**

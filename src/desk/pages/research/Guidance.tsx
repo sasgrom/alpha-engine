@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router";
-import { DESK_GUIDANCE_METRICS, type DeskGuidanceChange, type DeskGuidanceMarket, type DeskGuidanceMetric, type DeskGuidanceRecord } from "@contracts/desk-company";
+import { DESK_GUIDANCE_METRICS, type DeskGuidanceChange, type DeskGuidanceMarket, type DeskGuidanceMetric, type DeskGuidancePeriod, type DeskGuidanceRecord } from "@contracts/desk-company";
 import type { DeskSnapshot } from "@contracts/desk-snapshot";
 import { trpc } from "@/providers/trpc";
 import { Card, CompanyLink, Delta, Kpi, Segmented, Shimmer } from "../../components";
@@ -17,6 +17,10 @@ type What = "revised" | "first" | "all";
 /** "core": revenue and earnings per share; "all": every measure; or one measure. */
 type MeasureFilter = "core" | "all" | DeskGuidanceMetric;
 type Order = "above" | "below" | "periods";
+/** The periods a record reads: all of them, quarters only, or fiscal years only. */
+type Kinds = "all" | DeskGuidancePeriod["kind"];
+const KINDS = [{ value: "all" as const, label: "All periods" }, { value: "Q" as const, label: "Quarters" }, { value: "FY" as const, label: "Fiscal years" }];
+const KIND_NAME: Record<Kinds, string> = { all: "periods", Q: "quarters", FY: "fiscal years" };
 export type GuidanceUniverse = "sp500" | "others" | "all";
 
 /**
@@ -43,10 +47,18 @@ export function universeCiks(snapshot: DeskSnapshot, universe: GuidanceUniverse)
   return ciks;
 }
 
-/** How often the companies of a list reported above their guided midpoint over three years, from the market file's differences. */
-export function habitFor(data: DeskGuidanceMarket, metric: "revenue" | "eps", ciks: Set<number> | null): DeskGuidanceMarket["habit"]["revenue"] {
-  if (!data.misses || !ciks) return data.habit[metric];
-  const misses = data.misses[metric].filter(([cik]) => ciks.has(cik)).map(([, miss]) => miss).sort((a, b) => a - b);
+/** Whether the file tells quarters from fiscal years in its records and differences (files built from 5 December 2026). */
+export const tellsKinds = (data: DeskGuidanceMarket) =>
+  data.records.every((row) => row.byKind) && !!data.misses && [...data.misses.revenue, ...data.misses.eps].every((row) => row[2] !== undefined);
+
+/**
+ * How often the companies of a list reported above their guided midpoint over three years, from the market file's
+ * differences; with a kind, over its periods alone (null when the file does not tell the kinds apart).
+ */
+export function habitFor(data: DeskGuidanceMarket, metric: "revenue" | "eps", ciks: Set<number> | null, kind: Kinds = "all"): DeskGuidanceMarket["habit"]["revenue"] | null {
+  if (kind !== "all" && !tellsKinds(data)) return null;
+  if (!data.misses || (!ciks && kind === "all")) return data.habit[metric];
+  const misses = data.misses[metric].filter(([cik, , of]) => (!ciks || ciks.has(cik)) && (kind === "all" || of === kind)).map(([, miss]) => miss).sort((a, b) => a - b);
   const middle = misses.length % 2 ? misses[(misses.length - 1) / 2] : (misses[misses.length / 2 - 1] + misses[misses.length / 2]) / 2;
   return { compared: misses.length, above: misses.filter((miss) => miss > 0).length, median: misses.length ? Math.round(middle * 1e4) / 1e4 : null };
 }
@@ -75,6 +87,7 @@ export default function Guidance() {
   const [recordMetric, setRecordMetric] = useState<"revenue" | "eps">("revenue");
   const [order, setOrder] = useState<Order>("above");
   const [allRecords, setAllRecords] = useState(false);
+  const [kinds, setKinds] = useState<Kinds>("all");
 
   // the list of companies; until the snapshot is there, every company in the file
   const ciks = useMemo(() => (snapshot.data ? universeCiks(snapshot.data, universe) : null), [snapshot.data, universe]);
@@ -98,11 +111,15 @@ export default function Guidance() {
   const rows = useMemo(() => measured.filter((row) =>
     (what === "all" || (what === "first" ? row.what === "first" : row.what !== "first")) &&
     (!needle || row.ticker.toUpperCase().includes(needle))), [measured, what, needle]);
+  const split = useMemo(() => (data ? tellsKinds(data) : false), [data]);
+  const kind: Kinds = split ? kinds : "all";
   const records = useMemo(() => {
-    const list = (data?.records ?? []).filter((row) => row.metric === recordMetric && (!ciks || ciks.has(row.cik)));
+    // with one kind of period, the companies with four of them, read on those alone
+    const list = (data?.records ?? []).filter((row) => row.metric === recordMetric && (!ciks || ciks.has(row.cik)))
+      .flatMap((row): DeskGuidanceRecord[] => (kind === "all" ? [row] : row.byKind?.[kind] ? [{ ...row, ...row.byKind[kind] }] : []));
     const share = (row: DeskGuidanceRecord) => row.above / row.compared;
     return [...list].sort((a, b) => (order === "periods" ? b.compared - a.compared || share(b) - share(a) : order === "above" ? share(b) - share(a) || b.median - a.median : share(a) - share(b) || a.median - b.median) || a.ticker.localeCompare(b.ticker));
-  }, [data, recordMetric, order, ciks]);
+  }, [data, recordMetric, order, ciks, kind]);
 
   const companyLink = (ticker: string) => {
     const company = findCompany(snapshot.data, ticker);
@@ -110,7 +127,13 @@ export default function Guidance() {
   };
   const habit = (key: "revenue" | "eps") => {
     const row = data ? habitFor(data, key, ciks) : null;
-    return row && row.compared ? { value: fmtPct(row.above / row.compared, 0, false), note: `${row.above.toLocaleString("en-US")} of ${row.compared.toLocaleString("en-US")} periods of three years · median ${fmtPct(row.median, 1)} against the midpoint` } : { value: "—", note: "" };
+    if (!row || !row.compared) return { value: "—", note: "" };
+    // quarters and fiscal years apart, where the file tells them apart
+    const apart = (["Q", "FY"] as const).map((of) => {
+      const part = data && split ? habitFor(data, key, ciks, of) : null;
+      return part && part.compared ? `${KIND_NAME[of]} ${fmtPct(part.above / part.compared, 0, false)} of ${part.compared.toLocaleString("en-US")}` : null;
+    }).filter(Boolean);
+    return { value: fmtPct(row.above / row.compared, 0, false), note: `${row.above.toLocaleString("en-US")} of ${row.compared.toLocaleString("en-US")} periods of three years · median ${fmtPct(row.median, 1)} against the midpoint${apart.length ? ` · ${apart.join(", ")}` : ""}` };
   };
 
   return (
@@ -197,9 +220,10 @@ export default function Guidance() {
               )}
             </Card>
 
-            <Card className="desk-span-12" flush title="Record against their own guidance" subtitle="Each company's reported figures against its last guided midpoint; companies with at least four periods to compare">
+            <Card className="desk-span-12" flush title="Record against their own guidance" subtitle={`Each company's reported figures against its last guided midpoint; companies with at least four ${KIND_NAME[kind]} to compare`}>
               <div className="desk-controls" style={{ padding: "12px 20px 0" }}>
                 <Segmented<"revenue" | "eps"> label="Measure of the record" options={[{ value: "revenue", label: "Revenue" }, { value: "eps", label: "EPS" }]} value={recordMetric} onChange={(next) => { setRecordMetric(next); setAllRecords(false); }} />
+                {split && <Segmented<Kinds> label="Periods of the record" options={KINDS} value={kinds} onChange={(next) => { setKinds(next); setAllRecords(false); }} />}
                 <Segmented<Order> label="Order" options={[{ value: "above", label: "Most often above" }, { value: "below", label: "Least often above" }, { value: "periods", label: "Most periods" }]} value={order} onChange={setOrder} />
                 <span className="desk-muted" style={{ marginLeft: "auto", fontSize: 13 }}>{records.length} companies</span>
               </div>
@@ -207,7 +231,7 @@ export default function Guidance() {
                 <div className={allRecords ? "desk-table-wrap scroll" : "desk-table-wrap"} style={allRecords ? { maxHeight: 560 } : undefined}>
                   <table className="desk-table" style={{ fontSize: 12.5 }} data-guidance-records>
                     <thead>
-                      <tr><th>Company</th><th className="num">Periods compared</th><th className="num">Above the midpoint</th><th className="num">Share</th><th className="num">Median difference</th></tr>
+                      <tr><th>Company</th><th className="num">{kind === "all" ? "Periods" : kind === "Q" ? "Quarters" : "Fiscal years"} compared</th><th className="num">Above the midpoint</th><th className="num">Share</th><th className="num">Median difference</th></tr>
                     </thead>
                     <tbody>
                       {(allRecords ? records : records.slice(0, 15)).map((row) => (
@@ -223,7 +247,7 @@ export default function Guidance() {
                   </table>
                 </div>
               ) : (
-                <div className="desk-empty" style={{ padding: 24 }}>No company has four periods to compare for this measure.</div>
+                <div className="desk-empty" style={{ padding: 24 }}>No company has four {KIND_NAME[kind]} to compare for this measure.</div>
               )}
               {records.length > 15 && (
                 <div style={{ padding: "10px 20px 14px" }}>

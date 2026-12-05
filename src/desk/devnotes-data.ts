@@ -163,11 +163,11 @@ export const DEV_NOTES = {
     missing: [
       "Measures other than revenue and earnings per share (margins, income, cash flows, capital spending, the tax rate, growth; since 5 December 2026) are shown as guided: no reported figure is looked up for them, so they have no record. Amounts stated in thousands, changes in basis points and the share count are left out.",
       "Releases since the guidance standard's last nightly build (02:25): the page says to which day it reads.",
+      "Quarters and fiscal years apart (since 5 December 2026): the record and the habit read them from the nightly desk build's file; a file built before it shows the whole record only. A Russell company's fiscal-year EPS has no reported figure yet, so its record is quarters only.",
     ],
     better: [
       ["Fewer misread figures among the large changes", "a guidance standard that checks a figure against the company's own scale before accepting it"],
       ["A record for margins, cash flow and capital spending, as for revenue and EPS", "the reported figures for those measures on the guidance's own definitions (adjusted margins, free cash flow) joined by period"],
-      ["The record split by quarters and fiscal years", "time only: the periods carry their kind"],
     ],
   },
   ownership: {
