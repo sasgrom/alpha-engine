@@ -8,6 +8,7 @@ import { DevNotes } from "../../DevNotes";
 import { fmtCap, fmtDate, fmtNum, fmtPct } from "../../format";
 import { EvidenceNote, ResearchFrame } from "../../ResearchParts";
 import MarketExpectationsCard from "../../components/MarketExpectationsCard";
+import { MacroBackdropRows } from "../../MacroBackdrop";
 
 interface Evidence {
   value: number | null;
@@ -41,17 +42,6 @@ interface ScenarioReport {
     impacts: { ticker: string; status: string; metrics: { name: string; value: number; unit: string; impactType: string }[] }[];
   }[];
 }
-
-const MACRO_LABELS: Record<string, string> = {
-  DGS10: "10-year Treasury",
-  DGS2: "2-year Treasury",
-  T10Y2Y: "10y − 2y spread",
-  FEDFUNDS: "Fed funds rate",
-  CPIAUCSL: "CPI (index level)",
-  UNRATE: "Unemployment rate",
-  BAMLH0A0HYM2: "High-yield spread",
-  VIXCLS: "VIX",
-};
 
 const CHANNEL_LABEL: Record<string, string> = { rates: "Rates", oil: "Oil", usd: "Dollar", credit: "Credit spreads" };
 type Shock = "0.005" | "0.01" | "0.02";
@@ -117,21 +107,11 @@ export default function Macro() {
       ) : (
       <div className="desk-grid">
         <MarketExpectationsCard />
-        <Card className="desk-span-4" title="Backdrop" subtitle="Latest published values (FRED)">
+        <Card className="desk-span-4" title="Backdrop" subtitle="Latest published values (FRED) · change against the period before · the trend and the next release">
           {macro.isLoading ? (
             <Shimmer height={220} />
           ) : macro.data?.length ? (
-            <div>
-              {macro.data.map((point) => (
-                <div key={point.seriesId} className="desk-list-row">
-                  <span className="desk-list-main"><span>{MACRO_LABELS[point.seriesId] ?? point.label}</span></span>
-                  <span className="desk-list-side">
-                    <strong className="desk-num" style={{ fontWeight: 560 }}>{point.value === null ? "—" : point.unit === "pct" ? `${fmtNum(point.value, 2)}%` : fmtNum(point.value, point.unit === "index" ? 1 : 2)}</strong>
-                    <span className="desk-muted" style={{ fontSize: 12, minWidth: 54, textAlign: "right" }}>{fmtDate(point.date, "short")}</span>
-                  </span>
-                </div>
-              ))}
-            </div>
+            <MacroBackdropRows points={macro.data} />
           ) : (
             <div className="desk-empty">No macro readings are stored yet.</div>
           )}

@@ -197,6 +197,19 @@ const OPS_STATE = {
   },
 };
 
+// the Runs tab's last 30 days (worker/lib/operations-history.ts)
+const OPS_HISTORY = {
+  days: 30, since: "2026-10-13T00:00:00.000Z", firstRun: "2026-10-20T11:00:00.000Z", runs: 44, failed: 2, unknown: 30,
+  jobs: [
+    { jobId: "facts-fetch-daily", runs: 30, failed: 2, unknown: 25, medianMinutes: 0.4, lastFailure: { startedAt: "2026-11-11T11:00:00.000Z", error: "The local web server on port 3000 did not answer" }, strip: ["error", "done", "error", null, null], recent: [] },
+    { jobId: "schwab-fetch-daily", runs: 14, failed: 0, unknown: 5, medianMinutes: 95, lastFailure: null, strip: ["done", "done", null], recent: [] },
+  ],
+};
+const OPS_JOB_RUNS = [
+  { runId: "1762858800000-facts-fetch-daily", trigger: "cron", startedAt: "2026-11-11T11:00:00.000Z", endedAt: "2026-11-11T11:00:20.000Z", status: "error", exitCode: 1, error: "The local web server on port 3000 did not answer", source: "scheduler" },
+  { runId: "1762772400000-facts-fetch-daily", trigger: null, startedAt: "2026-11-10T11:00:00.000Z", endedAt: "2026-11-10T11:00:25.000Z", status: null, exitCode: null, error: null, source: "log" },
+];
+
 const CONTACTS = [
   { id: 2, username: "member", name: "Member One", role: "user", lastSignInAt: "2026-11-12", unread: 2, lastMsgAt: "2026-11-13T10:00:00", lastActivityAt: "2026-11-13T11:00:00" },
   { id: 3, username: "admin2", name: "Admin Two", role: "admin", lastSignInAt: "2026-11-12", unread: 0, lastMsgAt: "2026-11-12T10:00:00", lastActivityAt: "2026-11-12T11:00:00" },
@@ -489,7 +502,11 @@ function answer(procedure: string, role: string, input?: unknown): unknown {
       ? { rows: [{ cik: 320193, ticker: "AAPL", name: "Apple Inc." }, { cik: 1090425, ticker: "LAMR", name: "Lamar Advertising" }], total: 2 }
       : { rows: [{ cik: 320193, ticker: "AAPL", name: "Apple Inc." }], total: 1 };
     case "dashboard.latestFilings": return [];
-    case "dashboard.macro": return [{ seriesId: "DGS10", label: "10Y Treasury yield", unit: "pct", date: "2026-11-05", value: 4.12 }];
+    case "dashboard.macro": return [
+      { seriesId: "DGS10", label: "10Y Treasury yield", unit: "pct", frequency: "daily", date: "2026-11-05", value: 4.12, previous: { date: "2026-11-04", value: 4.1 }, trend: [["2026-11-03", 4.05], ["2026-11-04", 4.1], ["2026-11-05", 4.12]], release: { name: "H.15 Selected Interest Rates", next: "2026-11-09", period: null, fit: { matched: 480, periods: 482 } } },
+      { seriesId: "UNRATE", label: "Unemployment rate", unit: "pct", frequency: "monthly", date: "2026-10-01", value: 4.4, previous: null, trend: [], release: { name: "Employment Situation", next: null, period: null, fit: { matched: 24, periods: 24 } } },
+      { seriesId: "CPIAUCSL", label: "CPI index (YoY shown)", unit: "index", frequency: "monthly", date: "2026-10-01", value: 331.5, previous: null, yoy: { date: "2026-10-01", value: 0.031 }, previousYoy: { date: "2026-09-01", value: 0.03 }, trend: [["2026-09-01", 0.03], ["2026-10-01", 0.031]], release: { name: "Consumer Price Index", next: "2026-12-10", period: "2026-11-01", fit: { matched: 24, periods: 24 } } },
+    ];
     case "dashboard.sectorFlowsDetailed": return { rows: [{ sector: "Information Technology", deltaUsd: 12e9, curUsd: 900e9, deltaShares: 1e6, curShares: 9e9, deltaWeightPp: 0.42 }], guard: null };
     case "universe.add": case "universe.remove": return { ok: true };
     case "desk.flowsOverview": return FLOWS_OVERVIEW;
@@ -523,7 +540,9 @@ function answer(procedure: string, role: string, input?: unknown): unknown {
     case "workersLocal.operations": return { config: { "stocktwits-hourly": { enabled: false, cron: "30 * * * *" } }, state: OPS_STATE };
     case "workersLocal.setOperation": case "workersLocal.killOperation": return { ok: true };
     case "workersLocal.runOperation": return { id: "1-schwab-snapshot", chain: ["schwab-fetch-daily", "schwab-snapshot"] };
-    case "workersLocal.operationLog": return { lines: ["[edgar] 412 of 503 companies", "[edgar] waiting 0.2 s"] };
+    case "workersLocal.operationLog": return (input as { runId?: string } | undefined)?.runId ? { lines: ["[facts] 3000 did not answer", "[facts] stopped"] } : { lines: ["[edgar] 412 of 503 companies", "[edgar] waiting 0.2 s"] };
+    case "workersLocal.operationHistory": return OPS_HISTORY;
+    case "workersLocal.operationRuns": return { runs: (input as { jobId?: string } | undefined)?.jobId === "facts-fetch-daily" ? OPS_JOB_RUNS : [] };
     case "desk.insiderMarket": return DESK_DATA.empty ? null : INSIDER_MARKET;
     case "desk.screen": return DESK_DATA.empty ? null : SCREEN;
     case "desk.companyOptionChain": return DESK_DATA.empty || !owner ? null : optionChain((input as { expiration?: string } | undefined)?.expiration);

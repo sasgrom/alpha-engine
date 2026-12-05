@@ -19,6 +19,13 @@ describe("desk view for the owner", () => {
     expect(text).toContain("Nvidia");
     expect(text).toContain("Your watchlist");
     expect(text).toContain("10-year Treasury");
+    // the macro rows: the trend, and the next publication from FRED's release calendar where it fits the series
+    const rate = desk.host.querySelector("[data-macro=DGS10]")!;
+    expect(rate.querySelector("svg[role=img]")?.getAttribute("aria-label")).toBe("10-year Treasury: the last year");
+    expect(rate.textContent).toContain("Next Nov 9");
+    expect(rate.textContent).toContain("+0.02 pt");
+    expect(desk.host.querySelector("[data-macro=CPIAUCSL]")?.textContent).toContain("Next Dec 10 (November)");
+    expect(desk.host.querySelector("[data-macro=UNRATE]")?.textContent).toContain("Next not in FRED's calendar yet");
     for (const leftover of ["Legacy", "ALPHA-BAYES", "Stage 1", "D27", "Mission Control"]) expect(text).not.toContain(leftover);
     expect(desk.host.querySelector(".desk-root")?.getAttribute("data-theme")).toMatch(/^(light|dark)$/);
     // the slow dashboard counters are never requested by the desk

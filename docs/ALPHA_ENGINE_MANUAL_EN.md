@@ -138,7 +138,7 @@ does not have yet, and what could be better with what we are short of.
 
 | Page | Route | Who | What it shows |
 |---|---|---|---|
-| Today | `/desk` | all | the market header (live prices in the session, else the last close), watchlist, macro card (each series' change against the period before; CPI as inflation), next report dates (announced by the company, from Yahoo, or projected from its own calendar and marked ~), latest filings, briefs for followed companies (owner and NDA reviewers) |
+| Today | `/desk` | all | the market header (live prices in the session, else the last close), watchlist, macro card (each series' change against the period before, its trend, and its next publication from FRED's release calendar where the calendar gave the series' past publications; CPI as inflation), next report dates (announced by the company, from Yahoo, or projected from its own calendar and marked ~), latest filings, briefs for followed companies (owner and NDA reviewers) |
 | Markets | `/desk/markets` | all | the S&P 500 map sized by market value, intraday paths from five-minute snapshots, sectors |
 | Screener | `/desk/screener` | all | S&P 500 and Russell 1000 companies with standard fundamentals and Schwab market values; next report date; Figures: Place in sector shows each figure as the share of the sector's companies it beats |
 | News | `/desk/news` | all; readings for owner and NDA | stories of the last 24 h to 3 days, by publication time, deduplicated across outlets; scope (our companies, watchlist, all); the model's reading and filters for owner and NDA; an "Unconfirmed" mark from the outlet's own wording |
@@ -148,14 +148,14 @@ does not have yet, and what could be better with what we are short of.
 | Earnings | `/desk/research/earnings` | all; consensus for owner and NDA | reports with the reaction (timed by the release since 2026-12-04; ² marks an untimed two-session window), the drift after, EPS against consensus, for owner and NDA the move the options priced on the eve (at-the-money straddle to the first expiry after the reaction; since 2026-11-11), reports coming up with their priced move; seasons by sector (every S&P 500 and Russell 1000 release since December 2021 by the quarter it reports on: median reaction, usual move against the sector's own, move to the next report beyond the market) |
 | Guidance | `/desk/research/guidance` | owner and NDA | changes of guidance (raised, cut, first figures) with the release's words, S&P 500 and the other Russell 1000 companies as a filter: revenue and EPS by default, and margins, operating income and expenses, net income, EBITDA, the tax rate, cash flows, capital spending and revenue growth (a margin's, rate's or growth's change in points); each company's record of reported revenue and EPS against its guided midpoint; guidance g3 as of its last nightly build |
 | Volatility | `/desk/research/volatility` | owner and NDA | every S&P 500 company's 30-day implied volatility from the evening chain against 21-session realized, its rank in the year, the term and the skew, by sector; position sizing |
-| Macro | `/desk/research/macro` | all | exposure evidence (rates, debt that reprices, the dollar) and scenarios for the 50 research companies; every figure is an upper bound |
+| Macro | `/desk/research/macro` | all | the macro readings as on Today; exposure evidence (rates, debt that reprices, the dollar) and scenarios for the 50 research companies; every figure is an upper bound |
 | Ownership | `/desk/research/ownership` | all | insider trades from the insider standard, institutional holdings by sector; short interest of every S&P 500 and Russell 1000 company from FINRA's last 24 settlements (share of shares split-corrected, days to cover, change over two weeks and three months, the year as a sparkline) and the median company's share against the most shorted tenth's, settlement by settlement; institutional accumulation: every covered company ranked by the change in the funds' shares over a quarter or four (index-like books apart from the active funds, buyers and sellers, positions opened and closed, the return since the filings), from the fund books behind Flows |
 | Library | `/desk/research/library` | all | the volatility handbook and the factor definitions |
 | Release reading | `/desk/research/release-reading` | owner | every earnings release's figures against the 10-Q/10-K (and the merged figures f1), guidance g3 by the reader that found each row, the reading's cost, one line per company; every company page ends with the same view release by release |
 | Flows | `/desk/flows` | all | the money map (13F holdings by company and sector, quarter by quarter from Q3 2020; the S&P 500 and the other Russell 1000 members the funds hold; rebuilt nightly after new reports), the 3D hall of fund flows, people (leaders of the largest filers), how it trades (dollar volume against the usual day), net buying estimated from intraday bars, politicians (House and Senate reports), insiders, activists (Schedule 13D) |
 | Engine | `/desk/engine` | owner | version 1 of the engine traced step by step: build, validate, restart; sealed outcomes are withheld |
 | Watchlist | `/desk/watchlist` | all | one list per user, S&P 500 and research companies |
-| Operations | `/desk/operations` | owner | scheduler state, every job's last run and log, the queue, health banner, security events, the daily reports |
+| Operations | `/desk/operations` | owner | scheduler state, every job's last run and log, each job's runs over 30 days with their logs, the queue, health banner, security events, the daily reports |
 | Messages | `/desk/messages` | all | one private thread between each user and the owner |
 | Security | `/desk/security` | all | second factor and open sessions |
 | Admin | `/desk/admin` | owner | accounts, reviewer access, logs, the manuals (this file, the Russian edition, LLM context) |
@@ -277,7 +277,11 @@ Known limits worth remembering:
   registry at start, so a new command needs a restart. A cron in the config row overrides the registry's; edit one
   row atomically.
 - **State:** `worker/.runs/operations-state.json` (current job, queue, last runs, next runs, heartbeat). Each run
-  has its own log, `worker/.runs/<runId>-<jobId>.log`.
+  has its own log, `worker/.runs/<start in ms>-<jobId>.log`.
+- **Run history:** every finished run (done, failed, stopped, a failed preflight, a run a restart interrupted) is one
+  line in `worker/.runs/operations-runs/YYYY-MM.jsonl` (`worker/lib/operations-history.ts`). Runs before 2026-12-05
+  were read back from their logs by `scripts/backfill-operations-runs.mts` (start and end, no result). The Runs tab
+  shows each job's last 30 days (runs, failures, usual length, newest results) and its earlier runs with their logs.
 - **Times are Pacific.** Several crons per job are separated by `;`.
 - **To run a job by hand**, queue it through the Operations page or the scheduler's command queue, so its
   dependents follow. Never start a second copy of a running collector.

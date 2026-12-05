@@ -17,7 +17,7 @@ describe("the macro card's reader", () => {
     const file = path.join(folder, "desk-macro.json");
     writeFileSync(file, JSON.stringify({ schemaVersion: 1, archiveGeneratedAt: "a", builtAt: "b", series: [point(4.2)] }));
     // a file built before the change against the period before was added reads as having none
-    expect(readDeskMacro(file)).toEqual([{ seriesId: "DGS10", label: "10Y Treasury yield", unit: "pct", date: "2026-11-19", value: 4.2, previous: null }]);
+    expect(readDeskMacro(file)).toEqual([{ seriesId: "DGS10", label: "10Y Treasury yield", unit: "pct", date: "2026-11-19", value: 4.2, previous: null, trend: [], release: null }]);
     writeFileSync(file, JSON.stringify({ schemaVersion: 1, archiveGeneratedAt: "a", builtAt: "c", series: [point(4.31)] }));
     utimesSync(file, new Date(), new Date(Date.now() + 5000));
     expect(readDeskMacro(file)[0].value).toBe(4.31);

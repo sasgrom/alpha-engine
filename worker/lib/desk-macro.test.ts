@@ -38,7 +38,7 @@ describe("the macro card's file", () => {
     ]);
     const file = buildDeskMacro({ rowsBySeries, archiveGeneratedAt: "2026-11-22T13:43:12.528Z", builtAt: "2026-11-24T10:00:00.000Z" });
     expect(file.series.map((point) => point.seriesId)).toEqual(["DGS10", "VIXCLS"]);
-    expect(file.series[0]).toEqual({ seriesId: "DGS10", label: "10Y Treasury yield", unit: "pct", date: "2026-11-19", value: 4.2, availableAt: "2026-11-20T00:00:00.000Z", previous: null });
+    expect(file.series[0]).toEqual({ seriesId: "DGS10", label: "10Y Treasury yield", unit: "pct", frequency: "daily", date: "2026-11-19", value: 4.2, availableAt: "2026-11-20T00:00:00.000Z", previous: null, trend: [["2026-11-19", 4.2]], release: null });
     expect(file.archiveGeneratedAt).toBe("2026-11-22T13:43:12.528Z");
   });
 });

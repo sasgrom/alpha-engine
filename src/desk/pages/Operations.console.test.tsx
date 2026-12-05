@@ -120,6 +120,27 @@ describe("the operations console, for the owner", () => {
     expect(text()).not.toContain("Schwab normalized UI snapshot");
   });
 
+  it("shows each job's last 30 days and its earlier runs, each with its own log", async () => {
+    desk = await mountDesk("admin", "/desk/operations?tab=runs", "Last run of each job");
+    await waitUntil(() => text().includes("44 runs, 2 failed or stopped"));
+    expect(text()).toContain("30 from before 2026-12-05 without their result");
+    const facts = rowOf("Companyfacts local snapshot");
+    expect(facts.textContent).toContain("30 runs · 2 failed");
+    expect(facts.textContent).toContain("24 s");
+    expect(facts.querySelector("svg[role=img]")?.getAttribute("aria-label")).toBe("Newest 5 runs, newest first: failed, done, failed, result not kept, result not kept");
+    expect(rowOf("Schwab REST daily snapshot").textContent).toContain("1.6 h");
+    await click(button("Runs", facts));
+    await waitUntil(() => !!desk!.host.querySelector("table[aria-label='Runs of the job']"));
+    const list = desk.host.querySelector("table[aria-label='Runs of the job']")!;
+    expect(list.querySelectorAll(":scope > tbody > tr")).toHaveLength(2);
+    expect(list.textContent).toContain("result not kept");
+    expect(desk.queried).toContainEqual({ procedure: "workersLocal.operationRuns", input: { jobId: "facts-fetch-daily", days: 30 } });
+    await click(button("Log", list.querySelector("[data-run='1762858800000-facts-fetch-daily']")!));
+    await waitUntil(() => text().includes("[facts] 3000 did not answer"));
+    expect(text()).toContain("The run started");
+    expect(desk.queried).toContainEqual({ procedure: "workersLocal.operationLog", input: { jobId: "facts-fetch-daily", lines: 300, runId: "1762858800000-facts-fetch-daily" } });
+  });
+
   it("shows the coverage report with the gaps first and says when it is old", async () => {
     desk = await mountDesk("admin", "/desk/operations?tab=coverage", "The app's tables");
     expect([...desk.host.querySelectorAll("tbody tr")].map((row) => row.querySelector("td")?.textContent)).toEqual(["option_chains", "signals", "companies"]);

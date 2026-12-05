@@ -5,7 +5,7 @@
  */
 import { existsSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
-import { DESK_MACRO_SCHEMA_VERSION, type DeskMacroFile } from "../../worker/lib/desk-macro";
+import { DESK_MACRO_SCHEMA_VERSION, type DeskMacroFile, type DeskMacroPoint } from "../../worker/lib/desk-macro";
 
 export interface DeskMacroReading {
   seriesId: string;
@@ -18,6 +18,12 @@ export interface DeskMacroReading {
   /** CPI: the change against the same month a year earlier (newest month that has one) and for the month before it. */
   yoy?: { date: string; value: number } | null;
   previousYoy?: { date: string; value: number } | null;
+  /** How often the series has a value; absent in files built before 2026-12-05. */
+  frequency?: "daily" | "monthly";
+  /** The reading's trend, oldest first (CPI: its change over a year); empty in files built before 2026-12-05. */
+  trend: Array<[string, number]>;
+  /** The release that publishes it and the day of its next publication (worker/lib/desk-macro.ts); null without a calendar. */
+  release: DeskMacroPoint["release"] | null;
 }
 
 let cached: { file: string; mtimeMs: number; size: number; value: DeskMacroReading[] } | null = null;
@@ -39,6 +45,9 @@ export function readDeskMacro(file: string = deskMacroFile()): DeskMacroReading[
     date: point.date,
     value: point.value,
     previous: point.previous ?? null,
+    ...(point.frequency ? { frequency: point.frequency } : {}),
+    trend: point.trend ?? [],
+    release: point.release ?? null,
     ...(point.yoy !== undefined ? { yoy: point.yoy, previousYoy: point.previousYoy ?? null } : {}),
   }));
   cached = { file, mtimeMs, size, value };

@@ -1347,10 +1347,10 @@ npx tsx ../alpha-engine-lab/src/insiders/std-insiders-refresh.mts --load
 - **Dependencies:** none
 - **Purpose:** Refresh all registered FRED series with raw yearly chunks, vintage availability and resumable manifests.
 - **Input:** FRED/ALFRED API, existing D:-only macro archive and the configured server-side API key.
-- **Output:** Raw hashes, normalized first-to-current vintage rows and manifest-fred.json from 2000 onward.
+- **Output:** Raw hashes, normalized first-to-current vintage rows and manifest-fred.json from 2000 onward; FRED's release calendar of the series (normalized/fred-releases.json: each series' release and its dates from two years back to the last scheduled, raw answers under raw/fred/releases).
 - **Destination:** Local D: vintage archive; no production push (off since 2026-11-13).
 - **Requirements:** network, driveD
-- **Operational note:** Daily since 2026-11-24 (it ran on Sundays only, so yields, VIX and credit spreads were up to a week old); the job keeps its old id. The full-vintage refresh preserves sourceHash and realtimeStart/End. Conflicting vintages are rejected with reasons rather than overwritten. Request spacing remains capped at 100 requests per minute.
+- **Operational note:** Daily since 2026-11-24 (it ran on Sundays only, so yields, VIX and credit spreads were up to a week old); the job keeps its old id. The full-vintage refresh preserves sourceHash and realtimeStart/End. Conflicting vintages are rejected with reasons rather than overwritten. Request spacing remains capped at 100 requests per minute. Since 2026-12-05 a group run ends with the release calendar of its series (about 35 requests); a calendar failure is kept in the calendar file and logged, and does not fail the vintage refresh.
 
 ```powershell
 npx tsx worker/macro-fred-fetch.mts --group all
@@ -1379,8 +1379,8 @@ npx tsx worker/macro-fred-fetch.mts --group sector
 - **Mode:** scheduled; **enabled by default:** yes
 - **Cron:** none
 - **Dependencies:** `macro-fred-weekly`
-- **Purpose:** Write the Today page's macro card from the macro archive: the newest published value of each of its eight FRED series.
-- **Input:** On D:, manifest-fred.json and the normalized vintage files of the card's series.
+- **Purpose:** Write the Today page's macro card from the macro archive: the newest published value of each of its eight FRED series, its trend, and its next publication.
+- **Input:** On D:, manifest-fred.json, the normalized vintage files of the card's series and FRED's release calendar (normalized/fred-releases.json; without it the card has no dates).
 - **Output:** worker/.runs/desk-macro.json.
 - **Destination:** Local file read by dashboard.macro; no production write and no database write.
 - **Requirements:** driveD

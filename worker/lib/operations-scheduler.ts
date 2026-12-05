@@ -5,6 +5,7 @@ import path from "node:path";
 import { Cron } from "croner";
 import { OPERATION_JOBS, OPERATION_JOB_MAP, type OperationJob } from "../../contracts/operations";
 import { pushOperationalJobOutput, shouldPushOperationalJob } from "./prod-push";
+import { appendRunHistory } from "./operations-history";
 
 /**
  * The repository root: two folders above this module when it runs from source (tsx). Bundled into the server
@@ -272,6 +273,7 @@ export class OperationsScheduler {
       interrupted.endedAt = nowIso();
       interrupted.error = "Scheduler restarted while this job was running; inspect the log before rerunning";
       this.state.lastRuns[interrupted.jobId] = interrupted;
+      appendRunHistory(OPERATIONS_RUNS_DIR, interrupted);
       this.state.current = null;
     }
     this.state.schedulerStartedAt = nowIso();
@@ -370,6 +372,7 @@ export class OperationsScheduler {
       run.endedAt = nowIso();
       run.error = error instanceof Error ? error.message : String(error);
       appendFileSync(run.logFile, `PREFLIGHT FAILED: ${run.error}\n`);
+      appendRunHistory(OPERATIONS_RUNS_DIR, run);
       this.state.current = null;
       saveOperationsState(this.state);
       return;
@@ -415,6 +418,7 @@ export class OperationsScheduler {
         log(`${run.error}\n`);
       }
       run.endedAt = nowIso();
+      appendRunHistory(OPERATIONS_RUNS_DIR, run);
       this.state.current = null;
       this.save();
       if (run.localStatus === "done") {

@@ -129,6 +129,8 @@ const inputs: Record<string, unknown> = {
   "workersLocal.runOperation": { jobId: "job1" },
   "workersLocal.killOperation": { jobId: "job1" },
   "workersLocal.operationLog": { jobId: "job1", lines: 10 },
+  "workersLocal.operationHistory": { days: 30 },
+  "workersLocal.operationRuns": { jobId: "job1", days: 30 },
   "workersMonitor.intake": undefined,
 };
 

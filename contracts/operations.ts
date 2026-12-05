@@ -401,8 +401,8 @@ export const OPERATION_JOBS: OperationJob[] = [
   job({
     id: "macro-fred-weekly", name: "FRED and ALFRED vintage refresh", group: "research", mode: "scheduled", cron: "30 5 * * *", defaultEnabled: true, dependsOn: [],
     ...npx("worker/macro-fred-fetch.mts", ["--group", "all"]), purpose: "Refresh all registered FRED series with raw yearly chunks, vintage availability and resumable manifests.",
-    input: "FRED/ALFRED API, existing D:-only macro archive and the configured server-side API key.", output: "Raw hashes, normalized first-to-current vintage rows and manifest-fred.json from 2000 onward.",
-    destination: "Local D: vintage archive; no production push (off since 2026-11-13).", requirements: ["network", "driveD"], notes: "Daily since 2026-11-24 (it ran on Sundays only, so yields, VIX and credit spreads were up to a week old); the job keeps its old id. The full-vintage refresh preserves sourceHash and realtimeStart/End. Conflicting vintages are rejected with reasons rather than overwritten. Request spacing remains capped at 100 requests per minute.",
+    input: "FRED/ALFRED API, existing D:-only macro archive and the configured server-side API key.", output: "Raw hashes, normalized first-to-current vintage rows and manifest-fred.json from 2000 onward; FRED's release calendar of the series (normalized/fred-releases.json: each series' release and its dates from two years back to the last scheduled, raw answers under raw/fred/releases).",
+    destination: "Local D: vintage archive; no production push (off since 2026-11-13).", requirements: ["network", "driveD"], notes: "Daily since 2026-11-24 (it ran on Sundays only, so yields, VIX and credit spreads were up to a week old); the job keeps its old id. The full-vintage refresh preserves sourceHash and realtimeStart/End. Conflicting vintages are rejected with reasons rather than overwritten. Request spacing remains capped at 100 requests per minute. Since 2026-12-05 a group run ends with the release calendar of its series (about 35 requests); a calendar failure is kept in the calendar file and logged, and does not fail the vintage refresh.",
   }),
   job({
     id: "macro-fred-sector", name: "FRED series of the sector templates", group: "research", mode: "scheduled", cron: "35 5 * * *", defaultEnabled: true, dependsOn: [],
@@ -412,8 +412,8 @@ export const OPERATION_JOBS: OperationJob[] = [
   }),
   job({
     id: "desk-macro", name: "Desk macro card", group: "research", mode: "scheduled", cron: null, defaultEnabled: true, dependsOn: ["macro-fred-weekly"],
-    ...npx("scripts/build-desk-macro.mts"), purpose: "Write the Today page's macro card from the macro archive: the newest published value of each of its eight FRED series.",
-    input: "On D:, manifest-fred.json and the normalized vintage files of the card's series.", output: "worker/.runs/desk-macro.json.",
+    ...npx("scripts/build-desk-macro.mts"), purpose: "Write the Today page's macro card from the macro archive: the newest published value of each of its eight FRED series, its trend, and its next publication.",
+    input: "On D:, manifest-fred.json, the normalized vintage files of the card's series and FRED's release calendar (normalized/fred-releases.json; without it the card has no dates).", output: "worker/.runs/desk-macro.json.",
     destination: "Local file read by dashboard.macro; no production write and no database write.", requirements: ["driveD"], notes: "Runs after every FRED refresh. A series that is not complete in the manifest, or whose newest value in force is not for the manifest's last observation, stops the build and leaves the previous file in place. --dry-run measures without writing.",
   }),
   job({

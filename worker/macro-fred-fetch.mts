@@ -8,6 +8,7 @@ import { dedupeFredObservations, fetchFredText, fetchFredTextRetrying, isEmptyVi
 import { prepareMacroRoot, writeTextAtomic } from "./lib/macro-io";
 import { writeJsonAtomic } from "./lib/json-file";
 import { startProgress } from "./lib/progress";
+import { emptyReleaseCalendar, mergeReleaseCalendar, parseReleaseDates, parseSeriesRelease, type FredReleaseCalendar } from "./lib/fred-releases";
 
 interface RawArtifact { file: string; sha256: string }
 interface SeriesManifestEntry {
@@ -207,6 +208,48 @@ for (const [index, definition] of selected.entries()) {
   }
   persistManifest();
 }
+/**
+ * The release calendar of a group run's series (not of a single --series run): the release that publishes each series
+ * and that release's dates from two years back to the last one scheduled, for the desk's next-publication dates. A
+ * failure is kept in the calendar file and logged; it does not fail the vintage refresh, whose rows are already written.
+ */
+async function refreshReleaseCalendar(seriesIds: string[]): Promise<void> {
+  const file = path.join(root, "normalized", "fred-releases.json");
+  const previous = existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) as FredReleaseCalendar : emptyReleaseCalendar();
+  const at = new Date().toISOString();
+  const since = new Date(Date.now() - 2 * 365.25 * 86_400_000).toISOString().slice(0, 10);
+  const run: Parameters<typeof mergeReleaseCalendar>[1] = { series: {}, releases: {}, errors: [], at };
+  const releases = new Map<number, { name: string; link: string | null }>();
+  const failed = (key: string, error: unknown) => {
+    const message = (error instanceof Error ? error.message : String(error)).slice(0, 400);
+    run.errors.push({ key, error: message, at });
+    prog.log(`! release calendar, ${key}: ${message.slice(0, 200)}`);
+  };
+  for (const seriesId of seriesIds) {
+    try {
+      const raw = await fetchLimited("series/release", { series_id: seriesId });
+      writeTextAtomic(path.join(root, "raw", "fred", "releases", "series", `${seriesId}.json`), raw);
+      const release = parseSeriesRelease(raw, seriesId);
+      run.series[seriesId] = { releaseId: release.id, checkedAt: at };
+      releases.set(release.id, { name: release.name, link: release.link });
+    } catch (error) {
+      failed(seriesId, error);
+    }
+  }
+  for (const [releaseId, release] of releases) {
+    try {
+      const raw = await fetchLimited("release/dates", { release_id: String(releaseId), realtime_start: since, realtime_end: "9999-12-31", include_release_dates_with_no_data: "true", sort_order: "asc", limit: "10000" });
+      writeTextAtomic(path.join(root, "raw", "fred", "releases", `${releaseId}-dates.json`), raw);
+      run.releases[String(releaseId)] = { ...release, from: since, dates: parseReleaseDates(raw, releaseId), fetchedAt: at };
+    } catch (error) {
+      failed(`release ${releaseId}`, error);
+    }
+  }
+  writeJsonAtomic(file, mergeReleaseCalendar(previous, run), true);
+  prog.log(`release calendar: ${Object.keys(run.series).length} of ${seriesIds.length} series, ${Object.keys(run.releases).length} releases, ${run.errors.length} failures · ${file}`);
+}
+if (!series) await refreshReleaseCalendar(selected.map((definition) => definition.seriesId));
+
 const errors = results.filter((entry) => entry.status === "error").length;
 const rows = results.reduce((total, entry) => total + entry.rows, 0);
 prog.done(`series ${results.length} · rows ${rows} · errors ${errors} · manifest ${manifestPath}`);

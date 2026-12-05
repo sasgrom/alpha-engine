@@ -93,7 +93,7 @@ export function isEmptyVintageError(error: unknown): boolean {
   return error instanceof Error && error.message.includes("No vintage dates exist for the specified real-time period");
 }
 
-export async function fetchFredText(endpoint: "series" | "series/observations" | "series/vintagedates", params: Record<string, string>, apiKey: string): Promise<string> {
+export async function fetchFredText(endpoint: "series" | "series/observations" | "series/vintagedates" | "series/release" | "release/dates", params: Record<string, string>, apiKey: string): Promise<string> {
   const query = new URLSearchParams({ ...params, api_key: apiKey, file_type: "json" });
   const base = process.env.FRED_API_BASE_URL ?? "https://api.stlouisfed.org/fred";
   const url = `${base}/${endpoint}?${query}`;

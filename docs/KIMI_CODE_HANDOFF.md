@@ -3138,3 +3138,36 @@ Guidance note "Measures other than revenue and earnings per share" — done.
 - Devnotes, manuals EN/RU (Guidance and Company rows; the Guidance page is owner and NDA, as its member test says).
 - Gates: check, 353 files / 2,130 tests, build, diff check. Web server restarted (one on 3000). The nightly
   desk-company jobs rebuild with this code.
+
+## 409. Claude: the macro card's trend and next release; the history of the scheduler's runs (2026-12-05)
+
+Today and Macro notes "trend and next release" and Operations "History of runs" — done.
+
+- **FRED release calendar** (`worker/lib/fred-releases.ts`): `worker/macro-fred-fetch.mts` (a run without `--series`)
+  now also reads each series' release (`series/release`) and the release's dates from two years back, scheduled ones
+  included (`release/dates`), into `normalized/fred-releases.json` beside the vintage archive (raw answers under
+  `raw/fred/releases`). A failure is recorded and logged, never fails the job. Read on 2026-12-05 for the labor, rates,
+  credit, volatility and inflation groups: 18 series, 9 releases, 0 failures.
+- **A date is shown only where the calendar gave the series' own first publications** (ALFRED vintages) in at least
+  95% of at least 12 periods over two years, by the better of two rules (a period's value on the first release day
+  after its last day, or on/after it). Never a day already past: a month whose release day passed without its value
+  is late (no date); a daily series goes on from the build's day (ICE's values are dated their own day and reach FRED
+  later). Build of 2026-12-05: 10y and 2y Treasury next Dec 7 (fit 498/500), 10y−2y Dec 7 (496/500), CPI Dec 10 for
+  November (23/23), high-yield spread Dec 7 (523/523), Fed funds and unemployment "not in FRED's calendar yet"
+  (24/24 each; their next months fall after the calendar's end), VIX none (472/516 = 91%).
+- **Trend:** a year of a daily series, two years of a monthly one, CPI as its change over a year
+  (`worker/lib/desk-macro.ts`, `src/desk/MacroBackdrop.tsx`, one row component for Today and Macro). CPI's latest
+  year-on-year reading stays September 2026: October 2025 has no CPI (BLS never published it), so October 2026 has no
+  year-earlier month.
+- **Run history** (`worker/lib/operations-history.ts`): the scheduler appends every finished run (done, failed,
+  stopped, failed preflight, a run its restart interrupted) to `worker/.runs/operations-runs/YYYY-MM.jsonl`.
+  `scripts/backfill-operations-runs.mts [--dry-run]` reads the runs before it back from their logs (start from the
+  name, end from the last write, no result; each job's last run with the result the state kept), idempotent.
+  Dry run: 10,919 runs (88 with a result), November and December.
+- **Runs tab:** each job's last 30 days (runs, failed, a row of the newest 14 results, median length), "Runs" opens
+  the job's runs, each with its own log (`workersLocal.operationHistory`, `operationRuns`, `operationLog` with
+  `runId`; owner and local only, in the owner-guard list).
+- Devnotes, manuals EN/RU (Today, Macro, the run history), `contracts/operations.ts` texts of `desk-macro` and
+  `macro-fred-weekly`, OPERATIONS.md and manuals-content regenerated.
+- Gates: check, 355 files / 2,143 tests, build, diff check. Web server restarted (one on 3000). The scheduler restart
+  that makes the history hooks live, and the real backfill after it, follow in the next section.
