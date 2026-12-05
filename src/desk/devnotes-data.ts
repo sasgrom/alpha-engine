@@ -109,12 +109,11 @@ export const DEV_NOTES = {
       "Peers (since 2026-11-28) are measured: daily moves after the market correlate at 0.30 or more over two years, and the two share an industry ETF (N-PORT holdings). They are measured once a quarter, on the Russell 1000 research panel, so they lag by up to a quarter; a company in no industry ETF shows its measured peers marked as such, one with none shows the largest of its industry, labelled as not measured. A peer outside the index has no trading figure.",
       "Trading strip under the price chart: the last 60 sessions' dollar volume against the usual day; it has no direction (buying and selling are not split).",
       "Options card, the price chart's cone and the implied move of the next report (owner and NDA reviewers): every S&P 500 company from its latest evening chain since 5 December 2026. The at-the-money volatility is read only from a quote with a bid, a spread no wider than its mid and a strike within 5% of the price, so a thin evening chain can leave a window empty (11 companies' one-month window on 4 December).",
+      "Option chain dialog (owner and NDA reviewers): every complete evening capture in the archive can be opened (the 50 research companies since 31 October 2026, the rest of the S&P 500 since 11 November); older chains were never captured, the option standard o1 holds only volatility readings.",
       "Implied volatility (owner and NDA reviewers): the option standard o1 to 13 November 2026 (DoltHub's vendor volatility, about three readings a week before 2025), then each evening's Schwab chain read the same way. The 60- and 91-day readings start with Schwab's chains: DoltHub's chains reach about six weeks out. A thin chain (evening bids of zero) gives no 30-day reading that night.",
       "News: the last 30 days of stories since collection began on 25 November 2026; “About it” needs the model's reading, the company's own SEC filing or a wire's ticker tag, so a story not yet read shows only under “Every mention” when its company feed returned it. A followed company's News card opens with its brief (owner and NDA reviewers): the morning brief since the previous close and the day's updates, shown for three days.",
     ],
-    better: [
-      ["Option chains of earlier evenings", "the archive keeps every evening's chain since 11 November 2026; the dialog opens the latest"],
-    ],
+    better: [],
   },
   signals: {
     missing: [
@@ -241,7 +240,7 @@ export const DEV_NOTES = {
   operations: {
     missing: [
       "Runs from before 2026-12-05 have no result: they were read back from their log files (start and end only); the scheduler keeps every result since.",
-      "The registry check lives in the snapshot build, not in the daily report.",
+      "The registry check runs when the scheduler starts (it refuses a registry with a broken dependency) and in the tests, not in the daily report.",
     ],
     better: [],
   },

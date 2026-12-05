@@ -52,6 +52,10 @@ describe("the desk's option chain", () => {
     // an expiration the capture does not have falls back to the default
     expect(readDeskOptionChain({ ticker: "AAPL", expiration: "2027-01-15" }, root)!.expiration).toBe("2026-12-18");
     expect(readDeskOptionChain({ ticker: "MSFT" }, root)).toBeNull();
+    // the complete captures, newest first; an earlier one by its time; an unknown time gives the newest
+    expect(chain.captures).toEqual(["2026-11-23T21:45:00.000Z", "2026-11-20T21:45:00.000Z"]);
+    expect(readDeskOptionChain({ ticker: "AAPL", capture: "2026-11-20T21:45:00.000Z" }, root)).toMatchObject({ capturedAt: "2026-11-20T21:45:00.000Z", underlyingPrice: 300 });
+    expect(readDeskOptionChain({ ticker: "AAPL", capture: "2026-11-24T21:45:00.000Z" }, root)!.capturedAt).toBe("2026-11-23T21:45:00.000Z");
   });
 
   it("asks the research archive first, then the rest of the S&P 500's", () => {

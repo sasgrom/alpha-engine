@@ -3353,6 +3353,8 @@ tr.desk-ops-open > td {
 .desk-chain th, .desk-chain td { padding-left: 8px; padding-right: 8px; }
 .desk-chain-sides { display: grid; grid-template-columns: 1fr 1fr; gap: 90px; margin-bottom: 4px; font-size: 12px; font-weight: 600; color: var(--d-muted); text-align: center; }
 .desk-chain td:nth-child(7), .desk-chain thead th:nth-child(7) { background: var(--d-hover); text-align: center; }
+/* the sticky header's strike cell: the translucent shade over the surface, so rows scrolled under it do not show through */
+.desk-chain thead th:nth-child(7) { background: linear-gradient(var(--d-hover), var(--d-hover)), var(--d-surface); }
 .desk-chain tr.desk-chain-money td { border-top: 2px solid var(--d-accent); border-bottom: 2px solid var(--d-accent); }
 
 /* --- the scenario view of the Macro page ---------------------------------------------------------------------------- */

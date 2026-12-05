@@ -26,11 +26,12 @@ const quoteCells = (quote: DeskOptionQuote | null, side: "call" | "put") => {
   return side === "call" ? [...size, ...greeks, ...prices] : [...prices, ...greeks.reverse(), ...size.reverse()];
 };
 
-/** The company's latest option chain, one expiration at a time: calls on the left, puts on the right of each strike. */
+/** The company's option chain, the latest or an earlier evening's, one expiration at a time: calls on the left, puts on the right of each strike. */
 export function OptionChainDialog({ ticker, onClose }: { ticker: string; onClose: () => void }) {
   const [expiration, setExpiration] = useState<string | undefined>(undefined);
+  const [capture, setCapture] = useState<string | undefined>(undefined);
   const [reach, setReach] = useState<Reach>("near");
-  const query = trpc.desk.companyOptionChain.useQuery({ ticker, expiration }, { staleTime: 5 * 60_000, refetchOnWindowFocus: false, placeholderData: (previous) => previous });
+  const query = trpc.desk.companyOptionChain.useQuery({ ticker, expiration, ...(capture ? { capture } : {}) }, { staleTime: 5 * 60_000, refetchOnWindowFocus: false, placeholderData: (previous) => previous });
   const chain = query.data ?? null;
   const price = chain?.underlyingPrice ?? null;
   const strikes = useMemo(() => {
@@ -62,6 +63,15 @@ export function OptionChainDialog({ ticker, onClose }: { ticker: string; onClose
             {chain.delayed ? "; the provider marked the quotes as delayed" : ""}. A snapshot, not a live quote.
           </p>
           <div className="desk-controls" style={{ marginBottom: 10 }}>
+            {(chain.captures?.length ?? 0) > 1 && (
+              <label style={{ display: "inline-flex", alignItems: "center", gap: 8, fontSize: 13 }}>
+                Captured
+                {/* an earlier evening keeps the expiration shown, where that capture has it */}
+                <select className="desk-select" aria-label="Capture" value={chain.capturedAt} onChange={(event) => { setExpiration(chain.expiration); setCapture(event.target.value); }}>
+                  {chain.captures.map((at, index) => <option key={at} value={at}>{fmtDate(at.slice(0, 10), "medium")} · {at.slice(11, 16)} UTC{index === 0 ? " · latest" : ""}</option>)}
+                </select>
+              </label>
+            )}
             <label style={{ display: "inline-flex", alignItems: "center", gap: 8, fontSize: 13 }}>
               Expiration
               <select className="desk-select" aria-label="Expiration" value={chain.expiration} onChange={(event) => setExpiration(event.target.value)}>

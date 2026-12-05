@@ -3226,3 +3226,18 @@ Operations note "How many companies each source covers" — done; and the schedu
   std-insiders-db-load 29 November, exit 1).
 - Devnotes (Operations: nothing left under "could be better"), manuals EN/RU (4.1 check the data's own dates).
 - Gates: check, 356 files / 2,148 tests, build, diff check. Web server restarted (one on 3000).
+
+## 413. Claude: option chains of earlier evenings (2026-12-05)
+
+Company note "Option chains of earlier evenings" — done.
+
+- `desk.companyOptionChain` takes `capture` (a capture's UTC time) and returns `captures`, every complete capture of
+  the ticker in its archive, newest first (`api/services/desk-option-chain.ts`; the manifest is read once per change,
+  a capture the archive does not hold falls back to the newest; hash and completeness checks as before). The dialog
+  has a "Captured" list; switching evenings keeps the expiration shown where that capture has it.
+- Real reads: AAPL 42 captures (2026-10-31 → 2026-12-05), HD 40 (share 329.80 on 31 October, 357.00 now; Dec 18
+  expiration 65 → 77 strikes), VEEV 25 (since 11 November, S&P archive).
+- Also: the chain's sticky Strike header was translucent (rows scrolled under it showed through); now opaque.
+- The Operations devnote on the registry check corrected (it runs at the scheduler's start and in the tests).
+- Devnotes (Company), manuals EN/RU (Company row). Gates: check, 356 files / 2,149 tests, build, diff check. Web
+  server restarted (one on 3000).

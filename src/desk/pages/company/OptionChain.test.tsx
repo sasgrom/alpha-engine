@@ -52,4 +52,20 @@ describe("the option chain on the company page, for the owner", () => {
     expect(rows()[0][6]).toBe("350");
     expect(dialog()!.textContent).toContain("2 contracts");
   });
+
+  it("opens an earlier evening's chain, keeping the expiration shown", async () => {
+    desk = await mountDesk("admin", "/desk/company/AAPL", "Open the option chain");
+    await click(button("Open the option chain", desk.host));
+    await waitUntil(() => rows().length > 0);
+    const captured = dialog()!.querySelector("select[aria-label=Capture]") as HTMLSelectElement;
+    expect([...captured.options].map((option) => option.textContent)).toEqual(["Nov 24, 2026 · 00:47 UTC · latest", "Nov 21, 2026 · 00:46 UTC"]);
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value")!.set!.call(captured, "2026-11-21T00:46:10.000Z");
+      captured.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+    await waitUntil(() => dialog()!.textContent?.includes("with the share at $340.10") ?? false);
+    expect(dialog()!.textContent).toContain("Captured Nov 21, 2026 at 00:46 UTC");
+    expect((dialog()!.querySelector("select[aria-label=Expiration]") as HTMLSelectElement).value).toBe("2026-12-18");
+    expect(desk.queried).toContainEqual({ procedure: "desk.companyOptionChain", input: { ticker: "AAPL", expiration: "2026-12-18", capture: "2026-11-21T00:46:10.000Z" } });
+  });
 });

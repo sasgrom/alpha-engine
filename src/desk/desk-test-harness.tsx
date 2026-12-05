@@ -388,13 +388,16 @@ const OPTION_MARKET = {
 
 /** An option chain of two expirations; the December one has strikes from 250 to 450, the price is 349.48. */
 const optionQuote = (bid: number, delta: number) => ({ bid, ask: bid + 0.4, last: bid + 0.1, volume: 120, openInterest: 3400, iv: 0.266, delta });
-function optionChain(expiration?: string) {
+function optionChain(expiration?: string, capture?: string) {
   const expirations = [{ date: "2026-11-27", dte: 3, contracts: 2 }, { date: "2026-12-18", dte: 24, contracts: 10 }];
   const shown = expiration === "2026-11-27" ? "2026-11-27" : "2026-12-18";
   const strikes = shown === "2026-11-27"
     ? [{ strike: 350, call: optionQuote(3.1, 0.48), put: optionQuote(3.6, -0.52) }]
     : [250, 345, 350, 355, 450].map((strike) => ({ strike, call: strike === 450 ? null : optionQuote(Math.max(0.5, 356 - strike), strike < 350 ? 0.63 : 0.45), put: optionQuote(Math.max(0.4, strike - 345), strike > 350 ? -0.6 : -0.37) }));
-  return { ticker: "AAPL", capturedAt: "2026-11-24T00:47:45.258Z", underlyingPrice: 349.48, delayed: false, expirations, expiration: shown, strikes };
+  // two evenings: the earlier one priced the share lower
+  const captures = ["2026-11-24T00:47:45.258Z", "2026-11-21T00:46:10.000Z"];
+  const capturedAt = capture && captures.includes(capture) ? capture : captures[0];
+  return { ticker: "AAPL", capturedAt, captures, underlyingPrice: capturedAt === captures[0] ? 349.48 : 340.1, delayed: false, expirations, expiration: shown, strikes };
 }
 
 const INSIDER_MARKET = {
@@ -545,7 +548,7 @@ function answer(procedure: string, role: string, input?: unknown): unknown {
     case "workersLocal.operationRuns": return { runs: (input as { jobId?: string } | undefined)?.jobId === "facts-fetch-daily" ? OPS_JOB_RUNS : [] };
     case "desk.insiderMarket": return DESK_DATA.empty ? null : INSIDER_MARKET;
     case "desk.screen": return DESK_DATA.empty ? null : SCREEN;
-    case "desk.companyOptionChain": return DESK_DATA.empty || !owner ? null : optionChain((input as { expiration?: string } | undefined)?.expiration);
+    case "desk.companyOptionChain": return DESK_DATA.empty || !owner ? null : optionChain((input as { expiration?: string } | undefined)?.expiration, (input as { capture?: string } | undefined)?.capture);
     case "desk.guidanceMarket": return DESK_DATA.empty || !owner ? null : GUIDANCE_MARKET;
     case "desk.guidanceRecent": return DESK_DATA.empty || !owner ? null : { asOf: GUIDANCE_MARKET.asOf, changes: GUIDANCE_MARKET.changes.filter((row) => row.issued >= "2026-10-27") };
     case "desk.earningsMoves": return DESK_DATA.empty || !owner ? null : EARNINGS_MOVES;
