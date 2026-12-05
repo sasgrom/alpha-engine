@@ -1,32 +1,63 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router";
-import type { DeskGuidanceChange, DeskGuidanceRecord } from "@contracts/desk-company";
+import { DESK_GUIDANCE_METRICS, type DeskGuidanceChange, type DeskGuidanceMarket, type DeskGuidanceMetric, type DeskGuidanceRecord } from "@contracts/desk-company";
+import type { DeskSnapshot } from "@contracts/desk-snapshot";
 import { trpc } from "@/providers/trpc";
 import { Card, CompanyLink, Delta, Kpi, Segmented, Shimmer } from "../../components";
 import { useDesk, useDocumentTitle } from "../../context";
 import { findCompany, useDeskSnapshot } from "../../data";
 import { DevNotes } from "../../DevNotes";
-import { fmtDate, fmtPct } from "../../format";
+import { fmtDate, fmtPct, tone } from "../../format";
 import { EvidenceNote, ResearchFrame } from "../../ResearchParts";
 import { releaseReaderPath } from "../company/Filings";
-import { guidancePeriodLabel, guidedText } from "../company/Guidance";
+import { guidanceChangeText, guidanceMeasure, guidancePeriodLabel, guidedText } from "../company/Guidance";
 
 type Days = "30" | "90" | "365";
 type What = "revised" | "first" | "all";
-type Metric = "both" | "revenue" | "eps";
+/** "core": revenue and earnings per share; "all": every measure; or one measure. */
+type MeasureFilter = "core" | "all" | DeskGuidanceMetric;
 type Order = "above" | "below" | "periods";
+export type GuidanceUniverse = "sp500" | "others" | "all";
 
 /**
- * A revision of more than a quarter of the figure is more often a misread figure or another measure than a real
- * revision (a segment's revenue for the company's, a quarter's earnings for the year's); a few are real (an
- * acquisition, a charge). Such rows are marked and left out of the counts; the release's words show which it is.
+ * A revision of more than a quarter of the figure (five points of a margin, a rate or growth) is more often a misread
+ * figure or another measure than a real revision (a segment's revenue for the company's, a quarter's earnings for the
+ * year's); a few are real (an acquisition, a charge). Such rows are marked and left out of the counts; the release's
+ * words show which it is.
  */
 const LARGE = 0.25;
-const isLarge = (row: DeskGuidanceChange) => row.change !== null && Math.abs(row.change) > LARGE;
+const LARGE_POINTS = 0.05;
+export const isLarge = (row: DeskGuidanceChange) => row.change !== null && Math.abs(row.change) > (DESK_GUIDANCE_METRICS[row.metric].unit === "share" ? LARGE_POINTS : LARGE);
 const SHOWN = 40;
-const BASIS: Record<DeskGuidanceChange["basis"], string> = { gaap: "GAAP", non_gaap: "adjusted", unclear: "" };
-const measure = (row: Pick<DeskGuidanceChange, "metric" | "basis">) => (row.metric === "revenue" ? "Revenue" : `EPS${BASIS[row.basis] ? `, ${BASIS[row.basis]}` : ""}`);
 const WHAT: Record<DeskGuidanceChange["what"], string> = { first: "First figures", raised: "Raised", cut: "Cut", range: "Range moved" };
+const UNIVERSES = [{ value: "sp500" as const, label: "S&P 500" }, { value: "others" as const, label: "Other Russell 1000" }, { value: "all" as const, label: "Both" }];
+const MEASURES = Object.keys(DESK_GUIDANCE_METRICS) as DeskGuidanceMetric[];
+const inMeasure = (metric: DeskGuidanceMetric, filter: MeasureFilter) => filter === "all" || (filter === "core" ? metric === "revenue" || metric === "eps" : metric === filter);
+const measureName = (filter: MeasureFilter) => (filter === "core" ? "Revenue and EPS" : filter === "all" ? "All measures" : DESK_GUIDANCE_METRICS[filter].label);
+
+/** The companies of a list: the snapshot's S&P 500, the other Russell 1000 members, or both. */
+export function universeCiks(snapshot: DeskSnapshot, universe: GuidanceUniverse): Set<number> {
+  const ciks = new Set<number>();
+  if (universe !== "others") for (const company of snapshot.companies) ciks.add(company.cik);
+  if (universe !== "sp500") for (const company of snapshot.others ?? []) ciks.add(company.cik);
+  return ciks;
+}
+
+/** How often the companies of a list reported above their guided midpoint over three years, from the market file's differences. */
+export function habitFor(data: DeskGuidanceMarket, metric: "revenue" | "eps", ciks: Set<number> | null): DeskGuidanceMarket["habit"]["revenue"] {
+  if (!data.misses || !ciks) return data.habit[metric];
+  const misses = data.misses[metric].filter(([cik]) => ciks.has(cik)).map(([, miss]) => miss).sort((a, b) => a - b);
+  const middle = misses.length % 2 ? misses[(misses.length - 1) / 2] : (misses[misses.length / 2 - 1] + misses[misses.length / 2]) / 2;
+  return { compared: misses.length, above: misses.filter((miss) => miss > 0).length, median: misses.length ? Math.round(middle * 1e4) / 1e4 : null };
+}
+
+/** A change: by its own size, or in points for a margin, a rate or growth, coloured by its direction. */
+function ChangeCell({ row }: { row: DeskGuidanceChange }) {
+  if (row.change === null || row.what === "range") return <span className="desk-muted">—</span>;
+  const large = isLarge(row);
+  const text = large && DESK_GUIDANCE_METRICS[row.metric].unit !== "share" ? fmtPct(row.change, 0) : guidanceChangeText(row.change, row.metric);
+  return large ? <span className="desk-muted">{text}</span> : <span className={`desk-num desk-${tone(row.change)}`}>{text}</span>;
+}
 
 export default function Guidance() {
   useDocumentTitle("Guidance");
@@ -37,39 +68,48 @@ export default function Guidance() {
   const data = query.data ?? null;
   const [days, setDays] = useState<Days>("90");
   const [what, setWhat] = useState<What>("revised");
-  const [metric, setMetric] = useState<Metric>("both");
+  const [measure, setMeasure] = useState<MeasureFilter>("core");
+  const [universe, setUniverse] = useState<GuidanceUniverse>("sp500");
   const [find, setFind] = useState("");
   const [all, setAll] = useState(false);
   const [recordMetric, setRecordMetric] = useState<"revenue" | "eps">("revenue");
   const [order, setOrder] = useState<Order>("above");
   const [allRecords, setAllRecords] = useState(false);
 
+  // the list of companies; until the snapshot is there, every company in the file
+  const ciks = useMemo(() => (snapshot.data ? universeCiks(snapshot.data, universe) : null), [snapshot.data, universe]);
   const since = useMemo(() => (data ? new Date(Date.parse(data.asOf) - Number(days) * 86_400_000).toISOString().slice(0, 10) : ""), [data, days]);
-  const inWindow = useMemo(() => (data?.changes ?? []).filter((row) => row.issued > since), [data, since]);
+  const inWindow = useMemo(() => (data?.changes ?? []).filter((row) => row.issued > since && (!ciks || ciks.has(row.cik))), [data, since, ciks]);
+  // how many changes each measure has in the window, for the measure list
+  const perMeasure = useMemo(() => {
+    const counts = new Map<DeskGuidanceMetric, number>();
+    for (const row of inWindow) counts.set(row.metric, (counts.get(row.metric) ?? 0) + 1);
+    return counts;
+  }, [inWindow]);
+  const measured = useMemo(() => inWindow.filter((row) => inMeasure(row.metric, measure)), [inWindow, measure]);
   const counts = useMemo(() => ({
-    raised: inWindow.filter((row) => row.what === "raised" && !isLarge(row)).length,
-    cut: inWindow.filter((row) => row.what === "cut" && !isLarge(row)).length,
-    first: inWindow.filter((row) => row.what === "first").length,
-    large: inWindow.filter(isLarge).length,
-    companies: new Set(inWindow.filter((row) => row.what !== "first" && !isLarge(row)).map((row) => row.cik)).size,
-  }), [inWindow]);
+    raised: measured.filter((row) => row.what === "raised" && !isLarge(row)).length,
+    cut: measured.filter((row) => row.what === "cut" && !isLarge(row)).length,
+    first: measured.filter((row) => row.what === "first").length,
+    large: measured.filter(isLarge).length,
+    companies: new Set(measured.filter((row) => row.what !== "first" && !isLarge(row)).map((row) => row.cik)).size,
+  }), [measured]);
   const needle = find.trim().toUpperCase();
-  const rows = useMemo(() => inWindow.filter((row) =>
+  const rows = useMemo(() => measured.filter((row) =>
     (what === "all" || (what === "first" ? row.what === "first" : row.what !== "first")) &&
-    (metric === "both" || row.metric === metric) &&
-    (!needle || row.ticker.toUpperCase().includes(needle))), [inWindow, what, metric, needle]);
+    (!needle || row.ticker.toUpperCase().includes(needle))), [measured, what, needle]);
   const records = useMemo(() => {
-    const list = (data?.records ?? []).filter((row) => row.metric === recordMetric);
+    const list = (data?.records ?? []).filter((row) => row.metric === recordMetric && (!ciks || ciks.has(row.cik)));
     const share = (row: DeskGuidanceRecord) => row.above / row.compared;
     return [...list].sort((a, b) => (order === "periods" ? b.compared - a.compared || share(b) - share(a) : order === "above" ? share(b) - share(a) || b.median - a.median : share(a) - share(b) || a.median - b.median) || a.ticker.localeCompare(b.ticker));
-  }, [data, recordMetric, order]);
+  }, [data, recordMetric, order, ciks]);
 
   const companyLink = (ticker: string) => {
     const company = findCompany(snapshot.data, ticker);
     return company ? <CompanyLink company={company} className="desk-ticker">{ticker}</CompanyLink> : <span className="desk-ticker">{ticker}</span>;
   };
   const habit = (key: "revenue" | "eps") => {
-    const row = data?.habit[key];
+    const row = data ? habitFor(data, key, ciks) : null;
     return row && row.compared ? { value: fmtPct(row.above / row.compared, 0, false), note: `${row.above.toLocaleString("en-US")} of ${row.compared.toLocaleString("en-US")} periods of three years · median ${fmtPct(row.median, 1)} against the midpoint` } : { value: "—", note: "" };
   };
 
@@ -80,8 +120,8 @@ export default function Guidance() {
           <span className="desk-eyebrow">Research · what companies said they would report</span>
           <h1>Guidance</h1>
           <p className="desk-lede">
-            The revenue and earnings companies guided to, release after release: who raised and who cut, in the release's own words, and how the reported figure then fell against the guidance.
-            {data ? ` Releases to ${fmtDate(data.asOf, "medium")}, ${data.companies} companies with guidance.` : ""}
+            What companies guided to, release after release: revenue and earnings, and margins, income, cash flow, capital spending, the tax rate and growth. Who raised and who cut, in the release's own words, and how reported revenue and earnings then fell against the guidance.
+            {data ? ` Releases to ${fmtDate(data.asOf, "medium")}, ${data.companies.toLocaleString("en-US")} companies with guidance in the S&P 500 and the Russell 1000.` : ""}
           </p>
         </div>
       </div>
@@ -96,9 +136,17 @@ export default function Guidance() {
         <div className="desk-card desk-empty">The guidance record is our own reading of the companies' releases. It is open to the owner and to reviewers who accepted the agreement.</div>
       ) : (
         <>
+          <div className="desk-controls" style={{ marginBottom: 12 }}>
+            <Segmented<GuidanceUniverse> label="Companies" options={UNIVERSES} value={universe} onChange={(next) => { setUniverse(next); setAll(false); setAllRecords(false); }} />
+            <select className="desk-select" aria-label="Measure" value={measure} onChange={(event) => { setMeasure(event.target.value as MeasureFilter); setAll(false); }}>
+              <option value="core">Revenue and EPS</option>
+              <option value="all">All measures</option>
+              {MEASURES.map((metric) => <option key={metric} value={metric}>{DESK_GUIDANCE_METRICS[metric].label} · {perMeasure.get(metric) ?? 0}</option>)}
+            </select>
+          </div>
           <div className="desk-kpis four">
-            <Kpi label={`Raised, last ${days} days`} value={String(counts.raised)} note={`${counts.companies} companies changed a figure · ${counts.first} first figures for a period`} />
-            <Kpi label={`Cut, last ${days} days`} value={String(counts.cut)} note={counts.large ? `${counts.large} larger than ${LARGE * 100}% are marked and not counted` : "none larger than 25%"} />
+            <Kpi label={`Raised, last ${days} days`} value={String(counts.raised)} note={`${measureName(measure)} · ${counts.companies} companies changed a figure · ${counts.first} first figures for a period`} />
+            <Kpi label={`Cut, last ${days} days`} value={String(counts.cut)} note={counts.large ? `${counts.large} larger than ${LARGE * 100}% (5 points of a margin, a rate or growth) are marked and not counted` : "none larger than 25% (5 points)"} />
             <Kpi label="Revenue reported above the midpoint" value={habit("revenue").value} note={habit("revenue").note} />
             <Kpi label="EPS reported above the midpoint" value={habit("eps").value} note={habit("eps").note} />
           </div>
@@ -108,7 +156,6 @@ export default function Guidance() {
               <div className="desk-controls" style={{ padding: "12px 20px 0" }}>
                 <Segmented<Days> label="Period" options={[{ value: "30", label: "30 days" }, { value: "90", label: "90 days" }, { value: "365", label: "A year" }]} value={days} onChange={(next) => { setDays(next); setAll(false); }} />
                 <Segmented<What> label="Kind of change" options={[{ value: "revised", label: "Raised and cut" }, { value: "first", label: "First figures" }, { value: "all", label: "All" }]} value={what} onChange={(next) => { setWhat(next); setAll(false); }} />
-                <Segmented<Metric> label="Measure" options={[{ value: "both", label: "Both" }, { value: "revenue", label: "Revenue" }, { value: "eps", label: "EPS" }]} value={metric} onChange={(next) => { setMetric(next); setAll(false); }} />
                 <input className="desk-input" type="search" placeholder="Ticker" aria-label="Filter the changes by ticker" value={find} onChange={(event) => setFind(event.target.value)} style={{ width: 120 }} />
                 <span className="desk-muted" style={{ marginLeft: "auto", fontSize: 13 }}>{rows.length} change{rows.length === 1 ? "" : "s"}</span>
               </div>
@@ -123,7 +170,7 @@ export default function Guidance() {
                         <tr key={`${row.cik}|${row.issued}|${row.metric}|${row.basis}|${row.kind}|${row.periodEnd}`} style={{ cursor: "default" }}>
                           <td className="desk-nowrap">{row.accession ? <Link className="desk-link" to={releaseReaderPath(row.ticker, row.accession)} title="Read the release on the company page">{fmtDate(row.issued, "medium")}</Link> : fmtDate(row.issued, "medium")}</td>
                           <td>{companyLink(row.ticker)}</td>
-                          <td className="desk-ink-2">{measure(row)}</td>
+                          <td className="desk-ink-2">{guidanceMeasure(row)}</td>
                           <td className="desk-ink-2" title={`Period to ${fmtDate(row.periodEnd, "medium")}`}>{guidancePeriodLabel(row)}</td>
                           <td>
                             {WHAT[row.what]}
@@ -131,7 +178,7 @@ export default function Guidance() {
                           </td>
                           <td className="num desk-ink-2">{row.before ? guidedText(row.before, row.metric) : "—"}</td>
                           <td className="num">{guidedText(row.now, row.metric)}</td>
-                          <td className="num">{row.change === null || row.what === "range" ? <span className="desk-muted">—</span> : isLarge(row) ? <span className="desk-muted">{fmtPct(row.change, 0)}</span> : <Delta value={row.change} digits={1} />}</td>
+                          <td className="num"><ChangeCell row={row} /></td>
                           <td className="desk-muted" style={{ whiteSpace: "normal", minWidth: 260, maxWidth: 460 }}>{row.quote ?? "—"}</td>
                         </tr>
                       ))}
@@ -188,8 +235,9 @@ export default function Guidance() {
             </Card>
           </div>
           <p className="desk-muted" style={{ fontSize: 12.5, marginTop: 10 }}>
-            Read from the companies' earnings releases (guidance standard {data.guidanceVersion}); revenue and earnings per share only, for quarters and fiscal years. The reported figure is the one first filed (standard
-            fundamentals {data.standard}), or for adjusted earnings per share the figure the release itself printed; where neither can be verified the period is not compared. Each company's full history is on its page.
+            Read from the companies' earnings releases (guidance standard {data.guidanceVersion}), for quarters and fiscal years; the company's own figures, not a segment's. Amounts are read in millions or billions, margins,
+            the tax rate and growth in percent (a change stated in basis points is not a level and is left out). Revenue and earnings per share are compared with the figure first filed (standard fundamentals {data.standard}), or for
+            adjusted earnings per share the figure the release itself printed; where neither can be verified the period is not compared. The other measures are shown as guided. Each company's full history is on its page.
           </p>
         </>
       )}

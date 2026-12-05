@@ -2,35 +2,66 @@ import { Fragment, useState } from "react";
 import { ChevronDown, ChevronRight } from "lucide-react";
 import { Link } from "react-router";
 import { trpc } from "@/providers/trpc";
-import type { DeskCompanyGuidance, DeskGuidancePeriod, DeskGuidanceUpdate } from "@contracts/desk-company";
+import { DESK_GUIDANCE_METRICS, type DeskCompanyGuidance, type DeskGuidanceMetric, type DeskGuidancePeriod, type DeskGuidanceUpdate } from "@contracts/desk-company";
 import { Card, Delta, Segmented, Shimmer } from "../../components";
 import { fmtCompact, fmtDate, fmtNum, fmtPct } from "../../format";
 
-type Metric = "revenue" | "eps";
-const METRICS: { value: Metric; label: string }[] = [
+type View = "revenue" | "eps" | "other";
+const VIEWS: { value: View; label: string }[] = [
   { value: "revenue", label: "Revenue" },
   { value: "eps", label: "Earnings per share" },
+  { value: "other", label: "Other measures" },
 ];
+/** Measures compared with the figure the company then reported; the others are shown as guided. */
+const COMPARED = new Set<DeskGuidanceMetric>(["revenue", "eps"]);
+const MEASURES = Object.keys(DESK_GUIDANCE_METRICS) as DeskGuidanceMetric[];
 const NOTE: Record<NonNullable<DeskGuidancePeriod["note"]>, string> = {
   not_reported_yet: "Not reported yet",
   adjusted_basis: "Guided on an adjusted basis; no adjusted figure could be verified in the release",
   not_in_standard: "No comparable figure in the filed statements",
   other_meaning: "The guided figure is another measure (a segment or another definition)",
+  not_compared: "Shown as guided; only revenue and earnings per share are compared",
 };
-const BASIS: Record<DeskGuidancePeriod["basis"], string> = { gaap: "GAAP", non_gaap: "adjusted", unclear: "basis not stated" };
 
-const money = (value: number, metric: Metric) => (metric === "eps" ? `$${fmtNum(value, 2)}` : `$${fmtCompact(value)}`);
+/** A basis in words: growth is reported or organic, the other measures GAAP or adjusted. */
+function basisText(metric: DeskGuidanceMetric, basis: DeskGuidancePeriod["basis"]): string {
+  if (basis === "unclear") return "basis not stated";
+  if (metric === "revenue_growth") return basis === "gaap" ? "reported" : "organic or adjusted";
+  return basis === "gaap" ? "GAAP" : "adjusted";
+}
+
+/** "Revenue", "EPS, adjusted", "Operating margin, GAAP", "Revenue growth, organic or adjusted". */
+export function guidanceMeasure(row: { metric: DeskGuidanceMetric; basis: DeskGuidancePeriod["basis"] }): string {
+  const measure = DESK_GUIDANCE_METRICS[row.metric];
+  return measure.basis && row.basis !== "unclear" ? `${measure.label}, ${basisText(row.metric, row.basis)}` : measure.label;
+}
+
+/** A figure in its measure's unit: dollars, dollars a share, or a share in percent. */
+export function guidanceFigure(value: number, metric: DeskGuidanceMetric): string {
+  const unit = DESK_GUIDANCE_METRICS[metric].unit;
+  if (unit === "share") return fmtPct(value, 1, false);
+  const text = unit === "usd_per_share" ? fmtNum(Math.abs(value), 2) : fmtCompact(Math.abs(value));
+  return `${value < 0 ? "\u2212" : ""}$${text}`;
+}
+
+/** A change of guidance: by its own size, or in points for a measure written as a share. */
+export function guidanceChangeText(change: number, metric: DeskGuidanceMetric): string {
+  if (DESK_GUIDANCE_METRICS[metric].unit !== "share") return fmtPct(change, 1);
+  const points = Math.abs(change * 100).toFixed(1);
+  return Number(points) === 0 ? "0.0 pt" : `${change < 0 ? "\u2212" : "+"}${points} pt`;
+}
 
 export function guidancePeriodLabel(period: Pick<DeskGuidancePeriod, "kind" | "fy" | "fq" | "periodEnd">): string {
   if (period.kind === "FY") return period.fy != null ? `FY ${period.fy}` : `Year to ${fmtDate(period.periodEnd, "medium")}`;
   return period.fq != null && period.fy != null ? `Q${period.fq} FY${String(period.fy).slice(-2)}` : `Quarter to ${fmtDate(period.periodEnd, "medium")}`;
 }
 
-export function guidedText(update: Pick<DeskGuidanceUpdate, "low" | "high" | "mid">, metric: Metric): string {
-  if (update.low !== null && update.high !== null && update.low !== update.high) return `${money(update.low, metric)} to ${money(update.high, metric)}`;
-  if (update.low !== null && update.high === null) return `at least ${money(update.low, metric)}`;
-  if (update.high !== null && update.low === null) return `up to ${money(update.high, metric)}`;
-  return `about ${money(update.mid, metric)}`;
+export function guidedText(update: Pick<DeskGuidanceUpdate, "low" | "high" | "mid">, metric: DeskGuidanceMetric): string {
+  const figure = (value: number) => guidanceFigure(value, metric);
+  if (update.low !== null && update.high !== null && update.low !== update.high) return `${figure(update.low)} to ${figure(update.high)}`;
+  if (update.low !== null && update.high === null) return `at least ${figure(update.low)}`;
+  if (update.high !== null && update.low === null) return `up to ${figure(update.high)}`;
+  return `about ${figure(update.mid)}`;
 }
 
 /** Where the reported figure fell against the last guidance before it. */
@@ -62,13 +93,14 @@ function updatesTitle(period: DeskGuidancePeriod): string {
   return lines.join(" · ");
 }
 
-export function GuidanceTable({ data, metric, limit }: { data: DeskCompanyGuidance; metric: Metric; limit: number }) {
-  const all = data.periods.filter((period) => period.metric === metric);
-  if (!all.length) return <div className="desk-empty">The company gave no {metric === "revenue" ? "revenue" : "per-share earnings"} guidance with a figure in its releases of the last six years.</div>;
-  const rows = all.slice(0, limit);
-  const habit = guidanceHabit(all);
+export function GuidanceTable({ data, metric, limit }: { data: DeskCompanyGuidance; metric: DeskGuidanceMetric; limit: number }) {
   // one period at a time shows what each release said about it
   const [open, setOpen] = useState<string | null>(null);
+  const all = data.periods.filter((period) => period.metric === metric);
+  if (!all.length) return <div className="desk-empty">The company gave no {metric === "eps" ? "per-share earnings" : DESK_GUIDANCE_METRICS[metric].label.toLowerCase()} guidance with a figure in its releases of the last six years.</div>;
+  const rows = all.slice(0, limit);
+  const compared = COMPARED.has(metric);
+  const habit = compared ? guidanceHabit(all) : null;
   return (
     <>
       <div className="desk-table-wrap">
@@ -78,8 +110,8 @@ export function GuidanceTable({ data, metric, limit }: { data: DeskCompanyGuidan
               <th scope="col">Period</th>
               <th scope="col">Guided</th>
               <th scope="col">First given</th>
-              <th scope="col" className="num">Reported</th>
-              <th scope="col" className="num">Against the midpoint</th>
+              {compared && <th scope="col" className="num">Reported</th>}
+              {compared && <th scope="col" className="num">Against the midpoint</th>}
             </tr>
           </thead>
           <tbody>
@@ -94,7 +126,7 @@ export function GuidanceTable({ data, metric, limit }: { data: DeskCompanyGuidan
                 <tr>
                   <th scope="row" style={{ fontWeight: 500, textAlign: "left" }} title={`Period ending ${fmtDate(period.periodEnd, "medium")}`}>
                     {guidancePeriodLabel(period)}
-                    {metric === "eps" && <span className="desk-muted"> · {BASIS[period.basis]}</span>}
+                    {DESK_GUIDANCE_METRICS[metric].basis && <span className="desk-muted"> · {basisText(metric, period.basis)}</span>}
                   </th>
                   <td title={updatesTitle(period)}>
                     <button type="button" className="desk-guidance-toggle" aria-expanded={expanded} aria-label={`${guidancePeriodLabel(period)}: what each release said`} onClick={() => setOpen(expanded ? null : key)}>
@@ -104,14 +136,14 @@ export function GuidanceTable({ data, metric, limit }: { data: DeskCompanyGuidan
                     {changes > 0 && <span className="desk-muted"> · changed {changes === 1 ? "once" : `${changes} times`}</span>}
                   </td>
                   <td>{fmtDate(period.updates[0].issued, "medium")}</td>
-                  <td className="num" title={period.actual
+                  {compared && <td className="num" title={period.actual
                     ? period.actual.how === "release"
                       ? `The adjusted figure as the earnings release printed it, ${fmtDate(period.actual.filed, "medium")}; it is not in the filed statements`
                       : `As first reported, filed ${fmtDate(period.actual.filed, "medium")}${period.actual.how === "four_quarters" ? " · the sum of the year's four quarters" : ""}`
                     : undefined}>
-                    {period.actual ? money(period.actual.value, metric) : <span className="desk-muted" style={{ display: "inline-block", maxWidth: 230, whiteSpace: "normal", textAlign: "right" }}>{NOTE[period.note ?? "not_in_standard"]}</span>}
-                  </td>
-                  <td className="num">
+                    {period.actual ? guidanceFigure(period.actual.value, metric) : <span className="desk-muted" style={{ display: "inline-block", maxWidth: 230, whiteSpace: "normal", textAlign: "right" }}>{NOTE[period.note ?? "not_in_standard"]}</span>}
+                  </td>}
+                  {compared && <td className="num">
                     {against ? (
                       <>
                         <Delta value={against.miss} digits={1} />
@@ -120,11 +152,11 @@ export function GuidanceTable({ data, metric, limit }: { data: DeskCompanyGuidan
                     ) : (
                       <span className="desk-muted">–</span>
                     )}
-                  </td>
+                  </td>}
                 </tr>
                 {expanded && (
                   <tr className="desk-guidance-history">
-                    <td colSpan={5}>
+                    <td colSpan={compared ? 5 : 3}>
                       <ol>
                         {[...period.updates].reverse().map((update) => (
                           <li key={update.issued}>
@@ -153,10 +185,15 @@ export function GuidanceTable({ data, metric, limit }: { data: DeskCompanyGuidan
 }
 
 export function CompanyGuidance({ cik }: { cik: number }) {
-  const [metric, setMetric] = useState<Metric>("revenue");
+  const [view, setView] = useState<View>("revenue");
+  const [picked, setPicked] = useState<DeskGuidanceMetric | null>(null);
   const [all, setAll] = useState(false);
   const query = trpc.desk.companyGuidance.useQuery({ cik }, { enabled: cik > 0, staleTime: 30 * 60_000 });
   const data = query.data;
+  // the other measures this company guided, in a fixed order, with their periods
+  const others = data ? MEASURES.filter((metric) => !COMPARED.has(metric)).map((metric) => ({ metric, periods: data.periods.filter((period) => period.metric === metric).length })).filter((row) => row.periods > 0) : [];
+  const other = others.find((row) => row.metric === picked)?.metric ?? others[0]?.metric ?? null;
+  const metric: DeskGuidanceMetric = view === "other" && other ? other : view === "eps" ? "eps" : "revenue";
   const count = data ? data.periods.filter((period) => period.metric === metric).length : 0;
   return (
     <Card
@@ -165,7 +202,7 @@ export function CompanyGuidance({ cik }: { cik: number }) {
       subtitle={data
         ? `What the company said in its earnings releases, and the figure it then filed · guidance standard ${data.guidanceVersion}`
         : "What the company said in its earnings releases, and the figure it then filed"}
-      action={data ? <Segmented options={METRICS} value={metric} onChange={(next) => { setMetric(next); setAll(false); }} label="Measure" /> : undefined}
+      action={data ? <Segmented options={others.length ? VIEWS : VIEWS.slice(0, 2)} value={view === "other" && !other ? "revenue" : view} onChange={(next) => { setView(next); setAll(false); }} label="Measure" /> : undefined}
     >
       {query.isLoading ? (
         <Shimmer height={200} />
@@ -175,6 +212,14 @@ export function CompanyGuidance({ cik }: { cik: number }) {
         <div className="desk-empty">No guidance with a figure was found in this company's earnings releases of the last six years.</div>
       ) : (
         <>
+          {view === "other" && other && (
+            <div className="desk-controls" style={{ marginBottom: 10 }}>
+              <select className="desk-select" aria-label="Other measure" value={other} onChange={(event) => { setPicked(event.target.value as DeskGuidanceMetric); setAll(false); }}>
+                {others.map((row) => <option key={row.metric} value={row.metric}>{DESK_GUIDANCE_METRICS[row.metric].label} · {row.periods} period{row.periods === 1 ? "" : "s"}</option>)}
+              </select>
+              <span className="desk-muted" style={{ fontSize: 12.5 }}>Shown as guided: the reported figure is looked up for revenue and earnings per share only.</span>
+            </div>
+          )}
           <GuidanceTable data={data} metric={metric} limit={all ? Infinity : 8} />
           {count > 8 && (
             <button type="button" className="desk-link" style={{ border: "none", background: "transparent", padding: 0, marginTop: 8, font: "inherit", fontSize: 12.5, cursor: "pointer" }} onClick={() => setAll((open) => !open)}>

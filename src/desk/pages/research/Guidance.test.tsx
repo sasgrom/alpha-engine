@@ -14,6 +14,14 @@ afterEach(() => {
 const text = () => desk!.host.textContent ?? "";
 const changes = () => [...desk!.host.querySelectorAll("[data-guidance-changes] tbody tr")].map((row) => [...row.querySelectorAll("td")].map((cell) => cell.textContent?.trim()));
 const records = () => [...desk!.host.querySelectorAll("[data-guidance-records] tbody tr")].map((row) => [...row.querySelectorAll("td")].map((cell) => cell.textContent?.trim()));
+const choose = async (label: string, value: string) => {
+  const select = desk!.host.querySelector(`select[aria-label='${label}']`) as HTMLSelectElement;
+  expect(select).toBeTruthy();
+  await act(async () => {
+    select.value = value;
+    select.dispatchEvent(new Event("change", { bubbles: true }));
+  });
+};
 const press = async (label: string) => {
   const button = [...desk!.host.querySelectorAll(".desk-seg button")].find((item) => item.textContent?.trim() === label);
   expect(button).toBeTruthy();
@@ -24,11 +32,11 @@ describe("the desk Guidance page, for the owner", () => {
   it("counts the raises and cuts of the last 90 days and shows each with what stood before and the release's words", async () => {
     desk = await mountDesk("admin", "/desk/research/guidance", "Changes of guidance");
     await waitUntil(() => changes().length > 0);
-    expect(text()).toContain("Releases to Nov 10, 2026, 349 companies with guidance.");
+    expect(text()).toContain("Releases to Nov 10, 2026, 349 companies with guidance in the S&P 500 and the Russell 1000.");
     // one raise and one cut; the change of 26,544% is marked and stays out of the counts
     expect(text()).toContain("Raised, last 90 days1");
     expect(text()).toContain("Cut, last 90 days1");
-    expect(text()).toContain("1 larger than 25% are marked and not counted");
+    expect(text()).toContain("1 larger than 25% (5 points of a margin, a rate or growth) are marked and not counted");
     expect(text()).toContain("Revenue reported above the midpoint85%");
     expect(text()).toContain("903 of 1,064 periods of three years · median +1.5% against the midpoint");
     expect(changes()).toEqual([
@@ -49,8 +57,14 @@ describe("the desk Guidance page, for the owner", () => {
     await press("All");
     await press("A year");
     expect(changes()).toHaveLength(5);
-    await press("EPS");
+    await choose("Measure", "eps");
     expect(changes().map((row) => row[1])).toEqual(["NVDA", "MSFT"]);
+    // the other measures: a margin's change is in points; revenue and EPS stay out of "Other measures"
+    await choose("Measure", "gross_margin");
+    expect(changes()).toEqual([["Nov 3, 2026", "AAPL", "Gross margin, adjusted", "FY 2026", "Raised", "46.0% to 47.0%", "47.0% to 48.0%", "+1.0 pt", "gross margin of 47% to 48%"]]);
+    // the S&P 500 companies' changes of every measure (the Russell company's is under its own list, GuidanceRussell.test.tsx)
+    await choose("Measure", "all");
+    expect(changes()).toHaveLength(6);
   });
 
   it("ranks the companies by how often they report above their own guidance", async () => {

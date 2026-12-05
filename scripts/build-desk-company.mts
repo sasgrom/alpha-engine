@@ -3,8 +3,9 @@
  * files; the research database is never read here, and nothing is written to it):
  *   statements/<cik>.json  40 quarters of income, balance sheet and cash flow lines, with fiscal-year and trailing-year
  *                          figures, from the standard fundamentals (splits from the standard prices set the share basis)
- *   guidance/<cik>.json    what the company guided for each period, release after release, and what it then reported,
- *                          from the guidance standard and the standard fundamentals
+ *   guidance/<cik>.json    what the company guided for each period, release after release (revenue, EPS, margins,
+ *                          income, cash flows, capital spending, the tax rate and growth), and for revenue and EPS what
+ *                          it then reported, from the guidance standard and the standard fundamentals
  *   actions/<cik>.json     splits, dividends and other distributions, from the standard prices
  *   holders/<cik>.json     20 quarters of fund holdings (holders, share of the stock, entries and exits), from the 13F
  *                          standard's company quarters
@@ -50,7 +51,7 @@ import { createHash } from "node:crypto";
 import { createReadStream, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync } from "node:fs";
 import path from "node:path";
 import { createInterface } from "node:readline";
-import { DESK_COMPANY_SCHEMA_VERSION, type DeskCompanyFilings, type DeskCompanyGuidance, type DeskCompanyIndex, type DeskCompanyInsiders, type DeskScreen, type DeskScreenCompany } from "../contracts/desk-company";
+import { DESK_COMPANY_SCHEMA_VERSION, DESK_GUIDANCE_METRICS, type DeskCompanyFilings, type DeskCompanyGuidance, type DeskCompanyIndex, type DeskCompanyInsiders, type DeskScreen, type DeskScreenCompany } from "../contracts/desk-company";
 import {
   buildDeskCompanyActions, buildDeskCompanyFilings, buildDeskLatestFilings, calendarRowsFromCache, buildDeskCompanyGuidance, buildDeskCompanyHolders, buildDeskCompanyInsiders, buildDeskCompanyStatements, buildDeskGuidanceMarket, buildDeskInsiderMarket, buildDeskInsiderPersons, buildDeskScreenCompany, isGuidanceRow,
   type AdjustedEpsActual, type CachedFilingEntry, type CalendarFilingRow, type GuidanceStatementRow, type InsiderFilingDoc, type StandardCompanyDoc, type StandardField, type StandardPriceRow, type ThirteenFCompanyQuarter,
@@ -111,8 +112,8 @@ for await (const line of createInterface({ input: createReadStream(guidanceFile,
   guidanceRead++;
   const row = JSON.parse(line) as GuidanceStatementRow & { guidanceVersion: string };
   if (row.guidanceVersion !== guidanceBuild.guidanceVersion) throw new Error(`${guidanceFile} holds version ${row.guidanceVersion}, its manifest ${guidanceBuild.guidanceVersion}`);
-  if ((row.metric !== "revenue" && row.metric !== "eps") || !isGuidanceRow(row)) continue;
-  // g3: a segment's or another entity's revenue or EPS is not the company's guidance
+  if (!Object.hasOwn(DESK_GUIDANCE_METRICS, row.metric) || !isGuidanceRow(row)) continue;
+  // g3: a segment's or another entity's figure is not the company's guidance
   if (row.scope && row.scope !== "company") continue;
   const kept: GuidanceStatementRow = {
     cik: row.cik, availableFrom: row.availableFrom, acceptedEt: row.acceptedEt, metric: row.metric, basis: row.basis, periodKind: row.periodKind, periodEnd: row.periodEnd,

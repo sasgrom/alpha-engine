@@ -3108,3 +3108,33 @@ Ownership note "Short-interest history and readings for the whole index" — don
 - Devnotes (ownership: one year kept, split lists only for the S&P 500), manuals EN/RU (Ownership row),
   OPERATIONS.md (finra-short-interest inputs and readers).
 - Gates: check, 351 files / 2,124 tests, build, diff check. Web server restarted for the new procedure.
+
+## 408. Claude: guidance beyond revenue and EPS; the Guidance page reads both lists (2026-12-05)
+
+Guidance note "Measures other than revenue and earnings per share" — done.
+
+- **Measures** (`DESK_GUIDANCE_METRICS`, `contracts/desk-company.ts`): revenue and EPS as before, plus revenue growth,
+  gross and operating margin, operating income and expenses, net income, EBITDA, tax rate, operating and free cash flow,
+  capital spending. Company-scope rows of the g3 guidance view only. Amounts in millions or billions, per-share figures,
+  margins/rates/growth in percent (stored as a share, 0.25 = 25%). Left out: thousands, basis points (a change, not a
+  level), the share count, "other". A zero is kept only for growth ("flat"). The basis is one series for revenue,
+  EBITDA, cash flows and capital spending (label noise), kept for the rest (growth: reported against organic).
+  Two statements of one release for one period more than a point apart (share measures) are dropped, as the 10% rule
+  does for amounts. Only revenue and EPS are compared with a reported figure; the others carry note `not_compared`.
+- **Market file:** a share measure's change is in points (`change` = now.mid − before.mid); the page marks changes over
+  25% or 5 points "check". New `misses` ([cik, difference]) so a page can compute the habit for any list.
+  `desk.guidanceMarket` now joins the registry and the Russell files (`api/services/desk-guidance-market.ts`, 2 tests;
+  a company is taken from the first file that lists it).
+- **Rebuilt both desk folders** (`scripts/build-desk-company.mts`, code of this commit): S&P 500 companies with guidance
+  424 (344 with revenue and EPS only, handoff 400); Russell 585 (471). Market files: S&P 5,396 changes in the year to
+  2026-12-03 (EPS 1,674, revenue growth 847, revenue 742, tax rate 409, operating margin 319, capex 227, EBITDA 195, net
+  income 194, gross margin 190, opex 172, FCF 158, operating income 156, OCF 113), 2.1 MB; Russell 6,487 to
+  2026-12-04. S&P raises and cuts of the last 90 days: 676, of them 28 marked "check". Revenue and EPS habit
+  unchanged in kind (S&P revenue 1,109 of 1,292 above the midpoint, EPS 1,136 of 1,390).
+- **Guidance page:** companies S&P 500 / other Russell 1000 / both, a measure list (Revenue and EPS by default, all
+  measures, or one, each with its count); the counts and the habit follow the list. **Company page:** "Other
+  measures" opens a list of the company's other measures, shown as guided (no reported or against columns). Earnings
+  page: the guidance hover lists every measure; a report that changed only other measures says so.
+- Devnotes, manuals EN/RU (Guidance and Company rows; the Guidance page is owner and NDA, as its member test says).
+- Gates: check, 353 files / 2,130 tests, build, diff check. Web server restarted (one on 3000). The nightly
+  desk-company jobs rebuild with this code.

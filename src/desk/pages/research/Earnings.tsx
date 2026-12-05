@@ -10,7 +10,7 @@ import { DevNotes } from "../../DevNotes";
 import { daysBetween, fmtCap, fmtDate, fmtNum, fmtPct, localToday, relativeDay } from "../../format";
 import { EvidenceNote, ResearchFrame } from "../../ResearchParts";
 import { releaseReaderPath } from "../company/Filings";
-import { guidancePeriodLabel, guidedText } from "../company/Guidance";
+import { guidanceChangeText, guidanceMeasure, guidancePeriodLabel, guidedText } from "../company/Guidance";
 import { EarningsSeasons } from "./EarningsSeasons";
 
 type Span = "7" | "14" | "30";
@@ -64,13 +64,14 @@ function leading(rows: DeskGuidanceChange[]): DeskGuidanceChange | null {
 }
 
 const changeLine = (row: DeskGuidanceChange) =>
-  `${row.metric === "revenue" ? "Revenue" : row.basis === "non_gaap" ? "EPS, adjusted" : row.basis === "gaap" ? "EPS, GAAP" : "EPS"} ${guidancePeriodLabel(row)}: ${row.before ? `${guidedText(row.before, row.metric)} → ` : "first figures "}${guidedText(row.now, row.metric)}${row.change !== null && row.what !== "range" ? ` (${fmtPct(row.change, 1)})` : ""}`;
+  `${guidanceMeasure(row)} ${guidancePeriodLabel(row)}: ${row.before ? `${guidedText(row.before, row.metric)} → ` : "first figures "}${guidedText(row.now, row.metric)}${row.change !== null && row.what !== "range" ? ` (${guidanceChangeText(row.change, row.metric)})` : ""}`;
 
 /** What the report did to the company's guidance: revenue and EPS, each by its leading change; every change on hover. */
 function GuidanceCell({ rows, ticker, readTo, reported }: { rows: DeskGuidanceChange[]; ticker: string; readTo: string; reported: string | null }) {
   if (!rows.length && reported && reported >= readTo) return <span className="desk-muted" title={`The guidance file reads releases to ${fmtDate(readTo, "medium")}; a release from that day on may come with its next nightly build`}>not read yet</span>;
   if (!rows.length) return <span className="desk-muted" title="No new guidance figures dated to this report: none given, or the same as before">—</span>;
   const lines = (["revenue", "eps"] as const).map((metric) => leading(rows.filter((row) => row.metric === metric))).filter((row): row is DeskGuidanceChange => row !== null);
+  if (!lines.length) return <span className="desk-muted" title={rows.map(changeLine).join("\n")}>other measures</span>;
   return (
     <span title={rows.map(changeLine).join("\n")}>
       {lines.map((row) => {

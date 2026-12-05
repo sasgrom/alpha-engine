@@ -1,0 +1,59 @@
+/**
+ * Guidance across companies for the Guidance page: the registry companies' file (worker/.runs/desk-company) and the
+ * file of the Russell 1000 companies outside the S&P 500 (worker/.runs/desk-company-r1000), read as one. The S&P 500 and
+ * the Russell 1000 are a filter on the page, not two records. The habit of all companies is recomputed from both
+ * files' differences; a file built before it carried them leaves the habit to the registry file alone.
+ */
+import type { DeskGuidanceMarket } from "@contracts/desk-company";
+import { guidanceHabitOf } from "../../worker/lib/desk-company";
+import { deskCompanyRussellRoot, readDeskCompanyFile } from "./desk-company-files";
+
+export function joinGuidanceMarkets(files: Array<DeskGuidanceMarket | null>): DeskGuidanceMarket | null {
+  const present = files.filter((file): file is DeskGuidanceMarket => file !== null);
+  if (present.length < 2) return present[0] ?? null;
+  const [main, ...rest] = present;
+  // a company is taken from the first file that lists it
+  const seen = new Set([...main.changes.map((row) => row.cik), ...main.records.map((row) => row.cik)]);
+  const changes = [...main.changes];
+  const records = [...main.records];
+  for (const file of rest) {
+    changes.push(...file.changes.filter((row) => !seen.has(row.cik)));
+    records.push(...file.records.filter((row) => !seen.has(row.cik)));
+    for (const row of [...file.changes, ...file.records]) seen.add(row.cik);
+  }
+  changes.sort((a, b) => b.issued.localeCompare(a.issued) || a.ticker.localeCompare(b.ticker) || b.periodEnd.localeCompare(a.periodEnd) || a.metric.localeCompare(b.metric) || a.kind.localeCompare(b.kind) || a.basis.localeCompare(b.basis));
+  records.sort((a, b) => a.ticker.localeCompare(b.ticker) || a.metric.localeCompare(b.metric));
+  const allMisses = present.every((file) => file.misses);
+  // the differences of a company the registry file already lists are not counted twice
+  const taken = new Set<number>();
+  const misses = allMisses ? { revenue: [] as Array<[number, number]>, eps: [] as Array<[number, number]> } : undefined;
+  if (misses) {
+    for (const file of present) {
+      const own = new Set([...file.misses!.revenue, ...file.misses!.eps].map(([cik]) => cik));
+      for (const metric of ["revenue", "eps"] as const) misses[metric].push(...file.misses![metric].filter(([cik]) => !taken.has(cik)));
+      for (const cik of own) taken.add(cik);
+    }
+  }
+  const standards = [...new Set(present.map((file) => file.standard))];
+  return {
+    ...main,
+    standard: standards.join(" and "),
+    asOf: present.map((file) => file.asOf).reduce((latest, day) => (day > latest ? day : latest)),
+    companies: present.reduce((sum, file) => sum + file.companies, 0),
+    changes,
+    records,
+    habit: misses ? { revenue: guidanceHabitOf(misses.revenue.map(([, miss]) => miss)), eps: guidanceHabitOf(misses.eps.map(([, miss]) => miss)) } : main.habit,
+    ...(misses ? { misses } : {}),
+  };
+}
+
+let last: { inputs: Array<DeskGuidanceMarket | null>; value: DeskGuidanceMarket | null } | null = null;
+
+/** Both files, joined once per pair of parsed files (the reader caches each file by its modification time). */
+export function guidanceMarket(): DeskGuidanceMarket | null {
+  const inputs = [readDeskCompanyFile<DeskGuidanceMarket>("guidance-market.json"), readDeskCompanyFile<DeskGuidanceMarket>("guidance-market.json", deskCompanyRussellRoot())];
+  if (last && last.inputs.length === inputs.length && last.inputs.every((file, index) => file === inputs[index])) return last.value;
+  const value = joinGuidanceMarkets(inputs);
+  last = { inputs, value };
+  return value;
+}

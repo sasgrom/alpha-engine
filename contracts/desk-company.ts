@@ -129,7 +129,32 @@ export interface DeskCompanyIndex {
   companies: Array<{ cik: number; ticker: string; quarters: number; lastQuarter: string | null; rows: number; guidancePeriods: number; actions: boolean; holders: boolean; insiderTrades: number; filings: number }>;
 }
 
-/** One statement of guidance for a period, as a release gave it; amounts in dollars (or dollars per share). */
+/**
+ * The measures of the guidance view. Revenue and earnings per share are compared with the reported figures; the others
+ * are shown as guided. A measure is written in dollars, dollars a share, or as a share ("share": 0.25 = 25%; margins,
+ * the tax rate and revenue growth).
+ */
+export type DeskGuidanceMetric =
+  | "revenue" | "eps" | "revenue_growth" | "gross_margin" | "operating_margin" | "operating_income" | "operating_expenses"
+  | "net_income" | "ebitda" | "tax_rate" | "operating_cash_flow" | "free_cash_flow" | "capex";
+
+export const DESK_GUIDANCE_METRICS: Record<DeskGuidanceMetric, { label: string; unit: "usd" | "usd_per_share" | "share"; basis: boolean }> = {
+  revenue: { label: "Revenue", unit: "usd", basis: false },
+  eps: { label: "EPS", unit: "usd_per_share", basis: true },
+  revenue_growth: { label: "Revenue growth", unit: "share", basis: true },
+  gross_margin: { label: "Gross margin", unit: "share", basis: true },
+  operating_margin: { label: "Operating margin", unit: "share", basis: true },
+  operating_income: { label: "Operating income", unit: "usd", basis: true },
+  operating_expenses: { label: "Operating expenses", unit: "usd", basis: true },
+  net_income: { label: "Net income", unit: "usd", basis: true },
+  ebitda: { label: "EBITDA", unit: "usd", basis: false },
+  tax_rate: { label: "Tax rate", unit: "share", basis: true },
+  operating_cash_flow: { label: "Operating cash flow", unit: "usd", basis: false },
+  free_cash_flow: { label: "Free cash flow", unit: "usd", basis: false },
+  capex: { label: "Capital spending", unit: "usd", basis: false },
+};
+
+/** One statement of guidance for a period, as a release gave it; amounts in dollars (or dollars per share, or a share). */
 export interface DeskGuidanceUpdate {
   /** First session the release could be acted on. */
   issued: string;
@@ -144,11 +169,13 @@ export interface DeskGuidanceUpdate {
   readers?: string[];
 }
 
-export type DeskGuidanceNote = "not_reported_yet" | "adjusted_basis" | "not_in_standard" | "other_meaning";
+/** not_compared: a measure other than revenue and earnings per share, shown as guided. */
+export type DeskGuidanceNote = "not_reported_yet" | "adjusted_basis" | "not_in_standard" | "other_meaning" | "not_compared";
 
 /** What a company said about one period and one measure, release after release, and what it then reported. */
 export interface DeskGuidancePeriod {
-  metric: "revenue" | "eps";
+  metric: DeskGuidanceMetric;
+  /** "unclear" also for the measures whose basis label is noise (revenue, EBITDA, cash flows, capital spending): one series. */
   basis: "gaap" | "non_gaap" | "unclear";
   kind: "Q" | "FY";
   /** Fiscal period end, YYYY-MM-DD (the company's own quarter end where the standard fundamentals have it). */
@@ -186,7 +213,7 @@ export interface DeskCompanyGuidance {
 export interface DeskGuidanceChange {
   cik: number;
   ticker: string;
-  metric: "revenue" | "eps";
+  metric: DeskGuidanceMetric;
   basis: "gaap" | "non_gaap" | "unclear";
   kind: "Q" | "FY";
   periodEnd: string;
@@ -198,7 +225,10 @@ export interface DeskGuidanceChange {
   what: "first" | "raised" | "cut" | "range";
   before: { low: number | null; high: number | null; mid: number } | null;
   now: { low: number | null; high: number | null; mid: number };
-  /** (now.mid - before.mid) / |before.mid|; null for a first statement. */
+  /**
+   * (now.mid - before.mid) / |before.mid|; for a measure written as a share (margins, the tax rate, revenue growth) the
+   * difference now.mid - before.mid in points (0.01 = one point). Null for a first statement.
+   */
   change: number | null;
   /** The release's own words for the figure, where the statement behind it is known. */
   quote: string | null;
@@ -233,6 +263,8 @@ export interface DeskGuidanceMarket {
   records: DeskGuidanceRecord[];
   /** All companies together, periods ending in the three years to `asOf`. */
   habit: Record<"revenue" | "eps", { compared: number; above: number; median: number | null }>;
+  /** The differences behind `habit`, [cik, (reported - midpoint) / |midpoint| rounded to 1e-4], so a page can read them for any list of companies. */
+  misses?: Record<"revenue" | "eps", Array<[number, number]>>;
 }
 
 /**

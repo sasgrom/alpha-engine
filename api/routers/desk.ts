@@ -22,7 +22,7 @@
  */
 import { z } from "zod";
 import { readDeskOptionChain } from "../services/desk-option-chain";
-import type { DeskCompanyActions, DeskCompanyEarningsHistory, DeskCompanyEarningsMoves, DeskCompanyFilings, DeskCompanyGuidance, DeskCompanyHolders, DeskCompanyInsiders, DeskCompanyStatements, DeskEarningsMovesMarket, DeskEarningsSeasons, DeskGuidanceMarket, DeskInsiderMarket, DeskOptionHistory, DeskOptionMarket, DeskScreen } from "@contracts/desk-company";
+import type { DeskCompanyActions, DeskCompanyEarningsHistory, DeskCompanyEarningsMoves, DeskCompanyFilings, DeskCompanyGuidance, DeskCompanyHolders, DeskCompanyInsiders, DeskCompanyStatements, DeskEarningsMovesMarket, DeskEarningsSeasons, DeskInsiderMarket, DeskOptionHistory, DeskOptionMarket, DeskScreen } from "@contracts/desk-company";
 import type { EngineFlowCompany, EngineFlowIndex } from "@contracts/engine-flow";
 import type { FlowActivistsFile, FlowInsidersFile, FlowPoliticiansFile, FlowTradingCompany, FlowTradingFile, FundAccumulationFile, FundFlowsCompany, FundFlowsFund, FundFlowsOverview } from "@contracts/fund-flows";
 import { operationsHealth } from "../../worker/lib/operations-health";
@@ -38,6 +38,7 @@ import { intradayForCompany, readIntradayMarketReport } from "../services/intrad
 import { readEngineFlowFile } from "../services/engine-flow-files";
 import { readFundFlowsFile } from "../services/fund-flows-files";
 import { shortInterestMarket } from "../services/desk-short-interest-market";
+import { guidanceMarket } from "../services/desk-guidance-market";
 import { deskOutlookCompanies, readDeskOutlook } from "../services/desk-outlook-files";
 import { readCandidatesCompany, readCandidatesSummary } from "../services/desk-candidates";
 
@@ -98,7 +99,7 @@ export const deskRouter = createRouter({
   optionMarket: authedQuery.query(({ ctx }) =>
     ctx.user.role === "admin" || ctx.reviewerAccess?.acceptedAt ? readDeskCompanyFile<DeskOptionMarket>("option-market.json") : null),
   guidanceMarket: authedQuery.query(({ ctx }) =>
-    ctx.user.role === "admin" || ctx.reviewerAccess?.acceptedAt ? readDeskCompanyFile<DeskGuidanceMarket>("guidance-market.json") : null),
+    ctx.user.role === "admin" || ctx.reviewerAccess?.acceptedAt ? guidanceMarket() : null),
   // each report's first move against what its options priced on the eve (scripts/build-earnings-moves.mts): option
   // data, so for the owner and NDA-accepted reviewers
   earningsMoves: authedQuery.query(({ ctx }) =>

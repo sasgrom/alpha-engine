@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { DeskCompanyGuidance, DeskGuidancePeriod, DeskGuidanceUpdate } from "../../contracts/desk-company";
-import { buildDeskGuidanceMarket } from "./desk-company";
+import { buildDeskGuidanceMarket, guidanceHabitOf } from "./desk-company";
 
 const update = (issued: string, low: number | null, high: number | null, mid: number, quote?: string): DeskGuidanceUpdate => ({ issued, low, high, mid, ...(quote ? { quote } : {}) });
 const period = (over: Partial<DeskGuidancePeriod>): DeskGuidancePeriod => ({
@@ -73,6 +73,23 @@ describe("guidance across companies", () => {
     expect(market.records).toEqual([{ cik: 5, ticker: "BEAT", metric: "revenue", compared: 5, above: 4, median: 0.03 }]);
     // the period of 2021 is older than three years: four revenue periods, three above
     expect(market.habit).toEqual({ revenue: { compared: 4, above: 3, median: 0.025 }, eps: { compared: 3, above: 1, median: -0.02 } });
+    expect(market.misses).toEqual({ revenue: [[5, 0.04], [5, 0.02], [5, -0.01], [5, 0.03]], eps: [[6, -0.02], [6, -0.04], [6, 0.06]] });
+    expect(guidanceHabitOf([...market.misses!.revenue, ...market.misses!.eps].map(([, miss]) => miss))).toEqual({ compared: 7, above: 4, median: 0.02 });
     expect(buildDeskGuidanceMarket({ standard: "v-test", builtAt: "", companies: [{ guidance: guidance(7, "NONE", []) }] })).toBeNull();
+  });
+
+  it("measures a change of a margin, a rate or growth in points, and keeps those measures out of the record", () => {
+    const market = buildDeskGuidanceMarket({
+      standard: "v-test", builtAt: "",
+      companies: [{
+        guidance: guidance(5, "MRGN", [
+          period({ metric: "gross_margin", basis: "non_gaap", note: "not_compared", updates: [update("2026-07-30", 0.45, 0.46, 0.455), update("2026-10-30", 0.46, 0.47, 0.465)] }),
+          period({ metric: "capex", note: "not_compared", updates: [update("2026-07-30", null, null, 2e9), update("2026-10-30", null, null, 2.5e9)] }),
+        ]),
+      }],
+    })!;
+    expect(market.changes.filter((change) => change.what !== "first").map((change) => [change.metric, change.what, change.change])).toEqual([["capex", "raised", 0.25], ["gross_margin", "raised", 0.01]]);
+    expect(market.records).toEqual([]);
+    expect(market.habit.revenue.compared).toBe(0);
   });
 });

@@ -16,7 +16,7 @@ import {
   type DeskCompanyStatements, type DeskScreenCompany,
   type DeskGuidanceChange, type DeskGuidanceMarket, type DeskGuidanceRecord,
   type DeskInsiderCompanyNet, type DeskInsiderMarket, type DeskInsiderPerson, type DeskInsiderPersonCompany, type DeskInsiderMarketTrade, type DeskInsiderWindow,
-  type DeskGuidancePeriod, type DeskGuidanceUpdate,
+  DESK_GUIDANCE_METRICS, type DeskGuidanceMetric, type DeskGuidancePeriod, type DeskGuidanceUpdate,
   type DeskStatementCell, type DeskStatementKind, type DeskStatementName, type DeskStatementQuarter, type DeskStatementRow, type DeskStatementSum,
   type DeskStatementSumRow, type DeskStatementYear,
 } from "../../contracts/desk-company";
@@ -422,7 +422,18 @@ export interface GuidanceStatementRow {
   readers?: string[] | null;
 }
 
-const GUIDANCE_SCALE: Record<string, number> = { usd_millions: 1e6, usd_billions: 1e9, usd_per_share: 1 };
+const GUIDANCE_SCALE: Record<string, number> = { usd_millions: 1e6, usd_billions: 1e9, usd_per_share: 1, percent: 0.01 };
+/** The standard's units each kind of measure is read in: amounts in millions or billions, per-share figures, shares in percent (basis points are changes, not levels). */
+const GUIDANCE_UNITS: Record<"usd" | "usd_per_share" | "share", ReadonlySet<string>> = {
+  usd: new Set(["usd_millions", "usd_billions"]),
+  usd_per_share: new Set(["usd_per_share"]),
+  share: new Set(["percent"]),
+};
+const isGuidanceMetric = (metric: string): metric is DeskGuidanceMetric => Object.hasOwn(DESK_GUIDANCE_METRICS, metric);
+/** Measures compared with the reported figure; the others are shown as guided. */
+const COMPARED = new Set<DeskGuidanceMetric>(["revenue", "eps"]);
+/** Two statements of one release for one period that are more than a point apart are two things (a measure written as a share). */
+const AMBIGUOUS_POINTS = 0.01;
 // local_only (g3): a statement only the GPU reader found in a release the release reading also read
 const NOT_GUIDANCE = new Set(["metric_conflict", "metric_unconfirmed", "unit_mismatch", "low_above_high", "local_only"]);
 /** Rows of one release for one period that differ by more than this are two different things, not one statement. */
@@ -470,16 +481,19 @@ export function buildDeskCompanyGuidance(params: {
     }
     return best;
   };
-  const groups = new Map<string, { metric: "revenue" | "eps"; basis: DeskGuidancePeriod["basis"]; kind: "Q" | "FY"; periodEnd: string; byRelease: Map<string, GuidanceStatementRow[]> }>();
+  const groups = new Map<string, { metric: DeskGuidanceMetric; basis: DeskGuidancePeriod["basis"]; kind: "Q" | "FY"; periodEnd: string; byRelease: Map<string, GuidanceStatementRow[]> }>();
   for (const row of params.rows) {
     if (!isGuidanceRow(row) || !row.periodEnd || !row.availableFrom || !(row.unit in GUIDANCE_SCALE)) continue;
-    if ((row.metric !== "revenue" && row.metric !== "eps") || (row.periodKind !== "Q" && row.periodKind !== "FY")) continue;
-    if ((row.metric === "eps") !== (row.unit === "usd_per_share") || !Number.isFinite(row.mid) || row.mid === 0) continue;
+    if (!isGuidanceMetric(row.metric) || (row.periodKind !== "Q" && row.periodKind !== "FY")) continue;
+    const measure = DESK_GUIDANCE_METRICS[row.metric];
+    // a zero is a figure only for growth ("flat"); a zero amount, per-share figure, margin or rate is a misreading
+    if (!GUIDANCE_UNITS[measure.unit].has(row.unit) || !Number.isFinite(row.mid) || (row.mid === 0 && row.metric !== "revenue_growth")) continue;
     const periodEnd = quarterAt(row.periodEnd)?.q.end ?? row.periodEnd;
     if (periodEnd < cutoff) continue;
-    // The basis matters for earnings per share (GAAP against adjusted). For revenue the label is noise: the same
-    // series comes out as GAAP, adjusted or unlabelled from one release to the next, so revenue is one series.
-    const basis = row.metric === "revenue" ? "unclear" : row.basis === "gaap" || row.basis === "non_gaap" ? row.basis : "unclear";
+    // The basis matters for earnings per share, margins, income, expenses and the tax rate (GAAP against adjusted) and
+    // for growth (reported against organic). For revenue, EBITDA, cash flows and capital spending the label is noise:
+    // the same series comes out as GAAP, adjusted or unlabelled from one release to the next, so each is one series.
+    const basis = !measure.basis ? "unclear" : row.basis === "gaap" || row.basis === "non_gaap" ? row.basis : "unclear";
     const key = `${row.metric}|${basis}|${row.periodKind}|${periodEnd}`;
     const group = groups.get(key) ?? { metric: row.metric, basis, kind: row.periodKind, periodEnd, byRelease: new Map() };
     groups.set(key, group);
@@ -493,7 +507,7 @@ export function buildDeskCompanyGuidance(params: {
     for (const [release, rows] of [...group.byRelease].sort((a, b) => a[0].localeCompare(b[0]))) {
       const mids = rows.map((row) => row.mid * GUIDANCE_SCALE[row.unit]);
       const lowest = Math.min(...mids), highest = Math.max(...mids);
-      if ((highest - lowest) / Math.abs(lowest) > AMBIGUOUS) continue;
+      if (DESK_GUIDANCE_METRICS[group.metric].unit === "share" ? highest - lowest > AMBIGUOUS_POINTS + 1e-9 : (highest - lowest) / Math.abs(lowest) > AMBIGUOUS) continue;
       const sorted = [...mids].sort((a, b) => a - b);
       const mid = sorted.length % 2 ? sorted[(sorted.length - 1) / 2] : (sorted[sorted.length / 2 - 1] + sorted[sorted.length / 2]) / 2;
       // The range belongs to the statement the midpoint is from: a release that says "at least $9.50, up from at
@@ -525,7 +539,8 @@ export function buildDeskCompanyGuidance(params: {
     const printed = group.metric === "eps" && group.basis === "non_gaap"
       ? (params.adjusted ?? []).find((item) => item.kind === group.kind && daysApart(item.periodEnd, group.periodEnd) <= 10 && item.released > updates.at(-1)!.issued) ?? null
       : null;
-    if (printed) actual = { value: printed.value, filed: printed.released, how: "release" };
+    if (!COMPARED.has(group.metric)) note = "not_compared";
+    else if (printed) actual = { value: printed.value, filed: printed.released, how: "release" };
     else if (!reportedOwn) note = lastOwn !== null && group.periodEnd > lastOwn ? "not_reported_yet" : "not_in_standard";
     else if (group.metric === "eps" && group.basis !== "gaap") note = group.basis === "non_gaap" ? "adjusted_basis" : "not_in_standard";
     else if (group.kind === "Q") {
@@ -584,20 +599,22 @@ export function buildDeskGuidanceMarket(params: {
   const since = back(params.days ?? 365), threeYears = back(3 * 365.25);
   const changes: DeskGuidanceChange[] = [];
   const records: DeskGuidanceRecord[] = [];
-  const all: Record<"revenue" | "eps", number[]> = { revenue: [], eps: [] };
+  const all: Record<"revenue" | "eps", Array<[number, number]>> = { revenue: [], eps: [] };
   const rounded = (value: number) => Math.round(value * 1e4) / 1e4;
   for (const { guidance } of guided) {
     const misses: Record<"revenue" | "eps", number[]> = { revenue: [], eps: [] };
     for (const period of guidance.periods) {
       const miss = guidanceMiss(period);
-      if (miss !== null) {
+      if (miss !== null && (period.metric === "revenue" || period.metric === "eps")) {
         misses[period.metric].push(miss);
-        if (period.periodEnd > threeYears) all[period.metric].push(miss);
+        if (period.periodEnd > threeYears) all[period.metric].push([guidance.cik, rounded(miss)]);
       }
+      // a measure written as a share changes by points; the others by their own size
+      const share = DESK_GUIDANCE_METRICS[period.metric].unit === "share";
       period.updates.forEach((now, index) => {
         if (now.issued <= since) return;
         const before = index ? period.updates[index - 1] : null;
-        const change = before && before.mid !== 0 ? (now.mid - before.mid) / Math.abs(before.mid) : null;
+        const change = !before ? null : share ? now.mid - before.mid : before.mid !== 0 ? (now.mid - before.mid) / Math.abs(before.mid) : null;
         changes.push({
           cik: guidance.cik, ticker: guidance.ticker, metric: period.metric, basis: period.basis, kind: period.kind, periodEnd: period.periodEnd, fy: period.fy, fq: period.fq,
           issued: now.issued, what: !before ? "first" : now.mid > before.mid ? "raised" : now.mid < before.mid ? "cut" : "range",
@@ -612,11 +629,16 @@ export function buildDeskGuidanceMarket(params: {
   }
   changes.sort((a, b) => b.issued.localeCompare(a.issued) || a.ticker.localeCompare(b.ticker) || b.periodEnd.localeCompare(a.periodEnd) || a.metric.localeCompare(b.metric) || a.kind.localeCompare(b.kind) || a.basis.localeCompare(b.basis));
   records.sort((a, b) => a.ticker.localeCompare(b.ticker) || a.metric.localeCompare(b.metric));
-  const habit = (metric: "revenue" | "eps") => { const mid = medianOrNull(all[metric]); return { compared: all[metric].length, above: all[metric].filter((miss) => miss > 0).length, median: mid === null ? null : rounded(mid) }; };
   return {
     schemaVersion: DESK_COMPANY_SCHEMA_VERSION, guidanceVersion: guided[0].guidance.guidanceVersion, standard: params.standard, asOf, builtAt: params.builtAt,
-    companies: guided.length, changes, records, habit: { revenue: habit("revenue"), eps: habit("eps") },
+    companies: guided.length, changes, records, habit: { revenue: guidanceHabitOf(all.revenue.map(([, miss]) => miss)), eps: guidanceHabitOf(all.eps.map(([, miss]) => miss)) }, misses: all,
   };
+}
+
+/** The habit of a list of differences against the guided midpoint (rounded to 1e-4): how many, how many above, the median. */
+export function guidanceHabitOf(misses: number[]): DeskGuidanceMarket["habit"]["revenue"] {
+  const mid = medianOrNull(misses);
+  return { compared: misses.length, above: misses.filter((miss) => miss > 0).length, median: mid === null ? null : Math.round(mid * 1e4) / 1e4 };
 }
 
 // --- splits and dividends --------------------------------------------------------------------------------------------

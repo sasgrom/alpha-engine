@@ -137,6 +137,37 @@ describe("desk company guidance", () => {
     expect(build([row({ timing: "reported" }), row({ unit: "percent" }), row({ mid: 133 }), row({ mid: 190, low: 180, high: 200 })]).periods).toEqual([]);
   });
 
+  it("shows the other measures as guided: amounts in dollars, margins and rates as shares, by basis where it matters", () => {
+    const year = { periodKind: "FY", periodEnd: "2026-12-31" };
+    const periods = build([
+      // capital spending is one series whatever the label, read in billions or millions
+      row({ ...year, metric: "capex", basis: "gaap", unit: "usd_billions", low: 1.3, high: 1.5, mid: 1.4 }),
+      row({ ...year, metric: "capex", basis: "non_gaap", unit: "usd_millions", availableFrom: "2026-05-02", acceptedEt: "2026-05-01T16:05:00", low: 1500, high: 1600, mid: 1550 }),
+      // a margin in percent: the GAAP and the adjusted margin are two series
+      row({ ...year, metric: "operating_margin", basis: "gaap", unit: "percent", low: 14.85, high: 15.45, mid: 15.15 }),
+      row({ ...year, metric: "operating_margin", basis: "non_gaap", unit: "percent", low: 17, high: 18, mid: 17.5 }),
+      // basis points are a change, not a level; a zero margin is a misreading; flat growth is a figure
+      row({ ...year, metric: "gross_margin", basis: "gaap", unit: "basis_points", low: -40, high: -30, mid: -35 }),
+      row({ ...year, metric: "gross_margin", basis: "non_gaap", unit: "percent", low: null, high: null, mid: 0 }),
+      row({ ...year, metric: "revenue_growth", basis: "gaap", unit: "percent", low: null, high: null, mid: 0 }),
+      // a tax rate stated twice in one release more than a point apart is two things: neither is kept
+      row({ ...year, metric: "tax_rate", basis: "gaap", unit: "percent", low: null, high: null, mid: 21 }),
+      row({ ...year, metric: "tax_rate", basis: "gaap", unit: "percent", low: null, high: null, mid: 24 }),
+      // measures outside the view stay out
+      row({ ...year, metric: "shares", basis: "unclear", unit: "count", mid: 1000 }),
+    ]).periods;
+    expect(periods.map((period) => [period.metric, period.basis])).toEqual([
+      ["capex", "unclear"], ["operating_margin", "gaap"], ["operating_margin", "non_gaap"], ["revenue_growth", "gaap"],
+    ]);
+    const [capex, gaap, adjusted, growth] = periods;
+    expect(capex.updates.map((update) => [update.issued, update.mid])).toEqual([["2026-02-11", 1.4e9], ["2026-05-02", 1.55e9]]);
+    expect([gaap.updates[0].low, gaap.updates[0].high, gaap.updates[0].mid].map((value) => Math.round(value! * 1e6) / 1e6)).toEqual([0.1485, 0.1545, 0.1515]);
+    expect(adjusted.updates[0].mid).toBeCloseTo(0.175, 12);
+    expect(growth.updates[0].mid).toBe(0);
+    // only revenue and earnings per share are compared with the reported figure
+    expect(periods.every((period) => period.actual === null && period.note === "not_compared")).toBe(true);
+  });
+
   it("keeps who found each figure: the readers of the statements that give it", () => {
     const [both] = build([row({ readers: ["local", "haiku"] }), row({ readers: ["haiku"], quote: "Revenue of $130 to $136 million" })]).periods;
     expect(both.updates[0].readers).toEqual(["haiku", "local"]);

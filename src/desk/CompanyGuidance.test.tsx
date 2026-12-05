@@ -71,6 +71,24 @@ describe("desk company guidance, splits and dividends", () => {
     expect(read[3].textContent).toBe("+8.0% · above the range");
   });
 
+  it("shows the other measures the company guided as guided, one at a time", async () => {
+    desk = await mountDesk("admin", "/desk/company/AAPL", "Guidance and what was reported");
+    await waitUntil(() => desk!.host.textContent?.includes("guidance standard g1.2.20261122") ?? false);
+    click(desk, "Other measures");
+    const select = desk.host.querySelector("select[aria-label='Other measure']") as HTMLSelectElement;
+    expect([...select.options].map((option) => option.textContent)).toEqual(["Gross margin · 1 period", "Tax rate · 1 period"]);
+    const table = tableWith(desk, "First given");
+    // no reported figure is looked up for them: two columns fewer
+    expect([...table.querySelectorAll("thead th")].map((th) => th.textContent)).toEqual(["Period", "Guided", "First given"]);
+    expect([...rowOf(table, "Quarter to Dec 26, 2026").querySelectorAll("th, td")].map((cell) => cell.textContent)).toEqual(["Quarter to Dec 26, 2026 · GAAP", "47.0% to 48.0%", "Oct 30, 2026"]);
+    act(() => {
+      select.value = "tax_rate";
+      select.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+    expect(rowOf(tableWith(desk, "First given"), "Quarter to Dec 26, 2026").textContent).toContain("about 17.5%");
+    expect(rowOf(tableWith(desk, "First given"), "Quarter to Dec 26, 2026").textContent).toContain("basis not stated");
+  });
+
   it("shows splits and dividends from the standard prices", async () => {
     desk = await mountDesk("admin", "/desk/company/AAPL", "Splits and dividends");
     await waitUntil(() => desk!.host.textContent?.includes("Dividends, last 12 months") ?? false);

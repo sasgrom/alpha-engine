@@ -247,6 +247,9 @@ const COMPANY_GUIDANCE = {
     { metric: "revenue", basis: "unclear", kind: "FY", periodEnd: "2025-09-27", fy: 2025, fq: null, updates: [{ issued: "2025-01-30", low: null, high: null, mid: 400e9 }, { issued: "2025-07-31", low: null, high: null, mid: 410e9, accession: "0000320193-25-000070", quote: "We now expect revenue of about $410 billion for the year" }], reaffirmed: 1, actual: { value: 405e9, filed: "2025-10-31", how: "four_quarters" }, note: null },
     { metric: "eps", basis: "non_gaap", kind: "Q", periodEnd: "2026-09-26", fy: 2026, fq: 4, updates: [{ issued: "2026-07-31", low: 1.7, high: 1.8, mid: 1.75 }], reaffirmed: 0, actual: null, note: "adjusted_basis" },
     { metric: "eps", basis: "non_gaap", kind: "Q", periodEnd: "2026-06-27", fy: 2026, fq: 3, updates: [{ issued: "2026-05-01", low: 1.45, high: 1.55, mid: 1.5 }], reaffirmed: 0, actual: { value: 1.62, filed: "2026-07-31", how: "release" }, note: null },
+    // other measures are shown as guided
+    { metric: "gross_margin", basis: "gaap", kind: "Q", periodEnd: "2026-12-26", fy: null, fq: null, updates: [{ issued: "2026-10-30", low: 0.47, high: 0.48, mid: 0.475, quote: "gross margin to be between 47 and 48 percent" }], reaffirmed: 0, actual: null, note: "not_compared" },
+    { metric: "tax_rate", basis: "unclear", kind: "Q", periodEnd: "2026-12-26", fy: null, fq: null, updates: [{ issued: "2026-10-30", low: null, high: null, mid: 0.175 }], reaffirmed: 0, actual: null, note: "not_compared" },
   ],
 };
 const COMPANY_ACTIONS = {
@@ -295,6 +298,9 @@ const GUIDANCE_MARKET = {
     { ...GUIDANCE_CHANGE, cik: 789019, ticker: "MSFT", issued: "2026-10-28", before: { low: null, high: null, mid: 25e6 }, now: { low: null, high: null, mid: 6.661e9 }, change: 265.44, quote: "reducing our full year revenue guidance at the midpoint to $6.661 billion", accession: null },
     { ...GUIDANCE_CHANGE, cik: 789019, ticker: "MSFT", metric: "eps", basis: "gaap", kind: "Q", periodEnd: "2026-12-31", fq: 2, issued: "2026-10-28", what: "first", before: null, now: { low: 3.1, high: 3.2, mid: 3.15 }, change: null, quote: "second-quarter diluted EPS of $3.10 to $3.20", accession: null },
     { ...GUIDANCE_CHANGE, issued: "2026-05-02", before: { low: 390e9, high: 400e9, mid: 395e9 }, now: { low: 400e9, high: 410e9, mid: 405e9 }, change: 0.0253, quote: "revenue of $400 billion to $410 billion" },
+    // the other measures: a margin in points, and a Russell company's capital spending
+    { ...GUIDANCE_CHANGE, metric: "gross_margin", basis: "non_gaap", issued: "2026-11-03", before: { low: 0.46, high: 0.47, mid: 0.465 }, now: { low: 0.47, high: 0.48, mid: 0.475 }, change: 0.01, quote: "gross margin of 47% to 48%", accession: null },
+    { ...GUIDANCE_CHANGE, cik: 1090425, ticker: "LAMR", metric: "capex", issued: "2026-11-02", before: { low: null, high: null, mid: 1.1e9 }, now: { low: null, high: null, mid: 1.2e9 }, change: 0.0909, quote: "capital expenditures of about $1.2 billion", accession: null },
   ],
   records: [
     { cik: 320193, ticker: "AAPL", metric: "revenue", compared: 16, above: 14, median: 0.021 },
