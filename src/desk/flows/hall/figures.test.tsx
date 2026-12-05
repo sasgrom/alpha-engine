@@ -12,6 +12,15 @@ describe("who a fund is in the hall", () => {
     expect(leaderAt(1, "2026-06-30")).toBeNull();
   });
 
+  it("names no leader before the research's first recorded start", () => {
+    // BlackRock's leader is recorded from July 2020; the books' quarters reach back to 2013
+    expect(leaderAt(2012383, "2020-09-30")?.name).toBe("Larry Fink");
+    expect(leaderAt(2012383, "2019-12-31")).toBeNull();
+    // Franklin's chief executive since February 2020 stands in the March 2020 quarter
+    expect(leaderAt(38777, "2020-03-31")?.name).toBe("Jenny Johnson");
+    expect(leaderAt(38777, "2019-12-31")).toBeNull();
+  });
+
   it("dresses a fund by where its money stands and draws a mannequin when no source names the leader's gender", () => {
     expect(outfitFor("Information Technology")).toBe("tech");
     expect(outfitFor("Financials")).toBe("suit");

@@ -3731,3 +3731,37 @@ done.
     spin-off out of its earlier closes without listing it: 18.00 at 2024-09-30 against 60.50 filed).
 - Gates at this commit: `npm run check` clean, 370 files / 2,208 tests passed, build complete, `git diff --check`
   clean.
+
+## 437. Claude: 13F history from 2013, BlackRock's earlier filers, k16.10 on the desk (2026-12-05)
+
+- 13F history fetch since 2013-03-31 (`fetch/20261205T154101Z`, 15:41–22:13Z): 358/358 funds, 18,064 filings,
+  8,537 new tables, 240 without an XML table, 0 still failing (32 todo entries recovered in the second pass).
+  March 2013 stays thin: 25 of the tracked funds' 250 reports and amendments carry an XML table (earliest filed
+  2013-05-22); the desk and the flows leave out a quarter with under 60% of the usual reports.
+- BlackRock before 2017: BlackRock Inc.'s own report held only 16 small affiliates (~$70bn) to 2016-12; six
+  subsidiaries filed alone (1086364, 1006249, 1003283, 913414, 1305227, 1085635; fetched `fetch/20261205T224421Z`,
+  99 tables, 2013-06..2016-12, none after). Added to `FUND_FAMILIES[2012383]` (`worker/lib/fund-flows.ts`, test).
+  Symptom: the median share held rose 8.7 points in 2017-03 in the first k16.10 (`std-k16.10-attempt1`, kept).
+- Books rebuilt (code `c17beb39d6df`): 55 quarters 2013-03..2026-09, 17,923 filings, 1,195/1,204 companies matched
+  (6 on Yahoo's closes), manifest `d4c9dde5…d048147`. Flows rebuilt (code `797687000fa9`): 53 flow quarters
+  2013-09..2026-09, 350 funds, 1,191 companies; BlackRock continuous across 2016-12/2017-03 ($1.71tn → $1.81tn,
+  net +$12bn).
+- 13F standard k16.10 (`D:/research/alpha-engine/fund-books/std-k16.10`, lab `22eefc0`, 23:15Z, 12 GB heap): all
+  gates pass; 8,112,221 positions, 106,687 company quarters, 1,170 companies, 98.490% priced value within 2%,
+  unpriced 9.61% (670 companies on Yahoo's basis without a standard as-traded series), 0 latest-quarter
+  differences, 216 above-100% rows, 3,853 excluded denominators (193 under a million shares, 3,660 counts over 400
+  days old), 4 unresolved dates. Median share held 49.6% (2013-06) → 73.5% (2026-09); no jump left but State
+  Street's late 2022-09 report. Details and hashes: `docs/engine/STANDARD_13F.md` section 12.
+- Desk: `scripts/build-desk-company.mts` holders default → std-k16.10; S&P files rebuilt (holders for 499/500, 54
+  quarters) and Russell files (670/712; the other 42: 37 named only by SEC number, NIQ, DPC, INIO, JMKE, SITC).
+- Hall leaders (`src/desk/flows/hall/figures.ts` `leaderAt`): no leader before the research's first recorded start
+  (July 2020, Franklin's February 2020), instead of today's leader for 2013-2020; two tests.
+- Coverage measured from the SEC Form 13F data sets (16 snapshots on D: `fund-books/sec-13f-datasets`, units by
+  median filed price then each filer's history): tracked filers hold 67.2% of all 13F value at 2013-09, 72.0% at
+  2016-12, 74.5% at 2020-12, 80.1% at 2025-09, 81.3% at 2026-06. T. Rowe Price (80255, 1897612; up to $1.1tn) and
+  Amundi are not tracked at all; 52 untracked filers held $50bn+ at two year-ends or the latest.
+- Docs: STANDARD_13F section 12, manuals (EN/RU) and LLM_CONTEXT 13F rows, Flows and Company page notes.
+- Gates: `npm run check` clean, 370 files / 2,209 tests passed, build complete, `git diff --check` clean.
+- Next: fetch the 52 large untracked filers, check predecessor → successor links on their cover pages (TIAA-CREF and
+  Teachers Advisors → Nuveen; Janus Capital → Janus Henderson; Amundi Pioneer → Amundi; Raymond James subsidiaries →
+  Raymond James Financial; T. Rowe's two entities), rebuild books, flows and k16.11.

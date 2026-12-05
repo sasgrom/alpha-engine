@@ -34,7 +34,7 @@ describe("one manager across a change of reporting entity", () => {
   });
 
   it("reads BlackRock's earlier filer and Vanguard's 2026 entities as one fund each", () => {
-    expect([1364742, 2012383, 2100119, 933478, 102909, 1067983].map(familyOf)).toEqual([2012383, 2012383, 102909, 102909, 102909, 1067983]);
+    expect([1364742, 2012383, 913414, 1006249, 2100119, 933478, 102909, 1067983].map(familyOf)).toEqual([2012383, 2012383, 2012383, 2012383, 102909, 102909, 102909, 1067983]);
     // two Vanguard entities holding Apple in one quarter are one position of Vanguard
     const rows = familyHoldings([
       { fund: 2100119, company: 320193, shares: 900, value: 9000 },

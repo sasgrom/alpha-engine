@@ -27,11 +27,16 @@ export interface PositionFlow {
 /**
  * Managers that changed the entities they report under, by the CIK the desk shows them as: every member's books are
  * read as that fund's. BlackRock reported as BlackRock Inc. (1364742) to the second quarter of 2024 and as BlackRock,
- * Inc. (2012383) since. The Vanguard Group (102909) reported for itself and the affiliates its cover pages name as
- * other included managers to the fourth quarter of 2025; since 2026 seven Vanguard entities file for themselves.
+ * Inc. (2012383) since. To the fourth quarter of 2016 BlackRock Inc.'s own report held only 16 smaller affiliates
+ * (about $70bn), and six subsidiaries filed for themselves: BlackRock Advisors (1086364), BlackRock Fund Advisors
+ * (1006249), BlackRock Group (1003283), BlackRock Institutional Trust Company (913414), BlackRock Investment
+ * Management (1305227) and BlackRock Japan (1085635); from the first quarter of 2017 BlackRock Inc. filed one
+ * combination report for 39 managers ($1.82tn) and the six stopped. The Vanguard Group (102909) reported for itself
+ * and the affiliates its cover pages name as other included managers to the fourth quarter of 2025; since 2026 seven
+ * Vanguard entities file for themselves.
  */
 export const FUND_FAMILIES: Readonly<Record<number, readonly number[]>> = {
-  2012383: [1364742],
+  2012383: [1364742, 1086364, 1006249, 1003283, 913414, 1305227, 1085635],
   102909: [2100119, 2100121, 933478, 1811242, 1680208, 947529, 1550100],
 };
 const FAMILY_OF = new Map(Object.entries(FUND_FAMILIES).flatMap(([family, members]) => [[Number(family), Number(family)] as const, ...members.map((member) => [member, Number(family)] as const)]));

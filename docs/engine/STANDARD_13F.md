@@ -579,3 +579,107 @@ read k16.9 by default since 2026-12-05 (`--holders`).
 out above; the books hold them, and the Ownership card shows their latest quarter from the books. They need a share
 basis (the Yahoo corporate actions the desk now uses, checked against filed share counts) and share counts from the
 Russell standard fundamentals: task K40, not started.
+
+## 12. k16.10: the Russell companies and the history from 2013 (2026-12-05)
+
+**Why.** k16.9 held the S&P 500 standard's companies from late 2019. The Russell 1000 companies outside the S&P 500
+had no share of their stock held by the funds (task K40), and the funds' reports before mid-2020 had never been
+downloaded.
+
+**Inputs.**
+- The 13F history since 2013-03-31 was fetched for every tracked fund (`scripts/fetch-13f-cache.mts --all-cached
+  --since 2013-03-31`, run `fetch/20261205T154101Z`): 358 of 358 funds and 18,064 filings. It added 8,537 tables;
+  9,287 were already cached, 240 filings had no XML table and none failed.
+- BlackRock's separate filers. Until the fourth quarter of 2016 BlackRock Inc.'s own report held only 16 smaller
+  affiliates (about $70bn). Six subsidiaries filed for themselves: BlackRock Advisors (1086364), BlackRock Fund Advisors
+  (1006249), BlackRock Group (1003283), BlackRock Institutional Trust Company (913414), BlackRock Investment Management
+  (1305227) and BlackRock Japan (1085635). From the first quarter of 2017 BlackRock Inc. filed one combination report
+  for 39 managers ($1.82tn), and the six stopped. Their reports, 2013-06-30 to 2016-12-31, were fetched (run
+  `fetch/20261205T224421Z`: 105 filings, 99 tables). The main repository's `FUND_FAMILIES` reads them as BlackRock
+  (2012383).
+- **Fund books.** They were rebuilt with code `c17beb39d6df`:
+  - 17,923 filings in 55 quarters, 2013-03-31 to 2026-09-30.
+  - Securities are matched by price levels on a standard company's as-traded close (÷ its period factor), then on
+    Schwab history, then on Yahoo's chart closes with the distributions Yahoo lists among its splits undone. That last
+    step matched six companies: AD, CTVA, MSGK, NLOP, TXCP and VISN. 1,195 of 1,204 companies are matched.
+  - `manifest.json` SHA256 is `d4c9dde5250ec34187885a2d96f5c2163493d57c10205d8c296987af5d048147`.
+  - September (`quarters/2026-09-30.json`, `e3cfd209d4f6e110e134fb2eaea17820527f30df206b0f6ccf5ff280663e110d`) has
+    345 funds and 212,381 positions in 1,191 companies.
+- **Other inputs.**
+  - Standard prices `p1.20261129` and fundamentals v3.1 final, for the S&P 500.
+  - For the Russell companies: the Russell standard fundamentals (`r1-v3.3-20261205T132155Z`, v3.3 rules) and Yahoo's
+    corporate actions (`r1000-actions-2026-11-29T153721756Z`).
+
+**Code** (lab):
+- `12504a8`, the Russell 1000 companies outside the S&P 500 standard (K40):
+  - Their share basis comes from Yahoo's corporate actions. Each split is checked against the filed share counts, as
+    the desk checks it, and a contradicted split is a distribution.
+  - Their shares outstanding come from the Russell standard fundamentals; the 28 former S&P members on the price
+    build's events take their counts from there too.
+  - A company with neither is left out with its reason.
+- `1f1b38e`, two changes:
+  - The split check is the desk's shared `checkedYahooActions`, which reads every filed count.
+  - A share count of a quarter more than 400 days before the 13F quarter is left out with its reason (`build.json`
+    `inputs.shareCountMaxAgeDays`). These are multi-class companies that stopped tagging a total: BRK's last count is
+    2011's, PINS's 2019's.
+- `77aa8b0`: `--books` reads a trial fund-books folder.
+- `06d7e2d`: positions of companies without a standard price series are counted per company
+  (`unpriced-companies.json`), not as one outlier row each. A rehearsal over 2013-2026 had run out of memory holding
+  millions of them.
+- `22eefc0`, filing dates: a report the recent list's page index does not find is looked for in every other cached
+  page of the fund, with no request. The SEC renumbers its pages, so a page cached at another time holds another
+  range. This found 21 of the 25 undated reports of 2013-2020.
+- The build needs `NODE_OPTIONS=--max-old-space-size=12288`.
+
+**Build.** `std-k16.10` (lab `22eefc0`, generated 2026-12-05T23:15:43Z):
+- 17,923 filings, 8,112,221 positions and 106,687 company quarters (53,623 deadline and 53,064 plus_10 rows);
+- 1,170 companies over 55 quarters;
+- 6 EDGAR requests;
+- `build.json` SHA256 `cb4d8b810219dfbe706c11565d57d5d5e18810470d1d74fb867712d95dcff182`, `gates.json`
+  `3da2e5002618b9d7cb01a81931177f26a5c767ef5a7b088d28ff7c836ba546b4`, `company-quarters.jsonl`
+  `a9bb3dc1993c3c2404b01941a284dc9f7a5aad9bce042f2cc9f1a0c3accfd9d4`.
+- In the latest quarter, 1,026 of 1,169 companies have a share of the stock.
+- The Yahoo split checks: 99 agree, 1 contradicted, 1 differs, 18 unchecked.
+- 633 companies are on Yahoo's share basis and 596 have Russell standard share counts.
+- 29 securities of 25 companies are outside both standards (e.g. SPOT, NU) and are listed in `inputs.outOfScope`.
+
+**Gates (k16.10)**, all passed:
+- Cover totals agree with the manifest; ten random raw re-reads have zero mismatches.
+- Price levels: 98.490% of $1,137.79tn priced value is within 2%.
+- Unpriced value is 9.61% of all position value ($120.94tn): the 670 companies without a standard as-traded series
+  (`unpriced-companies.json`), almost all Russell companies on Yahoo's split basis.
+- Full-book corrections: zero differences across 1,168 companies at the latest quarter. The 1,168 point-in-time
+  differences are the ten funds whose September reports came after `knownAt` (2026-11-17).
+- Ownership: 216 above-100% rows with reasons. 3,853 denominators are excluded: 193 counts below one million shares
+  and 3,660 counts more than 400 days old.
+- Dates: four residual gaps, the same reports as k16.9 (three JPMorgan reports replaced by whole-report amendments,
+  one Goldman Sachs report). Absent fund periods: 1,118, of which 989 are late filings.
+
+**What changed.**
+- The median company's quarterly change in the share held has no jump at a filer's start. The largest moves are State
+  Street's report, filed one day late in 2022-09 (−4.8 and +6.0 points), as in k16.6 and k16.9.
+- The first attempt, `std-k16.10-attempt1` (kept, not used), lacked BlackRock's six filers. The median share held rose
+  8.7 points in 2017-03, when their holdings moved into BlackRock Inc.'s report; with them the rise is 1.5 points.
+- The median company's share held is 49.6% at 2013-06 and 73.5% at 2026-09.
+- **March 2013 is thin.** Only 25 of the tracked funds' 250 reports and amendments for it carry an XML table; the
+  earliest was filed 2013-05-22. Its deadline row has no book and its plus_10 row has 4 of 23. The desk shows quarters
+  with at least 60% of the usual number of reports, so it starts at 2013-06.
+
+**Coverage, measured.** The tracked funds were chosen by their size today, so a manager that later merged into one of
+them, or that stopped filing, is absent in early years.
+- The SEC's Form 13F data sets (year-end ZIPs on D:, `fund-books/sec-13f-datasets`) give every filer's total. Units
+  were checked by the median filed price per share, then against the filer's own history.
+- On that basis the tracked filers hold 67.2% of all 13F value at 2013-09, 72.0% at 2016-12, 74.5% at 2020-12, 80.1%
+  at 2025-09 and 81.3% at 2026-06.
+- Part of the rise in the share held is therefore the list, not the market. Janus Capital, OppenheimerFunds,
+  TIAA-CREF and Eaton Vance are among the absent early filers.
+- T. Rowe Price (Associates 80255 and Investment Management 1897612, up to $1.1tn) and Amundi are not tracked at all.
+  52 untracked filers held $50bn or more at two year-ends or at the latest.
+
+**Not loaded.** The research tables keep k16.5. The desk's S&P and Russell company files read k16.10 by default since
+2026-12-05 (`--holders`).
+
+**Not done:**
+- The 52 large untracked filers. Their reports are to be fetched, the links between predecessor and successor filers
+  checked on their cover pages, and the result built as k16.11.
+- Multi-class share counts. A company that stopped tagging a total count has no share of the stock after 400 days.

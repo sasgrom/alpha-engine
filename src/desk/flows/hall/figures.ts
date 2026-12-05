@@ -3,18 +3,21 @@
  * from it, the clothes that follow from where its money stands, and its size. Pure functions, no rendering.
  */
 import type { FlowQuarter } from "@contracts/fund-flows";
-import { FUND_LEADERS } from "./leaders-data";
+import { FUND_LEADERS, type LeaderRow } from "./leaders-data";
 import type { BodyKind } from "./people";
 
 export interface Leader { name: string; gender: "f" | "m" | null }
 
-/** The leader of a filer's firm at a quarter end, or null when the firm is not in the leaders table. */
+/**
+ * The leader of a filer's firm at a quarter end, or null when the firm is not in the leaders table or the quarter
+ * precedes every recorded start. The research covers July 2020 on (a leader already in office then is recorded from
+ * 2020-07), so the books' earlier quarters, back to 2013, show no leader rather than a later one.
+ */
 export function leaderAt(cik: number, quarter: string): Leader | null {
   const entry = FUND_LEADERS[cik];
   if (!entry) return null;
   const month = quarter.slice(0, 7);
-  // the leader in office at the quarter end; before the first recorded start, the first leader
-  let found = entry.leaders[0] ?? null;
+  let found: LeaderRow | null = null;
   for (const row of entry.leaders) if (row[1] <= month && (row[2] === null || row[2] >= month)) found = row;
   return found ? { name: found[0], gender: found[3] } : null;
 }
