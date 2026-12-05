@@ -1,3 +1,4 @@
+import { easternStamp } from "./earnings-moves";
 import { dteBucket, type DteBucket } from "./option-features";
 import { expectedMove } from "./expected-move";
 import { sha256Text, type SchwabMarketSnapshot, type SchwabOptionRow } from "./schwab-normalize";
@@ -44,11 +45,22 @@ const sum = (rows: SchwabOptionRow[], key: "volume" | "openInterest") => rows.re
 const ratio = (a: number, b: number) => b === 0 ? null : a / b;
 const nearest = (rows: SchwabOptionRow[], spot: number, putCall: "CALL" | "PUT") => [...rows].filter((row) => row.putCall === putCall).sort((a, b) => Math.abs(a.strike - spot) - Math.abs(b.strike - spot))[0] ?? null;
 const nearestDelta = (rows: SchwabOptionRow[], putCall: "CALL" | "PUT", target: number) => [...rows].filter((row) => row.putCall === putCall && row.delta !== null).sort((a, b) => Math.abs((a.delta ?? 0) - target) - Math.abs((b.delta ?? 0) - target))[0] ?? null;
+/** A quote a volatility can be read from: a bid, and a spread no wider than the mid (evening chains of thin names quote 0.20 / 4.60). */
+const quoted = (row: SchwabOptionRow) => row.bid !== null && row.ask !== null && row.bid > 0 && row.ask - row.bid <= (row.ask + row.bid) / 2;
 const atmIv = (rows: SchwabOptionRow[], spot: number | null): number | null => {
   if (spot === null) return null;
-  const values = [nearest(rows, spot, "CALL"), nearest(rows, spot, "PUT")].map((row) => row?.iv).filter((value): value is number => value !== null && value > 0);
+  // within 5% of the price: a usable quote further out reads the smile's wing, not the money (no reading is better)
+  const usable = rows.filter((row) => quoted(row) && Math.abs(row.strike / spot - 1) <= 0.05);
+  const values = [nearest(usable, spot, "CALL"), nearest(usable, spot, "PUT")].map((row) => row?.iv).filter((value): value is number => value !== null && value !== undefined && value > 0);
   return values.length ? values.reduce((a, b) => a + b, 0) / values.length : null;
 };
+
+/** Expired at the capture: the expiration day's 16:00 Eastern close has passed (an evening chain still lists that day's contracts). */
+export function expiredAt(expiration: string, capturedAt: string): boolean {
+  const stamp = easternStamp(capturedAt);
+  const day = stamp.slice(0, 10);
+  return day > expiration || (day === expiration && stamp.slice(11) >= "16:00");
+}
 
 export function rv20FromCandles(candles: SchwabPriceCandle[], capturedAt: string): number | null {
   const cutoff = Date.parse(`${capturedAt.slice(0, 10)}T00:00:00Z`);
@@ -115,6 +127,13 @@ export function buildSchwabFeatureReport(params: {
   for (const row of snapshot.options) {
     if (!rowsByTicker.has(row.underlying)) rowsByTicker.set(row.underlying, []);
     rowsByTicker.get(row.underlying)!.push(row);
+  }
+  // contracts that expired before the capture (the evening chains list the day's expired contracts) form no bucket
+  for (const [ticker, rows] of rowsByTicker) {
+    const capturedAt = capturedByTicker.get(ticker) ?? snapshot.coverage.latestCapture ?? snapshot.generatedAt;
+    const live = rows.filter((row) => !expiredAt(row.expiration, capturedAt));
+    if (live.length) rowsByTicker.set(ticker, live);
+    else rowsByTicker.delete(ticker);
   }
   const tickers = [...rowsByTicker.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([ticker, rows]) => {
     const capturedAt = capturedByTicker.get(ticker) ?? snapshot.coverage.latestCapture ?? snapshot.generatedAt;

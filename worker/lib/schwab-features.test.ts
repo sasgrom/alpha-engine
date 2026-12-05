@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildSchwabFeatureReport, rv20FromCandles } from "./schwab-features";
+import { buildSchwabFeatureReport, expiredAt, rv20FromCandles } from "./schwab-features";
 import type { SchwabMarketSnapshot, SchwabOptionRow } from "./schwab-normalize";
 
 const row = (putCall: "CALL" | "PUT", dte: number, iv: number, delta: number, volume: number, openInterest: number): SchwabOptionRow => ({
@@ -41,6 +41,25 @@ describe("Schwab Feature Lab materialization", () => {
     expect(week.termSlope).toBeCloseTo(0.075, 10);
     expect(ticker.warnings.some((warning) => warning.includes("0DTE"))).toBe(true);
     expect(report.sourceSnapshotSha256).toHaveLength(64);
+  });
+
+  it("leaves out the contracts that expired before an evening capture", () => {
+    // 17:30 Eastern on the expiration day: the day's contracts are still listed but no longer trade
+    const evening = { ...snapshot, files: [{ ...snapshot.files[0], capturedAt: "2026-10-31T21:30:00Z" }] };
+    const ticker = buildSchwabFeatureReport({ snapshot: evening, manifest: { tickers: [{ ticker: "AAPL" }] }, prices: {}, generatedAt: "2026-10-31T21:31:00Z" }).tickers[0];
+    expect(ticker.buckets.map((bucket) => bucket.bucket)).toEqual(["1-7D", "8-30D"]);
+    expect(expiredAt("2026-10-31", "2026-10-31T19:59:00Z")).toBe(false);
+    expect(expiredAt("2026-10-31", "2026-10-31T20:00:00Z")).toBe(true);
+    expect(expiredAt("2026-12-04", "2026-12-05T00:23:00Z")).toBe(true);
+  });
+
+  it("reads the at-the-money volatility only from quotes with a bid and a spread no wider than the mid", () => {
+    // the nearest call is quoted 0.20 / 4.60 with a model volatility of 70%: the next strike's call is read instead
+    const wide = { ...row("CALL", 7, 0.7, 0.5, 0, 0), strike: 100, bid: 0.2, ask: 4.6 };
+    const next = { ...row("CALL", 7, 0.22, 0.3, 0, 0), strike: 101, bid: 0.2, ask: 0.5 };
+    const put = { ...row("PUT", 7, 0.24, -0.5, 0, 0), strike: 100 };
+    const ticker = buildSchwabFeatureReport({ snapshot: { ...snapshot, options: [wide, next, put] }, manifest: { tickers: [{ ticker: "AAPL" }] }, prices: {}, generatedAt: "2026-10-31T12:01:00Z" }).tickers[0];
+    expect(ticker.buckets[0].atmIv).toBeCloseTo(0.23, 10);
   });
 
   it("uses only completed daily bars and requires 21 closes for RV20", () => {

@@ -402,17 +402,19 @@ export function schwabFundamentals(instrumentFile: any, quoteFile: any): DeskFun
 /** One ticker of public/reports/schwab-features.json. */
 export function deskOptions(feature: any): DeskOptions | null {
   if (!feature || !Array.isArray(feature.buckets)) return null;
+  // five decimals: the desk shows a tenth of a percent, and the snapshot carries every S&P 500 company's buckets
+  const short = (value: unknown) => { const number = finite(value); return number === null ? null : Math.round(number * 1e5) / 1e5; };
   return {
     capturedAt: String(feature.capturedAt ?? ""),
-    rv20: finite(feature.rv20),
-    ivRvSpread: finite(feature.ivRvspread),
+    rv20: short(feature.rv20),
+    ivRvSpread: short(feature.ivRvspread),
     buckets: feature.buckets.map((bucket: any) => ({
       bucket: String(bucket.bucket),
       days: Number(bucket.dte),
-      atmIv: finite(bucket.atmIv),
-      expectedMovePct: finite(bucket.expectedMovePct),
-      skew25: finite(bucket.skew25),
-      putCallOiRatio: finite(bucket.putCallOiRatio),
+      atmIv: short(bucket.atmIv),
+      expectedMovePct: short(bucket.expectedMovePct),
+      skew25: short(bucket.skew25),
+      putCallOiRatio: short(bucket.putCallOiRatio),
     })),
   };
 }

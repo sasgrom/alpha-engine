@@ -3029,3 +3029,24 @@ Company notes "Implied-volatility history and rank", "Option chains … for all 
   DeskResearch, member check.
 - Devnotes, manuals EN/RU (Company and Volatility rows, desk files, 16:45 chain, Options standard row), OPERATIONS.md.
 - Gates: check, 348 files / 2,109 tests, build, diff check.
+
+## 405. Claude: the Options card and the options cone for every S&P 500 company (2026-12-05)
+
+Company note "Expected moves by expiry window and the price chart's options cone for every company" — done.
+
+- **Build** `scripts/build-option-features-sp500.mts`, job `option-features-sp500` after `schwab-fetch-sp500` (so the
+  evening's desk snapshot reads the same evening's chains): each ticker's latest complete capture in schwab-sp500
+  (file hash checked, captures more than four days behind the newest left out) through `buildSchwabFeatureReport`,
+  written to `worker/.runs/desk-company/option-features-sp500.json`. Run 2026-12-05: 464 of 466 tickers (2 empty
+  chains), RV20 for 462, 11 s. The desk snapshot reads it after the research lane's features (research companies
+  keep theirs): 497 of 501 companies with option features (was 50). Option fields rounded to five decimals: the
+  snapshot grew from 2.13 MB to 2.37 MB.
+- **Feature fixes (both lanes)**, `worker/lib/schwab-features.ts` (2 tests): contracts that expired before the
+  capture form no bucket (every evening chain listed the day's expired contracts as a "Today" window: AAPL 28.3%,
+  MMM 61% with a 112-point skew); the at-the-money volatility is read only from a quote with a bid, a spread no wider
+  than its mid and a strike within 5% of the price (Exelon's 14-day 0.20/4.60 call read 70%; now 22.6%). Against the
+  standard reading (option history), one-month windows more than 40% apart: 9 before, 4 after (AVGO's report inside
+  13 days among them); 11 companies get no one-month window from a thin evening chain.
+- Research features and the snapshot rebuilt by hand (`worker/schwab-features.mts`, `scripts/build-desk-snapshot.mts`).
+- Devnotes (company), manuals EN/RU (Company row, 16:10 chain), OPERATIONS.md.
+- Gates: check, 348 files / 2,111 tests, build, diff check.

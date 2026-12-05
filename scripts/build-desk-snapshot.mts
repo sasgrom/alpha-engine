@@ -51,6 +51,8 @@ const DIST_OUT = path.resolve("dist/public/reports/desk-snapshot.json");
 const INTRADAY_MARKET_OUT = path.resolve("public/reports/desk-intraday-market.json");
 const DIST_INTRADAY_MARKET_OUT = path.resolve("dist/public/reports/desk-intraday-market.json");
 const FEATURES = path.resolve("public/reports/schwab-features.json");
+// the rest of the S&P 500, from the schwab-sp500 chains (job option-features-sp500, scripts/build-option-features-sp500.mts)
+const FEATURES_SP500 = path.resolve("worker/.runs/desk-company/option-features-sp500.json");
 const RESEARCH = path.resolve("worker/research-universe-50.json");
 const dryRun = process.argv.includes("--dry-run");
 
@@ -97,7 +99,7 @@ for (const root of [...SCHWAB_ROOTS, RUSSELL_ROOT]) {
   }
 }
 
-// --- option features (research companies) -----------------------------------------------------------------------
+// --- option features (research companies, then the rest of the S&P 500) ------------------------------------------
 const options = new Map<string, DeskOptions>();
 let optionsGeneratedAt: string | null = null;
 if (existsSync(FEATURES)) {
@@ -106,6 +108,14 @@ if (existsSync(FEATURES)) {
   for (const feature of features.tickers ?? []) {
     const value = deskOptions(feature);
     if (value) options.set(normalizeTicker(String(feature.ticker)), value);
+  }
+}
+if (existsSync(FEATURES_SP500)) {
+  const features = readJson(FEATURES_SP500);
+  for (const feature of features.tickers ?? []) {
+    const key = normalizeTicker(String(feature.ticker)), value = deskOptions(feature);
+    // a research company keeps its own lane's features; a capture older than four days is not shown as current
+    if (value && !options.has(key) && Date.now() - Date.parse(value.capturedAt) < 4 * 86_400_000) options.set(key, value);
   }
 }
 
