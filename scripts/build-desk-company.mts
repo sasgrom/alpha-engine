@@ -57,7 +57,8 @@ import {
   type AdjustedEpsActual, type CachedFilingEntry, type CalendarFilingRow, type GuidanceStatementRow, type InsiderFilingDoc, type StandardCompanyDoc, type StandardField, type StandardPriceRow, type ThirteenFCompanyQuarter,
 } from "../worker/lib/desk-company";
 import { writeJsonAtomic } from "../worker/lib/json-file";
-import { deskCompanyInsiderArgs } from "../worker/lib/desk-company-input";
+import { deskCompanyInsiderArgs, listedTicker } from "../worker/lib/desk-company-input";
+import { russellOtherCompanies } from "../worker/lib/schwab-price-series";
 import { publishedStandardDir } from "../worker/lib/published-standard";
 
 const arg = (name: string) => { const i = process.argv.indexOf(name); return i > -1 ? process.argv[i + 1] : null; };
@@ -266,8 +267,13 @@ const insiderInputs: Array<{ cik: number; ticker: string; filings: InsiderFiling
 const screen: DeskScreenCompany[] = [];
 const guided: Array<{ guidance: DeskCompanyGuidance }> = [];
 let insidersAsOf: string | null = null;
+// the Russell standard names its companies by CIK: the desk files carry the listed ticker instead
+const listed = new Map(russellOtherCompanies().map((company) => [company.cik, company.ticker]));
+let relabelled = 0;
 for (const name of files) {
   const doc = JSON.parse(readFileSync(path.join(companyDir, name), "utf8")) as StandardCompanyDoc;
+  const ticker = listedTicker(doc, listed);
+  if (ticker !== doc.ticker) { doc.ticker = ticker; relabelled++; }
   const prices = priceRows(doc.cik);
   const actions = prices ? buildDeskCompanyActions({ cik: doc.cik, ticker: doc.ticker, rows: prices, builtAt }) : null;
   // without a standard price file the splits are unknown: no share basis, so no fiscal-year or trailing-year per-share figures
@@ -356,4 +362,4 @@ const summary: DeskCompanyIndex = {
 };
 if (!dryRun) writeJsonAtomic(path.join(out, "index.json"), summary, true);
 const empty = companies.filter((company) => company.quarters === 0).length;
-console.log(`[desk-company] ${dryRun ? "dry run · " : ""}${companies.length} companies · statements from ${standard} (${quarters} quarters, ${empty} without own quarters, ${outOfScale} share or per-share figures marked out of scale) · guidance ${guidanceBuild.guidanceVersion} for ${withGuidance} (adjusted earnings ${adjustedVersion ?? "not read"} for ${adjustedActuals.size} companies) · splits and dividends for ${withActions} (prices to ${pricesAsOf}) · holders ${holdersBuild.buildVersion} for ${withHolders} (to ${holdersPeriod}) · insiders ${insidersFinal?.buildVersion ?? "not read"} for ${withInsiders} (filings to ${insidersAsOf}; ${personFiles} person records) · filings for ${withFilings} (calendar to ${calendarAsOf}, with ${filingsFromCache} later ones from the nightly cache to ${filingsAsOf}) · ${(bytes / 1_048_576).toFixed(1)} MB · hash ${summary.contentHash.slice(0, 12)} · ${out}`);
+console.log(`[desk-company] ${dryRun ? "dry run · " : ""}${companies.length} companies${relabelled ? ` (${relabelled} named by their listed ticker for the standard's CIK label)` : ""} · statements from ${standard} (${quarters} quarters, ${empty} without own quarters, ${outOfScale} share or per-share figures marked out of scale) · guidance ${guidanceBuild.guidanceVersion} for ${withGuidance} (adjusted earnings ${adjustedVersion ?? "not read"} for ${adjustedActuals.size} companies) · splits and dividends for ${withActions} (prices to ${pricesAsOf}) · holders ${holdersBuild.buildVersion} for ${withHolders} (to ${holdersPeriod}) · insiders ${insidersFinal?.buildVersion ?? "not read"} for ${withInsiders} (filings to ${insidersAsOf}; ${personFiles} person records) · filings for ${withFilings} (calendar to ${calendarAsOf}, with ${filingsFromCache} later ones from the nightly cache to ${filingsAsOf}) · ${(bytes / 1_048_576).toFixed(1)} MB · hash ${summary.contentHash.slice(0, 12)} · ${out}`);

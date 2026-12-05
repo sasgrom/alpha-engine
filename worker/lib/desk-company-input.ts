@@ -13,3 +13,12 @@ export function deskCompanyInsiderArgs(argv: string[]): DeskCompanyInsiderArgs {
   if (disabled && (explicitDir || pointer)) throw new Error("--no-insiders cannot be combined with an insider input");
   return { explicitDir, pointer, disabled, writeMarket: !disabled && !argv.includes("--no-insider-market") };
 }
+
+/**
+ * The ticker a desk file carries: the standard's own, or, where the standard names a company by its CIK only (the
+ * Russell standard r1 does: "CIK1441816"), the listed ticker of the Russell list. A company the list does not have
+ * keeps the standard's label.
+ */
+export function listedTicker(doc: { cik: number; ticker: string }, listed: ReadonlyMap<number, string>): string {
+  return /^CIK\d+$/.test(doc.ticker) ? listed.get(doc.cik) ?? doc.ticker : doc.ticker;
+}
