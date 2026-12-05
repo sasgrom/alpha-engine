@@ -12,7 +12,7 @@ import { useReviewer } from "@/hooks/useReviewer";
 import { trpc, VIEW_AS_KEY } from "@/providers/trpc";
 import { CHART_PALETTE } from "./charts/color";
 import { FACTOR_META } from "../../api/services/factor-meta";
-import { CommandPalette, definitionEntries, evidenceEntries } from "./CommandPalette";
+import { CommandPalette, definitionEntries, evidenceEntries, manualEntries } from "./CommandPalette";
 import { SIGNAL_FAMILIES } from "./evidence";
 import { allCompanies } from "./data";
 import { DeskContext, type DeskContextValue } from "./context";
@@ -189,6 +189,9 @@ export default function DeskShell({ children }: { children: ReactNode }) {
   // the palette also finds the factor wiki's definitions (everyone) and the research record's results (the research audience)
   const definitions = useMemo(() => definitionEntries(FACTOR_META), []);
   const evidence = useMemo(() => (isPresentation ? evidenceEntries(SIGNAL_FAMILIES) : []), [isPresentation]);
+  // and, for the owner, the English manual's sections (asked for once the palette opens)
+  const manual = trpc.admin.manualContent.useQuery({ id: "engine-manual-en" }, { enabled: isAdmin && searchOpen, staleTime: 30 * 60_000, retry: false });
+  const methods = useMemo(() => (isAdmin && manual.data ? manualEntries(manual.data.content, "engine-manual-en") : []), [isAdmin, manual.data]);
 
   const context = useMemo<DeskContextValue>(
     () => ({ palette: CHART_PALETTE[theme.resolved], theme, isAdmin, isPresentation, audienceReady, flowsOpen, userName: user?.name ?? user?.username ?? "", openSearch: () => setSearchOpen(true) }),
@@ -314,6 +317,7 @@ export default function DeskShell({ children }: { children: ReactNode }) {
             destinations={destinations}
             definitions={definitions}
             evidence={evidence}
+            methods={methods}
             onClose={() => setSearchOpen(false)}
             onTheme={chooseTheme}
             onSignOut={logout}

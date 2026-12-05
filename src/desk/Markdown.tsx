@@ -25,9 +25,42 @@ function isSpecial(lines: string[], index: number): boolean {
   return !line.trim() || /^(```|#{1,6}\s|>\s?|[-*+]\s+|\d+\.\s+|---+\s*$)/.test(line.trim()) || (line.includes("|") && /^\|?[\s:|-]+\|?$/.test(next.trim()) && next.includes("-"));
 }
 
+/** The plain words of a heading: code marks, emphasis and link targets dropped. */
+export const headingText = (text: string) => text.replace(/`([^`]+)`/g, "$1").replace(/\*\*([^*]+)\*\*/g, "$1").replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").trim();
+
+/** Ids for a document's headings in their order: the words in lower case joined by hyphens, a repeated one numbered. */
+export function headingIds(): (text: string) => string {
+  const seen = new Map<string, number>();
+  return (text) => {
+    const base = headingText(text).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-+|-+$/g, "") || "section";
+    const count = (seen.get(base) ?? 0) + 1;
+    seen.set(base, count);
+    return count === 1 ? base : `${base}-${count}`;
+  };
+}
+
+/**
+ * The sections of a document, read the way Markdown renders it (a heading inside a code block is none): each heading's
+ * level, words and id, and the text under it to the next heading.
+ */
+export function markdownSections(content: string): Array<{ level: number; title: string; id: string; text: string }> {
+  const lines = content.replace(/\r\n?/g, "\n").split("\n");
+  const idOf = headingIds();
+  const sections: Array<{ level: number; title: string; id: string; text: string }> = [];
+  let fenced = false;
+  for (const line of lines) {
+    if (line.trim().startsWith("```")) { fenced = !fenced; continue; }
+    const heading = fenced ? null : line.match(/^(#{1,6})\s+(.+)$/);
+    if (heading) sections.push({ level: heading[1].length, title: headingText(heading[2]), id: idOf(heading[2]), text: "" });
+    else if (sections.length && line.trim()) sections[sections.length - 1].text += `${line.trim()} `;
+  }
+  return sections;
+}
+
 export function Markdown({ content }: { content: string }) {
   const lines = content.replace(/\r\n?/g, "\n").split("\n");
   const blocks: ReactNode[] = [];
+  const idOf = headingIds();
   let index = 0;
   while (index < lines.length) {
     const line = lines[index];
@@ -46,7 +79,7 @@ export function Markdown({ content }: { content: string }) {
     }
     const heading = line.match(/^(#{1,6})\s+(.+)$/);
     if (heading) {
-      blocks.push(createElement(`h${heading[1].length}`, { key: blocks.length }, inline(heading[2])));
+      blocks.push(createElement(`h${heading[1].length}`, { key: blocks.length, id: idOf(heading[2]) }, inline(heading[2])));
       index++;
       continue;
     }

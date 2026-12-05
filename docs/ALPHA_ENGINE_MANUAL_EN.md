@@ -135,7 +135,8 @@ Never use `ANTHROPIC_API_KEY` or `ant auth login`. LLM keys never reach the brow
 
 The desk lives at `/desk`. The classic view was deleted on 2026-11-24. Every page ends with its notes: what it
 does not have yet, and what could be better with what we are short of. Ctrl K (⌘K) searches companies, pages, the
-factor wiki's definitions and, for the owner and NDA reviewers, the research record's measured results.
+factor wiki's definitions and, for the owner and NDA reviewers, the research record's measured results; the owner's
+search also finds this manual's sections.
 
 | Page | Route | Who | What it shows |
 |---|---|---|---|

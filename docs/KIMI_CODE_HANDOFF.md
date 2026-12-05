@@ -3297,3 +3297,19 @@ Library note "One search across definitions, methods and evidence" — done for 
 - Not included: the manuals' sections (they are markdown blobs; the devnote keeps that part).
 - Tests: PaletteSearch.test.tsx, DeskApp.member.test.tsx (a member gets definitions, no results). Devnotes, manuals
   EN/RU. Gates: check, 359 files / 2,158 tests, build, diff check. Web server restarted (one on 3000).
+
+## 418. Claude: the manual's sections in the search (2026-12-05)
+
+Library note "One search across definitions, methods and evidence": the methods part is done for the English manual.
+
+- Ctrl K for the owner (admin) also lists the English manual's second and third level sections (group "Manual"); a
+  hit opens Admin → Manuals at that section (`/desk/admin?tab=manuals&manual=engine-manual-en#<heading id>`). The
+  manual is fetched only when the owner opens the search (`admin.manualContent`, kept 30 minutes).
+- `src/desk/Markdown.tsx`: headings carry ids (words in lower case joined by hyphens, a repeated one numbered "-2");
+  `markdownSections` reads the same ids and each section's text, skipping headings inside code blocks. Manuals.tsx
+  takes `?manual=` and scrolls to the hash once the text has loaded.
+- Not searched: the Russian manual and LLM_CONTEXT (the devnote says so).
+- Checked in the browser: "scheduler" lists "5.1 The scheduler"; the link opens the manual at that heading.
+- Tests: Markdown.test.tsx (ids, sections, code blocks), PaletteSearch.test.tsx (manualEntries; the owner's palette
+  opens the section). Devnotes, manuals EN/RU. Gates: check, 2,160 tests, build, diff check. Web server restarted
+  (one on 3000).

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useLocation, useSearchParams } from "react-router";
 import { trpc } from "@/providers/trpc";
 import { Card, Notice, Shimmer } from "../components";
 import { Markdown } from "../Markdown";
@@ -7,11 +8,19 @@ type ManualId = "engine-manual-en" | "engine-manual-ru" | "llm-context";
 
 export default function Manuals() {
   const manuals = trpc.admin.manuals.useQuery(undefined, { retry: false });
+  // a manual and a section can be named in the address (the search palette's results): ?manual=<id>#<heading id>
+  const [params] = useSearchParams();
+  const { hash } = useLocation();
   const [manualId, setManualId] = useState<ManualId | null>(null);
   useEffect(() => {
-    if (!manualId && manuals.data?.length) setManualId(manuals.data[0].id);
-  }, [manuals.data, manualId]);
+    if (manualId || !manuals.data?.length) return;
+    const named = manuals.data.find((manual) => manual.id === params.get("manual"));
+    setManualId((named ?? manuals.data[0]).id);
+  }, [manuals.data, manualId, params]);
   const content = trpc.admin.manualContent.useQuery({ id: manualId ?? "engine-manual-en" }, { enabled: manualId !== null, retry: false });
+  useEffect(() => {
+    if (hash && content.data) requestAnimationFrame(() => document.getElementById(decodeURIComponent(hash.slice(1)))?.scrollIntoView({ block: "start" }));
+  }, [hash, content.data]);
   return (
     <Card title="Project manuals" subtitle="Structured documents with headings, tables, code and source lineage.">
       {manuals.isLoading && <Shimmer height={300} />}

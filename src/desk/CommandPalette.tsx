@@ -6,13 +6,14 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router";
 import { Command } from "cmdk";
-import { ArrowRight, BookOpen, Building2, Compass, FlaskConical, LayoutGrid, Monitor, Moon, Search, Sun } from "lucide-react";
+import { ArrowRight, BookOpen, Building2, Compass, FileText, FlaskConical, LayoutGrid, Monitor, Moon, Search, Sun } from "lucide-react";
 import type { DeskCompany } from "@contracts/desk-snapshot";
 import { Delta } from "./components";
 import { searchCompanies } from "./data";
 import { fmtPrice } from "./format";
 import type { PaletteDestination } from "./destinations";
 import type { SignalFamily } from "./evidence";
+import { markdownSections } from "./Markdown";
 import { recentTickers, rememberTicker, type ThemeChoice } from "./preferences";
 
 /** A searchable entry of the reference: its title, the text searched, and where it opens. */
@@ -41,11 +42,18 @@ export function evidenceEntries(families: SignalFamily[]): PaletteEntry[] {
   return families.map((family) => ({ id: family.id, title: family.title, text: `${family.question} ${family.finding} ${family.testedOn}`, path: `/desk/research#${family.id}` }));
 }
 
+/** A manual's sections (second and third level) as palette entries, each opening the manual at its heading (the owner's). */
+export function manualEntries(content: string, manual: string): PaletteEntry[] {
+  return markdownSections(content).filter((section) => section.level === 2 || section.level === 3)
+    .map((section) => ({ id: `${manual}:${section.id}`, title: section.title, text: section.text, path: `/desk/admin?tab=manuals&manual=${manual}#${section.id}` }));
+}
+
 export function CommandPalette({
   companies,
   destinations,
   definitions = [],
   evidence = [],
+  methods = [],
   onClose,
   onTheme,
   onSignOut,
@@ -55,6 +63,8 @@ export function CommandPalette({
   /** The factor wiki's entries, and the research record's (empty for an audience without the research pages). */
   definitions?: PaletteEntry[];
   evidence?: PaletteEntry[];
+  /** The manual's sections (the owner's). */
+  methods?: PaletteEntry[];
   onClose: () => void;
   onTheme: (choice: ThemeChoice) => void;
   onSignOut: () => void;
@@ -77,6 +87,7 @@ export function CommandPalette({
   const actionMatches = q ? actions.filter((action) => `${action.label} ${action.keywords}`.toLowerCase().includes(q)) : [];
   const definitionMatches = useMemo(() => findEntries(definitions, query, 5), [definitions, query]);
   const evidenceMatches = useMemo(() => findEntries(evidence, query, 5), [evidence, query]);
+  const methodMatches = useMemo(() => findEntries(methods, query, 5), [methods, query]);
 
   const go = (run: () => void) => {
     onClose();
@@ -153,6 +164,17 @@ export function CommandPalette({
                   <BookOpen size={16} color="var(--d-muted)" aria-hidden="true" />
                   <span>{entry.title}</span>
                   <span className="meta">Factor wiki</span>
+                </Command.Item>
+              ))}
+            </Command.Group>
+          )}
+          {methodMatches.length > 0 && (
+            <Command.Group heading="Manual">
+              {methodMatches.map((entry) => (
+                <Command.Item key={entry.id} value={`manual:${entry.id}`} onSelect={() => go(() => navigate(entry.path))}>
+                  <FileText size={16} color="var(--d-muted)" aria-hidden="true" />
+                  <span>{entry.title}</span>
+                  <span className="meta">Engine manual</span>
                 </Command.Item>
               ))}
             </Command.Group>

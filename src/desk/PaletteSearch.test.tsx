@@ -48,5 +48,31 @@ describe("one search across companies, pages, definitions and results", () => {
     await act(async () => { (item as HTMLElement).click(); });
     await waitUntil(() => host.querySelector("#institutions") !== null, 3000);
     expect(host.querySelector("#institutions")!.className).toContain("desk-signal-target");
+    // the owner's search also reads the manual and opens it at the section
+    act(() => {
+      window.dispatchEvent(new KeyboardEvent("keydown", { key: "k", ctrlKey: true, bubbles: true }));
+    });
+    const again = host.querySelector<HTMLInputElement>("[cmdk-input]")!;
+    act(() => {
+      setValue.call(again, "scheduler");
+      again.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    await waitUntil(() => [...host.querySelectorAll("[cmdk-group-heading]")].some((heading) => heading.textContent === "Manual"), 3000);
+    const section = [...host.querySelectorAll("[cmdk-item]")].find((node) => node.textContent?.includes("Restarting the scheduler"));
+    await act(async () => { (section as HTMLElement).click(); });
+    await waitUntil(() => host.querySelector("#restarting-the-scheduler") !== null, 3000);
+    expect(desk.calls).toContain("admin.manualContent");
+  });
+});
+
+describe("the manual in the search", () => {
+  it("lists the manual's second and third level sections, each opening the manual at its heading", async () => {
+    const { manualEntries } = await import("./CommandPalette");
+    const entries = manualEntries("# Manual\n\n## Daily operations\n\nThe scheduler runs the jobs.\n\n### Restarting the scheduler\n\nOnly when no job runs.\n\n#### Deep detail\n\nNot listed.", "engine-manual-en");
+    expect(entries.map((entry) => [entry.title, entry.path])).toEqual([
+      ["Daily operations", "/desk/admin?tab=manuals&manual=engine-manual-en#daily-operations"],
+      ["Restarting the scheduler", "/desk/admin?tab=manuals&manual=engine-manual-en#restarting-the-scheduler"],
+    ]);
+    expect(findEntries(entries, "scheduler", 5).map((entry) => entry.title)).toEqual(["Restarting the scheduler", "Daily operations"]);
   });
 });
