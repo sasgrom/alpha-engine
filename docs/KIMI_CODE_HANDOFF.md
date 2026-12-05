@@ -3354,3 +3354,21 @@ Watchlist note "Alerts on reports, insider purchases and large moves" — done i
 - Tests: CompanyHoldersBooks.test.tsx (harness flag `DESK_DATA.noHolders`); CompanyOwners.test.tsx now reads the
   card with neither file. Devnotes, manuals EN/RU. Gates: check, 363 files / 2,170 tests, build, diff check. Web server
   restarted (one on 3000).
+
+## 421. Claude: measured evidence beside the factor wiki's definitions (2026-12-05)
+
+Factor wiki note "Measured evidence beside each definition" — done for the entries the lab measured.
+
+- `worker/lib/factor-evidence.ts` maps 14 of the 22 wiki entries to the lab's factor test
+  (`alpha-engine-lab src/research/fable1/factor_test.py`, output `D:/research/alpha-engine/engine/fable1/out/factor_test.json`
+  of 16 November 2026, sha256 5ae2223c…): the monthly rank correlation of the same measure with the next month's
+  return across the S&P 500 members as they were (84 month ends, 31 October 2019 to 30 September 2026) and in the two
+  earlier eras of today's members only. P/E, EV/EBITDA and EV/EBIT were measured as their inverses and say so; the
+  wiki's buyback yield is measured as its repurchase part only. Not measured on its own: SUE (linked to the consensus
+  record), Piotroski, Altman, Beneish, implied growth, value to price, P/E against its history, net debt to EBITDA.
+- `scripts/build-factor-evidence.mts` writes `src/desk/factor-evidence.ts` (generated, committed apart). 65 public
+  measures were tested (the foresight ceiling left out); 2 reached |t| 2 from October 2019 (repurchase yield +0.027,
+  t 2.23; net share issuance −0.022, t −2.15), where chance alone gives 3.3. Earnings yield +0.016 (t 0.96).
+- The page (owner and NDA reviewers) shows a Measured block per entry with links to the Signals cards; members see
+  none of it. Tests: factor-evidence.test.ts, LibraryDocuments tests. Devnotes, manuals EN/RU. Gates: check, 364 files /
+  2,172 tests, build, diff check. Web server restarted (one on 3000).

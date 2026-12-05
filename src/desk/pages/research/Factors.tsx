@@ -2,12 +2,58 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation } from "react-router";
 import { ArrowLeft, ExternalLink, Link2, Search } from "lucide-react";
 import { FACTOR_META } from "../../../../api/services/factor-meta";
-import { useDocumentTitle } from "../../context";
+import { FACTOR_FAMILIES, POINT_IN_TIME_ERA, type FactorEvidenceEntry } from "../../../../worker/lib/factor-evidence";
+import { useDesk, useDocumentTitle } from "../../context";
+import { SIGNAL_FAMILIES } from "../../evidence";
+import { FACTOR_EVIDENCE } from "../../factor-evidence";
+import { fmtDate } from "../../format";
 import { DevNotes } from "../../DevNotes";
 import "./LibraryDocuments.css";
 
+const ERA_NAME: Record<string, string> = {
+  "2010-2014*": "2010–2014",
+  "2015-2019Q3*": "2015 to September 2019",
+  "2019Q4-2022": "October 2019 to 2022",
+  "2023-2026": "2023 to 2026",
+};
+const signed = (value: number, digits: number) => `${value > 0 ? "+" : value < 0 ? "−" : ""}${Math.abs(value).toFixed(digits)}`;
+const familyTitle = new Map(SIGNAL_FAMILIES.map((family) => [family.id, family.title]));
+
+/** The research record's measurement of a definition, and the families of the record that speak of it (owner and NDA reviewers). */
+function Measured({ factorKey, evidence }: { factorKey: string; evidence: FactorEvidenceEntry | undefined }) {
+  const families = (FACTOR_FAMILIES[factorKey] ?? []).filter((id) => familyTitle.has(id));
+  const main = evidence?.eras.find((era) => era.label === POINT_IN_TIME_ERA);
+  const others = evidence?.eras.filter((era) => era.label !== POINT_IN_TIME_ERA) ?? [];
+  return (
+    <div className="desk-factor-measured" data-measured={factorKey}>
+      <h3>Measured</h3>
+      {evidence && main ? (
+        <>
+          <p>
+            Rank correlation with the next month's return across the S&amp;P 500 members as they were, {main.months} month ends from {fmtDate(FACTOR_EVIDENCE.firstMonth, "medium")} to {fmtDate(FACTOR_EVIDENCE.lastMonth, "medium")}:{" "}
+            <strong>{signed(main.ic, 3)}</strong> (t {signed(main.t, 2)}).
+          </p>
+          <p className="desk-muted">
+            {others.filter((era) => era.pointInTime).map((era) => `${ERA_NAME[era.label] ?? era.label} ${signed(era.ic, 3)} (t ${signed(era.t, 2)})`).join(" · ")}
+            {others.some((era) => !era.pointInTime) ? ` · today's members only: ${others.filter((era) => !era.pointInTime).map((era) => `${ERA_NAME[era.label] ?? era.label} ${signed(era.ic, 3)} (t ${signed(era.t, 2)})`).join(", ")}` : ""}
+          </p>
+          <p className="desk-muted">Measured as {evidence.measure}.</p>
+        </>
+      ) : (
+        <p className="desk-muted">Not measured on its own.</p>
+      )}
+      {families.length > 0 && (
+        <p className="desk-muted">
+          Research record: {families.map((id, index) => <span key={id}>{index ? " · " : ""}<Link to={`/desk/research#${id}`}>{familyTitle.get(id)}</Link></span>)}
+        </p>
+      )}
+    </div>
+  );
+}
+
 export default function Factors() {
   useDocumentTitle("Factor wiki");
+  const { isPresentation } = useDesk();
   const { hash } = useLocation();
   const [query, setQuery] = useState("");
   const entries = useMemo(() => {
@@ -27,6 +73,12 @@ export default function Factors() {
           <span className="desk-eyebrow">Library · definitions and calculations</span>
           <h1>Factor wiki</h1>
           <p className="desk-lede">The logic, exact formula, data lineage and academic source behind every factor. These are reference readings, never orders.</p>
+          {isPresentation && (
+            <p className="desk-muted" style={{ fontSize: 12.5, maxWidth: 900 }} data-measured-note>
+              Measured beside each definition: the research record's factor test ({fmtDate(FACTOR_EVIDENCE.sourceModified.slice(0, 10), "medium")}) ranked the members by {FACTOR_EVIDENCE.measures} public measures each month.{" "}
+              {FACTOR_EVIDENCE.passing} reached a t of 2 in size from October 2019, where chance alone gives about {FACTOR_EVIDENCE.chance}.
+            </p>
+          )}
         </div>
         <Link to="/desk/research/library" className="desk-button"><ArrowLeft size={14} /> Library</Link>
       </div>
@@ -53,6 +105,7 @@ export default function Factors() {
               <div><h3>How we compute it</h3><p>{factor.howWeCompute}</p></div>
               <div><h3>Reference read</h3><p>{factor.reference}</p></div>
             </div>
+            {isPresentation && <Measured factorKey={factor.key} evidence={FACTOR_EVIDENCE.factors[factor.key]} />}
             <div className="desk-factor-sources">
               <a href={factor.anchor.link} target="_blank" rel="noreferrer"><ExternalLink size={13} /> {factor.anchor.citation}</a>
               <a href={factor.wikiLink} target="_blank" rel="noreferrer"><ExternalLink size={13} /> Further reading (Wikipedia)</a>

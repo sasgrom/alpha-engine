@@ -22,6 +22,9 @@ describe("desk Library documents for a member", () => {
     desk = await mountDesk("user", "/desk/research/library/factors", "Factor wiki");
     expect(desk.host.querySelectorAll(".desk-factor-entry")).toHaveLength(FACTOR_META.length);
     expect(desk.host.querySelector(".desk-devnotes")).toBeNull();
+    // the measured results are the owner's and NDA reviewers'
+    expect(desk.host.querySelector("[data-measured]")).toBeNull();
+    expect(desk.host.querySelector("[data-measured-note]")).toBeNull();
   });
 
   it("sends a member away from the handbook", async () => {

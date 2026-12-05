@@ -226,8 +226,9 @@ export const DEV_NOTES = {
   factorWiki: {
     missing: [
       "The entries describe the factor registry only; they do not include every derived measure on the company pages.",
+      "Measured (owner and NDA reviewers, since 5 December 2026): the lab's factor test of 16 November 2026, the monthly rank correlation across S&P 500 members with the next month's return, joined to 14 of the 22 entries (scripts/build-factor-evidence.mts). It is across members, not inside sectors, and is not refreshed when the lab reruns the test.",
     ],
-    better: [["Measured evidence beside each definition", "a generated join between the factor registry and the research ledger"]],
+    better: [["A measurement inside sectors and for the eight entries never measured on their own", "the lab's factor test run inside sectors and on Piotroski, Altman, Beneish, SUE, implied growth, value to price, the P/E against its history and net debt to EBITDA"]],
   },
   watchlist: {
     missing: [

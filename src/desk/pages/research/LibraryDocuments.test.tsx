@@ -30,6 +30,14 @@ describe("desk Library documents", () => {
     expect(desk.host.querySelectorAll(".desk-factor-entry")).toHaveLength(FACTOR_META.length);
     expect(desk.host.querySelector('a[href="#accruals"]')).not.toBeNull();
     expect(desk.host.querySelector('a[href="/desk/research"]')).not.toBeNull();
+    // the research record's measurement beside a definition, and a definition never measured on its own
+    const measured = desk.host.querySelector('[data-measured="earningsYield"]')!.textContent;
+    expect(measured).toContain("84 month ends from Oct 31, 2019 to Sep 30, 2026: +0.016 (t +0.96)");
+    expect(measured).toContain("Measured as net income TTM / market cap.");
+    expect(desk.host.querySelector('[data-measured="peRatio"]')!.textContent).toContain("Measured as earnings yield");
+    expect(desk.host.querySelector('[data-measured="fScore"]')!.textContent).toContain("Not measured on its own.");
+    expect(desk.host.querySelector('[data-measured="grossProfitability"] a[href="/desk/research#quality"]')).not.toBeNull();
+    expect(desk.host.querySelector("[data-measured-note]")!.textContent).toContain("2 reached a t of 2 in size from October 2019, where chance alone gives about 3.3.");
 
     const input = desk.host.querySelector<HTMLInputElement>('input[type="search"]')!;
     const setValue = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;

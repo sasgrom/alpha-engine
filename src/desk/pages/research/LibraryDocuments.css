@@ -326,6 +326,32 @@
   color: var(--d-ink-2);
 }
 
+.desk-factor-measured {
+  margin-top: 12px;
+  padding: 13px;
+  border-radius: 9px;
+  border: 1px solid var(--d-border);
+}
+
+.desk-factor-measured h3 {
+  margin: 0 0 6px;
+  color: var(--d-muted);
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.desk-factor-measured p {
+  margin: 4px 0 0;
+  font-size: 13px;
+}
+
+.desk-factor-measured a {
+  color: var(--d-accent-ink);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 .desk-factor-details {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
