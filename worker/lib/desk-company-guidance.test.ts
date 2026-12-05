@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildDeskCompanyActions, buildDeskCompanyGuidance, isGuidanceRow, mergeAdjustedActuals, type GuidanceStatementRow, type StandardCompanyDoc } from "./desk-company";
+import { buildDeskCompanyActions, buildDeskCompanyGuidance, fiscalYearEpsFromFacts, isGuidanceRow, mergeAdjustedActuals, type GuidanceStatementRow, type StandardCompanyDoc } from "./desk-company";
 
 const quarter = (end: string, start: string, fy: number, fq: number, filed: string, form = "10-Q") => ({ end, start, fy, fq, filed, form });
 const doc: StandardCompanyDoc = {
@@ -131,6 +131,31 @@ describe("desk company guidance", () => {
     ]);
     expect(mergeAdjustedActuals(undefined, haiku.slice(0, 1))).toEqual([{ ...haiku[0], reader: "haiku" }]);
     expect(mergeAdjustedActuals(undefined, undefined)).toEqual([]);
+  });
+
+  it("reads a fiscal year's GAAP EPS from companyfacts as first filed, by the period's dates", () => {
+    const fact = (start: string, end: string, val: number, filed: string, form = "10-K") => ({ start, end, val, filed, form, fy: 2099, fp: "FY" });
+    const facts = { facts: { "us-gaap": {
+      EarningsPerShareDiluted: { units: { "USD/shares": [
+        fact("2025-01-01", "2025-12-31", 4.5, "2026-02-10"),
+        fact("2025-01-01", "2025-12-31", 2.25, "2027-02-10"),             // a later 10-K's comparative after a 2:1 split
+        fact("2025-10-01", "2025-12-31", 1.2, "2026-02-10"),              // the fourth quarter, not the year
+        fact("2024-01-01", "2024-12-31", 4, "2025-02-12"),
+        { start: "2023-01-01", end: "2023-12-31", val: null, filed: "2024-02-12" },
+      ] } },
+      EarningsPerShareBasicAndDiluted: { units: { "USD/shares": [fact("2025-01-01", "2025-12-31", 9, "2026-02-10")] } },
+    } } };
+    expect(fiscalYearEpsFromFacts(facts)).toEqual([
+      { start: "2025-01-01", end: "2025-12-31", value: 4.5, filed: "2026-02-10", form: "10-K" },
+      { start: "2024-01-01", end: "2024-12-31", value: 4, filed: "2025-02-12", form: "10-K" },
+    ]);
+    // a company that files only the combined tag
+    expect(fiscalYearEpsFromFacts({ facts: { "us-gaap": { EarningsPerShareBasicAndDiluted: facts.facts["us-gaap"].EarningsPerShareBasicAndDiluted } } })[0].value).toBe(9);
+    expect(fiscalYearEpsFromFacts(null)).toEqual([]);
+    const rows = [row({ metric: "eps", unit: "usd_per_share", basis: "gaap", periodKind: "FY", periodEnd: "2025-12-31", availableFrom: "2025-02-13", acceptedEt: "2025-02-12T16:05:00", low: 4.2, high: 4.4, mid: 4.3 })];
+    const out = buildDeskCompanyGuidance({ doc, rows, guidanceVersion: "g-test", standard: "v-test", builtAt: "", fiscalYearEps: fiscalYearEpsFromFacts(facts) });
+    expect(out.periods[0]).toMatchObject({ kind: "FY", actual: { value: 4.5, filed: "2026-02-10", how: "annual_report" }, note: null });
+    expect(buildDeskCompanyGuidance({ doc, rows, guidanceVersion: "g-test", standard: "v-test", builtAt: "" }).periods[0]).toMatchObject({ actual: null, note: "not_in_standard" });
   });
 
   it("says who read the adjusted figure and names the readings the file draws on", () => {

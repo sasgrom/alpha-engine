@@ -3413,3 +3413,23 @@ done as a merge, not a replacement.
 - Tests: desk-company-guidance.test.ts (merge rule, reader, versions), CompanyGuidance.test.tsx. Manuals EN/RU,
   STANDARD_GUIDANCE.md, OPERATIONS.md. Gates: check, 366 files / 2,180 tests, build, diff check. Web server restarted
   (one on 3000). The nightly std-guidance-g3-refresh (05:15) rebuilds the desk files with this code.
+
+## 424. Claude: a fiscal year's GAAP EPS from the 10-K in the guidance record (2026-12-05)
+
+The guidance cards said "No comparable figure in the filed statements" for every guided fiscal year of GAAP EPS
+(824 S&P and 650 Russell periods): the standard fundamentals hold quarters only, and quarters cannot be summed into a
+year's EPS (each divides by its own shares).
+
+- `fiscalYearEpsFromFacts` (worker/lib/desk-company.ts): annual durations (350–380 days) of EarningsPerShareDiluted,
+  else EarningsPerShareBasicAndDiluted, from the company's SEC companyfacts document, each as first filed (a later
+  10-K's comparative, perhaps after a split, is not taken); keyed on dates, never on companyfacts' fy/fp.
+- `scripts/build-desk-company.mts` reads `worker/cache/companyfacts/<cik>.json` (the nightly cache on D:, `--facts`);
+  a missing folder stops the build. Outcome `how: "annual_report"`; the card's tooltip says "the year's figure in
+  the 10-K".
+- Rebuilt both desk folders (S&P 500 hash f68885e09095, Russell 30d8fef084d3; S&P build 86 s, Russell 129 s, was about
+  70 s each). GAAP fiscal years compared: S&P 720 (median +0.8% against the guided midpoint, 60% above), Russell 528
+  (+2.0%, 61%); more than half away (impairments and other one-offs, e.g. FirstEnergy 2022 $0.71 against a guided
+  $2.11): 77 and 115; no yearly figure in companyfacts: 27 and 7. A Python check over the same files gave the same
+  counts before the code ran.
+- Tests: desk-company-guidance.test.ts. Devnotes (company, guidance), STANDARD_GUIDANCE.md, OPERATIONS.md. Gates:
+  check, 366 files / 2,181 tests, build, diff check. Web server restarted (one on 3000).

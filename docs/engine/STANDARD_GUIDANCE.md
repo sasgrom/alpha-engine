@@ -80,7 +80,8 @@ every row is read back and compared with the files; the builds row is written la
 
 - **Not every statement a release makes.** The model read guidance passages; a long release may be cut off
   (`window_cut_off` on 21,672 rows), which is why the rerun exists.
-- **Not the outcome.** Revenue and GAAP earnings per share are compared with the filed statements. Adjusted earnings
+- **Not the outcome.** Revenue and GAAP earnings per share are compared with the filed statements (a fiscal year's
+  GAAP EPS with the 10-K's figure as first filed, from SEC companyfacts: the standard fundamentals hold quarters). Adjusted earnings
   per share, the commonest kind of earnings guidance (24,749 forward rows against 7,722 GAAP ones), have no filed
   counterpart: the reported adjusted figure is read from the releases' reconciliation tables by a separate reader
   (`scripts/build-adjusted-eps.mts`, handoff 217), and for a quarter that reader did not read, from Claude Haiku's

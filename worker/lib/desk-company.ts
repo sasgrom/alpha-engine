@@ -479,6 +479,34 @@ export function mergeAdjustedActuals(table: readonly AdjustedEpsActual[] | undef
   return merged;
 }
 
+/** A fiscal year's diluted earnings per share as the company first filed it (its 10-K, from SEC companyfacts). */
+export interface FiscalYearEps { start: string; end: string; value: number; filed: string; form: string }
+
+/**
+ * The fiscal years' diluted earnings per share from a company's SEC companyfacts document: annual durations (350 to
+ * 380 days) of EarningsPerShareDiluted, or EarningsPerShareBasicAndDiluted where a company files only that, each as
+ * first filed (the earliest filing that gives the period; later filings repeat it as a comparative, possibly
+ * restated). Keyed on the period's dates, never on companyfacts' fy/fp labels. Newest first.
+ */
+export function fiscalYearEpsFromFacts(document: unknown): FiscalYearEps[] {
+  const gaap = (document as { facts?: { "us-gaap"?: Record<string, { units?: Record<string, unknown> }> } } | null)?.facts?.["us-gaap"] ?? {};
+  for (const tag of ["EarningsPerShareDiluted", "EarningsPerShareBasicAndDiluted"]) {
+    const rows = gaap[tag]?.units?.["USD/shares"];
+    if (!Array.isArray(rows)) continue;
+    const first = new Map<string, FiscalYearEps>();
+    for (const row of rows as Array<{ start?: unknown; end?: unknown; val?: unknown; filed?: unknown; form?: unknown }>) {
+      if (typeof row.start !== "string" || typeof row.end !== "string" || typeof row.filed !== "string" || typeof row.val !== "number" || !Number.isFinite(row.val)) continue;
+      const days = daysApart(row.start, row.end);
+      if (days < 350 || days > 380) continue;
+      const key = `${row.start}|${row.end}`;
+      const known = first.get(key);
+      if (!known || row.filed < known.filed) first.set(key, { start: row.start, end: row.end, value: row.val, filed: row.filed, form: typeof row.form === "string" ? row.form : "" });
+    }
+    if (first.size) return [...first.values()].sort((a, b) => b.end.localeCompare(a.end) || a.filed.localeCompare(b.filed));
+  }
+  return [];
+}
+
 export function buildDeskCompanyGuidance(params: {
   doc: StandardCompanyDoc;
   rows: GuidanceStatementRow[];
@@ -489,6 +517,8 @@ export function buildDeskCompanyGuidance(params: {
   adjusted?: AdjustedEpsActual[];
   adjustedVersion?: string;
   haikuVersion?: string;
+  /** The fiscal years' GAAP diluted earnings per share as first filed (fiscalYearEpsFromFacts). */
+  fiscalYearEps?: FiscalYearEps[];
   /** Periods ending more than this many years before the company's latest quarter are left out. */
   years?: number;
 }): DeskCompanyGuidance {
@@ -580,6 +610,12 @@ export function buildDeskCompanyGuidance(params: {
       if (values.length === 4 && values.every((value) => value !== null) && span > 350 && span < 380) {
         actual = { value: values.reduce((sum, value) => sum + value!.value, 0), filed: values[3]!.filed, how: "four_quarters" };
       } else note = "not_in_standard";
+    } else if (group.metric === "eps") {
+      // a fiscal year's GAAP earnings per share: the 10-K's figure as first filed (the quarters cannot be summed:
+      // each quarter's figure divides by that quarter's shares)
+      const year = (params.fiscalYearEps ?? []).filter((item) => daysApart(item.end, group.periodEnd) <= 10 && daysApart(item.start, item.end) >= 350).sort((a, b) => a.filed.localeCompare(b.filed))[0];
+      if (year) actual = { value: year.value, filed: year.filed, how: "annual_report" };
+      else note = "not_in_standard";
     } else note = "not_in_standard";
     if (actual && Math.abs(actual.value / updates.at(-1)!.mid - 1) > OTHER_MEANING) {
       actual = null;

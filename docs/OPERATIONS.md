@@ -1873,7 +1873,7 @@ npx tsx scripts/build-desk-company.mts --source-pointer D:/research/alpha-engine
 - **Cron:** none
 - **Dependencies:** `edgar-fetch-daily`
 - **Purpose:** Rebuild the per-company files behind the desk from the research standards and the nightly SEC cache: statements, guidance history, splits and dividends, holders, insiders, and the filings list with the Today page's feed.
-- **Input:** On D:, the standards' own files (fundamentals, guidance, daily prices, 13F holders, insiders, adjusted earnings a8 and the figures standard f1 its pointer names), the release calendar, and the manifests the nightly SEC fetch keeps beside the cached documents. The research database is not read.
+- **Input:** On D:, the standards' own files (fundamentals, guidance, daily prices, 13F holders, insiders, adjusted earnings a8 and the figures standard f1 its pointer names), SEC companyfacts in the nightly cache (a fiscal year's EPS), the release calendar, and the manifests the nightly SEC fetch keeps beside the cached documents. The research database is not read.
 - **Output:** worker/.runs/desk-company: one file per company and kind, the cross-company files (insiders-market, guidance-market, screen, filings-latest) and index.json with the versions used and a content hash.
 - **Destination:** Local files read by the desk procedures; no production write.
 - **Requirements:** driveD

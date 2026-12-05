@@ -144,7 +144,7 @@ export function GuidanceTable({ data, metric, limit }: { data: DeskCompanyGuidan
                   {compared && <td className="num" title={period.actual
                     ? period.actual.how === "release"
                       ? `The adjusted figure as the earnings release printed it, ${fmtDate(period.actual.filed, "medium")}, ${period.actual.reader === "haiku" ? "read by Claude Haiku (the release's reconciliation table was not read for this quarter)" : "read from the release's reconciliation table"}; it is not in the filed statements`
-                      : `As first reported, filed ${fmtDate(period.actual.filed, "medium")}${period.actual.how === "four_quarters" ? " · the sum of the year's four quarters" : ""}`
+                      : `As first reported, filed ${fmtDate(period.actual.filed, "medium")}${period.actual.how === "four_quarters" ? " · the sum of the year's four quarters" : period.actual.how === "annual_report" ? " · the year's figure in the 10-K" : ""}`
                     : undefined}>
                     {period.actual ? guidanceFigure(period.actual.value, metric) : <span className="desk-muted" style={{ display: "inline-block", maxWidth: 230, whiteSpace: "normal", textAlign: "right" }}>{NOTE[period.note ?? "not_in_standard"]}</span>}
                   </td>}

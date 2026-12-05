@@ -5,7 +5,8 @@
  *                          figures, from the standard fundamentals (splits from the standard prices set the share basis)
  *   guidance/<cik>.json    what the company guided for each period, release after release (revenue, EPS, margins,
  *                          income, cash flows, capital spending, the tax rate and growth), and for revenue and EPS what
- *                          it then reported, from the guidance standard and the standard fundamentals
+ *                          it then reported, from the guidance standard and the standard fundamentals (a fiscal year's
+ *                          GAAP EPS from the 10-K in SEC companyfacts; adjusted EPS from the releases, a8 and f1)
  *   actions/<cik>.json     splits, dividends and other distributions, from the standard prices
  *   holders/<cik>.json     20 quarters of fund holdings (holders, share of the stock, entries and exits), from the 13F
  *                          standard's company quarters
@@ -27,6 +28,7 @@
  *                                           [--insiders <insider standard build folder>] [--calendar <release calendar folder>]
  *                                           [--exhibits <EDGAR exhibit cache>] [--adjusted <adjusted-eps build folder>]
  *                                           [--figures <figures standard f1 folder> | --figures-pointer <current.json>]
+ *                                           [--facts <SEC companyfacts cache>]
  *                                           [--out <folder>] [--quarters 40] [--dry-run]
  *                                           [--calendar-files <name,name>] [--no-insiders]
  *                                           [--insiders-pointer <current.json>] [--no-insider-market]
@@ -55,7 +57,7 @@ import path from "node:path";
 import { createInterface } from "node:readline";
 import { DESK_COMPANY_SCHEMA_VERSION, DESK_GUIDANCE_METRICS, type DeskCompanyFilings, type DeskCompanyGuidance, type DeskCompanyIndex, type DeskCompanyInsiders, type DeskScreen, type DeskScreenCompany } from "../contracts/desk-company";
 import {
-  buildDeskCompanyActions, buildDeskCompanyFilings, buildDeskLatestFilings, calendarRowsFromCache, buildDeskCompanyGuidance, buildDeskCompanyHolders, buildDeskCompanyInsiders, buildDeskCompanyStatements, buildDeskGuidanceMarket, buildDeskInsiderMarket, buildDeskInsiderPersons, buildDeskScreenCompany, isGuidanceRow, mergeAdjustedActuals,
+  buildDeskCompanyActions, buildDeskCompanyFilings, buildDeskLatestFilings, calendarRowsFromCache, buildDeskCompanyGuidance, buildDeskCompanyHolders, buildDeskCompanyInsiders, buildDeskCompanyStatements, buildDeskGuidanceMarket, buildDeskInsiderMarket, buildDeskInsiderPersons, buildDeskScreenCompany, fiscalYearEpsFromFacts, isGuidanceRow, mergeAdjustedActuals,
   type AdjustedEpsActual, type CachedFilingEntry, type CalendarFilingRow, type GuidanceStatementRow, type InsiderFilingDoc, type StandardCompanyDoc, type StandardField, type StandardPriceRow, type ThirteenFCompanyQuarter,
 } from "../worker/lib/desk-company";
 import { writeJsonAtomic } from "../worker/lib/json-file";
@@ -266,6 +268,19 @@ for await (const line of createInterface({ input: createReadStream(figuresFile, 
   list.push({ kind: "Q", periodEnd: row.quarterEnd, value: figure.value, released, reader: "haiku" });
 }
 if (!haikuActuals.size) throw new Error(`${figuresFile} holds no adjusted earnings per share; nothing was changed`);
+// A fiscal year's GAAP earnings per share as first filed: the 10-K's figure in SEC companyfacts (the nightly cache,
+// --facts). The standard fundamentals hold quarters only. The folder missing stops the build (the cache lives on D:);
+// a company without a file has no yearly figure.
+const factsDir = path.resolve(arg("--facts") ?? "worker/cache/companyfacts");
+if (!existsSync(factsDir)) throw new Error(`SEC companyfacts cache not found at ${factsDir} (is the D: drive away?); nothing was changed`);
+let withYearEps = 0;
+function fiscalYearEps(cik: number) {
+  const file = path.join(factsDir, `${cik}.json`);
+  if (!existsSync(file)) return [];
+  const years = fiscalYearEpsFromFacts(JSON.parse(readFileSync(file, "utf8")));
+  if (years.length) withYearEps++;
+  return years;
+}
 
 if (!existsSync(pricesDir)) throw new Error(`Standard prices not found at ${pricesDir}; nothing was changed`);
 function priceRows(cik: number): StandardPriceRow[] | null {
@@ -304,7 +319,7 @@ for (const name of files) {
   const statements = buildDeskCompanyStatements({ doc, fields: index.fields, standard, standardGeneratedAt: index.generatedAt, builtAt, quarters, splits: actions ? actions.splits : null });
   const screened = buildDeskScreenCompany({ statements, prices });
   if (screened) screen.push(screened);
-  const guidance = buildDeskCompanyGuidance({ doc, rows: guidanceRows.get(doc.cik) ?? [], guidanceVersion: guidanceBuild.guidanceVersion, standard, builtAt, adjusted: mergeAdjustedActuals(adjustedActuals.get(doc.cik), haikuActuals.get(doc.cik)), adjustedVersion, haikuVersion });
+  const guidance = buildDeskCompanyGuidance({ doc, rows: guidanceRows.get(doc.cik) ?? [], guidanceVersion: guidanceBuild.guidanceVersion, standard, builtAt, adjusted: mergeAdjustedActuals(adjustedActuals.get(doc.cik), haikuActuals.get(doc.cik)), adjustedVersion, haikuVersion, fiscalYearEps: fiscalYearEps(doc.cik) });
   if (guidance.periods.length) guided.push({ guidance });
   const holders = buildDeskCompanyHolders({ cik: doc.cik, ticker: doc.ticker, rows: holderRows.get(doc.cik) ?? [], builtAt });
   const filings = await insiderFilings(doc.cik);
@@ -386,4 +401,4 @@ const summary: DeskCompanyIndex = {
 };
 if (!dryRun) writeJsonAtomic(path.join(out, "index.json"), summary, true);
 const empty = companies.filter((company) => company.quarters === 0).length;
-console.log(`[desk-company] ${dryRun ? "dry run · " : ""}${companies.length} companies${relabelled ? ` (${relabelled} named by their listed ticker for the standard's CIK label)` : ""} · statements from ${standard} (${quarters} quarters, ${empty} without own quarters, ${outOfScale} share or per-share figures marked out of scale) · guidance ${guidanceBuild.guidanceVersion} for ${withGuidance} (adjusted earnings ${adjustedVersion ?? "not read"} for ${adjustedActuals.size} companies, ${haikuVersion} for ${haikuActuals.size}) · splits and dividends for ${withActions} (prices to ${pricesAsOf}) · holders ${holdersBuild.buildVersion} for ${withHolders} (to ${holdersPeriod}) · insiders ${insidersFinal?.buildVersion ?? "not read"} for ${withInsiders} (filings to ${insidersAsOf}; ${personFiles} person records) · filings for ${withFilings} (calendar to ${calendarAsOf}, with ${filingsFromCache} later ones from the nightly cache to ${filingsAsOf}) · ${(bytes / 1_048_576).toFixed(1)} MB · hash ${summary.contentHash.slice(0, 12)} · ${out}`);
+console.log(`[desk-company] ${dryRun ? "dry run · " : ""}${companies.length} companies${relabelled ? ` (${relabelled} named by their listed ticker for the standard's CIK label)` : ""} · statements from ${standard} (${quarters} quarters, ${empty} without own quarters, ${outOfScale} share or per-share figures marked out of scale) · guidance ${guidanceBuild.guidanceVersion} for ${withGuidance} (adjusted earnings ${adjustedVersion ?? "not read"} for ${adjustedActuals.size} companies, ${haikuVersion} for ${haikuActuals.size}; yearly EPS from companyfacts for ${withYearEps}) · splits and dividends for ${withActions} (prices to ${pricesAsOf}) · holders ${holdersBuild.buildVersion} for ${withHolders} (to ${holdersPeriod}) · insiders ${insidersFinal?.buildVersion ?? "not read"} for ${withInsiders} (filings to ${insidersAsOf}; ${personFiles} person records) · filings for ${withFilings} (calendar to ${calendarAsOf}, with ${filingsFromCache} later ones from the nightly cache to ${filingsAsOf}) · ${(bytes / 1_048_576).toFixed(1)} MB · hash ${summary.contentHash.slice(0, 12)} · ${out}`);
