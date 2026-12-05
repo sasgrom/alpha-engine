@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { DESK_COMPANY_SCHEMA_VERSION } from "@contracts/desk-company";
-import { latestWatchlistFilings, readDeskCompanyFile, readInsiderPerson, readLatestFilings } from "./desk-company-files";
+import { latestWatchlistFilings, readDeskCompanyFile, readDeskScreen, readInsiderPerson, readLatestFilings } from "./desk-company-files";
 
 const file = {
   filings: [
@@ -64,6 +64,21 @@ describe("the company files of the Russell companies outside the S&P 500", () =>
     expect(feed?.asOf).toBe("2026-12-03");
     expect(feed?.filings.map((filing) => filing.ticker + " " + filing.filed)).toEqual(["LAMR 2026-12-03", "ONE 2026-12-02", "LAMR 2026-11-25", "ONE 2026-11-20"]);
     expect(latestWatchlistFilings(feed, [7], 5).map((row) => row.accessionNo)).toEqual(["0000000007-26-000001", "0000000007-26-000000"]);
+  });
+
+  it("joins the screener's fundamentals of both folders, a company taken once, the standards named together", () => {
+    const cwd = mkdtempSync(path.join(tmpdir(), "desk-company-"));
+    vi.spyOn(process, "cwd").mockReturnValue(cwd);
+    const main = path.join(cwd, "worker/.runs/desk-company"), russell = path.join(cwd, "worker/.runs/desk-company-r1000");
+    expect(readDeskScreen()).toBeNull();
+    const row = (cik: number, ticker: string) => ({ cik, ticker, periodEnd: "2026-09-30", filed: "2026-11-01", revenue: 1, revenueYearAgo: 1, netIncome: 1, freeCashFlow: 1, epsDiluted: 1, epsHow: "year", dollarVolume: null });
+    write(path.join(russell, "screen.json"), { schemaVersion: DESK_COMPANY_SCHEMA_VERSION, standard: "r1-v3.3 of 2026-12-04", pricesAsOf: null, builtAt: "", companies: [row(7, "LAMR"), row(1, "ONE-R")] });
+    // the Russell file alone still answers
+    expect(readDeskScreen()?.companies.map((company) => company.ticker)).toEqual(["LAMR", "ONE-R"]);
+    write(path.join(main, "screen.json"), { schemaVersion: DESK_COMPANY_SCHEMA_VERSION, standard: "v3.3 of 2026-12-04", pricesAsOf: "2026-12-04", builtAt: "", companies: [row(1, "ONE")] });
+    const screen = readDeskScreen()!;
+    expect(screen).toMatchObject({ standard: "v3.3 of 2026-12-04 and r1-v3.3 of 2026-12-04", pricesAsOf: "2026-12-04" });
+    expect(screen.companies.map((company) => company.ticker)).toEqual(["ONE", "LAMR"]);
   });
 
   it("joins a person's insider records of both folders: companies and trades newest first, counts summed", () => {

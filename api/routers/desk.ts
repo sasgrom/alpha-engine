@@ -22,7 +22,7 @@
  */
 import { z } from "zod";
 import { readDeskOptionChain } from "../services/desk-option-chain";
-import type { DeskCompanyActions, DeskCompanyEarningsHistory, DeskCompanyEarningsMoves, DeskCompanyFilings, DeskCompanyGuidance, DeskCompanyHolders, DeskCompanyInsiders, DeskCompanyStatements, DeskEarningsMovesMarket, DeskEarningsSeasons, DeskInsiderMarket, DeskOptionHistory, DeskOptionMarket, DeskScreen } from "@contracts/desk-company";
+import type { DeskCompanyActions, DeskCompanyEarningsHistory, DeskCompanyEarningsMoves, DeskCompanyFilings, DeskCompanyGuidance, DeskCompanyHolders, DeskCompanyInsiders, DeskCompanyStatements, DeskEarningsMovesMarket, DeskEarningsSeasons, DeskInsiderMarket, DeskOptionHistory, DeskOptionMarket } from "@contracts/desk-company";
 import type { EngineFlowCompany, EngineFlowIndex } from "@contracts/engine-flow";
 import type { FlowActivistsFile, FlowInsidersFile, FlowPoliticiansFile, FlowTradingCompany, FlowTradingFile, FundAccumulationFile, FundFlowsCompany, FundFlowsFund, FundFlowsOverview } from "@contracts/fund-flows";
 import { operationsHealth } from "../../worker/lib/operations-health";
@@ -30,7 +30,7 @@ import { readSourceFreshness } from "../services/source-freshness";
 import { readSecuritySummary } from "../services/security-events";
 import { loadOperationsState } from "../../worker/lib/operations-scheduler";
 import { adminQuery, createRouter, authedQuery } from "../middleware";
-import { readDeskCompanyFile, readInsiderPerson } from "../services/desk-company-files";
+import { readDeskCompanyFile, readDeskScreen, readInsiderPerson } from "../services/desk-company-files";
 import { readDeskDocumentText } from "../services/desk-documents";
 import { briefLines, companyNews, newsPage, readBrief } from "../services/desk-news";
 import { deskSnapshotFor, readDeskSnapshot } from "../services/desk-snapshot";
@@ -78,7 +78,7 @@ export const deskRouter = createRouter({
   // insider trading across companies, from the same build as the company files (public Form 4 reports)
   insiderMarket: authedQuery.query(() => readDeskCompanyFile<DeskInsiderMarket>("insiders-market.json")),
   // the Screener's fundamentals for all companies (figures from public filings and prices)
-  screen: authedQuery.query(() => readDeskCompanyFile<DeskScreen>("screen.json")),
+  screen: authedQuery.query(() => readDeskScreen()),
   companyFilings: authedQuery.input(entity).query(({ input }) => readDeskCompanyFile<DeskCompanyFilings>(`filings/${input.cik}.json`)),
   // the text of a cached earnings-release exhibit; the service opens only a file the company's filings list names
   companyDocument: authedQuery

@@ -5,7 +5,7 @@
  */
 import { existsSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
-import { DESK_COMPANY_SCHEMA_VERSION, type DeskInsiderPerson, type DeskLatestFilings } from "@contracts/desk-company";
+import { DESK_COMPANY_SCHEMA_VERSION, type DeskInsiderPerson, type DeskLatestFilings, type DeskScreen } from "@contracts/desk-company";
 
 const MAX_CACHED = 60;
 const cache = new Map<string, { mtimeMs: number; size: number; value: unknown }>();
@@ -96,6 +96,19 @@ export function readLatestFilings(root: string = deskCompanyRoot(), russellRoot:
     .filter((filing) => !seen.has(`${filing.cik}|${filing.accession}`) && Boolean(seen.add(`${filing.cik}|${filing.accession}`)))
     .sort((a, b) => (b.acceptedEt ?? b.filed).localeCompare(a.acceptedEt ?? a.filed));
   return { ...files[0], asOf: files.map((file) => file.asOf).sort().at(-1)!, filings };
+}
+
+/**
+ * The screener's fundamentals of the main and the Russell folders as one file: a company is taken from the first
+ * folder that lists it, the standards are named together, and the closes' day is the main folder's (the Russell
+ * companies have no standard prices, so no dollar volume). Null when neither file exists.
+ */
+export function readDeskScreen(root: string = deskCompanyRoot(), russellRoot: string = deskCompanyRussellRoot()): DeskScreen | null {
+  const files = [readDeskCompanyFile<DeskScreen>("screen.json", root), readDeskCompanyFile<DeskScreen>("screen.json", russellRoot)].filter((file): file is DeskScreen => file !== null);
+  if (!files.length) return null;
+  const seen = new Set<number>();
+  const companies = files.flatMap((file) => file.companies).filter((company) => !seen.has(company.cik) && Boolean(seen.add(company.cik)));
+  return { ...files[0], standard: [...new Set(files.map((file) => file.standard))].join(" and "), companies };
 }
 
 /**

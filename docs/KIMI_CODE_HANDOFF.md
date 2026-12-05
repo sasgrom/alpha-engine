@@ -3259,3 +3259,19 @@ Guidance note "The record split by quarters and fiscal years" — done.
 - Tests: builder (kinds, a kind with three periods left out), page (GuidanceKinds.test.tsx, harness flag
   `DESK_DATA.guidanceKinds`), company habit line. Devnotes, manuals EN/RU. Gates: check, 357 files / 2,152 tests,
   build, diff check. Web server restarted (one on 3000).
+
+## 415. Claude: Russell tickers in the desk files; the Screener covers the Russell 1000 (2026-12-05)
+
+- **Found:** the Russell desk build (`worker/.runs/desk-company-r1000`) labelled 710 of 712 companies "CIK<number>"
+  (the r1 standard has no tickers), so the Guidance page showed "CIK1441816" for every Russell company (6,423 of 6,487
+  changes, 306 of 308 records), and the latest-filings feed carried the same labels.
+  `scripts/build-desk-company.mts` now names such a company by its listed ticker (`listedTicker`,
+  `worker/lib/desk-company-input.ts`, from `russellOtherCompanies()`); 673 of 712 have one, the 37 former members off
+  the list keep the label (they are on no desk list). Commit a82f5d2; the queued `desk-company-r1000` run rebuilds the
+  files (it also writes the guidance `byKind` of handoff 414).
+- **Screener:** a Companies switch (S&P 500 / Other Russell 1000 / Both, `?companies=`), the sectors of the chosen
+  list, places in sector over that list. `desk.screen` joins both folders' screen files (`readDeskScreen`). The Russell
+  companies have no dollar volume (no standard prices); Schwab's per-share figures stand in where the standard has
+  none (foreign filers such as SPOT, NU, VIK). 701 Russell companies on the 4 December close.
+- Tests: listedTicker, readDeskScreen, ScreenerRussell.test.tsx. Devnotes, manuals EN/RU. Gates: check, 358 files /
+  2,156 tests, build, diff check. Web server restarted (one on 3000).
