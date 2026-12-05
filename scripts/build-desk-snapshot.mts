@@ -28,7 +28,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { getDb } from "../api/queries/connection";
 import { registryCorrections } from "../api/services/canonical-ticker";
-import { buildDeskSnapshot, deskOptions, normalizeTicker, schwabFundamentals, shortInterestSummary, spliceCloses, withLiveClose, type DeskFundamentals, type InsiderTradeRow, type ShortInterestRow, type StoredCloseRow } from "../worker/lib/desk-snapshot";
+import { buildDeskSnapshot, deskOptions, meanDollarVolume, normalizeTicker, schwabFundamentals, shortInterestSummary, spliceCloses, withLiveClose, type DeskFundamentals, type InsiderTradeRow, type ShortInterestRow, type StoredCloseRow } from "../worker/lib/desk-snapshot";
 import { buildIntradayMarket } from "../worker/lib/intraday-views";
 import { defaultIntradayRoot, listIntradaySessions, readStoredIntradaySession } from "../worker/lib/intraday-storage";
 import type { DeskShortInterestFile } from "../worker/lib/finra-short-interest";
@@ -145,8 +145,8 @@ const companyRows = await select<{ cik: number; ticker: string; name: string | n
   [[...research, ...constituents.keys()]],
 );
 const since = new Date(Date.now() - 430 * 86_400_000).toISOString().slice(0, 10);
-const priceRows = await select<{ cik: number; ticker: string; date: string; close: number | null; source: string }>(
-  "SELECT cik, ticker, DATE_FORMAT(date, '%Y-%m-%d') AS date, close, source FROM prices WHERE date >= ? AND source IN ('stooq', 'schwab')",
+const priceRows = await select<{ cik: number; ticker: string; date: string; close: number | null; source: string; volume: number | null }>(
+  "SELECT cik, ticker, DATE_FORMAT(date, '%Y-%m-%d') AS date, close, source, volume FROM prices WHERE date >= ? AND source IN ('stooq', 'schwab')",
   [since],
 );
 // Earnings dates and insider trades come from the desk's company files (scripts/build-desk-company.mts), which cover
@@ -228,7 +228,7 @@ const benchmarkRows: StoredCloseRow[] = [];
 // the ticker the latest price row was fetched under is the traded common share, so the desk shows that one.
 const fetchedTicker = new Map<number, { date: string; ticker: string }>();
 for (const row of priceRows) {
-  const value = { date: row.date, close: row.close === null ? null : Number(row.close), source: row.source };
+  const value = { date: row.date, close: row.close === null ? null : Number(row.close), source: row.source, volume: row.volume === null ? null : Number(row.volume) };
   if (Number(row.cik) === 0) {
     if (row.ticker === "SPY") benchmarkRows.push(value);
     continue;
@@ -240,6 +240,8 @@ for (const row of priceRows) {
   if (row.source === "stooq" && (!seen || row.date > seen.date)) fetchedTicker.set(Number(row.cik), { date: row.date, ticker: row.ticker });
 }
 const closes = new Map([...rowsByCik].map(([cik, rows]) => [cik, spliceCloses(rows)] as const));
+// the Screener's dollar volume where a company has no standard prices (the Russell companies outside the S&P 500)
+const dollarVolumes = new Map([...rowsByCik].map(([cik, rows]) => [cik, meanDollarVolume(rows)] as const));
 let benchmarkCloses = benchmarkRows.length ? spliceCloses(benchmarkRows) : null;
 
 // --- live prices of a session newer than the stored closes (schwab-intraday, every five minutes) ----------------------
@@ -307,6 +309,7 @@ const snapshot = buildDeskSnapshot({
   shortInterest,
   insiderRows,
   yahoo,
+  dollarVolumes,
   inputs: {
     registryIssues,
     priceRows: priceRows.length,
@@ -348,6 +351,7 @@ const russellBuild = russellPriced.length
       shortInterest,
       insiderRows,
       yahoo,
+      dollarVolumes,
       inputs: snapshot.inputs,
     })
   : null;

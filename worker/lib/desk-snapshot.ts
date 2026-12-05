@@ -28,6 +28,8 @@ export interface StoredCloseRow {
   date: string;
   close: number | null;
   source: string;
+  /** Shares traded (Stooq's history is adjusted for splits like its closes); only the dollar volume reads it. */
+  volume?: number | null;
 }
 
 export interface Close {
@@ -94,6 +96,23 @@ export function spliceCloses(rows: StoredCloseRow[]): Close[] {
     .filter(([, close]) => Number.isFinite(close) && close > 0)
     .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
     .map(([date, close]) => ({ date, close }));
+}
+
+/**
+ * Mean dollars traded a day over the last `sessions` stored sessions (close times volume, spliced as spliceCloses:
+ * Stooq history, Schwab bars after the last Stooq date); null with fewer than 21 sessions that have both.
+ */
+export function meanDollarVolume(rows: StoredCloseRow[], sessions = 63): number | null {
+  let lastStooq = "";
+  for (const row of rows) if (row.source === "stooq" && row.date > lastStooq) lastStooq = row.date;
+  const byDate = new Map<string, number>();
+  for (const row of rows) {
+    if (row.source !== "stooq" && !(row.source === "schwab" && row.date > lastStooq)) continue;
+    const close = row.close === null ? NaN : Number(row.close), volume = row.volume === null || row.volume === undefined ? NaN : Number(row.volume);
+    if (close > 0 && volume > 0) byDate.set(row.date, close * volume);
+  }
+  const last = [...byDate].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)).slice(-sessions);
+  return last.length >= 21 ? Math.round(last.reduce((sum, [, dollars]) => sum + dollars, 0) / last.length) : null;
 }
 
 /** Latest close dated on or before `date` (binary search on an ascending series). */
@@ -513,6 +532,8 @@ export interface DeskBuildInput {
   insiderRows?: Map<number, InsiderTradeRow[]>;
   /** The latest Yahoo look-up per company, keyed by normalizeTicker() (worker/lib/yahoo-consensus.ts). */
   yahoo?: Map<string, YahooReading>;
+  /** Mean dollar volume of the last three months per cik (meanDollarVolume). */
+  dollarVolumes?: Map<number, number | null>;
   inputs: Omit<DeskSnapshotInputs, "companiesWithoutPrices" | "priceSeries" | "latestPriceDate">;
   /** The intraday prices already added to `closes` as the session's provisional closes (withLiveClose). */
   live?: DeskLive | null;
@@ -558,6 +579,7 @@ export function buildDeskSnapshot(input: DeskBuildInput): DeskSnapshot {
       ma50: metrics.ma50,
       ma200: metrics.ma200,
       vol20: metrics.vol20,
+      dollarVolume: input.dollarVolumes?.get(company.cik) ?? null,
       marketCap: fundamentals?.marketCap ?? null,
       pe: fundamentals?.pe ?? null,
       beta: fundamentals?.beta ?? null,

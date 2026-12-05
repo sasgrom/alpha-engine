@@ -3516,3 +3516,18 @@ done.
   tests: 16 files / 136 in src/insiders.
 - Queued a manual rerun through `operations-commands.jsonl` (claude-20261205T131938Z-std-insiders-refresh); it runs
   after the night's queue. Operations notes and OPERATIONS.md updated.
+
+## 429. Claude: the Screener's dollar volume for the Russell companies outside the S&P 500 (2026-12-05)
+
+- The Screener's Volume column read only the standard prices, which the Russell companies outside the S&P 500 do
+  not have. The desk snapshot now carries `dollarVolume` per company (`meanDollarVolume`, worker/lib/desk-snapshot.ts):
+  the mean of close times volume over the last 63 stored sessions, Stooq's history then Schwab's bars after it (the
+  splice of `spliceCloses`), null with fewer than 21. The Screener shows the standard's figure first, this one where
+  there is none.
+- Checked on the 5 December data before the change: against the standard's figure for the S&P 500 the median ratio is
+  1.010 (5th to 95th percentile 0.954 to 1.060, 19 of 500 outside 10%); 701 of 701 Russell companies outside the S&P
+  500 get a value.
+- The GDELT line of the News page's notes now says the 15-minute knowledge-graph files are stored since 26 November
+  (job gdelt-gkg-files) but the page does not read them yet.
+- Gates: check, 366 files / 2,190 tests, build, diff check. The snapshot is rebuilt with the new code by the next
+  `desk-snapshot` run (queued behind the morning's jobs).

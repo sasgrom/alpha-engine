@@ -70,7 +70,7 @@ export const DEV_NOTES = {
   news: {
     missing: [
       "History before 25 November 2026: collection started that day (the FNSPID archive of 1999–2023 is downloading for research, not for this page).",
-      "Business Wire, Accesswire, Reddit and Investing.com: their feeds answer empty, refuse us or carry wrong times. GDELT is not attempted yet.",
+      "Business Wire, Accesswire, Reddit and Investing.com: their feeds answer empty, refuse us or carry wrong times. GDELT's 15-minute knowledge-graph files are stored since 26 November 2026 (job gdelt-gkg-files: 13,000 to 19,000 articles a weekday name an index company, with GDELT's title, tone and themes), but this page does not read them yet.",
       "English only (owner, 25 November 2026): items in other languages are not stored (about 0.5% of the first day, mostly press-wire translations). A short foreign headline (under four real words) can slip through; an English rewrite of a story by another outlet with other words stays a separate story.",
       "A copy seen two or more days after its story is not joined to it.",
       "Rumors: the “Unconfirmed” mark is a rule on the outlet's own wording (sources say, reportedly, is said to, in talks). About nine in ten marked stories are unconfirmed reports, but it catches only about half of them: a report whose headline states the news as fact carries no mark.",
@@ -81,6 +81,7 @@ export const DEV_NOTES = {
       ["Joining rewrites of one story by different outlets", "clustering on the model's one-line fact, the company and the time"],
       ["Whether news moves prices: reaction after the story, abnormal news volume, slow diffusion to smaller companies", "weeks of collected news, then the factor test protocol"],
       ["The model reading every story within minutes", "GPU time: it reads about 200 stories every ten minutes, newest first, so a backlog clears slowly"],
+      ["GDELT's articles among the stories", "a check of its company matches (an organization named “nasdaq” is often the exchange, not the company) and room in the model's reading for up to 19,000 articles a day"],
     ],
   },
   screener: {
@@ -88,7 +89,6 @@ export const DEV_NOTES = {
       "Market value, yield and beta from our own data: they are Schwab's. Share counts of companies with several share classes and the dividends after April 2024 have gaps in the standards.",
       "Per-share figures for about twenty companies (several share classes, a changed registrant): Schwab's stand in, shown grey.",
       "Column choice beyond the two views. Saved screens (since 5 December 2026) are kept in one browser: they do not follow you to another device.",
-      "The Russell 1000 companies outside the S&P 500 (a Companies switch since 5 December 2026) have no dollar volume: there are no standard prices for them yet.",
       "Valuation as it stood on past dates: the as-traded prices and the point-in-time fundamentals are in the research database, but nothing joins them for the screener yet.",
     ],
     better: [

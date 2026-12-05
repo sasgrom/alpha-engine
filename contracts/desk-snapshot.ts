@@ -117,6 +117,12 @@ export interface DeskCompany {
   ma200: number | null;
   /** Annualized standard deviation of the last 20 daily log returns. */
   vol20: number | null;
+  /**
+   * Mean dollars traded a day over the last 63 stored sessions (close times volume: Stooq history, Schwab bars after
+   * it); null with fewer than 21. The Screener's figure for a company without standard prices (the Russell companies
+   * outside the S&P 500). Absent in a snapshot built before 2026-12-05.
+   */
+  dollarVolume?: number | null;
   /** From the Schwab fundamentals captured with the latest quotes (USD; yield as a fraction). */
   marketCap: number | null;
   pe: number | null;

@@ -177,7 +177,7 @@ export const SOURCES = [
 
 export const DESK_DATA = { empty: false, unread: 0, noStatements: false, russellFollowed: false, guidanceKinds: false, noHolders: false };
 /** Russell 1000 companies outside the S&P 500 (snapshot "others") when DESK_DATA.russellFollowed is set; LAMR is followed. */
-const RUSSELL_OTHERS = [{ ...row("LAMR", "Lamar Advertising", 1090425, 1.2e10, -0.004), sector: "Real Estate" }, { ...row("FHN", "First Horizon", 36966, 1.1e10, 0.002), sector: "Financials" }];
+const RUSSELL_OTHERS = [{ ...row("LAMR", "Lamar Advertising", 1090425, 1.2e10, -0.004), sector: "Real Estate", dollarVolume: 1.5e8 }, { ...row("FHN", "First Horizon", 36966, 1.1e10, 0.002), sector: "Financials" }];
 /** Procedures that answer with an error until removed, as the server would: { "auth.login": { code: "UNAUTHORIZED", httpStatus: 401, message: "..." } }. */
 export const FAILURES: Record<string, { code: string; httpStatus: number; message: string }> = {};
 /** The local worker console as the server reports it: its switch, and the scheduler's state and job switches. */

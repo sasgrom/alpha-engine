@@ -36,9 +36,16 @@ describe("the Screener across the S&P 500 and the rest of the Russell 1000", () 
     expect(desk.host.textContent).toContain("S&P 500 and Russell 1000 · close of");
   });
 
-  it("keeps the list in the address, and says the Russell companies have no dollar volume yet", async () => {
+  it("keeps the list in the address, and takes the Russell companies' dollar volume from the stored closes", async () => {
     desk = await mountDesk("user", "/desk/screener?companies=others&view=fundamentals", "2 of 2 companies");
     expect(desk.host.querySelector("[aria-label='Companies'] [aria-pressed=true]")?.textContent).toBe("Other Russell 1000");
-    expect(desk.host.textContent).toContain("the Russell companies outside the S&P 500 have none yet (no standard prices)");
+    expect(desk.host.textContent).toContain("from the stored daily closes and volumes");
+    // LAMR has no standard prices: its volume is the snapshot's; FHN has none
+    const headers = [...desk.host.querySelectorAll("thead th")].map((cell) => cell.textContent?.trim() ?? "");
+    const column = headers.findIndex((text) => text.startsWith("Volume"));
+    expect(column).toBeGreaterThan(-1);
+    const volume = (ticker: string) => [...desk!.host.querySelectorAll("tbody tr")].find((row) => row.querySelector(".desk-ticker")?.textContent?.startsWith(ticker))!.querySelectorAll("td")[column].textContent;
+    expect(volume("LAMR")).toBe("$150M");
+    expect(volume("FHN")).toBe("—");
   });
 });

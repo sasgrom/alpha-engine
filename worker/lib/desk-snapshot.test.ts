@@ -17,6 +17,7 @@ import {
   schwabFundamentals,
   seriesMetrics,
   shortInterestSummary,
+  meanDollarVolume,
   spliceCloses,
   type Close,
 } from "./desk-snapshot";
@@ -41,6 +42,24 @@ describe("desk snapshot dates", () => {
     expect(addMonths("2026-01-15", -1)).toBe("2025-12-15");
     expect(addMonths("2026-11-10", -12)).toBe("2025-11-10");
     expect(addMonths("2026-11-10", 2)).toBe("2027-01-10");
+  });
+});
+
+describe("meanDollarVolume", () => {
+  it("averages close times volume over the last 63 spliced sessions, and needs 21", () => {
+    const day = (index: number) => new Date(Date.UTC(2026, 7, 1) + index * 86_400_000).toISOString().slice(0, 10);
+    // 70 Stooq sessions at $10 and 1,000 shares, then Schwab bars after the last Stooq date at $20 and 2,000 shares
+    const rows = [
+      ...Array.from({ length: 70 }, (_, index) => ({ date: day(index), close: 10, source: "stooq", volume: 1000 })),
+      // a Schwab bar on a Stooq day is not used, nor a session without volume
+      { date: day(69), close: 99, source: "schwab", volume: 99_999 },
+      ...Array.from({ length: 3 }, (_, index) => ({ date: day(70 + index), close: 20, source: "schwab", volume: 2000 })),
+      { date: day(73), close: 20, source: "schwab", volume: null },
+    ];
+    // the last 63: 60 Stooq sessions at $10,000 and 3 Schwab ones at $40,000
+    expect(meanDollarVolume(rows)).toBe(Math.round((60 * 10_000 + 3 * 40_000) / 63));
+    expect(meanDollarVolume(rows.slice(0, 20))).toBeNull();
+    expect(meanDollarVolume(rows.slice(0, 21))).toBe(10_000);
   });
 });
 

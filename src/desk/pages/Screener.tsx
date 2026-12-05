@@ -100,7 +100,8 @@ const COLUMNS: Column[] = [
   { key: "netMargin", label: "Net margin", hint: "Net income to common stockholders / revenue, last four quarters", views: ["fundamentals"], numeric: true, value: netMargin, render: (c) => share(netMargin(c)), csv: (c) => plain(netMargin(c)) },
   { key: "fcfMargin", label: "FCF margin", hint: "Free cash flow (cash from operations less capital spending) / revenue, last four quarters", views: ["fundamentals"], numeric: true, value: fcfMargin, render: (c) => share(fcfMargin(c)), csv: (c) => plain(fcfMargin(c)) },
   { key: "dividendYield", label: "Yield", views: ["fundamentals"], numeric: true, value: (c) => c.dividendYield, render: (c) => (c.dividendYield ? fmtPct(c.dividendYield, 2, false) : "—"), csv: (c) => String(c.dividendYield ?? "") },
-  { key: "dollarVolume", label: "Volume", hint: "Mean dollars traded a day over the last three months", views: ["fundamentals"], numeric: true, value: (c) => c.screen?.dollarVolume ?? null, render: (c) => fmtCap(c.screen?.dollarVolume), csv: (c) => plain(c.screen?.dollarVolume ?? null) },
+  // the standard prices' figure (as traded), else the snapshot's from the stored closes (the Russell companies outside the S&P 500)
+  { key: "dollarVolume", label: "Volume", hint: "Mean dollars traded a day over the last three months", views: ["fundamentals"], numeric: true, value: (c) => c.screen?.dollarVolume ?? c.dollarVolume ?? null, render: (c) => fmtCap(c.screen?.dollarVolume ?? c.dollarVolume), csv: (c) => plain(c.screen?.dollarVolume ?? c.dollarVolume ?? null) },
   { key: "beta", label: "Beta", views: ["performance"], numeric: true, value: (c) => c.beta, render: (c) => fmtNum(c.beta, 2), csv: (c) => String(c.beta ?? "") },
   { key: "vol20", label: "Volatility", hint: "Annualized spread of the last 20 daily returns", views: ["performance"], numeric: true, value: (c) => c.vol20, render: (c) => fmtPct(c.vol20, 0, false), csv: (c) => String(c.vol20 ?? "") },
   {
@@ -446,7 +447,7 @@ export default function Screener() {
         Fundamentals are read from the companies' own filings (standard fundamentals{screen.data ? ` ${screen.data.standard}` : ""}): the four quarters
         ending at the quarter named in the row, in the latest filed figures. Earnings per share are diluted and on today's
         share basis, and P/E is the price over them. A grey figure is Schwab's, where the filings data has no per-share
-        figure for the company. Volume is the mean dollars traded a day over three months{screen.data?.pricesAsOf ? `, to ${fmtDate(screen.data.pricesAsOf, "long")}` : ""}{universe !== "sp500" ? "; the Russell companies outside the S&P 500 have none yet (no standard prices)" : ""}.
+        figure for the company. Volume is the mean dollars traded a day over three months{screen.data?.pricesAsOf ? `, to ${fmtDate(screen.data.pricesAsOf, "long")}` : ""}{universe !== "sp500" ? "; for the Russell companies outside the S&P 500, which have no standard prices yet, from the stored daily closes and volumes (Stooq's history, then Schwab's bars)" : ""}.
         {screen.error ? " The fundamentals file could not be read, so those columns are empty." : ""}
       </p>
       <DevNotes page="screener" />
