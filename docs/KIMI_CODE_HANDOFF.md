@@ -3662,7 +3662,7 @@ done.
 
 - A company without a 13F standard history now gets the card "Fund holdings by quarter" from the fund books behind
   the Flows page (`FundBooksHistory`, src/desk/pages/company/Holders.tsx; `desk.flowsCompany` series). That covers
-  the Russell 1000 companies outside the S&P 500 and the 28 former members' none.
+  the Russell 1000 companies outside the S&P 500, except the 28 former members, which have k16.9 rows.
   - The card has two charts, value held and dollars bought less sold, plus a table of funds holding, value held,
     new/full exits, funds buying/selling and bought less sold: 25 quarters from 2020-09-30.
   - The subtitle says the card has no share of the stock and counts every report on file. SNOW checked on the
