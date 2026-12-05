@@ -547,6 +547,7 @@ function answer(procedure: string, role: string, input?: unknown): unknown {
     case "desk.screen": return DESK_DATA.empty ? null : SCREEN;
     case "desk.companyOptionChain": return DESK_DATA.empty || !owner ? null : optionChain((input as { expiration?: string } | undefined)?.expiration);
     case "desk.guidanceMarket": return DESK_DATA.empty || !owner ? null : GUIDANCE_MARKET;
+    case "desk.guidanceRecent": return DESK_DATA.empty || !owner ? null : { asOf: GUIDANCE_MARKET.asOf, changes: GUIDANCE_MARKET.changes.filter((row) => row.issued >= "2026-10-27") };
     case "desk.earningsMoves": return DESK_DATA.empty || !owner ? null : EARNINGS_MOVES;
     case "desk.companyEarningsMoves": {
       const cik = (input as { cik?: number })?.cik;

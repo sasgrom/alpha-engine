@@ -38,7 +38,7 @@ import { intradayForCompany, readIntradayMarketReport } from "../services/intrad
 import { readEngineFlowFile } from "../services/engine-flow-files";
 import { readFundFlowsFile } from "../services/fund-flows-files";
 import { shortInterestMarket } from "../services/desk-short-interest-market";
-import { guidanceMarket } from "../services/desk-guidance-market";
+import { guidanceMarket, recentGuidanceChanges } from "../services/desk-guidance-market";
 import { deskOutlookCompanies, readDeskOutlook } from "../services/desk-outlook-files";
 import { readCandidatesCompany, readCandidatesSummary } from "../services/desk-candidates";
 
@@ -100,6 +100,9 @@ export const deskRouter = createRouter({
     ctx.user.role === "admin" || ctx.reviewerAccess?.acceptedAt ? readDeskCompanyFile<DeskOptionMarket>("option-market.json") : null),
   guidanceMarket: authedQuery.query(({ ctx }) =>
     ctx.user.role === "admin" || ctx.reviewerAccess?.acceptedAt ? guidanceMarket() : null),
+  // the last two weeks of guidance changes, for the Today page's "Just reported" list
+  guidanceRecent: authedQuery.query(({ ctx }) =>
+    ctx.user.role === "admin" || ctx.reviewerAccess?.acceptedAt ? recentGuidanceChanges() : null),
   // each report's first move against what its options priced on the eve (scripts/build-earnings-moves.mts): option
   // data, so for the owner and NDA-accepted reviewers
   earningsMoves: authedQuery.query(({ ctx }) =>

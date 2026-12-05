@@ -14,6 +14,7 @@ import { earningsRadar, impliedMoveFor, marketBrief, movers, nextReportBasis, ne
 import { DevNotes } from "../DevNotes";
 import { daysBetween, fmtClock, fmtDate, fmtPct, fmtPrice, localToday, relativeDay } from "../format";
 import { useDeskIntradayMarket } from "../intraday";
+import { GuidanceCell, guidanceAtReport } from "../guidance-at-report";
 import { MacroBackdropRows } from "../MacroBackdrop";
 
 const PERIOD_OPTIONS = DESK_PERIODS.map((period) => ({ value: period, label: periodLabel(period) }));
@@ -121,6 +122,8 @@ export default function Today() {
   // the move the latest evening chain prices for each coming report (owner and NDA reviewers)
   const moves = trpc.desk.earningsMoves.useQuery(undefined, { enabled: audienceReady && isPresentation, staleTime: 30 * 60_000, refetchOnWindowFocus: false });
   const pricedNext = useMemo(() => new Map((moves.data?.upcoming ?? []).map((row) => [row.cik, row])), [moves.data]);
+  // what the latest reports did to the companies' guidance (owner and NDA reviewers)
+  const guidance = trpc.desk.guidanceRecent.useQuery(undefined, { enabled: audienceReady && isPresentation, staleTime: 30 * 60_000, refetchOnWindowFocus: false });
 
   const data = snapshot.data;
   const derived = useMemo(() => {
@@ -229,7 +232,7 @@ export default function Today() {
           <MoverList rows={moverSide === "gainers" ? derived.movers.gainers : derived.movers.losers} period={period} />
         </Card>
 
-        <Card className="desk-span-6" title="Just reported" subtitle="Earnings reports of the last 7 days · move from the close before the report to the session after it">
+        <Card className="desk-span-6" title="Just reported" subtitle={`Earnings reports of the last 7 days · move from the close before the report to the session after it${guidance.data ? " · what each did to its guidance" : ""}`}>
           {radar.reported.length ? (
             <div>
               {radar.reported.slice(0, 8).map((company) => (
@@ -239,6 +242,7 @@ export default function Today() {
                     <span className="name">{company.name}</span>
                   </span>
                   <span className="desk-list-side">
+                    {guidance.data && <span className="desk-hide-narrow" style={{ fontSize: 12 }}><GuidanceCell compact rows={guidanceAtReport(guidance.data.changes, company)} ticker={company.ticker} readTo={guidance.data.asOf} reported={company.lastEarnings} /></span>}
                     <span className="desk-muted" style={{ fontSize: 12.5 }}>{fmtDate(company.lastEarnings, "short")}</span>
                     <Delta value={company.lastEarningsReaction} digits={1} />
                   </span>

@@ -3171,3 +3171,20 @@ Today and Macro notes "trend and next release" and Operations "History of runs" 
   `macro-fred-weekly`, OPERATIONS.md and manuals-content regenerated.
 - Gates: check, 355 files / 2,143 tests, build, diff check. Web server restarted (one on 3000). The scheduler restart
   that makes the history hooks live, and the real backfill after it, follow in the next section.
+
+## 410. Claude: Today's "Just reported" says what each report did to its guidance (2026-12-05)
+
+Today note "Guidance changes … for companies that just reported" — done (the engine's reading stays on Outlook).
+
+- New `desk.guidanceRecent` (owner and NDA reviewers, as `guidanceMarket`): the joined guidance changes issued in the
+  14 days to the files' day (`recentOf`, `api/services/desk-guidance-market.ts`), a few hundred rows instead of the
+  year. The Earnings page's guidance cell moved to `src/desk/guidance-at-report.tsx` (same rule: changes issued from
+  the day before the report to four days after; revenue and EPS by their leading change, every change on hover) with
+  a compact form for Today: "Guided rev. +0.2% · Guided EPS +3.8%" (CRM, 2 December), "guided other measures", or
+  "guidance not read yet" for a report on or after the day the guidance files read to.
+- **The joined guidance file's day is now the earlier of the two files' days** (was the later): on 5 December the S&P
+  file reads to 3 December and the Russell file to 4 December, and with the later day the six S&P companies that
+  reported on 3 December (VEEV, KR, ULTA, BF-B, HRL, COO) showed nothing instead of "not read yet". Their releases come
+  with tonight's first scheduled g3 runs (`std-guidance-g3-submit` 03:20, `-refresh` 05:15 PT).
+- Devnotes (Today), manuals EN/RU (Today row), manuals-content.
+- Gates: check, 355 files / 2,145 tests, build, diff check. Web server restarted (one on 3000).

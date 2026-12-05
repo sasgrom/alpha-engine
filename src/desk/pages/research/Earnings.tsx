@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router";
-import type { DeskEarningsMove, DeskEarningsMovesMarket, DeskGuidanceChange } from "@contracts/desk-company";
+import type { DeskEarningsMove, DeskEarningsMovesMarket } from "@contracts/desk-company";
 import type { DeskCompany } from "@contracts/desk-snapshot";
 import { trpc } from "@/providers/trpc";
 import { Card, CompanyLink, Delta, Kpi, Notice, Segmented, Shimmer } from "../../components";
@@ -9,8 +9,7 @@ import { epsSurprise, impliedMoveFor, nextReportBasis, nextReportDate, periodBre
 import { DevNotes } from "../../DevNotes";
 import { daysBetween, fmtCap, fmtDate, fmtNum, fmtPct, localToday, relativeDay } from "../../format";
 import { EvidenceNote, ResearchFrame } from "../../ResearchParts";
-import { releaseReaderPath } from "../company/Filings";
-import { guidanceChangeText, guidanceMeasure, guidancePeriodLabel, guidedText } from "../company/Guidance";
+import { GuidanceCell, guidanceAtReport } from "../../guidance-at-report";
 import { EarningsSeasons } from "./EarningsSeasons";
 
 type Span = "7" | "14" | "30";
@@ -43,50 +42,6 @@ function SurpriseCell({ company }: { company: DeskCompany }) {
       <span className={difference >= 0.005 ? "desk-up" : difference <= -0.005 ? "desk-down" : "desk-ink-2"}>{sign}${fmtNum(Math.abs(difference))}</span>
       {share !== null ? <span className="desk-muted"> · {fmtPct(share, 1)}</span> : null}
       <span className="desk-muted" style={{ display: "block", fontSize: 11.5 }}>{fmtNum(last.eps)} vs {fmtNum(last.consensus)}</span>
-    </span>
-  );
-}
-
-/** A revision of more than a quarter of the figure is more often a misread figure or another measure (the Guidance page's rule). */
-const LARGE_REVISION = 0.25;
-const BASIS_ORDER: Record<DeskGuidanceChange["basis"], number> = { non_gaap: 0, gaap: 1, unclear: 2 };
-
-/** The guidance changes the company file dates to this report: from the day before the report date to four days after. */
-function guidanceAtReport(changes: DeskGuidanceChange[], company: DeskCompany): DeskGuidanceChange[] {
-  const day = company.lastEarnings;
-  if (!day) return [];
-  return changes.filter((row) => row.cik === company.cik && daysBetween(day, row.issued) >= -1 && daysBetween(day, row.issued) <= 4);
-}
-
-/** One line a measure: a revision before first figures, the year before the quarter, adjusted EPS before GAAP. */
-function leading(rows: DeskGuidanceChange[]): DeskGuidanceChange | null {
-  return [...rows].sort((a, b) => Number(a.what === "first") - Number(b.what === "first") || Number(a.kind === "Q") - Number(b.kind === "Q") || BASIS_ORDER[a.basis] - BASIS_ORDER[b.basis])[0] ?? null;
-}
-
-const changeLine = (row: DeskGuidanceChange) =>
-  `${guidanceMeasure(row)} ${guidancePeriodLabel(row)}: ${row.before ? `${guidedText(row.before, row.metric)} → ` : "first figures "}${guidedText(row.now, row.metric)}${row.change !== null && row.what !== "range" ? ` (${guidanceChangeText(row.change, row.metric)})` : ""}`;
-
-/** What the report did to the company's guidance: revenue and EPS, each by its leading change; every change on hover. */
-function GuidanceCell({ rows, ticker, readTo, reported }: { rows: DeskGuidanceChange[]; ticker: string; readTo: string; reported: string | null }) {
-  if (!rows.length && reported && reported >= readTo) return <span className="desk-muted" title={`The guidance file reads releases to ${fmtDate(readTo, "medium")}; a release from that day on may come with its next nightly build`}>not read yet</span>;
-  if (!rows.length) return <span className="desk-muted" title="No new guidance figures dated to this report: none given, or the same as before">—</span>;
-  const lines = (["revenue", "eps"] as const).map((metric) => leading(rows.filter((row) => row.metric === metric))).filter((row): row is DeskGuidanceChange => row !== null);
-  if (!lines.length) return <span className="desk-muted" title={rows.map(changeLine).join("\n")}>other measures</span>;
-  return (
-    <span title={rows.map(changeLine).join("\n")}>
-      {lines.map((row) => {
-        const label = `${row.metric === "revenue" ? "Rev." : "EPS"} ${guidancePeriodLabel(row)}`;
-        const large = row.change !== null && Math.abs(row.change) > LARGE_REVISION;
-        return (
-          <span key={`${row.metric}|${row.kind}|${row.periodEnd}|${row.basis}`} style={{ display: "block", whiteSpace: "nowrap" }}>
-            {row.accession ? <Link className="desk-link" to={releaseReaderPath(ticker, row.accession)}>{label}</Link> : <span className="desk-ink-2">{label}</span>}{" "}
-            {row.what === "first" ? <span className="desk-muted">first figures</span>
-              : row.what === "range" ? <span className="desk-muted">range moved</span>
-              : large ? <span className="desk-muted" title="A change this large is more often a misread figure or another measure">revised?</span>
-              : <Delta value={row.change} digits={1} />}
-          </span>
-        );
-      })}
     </span>
   );
 }

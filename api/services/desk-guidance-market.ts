@@ -4,7 +4,7 @@
  * the Russell 1000 are a filter on the page, not two records. The habit of all companies is recomputed from both
  * files' differences; a file built before it carried them leaves the habit to the registry file alone.
  */
-import type { DeskGuidanceMarket } from "@contracts/desk-company";
+import type { DeskGuidanceChange, DeskGuidanceMarket } from "@contracts/desk-company";
 import { guidanceHabitOf } from "../../worker/lib/desk-company";
 import { deskCompanyRussellRoot, readDeskCompanyFile } from "./desk-company-files";
 
@@ -38,7 +38,8 @@ export function joinGuidanceMarkets(files: Array<DeskGuidanceMarket | null>): De
   return {
     ...main,
     standard: standards.join(" and "),
-    asOf: present.map((file) => file.asOf).reduce((latest, day) => (day > latest ? day : latest)),
+    // the day both files read to: a release from it on may not be read in one of them yet
+    asOf: present.map((file) => file.asOf).reduce((earliest, day) => (day < earliest ? day : earliest)),
     companies: present.reduce((sum, file) => sum + file.companies, 0),
     changes,
     records,
@@ -56,4 +57,24 @@ export function guidanceMarket(): DeskGuidanceMarket | null {
   const value = joinGuidanceMarkets(inputs);
   last = { inputs, value };
   return value;
+}
+
+/** Days of changes the Today page gets: its "Just reported" list covers a week of reports, a change counts up to four days after. */
+export const RECENT_GUIDANCE_DAYS = 14;
+let recent: { market: DeskGuidanceMarket; value: { asOf: string; changes: DeskGuidanceChange[] } } | null = null;
+
+/** The changes issued in the last RECENT_GUIDANCE_DAYS days to the files' day, for the Today page (a few hundred rows, not the year). */
+export function recentGuidanceChanges(): { asOf: string; changes: DeskGuidanceChange[] } | null {
+  const market = guidanceMarket();
+  if (!market) return null;
+  if (recent?.market === market) return recent.value;
+  const value = recentOf(market, RECENT_GUIDANCE_DAYS);
+  recent = { market, value };
+  return value;
+}
+
+/** The changes issued from `days` days before the market's day on. */
+export function recentOf(market: Pick<DeskGuidanceMarket, "asOf" | "changes">, days: number): { asOf: string; changes: DeskGuidanceChange[] } {
+  const from = new Date(Date.parse(`${market.asOf}T00:00:00Z`) - days * 86_400_000).toISOString().slice(0, 10);
+  return { asOf: market.asOf, changes: market.changes.filter((row) => row.issued >= from) };
 }

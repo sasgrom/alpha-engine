@@ -95,6 +95,21 @@ describe("desk view for the owner", () => {
     }
   });
 
+  it("says on Today what each just-reported company did to its guidance", async () => {
+    desk = await mountDesk("admin", "/desk", "Just reported");
+    const card = [...desk.host.querySelectorAll("section.desk-card")].find((node) => node.querySelector("h2")?.textContent === "Just reported")!;
+    await waitUntil(() => !!card.querySelector("[data-guidance='AAPL']"));
+    const row = (ticker: string) => [...card.querySelectorAll(".desk-list-row")].find((item) => item.querySelector(".desk-ticker")?.textContent === ticker)!;
+    // the revision dated to the report, not the one of May
+    expect(row("AAPL").querySelector("[data-guidance]")!.textContent).toBe("Guided rev. +2.5%");
+    expect(row("AAPL").querySelector("[data-guidance]")!.getAttribute("title")).toBe("Revenue FY 2026: $400.0B to $410.0B → $410.0B to $420.0B (+2.5%)");
+    expect(row("NVDA").textContent).toContain("Guided EPS −10.0%");
+    // a report without new figures says nothing; the subtitle says what the list shows
+    expect(row("MSFT").querySelector("[data-guidance]")).toBeNull();
+    expect(card.textContent).toContain("what each did to its guidance");
+    expect(desk.host.querySelectorAll("section.desk-card a a")).toHaveLength(0);
+  });
+
   it("lists reports with the reaction, the surprise against consensus and the move since", async () => {
     // "Coming up" counts from today: hold the clock at the fixture's session (only Date, timers stay real)
     vi.useFakeTimers({ toFake: ["Date"] });
