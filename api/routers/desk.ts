@@ -37,6 +37,7 @@ import { deskSnapshotFor, readDeskSnapshot } from "../services/desk-snapshot";
 import { intradayForCompany, readIntradayMarketReport } from "../services/intraday";
 import { readEngineFlowFile } from "../services/engine-flow-files";
 import { readFundFlowsFile } from "../services/fund-flows-files";
+import { shortInterestMarket } from "../services/desk-short-interest-market";
 import { deskOutlookCompanies, readDeskOutlook } from "../services/desk-outlook-files";
 import { readCandidatesCompany, readCandidatesSummary } from "../services/desk-candidates";
 
@@ -56,6 +57,8 @@ export const deskRouter = createRouter({
   flowsCompany: authedQuery.input(entity).query(({ input }) => readFundFlowsFile<FundFlowsCompany>(`company/${input.cik}.json`)),
   // the last four quarters of every covered company, for the Ownership page's accumulation ranking, like the overview
   flowsAccumulation: authedQuery.query(() => readFundFlowsFile<FundAccumulationFile>("accumulation.json")),
+  // every company's FINRA short interest over the settlements kept (public data), for the Ownership page
+  shortInterestMarket: authedQuery.query(() => shortInterestMarket()),
   // the money map's insiders (public Form 4 reports, the insider standard), for every signed-in reader like the overview
   flowsInsiders: authedQuery.query(() => readFundFlowsFile<FlowInsidersFile>("insiders.json")),
   // Schedule 13D stakes in our companies (public SEC filings), for every signed-in reader like the overview

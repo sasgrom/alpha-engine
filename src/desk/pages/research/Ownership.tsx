@@ -7,10 +7,11 @@ import { trpc } from "@/providers/trpc";
 import { findCompany, useDeskSnapshot } from "../../data";
 import { DevNotes } from "../../DevNotes";
 import { quarterLabel, useFlowsOverview } from "../../flows/data";
-import { fmtCap, fmtCompact, fmtDate, fmtNum, fmtPct, fmtPrice, personName } from "../../format";
+import { fmtCap, fmtCompact, fmtDate, fmtPrice, personName } from "../../format";
 import { EvidenceNote, ResearchFrame } from "../../ResearchParts";
 import { insiderPath } from "../company/Insiders";
 import { AccumulationCard } from "./OwnershipAccumulation";
+import { ShortInterestCards } from "./OwnershipShortInterest";
 
 const secFiling = (cik: number, accession: string) => `https://www.sec.gov/Archives/edgar/data/${cik}/${accession.replaceAll("-", "")}/`;
 
@@ -29,7 +30,6 @@ export default function Ownership() {
   const purchases = market?.purchases.slice(0, 15) ?? [];
   const windows = market?.windows.slice(0, 12) ?? [];
   const nets = (side === "sellers" ? market?.netSellers : market?.netBuyers) ?? [];
-  const shorts = useMemo(() => (data?.companies ?? []).filter((company) => company.shortInterest?.shares).sort((a, b) => (b.shortInterest!.daysToCover ?? 0) - (a.shortInterest!.daysToCover ?? 0)).slice(0, 12), [data]);
   const flowRows = useMemo(() => [...(quarter?.sectors ?? [])].sort((a, b) => b.net - a.net), [quarter]);
   const signed = (value: number) => <span className={`desk-num desk-${value > 0 ? "up" : value < 0 ? "down" : "flat"}`}>{value < 0 ? "−" : "+"}{fmtCap(Math.abs(value)).replace("—", "$0")}</span>;
   const companyLink = (ticker: string) => {
@@ -172,32 +172,10 @@ export default function Ownership() {
           )}
         </Card>
 
-        <Card className="desk-span-5" flush title="Short interest" subtitle="Research companies, most days to cover first">
-          {shorts.length ? (
-            <div className="desk-table-wrap">
-              <table className="desk-table">
-                <thead>
-                  <tr><th>Company</th><th className="num">Shares short</th><th className="num" title="Shares short over the share count known at that date, all share classes; not the float">Of shares</th><th className="num">Days to cover</th><th>As of</th></tr>
-                </thead>
-                <tbody>
-                  {shorts.map((company) => (
-                    <tr key={company.cik} style={{ cursor: "default" }}>
-                      <td><CompanyLink company={company} className="desk-ticker">{company.ticker}</CompanyLink></td>
-                      <td className="num">{fmtCompact(company.shortInterest!.shares)}</td>
-                      <td className="num">{company.shortInterest!.pctShares != null ? fmtPct(company.shortInterest!.pctShares, 1, false) : "—"}</td>
-                      <td className="num">{fmtNum(company.shortInterest!.daysToCover, 1)}</td>
-                      <td className="desk-ink-2">{fmtDate(company.shortInterest!.date, "short")}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          ) : (
-            <div className="desk-empty" style={{ padding: 20 }}>No short-interest readings are stored.</div>
-          )}
-        </Card>
-
-        <AccumulationCard snapshot={data} />
+        {/* the index's short interest beside the sector table, the accumulation ranking, then short interest by company */}
+        <ShortInterestCards snapshot={data}>
+          <AccumulationCard snapshot={data} />
+        </ShortInterestCards>
       </div>
 
       <div style={{ marginTop: 16 }}><EvidenceNote family="institutions" /></div>

@@ -57,7 +57,9 @@ describe("desk research tools and the watchlist, for the owner", () => {
     expect(text).toContain("AAPL$126M11100%$250K1−$126M");
     expect(text).not.toContain("Dry-run excess");
     expect(text).toContain("+$40.00B");
-    expect(text).toContain("131.6M");
+    // short interest from the FINRA files: the index over the settlements and every company
+    expect(text).toContain("Median now 1.10%");
+    expect(text).toContain("360.0M");
   });
 
   it("opens the watchlist where the classic universe page was, with no way to add a company outside the list", async () => {

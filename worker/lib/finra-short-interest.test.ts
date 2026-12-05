@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildDeskShortInterest, finraSymbol, parseFinraShortInterest, r1000FinraCompanies, shareCountAt, shareCountsFromStatements, shortInterestCandidates } from "./finra-short-interest";
+import { buildDeskShortInterest, countOnBasis, finraSymbol, parseFinraShortInterest, r1000FinraCompanies, shareCountAt, shareCountsFromStatements, shortInterestCandidates, type ShareCount } from "./finra-short-interest";
 
 const HEADER = `"accountingYearMonthNumber"|"symbolCode"|"issueName"|"issuerServicesGroupExchangeCode"|"marketClassCode"|"currentShortPositionQuantity"|"previousShortPositionQuantity"|"stockSplitFlag"|"averageDailyVolumeQuantity"|"daysToCoverQuantity"|"revisionFlag"|"changePercent"|"changePreviousNumber"|"settlementDate"`;
 const line = (symbol: string, shares: string, volume: string, days: string, date: string) => `"${date.replaceAll("-", "")}"|"${symbol}"|"Name"|"A"|"NYSE"|"${shares}"|"1"||"${volume}"|"${days}"||"0.00"|"0"|"${date}"`;
@@ -76,7 +76,7 @@ describe("the desk's short interest history", () => {
       quarters: [{ end: "2026-03-31" }, { end: "2026-06-30" }, { end: "2026-09-30" }],
       statements: {
         income: [{ code: "shareswa", cells: [{ value: 990, filed: "2026-05-01" }, { value: 995, filed: "2026-08-01" }, { value: 1000, filed: "2026-11-01" }] }],
-        balance: [{ code: "sharesBasic", cells: [null, { value: 1000, filed: "2026-08-01" }, { value: 2000, filed: "2026-11-01" }] }],
+        balance: [{ code: "sharesBasic", cells: [null, { value: 1000, filed: "2026-08-01" }, { value: 1010, filed: "2026-11-01" }] }],
       },
     };
     const counts = shareCountsFromStatements(statements);
@@ -88,6 +88,27 @@ describe("the desk's short interest history", () => {
     expect(file.companies["1"][0]).toMatchObject({ shareOfShares: 0.1, shareCount: { end: "2026-06-30", kind: "outstanding" } });
     const several = buildDeskShortInterest({ files: [parseFinraShortInterest([HEADER, line("GOOGL", "100", "50", "2.00", "2026-10-30")].join("\n"))], companies: [{ cik: 1652044, ticker: "GOOGL" }], builtAt: "x", shareCounts: new Map([[1652044, counts]]) });
     expect(several.companies["1652044"][0]).toMatchObject({ shareOfShares: null, shareCount: null });
+  });
+
+  it("puts the share count on the settlement's basis across a split, and gives none across a split of unknown date", () => {
+    const counts: ShareCount[] = [
+      { end: "2026-06-30", filed: "2026-07-28", shares: 1233, kind: "outstanding" },
+      { end: "2026-09-30", filed: "2026-10-29", shares: 2469, kind: "outstanding" },
+    ];
+    const splits = { through: "2026-11-27", events: [{ date: "2026-09-03", ratio: 2 }] };
+    // two for one on 3 September: the June count, filed before it, counts double from then on
+    expect(countOnBasis(counts[0], counts, "2026-08-31", splits)).toBe(1233);
+    expect(countOnBasis(counts[0], counts, "2026-09-15", splits)).toBe(2466);
+    // a split between the quarter end and the filing is in the filing already
+    expect(countOnBasis({ end: "2026-06-30", filed: "2026-09-10", shares: 2466, kind: "outstanding" }, counts, "2026-09-15", splits)).toBe(2466);
+    // without a split list the doubled next count says a split happened at an unknown date
+    expect(countOnBasis(counts[0], counts, "2026-08-31", null)).toBeNull();
+    expect(countOnBasis(counts[1], counts, "2026-11-13", null)).toBe(2469);
+    // past the list's last session the list cannot rule out a newer split
+    expect(countOnBasis(counts[0], counts, "2026-08-31", { through: "2026-08-14", events: [] })).toBeNull();
+    const september = parseFinraShortInterest([HEADER, line("APH", "315", "10", "3.00", "2026-09-15")].join("\n"));
+    const file = buildDeskShortInterest({ files: [september], companies: [{ cik: 820313, ticker: "APH" }], builtAt: "x", shareCounts: new Map([[820313, counts]]), splits: new Map([[820313, splits]]) });
+    expect(file.companies["820313"][0]).toMatchObject({ shareOfShares: 315 / 2466, shareCount: { end: "2026-06-30", shares: 2466 } });
   });
 
   it("refuses a settlement read twice and no file at all", () => {

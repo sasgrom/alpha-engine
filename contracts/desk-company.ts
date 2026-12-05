@@ -454,6 +454,31 @@ export interface DeskOptionMarket {
   companies: Array<{ cik: number; ticker: string; latest: DeskOptionLatest }>;
 }
 
+/**
+ * Every company's FINRA short interest over the settlements the desk keeps (about a year), for the Ownership page
+ * (api/services/desk-short-interest-market.ts). The share of shares is shares short over the share count known at
+ * the settlement, put on its basis across splits, all classes; null where that count is unknown, the company lists
+ * several common classes, or a split's date is not known (worker/lib/finra-short-interest.ts `countOnBasis`).
+ */
+export interface DeskShortInterestMarket {
+  /** Newest settlement read, and when the files were built. */
+  asOf: string;
+  builtAt: string;
+  /** Settlement dates, oldest first. */
+  settlements: string[];
+  companies: Array<{
+    cik: number;
+    /** The latest reading's settlement, shares short, share of shares, days to cover and average daily volume. */
+    date: string;
+    shares: number;
+    shareOfShares: number | null;
+    daysToCover: number | null;
+    averageDailyVolume: number | null;
+    /** Share of shares short at each settlement of `settlements`, each on its own settlement's share basis. */
+    share: (number | null)[];
+  }>;
+}
+
 /** Splits, dividends and other distributions from the standard prices, in as-traded amounts. */
 export interface DeskCompanyActions {
   schemaVersion: typeof DESK_COMPANY_SCHEMA_VERSION;

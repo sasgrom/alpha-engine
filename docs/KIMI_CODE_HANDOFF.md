@@ -3080,3 +3080,31 @@ Ownership note "Ranking companies by institutional accumulation" — done.
   618c7b5ee7fd.
 - Devnotes (ownership: the merger limit), manuals EN/RU (Ownership row), OPERATIONS.md (fund-flows output and note).
 - Gates: check, 349 files / 2,117 tests, build, diff check. The web server was restarted for the new procedure.
+
+## 407. Claude: short interest across the index and for every company; split-corrected share of shares (2026-12-05)
+
+Ownership note "Short-interest history and readings for the whole index" — done.
+
+- **Fix, FINRA share of shares:** the share count beside a settlement was the latest quarter filed before it, so a split
+  in between read as a jump in short selling (Amphenol, 2 for 1 on 2026-09-03: 2.56%, 2.48% and 2.20% on 09-15, 09-30
+  and 10-15; now 1.28%, 1.24%, 1.10%). `countOnBasis` (`worker/lib/finra-short-interest.ts`) puts the count on the
+  settlement's basis with the split list of the desk's actions files (standard prices, S&P 500, valid through their
+  last session); a split between the quarter end and the filing counts as already in the filing (SAB Topic 4C).
+  Without a list, or past its last session, a next quarter's count a split ratio away from this one leaves the
+  settlement without a share instead of a wrong one. `shareCount.shares` then carries the adjusted count. 2 new tests.
+  Both files rebuilt from the archive with `--no-fetch`: S&P 501 of 502 companies (489 with a share; split lists 500;
+  points without a share 300 of 11,912, unchanged), Russell 703 of 716 (663 with a share; 1,203 of 16,933 points
+  without one).
+- **Procedure** `desk.shortInterestMarket` (`api/services/desk-short-interest-market.ts`, 2 tests; every signed-in
+  reader): per company the latest reading and the share of shares at each of the 24 settlements, from the registry
+  file and, for the rest, the Russell file.
+- **Page** (`src/desk/pages/research/OwnershipShortInterest.tsx`): "Short interest across the index" beside the sector
+  table — the median company's share and where the most shorted tenth begins, settlement by settlement (S&P 500:
+  2.60% on 2025-11-28, 3.29% at the end of June, 2.92% on 2026-11-13; 18 of 489 at 10% or more); "Short interest by
+  company" after the accumulation ranking — S&P 500 / other Russell 1000 / both, sector, sort by share of shares,
+  days to cover, rose or fell most over three months; changes are in the share of shares (two weeks, six settlements),
+  the year as a sparkline; a company whose last listing is older says so. The old card (research companies from the
+  snapshot) is gone. 4 tests in `src/desk/OwnershipShortInterest.test.tsx`; DeskResearch updated.
+- Devnotes (ownership: one year kept, split lists only for the S&P 500), manuals EN/RU (Ownership row),
+  OPERATIONS.md (finra-short-interest inputs and readers).
+- Gates: check, 351 files / 2,124 tests, build, diff check. Web server restarted for the new procedure.

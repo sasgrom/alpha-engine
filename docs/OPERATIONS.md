@@ -870,8 +870,8 @@ npx tsx ../alpha-engine-lab/src/prices/std-prices-refresh.mts
 - **Cron:** 25 6 * * *
 - **Dependencies:** none
 - **Purpose:** Fetch FINRA's twice-monthly short interest files the archive lacks and write the desk's per-company history for every registry company.
-- **Input:** FINRA's public settlement files (the 15th and the last business day of a month, published about seven business days later), the archive and its manifest on D:, and the company registry.
-- **Output:** Raw files unchanged under D:/research/alpha-engine/shortint/finra/raw with manifest hashes, and worker/.runs/desk-short-interest.json (the newest 24 settlements).
+- **Input:** FINRA's public settlement files (the 15th and the last business day of a month, published about seven business days later), the archive and its manifest on D:, the company registry, the desk's statements files (share counts) and actions files (splits, from the standard prices).
+- **Output:** Raw files unchanged under D:/research/alpha-engine/shortint/finra/raw with manifest hashes, and worker/.runs/desk-short-interest.json (the newest 24 settlements, share of shares split-corrected), read also by the Ownership page (desk.shortInterestMarket).
 - **Destination:** Local D: archive and a local file read by company.shortInterest and the desk snapshot; no production write and no database write.
 - **Requirements:** network, mysql, driveD
 - **Operational note:** The owner's go of 2026-11-24. Daily, because the publication day is not fixed: a settlement that is not out yet answers 403 or 404 and is asked again the next day (at most a few requests a day, one a second). A stored file is never fetched again or rewritten; each file read is checked against its manifest hash. A missing archive folder stops the run and creates nothing.

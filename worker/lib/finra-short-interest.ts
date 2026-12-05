@@ -79,8 +79,10 @@ export interface DeskShortInterestPoint {
   /**
    * Shares short / the company's share count known at the settlement date (all its share classes): the newest quarter
    * filed on or before that date, at most SHARE_COUNT_MAX_AGE_DAYS old, period-end shares outstanding where filed, else
-   * the weighted average. Null without such a count, above 1, or for a company with several listed common classes
-   * (FINRA counts one class, the share count all of them). Absent in files built before 2026-11-26.
+   * the weighted average, put on the settlement's basis by the splits since it was filed (countOnBasis; `shareCount`
+   * then carries the adjusted shares). Null without such a count, above 1, for a company with several listed common
+   * classes (FINRA counts one class, the share count all of them), or across a split whose date is not known. Absent in
+   * files built before 2026-11-26.
    */
   shareOfShares?: number | null;
   shareCount?: ShareCount | null;
@@ -105,6 +107,37 @@ export function shareCountsFromStatements(file: { quarters: { end: string }[]; s
     else if (b && b.value && b.value > 0) counts.push({ end: quarter.end, filed: b.filed, shares: b.value, kind: "weighted average" });
   });
   return counts;
+}
+
+/** A stock split: the first session on the new basis and the shares one old share became (2 = two for one). */
+export interface SplitEvent { date: string; ratio: number }
+/** A company's splits as known through a date (its standard prices' last session). */
+export interface SplitList { through: string; events: SplitEvent[] }
+
+/** A ratio within 5% of a split's (n for 1, 3 for 2, or 1 for n) is that split; anything else is 1. */
+function splitRatio(ratio: number): number {
+  if (!Number.isFinite(ratio) || ratio <= 0) return 1;
+  const candidates = [1.5, ...Array.from({ length: 19 }, (_, index) => index + 2)];
+  for (const candidate of candidates) {
+    if (Math.abs(ratio / candidate - 1) <= 0.05) return candidate;
+    if (Math.abs(ratio * candidate - 1) <= 0.05) return 1 / candidate;
+  }
+  return 1;
+}
+
+/**
+ * The shares of `count` on the basis of a settlement `date`. With the company's split list (`splits`, from the standard
+ * prices), every split after the count was filed and on or before the date multiplies it; a split between the quarter
+ * end and the filing is taken as already in the filing, which restates its shares for a split made before it is issued
+ * (SEC SAB Topic 4C). Without a list, or past the date the list runs to, a next quarter's count a split ratio away from
+ * this one means a split at an unknown date, and the count gives no share (null) rather than one that may be off by
+ * the ratio.
+ */
+export function countOnBasis(count: ShareCount, counts: ShareCount[], date: string, splits: SplitList | null): number | null {
+  const shares = splits ? splits.events.reduce((total, split) => (split.date > count.filed && split.date <= date ? total * split.ratio : total), count.shares) : count.shares;
+  if (splits && date <= splits.through) return shares;
+  const next = counts.filter((other) => other.end > count.end).sort((x, y) => x.end.localeCompare(y.end))[0];
+  return next && splitRatio(next.shares / shares) !== 1 ? null : shares;
 }
 
 /** The count known at a date: filed on or before it, newest quarter end first, at most SHARE_COUNT_MAX_AGE_DAYS old. */
@@ -137,7 +170,7 @@ export function r1000FinraCompanies(rows: Array<{ cik: number; ticker: string; t
   return rows.flatMap(row => (row.tickers ?? [row.ticker]).map(ticker => ({ cik: row.cik, ticker })));
 }
 
-export function buildDeskShortInterest(params: { files: FinraShortInterestRow[][]; companies: { cik: number; ticker: string }[]; builtAt: string; shareCounts?: Map<number, ShareCount[]> }): DeskShortInterestFile {
+export function buildDeskShortInterest(params: { files: FinraShortInterestRow[][]; companies: { cik: number; ticker: string }[]; builtAt: string; shareCounts?: Map<number, ShareCount[]>; splits?: Map<number, SplitList> }): DeskShortInterestFile {
   const bySymbol = new Map<string, number>(), ambiguous = new Set<string>();
   for (const company of params.companies) {
     const symbol = finraSymbol(company.ticker);
@@ -157,9 +190,11 @@ export function buildDeskShortInterest(params: { files: FinraShortInterestRow[][
       if (cik === undefined) continue;
       const point: DeskShortInterestPoint = { date: row.settlementDate, shares: row.shares, averageDailyVolume: row.averageDailyVolume, daysToCover: row.daysToCover };
       if (params.shareCounts) {
-        const count = SEVERAL_LISTED_CLASSES.has(cik) ? null : shareCountAt(params.shareCounts.get(cik) ?? [], row.settlementDate);
-        const share = count ? row.shares / count.shares : null;
-        point.shareCount = count;
+        const counts = params.shareCounts.get(cik) ?? [];
+        const count = SEVERAL_LISTED_CLASSES.has(cik) ? null : shareCountAt(counts, row.settlementDate);
+        const shares = count ? countOnBasis(count, counts, row.settlementDate, params.splits?.get(cik) ?? null) : null;
+        const share = shares ? row.shares / shares : null;
+        point.shareCount = count && shares !== null && shares !== count.shares ? { ...count, shares } : count;
         point.shareOfShares = share !== null && share <= 1 ? share : null;
       }
       (companies[String(cik)] ??= []).push(point);

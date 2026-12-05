@@ -175,7 +175,7 @@ export const DEV_NOTES = {
     missing: [
       "Insider filings since the insider standard's last nightly build (03:35, Monday to Saturday): the page says to which day it reads.",
       "Institutional accumulation reads a merger paid in shares as buying: the ranking leaves out the companies whose index-like books changed their shares by 20% or more in a quarter (shown on request) instead of checking the company's own share count.",
-      "Short-interest history and readings for the whole index.",
+      "Short interest: the desk keeps FINRA's last 24 settlements (a year; the archive on D: goes back to December 2017). A share of shares is split-corrected from the standard prices' split list (S&P 500); a Russell company without one gets no share at a settlement whose share count may straddle a split (its next quarter's count a split ratio away).",
     ],
     better: [
       ["Ranking companies by discretionary insider selling before their reports", "a test fixed in advance: study i1 found it a weak candidate for the reaction only (about 0.2% a report, not since 2021)"],

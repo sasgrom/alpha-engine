@@ -17,7 +17,7 @@ import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { getDb } from "../api/queries/connection";
-import { buildDeskShortInterest, FINRA_SHORT_INTEREST_URL, parseFinraShortInterest, r1000FinraCompanies, shareCountsFromStatements, shortInterestCandidates, type ShareCount } from "./lib/finra-short-interest";
+import { buildDeskShortInterest, FINRA_SHORT_INTEREST_URL, parseFinraShortInterest, r1000FinraCompanies, shareCountsFromStatements, shortInterestCandidates, type ShareCount, type SplitList } from "./lib/finra-short-interest";
 import { writeJsonAtomic } from "./lib/json-file";
 import { startProgress } from "./lib/progress";
 import { russellOtherCompanies } from "./lib/schwab-price-series";
@@ -101,9 +101,17 @@ for (const row of companies) {
   const file = statementsDirs.map((dir) => path.join(dir, `${Number(row.cik)}.json`)).find((candidate) => existsSync(candidate));
   if (file) shareCounts.set(Number(row.cik), shareCountsFromStatements(JSON.parse(readFileSync(file, "utf8"))));
 }
-const result = buildDeskShortInterest({ files, companies: companies.map((row) => ({ cik: Number(row.cik), ticker: String(row.ticker) })), builtAt: new Date().toISOString(), shareCounts });
+// splits from the desk's actions files (the standard prices, S&P 500); a company without one is checked by its counts alone
+const splits = new Map<number, SplitList>();
+for (const row of companies) {
+  const file = path.resolve("worker/.runs/desk-company/actions", `${Number(row.cik)}.json`);
+  if (!existsSync(file)) continue;
+  const actions = JSON.parse(readFileSync(file, "utf8")) as { pricesAsOf: string; splits: { date: string; ratio: number }[] };
+  splits.set(Number(row.cik), { through: actions.pricesAsOf, events: actions.splits });
+}
+const result = buildDeskShortInterest({ files, companies: companies.map((row) => ({ cik: Number(row.cik), ticker: String(row.ticker) })), builtAt: new Date().toISOString(), shareCounts, splits });
 if (!dryRun) writeJsonAtomic(out, result);
 const covered = Object.keys(result.companies).length;
 const withShare = Object.values(result.companies).filter((points) => points[0]?.shareOfShares != null).length;
-prog.done(`${dryRun ? "dry run · " : ""}fetched ${fetched} (${requests} requests)${notOut.length ? ` · not out yet: ${notOut.join(", ")}` : ""} · settlements ${result.settlements.at(-1)} to ${result.asOf} (${result.settlements.length}) · ${covered} of ${companies.length} companies (${withShare} with a share of shares)${result.ambiguous.length ? ` · shared symbols left out: ${result.ambiguous.join(", ")}` : ""} · ${out}`);
+prog.done(`${dryRun ? "dry run · " : ""}fetched ${fetched} (${requests} requests)${notOut.length ? ` · not out yet: ${notOut.join(", ")}` : ""} · settlements ${result.settlements.at(-1)} to ${result.asOf} (${result.settlements.length}) · ${covered} of ${companies.length} companies (${withShare} with a share of shares; split lists for ${splits.size})${result.ambiguous.length ? ` · shared symbols left out: ${result.ambiguous.join(", ")}` : ""} · ${out}`);
 process.exit(0);
