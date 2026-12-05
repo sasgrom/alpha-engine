@@ -1077,6 +1077,34 @@ button.desk-list-row {
   pointer-events: none;
 }
 
+/* screener: a figure's place in its sector (0 lowest, 100 highest) */
+.desk-sector-place {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 5px;
+  margin-top: 2px;
+  font-size: 11px;
+  color: var(--d-muted);
+}
+
+.desk-sector-place-track {
+  position: relative;
+  width: 34px;
+  height: 3px;
+  border-radius: 999px;
+  background: var(--d-grid);
+}
+
+.desk-sector-place-track > span {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  border-radius: 999px;
+  background: var(--d-accent);
+}
+
 /* range bar (52 weeks) */
 .desk-range {
   display: grid;

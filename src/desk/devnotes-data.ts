@@ -92,7 +92,6 @@ export const DEV_NOTES = {
     ],
     better: [
       ["Sorting by measured signals", "signal readings beyond the 50 research companies"],
-      ["Ranks within the sector", "time only: every input is already in the snapshot"],
     ],
   },
   company: {

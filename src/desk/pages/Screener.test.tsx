@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 import { act } from "react";
 import { afterEach, describe, expect, it } from "vitest";
-import { mountDesk, waitUntil, type MountedDesk } from "../desk-test-harness";
+import { mountDesk, SNAPSHOT, waitUntil, type MountedDesk } from "../desk-test-harness";
+import { sectorPlaces } from "./Screener";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -52,5 +53,43 @@ describe("the desk Screener", () => {
     await click(button("Performance"));
     await waitUntil(() => headers().includes("Beta"));
     expect(order()).toEqual(["AAPL", "NVDA", "MSFT"]);
+  });
+
+  it("shows each figure's place in its sector and sorts a ranked column by that place", async () => {
+    desk = await mountDesk("user", "/desk/screener", "3 of 3 companies");
+    expect(desk.host.querySelector(".desk-sector-place")).toBeNull();
+    await click(button("Place in sector"));
+    await waitUntil(() => desk!.host.querySelector(".desk-sector-place") !== null);
+    const place = (ticker: string, column: string) => {
+      const cell = [...rowOf(ticker).querySelectorAll("td")][headers().indexOf(column)];
+      return cell.querySelector(".desk-sector-place")?.getAttribute("title") ?? null;
+    };
+    // the three are one sector: the largest is above all the others, the smallest above none; the price has no place
+    expect(place("AAPL", "Market value")).toBe("Higher than 100% of Information Technology (3 companies with this figure)");
+    expect(place("MSFT", "Market value")).toBe("Higher than 0% of Information Technology (3 companies with this figure)");
+    expect(place("AAPL", "Price")).toBeNull();
+    // equal figures share the middle
+    expect(place("NVDA", "Beta")).toBe("Higher than 50% of Information Technology (3 companies with this figure)");
+    expect(desk.host.textContent).toContain("its place in the company's sector");
+  });
+});
+
+describe("places in the sector", () => {
+  const base = SNAPSHOT.companies[0];
+  const company = (cik: number, sector: string, marketCap: number | null) => ({ ...base, cik, ticker: `T${cik}`, sector, marketCap, screen: null });
+
+  it("ranks within each sector only, gives ties the middle, and leaves out a figure nobody else in the sector has", () => {
+    const places = sectorPlaces([
+      company(1, "Energy", 10), company(2, "Energy", 30), company(3, "Energy", 20), company(4, "Energy", 20), company(5, "Energy", null),
+      company(6, "Utilities", 5), company(7, "Utilities", 1),
+      company(8, "Materials", 99),
+    ]).get("marketCap")!;
+    expect([1, 2, 3, 4].map((cik) => places.get(cik)?.pct)).toEqual([0, 100, 50, 50]);
+    expect(places.get(2)?.of).toBe(4);
+    // a small utility is still its sector's highest; no figure, or a sector of one, has no place
+    expect(places.get(6)?.pct).toBe(100);
+    expect(places.has(5)).toBe(false);
+    expect(places.has(8)).toBe(false);
+    expect(sectorPlaces([company(1, "Energy", 10)]).has("close")).toBe(false);
   });
 });

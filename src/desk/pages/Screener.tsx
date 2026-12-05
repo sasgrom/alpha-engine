@@ -12,6 +12,8 @@ import { DevNotes } from "../DevNotes";
 import { fmtCap, fmtDate, fmtNum, fmtPct, fmtPrice } from "../format";
 
 type View = "performance" | "fundamentals";
+/** values: the figures as they are; sector: each figure with its place among the companies of the same sector. */
+type Figures = "values" | "sector";
 /** A company of the market snapshot with its row of the fundamentals file (null until that file is read, or without one). */
 type Row = DeskCompany & { screen: DeskScreenCompany | null };
 
@@ -110,10 +112,58 @@ const COLUMNS: Column[] = [
   { key: "nextEarnings", label: "Next report", views: ["performance"], numeric: false, value: (c) => c.nextEarnings, render: (c) => (c.nextEarnings ? <span className="desk-ink-2" title={nextReportBasis(c)}>{nextReportDate(c)}</span> : none), csv: (c) => c.nextEarnings ?? "" },
 ];
 
-function exportCsv(rows: Row[]) {
-  const header = ["ticker", "name", "sector", ...COLUMNS.filter((column) => column.csv).map((column) => column.key)];
+/** A figure with a place in its sector: every number but the price (a price level says nothing against other companies). */
+const RANKED = (column: Column) => column.numeric && column.key !== "close";
+
+/** A company's place in its sector for one figure: the share of the sector's other companies with a lower figure. */
+export interface SectorPlace { pct: number; of: number }
+
+/**
+ * Each company's place in its sector, per ranked column: 0 is the sector's lowest figure, 100 its highest, ties share
+ * the middle of their places. Computed over every company of the snapshot, whatever the filters; a company without
+ * the figure, or alone in its sector with it, has no place.
+ */
+export function sectorPlaces(rows: Row[]): Map<string, Map<number, SectorPlace>> {
+  const out = new Map<string, Map<number, SectorPlace>>();
+  for (const column of COLUMNS.filter(RANKED)) {
+    const places = new Map<number, SectorPlace>();
+    const groups = new Map<string, { cik: number; value: number }[]>();
+    for (const row of rows) {
+      const value = column.value(row);
+      if (typeof value !== "number" || !Number.isFinite(value)) continue;
+      groups.set(row.sector, [...(groups.get(row.sector) ?? []), { cik: row.cik, value }]);
+    }
+    for (const list of groups.values()) {
+      if (list.length < 2) continue;
+      const sorted = list.map((item) => item.value).sort((a, b) => a - b);
+      for (const item of list) {
+        const below = sorted.findIndex((value) => value >= item.value);
+        const equal = sorted.filter((value) => value === item.value).length;
+        places.set(item.cik, { pct: ((below + (equal - 1) / 2) / (list.length - 1)) * 100, of: list.length });
+      }
+    }
+    out.set(column.key, places);
+  }
+  return out;
+}
+
+function PlaceInSector({ place, sector }: { place: SectorPlace | undefined; sector: string }) {
+  if (!place) return null;
+  const pct = Math.round(place.pct);
+  return (
+    <div className="desk-sector-place" title={`Higher than ${pct}% of ${sector} (${place.of} companies with this figure)`}>
+      <span className="desk-sector-place-track" aria-hidden="true"><span style={{ width: `${Math.max(2, pct)}%` }} /></span>
+      <span>{pct}</span>
+    </div>
+  );
+}
+
+function exportCsv(rows: Row[], places: Map<string, Map<number, SectorPlace>> | null) {
+  const ranked = places ? COLUMNS.filter((column) => column.csv && RANKED(column)) : [];
+  const header = ["ticker", "name", "sector", ...COLUMNS.filter((column) => column.csv).map((column) => column.key), ...ranked.map((column) => `${column.key}SectorPct`)];
   const quote = (value: string) => (/[",\n]/.test(value) ? `"${value.replace(/"/g, '""')}"` : value);
-  const lines = [header.join(","), ...rows.map((row) => [row.ticker, row.name, row.sector, ...COLUMNS.filter((column) => column.csv).map((column) => column.csv!(row))].map(quote).join(","))];
+  const pctOf = (key: string, cik: number) => { const place = places?.get(key)?.get(cik); return place ? String(Math.round(place.pct * 10) / 10) : ""; };
+  const lines = [header.join(","), ...rows.map((row) => [row.ticker, row.name, row.sector, ...COLUMNS.filter((column) => column.csv).map((column) => column.csv!(row)), ...ranked.map((column) => pctOf(column.key, row.cik))].map(quote).join(","))];
   const url = URL.createObjectURL(new Blob([`${lines.join("\n")}\n`], { type: "text/csv" }));
   const anchor = document.createElement("a");
   anchor.href = url;
@@ -133,6 +183,7 @@ export default function Screener() {
   const sector = params.get("sector") ?? "all";
   const researchOnly = params.get("research") === "1";
   const view: View = params.get("view") === "fundamentals" ? "fundamentals" : "performance";
+  const figures: Figures = params.get("figures") === "sector" ? "sector" : "values";
   const columns = useMemo(() => COLUMNS.filter((column) => column.views.includes(view)), [view]);
   // a sort by a column the other view does not show falls back to the market value
   useEffect(() => {
@@ -145,11 +196,20 @@ export default function Screener() {
     setParams(next, { replace: true });
   };
 
+  // every company of the snapshot with its fundamentals row, and their places in their sectors
+  const all = useMemo(() => {
+    const byCik = new Map((screen.data?.companies ?? []).map((entry) => [entry.cik, entry]));
+    return (snapshot.data?.companies ?? []).map((company): Row => ({ ...company, screen: byCik.get(company.cik) ?? null }));
+  }, [snapshot.data, screen.data]);
+  const places = useMemo(() => (figures === "sector" ? sectorPlaces(all) : null), [all, figures]);
+
   const rows = useMemo(() => {
     const q = query.trim().toUpperCase();
-    const column: Pick<Column, "value"> | undefined = sort.key === "ticker" ? { value: (company) => company.ticker } : COLUMNS.find((entry) => entry.key === sort.key);
-    const byCik = new Map((screen.data?.companies ?? []).map((entry) => [entry.cik, entry]));
-    const filtered = (snapshot.data?.companies ?? []).map((company): Row => ({ ...company, screen: byCik.get(company.cik) ?? null })).filter(
+    const found = sort.key === "ticker" ? undefined : COLUMNS.find((entry) => entry.key === sort.key);
+    // with places shown, a ranked column sorts by the place in the sector, so each sector's highest come first together
+    const byPlace = places && found && RANKED(found) ? places.get(found.key) : undefined;
+    const column: Pick<Column, "value"> | undefined = sort.key === "ticker" ? { value: (company) => company.ticker } : byPlace ? { value: (company) => byPlace.get(company.cik)?.pct ?? null } : found;
+    const filtered = all.filter(
       (company) =>
         (sector === "all" || company.sector === sector) &&
         (!researchOnly || company.research) &&
@@ -163,7 +223,7 @@ export default function Screener() {
       if (y === null || y === undefined) return -1;
       return (x < y ? -1 : x > y ? 1 : 0) * sort.dir;
     });
-  }, [snapshot.data, screen.data, query, sector, researchOnly, sort]);
+  }, [all, places, query, sector, researchOnly, sort]);
 
   if (snapshot.isLoading) return <Shimmer height={600} />;
   if (snapshot.error) return <Notice title="The market snapshot could not be loaded">{snapshot.error.message}</Notice>;
@@ -196,6 +256,7 @@ export default function Screener() {
       </div>
       <div className="desk-controls">
         <Segmented<View> label="Columns" options={[{ value: "performance", label: "Performance" }, { value: "fundamentals", label: "Fundamentals" }]} value={view} onChange={(next) => setParam("view", next === "performance" ? null : next)} />
+        <Segmented<Figures> label="Figures" options={[{ value: "values", label: "Values" }, { value: "sector", label: "Place in sector" }]} value={figures} onChange={(next) => setParam("figures", next === "values" ? null : next)} />
         <input className="desk-input" type="search" placeholder="Filter by ticker or name" value={query} onChange={(event) => setQuery(event.target.value)} aria-label="Filter by ticker or name" style={{ width: 260 }} />
         <select className="desk-select" aria-label="Sector" value={sector} onChange={(event) => setParam("sector", event.target.value === "all" ? null : event.target.value)}>
           <option value="all">All sectors</option>
@@ -208,7 +269,7 @@ export default function Screener() {
         <span className="desk-muted" style={{ marginLeft: "auto", fontSize: 13 }}>
           {rows.length} of {data.companies.length} companies
         </span>
-        <button type="button" className="desk-button" onClick={() => exportCsv(rows)}>
+        <button type="button" className="desk-button" onClick={() => exportCsv(rows, places)}>
           <Download size={15} aria-hidden="true" /> Export CSV
         </button>
       </div>
@@ -235,7 +296,10 @@ export default function Screener() {
                   </td>
                   <td className="desk-ink-2" style={{ maxWidth: 180, overflow: "hidden", textOverflow: "ellipsis" }}>{company.sector}</td>
                   {columns.map((column) => (
-                    <td key={column.key} className={column.numeric ? "num" : undefined}>{column.render(company)}</td>
+                    <td key={column.key} className={column.numeric ? "num" : undefined}>
+                      {column.render(company)}
+                      {places && RANKED(column) && <PlaceInSector place={places.get(column.key)?.get(company.cik)} sector={company.sector} />}
+                    </td>
                   ))}
                 </tr>
               ))}
@@ -247,6 +311,7 @@ export default function Screener() {
         Prices are daily closes adjusted for splits and dividends; volatility is the annualized spread of the last 20
         daily returns; report dates are projected from each company's own calendar. Market value, yield and beta are
         Schwab's figures.
+        {places ? " Under each figure, its place in the company's sector: 0 is the sector's lowest, 100 its highest (the share of the sector's companies below it); a ranked column then sorts by that place, so each sector's highest come first together." : ""}
       </p>
       <p className="desk-muted" style={{ fontSize: 12.5, marginTop: 6 }}>
         Fundamentals are read from the companies' own filings (standard fundamentals{screen.data ? ` ${screen.data.standard}` : ""}): the four quarters

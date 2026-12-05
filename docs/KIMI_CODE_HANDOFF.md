@@ -2902,3 +2902,16 @@ estimates source I had made no recommendation. Design record: `docs/desk/COMPANY
   and `earnings-moves` 05:03Z all done.
 - Gates: check, 344 files / 2,084 tests, build, diff check. Web server rebuilt and restarted (one server on 3000).
 - **Next:** the scheduler must be restarted when idle so the two new jobs load from the registry.
+
+## 401. Claude: Screener — each figure's place within its sector (2026-12-05)
+
+- Page note "Ranks within the sector" done. The Screener's new control **Figures: Values | Place in sector**
+  (URL `figures=sector`) shows every numeric column except the price as the share of the sector's companies that the
+  company beats (midrank: ties share the middle place), with a bar and the percentage; the title names the sector and
+  how many of its companies have the figure. A company without the figure, or a sector where only one company has it,
+  gets no place. Sorting a ranked column sorts by the place; the CSV export adds `<column>SectorPct`.
+- Code `src/desk/pages/Screener.tsx` (`sectorPlaces`, `PlaceInSector`), styles in `src/desk/desk.css`; 2 new tests in
+  `src/desk/pages/Screener.test.tsx`. Manuals' Screener line updated, `manuals-content.ts` regenerated.
+- The scheduler restart that section 400 asked for was done at 05:10Z (one scheduler; both g3 jobs loaded).
+- Gates: check, 344 files / 2,086 tests, build, diff check. UI only: the build is current, no server restart needed
+  beyond the next one.
