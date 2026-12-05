@@ -1,5 +1,5 @@
-import { useMemo, useState } from "react";
-import { Link } from "react-router";
+import { useEffect, useMemo, useState } from "react";
+import { Link, useLocation } from "react-router";
 import { ArrowUpRight } from "lucide-react";
 import type { DeskCompany, DeskSnapshot } from "@contracts/desk-snapshot";
 import { CompanyLink, Notice, Segmented, Shimmer } from "../../components";
@@ -69,6 +69,13 @@ export default function Signals() {
   useDocumentTitle("Signals");
   const snapshot = useDeskSnapshot();
   const [filter, setFilter] = useState<Filter>("all");
+  // a family opened by its address (the search palette's results): every family shown, the card scrolled into view
+  const { hash } = useLocation();
+  useEffect(() => {
+    if (!hash) return;
+    setFilter("all");
+    requestAnimationFrame(() => document.getElementById(hash.slice(1))?.scrollIntoView({ block: "start" }));
+  }, [hash]);
   const readings = useMemo(() => (snapshot.data ? liveReadings(snapshot.data) : {}), [snapshot.data]);
   const families = SIGNAL_FAMILIES.filter((family) => matches(family.status, filter));
   const counts = {
@@ -99,7 +106,7 @@ export default function Signals() {
         {families.map((family) => {
           const live = readings[family.id];
           return (
-            <article key={family.id} className="desk-card desk-signal desk-span-6">
+            <article key={family.id} id={family.id} className={`desk-card desk-signal desk-span-6${hash === `#${family.id}` ? " desk-signal-target" : ""}`}>
               <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
                 <h3>{family.title}</h3>
                 <EvidenceChip status={family.status} />

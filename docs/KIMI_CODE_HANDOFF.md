@@ -3285,3 +3285,15 @@ Guidance note "The record split by quarters and fiscal years" — done.
   $1.56T; now "0.00%", negatives with the minus sign).
 - Tests: FlowsPage.test.tsx, DeskApp.member.test.tsx. Gates: check, 358 files / 2,156 tests, build, diff check. Web
   server restarted (one on 3000).
+
+## 417. Claude: one search for definitions and measured results (2026-12-05)
+
+Library note "One search across definitions, methods and evidence" — done for definitions and results.
+
+- Ctrl K (⌘K) now also finds the factor wiki's 24 definitions (everyone; opens the entry) and the research record's
+  families (owner and NDA reviewers; group "Measured", opens the card on the Signals page, scrolled to and outlined).
+  `findEntries` (`src/desk/CommandPalette.tsx`): every word of the query must appear, title matches first, nothing for
+  one letter, five per group. The Signals cards carry their family id.
+- Not included: the manuals' sections (they are markdown blobs; the devnote keeps that part).
+- Tests: PaletteSearch.test.tsx, DeskApp.member.test.tsx (a member gets definitions, no results). Devnotes, manuals
+  EN/RU. Gates: check, 359 files / 2,158 tests, build, diff check. Web server restarted (one on 3000).

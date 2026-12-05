@@ -11,7 +11,9 @@ import { useAuth } from "@/hooks/useAuth";
 import { useReviewer } from "@/hooks/useReviewer";
 import { trpc, VIEW_AS_KEY } from "@/providers/trpc";
 import { CHART_PALETTE } from "./charts/color";
-import { CommandPalette } from "./CommandPalette";
+import { FACTOR_META } from "../../api/services/factor-meta";
+import { CommandPalette, definitionEntries, evidenceEntries } from "./CommandPalette";
+import { SIGNAL_FAMILIES } from "./evidence";
 import { allCompanies } from "./data";
 import { DeskContext, type DeskContextValue } from "./context";
 import { libraryDestinations, type PaletteDestination } from "./destinations";
@@ -184,6 +186,9 @@ export default function DeskShell({ children }: { children: ReactNode }) {
     ],
     [isAdmin, isPresentation, flowsOpen],
   );
+  // the palette also finds the factor wiki's definitions (everyone) and the research record's results (the research audience)
+  const definitions = useMemo(() => definitionEntries(FACTOR_META), []);
+  const evidence = useMemo(() => (isPresentation ? evidenceEntries(SIGNAL_FAMILIES) : []), [isPresentation]);
 
   const context = useMemo<DeskContextValue>(
     () => ({ palette: CHART_PALETTE[theme.resolved], theme, isAdmin, isPresentation, audienceReady, flowsOpen, userName: user?.name ?? user?.username ?? "", openSearch: () => setSearchOpen(true) }),
@@ -307,6 +312,8 @@ export default function DeskShell({ children }: { children: ReactNode }) {
           <CommandPalette
             companies={allCompanies(snapshot.data)}
             destinations={destinations}
+            definitions={definitions}
+            evidence={evidence}
             onClose={() => setSearchOpen(false)}
             onTheme={chooseTheme}
             onSignOut={logout}

@@ -1,27 +1,60 @@
 /**
- * Ctrl+K / "/" command palette: jump to any company, any desk page or research tool, or run a view action.
- * Companies are ranked by searchCompanies(); with an empty query it offers recently opened companies.
+ * Ctrl+K / "/" command palette: jump to any company, any desk page or research tool, a definition of the factor wiki,
+ * a measured result of the research record (the owner and NDA reviewers), or run a view action. Companies are ranked
+ * by searchCompanies(); with an empty query it offers recently opened companies.
  */
 import { useMemo, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router";
 import { Command } from "cmdk";
-import { ArrowRight, Building2, Compass, LayoutGrid, Monitor, Moon, Search, Sun } from "lucide-react";
+import { ArrowRight, BookOpen, Building2, Compass, FlaskConical, LayoutGrid, Monitor, Moon, Search, Sun } from "lucide-react";
 import type { DeskCompany } from "@contracts/desk-snapshot";
 import { Delta } from "./components";
 import { searchCompanies } from "./data";
 import { fmtPrice } from "./format";
 import type { PaletteDestination } from "./destinations";
+import type { SignalFamily } from "./evidence";
 import { recentTickers, rememberTicker, type ThemeChoice } from "./preferences";
+
+/** A searchable entry of the reference: its title, the text searched, and where it opens. */
+export interface PaletteEntry { id: string; title: string; text: string; path: string }
+
+/**
+ * The entries a query finds, at most `limit`: a title holding the words first, then the text; every word of the query
+ * must appear. Nothing for a query under two letters (one letter is in every definition).
+ */
+export function findEntries(entries: PaletteEntry[], query: string, limit: number): PaletteEntry[] {
+  const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  if (!words.length || words.join("").length < 2) return [];
+  const has = (text: string) => words.every((word) => text.includes(word));
+  const inTitle = entries.filter((entry) => has(entry.title.toLowerCase()));
+  const inText = entries.filter((entry) => !inTitle.includes(entry) && has(`${entry.title} ${entry.text}`.toLowerCase()));
+  return [...inTitle, ...inText].slice(0, limit);
+}
+
+/** The factor wiki's definitions as palette entries. */
+export function definitionEntries(factors: Array<{ key: string; name: string; shortHint: string; wiki: string; formula: string }>): PaletteEntry[] {
+  return factors.map((factor) => ({ id: factor.key, title: factor.name, text: `${factor.key} ${factor.shortHint} ${factor.wiki} ${factor.formula}`, path: `/desk/research/library/factors#${factor.key}` }));
+}
+
+/** The research record's families as palette entries, each opening its card on the Signals page. */
+export function evidenceEntries(families: SignalFamily[]): PaletteEntry[] {
+  return families.map((family) => ({ id: family.id, title: family.title, text: `${family.question} ${family.finding} ${family.testedOn}`, path: `/desk/research#${family.id}` }));
+}
 
 export function CommandPalette({
   companies,
   destinations,
+  definitions = [],
+  evidence = [],
   onClose,
   onTheme,
   onSignOut,
 }: {
   companies: DeskCompany[];
   destinations: PaletteDestination[];
+  /** The factor wiki's entries, and the research record's (empty for an audience without the research pages). */
+  definitions?: PaletteEntry[];
+  evidence?: PaletteEntry[];
   onClose: () => void;
   onTheme: (choice: ThemeChoice) => void;
   onSignOut: () => void;
@@ -42,6 +75,8 @@ export function CommandPalette({
     { label: "Sign out", icon: <ArrowRight size={16} />, keywords: "sign out logout exit", run: onSignOut },
   ];
   const actionMatches = q ? actions.filter((action) => `${action.label} ${action.keywords}`.toLowerCase().includes(q)) : [];
+  const definitionMatches = useMemo(() => findEntries(definitions, query, 5), [definitions, query]);
+  const evidenceMatches = useMemo(() => findEntries(evidence, query, 5), [evidence, query]);
 
   const go = (run: () => void) => {
     onClose();
@@ -64,7 +99,7 @@ export function CommandPalette({
       >
         <div style={{ display: "flex", alignItems: "center", paddingLeft: 16, borderBottom: "1px solid var(--d-border)" }}>
           <Search size={17} color="var(--d-muted)" aria-hidden="true" />
-          <Command.Input autoFocus value={query} onValueChange={setQuery} placeholder="Search a company, a ticker or a page…" style={{ borderBottom: "none" }} />
+          <Command.Input autoFocus value={query} onValueChange={setQuery} placeholder={evidence.length ? "Search a company, a page, a definition or a result…" : "Search a company, a ticker, a page or a definition…"} style={{ borderBottom: "none" }} />
         </div>
         <Command.List>
           <Command.Empty>Nothing matches “{query}”.</Command.Empty>
@@ -96,6 +131,28 @@ export function CommandPalette({
                   {destination.group === "Desk" ? <LayoutGrid size={16} color="var(--d-muted)" aria-hidden="true" /> : <Compass size={16} color="var(--d-muted)" aria-hidden="true" />}
                   <span>{destination.label}</span>
                   <span className="meta">{destination.group}</span>
+                </Command.Item>
+              ))}
+            </Command.Group>
+          )}
+          {evidenceMatches.length > 0 && (
+            <Command.Group heading="Measured">
+              {evidenceMatches.map((entry) => (
+                <Command.Item key={entry.id} value={`evidence:${entry.id}`} onSelect={() => go(() => navigate(entry.path))}>
+                  <FlaskConical size={16} color="var(--d-muted)" aria-hidden="true" />
+                  <span>{entry.title}</span>
+                  <span className="meta">Signals</span>
+                </Command.Item>
+              ))}
+            </Command.Group>
+          )}
+          {definitionMatches.length > 0 && (
+            <Command.Group heading="Definitions">
+              {definitionMatches.map((entry) => (
+                <Command.Item key={entry.id} value={`definition:${entry.id}`} onSelect={() => go(() => navigate(entry.path))}>
+                  <BookOpen size={16} color="var(--d-muted)" aria-hidden="true" />
+                  <span>{entry.title}</span>
+                  <span className="meta">Factor wiki</span>
                 </Command.Item>
               ))}
             </Command.Group>

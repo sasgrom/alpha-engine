@@ -48,6 +48,18 @@ describe("desk view for a member", () => {
       input!.dispatchEvent(new Event("input", { bubbles: true }));
     });
     expect(host.textContent).not.toContain("Database browser");
+    // the factor wiki's definitions are everyone's; the research record's results are not offered to a member
+    act(() => {
+      setValue.call(input, "accruals");
+      input!.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    await waitUntil(() => [...host.querySelectorAll("[cmdk-group-heading]")].some((heading) => heading.textContent === "Definitions"), 3000);
+    expect(host.textContent).toContain("Accruals (NI−CFO)/Assets");
+    act(() => {
+      setValue.call(input, "13F");
+      input!.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    expect([...host.querySelectorAll("[cmdk-group-heading]")].map((heading) => heading.textContent)).not.toContain("Measured");
   });
 
   it("shows a member the filed statements and the splits and dividends, but not the guidance reading", async () => {

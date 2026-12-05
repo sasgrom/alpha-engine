@@ -1634,6 +1634,12 @@ button.desk-list-row {
   display: grid;
   gap: 10px;
   align-content: start;
+  scroll-margin-top: 80px;
+}
+
+/* the family opened by its address */
+.desk-signal-target {
+  box-shadow: 0 0 0 2px var(--d-accent);
 }
 
 .desk-signal h3 {

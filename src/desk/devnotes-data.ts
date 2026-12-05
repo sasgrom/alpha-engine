@@ -213,7 +213,7 @@ export const DEV_NOTES = {
     missing: [
       "The old statement-by-statement Expectations report, the single-company risk replay and the weekly evidence review were not carried over when the classic view was removed.",
     ],
-    better: [["One search across definitions, methods and evidence", "the manuals moved into structured content"]],
+    better: [["The manuals' sections in the same search (Ctrl K finds companies, pages, the factor wiki's definitions and the measured results since 5 December 2026)", "the manuals moved into structured content"]],
   },
   volatilityHandbook: {
     missing: [
