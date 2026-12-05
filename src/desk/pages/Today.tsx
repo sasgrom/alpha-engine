@@ -138,7 +138,7 @@ function MoverList({ rows, period }: { rows: DeskCompany[]; period: DeskPeriod }
 export default function Today() {
   useDocumentTitle("Today");
   const navigate = useNavigate();
-  const { palette, userName, isAdmin } = useDesk();
+  const { palette, userName, isAdmin, isPresentation, audienceReady } = useDesk();
   const snapshot = useDeskSnapshot();
   const [period, setPeriod] = useState<DeskPeriod>("d1");
   const [moverSide, setMoverSide] = useState<"gainers" | "losers">("gainers");
@@ -150,6 +150,9 @@ export default function Today() {
   const [feed, setFeed] = useState<"briefs" | "filings" | null>(null);
   const view = feed ?? (briefs.data?.some((line) => line.points + line.updates > 0) ? "briefs" : "filings");
   const macro = trpc.dashboard.macro.useQuery(undefined, { staleTime: 10 * 60_000 });
+  // the move the latest evening chain prices for each coming report (owner and NDA reviewers)
+  const moves = trpc.desk.earningsMoves.useQuery(undefined, { enabled: audienceReady && isPresentation, staleTime: 30 * 60_000, refetchOnWindowFocus: false });
+  const pricedNext = useMemo(() => new Map((moves.data?.upcoming ?? []).map((row) => [row.cik, row])), [moves.data]);
 
   const data = snapshot.data;
   const derived = useMemo(() => {
@@ -284,7 +287,10 @@ export default function Today() {
           {radar.upcoming.length ? (
             <div>
               {radar.upcoming.slice(0, 8).map((company) => {
-                const implied = impliedMoveFor(company, Math.max(1, daysBetween(data.session, company.nextEarnings!)));
+                const priced = pricedNext.get(company.cik);
+                const implied = priced && priced.report === company.nextEarnings
+                  ? { pct: priced.priced, title: `The at-the-money straddle to ${fmtDate(priced.expiry, "short")} prices a move of about ±${fmtPct(priced.priced, 1, false)} (evening chain of ${fmtDate(priced.asOf, "short")})` }
+                  : (() => { const value = impliedMoveFor(company, Math.max(1, daysBetween(data.session, company.nextEarnings!))); return value ? { pct: value.pct, title: `Options price a move of about ±${fmtPct(value.pct, 1, false)} over ${value.days} days` } : null; })();
                 return (
                   <CompanyLink key={company.cik} company={company} className="desk-list-row">
                     <span className="desk-list-main">
@@ -292,7 +298,7 @@ export default function Today() {
                       <span className="name">{company.name}</span>
                     </span>
                     <span className="desk-list-side">
-                      {implied && <span className="desk-badge desk-hide-narrow" title={`Options price a move of about ±${fmtPct(implied.pct, 1, false)} over ${implied.days} days`}>±{fmtPct(implied.pct, 1, false)} implied</span>}
+                      {implied && <span className="desk-badge desk-hide-narrow" title={implied.title}>±{fmtPct(implied.pct, 1, false)} implied</span>}
                       <span style={{ fontSize: 12.5 }} title={nextReportBasis(company)}>{nextReportDate(company, "weekday")}</span>
                       <span className="desk-muted desk-hide-narrow" style={{ fontSize: 12, minWidth: 64, textAlign: "right" }}>{relativeDay(company.nextEarnings!, today)}</span>
                     </span>

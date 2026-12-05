@@ -96,6 +96,8 @@ export default function CompanyPage() {
   // the chart's earnings markers: the company's earnings releases in its filings list (the same query the Filings card makes)
   const filings = trpc.desk.companyFilings.useQuery({ cik }, { enabled: cik > 0, staleTime: 30 * 60_000 });
   const shortInterest = trpc.company.shortInterest.useQuery({ cik }, { enabled: cik > 0, staleTime: 10 * 60_000 });
+  // what the options priced for the reports, against what the stock did (option data: owner and NDA reviewers)
+  const moves = trpc.desk.companyEarningsMoves.useQuery({ cik }, { enabled: cik > 0 && isPresentation, staleTime: 30 * 60_000 });
 
   useEffect(() => {
     if (company) rememberTicker(company.ticker);
@@ -147,6 +149,9 @@ export default function CompanyPage() {
   const peers = peersOf(data, company, 6);
   const daysToReport = company.nextEarnings ? daysBetween(data.session, company.nextEarnings) : null;
   const implied = daysToReport !== null ? impliedMoveFor(company, daysToReport) : null;
+  // the measured report is the last one only when its date is the snapshot's last report (or within a few days of it)
+  const lastMove = moves.data?.moves[0] && company.lastEarnings && Math.abs(daysBetween(company.lastEarnings, moves.data.moves[0].date)) <= 4 ? moves.data.moves[0] : null;
+  const nextPriced = moves.data?.upcoming && moves.data.upcoming.report === company.nextEarnings ? moves.data.upcoming : null;
   const atm30 = company.options?.buckets.find((bucket) => bucket.bucket === "8-30D") ?? null;
   const short = shortInterest.data?.current ?? null;
 
@@ -277,6 +282,16 @@ export default function CompanyPage() {
           <div className="desk-stats" style={{ gridTemplateColumns: "1fr" }}>
             <Stat label="Last report" value={company.lastEarnings ? `${fmtDate(company.lastEarnings)} · ${relativeDay(company.lastEarnings, today)}` : "—"} />
             <Stat label={`Reaction (${company.lastEarningsReactionTimed ? "last close before the release to the first after" : company.lastEarningsReactionSessions === 1 ? "report day" : "two sessions"})`} value={<Delta value={company.lastEarningsReaction} digits={1} />} />
+            {isPresentation && lastMove && (
+              <Stat
+                label="Against what the options priced"
+                title={`On the ${fmtDate(lastMove.eve, "medium")} close the straddle to ${fmtDate(lastMove.expiry, "medium")} cost ${fmtPct(lastMove.priced, 1, false)} of the price; the stock then moved ${fmtPct(lastMove.move, 1)} to the ${fmtDate(lastMove.end, "medium")} close.`}
+                value={<>priced ±{fmtPct(lastMove.priced, 1, false)} · moved {fmtNum(Math.abs(lastMove.move) / lastMove.priced, 2)}× that</>}
+              />
+            )}
+            {isPresentation && moves.data && moves.data.summary.reports >= 2 && (
+              <Stat label="Reports that moved more than priced" value={`${moves.data.summary.above} of ${moves.data.summary.reports} since ${fmtDate(moves.data.moves.at(-1)!.date, "short")} · median ${fmtNum(moves.data.summary.medianRatio, 2)}×`} />
+            )}
             {company.consensus?.last ? (
               <Stat
                 label="EPS against the consensus"
@@ -290,7 +305,13 @@ export default function CompanyPage() {
                 value={`EPS ${fmtNum(company.consensus.next.eps)}${company.consensus.next.epsLow !== null && company.consensus.next.epsHigh !== null ? ` (${fmtNum(company.consensus.next.epsLow)} to ${fmtNum(company.consensus.next.epsHigh)})` : ""}${company.consensus.next.analysts ? ` · ${company.consensus.next.analysts} analysts` : ""}${company.consensus.next.revenue ? ` · revenue ${fmtCap(company.consensus.next.revenue)}` : ""}${company.consensus.next.eps90dAgo !== null ? ` · EPS ${fmtNum(company.consensus.next.eps90dAgo)} 90 days ago` : ""}`}
               />
             ) : null}
-            {isPresentation && implied && <Stat label={`Options-implied move over ${implied.days} days`} value={`±${fmtPct(implied.pct, 1, false)}`} />}
+            {isPresentation && nextPriced ? (
+              <Stat
+                label="Options price for the next report"
+                title={`The straddle to ${fmtDate(nextPriced.expiry, "medium")} on the ${fmtDate(nextPriced.asOf, "medium")} close, over the price; it also prices the ordinary days until then.`}
+                value={`±${fmtPct(nextPriced.priced, 1, false)} · to ${fmtDate(nextPriced.expiry, "short")} (${nextPriced.days} days)`}
+              />
+            ) : isPresentation && implied ? <Stat label={`Options-implied move over ${implied.days} days`} value={`±${fmtPct(implied.pct, 1, false)}`} /> : null}
           </div>
           <p className="desk-muted" style={{ fontSize: 12, margin: "10px 0 0" }}>
             {company.nextEarningsBasis === "announced" ? "The date the company announced (as Yahoo holds it)." : company.nextEarningsBasis === "history" ? "Projected 52 weeks after the same quarter's report last year." : company.nextEarningsBasis === "cadence" ? "Projected 13 weeks after the last report." : "No projection: the next date is not yet clear from the reporting calendar."}

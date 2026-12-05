@@ -21,7 +21,6 @@ export const DEV_NOTES = {
     ],
     better: [
       ["True interval highs and lows and streaming quotes", "tick or streaming data; the current highs and lows are approximations from snapshots"],
-      ["An implied move on every upcoming report", "option features for the whole index: the chains are captured daily since 11 November, the feature build still runs on the research 50"],
       ["Macro tiles with a trend line and each series' next release date", "the release calendars of FRED's sources (the change against the period before is shown since 4 December 2026)"],
     ],
   },
@@ -132,7 +131,7 @@ export const DEV_NOTES = {
   },
   earnings: {
     missing: [
-      "Reaction measured against the move the options had priced.",
+      "The reaction against the move the options priced starts with the S&P 500 chain archive (11 November 2026): 34 reports this season, the history grows by one season at a time. The older option history (DoltHub, 2019 on) has no expiry closer than 10–17 days, too far to price one release.",
       "The reaction runs from the last close before the release to the first close after it when the release's time is known: Yahoo's time, which falls in the same session as the company's SEC filing in 1,856 of 1,901 quarters (most of the rest are releases sent before the open and filed later; Targa Resources' times are wrong). Where the time is not known, or the release came during the session, it spans the two sessions around the report day, marked ².",
       "The consensus is Yahoo's, looked up once a night since 2 December 2026 (S&P 500 only). A report shows its surprise when Yahoo's report date is within three days of ours (497 of 500 on 3 December), and readers without the agreement do not see it.",
     ],
@@ -144,7 +143,7 @@ export const DEV_NOTES = {
   volatility: {
     missing: [
       "Implied-volatility rank and history charts.",
-      "Earnings moves against the implied move, per company (does it usually move more than priced?).",
+      "Earnings moves against the priced move per company are on the company page and the Earnings page; a company has at most one season of them (chains since 11 November 2026).",
       "Coverage beyond the 50 research companies.",
     ],
     better: [

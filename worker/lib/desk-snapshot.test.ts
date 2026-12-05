@@ -128,18 +128,18 @@ describe("earnings", () => {
   it("measures the reaction from the close before the report to the session after it", () => {
     const before = closeOnOrBefore(series, "2026-10-28")!.close;
     const after = closeOnOrBefore(series, "2026-10-30")!.close;
-    expect(earningsReaction(series, "2026-10-29")).toEqual({ reaction: after / before - 1, sessions: 2, timed: false, end: "2026-10-30" });
+    expect(earningsReaction(series, "2026-10-29")).toEqual({ reaction: after / before - 1, sessions: 2, timed: false, start: closeOnOrBefore(series, "2026-10-28")!.date, end: "2026-10-30" });
     const onDay = closeOnOrBefore(series, "2026-11-10")!.close;
-    expect(earningsReaction(series, "2026-11-10")).toEqual({ reaction: onDay / closeOnOrBefore(series, "2026-11-09")!.close - 1, sessions: 1, timed: false, end: "2026-11-10" });
+    expect(earningsReaction(series, "2026-11-10")).toEqual({ reaction: onDay / closeOnOrBefore(series, "2026-11-09")!.close - 1, sessions: 1, timed: false, start: closeOnOrBefore(series, "2026-11-09")!.date, end: "2026-11-10" });
     expect(earningsReaction(series, "2026-09-01")).toBeNull();
   });
 
   it("measures a timed reaction from the last close before the release to the first close after it", () => {
     const close = (date: string) => series.find((point) => point.date === date)!.close;
     // after the close on Thursday 10-29: Thursday's close to Friday's
-    expect(earningsReaction(series, "2026-10-29", "after")).toEqual({ reaction: close("2026-10-30") / close("2026-10-29") - 1, sessions: 1, timed: true, end: "2026-10-30" });
+    expect(earningsReaction(series, "2026-10-29", "after")).toEqual({ reaction: close("2026-10-30") / close("2026-10-29") - 1, sessions: 1, timed: true, start: "2026-10-29", end: "2026-10-30" });
     // before the open on Thursday 10-29: Wednesday's close to Thursday's
-    expect(earningsReaction(series, "2026-10-29", "before")).toEqual({ reaction: close("2026-10-29") / close("2026-10-28") - 1, sessions: 1, timed: true, end: "2026-10-29" });
+    expect(earningsReaction(series, "2026-10-29", "before")).toEqual({ reaction: close("2026-10-29") / close("2026-10-28") - 1, sessions: 1, timed: true, start: "2026-10-28", end: "2026-10-29" });
     // during the session, or after the close with no later close yet: the untimed window
     expect(earningsReaction(series, "2026-10-29", "during")).toMatchObject({ sessions: 2, timed: false });
     expect(earningsReaction(series, "2026-11-10", "after")).toMatchObject({ sessions: 1, timed: false, end: "2026-11-10" });

@@ -3598,7 +3598,7 @@ a.desk-news-chip:hover { border-color: var(--d-accent); color: var(--d-accent-in
 /* large displays (owner, 2026-12-02): stat tiles keep a tile's width instead of stretching across the page, and two
    cards that read together sit side by side (the company page's news and filings) */
 @media (min-width: 1181px) {
-  .desk-kpis, .desk-kpis.four, .desk-kpis.three { grid-template-columns: repeat(auto-fill, minmax(210px, 280px)); }
+  .desk-kpis, .desk-kpis.four, .desk-kpis.three { grid-template-columns: repeat(auto-fill, minmax(210px, 270px)); }
   .desk-kpi { padding: 13px 16px; }
   .desk-kpi-value { font-size: 23px; }
 }

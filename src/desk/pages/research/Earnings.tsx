@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router";
-import type { DeskGuidanceChange } from "@contracts/desk-company";
+import type { DeskEarningsMove, DeskEarningsMovesMarket, DeskGuidanceChange } from "@contracts/desk-company";
 import type { DeskCompany } from "@contracts/desk-snapshot";
 import { trpc } from "@/providers/trpc";
 import { Card, CompanyLink, Delta, Kpi, Notice, Segmented, Shimmer } from "../../components";
@@ -66,7 +66,8 @@ const changeLine = (row: DeskGuidanceChange) =>
   `${row.metric === "revenue" ? "Revenue" : row.basis === "non_gaap" ? "EPS, adjusted" : row.basis === "gaap" ? "EPS, GAAP" : "EPS"} ${guidancePeriodLabel(row)}: ${row.before ? `${guidedText(row.before, row.metric)} → ` : "first figures "}${guidedText(row.now, row.metric)}${row.change !== null && row.what !== "range" ? ` (${fmtPct(row.change, 1)})` : ""}`;
 
 /** What the report did to the company's guidance: revenue and EPS, each by its leading change; every change on hover. */
-function GuidanceCell({ rows, ticker }: { rows: DeskGuidanceChange[]; ticker: string }) {
+function GuidanceCell({ rows, ticker, readTo, reported }: { rows: DeskGuidanceChange[]; ticker: string; readTo: string; reported: string | null }) {
+  if (!rows.length && reported && reported >= readTo) return <span className="desk-muted" title={`The guidance file reads releases to ${fmtDate(readTo, "medium")}; a release from that day on may come with its next nightly build`}>not read yet</span>;
   if (!rows.length) return <span className="desk-muted" title="No new guidance figures dated to this report: none given, or the same as before">—</span>;
   const lines = (["revenue", "eps"] as const).map((metric) => leading(rows.filter((row) => row.metric === metric))).filter((row): row is DeskGuidanceChange => row !== null);
   return (
@@ -84,6 +85,24 @@ function GuidanceCell({ rows, ticker }: { rows: DeskGuidanceChange[]; ticker: st
           </span>
         );
       })}
+    </span>
+  );
+}
+
+/** The company's measured report when it is the one on this list (its date within a few days of the report date). */
+function measuredMove(market: DeskEarningsMovesMarket | null, company: DeskCompany): DeskEarningsMove | null {
+  const latest = market?.companies.find((row) => row.cik === company.cik)?.latest ?? null;
+  return latest && company.lastEarnings && Math.abs(daysBetween(company.lastEarnings, latest.date)) <= 4 ? latest : null;
+}
+
+/** What the options priced on the eve, and how far the stock went against it. */
+function PricedCell({ move }: { move: DeskEarningsMove | null }) {
+  if (!move) return <span className="desk-muted" title="No option chain was captured on the eve of this report">—</span>;
+  const ratio = Math.abs(move.move) / move.priced;
+  return (
+    <span title={`On the ${fmtDate(move.eve, "medium")} close the straddle to ${fmtDate(move.expiry, "medium")} cost ${fmtPct(move.priced, 1, false)} of the price; the stock moved ${fmtPct(move.move, 1)} to the ${fmtDate(move.end, "medium")} close`}>
+      ±{fmtPct(move.priced, 1, false)}
+      <span className={ratio > 1 ? "desk-ink" : "desk-muted"} style={{ display: "block", fontSize: 11.5, fontWeight: ratio > 1 ? 600 : undefined }}>moved {fmtNum(ratio, 2)}×</span>
     </span>
   );
 }
@@ -108,6 +127,10 @@ export default function Earnings() {
   const { isPresentation, audienceReady } = useDesk();
   const guidance = trpc.desk.guidanceMarket.useQuery(undefined, { enabled: audienceReady && isPresentation, staleTime: 30 * 60_000, refetchOnWindowFocus: false });
   const changes = guidance.data?.changes ?? null;
+  const readTo = guidance.data?.asOf ?? "";
+  const movesQuery = trpc.desk.earningsMoves.useQuery(undefined, { enabled: audienceReady && isPresentation, staleTime: 30 * 60_000, refetchOnWindowFocus: false });
+  const moves = movesQuery.data ?? null;
+  const pricedNext = useMemo(() => new Map((moves?.upcoming ?? []).map((row) => [row.cik, row])), [moves]);
 
   const reported = useMemo(() => {
     if (!data) return [];
@@ -130,6 +153,7 @@ export default function Earnings() {
   if (!data) return <ResearchFrame><Notice title="Earnings are not ready yet">The market snapshot has not been built.</Notice></ResearchFrame>;
 
   const reactions = reported.map((company) => company.lastEarningsReaction).filter((value): value is number => value !== null);
+  const measured = reported.map((company) => measuredMove(moves, company)).filter((move): move is DeskEarningsMove => move !== null);
   const up = reported.filter((company) => (company.lastEarningsReaction ?? 0) > 0);
   const down = reported.filter((company) => (company.lastEarningsReaction ?? 0) < 0);
   const drifts = (rows: DeskCompany[]) => rows.map((company) => company.lastEarningsDrift).filter((value): value is number => value !== null && value !== undefined);
@@ -178,6 +202,13 @@ export default function Earnings() {
         />
         <Kpi label="Since then, after a rise" value={<Delta value={median(drifts(up))} digits={1} />} note={`median of ${drifts(up).length} companies`} />
         <Kpi label="Since then, after a fall" value={<Delta value={median(drifts(down))} digits={1} />} note={`median of ${drifts(down).length} · index median 1W ${fmtPct(market.median, 1)}`} />
+        {measured.length > 0 && (
+          <Kpi
+            label="Moved more than the options priced"
+            value={`${measured.filter((move) => Math.abs(move.move) > move.priced).length} of ${measured.length}`}
+            note={`reports with an option chain on the eve · median ${fmtNum(median(measured.map((move) => Math.abs(move.move) / move.priced)), 2)}× the priced move`}
+          />
+        )}
       </div>
 
       <div className="desk-grid">
@@ -189,6 +220,7 @@ export default function Earnings() {
                   <th>Company</th>
                   <th>Report</th>
                   <th className="num">Reaction</th>
+                  {moves && <th className="num">Priced</th>}
                   <th className="num">EPS vs consensus</th>
                   {changes && <th>Guidance</th>}
                   <th className="num">Since then</th>
@@ -210,8 +242,9 @@ export default function Earnings() {
                       <Delta value={company.lastEarningsReaction} digits={1} />
                       {company.lastEarningsReaction !== null && !company.lastEarningsReactionTimed && company.lastEarningsReactionSessions === 2 ? <span className="desk-muted" title="Two sessions around the report: the release time is not known">²</span> : null}
                     </td>
+                    {moves && <td className="num"><PricedCell move={measuredMove(moves, company)} /></td>}
                     <td className="num"><SurpriseCell company={company} /></td>
-                    {changes && <td style={{ fontSize: 12 }}><GuidanceCell rows={guidanceAtReport(changes, company)} ticker={company.ticker} /></td>}
+                    {changes && <td style={{ fontSize: 12 }}><GuidanceCell rows={guidanceAtReport(changes, company)} ticker={company.ticker} readTo={readTo} reported={company.lastEarnings} /></td>}
                     <td className="num">
                       <Delta value={company.lastEarningsDrift ?? null} digits={1} />
                       {company.lastEarningsDriftSessions ? <span className="desk-muted" style={{ fontSize: 11.5 }}> · {company.lastEarningsDriftSessions}d</span> : null}
@@ -226,7 +259,7 @@ export default function Earnings() {
           {!reported.length && <div className="desk-empty" style={{ padding: 20 }}>No reports in this window.</div>}
         </Card>
 
-        <Card className="desk-span-5" flush title="Coming up · 30 days" subtitle="Dates announced by the company (Yahoo), else projected with ~ · consensus EPS and where it stood 90 days ago · implied move where option data exists">
+        <Card className="desk-span-5" flush title="Coming up · 30 days" subtitle="Dates announced by the company (Yahoo), else projected with ~ · consensus EPS and where it stood 90 days ago · implied: the at-the-money straddle to the first expiry after the report, from the latest evening chain">
           <div className="desk-table-wrap scroll" style={{ maxHeight: 620 }}>
             <table className="desk-table">
               <thead>
@@ -240,7 +273,8 @@ export default function Earnings() {
               </thead>
               <tbody>
                 {upcoming.map((company) => {
-                  const implied = impliedMoveFor(company, Math.max(1, daysBetween(data.session, company.nextEarnings!)));
+                  const priced = pricedNext.get(company.cik);
+                  const implied = priced && priced.report === company.nextEarnings ? { pct: priced.priced, days: priced.days, expiry: priced.expiry as string | null } : (() => { const value = impliedMoveFor(company, Math.max(1, daysBetween(data.session, company.nextEarnings!))); return value ? { ...value, expiry: null } : null; })();
                   return (
                     <tr key={company.cik} style={{ cursor: "default" }}>
                       <td>
@@ -251,7 +285,7 @@ export default function Earnings() {
                       </td>
                       <td>
                         {nextReportDate(company, "weekday")}
-                        <span className="desk-muted" style={{ display: "block", fontSize: 11.5 }}>{relativeDay(company.nextEarnings!, today)} · {nextReportBasis(company)}</span>
+                        <span className="desk-muted" style={{ display: "block", fontSize: 11.5, whiteSpace: "normal" }}>{relativeDay(company.nextEarnings!, today)} · {nextReportBasis(company)}</span>
                       </td>
                       <td className="num">
                         {company.consensus?.next ? (
@@ -265,7 +299,7 @@ export default function Earnings() {
                           </span>
                         ) : <span className="desk-muted">—</span>}
                       </td>
-                      <td className="num">{implied ? `±${fmtPct(implied.pct, 1, false)}` : <span className="desk-muted">—</span>}</td>
+                      <td className="num" title={implied?.expiry ? `The at-the-money straddle to ${fmtDate(implied.expiry, "medium")} (${implied.days} days), over the price; it also prices the ordinary days until then` : undefined}>{implied ? `±${fmtPct(implied.pct, 1, false)}` : <span className="desk-muted">—</span>}</td>
                       <td className="num"><Delta value={company.lastEarningsReaction} digits={1} /></td>
                     </tr>
                   );

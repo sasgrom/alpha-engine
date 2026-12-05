@@ -304,6 +304,21 @@ const GUIDANCE_MARKET = {
   habit: { revenue: { compared: 1064, above: 903, median: 0.015 }, eps: { compared: 977, above: 802, median: 0.045 } },
 };
 
+/** AAPL's report of Nov 5 against the straddle of the Nov 4 close; NVDA's coming report of Nov 19 priced from the Nov 10 chain. */
+const AAPL_MOVE = { accession: "0000320193-26-000099", date: "2026-11-05", session: "after", eve: "2026-11-05", end: "2026-11-06", move: 0.031, priced: 0.05, expiry: "2026-11-06", days: 1, strike: 100, spot: 100.2 };
+const EARNINGS_MOVES = {
+  schemaVersion: 2, builtAt: "2026-11-11T02:00:00.000Z", chainsFrom: "2026-10-30",
+  companies: [{ cik: 320193, ticker: "AAPL", summary: { reports: 1, above: 0, medianRatio: 0.62 }, latest: AAPL_MOVE }],
+  all: { reports: 1, above: 0, medianRatio: 0.62 },
+  upcoming: [{ cik: 1045810, ticker: "NVDA", report: "2026-11-19", session: "after", asOf: "2026-11-10", expiry: "2026-11-20", days: 10, priced: 0.091, spot: 180 }],
+};
+const COMPANY_EARNINGS_MOVES = {
+  schemaVersion: 2, cik: 320193, ticker: "AAPL", builtAt: "2026-11-11T02:00:00.000Z",
+  summary: { reports: 2, above: 1, medianRatio: 0.86 },
+  moves: [AAPL_MOVE, { ...AAPL_MOVE, accession: "0000320193-26-000070", date: "2026-07-30", eve: "2026-07-30", end: "2026-07-31", move: -0.06, priced: 0.054, expiry: "2026-07-31" }],
+  upcoming: null,
+};
+
 /** An option chain of two expirations; the December one has strikes from 250 to 450, the price is 349.48. */
 const optionQuote = (bid: number, delta: number) => ({ bid, ask: bid + 0.4, last: bid + 0.1, volume: 120, openInterest: 3400, iv: 0.266, delta });
 function optionChain(expiration?: string) {
@@ -446,6 +461,13 @@ function answer(procedure: string, role: string, input?: unknown): unknown {
     case "desk.screen": return DESK_DATA.empty ? null : SCREEN;
     case "desk.companyOptionChain": return DESK_DATA.empty || !owner ? null : optionChain((input as { expiration?: string } | undefined)?.expiration);
     case "desk.guidanceMarket": return DESK_DATA.empty || !owner ? null : GUIDANCE_MARKET;
+    case "desk.earningsMoves": return DESK_DATA.empty || !owner ? null : EARNINGS_MOVES;
+    case "desk.companyEarningsMoves": {
+      const cik = (input as { cik?: number })?.cik;
+      if (DESK_DATA.empty || !owner) return null;
+      if (cik === 320193) return COMPANY_EARNINGS_MOVES;
+      return cik === 1045810 ? { ...COMPANY_EARNINGS_MOVES, cik, ticker: "NVDA", summary: { reports: 0, above: 0, medianRatio: null }, moves: [], upcoming: EARNINGS_MOVES.upcoming[0] } : null;
+    }
     case "desk.companyInsiders": return DESK_DATA.empty || DESK_DATA.noStatements ? null : COMPANY_INSIDERS;
     case "desk.companyOutlook": return owner ? COMPANY_OUTLOOK : null;
     case "desk.outlookCompanies": return owner ? [COMPANY_OUTLOOK.cik] : [];

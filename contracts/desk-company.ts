@@ -233,6 +233,81 @@ export interface DeskGuidanceMarket {
   habit: Record<"revenue" | "eps", { compared: number; above: number; median: number | null }>;
 }
 
+/**
+ * One earnings release: the stock's first reaction against the move its options priced on the eve. The priced move
+ * is the at-the-money straddle of the first expiry on or after the reaction's last close (interpolated between the
+ * strikes either side of the price), over the price, both as quoted at the eve's close (Schwab's chains, captured each evening since 11 November 2026 for the S&P 500 and since
+ * 31 October for the research companies).
+ */
+export interface DeskEarningsMove {
+  accession: string;
+  /** The release's Eastern date, and its session by the time the SEC accepted the filing. */
+  date: string;
+  session: "before" | "during" | "after";
+  /** The close the reaction runs from (the options' quotes are of that close) and the close it runs to. */
+  eve: string;
+  end: string;
+  /** end close / eve close - 1, on split-adjusted closes. */
+  move: number;
+  priced: number;
+  expiry: string;
+  /** Calendar days from the eve to the expiry: the straddle also prices the ordinary days until then. */
+  days: number;
+  /** The quoted strike nearest the price. */
+  strike: number;
+  /** The price the options imply at the eve's close (put-call parity), as traded then. */
+  spot: number;
+}
+
+export interface DeskEarningsMovesSummary {
+  reports: number;
+  /** Reports whose move was larger than the priced move, either way. */
+  above: number;
+  /** Median of |move| / priced. */
+  medianRatio: number | null;
+}
+
+/** One company's releases with a measured move, newest first, and its coming report as the latest chain prices it. */
+export interface DeskCompanyEarningsMoves {
+  schemaVersion: typeof DESK_COMPANY_SCHEMA_VERSION;
+  cik: number;
+  ticker: string;
+  builtAt: string;
+  summary: DeskEarningsMovesSummary;
+  moves: DeskEarningsMove[];
+  upcoming: DeskEarningsPriced | null;
+}
+
+/** Every company's latest measured release and its record, for the Earnings page. */
+export interface DeskEarningsMovesMarket {
+  schemaVersion: typeof DESK_COMPANY_SCHEMA_VERSION;
+  builtAt: string;
+  /** The first session the chains can price, per archive. */
+  chainsFrom: string | null;
+  companies: Array<{ cik: number; ticker: string; summary: DeskEarningsMovesSummary; latest: DeskEarningsMove }>;
+  /** All companies together. */
+  all: DeskEarningsMovesSummary;
+  /**
+   * The reports of the next 30 days: the straddle of the first expiry on or after the report's reaction would end,
+   * as the latest evening chain prices it. It also prices every ordinary day until the expiry (`days`).
+   */
+  upcoming: DeskEarningsPriced[];
+}
+
+export interface DeskEarningsPriced {
+  cik: number;
+  ticker: string;
+  /** The report date the desk expects, and the session it comes in when known. */
+  report: string;
+  session: "before" | "during" | "after" | null;
+  /** The close the chain's quotes are of. */
+  asOf: string;
+  expiry: string;
+  days: number;
+  priced: number;
+  spot: number;
+}
+
 /** Splits, dividends and other distributions from the standard prices, in as-traded amounts. */
 export interface DeskCompanyActions {
   schemaVersion: typeof DESK_COMPANY_SCHEMA_VERSION;

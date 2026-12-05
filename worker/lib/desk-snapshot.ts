@@ -212,18 +212,18 @@ export function resolveSession(lastDates: string[], calendar: string[]): { sessi
  * first close after it (`timed`, one session): a report after the close runs from that day's close, one before the
  * open from the day before. Without it (or during the session), the two sessions around the report day.
  */
-export function earningsReaction(series: Close[], reportDate: string, session: DeskReportSession | null = null): { reaction: number; sessions: 1 | 2; timed: boolean; end: string } | null {
+export function earningsReaction(series: Close[], reportDate: string, session: DeskReportSession | null = null): { reaction: number; sessions: 1 | 2; timed: boolean; start: string; end: string } | null {
   if (session === "after" || session === "before") {
     const start = session === "after" ? series.find((point) => point.date === reportDate) : closeOnOrBefore(series, addDays(reportDate, -1));
     const end = session === "after" ? series.find((point) => point.date > reportDate) : series.find((point) => point.date === reportDate);
-    if (start && end) return { reaction: end.close / start.close - 1, sessions: 1, timed: true, end: end.date };
+    if (start && end) return { reaction: end.close / start.close - 1, sessions: 1, timed: true, start: start.date, end: end.date };
   }
   const before = closeOnOrBefore(series, addDays(reportDate, -1));
   if (!before) return null;
   const after = series.find((point) => point.date > reportDate);
-  if (after) return { reaction: after.close / before.close - 1, sessions: 2, timed: false, end: after.date };
+  if (after) return { reaction: after.close / before.close - 1, sessions: 2, timed: false, start: before.date, end: after.date };
   const onDay = series.find((point) => point.date === reportDate);
-  return onDay ? { reaction: onDay.close / before.close - 1, sessions: 1, timed: false, end: onDay.date } : null;
+  return onDay ? { reaction: onDay.close / before.close - 1, sessions: 1, timed: false, start: before.date, end: onDay.date } : null;
 }
 
 /**

@@ -2771,3 +2771,56 @@ estimates source I had made no recommendation. Design record: `docs/desk/COMPANY
   year before the quarter, adjusted EPS before GAAP), every change on hover, the period opening the release. A
   revision over 25% shows "revised?" (the Guidance page's rule).
 - The two notes for these removed. Gates: check, 341 files / 2,065 tests, build, diff check.
+
+## 398. Claude: earnings reactions against the move the options priced; Costco's special dividend read as a split (2026-12-05)
+
+- **Earnings against the priced move (owner and NDA reviewers):**
+  - `worker/lib/earnings-moves.ts` and `scripts/build-earnings-moves.mts` take each earnings release's first
+    reaction (the same window as the Earnings page). They set it against the at-the-money straddle on the eve's
+    evening chain, to the first expiry on or after the reaction's last close (at most 10 days later).
+  - The straddle is priced from the options' own price (put-call parity at the strike where call and put are
+    closest), because an evening chain carries the after-hours price. It is interpolated between the strikes either
+    side, else taken at the nearest strike within 2.5%. Crossed quotes are left out.
+  - The parity price was within 0.5% of the eve's closes on the cases checked (CRM, INTU, MRVL). The capture time
+    in New York decides which close a chain holds.
+  - Outputs: `worker/.runs/desk-company/earnings-moves.json` and `earnings-moves/<cik>.json`. Procedures
+    `desk.earningsMoves` and `desk.companyEarningsMoves` serve them to the owner and NDA reviewers only.
+  - Figures of 2026-12-05T02:08Z:
+    - 380 releases since 2026-10-26; 34 measured; 337 had their eve before the chain archives began; 9 had no usable
+      straddle.
+    - 10 of the 34 moved more than priced; the median |move| ÷ priced was 0.517.
+    - 21 coming reports priced from the 2026-12-04 chains.
+  - The DoltHub option history (2019 on) was not used: its nearest expiry is 10 to 17 days out, too far to price
+    one release.
+- **Desk:**
+  - Earnings page: a "Priced" column on Reported (±priced, "moved N×", bold above 1), a tile "Moved more than the
+    options priced", and Coming up's Implied taken from the latest evening chain (the research-50 features remain
+    the fallback).
+  - Company page: the earnings card shows the last report against what was priced, the count over the reports
+    held, and the price for the next report.
+  - Today: Coming up shows the same priced move.
+  - The Guidance column on Reported says "not read yet" for reports on or after the guidance file's reading date.
+  - Stat tiles on wide screens are at most 270 px, so six fit in a row at 1,792 px.
+  - Notes updated (earnings, volatility, today); manuals EN/RU describe the priced move.
+- **Job `earnings-moves`** (after `desk-snapshot`, local files only) is registered; `docs/OPERATIONS.md`
+  regenerated (113 jobs). The scheduler needs a restart to load it.
+- **Defect found and fixed: Costco's $30 special dividend was read as a split.**
+  - On 2026-12-05T01:51Z, `schwab-daily-bars` found every Costco close of 4 to 23 November lower by $30 in Schwab's
+    history. Those closes ran from 1,046 to 1,098, so the amount also read as one factor (all ratios within 0.2%).
+  - `basisChange` therefore took it for a split and re-based Costco's whole stored history by 0.9725734346287814
+    before 2026-11-24: 10,163 stooq rows, 5,030 schwab-hist and 13 schwab.
+  - The run then failed with 13 close conflicts, so the evening market chain stopped after it (desk snapshot not
+    rebuilt). The morning run (13:30Z) had recognised the same shift correctly as a distribution declared by
+    Schwab's quote.
+  - **Fix:** `basisChange` (`worker/lib/schwab-daily-bars.ts`) no longer takes one cash amount on every moved close
+    for a factor. Regression test with Costco's closes; it fails on the old code.
+- **Not done: reverting Costco's rows.**
+  - A revert with a full backup was prepared at
+    `D:/research/alpha-engine/prices/repairs/20261205-cost-rebase/revert-cost-rebase.mts`. It divides those exact
+    rows by the same ratio and multiplies volume back; the dry run found the expected 10,163 / 5,030 / 13 rows.
+  - The permission check refused the write to `alpha_engine`, so the rows are still re-based. **Owner decision
+    needed.**
+  - Until it is reverted, every `schwab-daily-bars` run fails on Costco's 13 November closes, and the evening
+    desk snapshot waits. The other series are stored normally. This lasts until Schwab's month window passes
+    2026-11-23, around 2026-12-23.
+- Gates: check, 343 files / 2,075 tests, build, diff check.

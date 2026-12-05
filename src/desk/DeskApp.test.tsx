@@ -74,6 +74,20 @@ describe("desk view for the owner", () => {
     expect(desk.host.textContent).not.toContain("Dry-run excess");
   });
 
+  it("prices a coming report on Today from the latest evening chain", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-11-11T18:00:00Z"));
+    try {
+      desk = await mountDesk("admin", "/desk", "Coming up");
+      const card = [...desk.host.querySelectorAll("section.desk-card")].find((node) => node.querySelector("h2")?.textContent === "Coming up")!;
+      const nvda = () => [...card.querySelectorAll(".desk-list-row")].find((row) => row.textContent?.includes("NVDA"));
+      await waitUntil(() => nvda()?.textContent?.includes("±9.1% implied") ?? false);
+      expect(nvda()!.querySelector(".desk-badge")?.getAttribute("title")).toContain("straddle to Nov 20");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("lists reports with the reaction, the surprise against consensus and the move since", async () => {
     // "Coming up" counts from today: hold the clock at the fixture's session (only Date, timers stay real)
     vi.useFakeTimers({ toFake: ["Date"] });
@@ -95,11 +109,22 @@ describe("desk view for the owner", () => {
       expect(text).toContain("2.40+4.3% in 90 days");
       // the owner sees what each report did to the guidance, the period opening the release
       const reportedCard = [...desk.host.querySelectorAll("section.desk-card")].find((node) => node.querySelector("h2")?.textContent === "Reported")!;
-      await waitUntil(() => reportedCard.textContent?.includes("Rev. FY 2026") ?? false);
+      await waitUntil(() => (reportedCard.textContent?.includes("Rev. FY 2026") && reportedCard.textContent.includes("moved 0.62×")) ?? false);
       const guided = [...reportedCard.querySelectorAll("tbody tr")].find((row) => row.textContent?.includes("AAPL"))!;
       expect(guided.textContent).toContain("Rev. FY 2026 +2.5%");
       // the day before the report date counts (a release before the open); a company with no change shows a dash
-      expect([...reportedCard.querySelectorAll("tbody tr")].map((row) => row.querySelectorAll("td")[4].textContent)).toEqual(["Rev. FY 2026 +2.5%", "EPS FY 2026 −10.0%", "—"]);
+      expect([...reportedCard.querySelectorAll("tbody tr")].map((row) => row.querySelectorAll("td")[5].textContent)).toEqual(["Rev. FY 2026 +2.5%", "EPS FY 2026 −10.0%", "—"]);
+      // the fixture's guidance file reads to Nov 10, after these reports: a report from that day on would say "not read yet"
+      expect(reportedCard.textContent).not.toContain("not read yet");
+      // what the options priced on the eve, and how far the stock went against it
+      expect(guided.textContent).toContain("±5.0%moved 0.62×");
+      const loaded = desk.host.textContent ?? "";
+      expect(loaded).toContain("Moved more than the options priced0 of 1");
+      expect(loaded).toContain("median 0.62× the priced move");
+      // a coming report priced from the latest evening chain: NVDA's straddle to Nov 20
+      const coming = [...desk.host.querySelectorAll("section.desk-card")].find((node) => node.querySelector("h2")?.textContent === "Coming up · 30 days")!;
+      const nvda = [...coming.querySelectorAll("tbody tr")].find((row) => row.textContent?.includes("NVDA"))!;
+      expect(nvda.querySelectorAll("td")[3].textContent).toBe("±9.1%");
       expect(guided.querySelector('a[href="/desk/company/AAPL?read=0000320193-26-000099"]')?.textContent).toBe("Rev. FY 2026");
     } finally {
       vi.useRealTimers();
