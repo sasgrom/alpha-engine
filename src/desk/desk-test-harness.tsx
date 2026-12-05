@@ -170,7 +170,7 @@ export const SIGNUP = { open: true };
 
 /** The Operations page's sources table: one current source, one late, one whose refresh failed. */
 export const SOURCES = [
-  { id: "insiders", label: "Insider forms (3, 4, 5)", newest: "2026-11-13", what: "newest form in the standard", arrives: "nightly 03:35, gated refresh", maxAgeDays: 5, run: { status: "failed", endedAt: "2026-11-24T11:50:00.000Z", error: "Regression check refused the load" }, detail: "i1.1.20261116", ageDays: 11, state: "failed" },
+  { id: "insiders", label: "Insider forms (3, 4, 5)", newest: "2026-11-13", what: "newest form in the standard", arrives: "nightly 03:35, gated refresh", maxAgeDays: 5, run: { status: "failed", endedAt: "2026-11-24T11:50:00.000Z", error: "Regression check refused the load" }, detail: "i1.1.20261116", ageDays: 11, state: "failed", coverage: { covered: 498, of: 500, what: "with insider trades" } },
   { id: "short-interest", label: "Short interest (FINRA)", newest: "2026-10-15", what: "newest settlement", arrives: "twice a month", maxAgeDays: 30, run: null, detail: null, ageDays: 40, state: "late" },
   { id: "filings", label: "SEC filings (10-K, 10-Q, 8-K)", newest: "2026-11-23", what: "newest filing on the desk", arrives: "nightly 02:00, then the desk files", maxAgeDays: 4, run: { status: "done", endedAt: "2026-11-24T10:06:42.000Z", error: null }, detail: null, ageDays: 1, state: "current" },
 ];

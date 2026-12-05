@@ -3206,3 +3206,23 @@ Markets note "Colouring the map by a signal" — done for the readings the whole
 - Devnotes (Markets), manuals EN/RU (Markets row). Tests: `src/desk/MarketsColor.test.tsx` (2), member check in
   `DeskApp.member.test.tsx`.
 - Gates: check, 356 files / 2,148 tests, build, diff check. Web server restarted (one on 3000).
+
+## 412. Claude: how many companies each source covers; the run history is live (2026-12-05)
+
+Operations note "How many companies each source covers" — done; and the scheduler restart that section 409 left open.
+
+- **Sources card, column Companies** (`api/services/source-freshness.ts`, `coverage` on `SourceInput`): counted from the
+  desk index's company list (S&P and Russell), the snapshot's closes and the short-interest files. On 5 December:
+  filings 500/500 and Russell 708/712; insider trades 500/500 and 674/712; guidance 424/500 (not every company gives
+  it); a quarter ended in the 135 days before the build 500/500 and Russell 673/712; splits and dividends file
+  500/500; fund holders 499/500; short interest at the newest settlement (13 November) 499/500 and Russell 675/712;
+  a close for the last session 498/501. Macro, prediction markets, the panel and the quotes have no company count.
+- **Scheduler restarted** 10:45:37Z between two jobs (`news-feeds-company` had ended; the queue of 12 was kept):
+  lock pid 2732, one root shell, 121 registered jobs, `edgar-fetch-daily` started at once. Every run that ends from
+  now on is a line in `worker/.runs/operations-runs/YYYY-MM.jsonl`.
+- **Backfill** `scripts/backfill-operations-runs.mts`: dry run 10,927, real run 10,927 (88 with the result the state
+  kept), November 7,266 lines and December 3,661; a second dry run finds 0 new (10,928 in the history or running).
+  The logs reach back to 2026-11-20. Last 30 days: 89 jobs, 2 failed runs (daily-digest 22 November, Ollama down;
+  std-insiders-db-load 29 November, exit 1).
+- Devnotes (Operations: nothing left under "could be better"), manuals EN/RU (4.1 check the data's own dates).
+- Gates: check, 356 files / 2,148 tests, build, diff check. Web server restarted (one on 3000).

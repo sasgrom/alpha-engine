@@ -194,7 +194,7 @@ export default function Operations() {
           {sources.isLoading ? <Shimmer height={220} /> : sources.data?.sources.length ? (
             <div className="desk-table-wrap">
               <table className="desk-table">
-                <thead><tr><th>Source</th><th>Newest data</th><th className="num">Age</th><th>State</th><th>Arrives</th><th>Last refresh</th></tr></thead>
+                <thead><tr><th>Source</th><th>Newest data</th><th className="num">Age</th><th>State</th><th className="num">Companies</th><th>Arrives</th><th>Last refresh</th></tr></thead>
                 <tbody>
                   {sources.data.sources.map((source) => (
                     <tr key={source.id}>
@@ -202,6 +202,14 @@ export default function Operations() {
                       <td>{source.newest ? <>{fmtDate(source.newest, "short")} <span className="desk-muted">· {source.what}</span></> : <span className="desk-muted">not readable</span>}</td>
                       <td className="num">{source.ageDays === null ? "—" : source.ageDays === 0 ? "today" : `${source.ageDays} d`}</td>
                       <td><StatusLabel status={SOURCE_STATUS[source.state]} label={SOURCE_LABEL[source.state]} /></td>
+                      <td className="num" data-coverage={source.id}>
+                        {source.coverage ? (
+                          <>
+                            <span className={source.coverage.covered < source.coverage.of ? "desk-ink" : "desk-ink-2"} style={{ fontWeight: source.coverage.covered < source.coverage.of ? 560 : undefined }}>{source.coverage.covered.toLocaleString("en-US")} / {source.coverage.of.toLocaleString("en-US")}</span>
+                            <span className="desk-muted" style={{ display: "block", fontSize: 11.5, whiteSpace: "normal", minWidth: 150 }}>{source.coverage.what}</span>
+                          </>
+                        ) : <span className="desk-muted">—</span>}
+                      </td>
                       <td className="desk-ink-2" style={{ whiteSpace: "normal", minWidth: 180 }}>{source.arrives}</td>
                       <td className="desk-ink-2" style={{ whiteSpace: "normal", minWidth: 150 }}>{source.run ? <>{source.run.status ?? "—"}{source.run.endedAt ? ` · ${fmtDateTime(source.run.endedAt)}` : ""}{source.state === "failed" && source.run.error ? <span style={{ display: "block", whiteSpace: "normal", fontSize: 12 }}>{source.run.error}</span> : null}</> : <span className="desk-muted">not run yet</span>}</td>
                     </tr>

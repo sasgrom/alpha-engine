@@ -243,9 +243,7 @@ export const DEV_NOTES = {
       "Runs from before 2026-12-05 have no result: they were read back from their log files (start and end only); the scheduler keeps every result since.",
       "The registry check lives in the snapshot build, not in the daily report.",
     ],
-    better: [
-      ["How many companies each source covers, beside its freshness on the Sources card", "time only"],
-    ],
+    better: [],
   },
   messages: {
     missing: [

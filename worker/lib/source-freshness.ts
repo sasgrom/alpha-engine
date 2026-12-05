@@ -21,6 +21,8 @@ export interface SourceInput {
   /** The last run of the job that refreshes it, when there is one. */
   run?: { status: string | null; endedAt: string | null; error?: string | null } | null;
   detail?: string | null;
+  /** How many of the list's companies the source covers, and by what test ("with a quarter ended in the last 135 days"). */
+  coverage?: { covered: number; of: number; what: string } | null;
 }
 
 export interface SourceRow extends SourceInput {

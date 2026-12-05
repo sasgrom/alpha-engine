@@ -185,7 +185,9 @@ page looks stale, check the file's own date first (section 5.5).
   hold. Any self-imposed limit must be justified or removed; look for the source's own index first.
 - **Depth follows the model** (owner, 2026-12-02): a narrow data discrepancy gets "which figure is correct" and no
   more; depth goes where it improves the prediction model.
-- **Check the data's own dates.** A job that says "done" says nothing about freshness.
+- **Check the data's own dates.** A job that says "done" says nothing about freshness. The Operations page's Sources
+  card shows each source's newest day and how many of the list's companies it covers (with a quarter ended in the 135
+  days before the build, with insider trades, with a short-interest reading at the newest settlement …).
 
 ### 4.2 Sources
 

@@ -29,5 +29,8 @@ describe("desk operations sources", () => {
     expect(filings).toContain("1 d");
     // a current source does not print an error line
     expect(filings).not.toContain("Regression");
+    // how many companies a source covers, and by what test; a source without a company list says nothing
+    expect(desk.host.querySelector("[data-coverage='insiders']")!.textContent).toBe("498 / 500with insider trades");
+    expect(desk.host.querySelector("[data-coverage='filings']")!.textContent).toBe("—");
   });
 });

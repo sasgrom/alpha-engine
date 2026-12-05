@@ -11,14 +11,19 @@ const write = (relative: string, value: unknown) => { const file = path.join(roo
 
 describe("the sources table's inputs", () => {
   it("reads each source's newest day from the desk's own files and its job's last run", () => {
-    write("worker/.runs/desk-company/index.json", { builtAt: "2026-11-24T10:28:03Z", filingsAsOf: "2026-11-23", insidersAsOf: "2026-11-13", insidersVersion: "i1.1.20261116", guidanceVersion: "g1.2.20261124", standard: "v3.2", standardGeneratedAt: "2026-11-23T11:32:43Z", holdersPeriod: "2026-09-30", holdersVersion: "k16.6", pricesAsOf: "2026-11-23" });
+    const company = (cik: number, over: Record<string, unknown> = {}) => ({ cik, quarters: 40, lastQuarter: "2026-09-30", guidancePeriods: 4, actions: true, holders: true, insiderTrades: 10, filings: 50, ...over });
+    write("worker/.runs/desk-company/index.json", {
+      builtAt: "2026-11-24T10:28:03Z", filingsAsOf: "2026-11-23", insidersAsOf: "2026-11-13", insidersVersion: "i1.1.20261116", guidanceVersion: "g1.2.20261124", standard: "v3.2", standardGeneratedAt: "2026-11-23T11:32:43Z", holdersPeriod: "2026-09-30", holdersVersion: "k16.6", pricesAsOf: "2026-11-23",
+      // a company whose newest quarter is June's (147 days before the build), one without guidance, one without holders
+      companies: [company(1), company(2, { lastQuarter: "2026-06-30", guidancePeriods: 0 }), company(3, { holders: false, insiderTrades: 0 })],
+    });
     write("worker/.runs/desk-company/guidance-market.json", { asOf: "2026-11-20" });
     write("worker/.runs/desk-macro.json", { archiveGeneratedAt: "2026-11-22T13:43:12Z", series: [{ seriesId: "DGS10", date: "2026-11-19" }, { seriesId: "CPIAUCSL", date: "2026-10-01" }, { seriesId: "VIXCLS", date: "2026-11-19" }] });
-    write("worker/.runs/desk-short-interest.json", { asOf: "2026-10-30", settlements: ["2026-10-30"] });
+    write("worker/.runs/desk-short-interest.json", { asOf: "2026-10-30", settlements: ["2026-10-30"], companies: { 1: [{ date: "2026-10-30" }], 2: [{ date: "2026-10-15" }], 9: [{ date: "2026-10-30" }] } });
     write("public/reports/prediction-markets.json", { asOf: "2026-11-24T00:35:00.180Z" });
     write("worker/.runs/local-generated/std-insiders-refresh.json", { status: "failed", finishedAt: "2026-11-24T11:50:00Z", error: "Regression check refused the load" });
     write("worker/.runs/local-generated/std-guidance-g3-refresh.json", { status: "complete", finishedAt: "2026-11-24T10:28:31Z" });
-    const inputs = sourceInputs(root, { "desk-company-statements": { status: "done", endedAt: "2026-11-24T10:06:42Z" }, "13f-refresh": { status: "done", endedAt: "2026-11-23T13:00:36Z" } }, "2026-11-23");
+    const inputs = sourceInputs(root, { "desk-company-statements": { status: "done", endedAt: "2026-11-24T10:06:42Z" }, "13f-refresh": { status: "done", endedAt: "2026-11-23T13:00:36Z" } }, "2026-11-23", [], path.join(root, "research"), [{ lastDate: "2026-11-23" }, { lastDate: "2026-11-20" }]);
     const rows = Object.fromEntries(sourceFreshness(inputs, "2026-11-24").map((row) => [row.id, row]));
     expect(rows.filings).toMatchObject({ newest: "2026-11-23", state: "current", run: { status: "done" } });
     // the insider refresh failed: the row says so whatever the data's age
@@ -31,6 +36,16 @@ describe("the sources table's inputs", () => {
     expect(rows.prices).toMatchObject({ newest: "2026-11-23", state: "current" });
     expect(rows["prediction-markets"]).toMatchObject({ newest: "2026-11-24", ageDays: 0, state: "current" });
     expect(rows.fundamentals).toMatchObject({ newest: "2026-11-23", detail: "v3.2" });
+    // how many of the list's companies each source covers
+    expect(rows.fundamentals.coverage).toEqual({ covered: 2, of: 3, what: "with a quarter ended in the 135 days before the build" });
+    expect(rows.guidance.coverage).toMatchObject({ covered: 2, of: 3 });
+    expect(rows.holders.coverage).toMatchObject({ covered: 2, of: 3 });
+    expect(rows.insiders.coverage).toMatchObject({ covered: 2, of: 3 });
+    expect(rows.filings.coverage).toMatchObject({ covered: 3, of: 3 });
+    // short interest counts the index's companies with a reading at the newest settlement, not the file's other entries
+    expect(rows["short-interest"].coverage).toMatchObject({ covered: 1, of: 3 });
+    expect(rows.prices.coverage).toEqual({ covered: 1, of: 2, what: "with a close for the last session" });
+    expect(rows.macro.coverage ?? null).toBeNull();
   });
 
   it("judges the Russell 1000 layers by their own files: desk index, closes, quotes, short interest and panel", () => {
