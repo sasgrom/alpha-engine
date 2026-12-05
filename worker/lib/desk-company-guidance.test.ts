@@ -133,6 +133,42 @@ describe("desk company guidance", () => {
     expect(mergeAdjustedActuals(undefined, undefined)).toEqual([]);
   });
 
+  it("compares the other measures the filed statements hold: GAAP margins and the cash measures, a year from its four quarters", () => {
+    const flows = (values: number[]) => values.map((value, index) => [index, [[doc.quarters[index].filed, value, 0]]] as [number, Array<[string, number, number]>]);
+    const withFlows: StandardCompanyDoc = {
+      ...doc,
+      fields: {
+        ...doc.fields,
+        revenue: flows([100e6, 110e6, 120e6, 130e6, 140e6]),
+        grossProfit: flows([40e6, 44e6, 48e6, 52e6, 57.4e6]),
+        capex: flows([-5e6, -6e6, -7e6, -8e6, -9e6]),
+        taxExp: flows([2e6, 2e6, 2e6, 2e6, 3e6]),
+        ebt: flows([10e6, 10e6, 10e6, 10e6, -4e6]),
+      },
+    };
+    const rows = [
+      row({ metric: "gross_margin", unit: "percent", basis: "gaap", low: 40, high: 41, mid: 40.5 }),                                  // Q1 2026: 41.0%
+      row({ metric: "gross_margin", unit: "percent", basis: "non_gaap", low: 42, high: 43, mid: 42.5 }),
+      row({ metric: "capex", unit: "usd_millions", periodKind: "FY", periodEnd: "2025-12-31", availableFrom: "2025-02-13", low: 25, high: 27, mid: 26 }),  // 5+6+7+8 = 26
+      row({ metric: "tax_rate", unit: "percent", basis: "gaap", low: 20, high: 21, mid: 20.5 }),                                       // a pre-tax loss
+      row({ metric: "operating_margin", unit: "percent", basis: "gaap", low: 30, high: 31, mid: 30.5 }),                                // no operating income filed
+      row({ metric: "ebitda", unit: "usd_millions", low: 30, high: 31, mid: 30.5 }),
+    ];
+    const out = buildDeskCompanyGuidance({ doc: withFlows, rows, guidanceVersion: "g-test", standard: "v-test", builtAt: "" });
+    const at = (metric: string, basis?: string) => out.periods.find((period) => period.metric === metric && (!basis || period.basis === basis))!;
+    expect(at("gross_margin", "gaap").actual).toEqual({ value: 0.41, filed: "2026-05-01", how: "quarter" });
+    expect(at("gross_margin", "non_gaap")).toMatchObject({ actual: null, note: "adjusted_basis" });
+    expect(at("capex")).toMatchObject({ actual: { value: 26e6, filed: "2026-02-10", how: "four_quarters" }, note: null });
+    expect(at("tax_rate")).toMatchObject({ actual: null, note: "not_in_standard" });
+    expect(at("operating_margin")).toMatchObject({ actual: null, note: "not_in_standard" });
+    expect(at("ebitda")).toMatchObject({ actual: null, note: "not_compared" });
+    // a margin more than ten points from the guidance is another measure
+    const far = buildDeskCompanyGuidance({ doc: withFlows, rows: [row({ metric: "gross_margin", unit: "percent", basis: "gaap", low: 55, high: 56, mid: 55.5 })], guidanceVersion: "g-test", standard: "v-test", builtAt: "" });
+    expect(far.periods[0]).toMatchObject({ actual: null, note: "other_meaning" });
+    const near = buildDeskCompanyGuidance({ doc: withFlows, rows: [row({ metric: "gross_margin", unit: "percent", basis: "gaap", low: 49, high: 50, mid: 49.5 })], guidanceVersion: "g-test", standard: "v-test", builtAt: "" });
+    expect(near.periods[0].actual?.value).toBeCloseTo(0.41, 12);
+  });
+
   it("reads a fiscal year's GAAP EPS from companyfacts as first filed, by the period's dates", () => {
     const fact = (start: string, end: string, val: number, filed: string, form = "10-K") => ({ start, end, val, filed, form, fy: 2099, fp: "FY" });
     const facts = { facts: { "us-gaap": {
@@ -216,8 +252,9 @@ describe("desk company guidance", () => {
     expect([gaap.updates[0].low, gaap.updates[0].high, gaap.updates[0].mid].map((value) => Math.round(value! * 1e6) / 1e6)).toEqual([0.1485, 0.1545, 0.1515]);
     expect(adjusted.updates[0].mid).toBeCloseTo(0.175, 12);
     expect(growth.updates[0].mid).toBe(0);
-    // only revenue and earnings per share are compared with the reported figure
-    expect(periods.every((period) => period.actual === null && period.note === "not_compared")).toBe(true);
+    // the year is not reported yet; growth has no filed figure on its definition and is shown as guided
+    expect(periods.map((period) => [period.metric, period.note])).toEqual([["capex", "not_reported_yet"], ["operating_margin", "not_reported_yet"], ["operating_margin", "not_reported_yet"], ["revenue_growth", "not_compared"]]);
+    expect(periods.every((period) => period.actual === null)).toBe(true);
   });
 
   it("keeps who found each figure: the readers of the statements that give it", () => {

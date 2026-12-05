@@ -187,7 +187,8 @@ export interface DeskGuidancePeriod {
   reaffirmed: number;
   /**
    * The figure as first reported: from the standard fundamentals ("quarter", or "four_quarters" for a fiscal year's
-   * revenue), a fiscal year's GAAP earnings per share from the 10-K as first filed ("annual_report", SEC companyfacts),
+   * revenue and for the other measures the filed statements hold: GAAP margins, income, operating expenses and tax
+   * rate, and the cash measures; a ratio is that of the sums), a fiscal year's GAAP earnings per share from the 10-K as first filed ("annual_report", SEC companyfacts),
    * or, for adjusted earnings per share, the figure the earnings release itself printed ("release"; `filed`
    * is then the release's first session). `reader` says who read the release's figure: its reconciliation table
    * ("table": only figures a later release repeated, or from that same row) or, for a quarter the table reader did

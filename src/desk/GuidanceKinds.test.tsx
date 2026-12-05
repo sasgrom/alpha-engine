@@ -3,7 +3,7 @@ import { act } from "react";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import type { DeskGuidancePeriod } from "@contracts/desk-company";
 import { DESK_DATA, mountDesk, waitUntil, type MountedDesk } from "./desk-test-harness";
-import { guidanceHabit } from "./pages/company/Guidance";
+import { againstGuidance, guidanceHabit } from "./pages/company/Guidance";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -53,5 +53,14 @@ describe("a company's own habit", () => {
     expect(guidanceHabit([...quarters, period("FY", "2025-12-31", 98), period("FY", "2024-12-31", 100.4)])).toBe(
       "Reported above its own guided midpoint in 4 of 6 periods; the median difference was +0.7%. Quarters: 3 of 4 above; fiscal years: 1 of 2.",
     );
+  });
+
+  it("reads a smaller loss than guided as above the guidance, and a margin in points", () => {
+    const loss: DeskGuidancePeriod = { ...period("Q", "2026-03-31", -0.4), metric: "eps", basis: "gaap", updates: [{ issued: "2026-01-01", low: -0.55, high: -0.45, mid: -0.5 }] };
+    expect(againstGuidance(loss)).toEqual({ miss: expect.closeTo(0.2, 12), place: "above the range" });
+    const margin: DeskGuidancePeriod = { ...period("Q", "2026-03-31", 0.472), metric: "gross_margin", basis: "gaap", updates: [{ issued: "2026-01-01", low: 0.46, high: 0.47, mid: 0.465 }] };
+    expect(againstGuidance(margin)).toEqual({ miss: expect.closeTo(0.007, 12), place: "above the range" });
+    const margins = [0.472, 0.468, 0.461, 0.47].map((value, index) => ({ ...margin, periodEnd: `2025-0${index + 3}-30`, actual: { value, filed: "2026-01-01", how: "quarter" as const } }));
+    expect(guidanceHabit(margins)).toBe("Reported above its own guided midpoint in 3 of 4 periods; the median difference was +0.4 pt.");
   });
 });

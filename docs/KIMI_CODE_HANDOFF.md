@@ -3451,3 +3451,26 @@ Company page note "the Russell companies outside the index have none" (consensus
   unchanged (name, purpose and notes in contracts/operations.ts updated).
 - Tests: yahoo-estimates.test.ts, yahoo-consensus.test.ts. Devnotes (company, earnings), COMPANY_OUTLOOK.md,
   OPERATIONS.md. Gates: check, 366 files / 2,181 tests, build, diff check.
+
+## 426. Claude: the other guided measures against the filed statements (2026-12-05)
+
+Guidance page note "A record for margins, cash flow and capital spending, as for revenue and EPS" — done for the
+measures the filed statements hold on the guidance's own definition.
+
+- `FILED_MEASURES` (worker/lib/desk-company.ts): GAAP gross and operating margin, operating income, operating
+  expenses (excluding the cost of revenue), net income and tax rate (none on a pre-tax loss), and the cash measures
+  as one series whatever the label (operating cash flow, capital spending, free cash flow = operations less capital
+  spending), from the standard fundamentals' first-reported figures of the quarter, or of the fiscal year's four
+  quarters (a ratio of the sums). An adjusted basis says so (`adjusted_basis`); EBITDA and growth stay as guided
+  (`not_compared`). A measure written as a share is another measure more than ten points from the guidance.
+- Rebuilt both desk folders (S&P 500 hash 40f6a2f193aa, Russell 9d44bfc0d7f4). 7,478 periods compared (3,076 quarters, 4,402
+  years), the same counts as a Python check over the same files before the code. Medians against the guided
+  midpoint: gross margin quarters +0.4 pt (69% above), operating margin quarters +0.8 pt (73%), tax rate years −0.6 pt
+  (32% above), capital spending years −3.0% (37% above), free cash flow years +3.3% (62%), operating cash flow years
+  +2.2% (60%).
+- The card: the "Other measures" view gains Reported and Against the midpoint (points for a margin or rate; spending
+  and the tax rate are not coloured). Fixed on the way: the card read a smaller loss than guided as below the
+  guidance (it divided by a negative midpoint); the miss is now over the midpoint's size, as the across-company
+  record already was.
+- Tests: desk-company-guidance.test.ts, CompanyGuidance.test.tsx, GuidanceKinds.test.tsx. Devnotes (guidance),
+  manuals EN/RU, STANDARD_GUIDANCE.md. Gates: check, 366 files / 2,183 tests, build, diff check. Web server restarted.

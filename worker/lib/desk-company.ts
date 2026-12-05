@@ -440,6 +440,33 @@ const NOT_GUIDANCE = new Set(["metric_conflict", "metric_unconfirmed", "unit_mis
 const AMBIGUOUS = 0.1;
 /** A reported figure further than this from the guided midpoint is another measure (a segment, another definition). */
 const OTHER_MEANING = 0.5;
+/** The same for a measure written as a share (a margin, the tax rate): ten points away. */
+const OTHER_MEANING_POINTS = 0.1;
+
+type FiledSums = Record<string, number | null>;
+/**
+ * The other measures the filed statements hold on the guidance's own definition: the GAAP margins, operating income,
+ * operating expenses (excluding the cost of revenue), net income and tax rate, and the cash measures, which are one
+ * series whatever the release labels them (free cash flow as operating cash flow less capital spending). Each is
+ * computed from the standard fundamentals' first-reported figures of the quarter, or of the fiscal year's four
+ * quarters (a ratio of the sums). Adjusted margins and income, EBITDA and growth are shown as guided.
+ */
+const FILED_MEASURES: Partial<Record<DeskGuidanceMetric, { gaapOnly: boolean; fields: string[]; value: (sums: FiledSums) => number | null }>> = {
+  gross_margin: {
+    gaapOnly: true, fields: ["revenue", "grossProfit", "costRev"],
+    value: (s) => { const gross = s.grossProfit ?? (s.revenue !== null && s.costRev !== null ? s.revenue - s.costRev : null); return gross !== null && s.revenue ? gross / s.revenue : null; },
+  },
+  operating_margin: { gaapOnly: true, fields: ["revenue", "opinc"], value: (s) => (s.opinc !== null && s.revenue ? s.opinc / s.revenue : null) },
+  operating_income: { gaapOnly: true, fields: ["opinc"], value: (s) => s.opinc },
+  operating_expenses: { gaapOnly: true, fields: ["opex"], value: (s) => s.opex },
+  net_income: { gaapOnly: true, fields: ["netinc"], value: (s) => s.netinc },
+  // a tax rate on a loss says nothing about the rate guided
+  tax_rate: { gaapOnly: true, fields: ["taxExp", "ebt"], value: (s) => (s.taxExp !== null && s.ebt !== null && s.ebt > 0 ? s.taxExp / s.ebt : null) },
+  operating_cash_flow: { gaapOnly: false, fields: ["ncfo"], value: (s) => s.ncfo },
+  // the standard writes capital spending as cash out (negative); guidance gives the spending
+  capex: { gaapOnly: false, fields: ["capex"], value: (s) => (s.capex === null ? null : -s.capex) },
+  free_cash_flow: { gaapOnly: false, fields: ["freeCashFlow", "ncfo", "capex"], value: (s) => s.freeCashFlow ?? (s.ncfo !== null && s.capex !== null ? s.ncfo + s.capex : null) },
+};
 
 /** The guidance view of the standard: forward-looking, not a duplicate, measure and unit confirmed. */
 export function isGuidanceRow(row: GuidanceStatementRow): boolean {
@@ -593,9 +620,36 @@ export function buildDeskCompanyGuidance(params: {
     const printed = group.metric === "eps" && group.basis === "non_gaap"
       ? (params.adjusted ?? []).find((item) => item.kind === group.kind && daysApart(item.periodEnd, group.periodEnd) <= 10 && item.released > updates.at(-1)!.issued) ?? null
       : null;
-    if (!COMPARED.has(group.metric)) note = "not_compared";
+    const filedMeasure = FILED_MEASURES[group.metric];
+    // the quarters a period's figure is built from: the quarter itself, or the fiscal year's four, each as first reported
+    const span = () => {
+      if (group.kind === "Q") return [quarter!.index];
+      const at = own.findIndex((item) => item.index === quarter!.index);
+      const four = at >= 3 ? own.slice(at - 3, at + 1) : [];
+      const days = four.length === 4 ? daysApart(four[0].q.start ?? four[0].q.end, four[3].q.end) : 0;
+      return days > 350 && days < 380 ? four.map((item) => item.index) : null;
+    };
+    if (!COMPARED.has(group.metric) && !filedMeasure) note = "not_compared";
     else if (printed) actual = { value: printed.value, filed: printed.released, how: "release", reader: printed.reader ?? "table" };
     else if (!reportedOwn) note = lastOwn !== null && group.periodEnd > lastOwn ? "not_reported_yet" : "not_in_standard";
+    else if (filedMeasure) {
+      const quarters = filedMeasure.gaapOnly && group.basis !== "gaap" ? null : span();
+      if (filedMeasure.gaapOnly && group.basis !== "gaap") note = group.basis === "non_gaap" ? "adjusted_basis" : "not_in_standard";
+      else if (!quarters) note = "not_in_standard";
+      else {
+        const sums: FiledSums = {};
+        let filed = "";
+        for (const field of filedMeasure.fields) {
+          const values = quarters.map((index) => firstReported(doc, field, index));
+          sums[field] = values.every((value) => value !== null) ? values.reduce((sum, value) => sum + value!.value, 0) : null;
+          const last = values.at(-1);
+          if (sums[field] !== null && last && last.filed > filed) filed = last.filed;
+        }
+        const value = filedMeasure.value(sums);
+        if (value !== null && Number.isFinite(value)) actual = { value, filed, how: group.kind === "Q" ? "quarter" : "four_quarters" };
+        else note = "not_in_standard";
+      }
+    }
     else if (group.metric === "eps" && group.basis !== "gaap") note = group.basis === "non_gaap" ? "adjusted_basis" : "not_in_standard";
     else if (group.kind === "Q") {
       const first = firstReported(doc, group.metric === "revenue" ? "revenue" : "epsDil", quarter!.index);
@@ -617,7 +671,8 @@ export function buildDeskCompanyGuidance(params: {
       if (year) actual = { value: year.value, filed: year.filed, how: "annual_report" };
       else note = "not_in_standard";
     } else note = "not_in_standard";
-    if (actual && Math.abs(actual.value / updates.at(-1)!.mid - 1) > OTHER_MEANING) {
+    const mid = updates.at(-1)!.mid;
+    if (actual && (DESK_GUIDANCE_METRICS[group.metric].unit === "share" ? Math.abs(actual.value - mid) > OTHER_MEANING_POINTS : Math.abs(actual.value / mid - 1) > OTHER_MEANING)) {
       actual = null;
       note = "other_meaning";
     }

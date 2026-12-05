@@ -4,7 +4,7 @@ import { Link } from "react-router";
 import { trpc } from "@/providers/trpc";
 import { DESK_GUIDANCE_METRICS, type DeskCompanyGuidance, type DeskGuidanceMetric, type DeskGuidancePeriod, type DeskGuidanceUpdate } from "@contracts/desk-company";
 import { Card, Delta, Segmented, Shimmer } from "../../components";
-import { fmtCompact, fmtDate, fmtNum, fmtPct } from "../../format";
+import { fmtCompact, fmtDate, fmtNum, fmtPct, tone } from "../../format";
 
 type View = "revenue" | "eps" | "other";
 const VIEWS: { value: View; label: string }[] = [
@@ -12,7 +12,7 @@ const VIEWS: { value: View; label: string }[] = [
   { value: "eps", label: "Earnings per share" },
   { value: "other", label: "Other measures" },
 ];
-/** Measures compared with the figure the company then reported; the others are shown as guided. */
+/** The two measures with views of their own; the others share the "Other measures" view. */
 const COMPARED = new Set<DeskGuidanceMetric>(["revenue", "eps"]);
 const MEASURES = Object.keys(DESK_GUIDANCE_METRICS) as DeskGuidanceMetric[];
 const NOTE: Record<NonNullable<DeskGuidancePeriod["note"]>, string> = {
@@ -20,7 +20,7 @@ const NOTE: Record<NonNullable<DeskGuidancePeriod["note"]>, string> = {
   adjusted_basis: "Guided on an adjusted basis; no adjusted figure for this period was read from the releases",
   not_in_standard: "No comparable figure in the filed statements",
   other_meaning: "The guided figure is another measure (a segment or another definition)",
-  not_compared: "Shown as guided; only revenue and earnings per share are compared",
+  not_compared: "Shown as guided; the filed statements hold no figure on this definition",
 };
 
 /** A basis in words: growth is reported or organic, the other measures GAAP or adjusted. */
@@ -64,15 +64,21 @@ export function guidedText(update: Pick<DeskGuidanceUpdate, "low" | "high" | "mi
   return `about ${figure(update.mid)}`;
 }
 
-/** Where the reported figure fell against the last guidance before it. */
+/** Spending and the tax rate: above the guidance is neither good nor bad news by itself, so it is not coloured. */
+const COSTS = new Set<DeskGuidanceMetric>(["operating_expenses", "capex", "tax_rate"]);
+/** A measure written as a share (a margin, the tax rate) is compared in points, the others by their own size. */
+const inPoints = (metric: DeskGuidanceMetric) => DESK_GUIDANCE_METRICS[metric].unit === "share";
+
+/** Where the reported figure fell against the last guidance before it: the miss is a share of the midpoint, or points. */
 export function againstGuidance(period: DeskGuidancePeriod): { miss: number; place: "above the range" | "inside the range" | "below the range" | "above" | "below" | "as guided" } | null {
   const last = period.updates.at(-1);
   if (!period.actual || !last) return null;
-  const miss = period.actual.value / last.mid - 1;
+  // against a guided loss, a smaller loss is above the guidance: the difference over the midpoint's size
+  const miss = inPoints(period.metric) ? period.actual.value - last.mid : (period.actual.value - last.mid) / Math.abs(last.mid);
   if (last.low !== null && last.high !== null && last.low !== last.high) {
     return { miss, place: period.actual.value > last.high ? "above the range" : period.actual.value < last.low ? "below the range" : "inside the range" };
   }
-  return { miss, place: Math.abs(miss) < 0.005 ? "as guided" : miss > 0 ? "above" : "below" };
+  return { miss, place: Math.abs(miss) < (inPoints(period.metric) ? 0.0005 : 0.005) ? "as guided" : miss > 0 ? "above" : "below" };
 }
 
 /**
@@ -87,7 +93,8 @@ export function guidanceHabit(periods: DeskGuidancePeriod[]): string | null {
   const above = (kind?: DeskGuidancePeriod["kind"]) => rows.filter((row) => row.miss > 0 && (!kind || row.kind === kind)).length;
   const count = (kind: DeskGuidancePeriod["kind"]) => rows.filter((row) => row.kind === kind).length;
   const apart = count("Q") && count("FY") ? ` Quarters: ${above("Q")} of ${count("Q")} above; fiscal years: ${above("FY")} of ${count("FY")}.` : "";
-  return `Reported above its own guided midpoint in ${above()} of ${rows.length} periods; the median difference was ${fmtPct(median, 1)}.${apart}`;
+  const difference = inPoints(periods[0].metric) ? guidanceChangeText(median, periods[0].metric) : fmtPct(median, 1);
+  return `Reported above its own guided midpoint in ${above()} of ${rows.length} periods; the median difference was ${difference}.${apart}`;
 }
 
 const READERS_TITLE = "Who found the figure in the release: Claude Haiku 5.5, the local GPU reader, or both (guidance g3)";
@@ -104,7 +111,8 @@ export function GuidanceTable({ data, metric, limit }: { data: DeskCompanyGuidan
   const all = data.periods.filter((period) => period.metric === metric);
   if (!all.length) return <div className="desk-empty">The company gave no {metric === "eps" ? "per-share earnings" : DESK_GUIDANCE_METRICS[metric].label.toLowerCase()} guidance with a figure in its releases of the last six years.</div>;
   const rows = all.slice(0, limit);
-  const compared = COMPARED.has(metric);
+  // revenue and EPS always; another measure once the filed statements give a figure for it (or say why not)
+  const compared = COMPARED.has(metric) || all.some((period) => period.actual !== null || (period.note !== null && period.note !== "not_compared"));
   const habit = compared ? guidanceHabit(all) : null;
   return (
     <>
@@ -144,14 +152,16 @@ export function GuidanceTable({ data, metric, limit }: { data: DeskCompanyGuidan
                   {compared && <td className="num" title={period.actual
                     ? period.actual.how === "release"
                       ? `The adjusted figure as the earnings release printed it, ${fmtDate(period.actual.filed, "medium")}, ${period.actual.reader === "haiku" ? "read by Claude Haiku (the release's reconciliation table was not read for this quarter)" : "read from the release's reconciliation table"}; it is not in the filed statements`
-                      : `As first reported, filed ${fmtDate(period.actual.filed, "medium")}${period.actual.how === "four_quarters" ? " · the sum of the year's four quarters" : period.actual.how === "annual_report" ? " · the year's figure in the 10-K" : ""}`
+                      : `As first reported, filed ${fmtDate(period.actual.filed, "medium")}${period.actual.how === "four_quarters" ? (inPoints(metric) ? " · from the year's four quarters" : " · the sum of the year's four quarters") : period.actual.how === "annual_report" ? " · the year's figure in the 10-K" : ""}`
                     : undefined}>
                     {period.actual ? guidanceFigure(period.actual.value, metric) : <span className="desk-muted" style={{ display: "inline-block", maxWidth: 230, whiteSpace: "normal", textAlign: "right" }}>{NOTE[period.note ?? "not_in_standard"]}</span>}
                   </td>}
                   {compared && <td className="num">
                     {against ? (
                       <>
-                        <Delta value={against.miss} digits={1} />
+                        {COSTS.has(metric) || inPoints(metric)
+                          ? <span className={`desk-num${COSTS.has(metric) ? "" : ` desk-${tone(against.miss)}`}`}>{inPoints(metric) ? guidanceChangeText(against.miss, metric) : fmtPct(against.miss, 1)}</span>
+                          : <Delta value={against.miss} digits={1} />}
                         <span className="desk-muted"> · {against.place}</span>
                       </>
                     ) : (
@@ -222,7 +232,7 @@ export function CompanyGuidance({ cik }: { cik: number }) {
               <select className="desk-select" aria-label="Other measure" value={other} onChange={(event) => { setPicked(event.target.value as DeskGuidanceMetric); setAll(false); }}>
                 {others.map((row) => <option key={row.metric} value={row.metric}>{DESK_GUIDANCE_METRICS[row.metric].label} · {row.periods} period{row.periods === 1 ? "" : "s"}</option>)}
               </select>
-              <span className="desk-muted" style={{ fontSize: 12.5 }}>Shown as guided: the reported figure is looked up for revenue and earnings per share only.</span>
+              <span className="desk-muted" style={{ fontSize: 12.5 }}>Compared with the filed statements: GAAP margins, income, operating expenses and tax rate, and the cash measures. Adjusted figures, EBITDA and growth are shown as guided.</span>
             </div>
           )}
           <GuidanceTable data={data} metric={metric} limit={all ? Infinity : 8} />

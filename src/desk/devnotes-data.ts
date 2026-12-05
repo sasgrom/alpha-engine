@@ -162,13 +162,13 @@ export const DEV_NOTES = {
   },
   guidance: {
     missing: [
-      "Measures other than revenue and earnings per share (margins, income, cash flows, capital spending, the tax rate, growth; since 5 December 2026) are shown as guided: no reported figure is looked up for them, so they have no record. Amounts stated in thousands, changes in basis points and the share count are left out.",
+      "Measures other than revenue and earnings per share (since 5 December 2026): the GAAP margins, operating income, operating expenses, net income and tax rate, and the cash measures (operating and free cash flow, capital spending), are compared on the company page with the standard fundamentals' first-reported figures, a fiscal year from its four quarters (7,478 periods of the S&P 500 and Russell 1000 on 5 December); a margin more than ten points from the guidance is another measure. Adjusted figures, EBITDA and growth are shown as guided, and this page's record covers revenue and EPS only. Amounts stated in thousands, changes in basis points and the share count are left out.",
       "Releases since the guidance standard's last nightly build (02:25): the page says to which day it reads.",
       "Quarters and fiscal years apart (since 5 December 2026): the record and the habit read them from the nightly desk build's file; a file built before it shows the whole record only. A fiscal year's GAAP EPS is the 10-K's as first filed (since 5 December 2026); a Russell company's adjusted years have no reported figure (Claude Haiku's reading of the releases holds quarters), so its adjusted record is quarters only.",
     ],
     better: [
       ["Fewer misread figures among the large changes", "a guidance standard that checks a figure against the company's own scale before accepting it"],
-      ["A record for margins, cash flow and capital spending, as for revenue and EPS", "the reported figures for those measures on the guidance's own definitions (adjusted margins, free cash flow) joined by period"],
+      ["A record for the adjusted margins and income, and the other measures in this page's record", "the releases' adjusted figures read beside their guidance (the release reading holds revenue, GAAP and adjusted EPS and net income)"],
     ],
   },
   ownership: {
