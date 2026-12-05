@@ -3764,4 +3764,6 @@ done.
 - Gates: `npm run check` clean, 370 files / 2,209 tests passed, build complete, `git diff --check` clean.
 - Next: fetch the 52 large untracked filers, check predecessor → successor links on their cover pages (TIAA-CREF and
   Teachers Advisors → Nuveen; Janus Capital → Janus Henderson; Amundi Pioneer → Amundi; Raymond James subsidiaries →
-  Raymond James Financial; T. Rowe's two entities), rebuild books, flows and k16.11.
+  Raymond James Financial; T. Rowe's two entities), rebuild books, flows and k16.11. k16.11 should also read the S&P
+  share counts from fundamentals v3.3 (the desk's; k16.10 still reads v3.1, whose AAPL 2014-03 count of 861,745 was
+  filed in thousands and is excluded as under a million shares: one of the 193 small-denominator exclusions).

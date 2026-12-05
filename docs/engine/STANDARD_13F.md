@@ -683,3 +683,5 @@ them, or that stopped filing, is absent in early years.
 - The 52 large untracked filers. Their reports are to be fetched, the links between predecessor and successor filers
   checked on their cover pages, and the result built as k16.11.
 - Multi-class share counts. A company that stopped tagging a total count has no share of the stock after 400 days.
+- The S&P 500 share counts still come from fundamentals v3.1. v3.3, which the desk reads, puts counts filed in
+  thousands back on their scale; Apple's 2014-03 count of 861,745 is one of the 193 small-denominator exclusions.
