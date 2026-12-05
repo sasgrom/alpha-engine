@@ -3503,3 +3503,16 @@ done.
   DeskApp.member.test.tsx. Docs: devnotes, manuals EN/RU, COMPANY_OUTLOOK.md section 15, operations job
   (requirements now mysql + driveD), OPERATIONS.md. Gates: check, 366 files / 2,189 tests, build, diff check. Web
   server restarted.
+
+## 428. Claude: the insider refresh follows the skip rule (2026-12-05)
+
+- `std-insiders-refresh` failed at 04:28 PT (exit 1 at 13:04Z): five Form 4s of 2026-12-03 answered HTTP 504 after
+  the fetcher's retries, and the refresh stopped on any unread form. The owner's rule (2026-11-26) is to list such a
+  document and move on.
+- Lab c921617: `skippedForms` (std-insiders-refresh-lib.mts) leaves out forms the SEC did not serve, at most 1% of
+  the forms attempted (as the Russell refresh's error-policy.ts), writes them to the build's `todo.jsonl` and the
+  pointer's `skippedForms`, and passes them to the build as allowed missing; the next run refreshes even without a
+  new session, so they are asked for again. A 403/429 refusal or more failures than 1% still stop the run. Lab
+  tests: 16 files / 136 in src/insiders.
+- Queued a manual rerun through `operations-commands.jsonl` (claude-20261205T131938Z-std-insiders-refresh); it runs
+  after the night's queue. Operations notes and OPERATIONS.md updated.
