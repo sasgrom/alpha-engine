@@ -7,7 +7,7 @@
  * Reads the books under --books (default D:/research/alpha-engine/fund-books), the desk snapshot
  * (public/reports/desk-snapshot.json: the names and sectors the desk shows, S&P 500 and the other Russell 1000
  * members) and, read-only, the database (companies, prices, macro_points; fund names and tiers from fund_holdings). Writes
- * worker/.runs/desk-flows/overview.json, fund/<cik>.json and company/<cik>.json atomically.
+ * worker/.runs/desk-flows/overview.json, fund/<cik>.json, company/<cik>.json and accumulation.json atomically.
  *
  *   npx tsx scripts/build-fund-books.mts
  *   npx tsx scripts/build-fund-flows.mts [--dry-run] [--out <folder>] [--books <folder>]
@@ -22,11 +22,14 @@ import { comparableFunds, filingDeadline } from "../api/services/institutional-g
 import { FUND_BOOKS_SCHEMA_VERSION, type FundBookEntry, type FundBooksManifest, type FundBooksQuarter } from "../contracts/fund-books";
 import { FUND_NOTES } from "../contracts/fund-notes";
 import {
+  FUND_ACCUMULATION_SCHEMA_VERSION,
   FUND_FLOWS_SCHEMA_VERSION,
+  type AccumulationPoint,
   type CompanyFundRow,
   type FlowCompanyRow,
   type FlowOutcome,
   type FlowQuarter,
+  type FundAccumulationFile,
   type FundFlowsCompany,
   type FundFlowsFund,
   type FundFlowsOverview,
@@ -34,6 +37,7 @@ import {
   type FundSeriesPoint,
 } from "../contracts/fund-flows";
 import {
+  accumulationPoints,
   addLinks,
   bookReturn,
   bookShape,
@@ -54,6 +58,7 @@ import {
   type FundPlaceInput,
   type PositionFlow,
 } from "../worker/lib/fund-flows";
+import { spliceCloses, type StoredCloseRow } from "../worker/lib/desk-snapshot";
 import { writeJsonAtomic } from "../worker/lib/json-file";
 
 const outArg = process.argv.indexOf("--out");
@@ -104,20 +109,24 @@ for (const row of await select<{ cik: number; ticker: string; name: string | nul
 const sectorOf = (company: number) => directory.get(company)?.sector ?? "Other";
 const tickerOf = (company: number) => directory.get(company)?.ticker ?? `CIK ${company}`;
 
-const priceRows = await select<{ cik: number; ticker: string; d: string; close: number }>(
-  "SELECT cik, ticker, DATE_FORMAT(date,'%Y-%m-%d') d, close FROM prices WHERE source='stooq' AND date >= DATE_SUB(?, INTERVAL 12 DAY) AND close IS NOT NULL ORDER BY date",
+// the desk's closes: the dividend-adjusted Stooq history, then Schwab's daily bars after its last date (spliceCloses)
+const priceRows = await select<{ cik: number; ticker: string; d: string; close: number; source: string }>(
+  "SELECT cik, ticker, DATE_FORMAT(date,'%Y-%m-%d') d, close, source FROM prices WHERE source IN ('stooq','schwab') AND date >= DATE_SUB(?, INTERVAL 12 DAY) AND close IS NOT NULL",
   [quarters[0]],
 );
-const closes = new Map<number, { d: string; close: number }[]>();
+const storedCloses = new Map<number, StoredCloseRow[]>();
 for (const row of priceRows) {
   const cik = Number(row.cik);
   if (cik === 0 && row.ticker !== "SPY") continue;
-  const list = closes.get(cik);
-  if (list) list.push({ d: row.d, close: Number(row.close) });
-  else closes.set(cik, [{ d: row.d, close: Number(row.close) }]);
+  const stored = { date: row.d, close: Number(row.close), source: row.source } as StoredCloseRow;
+  const list = storedCloses.get(cik);
+  if (list) list.push(stored);
+  else storedCloses.set(cik, [stored]);
 }
-const latestPriceDate = priceRows.length ? priceRows[priceRows.length - 1].d : null;
-/** Total-return close on or before a date, at most ten days old. */
+const closes = new Map<number, { d: string; close: number }[]>([...storedCloses].map(([cik, rows]) => [cik, spliceCloses(rows).map((row) => ({ d: row.date, close: row.close }))]));
+storedCloses.clear();
+const latestPriceDate = [...closes.values()].reduce<string | null>((latest, series) => (series.length && (!latest || series.at(-1)!.d > latest) ? series.at(-1)!.d : latest), null);
+/** Close on or before a date (total return within the Stooq history), at most ten days old. */
 function closeAt(cik: number, date: string): number | null {
   const series = closes.get(cik);
   if (!series) return null;
@@ -178,6 +187,8 @@ const flowsByQuarter = new Map<string, PositionFlow[]>();
 const flowsByCompany = new Map<string, Map<number, PositionFlow[]>>();
 const companyQuarter = new Map<number, Map<string, { holders: number; held: number }>>();
 const allFundsReturn = new Map<string, number | null>();
+/** The funds counted in each flow quarter (filed both quarter ends, no reporting change). */
+const countedFunds = new Map<string, Set<number>>();
 let suspectPositions = 0;
 const holdings = quarters.map(loadQuarter);
 const holdingsByFund = holdings.map((rows) => {
@@ -335,6 +346,7 @@ for (let index = 0; index < quarters.length; index++) {
     const before = quarters[index - 1];
     const previous = holdings[index - 1];
     const { comparable, stable, reportingChanges, splits, listed, flows, suspect } = analysePair(index, blockedAt.get(index) ?? new Set());
+    countedFunds.set(quarter, stable);
     suspectPositions += suspect;
     flowsByQuarter.set(quarter, flows);
     const byFundFlows = new Map<number, PositionFlow[]>();
@@ -685,6 +697,37 @@ const overview: FundFlowsOverview = {
     .sort((a, b) => b.held - a.held),
 };
 
+// --- accumulation: the last four flow quarters of every covered company, for the Ownership page's ranking ------------------------------
+const indexFunds = new Set(fundFiles.filter((file) => file.category === "index").map((file) => file.cik));
+const recent = flowQuarters.slice(-4);
+const recentPoints = recent.map((row) => {
+  const counted = countedFunds.get(row.quarter)!;
+  return accumulationPoints(holdings[quarters.indexOf(row.quarter)], counted, flowsByQuarter.get(row.quarter)!, (fund) => indexFunds.has(fund));
+});
+const accumulation: FundAccumulationFile = {
+  schemaVersion: FUND_ACCUMULATION_SCHEMA_VERSION,
+  generatedAt: new Date().toISOString(),
+  codeVersion,
+  firstQuarter: first,
+  latestPriceDate,
+  quarters: recent.map((row) => ({ quarter: row.quarter, previous: row.previous, funds: row.funds, indexFunds: [...countedFunds.get(row.quarter)!].filter((fund) => indexFunds.has(fund)).length, deadline: filingDeadline(row.quarter) })),
+  companies: companyFiles
+    .map((file) => ({
+      cik: file.cik,
+      ticker: file.ticker,
+      name: file.name,
+      sector: file.sector,
+      firstHeld: quarters.find((quarter) => (companyQuarter.get(file.cik)?.get(quarter)?.holders ?? 0) > 0) ?? first,
+      points: recent.map((row, index): AccumulationPoint | null => {
+        const point = recentPoints[index].get(file.cik);
+        if (!point) return null;
+        const since = ret(file.cik, filingDeadline(row.quarter), latestPriceDate);
+        return [...point.map((value, slot) => (slot < 4 ? Math.round(value) : value)), since === null ? null : Math.round(since * 1e4) / 1e4] as AccumulationPoint;
+      }),
+    }))
+    .filter((row) => row.points.some((point) => point !== null)),
+};
+
 const hits = flowQuarters.filter((row) => row.next1.spread !== null);
 const summary = `[fund-flows] ${flowQuarters.length} flow quarters ${flowQuarters[0].quarter}..${lastFlows.quarter} · ${overview.funds.length} funds · ${overview.companies.length} companies · latest: bought $${(lastFlows.bought / 1e9).toFixed(0)}bn, sold $${(lastFlows.sold / 1e9).toFixed(0)}bn (${lastFlows.funds} funds) · splits corrected ${sum(flowQuarters.map((row) => row.splits.length))} · unit-error positions left out ${suspectPositions} · next-quarter spread positive in ${hits.filter((row) => row.next1.spread! > 0).length}/${hits.length} quarters · code ${codeVersion}`;
 if (dryRun) {
@@ -693,6 +736,7 @@ if (dryRun) {
   writeJsonAtomic(path.join(OUT, "overview.json"), overview);
   for (const file of fundFiles) writeJsonAtomic(path.join(OUT, "fund", `${file.cik}.json`), file);
   for (const file of companyFiles) writeJsonAtomic(path.join(OUT, "company", `${file.cik}.json`), file);
-  console.log(`${summary} · ${OUT}`);
+  writeJsonAtomic(path.join(OUT, "accumulation.json"), accumulation);
+  console.log(`${summary} · accumulation ${accumulation.companies.length} companies over ${accumulation.quarters.length} quarters · ${OUT}`);
 }
 process.exit(0);

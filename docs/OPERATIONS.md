@@ -1704,10 +1704,10 @@ npx tsx scripts/build-fund-books.mts
 - **Dependencies:** `fund-books`
 - **Purpose:** Rebuild the desk's fund flows (Flows hall, money map, fund and company pages) from the fund books.
 - **Input:** The fund books on D: (schema-checked against their manifest) and, read-only, the database (companies, prices, macro_points, fund names and tiers).
-- **Output:** worker/.runs/desk-flows/overview.json, fund/<cik>.json and company/<cik>.json, written atomically and read by the desk.
+- **Output:** worker/.runs/desk-flows/overview.json, fund/<cik>.json, company/<cik>.json and accumulation.json (the Ownership page's ranking), written atomically and read by the desk.
 - **Destination:** Local files read by the desk; no database write and no production write.
 - **Requirements:** mysql, driveD
-- **Operational note:** Runs after every book rebuild, so what followed the money also moves with the latest prices. About two minutes.
+- **Operational note:** Runs after every book rebuild, so what followed the money also moves with the latest prices (Stooq history, then Schwab bars). 12 to 20 minutes.
 
 ```powershell
 npx tsx scripts/build-fund-flows.mts

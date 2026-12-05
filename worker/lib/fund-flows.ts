@@ -264,6 +264,41 @@ export function linksFromTotals(total: Map<string, number>): FlowLink[] {
 }
 
 // ---------------------------------------------------------------------------
+// accumulation
+// ---------------------------------------------------------------------------
+/**
+ * Per company, a quarter's accumulation over the counted funds (`funds`; the flows are theirs already): the value they
+ * hold at the quarter end, what they bought less sold, the same two for the books `isIndex` names, and how many funds
+ * bought, sold, opened and closed. A company the funds sold out of entirely has a holding of 0.
+ */
+export function accumulationPoints(current: Holding[], funds: Set<number>, flows: PositionFlow[], isIndex: (fund: number) => boolean): Map<number, [held: number, net: number, indexHeld: number, indexNet: number, buyers: number, sellers: number, opened: number, closed: number]> {
+  const points = new Map<number, [number, number, number, number, number, number, number, number]>();
+  const point = (company: number) => points.get(company) ?? points.set(company, [0, 0, 0, 0, 0, 0, 0, 0]).get(company)!;
+  for (const row of current) {
+    if (!funds.has(row.fund)) continue;
+    const entry = point(row.company);
+    entry[0] += row.value;
+    if (isIndex(row.fund)) entry[2] += row.value;
+  }
+  for (const flow of flows) {
+    const entry = point(flow.company);
+    entry[1] += flow.usd;
+    if (isIndex(flow.fund)) entry[3] += flow.usd;
+    if (flow.usd > 0) entry[4]++;
+    else entry[5]++;
+    if (flow.kind === "new") entry[6]++;
+    if (flow.kind === "exit") entry[7]++;
+  }
+  return points;
+}
+
+/** The change in shares that `net` bought less sold made to a holding now worth `held` (both at the same price). */
+export function shareChange(held: number, net: number): number | null {
+  const start = held - net;
+  return start > 0 ? net / start : null;
+}
+
+// ---------------------------------------------------------------------------
 // what followed
 // ---------------------------------------------------------------------------
 /** Dollar-weighted return of the dollars bought and of the dollars sold; items without a return are left out. */

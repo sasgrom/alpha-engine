@@ -3050,3 +3050,33 @@ Company note "Expected moves by expiry window and the price chart's options cone
 - Research features and the snapshot rebuilt by hand (`worker/schwab-features.mts`, `scripts/build-desk-snapshot.mts`).
 - Devnotes (company), manuals EN/RU (Company row, 16:10 chain), OPERATIONS.md.
 - Gates: check, 348 files / 2,111 tests, build, diff check.
+
+## 406. Claude: institutional accumulation ranking on the Ownership page; flows returns past Stooq's end (2026-12-05)
+
+Ownership note "Ranking companies by institutional accumulation" — done.
+
+- **Data:** `scripts/build-fund-flows.mts` also writes `worker/.runs/desk-flows/accumulation.json` (contract
+  `FundAccumulationFile` in `contracts/fund-flows.ts`, 381 KB): the last four flow quarters of every covered company
+  (1,037), per quarter the counted funds' holding and bought-less-sold, the same for the index-like books (fund category
+  `index`, 22 of 332 funds in Q3 2026), funds buying, selling, opening and closing, and the total return from the
+  quarter's 13F filing deadline to the latest close; plus the first quarter any tracked fund held the company. Pure
+  function `accumulationPoints` in `worker/lib/fund-flows.ts` (2 new tests). Procedure `desk.flowsAccumulation`
+  (every signed-in reader, like the overview).
+- **Page:** card "Institutional accumulation" (`src/desk/pages/research/OwnershipAccumulation.tsx`): period (each of
+  the four quarters, or the four chained), added most / reduced most, rank by the active funds' change in shares (all
+  counted funds but the index-like books), all funds' change, dollars, or positions opened less closed; sector and size
+  ($1B+ held by default, $10B+, all). Change in shares = bought less sold over the holding at the start (both at the
+  quarter-end price). Notes under a company: "first held Qx" for a listing of the last year. Companies whose index-like
+  books changed their shares by 20% or more in a quarter are left out by default and counted under the table (Q3 2026:
+  29 at $1B+), with a button to show them: a merger paid in shares or an index change does that (Vivmark Residential,
+  CIK 906107: +$17.6bn "bought", index books +107%). Subtitle says it is a description (the institutions test found no
+  link with the next quarter). 4 tests in `src/desk/OwnershipAccumulation.test.tsx`.
+- **Fix, flows returns:** the flows build read only `source='stooq'` closes; the S&P companies' Stooq rows end on
+  2026-11-10 (Schwab bars follow as `schwab`), so with the latest price date 2026-11-27 (Russell rows) 500 companies had
+  no "since" return in the latest quarter and the to-date outcomes left them out. It now reads Stooq then Schwab after
+  Stooq's last date (`spliceCloses`, as the desk snapshot does): latest price date 2026-12-04, one company without a
+  return (KVUE, no longer trading). Flow totals unchanged (Q3 2026 bought $2,327bn, sold $2,135bn, 332 funds).
+- Run 2026-12-05 01:16Z–01:35Z (19 min beside `facts-fetch-r1000`; the job note says 12 to 20 minutes), code
+  618c7b5ee7fd.
+- Devnotes (ownership: the merger limit), manuals EN/RU (Ownership row), OPERATIONS.md (fund-flows output and note).
+- Gates: check, 349 files / 2,117 tests, build, diff check. The web server was restarted for the new procedure.

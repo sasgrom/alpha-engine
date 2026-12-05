@@ -24,7 +24,7 @@ import { z } from "zod";
 import { readDeskOptionChain } from "../services/desk-option-chain";
 import type { DeskCompanyActions, DeskCompanyEarningsHistory, DeskCompanyEarningsMoves, DeskCompanyFilings, DeskCompanyGuidance, DeskCompanyHolders, DeskCompanyInsiders, DeskCompanyStatements, DeskEarningsMovesMarket, DeskEarningsSeasons, DeskGuidanceMarket, DeskInsiderMarket, DeskOptionHistory, DeskOptionMarket, DeskScreen } from "@contracts/desk-company";
 import type { EngineFlowCompany, EngineFlowIndex } from "@contracts/engine-flow";
-import type { FlowActivistsFile, FlowInsidersFile, FlowPoliticiansFile, FlowTradingCompany, FlowTradingFile, FundFlowsCompany, FundFlowsFund, FundFlowsOverview } from "@contracts/fund-flows";
+import type { FlowActivistsFile, FlowInsidersFile, FlowPoliticiansFile, FlowTradingCompany, FlowTradingFile, FundAccumulationFile, FundFlowsCompany, FundFlowsFund, FundFlowsOverview } from "@contracts/fund-flows";
 import { operationsHealth } from "../../worker/lib/operations-health";
 import { readSourceFreshness } from "../services/source-freshness";
 import { readSecuritySummary } from "../services/security-events";
@@ -54,6 +54,8 @@ export const deskRouter = createRouter({
   flowsOverview: authedQuery.query(() => readFundFlowsFile<FundFlowsOverview>("overview.json")),
   flowsFund: authedQuery.input(entity).query(({ input }) => readFundFlowsFile<FundFlowsFund>(`fund/${input.cik}.json`)),
   flowsCompany: authedQuery.input(entity).query(({ input }) => readFundFlowsFile<FundFlowsCompany>(`company/${input.cik}.json`)),
+  // the last four quarters of every covered company, for the Ownership page's accumulation ranking, like the overview
+  flowsAccumulation: authedQuery.query(() => readFundFlowsFile<FundAccumulationFile>("accumulation.json")),
   // the money map's insiders (public Form 4 reports, the insider standard), for every signed-in reader like the overview
   flowsInsiders: authedQuery.query(() => readFundFlowsFile<FlowInsidersFile>("insiders.json")),
   // Schedule 13D stakes in our companies (public SEC filings), for every signed-in reader like the overview

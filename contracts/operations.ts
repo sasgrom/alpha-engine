@@ -529,8 +529,8 @@ export const OPERATION_JOBS: OperationJob[] = [
   job({
     id: "fund-flows", name: "Fund books: flows for the desk", group: "fundamentals", mode: "scheduled", cron: null, defaultEnabled: true, dependsOn: ["fund-books"],
     ...npx("scripts/build-fund-flows.mts"), purpose: "Rebuild the desk's fund flows (Flows hall, money map, fund and company pages) from the fund books.",
-    input: "The fund books on D: (schema-checked against their manifest) and, read-only, the database (companies, prices, macro_points, fund names and tiers).", output: "worker/.runs/desk-flows/overview.json, fund/<cik>.json and company/<cik>.json, written atomically and read by the desk.",
-    destination: "Local files read by the desk; no database write and no production write.", requirements: ["mysql", "driveD"], notes: "Runs after every book rebuild, so what followed the money also moves with the latest prices. About two minutes.",
+    input: "The fund books on D: (schema-checked against their manifest) and, read-only, the database (companies, prices, macro_points, fund names and tiers).", output: "worker/.runs/desk-flows/overview.json, fund/<cik>.json, company/<cik>.json and accumulation.json (the Ownership page's ranking), written atomically and read by the desk.",
+    destination: "Local files read by the desk; no database write and no production write.", requirements: ["mysql", "driveD"], notes: "Runs after every book rebuild, so what followed the money also moves with the latest prices (Stooq history, then Schwab bars). 12 to 20 minutes.",
   }),
   job({
     id: "schwab-refresh-manual", name: "Schwab token keepalive", group: "maintenance", mode: "scheduled", cron: "0 2 */2 * *", defaultEnabled: true, dependsOn: [],

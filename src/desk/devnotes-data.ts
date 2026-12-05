@@ -174,7 +174,7 @@ export const DEV_NOTES = {
   ownership: {
     missing: [
       "Insider filings since the insider standard's last nightly build (03:35, Monday to Saturday): the page says to which day it reads.",
-      "Ranking companies by institutional accumulation.",
+      "Institutional accumulation reads a merger paid in shares as buying: the ranking leaves out the companies whose index-like books changed their shares by 20% or more in a quarter (shown on request) instead of checking the company's own share count.",
       "Short-interest history and readings for the whole index.",
     ],
     better: [

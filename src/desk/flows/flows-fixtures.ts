@@ -1,5 +1,5 @@
 /** Small fund-flow files for the desk's tests: three quarters, three funds, four companies in two sectors. */
-import type { FlowOutcome, FlowQuarter, FlowTradingCompany, FlowTradingFile, FundFlowsCompany, FundFlowsFund, FundFlowsOverview } from "@contracts/fund-flows";
+import type { FlowOutcome, FlowQuarter, FlowTradingCompany, FlowTradingFile, FundAccumulationFile, FundFlowsCompany, FundFlowsFund, FundFlowsOverview } from "@contracts/fund-flows";
 
 const outcome = (bought: number | null, sold: number | null): FlowOutcome => ({ bought, sold, spread: bought !== null && sold !== null ? bought - sold : null });
 
@@ -163,4 +163,26 @@ export const FLOWS_TRADING_COMPANY: FlowTradingCompany = {
   days: [["2026-11-24", 14.6e9, 0.95, 0.141], ["2026-11-25", 19.3e9, 1.21, -0.015], ["2026-11-27", 8.1e9, 0.5, 0.288]],
   buySell: { from: "2026-03-13", oneMinuteFrom: "2026-10-12", companies: 4, method: "test" },
   peers: { quarter: "2026-09-30", basis: "confirmed", funds: ["SMH", "SOXX"], list: [{ cik: 1045810, ticker: "NVDA", corr: 0.41, vsNormal: 1.36 }, { cik: 99999, ticker: "CRDO", corr: 0.33, vsNormal: null }], vsNormal: 1.3, net: 0.052 },
+};
+
+/**
+ * The accumulation ranking's file: two quarters; Exxon's index-like books doubled their shares (an issue or an index
+ * change), and a young listing (not on the desk) first held at the end of March.
+ */
+export const FLOWS_ACCUMULATION: FundAccumulationFile = {
+  schemaVersion: 1,
+  generatedAt: "2026-11-12T04:00:00.000Z",
+  codeVersion: "test",
+  firstQuarter: "2025-12-31",
+  latestPriceDate: "2026-11-10",
+  quarters: [
+    { quarter: "2026-03-31", previous: "2025-12-31", funds: 3, indexFunds: 1, deadline: "2026-05-15" },
+    { quarter: "2026-06-30", previous: "2026-03-31", funds: 3, indexFunds: 1, deadline: "2026-08-14" },
+  ],
+  companies: [
+    { cik: 1045810, ticker: "NVDA", name: "Nvidia", sector: "Information Technology", firstHeld: "2025-12-31", points: [[1.5e12, 30e9, 0.6e12, 6e9, 2, 1, 1, 0, 0.4], [1.6e12, 40e9, 0.65e12, 5e9, 2, 1, 0, 0, 0.3]] },
+    { cik: 320193, ticker: "AAPL", name: "Apple Inc.", sector: "Information Technology", firstHeld: "2025-12-31", points: [null, [1.4e12, -20e9, 0.6e12, 0, 1, 2, 0, 1, -0.05]] },
+    { cik: 34088, ticker: "XOM", name: "Exxon Mobil", sector: "Energy", firstHeld: "2025-12-31", points: [null, [0.6e12, 10e9, 0.3e12, 150e9, 2, 1, 0, 0, 0.1]] },
+    { cik: 999001, ticker: "NEWCO", name: "Newco Holdings", sector: "Industrials", firstHeld: "2026-03-31", points: [[1e9, 0, 0.3e9, 0, 0, 0, 0, 0, 0.2], [2e9, 1e9, 0.5e9, 0.05e9, 3, 0, 2, 0, null]] },
+  ],
 };

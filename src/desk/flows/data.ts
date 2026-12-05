@@ -14,6 +14,10 @@ export function useFlowsOverview(enabled = true) {
   return trpc.desk.flowsOverview.useQuery(undefined, { ...LONG, enabled });
 }
 
+export function useFlowsAccumulation(enabled = true) {
+  return trpc.desk.flowsAccumulation.useQuery(undefined, { ...LONG, enabled });
+}
+
 export function useFlowsFund(cik: number | null) {
   return trpc.desk.flowsFund.useQuery({ cik: cik ?? 0 }, { ...LONG, enabled: !!cik });
 }

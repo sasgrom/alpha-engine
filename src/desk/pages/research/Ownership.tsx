@@ -10,6 +10,7 @@ import { quarterLabel, useFlowsOverview } from "../../flows/data";
 import { fmtCap, fmtCompact, fmtDate, fmtNum, fmtPct, fmtPrice, personName } from "../../format";
 import { EvidenceNote, ResearchFrame } from "../../ResearchParts";
 import { insiderPath } from "../company/Insiders";
+import { AccumulationCard } from "./OwnershipAccumulation";
 
 const secFiling = (cik: number, accession: string) => `https://www.sec.gov/Archives/edgar/data/${cik}/${accession.replaceAll("-", "")}/`;
 
@@ -195,6 +196,8 @@ export default function Ownership() {
             <div className="desk-empty" style={{ padding: 20 }}>No short-interest readings are stored.</div>
           )}
         </Card>
+
+        <AccumulationCard snapshot={data} />
       </div>
 
       <div style={{ marginTop: 16 }}><EvidenceNote family="institutions" /></div>

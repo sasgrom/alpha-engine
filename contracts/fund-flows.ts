@@ -296,6 +296,39 @@ export interface FundFlowsCompany {
 }
 
 /**
+ * One company's quarter in the accumulation ranking (worker/lib/fund-flows.ts `accumulationPoints`), counted over the
+ * funds that filed both quarter ends: the value they held at the later one, what they bought less sold (at its price),
+ * the same two for the index-like books (category "index"), how many of them bought, sold, opened and closed a
+ * position, and the stock's total return from the quarter's filing deadline (45 days after its end) to the latest
+ * close. `held − net` is the start holding at the later price, so `net ÷ (held − net)` is the change in the funds' shares.
+ */
+export type AccumulationPoint = [held: number, net: number, indexHeld: number, indexNet: number, buyers: number, sellers: number, opened: number, closed: number, since: number | null];
+
+export const FUND_ACCUMULATION_SCHEMA_VERSION = 1;
+
+/** worker/.runs/desk-flows/accumulation.json: the last four flow quarters of every covered company, for the Ownership page. */
+export interface FundAccumulationFile {
+  schemaVersion: typeof FUND_ACCUMULATION_SCHEMA_VERSION;
+  generatedAt: string;
+  codeVersion: string;
+  /** First quarter of the fund books: a company first held then was held before the books begin. */
+  firstQuarter: string;
+  latestPriceDate: string | null;
+  /** Oldest first; `deadline` is the 13F filing deadline of the quarter. */
+  quarters: { quarter: string; previous: string; funds: number; indexFunds: number; deadline: string }[];
+  companies: {
+    cik: number;
+    ticker: string;
+    name: string;
+    sector: string;
+    /** First quarter any tracked fund held it. */
+    firstHeld: string;
+    /** One per quarter of `quarters`; null when no counted fund held or traded it. */
+    points: (AccumulationPoint | null)[];
+  }[];
+}
+
+/**
  * The insiders of the money map: per calendar quarter, the people who bought or sold their own company's shares on the
  * open market, largest first (scripts/build-flow-insiders.mts from the insider standard; public Form 4 reports).
  */

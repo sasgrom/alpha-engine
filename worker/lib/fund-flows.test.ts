@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { FLOW_OUTSIDE } from "../../contracts/fund-flows";
 import {
+  accumulationPoints,
   addLinks,
   bookReturn,
   bookShape,
@@ -16,6 +17,7 @@ import {
   reportingChange,
   rotationLinks,
   shareBasisChange,
+  shareChange,
   snapSplit,
   splitFactor,
   styleTags,
@@ -192,6 +194,37 @@ describe("rotation", () => {
     const all = linksFromTotals(total);
     expect(all.filter((link) => link.from !== FLOW_OUTSIDE).reduce((sum, link) => sum + link.usd, 0)).toBeCloseTo(200, 9);
     expect(all.filter((link) => link.to !== FLOW_OUTSIDE).reduce((sum, link) => sum + link.usd, 0)).toBeCloseTo(190, 9);
+  });
+});
+
+describe("accumulation", () => {
+  it("sums each company's holding and trading over the counted funds, with the index-like books apart", () => {
+    const index = new Set([1]);
+    const current: Holding[] = [
+      { fund: 1, company: 10, shares: 300, value: 3000 },
+      { fund: 2, company: 10, shares: 100, value: 1000 },
+      { fund: 3, company: 10, shares: 50, value: 500 },
+      // fund 9 filed only this quarter: not counted
+      { fund: 9, company: 10, shares: 1000, value: 10000 },
+    ];
+    const points = accumulationPoints(current, new Set([1, 2, 3]), [
+      { fund: 1, company: 10, usd: 1000, kind: "add" },
+      { fund: 3, company: 10, usd: 500, kind: "new" },
+      { fund: 2, company: 10, usd: -400, kind: "trim" },
+      // fund 2 sold out of company 20 entirely
+      { fund: 2, company: 20, usd: -700, kind: "exit" },
+    ], (fund) => index.has(fund));
+    expect(points.get(10)).toEqual([4500, 1100, 3000, 1000, 2, 1, 1, 0]);
+    expect(points.get(20)).toEqual([0, -700, 0, 0, 0, 1, 0, 1]);
+    expect(points.has(30)).toBe(false);
+  });
+
+  it("turns the dollars bought less sold into the change in the funds' shares", () => {
+    // 4,500 held after buying 1,100 net: 3,400 at the start, 1,100 / 3,400 more shares
+    expect(shareChange(4500, 1100)).toBeCloseTo(1100 / 3400, 12);
+    expect(shareChange(0, -700)).toBeCloseTo(-1, 12);
+    // a holding bought entirely in the quarter has no start
+    expect(shareChange(500, 500)).toBeNull();
   });
 });
 

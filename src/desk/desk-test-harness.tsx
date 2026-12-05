@@ -14,7 +14,7 @@ import DeskApp from "./DeskApp";
 import { ENGINE_COMPANY, ENGINE_INDEX } from "./engine/engine-fixtures";
 import { COMPANY_OUTLOOK } from "./outlook-fixture";
 import { CANDIDATES_COMPANY, CANDIDATES_SUMMARY } from "./candidates-fixture";
-import { FLOWS_COMPANY, FLOWS_FUND, FLOWS_OVERVIEW, FLOWS_TRADING, FLOWS_TRADING_COMPANY } from "./flows/flows-fixtures";
+import { FLOWS_ACCUMULATION, FLOWS_COMPANY, FLOWS_FUND, FLOWS_OVERVIEW, FLOWS_TRADING, FLOWS_TRADING_COMPANY } from "./flows/flows-fixtures";
 
 const returns = (d1: number) => ({ d1, w1: d1 * 2, m1: d1 * 3, m3: d1 * 4, ytd: d1 * 5, y1: d1 * 6 });
 
@@ -486,6 +486,7 @@ function answer(procedure: string, role: string, input?: unknown): unknown {
     case "dashboard.sectorFlowsDetailed": return { rows: [{ sector: "Information Technology", deltaUsd: 12e9, curUsd: 900e9, deltaShares: 1e6, curShares: 9e9, deltaWeightPp: 0.42 }], guard: null };
     case "universe.add": case "universe.remove": return { ok: true };
     case "desk.flowsOverview": return FLOWS_OVERVIEW;
+    case "desk.flowsAccumulation": return FLOWS_ACCUMULATION;
     case "desk.flowsFund": return FLOWS_FUND;
     case "desk.flowsCompany": return FLOWS_COMPANY;
     case "desk.flowsTrading": return FLOWS_TRADING;
