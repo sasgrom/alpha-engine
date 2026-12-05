@@ -15,7 +15,7 @@ import { CompanyActions } from "./company/Actions";
 import { CompanyFilings } from "./company/Filings";
 import { CompanyGuidance } from "./company/Guidance";
 import { CompanyCandidates } from "./company/Candidates";
-import { CompanyHolders } from "./company/Holders";
+import { CompanyHolders, CompanyHoldersHistory } from "./company/Holders";
 import { CompanyInsiders } from "./company/Insiders";
 import { CompanyNews } from "./company/News";
 import { CompanyViews } from "./company/ViewSwitch";
@@ -378,6 +378,7 @@ export default function CompanyPage() {
           {isPresentation && company.options ? <CompanyPeers cik={cik} fallback={peers} /> : <Comparison company={company} />}
         </Card>
 
+        <CompanyHoldersHistory cik={cik} />
         <CompanyStatements cik={cik} />
         <CompanyQuality cik={cik} sector={company.sector ?? null} />
         {isPresentation && <CompanyGuidance cik={cik} />}

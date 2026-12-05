@@ -9,6 +9,7 @@ import { DevNotes } from "../../DevNotes";
 import { quarterLabel, useFlowsOverview } from "../../flows/data";
 import { fmtCap, fmtCompact, fmtDate, fmtNum, fmtPct, fmtPrice, personName } from "../../format";
 import { EvidenceNote, ResearchFrame } from "../../ResearchParts";
+import { insiderPath } from "../company/Insiders";
 
 const secFiling = (cik: number, accession: string) => `https://www.sec.gov/Archives/edgar/data/${cik}/${accession.replaceAll("-", "")}/`;
 
@@ -71,7 +72,7 @@ export default function Ownership() {
                     <tr key={`${row.accession}-${row.date}-${row.owner}-${row.valueUsd}`} style={{ cursor: "default" }}>
                       <td className="desk-ink-2">{fmtDate(row.date, "medium")}</td>
                       <td>{companyLink(row.ticker)}</td>
-                      <td style={{ maxWidth: 240, overflow: "hidden", textOverflow: "ellipsis" }}>{personName(row.owner)}{row.more > 0 && <span className="desk-muted"> +{row.more}</span>}<span className="desk-muted"> · {row.role ?? "Insider"}</span></td>
+                      <td style={{ maxWidth: 240, overflow: "hidden", textOverflow: "ellipsis" }}>{row.ownerCik ? <Link className="desk-link" to={insiderPath(row.ownerCik)}>{personName(row.owner)}</Link> : personName(row.owner)}{row.more > 0 && <span className="desk-muted"> +{row.more}</span>}<span className="desk-muted"> · {row.role ?? "Insider"}</span></td>
                       <td className="num" style={{ fontWeight: 560 }}>{fmtCap(row.valueUsd)}</td>
                       <td className="num desk-ink-2">{fmtCompact(row.shares)} at {fmtPrice(row.price)}</td>
                       <td><a href={secFiling(row.cik, row.accession)} target="_blank" rel="noreferrer" aria-label="Open the filing at the SEC"><ArrowUpRight size={14} aria-hidden="true" /></a></td>

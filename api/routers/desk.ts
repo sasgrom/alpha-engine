@@ -30,7 +30,7 @@ import { readSourceFreshness } from "../services/source-freshness";
 import { readSecuritySummary } from "../services/security-events";
 import { loadOperationsState } from "../../worker/lib/operations-scheduler";
 import { adminQuery, createRouter, authedQuery } from "../middleware";
-import { readDeskCompanyFile } from "../services/desk-company-files";
+import { readDeskCompanyFile, readInsiderPerson } from "../services/desk-company-files";
 import { readDeskDocumentText } from "../services/desk-documents";
 import { briefLines, companyNews, newsPage, readBrief } from "../services/desk-news";
 import { deskSnapshotFor, readDeskSnapshot } from "../services/desk-snapshot";
@@ -67,6 +67,8 @@ export const deskRouter = createRouter({
   companyActions: authedQuery.input(entity).query(({ input }) => readDeskCompanyFile<DeskCompanyActions>(`actions/${input.cik}.json`)),
   companyHolders: authedQuery.input(entity).query(({ input }) => readDeskCompanyFile<DeskCompanyHolders>(`holders/${input.cik}.json`)),
   companyInsiders: authedQuery.input(entity).query(({ input }) => readDeskCompanyFile<DeskCompanyInsiders>(`insiders/${input.cik}.json`)),
+  // one person's record across the S&P and Russell companies: the same filings as the company insider cards
+  insiderPerson: authedQuery.input(z.object({ ownerCik: z.number().int().positive() })).query(({ input }) => readInsiderPerson(input.ownerCik)),
   // insider trading across companies, from the same build as the company files (public Form 4 reports)
   insiderMarket: authedQuery.query(() => readDeskCompanyFile<DeskInsiderMarket>("insiders-market.json")),
   // the Screener's fundamentals for all companies (figures from public filings and prices)

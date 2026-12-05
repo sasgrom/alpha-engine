@@ -5,7 +5,7 @@
  */
 import { existsSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
-import { DESK_COMPANY_SCHEMA_VERSION, type DeskLatestFilings } from "@contracts/desk-company";
+import { DESK_COMPANY_SCHEMA_VERSION, type DeskInsiderPerson, type DeskLatestFilings } from "@contracts/desk-company";
 
 const MAX_CACHED = 60;
 const cache = new Map<string, { mtimeMs: number; size: number; value: unknown }>();
@@ -41,6 +41,34 @@ export function readDeskCompanyFile<T extends { schemaVersion: number }>(relativ
   cache.set(file, { mtimeMs, size, value });
   while (cache.size > MAX_CACHED) cache.delete(cache.keys().next().value!);
   return value;
+}
+
+/**
+ * A person's insider record from the main and the Russell folders as one: a person can be an insider of an S&P 500
+ * company and of a Russell company outside it. Companies and trades are joined (newest first, the trade caps of each
+ * file kept), counts summed, the newer file's name leads. Null when neither folder has the person.
+ */
+export function readInsiderPerson(ownerCik: number, root: string = deskCompanyRoot(), russellRoot: string = deskCompanyRussellRoot()): DeskInsiderPerson | null {
+  const relative = path.join("insiders", "persons", `${ownerCik}.json`);
+  const files = [readDeskCompanyFile<DeskInsiderPerson>(relative, root), readDeskCompanyFile<DeskInsiderPerson>(relative, russellRoot)].filter((file): file is DeskInsiderPerson => file !== null);
+  return mergeInsiderPersons(files);
+}
+
+export function mergeInsiderPersons(files: DeskInsiderPerson[]): DeskInsiderPerson | null {
+  if (!files.length) return null;
+  if (files.length === 1) return files[0];
+  const newest = [...files].sort((a, b) => b.asOf.localeCompare(a.asOf))[0];
+  const seen = new Set<number>();
+  const companies = files.flatMap((file) => file.companies)
+    .filter((company) => !seen.has(company.cik) && Boolean(seen.add(company.cik)))
+    .sort((a, b) => b.last.localeCompare(a.last) || a.ticker.localeCompare(b.ticker));
+  const trades = files.flatMap((file) => file.trades)
+    .sort((a, b) => b.date.localeCompare(a.date) || b.filed.localeCompare(a.filed) || (b.valueUsd ?? 0) - (a.valueUsd ?? 0) || a.ticker.localeCompare(b.ticker));
+  const names = [...new Set(files.flatMap((file) => [file.name, ...file.names]))].filter((name) => name !== newest.name);
+  return {
+    ...newest, names: names.slice(0, 5), since: files.map((file) => file.since).sort()[0], companies, trades,
+    tradeCount: files.reduce((sum, file) => sum + file.tradeCount, 0), marketCount: files.reduce((sum, file) => sum + file.marketCount, 0),
+  };
 }
 
 /** One line of the Today page's filings feed. */

@@ -36,6 +36,19 @@ describe("desk company holders and insiders, from the standards", () => {
     expect(ownership.textContent).toContain("13F standard k16.5, as known on Aug 31, 2026.");
   });
 
+  it("shows every quarter of fund holdings: the share held and the net shares bought charted, the quarters newest first", async () => {
+    desk = await mountDesk("admin", "/desk/company/AAPL", "Fund holdings by quarter");
+    const history = card(desk, "Fund holdings by quarter");
+    expect(history.textContent).toContain("2 quarters, Mar 31, 2026 to Jun 30, 2026");
+    expect([...history.querySelectorAll("[data-holders-share] rect[data-bar]")].map(bar => bar.getAttribute("data-bar"))).toEqual(["2026-03-31", "2026-06-30"]);
+    expect([...history.querySelectorAll("[data-holders-net] rect[data-bar]")]).toHaveLength(2);
+    const rows = [...history.querySelectorAll("tbody tr")].map(row => [...row.querySelectorAll("td")].map(td => td.textContent));
+    expect(rows).toEqual([
+      ["Jun 30, 2026", "270 of 307", "57.5%", "$2.42T", "6 / 5", "+0.3%", "+184.9M", "55.5%"],
+      ["Mar 31, 2026", "264 of 303", "54.4%", "$2.02T", "7 / 3", "+1.4%", "+66.0M", "57.3%"],
+    ]);
+  });
+
   it("sums the insiders' open-market trades of the year, charts them by quarter and lists the lines", async () => {
     desk = await mountDesk("admin", "/desk/company/AAPL", "Insider transactions");
     await waitUntil(() => desk!.host.textContent?.includes("insider standard i1.1.20261116") ?? false);
@@ -61,10 +74,32 @@ describe("desk company holders and insiders, from the standards", () => {
     expect(rows().map(row => row[2])).toEqual(["SalePlan", "Purchase", "Sale"]);
   });
 
+  it("links an insider to their own record: every company, role and trade of the person", async () => {
+    desk = await mountDesk("admin", "/desk/company/AAPL", "Insider transactions");
+    await waitUntil(() => desk!.host.querySelector('a[href="/desk/insider/1214156"]') !== null);
+    expect(desk.host.querySelector('a[href="/desk/insider/1214156"]')?.textContent).toBe("Timothy D Cook");
+    desk.unmount();
+    desk = await mountDesk("admin", "/desk/insider/1214156", "Stock transactions");
+    const text = desk.host.textContent ?? "";
+    expect(desk.host.querySelector("h1")?.textContent).toBe("Timothy D Cook");
+    expect(text).toContain("SEC number 1214156 · also filed as Tim Cook");
+    const companies = [...card(desk, "Companies").querySelectorAll("tbody tr")].map(row => [...row.querySelectorAll("td")].map(td => td.textContent));
+    expect(companies).toEqual([
+      ["AAPL", "Chief Executive Officer", "Nov 25, 2020", "Oct 3, 2026", "2", "—", "$25.0M"],
+      ["NKE", "Director", "Jan 4, 2021", "Jan 4, 2021", "0", "—", "—"],
+    ]);
+    const trades = [...card(desk, "Stock transactions").querySelectorAll("tbody tr")].map(row => [...row.querySelectorAll("td")].map(td => td.textContent));
+    expect(trades[0]).toEqual(["Oct 1, 2026", "AAPL", "SalePlan", "Chief Executive Officer", "100.0K", "$250.00", "$25.00M"]);
+    desk.unmount();
+    desk = await mountDesk("admin", "/desk/insider/77", "No record for this person");
+  });
+
   it("says so when the standards hold nothing for the company", async () => {
     DESK_DATA.noStatements = true;
     desk = await mountDesk("admin", "/desk/company/MSFT", "Insider transactions");
     await waitUntil(() => desk!.host.textContent?.includes("No insider filings are in the standard for this company.") ?? false);
     expect(desk.host.textContent).toContain("The funds we read report no holding of this company.");
+    // and no quarter history
+    expect(desk.host.textContent).not.toContain("Fund holdings by quarter");
   });
 });

@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { DESK_COMPANY_SCHEMA_VERSION } from "@contracts/desk-company";
-import { latestWatchlistFilings, readDeskCompanyFile, readLatestFilings } from "./desk-company-files";
+import { latestWatchlistFilings, readDeskCompanyFile, readInsiderPerson, readLatestFilings } from "./desk-company-files";
 
 const file = {
   filings: [
@@ -64,5 +64,25 @@ describe("the company files of the Russell companies outside the S&P 500", () =>
     expect(feed?.asOf).toBe("2026-12-03");
     expect(feed?.filings.map((filing) => filing.ticker + " " + filing.filed)).toEqual(["LAMR 2026-12-03", "ONE 2026-12-02", "LAMR 2026-11-25", "ONE 2026-11-20"]);
     expect(latestWatchlistFilings(feed, [7], 5).map((row) => row.accessionNo)).toEqual(["0000000007-26-000001", "0000000007-26-000000"]);
+  });
+
+  it("joins a person's insider records of both folders: companies and trades newest first, counts summed", () => {
+    const cwd = mkdtempSync(path.join(tmpdir(), "desk-company-"));
+    vi.spyOn(process, "cwd").mockReturnValue(cwd);
+    const main = path.join(cwd, "worker/.runs/desk-company"), russell = path.join(cwd, "worker/.runs/desk-company-r1000");
+    expect(readInsiderPerson(42)).toBeNull();
+    const person = { schemaVersion: DESK_COMPANY_SCHEMA_VERSION, ownerCik: 42, version: "i1.1", builtAt: "" };
+    const trade = { filed: "2026-11-02", owner: "DOE JANE", more: 0, role: "Director", code: "P", shares: 10, price: 5, valueUsd: 50, plan: false, ownerCik: 42 };
+    write(path.join(main, "insiders/persons/42.json"), { ...person, name: "DOE JANE", names: [], since: "2020-12-05", asOf: "2026-12-02", tradeCount: 1, marketCount: 1,
+      companies: [{ cik: 1, ticker: "ONE", roles: ["Director"], first: "2024-01-02", last: "2026-11-02", trades: 1, bought: 50, sold: 0 }],
+      trades: [{ ...trade, cik: 1, ticker: "ONE", date: "2026-11-01" }] });
+    expect(readInsiderPerson(42)?.companies).toHaveLength(1);
+    write(path.join(russell, "insiders/persons/42.json"), { ...person, name: "DOE JANE M", names: ["DOE JANE"], since: "2020-12-04", asOf: "2026-12-01", tradeCount: 3, marketCount: 2,
+      companies: [{ cik: 7, ticker: "LAMR", roles: ["Chief Financial Officer"], first: "2021-03-01", last: "2026-11-20", trades: 3, bought: 0, sold: 900 }],
+      trades: [{ ...trade, cik: 7, ticker: "LAMR", date: "2026-11-19", code: "S" }] });
+    const joined = readInsiderPerson(42)!;
+    expect(joined).toMatchObject({ name: "DOE JANE", names: ["DOE JANE M"], since: "2020-12-04", asOf: "2026-12-02", tradeCount: 4, marketCount: 3 });
+    expect(joined.companies.map((company) => company.ticker)).toEqual(["LAMR", "ONE"]);
+    expect(joined.trades.map((row) => `${row.ticker} ${row.date}`)).toEqual(["LAMR 2026-11-19", "ONE 2026-11-01"]);
   });
 });

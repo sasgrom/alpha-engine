@@ -46,12 +46,12 @@
  * section 3.1: a missing D: is never an empty archive).
  */
 import { createHash } from "node:crypto";
-import { createReadStream, existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { createReadStream, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync } from "node:fs";
 import path from "node:path";
 import { createInterface } from "node:readline";
 import { DESK_COMPANY_SCHEMA_VERSION, type DeskCompanyFilings, type DeskCompanyGuidance, type DeskCompanyIndex, type DeskCompanyInsiders, type DeskScreen, type DeskScreenCompany } from "../contracts/desk-company";
 import {
-  buildDeskCompanyActions, buildDeskCompanyFilings, buildDeskLatestFilings, calendarRowsFromCache, buildDeskCompanyGuidance, buildDeskCompanyHolders, buildDeskCompanyInsiders, buildDeskCompanyStatements, buildDeskGuidanceMarket, buildDeskInsiderMarket, buildDeskScreenCompany, isGuidanceRow,
+  buildDeskCompanyActions, buildDeskCompanyFilings, buildDeskLatestFilings, calendarRowsFromCache, buildDeskCompanyGuidance, buildDeskCompanyHolders, buildDeskCompanyInsiders, buildDeskCompanyStatements, buildDeskGuidanceMarket, buildDeskInsiderMarket, buildDeskInsiderPersons, buildDeskScreenCompany, isGuidanceRow,
   type AdjustedEpsActual, type CachedFilingEntry, type CalendarFilingRow, type GuidanceStatementRow, type InsiderFilingDoc, type StandardCompanyDoc, type StandardField, type StandardPriceRow, type ThirteenFCompanyQuarter,
 } from "../worker/lib/desk-company";
 import { writeJsonAtomic } from "../worker/lib/json-file";
@@ -209,7 +209,7 @@ async function insiderFilings(cik: number): Promise<InsiderFilingDoc[] | null> {
     if (doc.filing.filingDate < insiderSince) continue;
     filings.push({
       filing: { accessionNo: doc.filing.accessionNo, form: doc.filing.form, filingDate: doc.filing.filingDate, buildVersion: doc.filing.buildVersion },
-      owners: doc.owners.map((owner) => ({ ownerName: owner.ownerName, groupId: owner.groupId, director: owner.director, officer: owner.officer, officerTitle: owner.officerTitle, tenPercentOwner: owner.tenPercentOwner })),
+      owners: doc.owners.map((owner) => ({ ownerName: owner.ownerName, groupId: owner.groupId, director: owner.director, officer: owner.officer, officerTitle: owner.officerTitle, tenPercentOwner: owner.tenPercentOwner, ownerCik: owner.ownerCik ?? null })),
       transactions: doc.transactions.filter((line) => !line.derivative).map((line) => ({
         groupId: line.groupId, derivative: line.derivative, transactionDate: line.transactionDate, code: line.code, shares: line.shares, price: line.price,
         valueUsd: line.valueUsd, plan10b5: line.plan10b5, duplicateOf: line.duplicateOf, flags: line.flags, directOrIndirect: line.directOrIndirect ?? null,
@@ -308,6 +308,25 @@ for (const input of insiderInputs) {
   companies[input.at].insiderTrades = insiders.tradeCount;
   if (!dryRun) writeJsonAtomic(path.join(out, "insiders", `${input.cik}.json`), insiders);
 }
+// Each person's record across this folder's companies (insiders/persons/<ownerCik>.json); the server joins a person's
+// S&P and Russell files. A person no longer in the loaded years loses their file.
+let personFiles = 0;
+if (insidersAsOf) {
+  const persons = buildDeskInsiderPersons({ companies: insiderInputs, since: insiderSince, asOf: insidersAsOf, builtAt });
+  hash.update(`insider-persons|${persons.length}|${persons.reduce((sum, person) => sum + person.tradeCount, 0)}|`);
+  personFiles = persons.length;
+  if (!dryRun) {
+    const dir = path.join(out, "insiders", "persons");
+    mkdirSync(dir, { recursive: true });
+    const kept = new Set<string>();
+    for (const person of persons) {
+      const name = `${person.ownerCik}.json`;
+      kept.add(name);
+      writeJsonAtomic(path.join(dir, name), person);
+    }
+    for (const name of readdirSync(dir)) if (/^\d+\.json$/.test(name) && !kept.has(name)) rmSync(path.join(dir, name));
+  }
+}
 // The S&P Ownership page reads only the main folder. The Russell run suppresses this unused across-company file.
 const insiderMarket = insiderArgs.writeMarket && insidersAsOf ? buildDeskInsiderMarket({ companies: insiderInputs, asOf: insidersAsOf, builtAt }) : null;
 hash.update(`insiders-market|${insiderMarket ? stable(insiderMarket) : "null"}|`);
@@ -329,4 +348,4 @@ const summary: DeskCompanyIndex = {
 };
 if (!dryRun) writeJsonAtomic(path.join(out, "index.json"), summary, true);
 const empty = companies.filter((company) => company.quarters === 0).length;
-console.log(`[desk-company] ${dryRun ? "dry run · " : ""}${companies.length} companies · statements from ${standard} (${quarters} quarters, ${empty} without own quarters, ${outOfScale} share or per-share figures marked out of scale) · guidance ${guidanceBuild.guidanceVersion} for ${withGuidance} (adjusted earnings ${adjustedVersion ?? "not read"} for ${adjustedActuals.size} companies) · splits and dividends for ${withActions} (prices to ${pricesAsOf}) · holders ${holdersBuild.buildVersion} for ${withHolders} (to ${holdersPeriod}) · insiders ${insidersFinal?.buildVersion ?? "not read"} for ${withInsiders} (filings to ${insidersAsOf}) · filings for ${withFilings} (calendar to ${calendarAsOf}, with ${filingsFromCache} later ones from the nightly cache to ${filingsAsOf}) · ${(bytes / 1_048_576).toFixed(1)} MB · hash ${summary.contentHash.slice(0, 12)} · ${out}`);
+console.log(`[desk-company] ${dryRun ? "dry run · " : ""}${companies.length} companies · statements from ${standard} (${quarters} quarters, ${empty} without own quarters, ${outOfScale} share or per-share figures marked out of scale) · guidance ${guidanceBuild.guidanceVersion} for ${withGuidance} (adjusted earnings ${adjustedVersion ?? "not read"} for ${adjustedActuals.size} companies) · splits and dividends for ${withActions} (prices to ${pricesAsOf}) · holders ${holdersBuild.buildVersion} for ${withHolders} (to ${holdersPeriod}) · insiders ${insidersFinal?.buildVersion ?? "not read"} for ${withInsiders} (filings to ${insidersAsOf}; ${personFiles} person records) · filings for ${withFilings} (calendar to ${calendarAsOf}, with ${filingsFromCache} later ones from the nightly cache to ${filingsAsOf}) · ${(bytes / 1_048_576).toFixed(1)} MB · hash ${summary.contentHash.slice(0, 12)} · ${out}`);

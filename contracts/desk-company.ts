@@ -381,6 +381,8 @@ export interface DeskInsiderTrade {
   valueUsd: number | null;
   /** Reported under a Rule 10b5-1 trading plan. */
   plan: boolean;
+  /** The SEC's CIK of the person named (their record: DeskInsiderPerson); absent in files built before 2026-12-05. */
+  ownerCik?: number | null;
 }
 
 /** Open-market purchases and sales (codes P and S) of one calendar quarter, in dollars, with the number of insiders on each side. */
@@ -429,6 +431,47 @@ export interface DeskInsiderMarketTrade {
   shares: number | null;
   price: number | null;
   valueUsd: number;
+  /** The SEC's CIK of the person named; absent in files built before 2026-12-05. */
+  ownerCik?: number | null;
+}
+
+/** One company in a person's insider record. */
+export interface DeskInsiderPersonCompany {
+  cik: number;
+  ticker: string;
+  /** Roles as filed (officer title, "Director", "10% owner"), the newest first. */
+  roles: string[];
+  /** First and last filing date of the loaded years that names the person at the company. */
+  first: string;
+  last: string;
+  /** Stock transactions, and the open-market purchases and sales in dollars (lines the standard flags left out). */
+  trades: number;
+  bought: number;
+  sold: number;
+}
+
+/**
+ * One person's insider record (insiders/persons/<ownerCik>.json): every company of the desk where they filed Forms 3,
+ * 4 or 5 in the loaded years, their roles, and their stock transactions, by the company files' rules (original
+ * reports, each trade once, no derivative lines). A line filed jointly counts for every person who signed it.
+ */
+export interface DeskInsiderPerson {
+  schemaVersion: typeof DESK_COMPANY_SCHEMA_VERSION;
+  ownerCik: number;
+  /** The name on the newest filing, and every other spelling filed. */
+  name: string;
+  names: string[];
+  version: string;
+  /** The loaded filings run from `since` to `asOf`. */
+  since: string;
+  asOf: string;
+  builtAt: string;
+  /** The newest filing first. */
+  companies: DeskInsiderPersonCompany[];
+  /** Newest first: the open-market purchases and sales (at most 300) and the newest other lines (at most 150). */
+  trades: Array<DeskInsiderTrade & { cik: number; ticker: string }>;
+  tradeCount: number;
+  marketCount: number;
 }
 
 /** Several insiders of one company buying in the open market within a few days of each other. */

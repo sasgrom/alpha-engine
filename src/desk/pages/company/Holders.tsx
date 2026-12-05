@@ -1,6 +1,9 @@
+import { useState } from "react";
 import { trpc } from "@/providers/trpc";
 import type { DeskCompanyHolders, DeskHoldersQuarter } from "@contracts/desk-company";
-import { Shimmer } from "../../components";
+import { PeriodBars } from "../../charts/PeriodBars";
+import { Card, Shimmer } from "../../components";
+import { useDesk } from "../../context";
 import { daysBetween, entityName, fmtCap, fmtCompact, fmtDate, fmtPct, localToday } from "../../format";
 
 function Stat({ label, value, title }: { label: string; value: React.ReactNode; title?: string }) {
@@ -64,5 +67,92 @@ export function CompanyHolders({ cik }: { cik: number }) {
         {holdersBehind(data, localToday()) ? " The reports for the quarter after it are not collected yet." : ""}
       </p>
     </>
+  );
+}
+
+const quarterLabel = (period: string) => `Q${Math.ceil(Number(period.slice(5, 7)) / 3)} ${period.slice(2, 4)}`;
+const signedCompact = (value: number) => `${value > 0 ? "+" : value < 0 ? "−" : ""}${fmtCompact(Math.abs(value))}`;
+const SHOWN_QUARTERS = 8;
+
+/**
+ * The 13F standard's quarters for one company, oldest to newest in the charts and newest first in the table. The count
+ * of holders depends on how many funds' reports were read for the quarter; the share of the stock they hold is the
+ * figure to compare across quarters.
+ */
+export function CompanyHoldersHistory({ cik }: { cik: number }) {
+  const { palette } = useDesk();
+  const [all, setAll] = useState(false);
+  const query = trpc.desk.companyHolders.useQuery({ cik }, { enabled: cik > 0, staleTime: 30 * 60_000 });
+  const quarters = query.data?.quarters ?? [];
+  if (quarters.length < 2) return null;
+  const newestFirst = [...quarters].reverse();
+  const rows = all ? newestFirst : newestFirst.slice(0, SHOWN_QUARTERS);
+  const share = quarters.map((quarter) => ({
+    key: quarter.period, label: quarterLabel(quarter.period), value: quarter.shareOfStock,
+    title: `Quarter to ${fmtDate(quarter.period, "medium")} · ${quarter.holders.toLocaleString("en-US")} of ${quarter.fundsFiled.toLocaleString("en-US")} funds hold it`,
+  }));
+  const net = quarters.map((quarter) => ({
+    key: quarter.period, label: quarterLabel(quarter.period),
+    value: quarter.sharesBought !== null && quarter.sharesSold !== null ? quarter.sharesBought - quarter.sharesSold : null,
+    title: `Quarter to ${fmtDate(quarter.period, "medium")}${quarter.sharesBought !== null && quarter.sharesSold !== null ? ` · bought ${fmtCompact(quarter.sharesBought)}, sold ${fmtCompact(quarter.sharesSold)} shares` : ""}`,
+  }));
+  const first = quarters[0], last = quarters.at(-1)!;
+  return (
+    <Card
+      className="desk-span-12"
+      title="Fund holdings by quarter"
+      subtitle={`13F standard ${query.data!.version} · ${quarters.length} quarters, ${fmtDate(first.period, "medium")} to ${fmtDate(last.period, "medium")}, each as known a set time after the quarter · the number of holders depends on how many funds' reports were read; the share of the stock is the figure to compare`}
+    >
+      <div className="desk-pair-charts" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", gap: 24, marginBottom: 14 }}>
+        <div data-holders-share>
+          <div className="desk-muted" style={{ fontSize: 12, marginBottom: 2 }}>Share of the stock the funds hold</div>
+          <PeriodBars bars={share} format={(value) => fmtPct(value, 1, false)} axisFormat={(value) => fmtPct(value, 0, false)} yearSteps={4} name="Share of the stock held by the funds read, by quarter" height={130} palette={palette} />
+        </div>
+        <div data-holders-net>
+          <div className="desk-muted" style={{ fontSize: 12, marginBottom: 2 }}>Shares bought less shares sold by the funds, on today's share basis</div>
+          <PeriodBars bars={net} format={signedCompact} yearSteps={0} name="Shares the funds bought less sold, by quarter" height={130} palette={palette} />
+        </div>
+      </div>
+      <div className="desk-table-wrap">
+        <table className="desk-table" style={{ fontSize: 12.5 }}>
+          <thead>
+            <tr>
+              <th scope="col" style={{ position: "static" }}>Quarter</th>
+              <th scope="col" className="num" style={{ position: "static" }}>Funds holding</th>
+              <th scope="col" className="num" style={{ position: "static" }}>Share of the stock</th>
+              <th scope="col" className="num" style={{ position: "static" }}>Value held</th>
+              <th scope="col" className="num" style={{ position: "static" }} title="Among the funds that reported this quarter and the one before">New / full exits</th>
+              <th scope="col" className="num" style={{ position: "static" }} title="New holders less full exits, over the funds that reported both quarters">Breadth</th>
+              <th scope="col" className="num" style={{ position: "static" }}>Bought less sold</th>
+              <th scope="col" className="num" style={{ position: "static" }}>Ten largest</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((quarter) => {
+              const netShares = quarter.sharesBought !== null && quarter.sharesSold !== null ? quarter.sharesBought - quarter.sharesSold : null;
+              return (
+                <tr key={quarter.period} style={{ cursor: "default" }}>
+                  <td title={`Reports on file by ${fmtDate(quarter.knownAt, "medium")}`}>{fmtDate(quarter.period, "medium")}</td>
+                  <td className="num" title={`${quarter.fundsFiled.toLocaleString("en-US")} funds' reports read by ${fmtDate(quarter.knownAt, "medium")}; ${quarter.fundsInBook.toLocaleString("en-US")} filed in the end`}>
+                    {quarter.holders.toLocaleString("en-US")} <span className="desk-muted">of {quarter.fundsFiled.toLocaleString("en-US")}</span>
+                  </td>
+                  <td className="num">{quarter.shareOfStock === null ? "—" : fmtPct(quarter.shareOfStock, 1, false)}</td>
+                  <td className="num">{fmtCap(quarter.valueUsd)}</td>
+                  <td className="num" title={quarter.continuing !== null ? `Among ${quarter.continuing} funds that reported both quarters` : undefined}>{quarter.entries !== null && quarter.exits !== null ? `${quarter.entries} / ${quarter.exits}` : "—"}</td>
+                  <td className="num">{quarter.breadthChange === null ? "—" : fmtPct(quarter.breadthChange, 1)}</td>
+                  <td className="num" title="Shares, on today's share basis">{netShares === null ? "—" : signedCompact(netShares)}</td>
+                  <td className="num">{quarter.top10Share === null ? "—" : fmtPct(quarter.top10Share, 1, false)}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+      {quarters.length > SHOWN_QUARTERS && (
+        <button type="button" className="desk-link" style={{ border: "none", background: "transparent", padding: 0, marginTop: 8, font: "inherit", fontSize: 12.5, cursor: "pointer" }} onClick={() => setAll((open) => !open)}>
+          {all ? `Show the latest ${SHOWN_QUARTERS}` : `Show all ${quarters.length} quarters`}
+        </button>
+      )}
+    </Card>
   );
 }

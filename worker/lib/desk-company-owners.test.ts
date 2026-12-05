@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildDeskCompanyHolders, buildDeskCompanyInsiders, buildDeskInsiderMarket, type InsiderFilingDoc, type ThirteenFCompanyQuarter } from "./desk-company";
+import { buildDeskCompanyHolders, buildDeskCompanyInsiders, buildDeskInsiderMarket, buildDeskInsiderPersons, type InsiderFilingDoc, type ThirteenFCompanyQuarter } from "./desk-company";
 
 const quarter = (over: Partial<ThirteenFCompanyQuarter>): ThirteenFCompanyQuarter => ({
   cik: 5, period: "2026-06-30", knownAt: "2026-08-17", rowKind: "deadline", holders: 260, valueHeldUsd: 2.4e12, percentOfSharesOutstanding: 57.2, percentAbove100: false,
@@ -161,5 +161,39 @@ describe("desk company insiders", () => {
     expect(out.trades).toEqual([]);
     expect(out.quarters.find((row) => row.quarter === "2023-03-31")).toMatchObject({ sold: 200_000, sellers: 1 });
     expect(buildDeskCompanyInsiders({ cik: 5, ticker: "INSD", filings: [], asOf: "2026-11-13", builtAt: "" })).toBeNull();
+  });
+
+  it("builds each person's record across companies: roles, a Form 3 without trades, joint lines for every signer, and no person without a CIK", () => {
+    const cook = { ownerCik: 1214156 };
+    const persons = buildDeskInsiderPersons({
+      companies: [
+        { cik: 5, ticker: "INSD", filings: [
+          filing("2026-10-03", [owner("COOK TIMOTHY D", "g:ceo", { ...cook, officer: true, officerTitle: "Chief Executive Officer" })], [line({}), line({ code: "F", price: 200, valueUsd: 50_000, shares: 250 })]),
+          filing("2025-02-01", [owner("COOK TIM", "g:ceo", { ...cook, director: true })], [line({ transactionDate: "2025-01-30", code: "P", valueUsd: 100_000, shares: 500 })]),
+          // amended: neither a trade nor a role
+          filing("2026-10-05", [owner("COOK TIMOTHY D", "g:ceo", { ...cook, officerTitle: "Chairman" })], [line({})], "4/A"),
+        ] },
+        { cik: 7, ticker: "NIKE", filings: [
+          filing("2026-01-15", [owner("COOK TIMOTHY D", "g:nk", { ...cook, director: true })], [], "3"),
+          // a fund and its partner sign one line: it counts for both people; the second owner has no CIK
+          filing("2026-03-02", [owner("FUND LP", "g:f", { ownerCik: 99, tenPercentOwner: true }), owner("PARTNER", "g:f", { tenPercentOwner: true })], [line({ groupId: "g:f", transactionDate: "2026-03-01", code: "P", valueUsd: 1_000_000 })]),
+        ] },
+      ],
+      since: "2020-12-01", asOf: "2026-11-13", builtAt: "",
+    });
+    expect(persons.map((person) => person.ownerCik)).toEqual([99, 1214156]);
+    const person = persons[1];
+    expect(person).toMatchObject({ name: "COOK TIMOTHY D", names: ["COOK TIM"], version: "i-test", since: "2020-12-01", asOf: "2026-11-13", tradeCount: 3, marketCount: 2 });
+    expect(person.companies).toEqual([
+      { cik: 5, ticker: "INSD", roles: ["Chief Executive Officer", "Director"], first: "2025-02-01", last: "2026-10-03", trades: 3, bought: 100_000, sold: 200_000 },
+      { cik: 7, ticker: "NIKE", roles: ["Director"], first: "2026-01-15", last: "2026-01-15", trades: 0, bought: 0, sold: 0 },
+    ]);
+    expect(person.trades.map((trade) => [trade.ticker, trade.date, trade.code, trade.role, trade.ownerCik])).toEqual([
+      ["INSD", "2026-10-01", "S", "Chief Executive Officer", 1214156],
+      ["INSD", "2026-10-01", "F", "Chief Executive Officer", 1214156],
+      ["INSD", "2025-01-30", "P", "Director", 1214156],
+    ]);
+    expect(persons[0].trades[0]).toMatchObject({ ticker: "NIKE", owner: "FUND LP", more: 1, role: "10% owner", valueUsd: 1_000_000 });
+    expect(buildDeskInsiderPersons({ companies: [], since: "", asOf: "2026-11-13", builtAt: "" })).toEqual([]);
   });
 });

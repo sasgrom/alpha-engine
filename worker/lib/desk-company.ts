@@ -15,7 +15,7 @@ import {
   DESK_COMPANY_SCHEMA_VERSION, type DeskCompanyActions, type DeskCompanyFilings, type DeskLatestFilings, type DeskCompanyGuidance, type DeskCompanyHolders, type DeskCompanyInsiders,
   type DeskCompanyStatements, type DeskScreenCompany,
   type DeskGuidanceChange, type DeskGuidanceMarket, type DeskGuidanceRecord,
-  type DeskInsiderCompanyNet, type DeskInsiderMarket, type DeskInsiderMarketTrade, type DeskInsiderWindow,
+  type DeskInsiderCompanyNet, type DeskInsiderMarket, type DeskInsiderPerson, type DeskInsiderPersonCompany, type DeskInsiderMarketTrade, type DeskInsiderWindow,
   type DeskGuidancePeriod, type DeskGuidanceUpdate,
   type DeskStatementCell, type DeskStatementKind, type DeskStatementName, type DeskStatementQuarter, type DeskStatementRow, type DeskStatementSum,
   type DeskStatementSumRow, type DeskStatementYear,
@@ -736,7 +736,7 @@ export function buildDeskCompanyHolders(params: { cik: number; ticker: string; r
 /** One filing of the insider standard's per-company file (only the fields used here). */
 export interface InsiderFilingDoc {
   filing: { accessionNo: string; form: string; filingDate: string; buildVersion: string };
-  owners: Array<{ ownerName: string; groupId: string; director: boolean; officer: boolean; officerTitle: string | null; tenPercentOwner: boolean }>;
+  owners: Array<{ ownerName: string; groupId: string; director: boolean; officer: boolean; officerTitle: string | null; tenPercentOwner: boolean; ownerCik?: number | null }>;
   transactions: Array<{
     groupId: string; derivative: boolean; transactionDate: string | null; code: string | null; shares: number | null; price: number | null;
     valueUsd: number | null; plan10b5: boolean; duplicateOf: string | null; flags: string[];
@@ -782,11 +782,77 @@ function* insiderStockLines(filings: InsiderFilingDoc[], asOf: string) {
 }
 
 /** Who reported a line: the first reporting person of its group, how many reported it jointly, and the role. */
-function insiderNamed(owners: InsiderFilingDoc["owners"], groupId: string): { owner: string; more: number; role: string | null } | null {
+function insiderNamed(owners: InsiderFilingDoc["owners"], groupId: string): { owner: string; more: number; role: string | null; ownerCik: number | null } | null {
   const group = owners.filter((owner) => owner.groupId === groupId);
   const named = group[0] ?? owners[0];
   if (!named) return null;
-  return { owner: named.ownerName, more: Math.max(0, group.length - 1), role: named.officerTitle?.trim() || (named.director ? "Director" : named.tenPercentOwner ? "10% owner" : named.officer ? "Officer" : null) };
+  return { owner: named.ownerName, more: Math.max(0, group.length - 1), role: insiderRole(named), ownerCik: named.ownerCik ?? null };
+}
+
+/** A reporting person's role as filed: the officer title, else director, 10% owner or officer. */
+function insiderRole(owner: InsiderFilingDoc["owners"][number]): string | null {
+  return owner.officerTitle?.trim() || (owner.director ? "Director" : owner.tenPercentOwner ? "10% owner" : owner.officer ? "Officer" : null);
+}
+
+/**
+ * Every person's insider record across the companies given (DeskInsiderPerson), by the company files' rules: the stock
+ * lines of `insiderStockLines`, a jointly filed line counted for each person who signed it. A person is keyed by the
+ * SEC CIK the filing gives; owners filed without one are left out. The companies and roles come from every original
+ * report naming the person, a trade or not (a Form 3 alone makes them an insider there).
+ */
+export function buildDeskInsiderPersons(params: { companies: Array<{ cik: number; ticker: string; filings: InsiderFilingDoc[] }>; since: string; asOf: string; builtAt: string; marketLimit?: number; otherLimit?: number }): DeskInsiderPerson[] {
+  const { asOf } = params;
+  const cents = (value: number) => Math.round(value * 100) / 100;
+  type Held = { names: Map<string, string>; companies: Map<number, DeskInsiderPersonCompany & { roleDates: Map<string, string> }>; trades: DeskInsiderPerson["trades"] };
+  const people = new Map<number, Held>();
+  let version = "";
+  const personAt = (owner: InsiderFilingDoc["owners"][number], company: { cik: number; ticker: string }, filed: string) => {
+    const cik = owner.ownerCik!;
+    const held = people.get(cik) ?? people.set(cik, { names: new Map(), companies: new Map(), trades: [] }).get(cik)!;
+    if ((held.names.get(owner.ownerName) ?? "") < filed) held.names.set(owner.ownerName, filed);
+    const entry = held.companies.get(company.cik) ?? held.companies.set(company.cik, { cik: company.cik, ticker: company.ticker, roles: [], first: filed, last: filed, trades: 0, bought: 0, sold: 0, roleDates: new Map() }).get(company.cik)!;
+    if (filed < entry.first) entry.first = filed;
+    if (filed > entry.last) entry.last = filed;
+    const role = insiderRole(owner);
+    if (role && (entry.roleDates.get(role) ?? "") < filed) entry.roleDates.set(role, filed);
+    return { held, entry };
+  };
+  for (const company of params.companies) {
+    for (const { filing, owners } of company.filings) {
+      if (filing.form.endsWith("/A") || filing.filingDate > asOf) continue;
+      version ||= filing.buildVersion;
+      for (const owner of owners) if (owner.ownerCik) personAt(owner, company, filing.filingDate);
+    }
+    for (const { filing, owners, line, date, code, usable } of insiderStockLines(company.filings, asOf)) {
+      const group = owners.filter((owner) => owner.groupId === line.groupId);
+      for (const owner of group) {
+        if (!owner.ownerCik) continue;
+        const { held, entry } = personAt(owner, company, filing.filingDate);
+        entry.trades++;
+        if (usable && code === "P") entry.bought += line.valueUsd!;
+        if (usable && code === "S") entry.sold += line.valueUsd!;
+        held.trades.push({
+          cik: company.cik, ticker: company.ticker, date, filed: filing.filingDate, owner: owner.ownerName, more: group.length - 1, role: insiderRole(owner),
+          code, shares: line.shares, price: line.price, valueUsd: usable ? line.valueUsd : null, plan: line.plan10b5, ownerCik: owner.ownerCik,
+        });
+      }
+    }
+  }
+  if (!version) return [];
+  const newestFirst = (a: DeskInsiderPerson["trades"][number], b: DeskInsiderPerson["trades"][number]) => b.date.localeCompare(a.date) || b.filed.localeCompare(a.filed) || (b.valueUsd ?? 0) - (a.valueUsd ?? 0) || a.ticker.localeCompare(b.ticker);
+  return [...people].sort(([a], [b]) => a - b).map(([ownerCik, held]) => {
+    const names = [...held.names].sort((a, b) => b[1].localeCompare(a[1]) || a[0].localeCompare(b[0])).map(([name]) => name);
+    const trades = held.trades.sort(newestFirst);
+    const market = trades.filter((trade) => trade.code === "P" || trade.code === "S");
+    const other = trades.filter((trade) => trade.code !== "P" && trade.code !== "S");
+    const companies = [...held.companies.values()]
+      .map(({ roleDates, ...entry }) => ({ ...entry, roles: [...roleDates].sort((a, b) => b[1].localeCompare(a[1]) || a[0].localeCompare(b[0])).map(([role]) => role), bought: cents(entry.bought), sold: cents(entry.sold) }))
+      .sort((a, b) => b.last.localeCompare(a.last) || a.ticker.localeCompare(b.ticker));
+    return {
+      schemaVersion: DESK_COMPANY_SCHEMA_VERSION, ownerCik, name: names[0], names: names.slice(1, 6), version, since: params.since, asOf, builtAt: params.builtAt,
+      companies, trades: [...market.slice(0, params.marketLimit ?? 300), ...other.slice(0, params.otherLimit ?? 150)].sort(newestFirst), tradeCount: trades.length, marketCount: market.length,
+    };
+  });
 }
 
 /**
@@ -817,7 +883,7 @@ export function buildDeskInsiderMarket(params: { companies: Array<{ cik: number;
       const who = insiderNamed(owners, line.groupId);
       if (code === "P") {
         bought.push({ date, group: line.groupId, value: line.valueUsd!, role: who?.role ?? null });
-        if (date > listed && who) purchases.push({ cik: company.cik, ticker: company.ticker, date, filed: filing.filingDate, accession: filing.accessionNo, owner: who.owner, more: who.more, role: who.role, shares: line.shares, price: line.price, valueUsd: cents(line.valueUsd!) });
+        if (date > listed && who) purchases.push({ cik: company.cik, ticker: company.ticker, date, filed: filing.filingDate, accession: filing.accessionNo, owner: who.owner, more: who.more, role: who.role, shares: line.shares, price: line.price, valueUsd: cents(line.valueUsd!), ownerCik: who.ownerCik });
       }
       if (date <= recent) continue;
       const key = `${company.cik}:${line.groupId}`;
@@ -886,7 +952,7 @@ export function buildDeskCompanyInsiders(params: { cik: number; ticker: string; 
     if (filing.filingDate < since) continue;
     const who = insiderNamed(owners, line.groupId);
     if (!who) continue;
-    trades.push({ date, filed: filing.filingDate, owner: who.owner, more: who.more, role: who.role, code, shares: line.shares, price: line.price, valueUsd: usable ? line.valueUsd : null, plan: line.plan10b5 });
+    trades.push({ date, filed: filing.filingDate, owner: who.owner, more: who.more, role: who.role, code, shares: line.shares, price: line.price, valueUsd: usable ? line.valueUsd : null, plan: line.plan10b5, ownerCik: who.ownerCik });
   }
   if (!version) return null;
   const newestFirst = (a: DeskCompanyInsiders["trades"][number], b: DeskCompanyInsiders["trades"][number]) => b.date.localeCompare(a.date) || b.filed.localeCompare(a.filed) || (b.valueUsd ?? 0) - (a.valueUsd ?? 0);

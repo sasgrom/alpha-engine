@@ -345,8 +345,8 @@ const INSIDER_MARKET = {
 const COMPANY_INSIDERS = {
   schemaVersion: 2, cik: 320193, ticker: "AAPL", version: "i1.1.20261116", asOf: "2026-11-13", builtAt: "2026-11-22T00:00:00.000Z",
   trades: [
-    { date: "2026-10-01", filed: "2026-10-03", owner: "COOK TIMOTHY D", more: 0, role: "Chief Executive Officer", code: "S", shares: 100_000, price: 250, valueUsd: 25_000_000, plan: true },
-    { date: "2026-10-01", filed: "2026-10-03", owner: "COOK TIMOTHY D", more: 0, role: "Chief Executive Officer", code: "F", shares: 50_000, price: 250, valueUsd: 12_500_000, plan: false },
+    { date: "2026-10-01", filed: "2026-10-03", owner: "COOK TIMOTHY D", more: 0, role: "Chief Executive Officer", code: "S", shares: 100_000, price: 250, valueUsd: 25_000_000, plan: true, ownerCik: 1214156 },
+    { date: "2026-10-01", filed: "2026-10-03", owner: "COOK TIMOTHY D", more: 0, role: "Chief Executive Officer", code: "F", shares: 50_000, price: 250, valueUsd: 12_500_000, plan: false, ownerCik: 1214156 },
     { date: "2026-08-10", filed: "2026-08-12", owner: "LEVINSON ARTHUR D", more: 1, role: "Director", code: "P", shares: 2_000, price: 230, valueUsd: 460_000, plan: false },
     { date: "2026-05-04", filed: "2026-05-05", owner: "SEQUOIA CAPITAL FUND", more: 0, role: "10% owner", code: "S", shares: 10_000, price: 900, valueUsd: null, plan: false },
     ...Array.from({ length: 9 }, (_, index) => ({ date: `2026-03-${String(20 - index).padStart(2, "0")}`, filed: "2026-03-21", owner: "MAESTRI LUCA", more: 0, role: "Chief Financial Officer", code: "A", shares: 1_000 + index, price: null, valueUsd: null, plan: false })),
@@ -360,6 +360,17 @@ const COMPANY_INSIDERS = {
     { quarter: "2026-12-31", bought: 0, sold: 25_000_000, buyers: 0, sellers: 1 },
   ],
   year: { bought: 460_000, sold: 34_000_000, buyers: 1, sellers: 2, soldUnderPlan: 25_000_000 },
+};
+
+/** Tim Cook's record: Apple's CEO and a director elsewhere (a Form 3 without trades). */
+const INSIDER_PERSON = {
+  schemaVersion: 2, ownerCik: 1214156, name: "COOK TIMOTHY D", names: ["COOK TIM"], version: "i1.1.20261116", since: "2020-11-22", asOf: "2026-11-13", builtAt: "2026-11-22T00:00:00.000Z",
+  companies: [
+    { cik: 320193, ticker: "AAPL", roles: ["Chief Executive Officer"], first: "2020-11-25", last: "2026-10-03", trades: 2, bought: 0, sold: 25_000_000 },
+    { cik: 320187, ticker: "NKE", roles: ["Director"], first: "2021-01-04", last: "2021-01-04", trades: 0, bought: 0, sold: 0 },
+  ],
+  trades: COMPANY_INSIDERS.trades.slice(0, 2).map((trade) => ({ ...trade, cik: 320193, ticker: "AAPL" })),
+  tradeCount: 2, marketCount: 1,
 };
 
 const NEWS_STORY = (id: string, over: Record<string, unknown> = {}) => ({
@@ -469,6 +480,7 @@ function answer(procedure: string, role: string, input?: unknown): unknown {
       return cik === 1045810 ? { ...COMPANY_EARNINGS_MOVES, cik, ticker: "NVDA", summary: { reports: 0, above: 0, medianRatio: null }, moves: [], upcoming: EARNINGS_MOVES.upcoming[0] } : null;
     }
     case "desk.companyInsiders": return DESK_DATA.empty || DESK_DATA.noStatements ? null : COMPANY_INSIDERS;
+    case "desk.insiderPerson": return (input as { ownerCik?: number } | undefined)?.ownerCik === 1214156 ? INSIDER_PERSON : null;
     case "desk.companyOutlook": return owner ? COMPANY_OUTLOOK : null;
     case "desk.outlookCompanies": return owner ? [COMPANY_OUTLOOK.cik] : [];
     case "desk.candidatesSummary": return owner && !DESK_DATA.empty ? CANDIDATES_SUMMARY : null;

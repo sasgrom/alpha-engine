@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router";
 import { trpc } from "@/providers/trpc";
 import type { DeskCompanyInsiders, DeskInsiderQuarter } from "@contracts/desk-company";
 import { PeriodBars } from "../../charts/PeriodBars";
@@ -6,7 +7,7 @@ import { Card, Segmented, Shimmer } from "../../components";
 import { useDesk } from "../../context";
 import { fmtCap, fmtCompact, fmtDate, fmtPct, personName } from "../../format";
 
-const CODES: Record<string, string> = {
+export const CODES: Record<string, string> = {
   P: "Purchase",
   S: "Sale",
   A: "Grant or award",
@@ -19,10 +20,13 @@ const CODES: Record<string, string> = {
   J: "Other",
 };
 const SHOWN = 10;
-type Shown = "all" | "market";
-const isMarket = (code: string) => code === "P" || code === "S";
+export type Shown = "all" | "market";
+export const isMarket = (code: string) => code === "P" || code === "S";
 
-const dollars = (value: number) => `${value < 0 ? "−" : ""}$${fmtCompact(Math.abs(value))}`;
+/** A person's insider record across the companies of the desk. */
+export const insiderPath = (ownerCik: number) => `/desk/insider/${ownerCik}`;
+
+export const dollars = (value: number) => `${value < 0 ? "−" : ""}$${fmtCompact(Math.abs(value))}`;
 const people = (count: number) => `${count} insider${count === 1 ? "" : "s"}`;
 
 /** "In the 12 months to Nov 13, 2026: 1 insider bought $95.0K on the open market; 3 insiders sold $12.3M, 80% of it under 10b5-1 plans." */
@@ -96,7 +100,7 @@ export function CompanyInsiders({ cik }: { cik: number }) {
                     <tr key={`${trade.date}|${trade.filed}|${trade.owner}|${trade.code}|${index}`} style={{ cursor: "default" }}>
                       <td title={`Reported ${fmtDate(trade.filed, "medium")}`}>{fmtDate(trade.date, "medium")}</td>
                       <td style={{ maxWidth: 230, overflow: "hidden", textOverflow: "ellipsis" }}>
-                        {personName(trade.owner)}
+                        {trade.ownerCik ? <Link className="desk-link" to={insiderPath(trade.ownerCik)}>{personName(trade.owner)}</Link> : personName(trade.owner)}
                         {trade.more > 0 && <span className="desk-muted"> and {trade.more} reporting with them</span>}
                         {trade.role && <span className="desk-muted"> · {trade.role}</span>}
                       </td>

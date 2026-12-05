@@ -2828,3 +2828,32 @@ estimates source I had made no recommendation. Design record: `docs/desk/COMPANY
     desk-snapshot ("Dependency schwab-daily-bars did not complete successfully").
   - The desk therefore stays on the 2026-12-03 closes. Not bypassed by hand.
 - Gates: check, 343 files / 2,075 tests, build, diff check.
+
+## 399. Claude: Costco's rows reverted; fund holdings by quarter; an insider's own record (2026-12-05)
+
+- **Costco revert (owner: "yes, run the Costco repair", 2026-12-05):**
+  - Run at 03:20Z with a backup at `D:/research/alpha-engine/prices/repairs/20261205-cost-rebase/`. Rows changed:
+    stooq 10,163, schwab-hist 5,030, schwab 13. The revert is recorded in `worker/.runs/price-adjustments.jsonl`.
+  - Check against the backup: all 15,206 rows equal the backup ÷ ratio, the worst relative difference
+    2.2e-16. Every volume equals the exact inverse, and the 8 rows from 2026-11-24 on are unchanged.
+  - Closes are back to the traded prices: 2026-11-20 is 1,102.15 and 2026-11-23 is 1,097.91.
+  - A manual `schwab-daily-bars` run is queued (the scheduler runs its parent fetches first). It waits behind
+    `desk-outlook-universe`, running since 02:33Z.
+- **Company page, "Fund holdings by quarter":** the 20 quarters of the 13F standard already in the holders file.
+  - Charts of the share of the stock held and of shares bought less sold.
+  - A table, newest first: funds holding of those read, share, value, new/exits, breadth, net shares, ten largest.
+  - The subtitle says the holder count depends on how many funds' reports were read; the share is the comparable
+    figure.
+- **An insider's own record (`/desk/insider/:cik`, the SEC's reporting-owner CIK):**
+  - `buildDeskInsiderPersons` (`worker/lib/desk-company.ts`) writes `insiders/persons/<cik>.json` in each desk
+    company folder. It follows the company files' rules (original reports, each trade once, no derivative lines)
+    and covers the six loaded years. A jointly filed line counts for every signer. The companies and roles come
+    from every report naming the person (a Form 3 alone counts). Files of people no longer in the window are
+    removed.
+  - `desk.insiderPerson` joins the S&P and Russell files (`readInsiderPerson`).
+  - Insider names on the company page and the Ownership page's purchases link to the record.
+  - First build at 04:00Z: 13,123 person records (79 MB); 425 people are insiders at three or more companies.
+    Example: Tim Cook, Apple's Executive Chair and CEO (46 trades, $626.8M sold) and a Nike director (9 trades,
+    $4.0M bought).
+  - Trade rows now carry `ownerCik`; files built before carry none and show plain names.
+- Notes for the two items removed; manuals EN/RU updated. Gates: check, 343 files / 2,079 tests, build, diff check.
