@@ -15,6 +15,8 @@
  * - the engine-flow files (the prediction engine's working, decision by decision), for the owner only;
  * - the company outlook files (every thesis about a company's next report, with its reading and its test), for the
  *   owner only;
+ * - the release reading's candidates (reported figures r1 and guidance g2, beside g1.2 and the desk's adjusted EPS),
+ *   for the owner's review only;
  * - the home operations' health (scheduler, failed jobs, the evening market run, failed production pushes), for the
  *   owner only: the desk shows it as a banner, so a stopped collection is never silent.
  */
@@ -36,6 +38,7 @@ import { intradayForCompany, readIntradayMarketReport } from "../services/intrad
 import { readEngineFlowFile } from "../services/engine-flow-files";
 import { readFundFlowsFile } from "../services/fund-flows-files";
 import { deskOutlookCompanies, readDeskOutlook } from "../services/desk-outlook-files";
+import { readCandidatesCompany, readCandidatesSummary } from "../services/desk-candidates";
 
 const entity = z.object({ cik: z.number().int().positive() });
 
@@ -106,6 +109,9 @@ export const deskRouter = createRouter({
   // the company outlook (every thesis with its reading and its test at this company) is research in progress: the owner only
   companyOutlook: adminQuery.input(entity).query(({ input }) => readDeskOutlook(input.cik)),
   outlookCompanies: adminQuery.query(() => deskOutlookCompanies()),
+  // the release reading's candidates wait for the owner's review: the owner only
+  candidatesSummary: adminQuery.query(() => readCandidatesSummary()),
+  companyCandidates: adminQuery.input(entity).query(({ input }) => readCandidatesCompany(input.cik)),
   engineIndex: adminQuery.query(() => readEngineFlowFile<EngineFlowIndex>("index.json")),
   engineCompany: adminQuery.input(entity).query(({ input }) => readEngineFlowFile<EngineFlowCompany>(`company/${input.cik}.json`)),
   opsHealth: adminQuery.query(() => {

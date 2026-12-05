@@ -14,6 +14,7 @@ import { rememberTicker } from "../preferences";
 import { CompanyActions } from "./company/Actions";
 import { CompanyFilings } from "./company/Filings";
 import { CompanyGuidance } from "./company/Guidance";
+import { CompanyCandidates } from "./company/Candidates";
 import { CompanyHolders } from "./company/Holders";
 import { CompanyInsiders } from "./company/Insiders";
 import { CompanyNews } from "./company/News";
@@ -362,6 +363,7 @@ export default function CompanyPage() {
         <CompanyActions cik={cik} />
         <CompanyNews cik={cik} />
         <CompanyFilings cik={cik} />
+        <CompanyCandidates cik={cik} />
       </div>
 
       <DevNotes page="company" />

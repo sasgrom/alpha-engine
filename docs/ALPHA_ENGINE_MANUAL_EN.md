@@ -151,6 +151,7 @@ does not have yet, and what could be better with what we are short of.
 | Macro | `/desk/research/macro` | all | exposure evidence (rates, debt that reprices, the dollar) and scenarios for the 50 research companies; every figure is an upper bound |
 | Ownership | `/desk/research/ownership` | all | insider trades from the insider standard, institutional holdings, short interest |
 | Library | `/desk/research/library` | all | the volatility handbook and the factor definitions |
+| Candidates | `/desk/research/candidates` | owner | the release reading's candidates r1 and g2 beside what the desk uses (10-Q/10-K, adjusted EPS a8, guidance g1.2): totals, the reading's cost, one line per company; every company page ends with the same comparison release by release |
 | Flows | `/desk/flows` | all | the money map (13F holdings by company and sector, quarter by quarter from Q3 2020), the 3D hall of fund flows, people (leaders of the largest filers), how it trades (dollar volume against the usual day), net buying estimated from intraday bars, politicians (House and Senate reports), insiders, activists (Schedule 13D) |
 | Engine | `/desk/engine` | owner | version 1 of the engine traced step by step: build, validate, restart; sealed outcomes are withheld |
 | Watchlist | `/desk/watchlist` | all | one list per user, S&P 500 and research companies |
@@ -234,8 +235,13 @@ reported figures r1 and guidance g2, rebuilt on 2026-12-04 on the complete readi
   years to 2012 are weaker mostly because XBRL's first filings restate the comparatives). Adjusted EPS agrees with
   Alpha Vantage to the cent in 78.3% (85.8% from 2020).
 - **g2** (`guidance/candidates/20261204T111431Z/`): 434,408 rows in the guidance view; on the S&P it has 2.04 times
-  g1.2's core rows and 85% of g1.2's core rows by period and values.
-- Each folder's README has the checks and the hand reviews.
+  g1.2's core rows and 82% of g1.2's core rows when the rows are paired one to one by period and values (the
+  README's first count, 85%, let one row match twice).
+- Each folder's README has the checks and the hand reviews. Both candidates are on the desk for review: Research ›
+  Candidates and the last section of each company page (owner only; files `engine/release-read/desk/current.json`,
+  lab `src/engine/release_read/desk_candidates.py`).
+- Keeping both current would cost about $8 a year on the Batch API (about 1,970 S&P and 2,780 Russell earnings
+  filings a year at $0.0018 and $0.0016 a filing); 59 S&P releases came in after the run.
 
 Known limits worth remembering:
 

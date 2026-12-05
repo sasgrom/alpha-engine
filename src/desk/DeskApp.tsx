@@ -14,6 +14,7 @@ const CompanyOutlook = lazy(() => import("./pages/company/Outlook"));
 const Signals = lazy(() => import("./pages/research/Signals"));
 const Earnings = lazy(() => import("./pages/research/Earnings"));
 const Guidance = lazy(() => import("./pages/research/Guidance"));
+const Candidates = lazy(() => import("./pages/research/Candidates"));
 const Volatility = lazy(() => import("./pages/research/Volatility"));
 const Macro = lazy(() => import("./pages/research/Macro"));
 const Ownership = lazy(() => import("./pages/research/Ownership"));
@@ -49,6 +50,7 @@ export default function DeskApp() {
           <Route path="research" element={<Signals />} />
           <Route path="research/earnings" element={<Earnings />} />
           <Route path="research/guidance" element={<Guidance />} />
+          <Route path="research/candidates" element={<Candidates />} />
           <Route path="research/volatility" element={<Volatility />} />
           <Route path="research/macro" element={<Macro />} />
           <Route path="research/ownership" element={<Ownership />} />

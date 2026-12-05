@@ -45,6 +45,9 @@ describe("desk view for a member", () => {
     // guidance is the owner's and the reviewers' research: no card, and no request for it
     expect(desk.host.textContent).not.toContain("Guidance and what was reported");
     expect(desk.calls).not.toContain("desk.companyGuidance");
+    // the release reading's candidates wait for the owner's review: no section, and no request for them
+    expect(desk.host.textContent).not.toContain("Release reading: candidates for review");
+    expect(desk.calls).not.toContain("desk.companyCandidates");
   });
 
   it("sends a member who opens the guidance record to the Today page, without asking the server for it", async () => {

@@ -13,6 +13,8 @@ const TABS = [
   { label: "Ownership", path: "/desk/research/ownership" },
   { label: "Library", path: "/desk/research/library" },
 ];
+/** Builds waiting for the owner's decision: the owner's tab only. */
+const OWNER_TABS = [{ label: "Candidates", path: "/desk/research/candidates" }];
 
 const ICON: Record<EvidenceStatus, typeof FlaskConical> = {
   candidate: FlaskConical,
@@ -57,7 +59,7 @@ export function EvidenceNote({ family, children }: { family: string; children?: 
  * classic research pages) and the tab row.
  */
 export function ResearchFrame({ children }: { children: ReactNode }) {
-  const { isPresentation, audienceReady } = useDesk();
+  const { isPresentation, audienceReady, isAdmin } = useDesk();
   const location = useLocation();
   if (!audienceReady) return <div className="desk-shimmer" style={{ height: 320 }} aria-hidden="true" />;
   if (!isPresentation) return <Navigate to="/desk" replace />;
@@ -65,7 +67,7 @@ export function ResearchFrame({ children }: { children: ReactNode }) {
   return (
     <div>
       <nav className="desk-subnav" aria-label="Research tools">
-        {TABS.map((tab) => (
+        {[...TABS, ...(isAdmin ? OWNER_TABS : [])].map((tab) => (
           <Link key={tab.path} to={tab.path} aria-current={path === tab.path ? "page" : undefined}>
             {tab.label}
           </Link>

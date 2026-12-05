@@ -66,7 +66,8 @@ acting. Earlier editions (ALPHA-BAYES-MOE stages, iteration logs, sandbox report
 
 `/desk` Today · `markets` · `screener` · `news` · `company/:ticker` · `company/:ticker/outlook` (owner) · `research`
 (signal ledger, `src/desk/evidence.ts`) · `research/earnings` · `research/guidance` · `research/volatility` ·
-`research/macro` · `research/ownership` · `research/library` (+ `/volatility-handbook`, `/factors`) · `flows` ·
+`research/macro` · `research/ownership` · `research/library` (+ `/volatility-handbook`, `/factors`) ·
+`research/candidates` (owner; r1/g2 review, files `engine/release-read/desk/current.json`) · `flows` ·
 `engine` (owner) · `watchlist` · `operations` (owner) · `messages` · `security` · `admin` (owner; manuals). Page
 notes: `src/desk/devnotes-data.ts`. Manuals bundled by `npx tsx scripts/gen-manuals-content.mts` →
 `api/services/manuals-content.ts`.
@@ -85,7 +86,7 @@ notes: `src/desk/devnotes-data.ts`. Manuals bundled by `npx tsx scripts/gen-manu
 | Release calendar | p1, PINNED (never rerun; leave `worker/lib/edgar.ts` alone, new listing code in `edgar-listing.ts`) | `engine/events/filings-*.jsonl` | addendum nightly 02:50 |
 | Russell panel | `20261129T162438Z`, 1990..2026-11-27, TRC/TRO/close/volume/chain | `engine/r1000-panel/current.json` | Sun 06:30 |
 | S&P membership PIT | N-PORT (Vanguard 500) 2019-09..2026-06; fable1 test bed 2005-02..2026-11 with 113 former members | `engine/fable1/data/` | by hand |
-| Candidates (not loaded) | reported figures r1 `figures/20261204T111325Z` (rev 95.2%, EPS 97.7%, NI 96.2% confirmed) and guidance g2 `candidates/20261204T111431Z` (2.04× g1.2 core rows), both from the complete Haiku `full-1` (S&P 39,185/39,201, Russell 46,580/48,183, $144.63); owner review pending | `engine/release-read/`, `guidance/candidates/` | — |
+| Candidates (not loaded) | reported figures r1 `figures/20261204T111325Z` (rev 95.2%, EPS 97.7%, NI 96.2% confirmed) and guidance g2 `candidates/20261204T111431Z` (2.04× g1.2 core rows; holds 82% of g1.2's one to one), both from the complete Haiku `full-1` (S&P 39,185/39,201, Russell 46,580/48,183, $144.63; ~$8/yr to keep current); on the desk at `research/candidates`; owner review pending | `engine/release-read/`, `guidance/candidates/` | — |
 
 All paths above are under `D:\research\alpha-engine\`. Sources: SEC EDGAR (filings, companyfacts, Forms 3/4/5, 13F,
 13D, N-PORT, FSDS 2009q1–2026q3), Schwab market data, Tiingo dump, Stooq, Yahoo (actions, splits, sectors,

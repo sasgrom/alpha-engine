@@ -55,7 +55,9 @@ The desk company files read the fundamentals, guidance and insider pointers (`sc
 - **Candidates for the owner's review, rebuilt 2026-12-04 on the complete reading (section 394); nothing loads
   them yet:**
   - reported figures r1, `D:/research/alpha-engine/engine/release-read/figures/20261204T111325Z/README.md`;
-  - guidance g2, `D:/research/alpha-engine/guidance/candidates/20261204T111431Z/README.md`.
+  - guidance g2, `D:/research/alpha-engine/guidance/candidates/20261204T111431Z/README.md`;
+  - on the desk for review (section 395): Research › Candidates and the last section of each company page (owner
+    only), from `D:/research/alpha-engine/engine/release-read/desk/current.json` (lab `desk_candidates.py`).
 
 **Open limitations**
 - **Russell fundamentals:**
@@ -2707,3 +2709,28 @@ estimates source I had made no recommendation. Design record: `docs/desk/COMPANY
 - Both folders have a README with the rules, checks and reviews; they supersede the 2026-12-01 builds, which stay.
 - **For the owner:** review the two READMEs. For g2 also: keep segment and other-scope rows in the view or not, and
   how the nightly refresh would read new releases (today the local model into g1.2).
+
+## 395. Claude: the r1 and g2 candidates on the desk for the owner's review (2026-12-05)
+
+- **Owner (2026-12-04):** "where can i see r1 and g2 to compare, give me whats the difference, whats the estimate for
+  haiku, how many do we have to score?" Nothing on the desk showed the candidates; built a review view.
+- **Lab** (`bc0de54`): `src/engine/release_read/desk_candidates.py`, read-only on r1 `filings.jsonl`, g2 and the
+  published g1.2 `statements.jsonl`, a8 `figures.jsonl` and the `full-1` queue/results. Writes
+  `D:/research/alpha-engine/engine/release-read/desk/<stamp>/` (1,372 company files, `summary.json`, `manifest.json`
+  with input hashes; 302 MB, 52 s) and the pointer `desk/current.json`; current build `20261205T001803Z`. Two
+  earlier builds of the same evening (a crash on year-sum references; a totals key collision) were removed.
+- **Main repo:** contract `contracts/desk-candidates.ts`; service `api/services/desk-candidates.ts` (reads D: in
+  place, pointer must stay inside its root, a missing build is null); owner-only procedures
+  `desk.candidatesSummary` and `desk.companyCandidates`; page `/desk/research/candidates` (owner tab "Candidates");
+  section "Release reading: candidates for review" at the end of each company page (r1 figures with 10-Q/parser/a8,
+  g2 rows paired with g1.2 per release). Tests: `src/desk/Candidates.test.tsx`, `api/services/desk-candidates.test.ts`,
+  member test extended.
+- **Figures on the page:**
+  - adjusted EPS r1 against the desk's a8 on 14,682 S&P quarters: 97.6% the same to the cent, 350 differ, 10,466 only
+    in r1, 410 only in a8;
+  - g2 against g1.2 paired one to one: g2 holds 81.9% of g1.2's 64,551 core rows (the README's 85.3% let one row
+    match twice; README corrected), g1.2 holds 58.1% of g2's 131,608;
+  - reading cost $0.00181 (S&P) and $0.00155 (Russell) a filing; about 1,967 + 2,776 earnings filings a year =
+    about $7.87 a year on the Batch API; 59 S&P releases since the run (Oct–Dec 2026); 1,619 filings without exhibit
+    text (mostly 2005–2009).
+- Manuals (EN, RU, LLM context) carry the route and the corrected share.
