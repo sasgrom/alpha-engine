@@ -2823,4 +2823,8 @@ estimates source I had made no recommendation. Design record: `docs/desk/COMPANY
   - Until it is reverted, every `schwab-daily-bars` run fails on Costco's 13 November closes, and the evening
     desk snapshot waits. The other series are stored normally. This lasts until Schwab's month window passes
     2026-11-23, around 2026-12-23.
+  - Confirmed at 02:19Z, after the scheduler restart (113 jobs). A manual desk-snapshot request first ran
+    `schwab-daily-bars` with the fixed code: no basis change, 13 close conflicts, exit 1. The scheduler then refused
+    desk-snapshot ("Dependency schwab-daily-bars did not complete successfully").
+  - The desk therefore stays on the 2026-12-03 closes. Not bypassed by hand.
 - Gates: check, 343 files / 2,075 tests, build, diff check.
