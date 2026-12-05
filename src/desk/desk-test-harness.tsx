@@ -174,7 +174,9 @@ export const SOURCES = [
   { id: "filings", label: "SEC filings (10-K, 10-Q, 8-K)", newest: "2026-11-23", what: "newest filing on the desk", arrives: "nightly 02:00, then the desk files", maxAgeDays: 4, run: { status: "done", endedAt: "2026-11-24T10:06:42.000Z", error: null }, detail: null, ageDays: 1, state: "current" },
 ];
 
-export const DESK_DATA = { empty: false, unread: 0, noStatements: false };
+export const DESK_DATA = { empty: false, unread: 0, noStatements: false, russellFollowed: false };
+/** Russell 1000 companies outside the S&P 500 (snapshot "others") when DESK_DATA.russellFollowed is set; LAMR is followed. */
+const RUSSELL_OTHERS = [{ ...row("LAMR", "Lamar Advertising", 1090425, 1.2e10, -0.004), sector: "Real Estate" }, { ...row("FHN", "First Horizon", 36966, 1.1e10, 0.002), sector: "Financials" }];
 /** Procedures that answer with an error until removed, as the server would: { "auth.login": { code: "UNAUTHORIZED", httpStatus: 401, message: "..." } }. */
 export const FAILURES: Record<string, { code: string; httpStatus: number; message: string }> = {};
 /** The local worker console as the server reports it: its switch, and the scheduler's state and job switches. */
@@ -394,7 +396,7 @@ function answer(procedure: string, role: string, input?: unknown): unknown {
     case "auth.signupOpen": return { open: SIGNUP.open };
     case "auth.login": case "auth.signup": return { ok: true, role, name: "Ada Owner" };
     case "reviewer.status": return { isReviewer: false, ndaAccepted: false, ndaVersion: null, ndaTextHash: null, firstIpBound: false, tours: [] };
-    case "desk.snapshot": return SNAPSHOT;
+    case "desk.snapshot": return DESK_DATA.russellFollowed ? { ...SNAPSHOT, others: RUSSELL_OTHERS } : SNAPSHOT;
     case "desk.intraday": return DESK_DATA.empty ? null : INTRADAY_COMPANY;
     case "desk.intradayMarket": return DESK_DATA.empty ? null : INTRADAY_MARKET;
     case "messages.unreadCount": return { count: DESK_DATA.unread };
@@ -403,7 +405,9 @@ function answer(procedure: string, role: string, input?: unknown): unknown {
     case "messages.send": return { ok: true, id: 101 };
     case "messages.markRead": return { ok: true };
     case "activity.track": return { ok: true };
-    case "universe.list": return { rows: [{ cik: 320193, ticker: "AAPL", name: "Apple Inc." }], total: 1 };
+    case "universe.list": return DESK_DATA.russellFollowed
+      ? { rows: [{ cik: 320193, ticker: "AAPL", name: "Apple Inc." }, { cik: 1090425, ticker: "LAMR", name: "Lamar Advertising" }], total: 2 }
+      : { rows: [{ cik: 320193, ticker: "AAPL", name: "Apple Inc." }], total: 1 };
     case "dashboard.latestFilings": return [];
     case "dashboard.macro": return [{ seriesId: "DGS10", label: "10Y Treasury yield", unit: "pct", date: "2026-11-05", value: 4.12 }];
     case "dashboard.sectorFlowsDetailed": return { rows: [{ sector: "Information Technology", deltaUsd: 12e9, curUsd: 900e9, deltaShares: 1e6, curShares: 9e9, deltaWeightPp: 0.42 }], guard: null };

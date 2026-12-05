@@ -256,7 +256,7 @@ Cloud cannot spawn jobs. Every mutation requires the owner admin role and `LOCAL
 | Macro manifest and availability QA | scheduled | 55 5 * * * | Local fail-closed QA gate only. |
 | Company macro exposure evidence | scheduled | after research-series | Local static evidence only; no production write. |
 | Pilot SEC exposure evidence refresh | scheduled | 5 6 * * * | Local static evidence only; no production write. |
-| Availability-anchored macro scenarios | scheduled | after macro-manifest-qa + company-exposure-evidence + pilot-exposure-evidence | Local Scenario Lab only; no production write. |
+| Availability-anchored macro scenarios | scheduled | after macro-manifest-qa + company-exposure-evidence + pilot-exposure-evidence + macro-transmission-atlas | Local Scenario Lab only; no production write. |
 | Historical macro shock calibration | scheduled | after macro-manifest-qa | Local Scenario Lab only; no production write. |
 | OFAC first-release macro event study | scheduled | after macro-manifest-qa | Local research artifact only; no production write or probability promotion. |
 | Macro Transmission Atlas | scheduled | after macro-event-study + research-series | Local research artifact only; no production write or probability promotion. |
@@ -1352,9 +1352,9 @@ npx tsx scripts/build-pilot-exposure-evidence.mts
 - **ID:** `macro-scenarios`
 - **Mode:** scheduled; **enabled by default:** yes
 - **Cron:** none
-- **Dependencies:** `macro-manifest-qa`, `company-exposure-evidence`, `pilot-exposure-evidence`
-- **Purpose:** Recompute rate, oil, USD and credit scenarios after QA and current SEC exposure evidence.
-- **Input:** Normalized FRED baselines, pilot evidence and company exposures.
+- **Dependencies:** `macro-manifest-qa`, `company-exposure-evidence`, `pilot-exposure-evidence`, `macro-transmission-atlas`
+- **Purpose:** Recompute rate, oil, USD and credit scenarios after QA, current SEC exposure evidence and the day's Macro Transmission Atlas (the scenarios read its measured responses).
+- **Input:** Normalized FRED baselines, pilot evidence, company exposures and the Macro Transmission Atlas.
 - **Output:** macro-scenarios.json and .md with formulas, provenance and computability status.
 - **Destination:** Local Scenario Lab only; no production write.
 - **Requirements:** driveD, review

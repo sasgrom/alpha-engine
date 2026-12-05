@@ -2734,3 +2734,25 @@ estimates source I had made no recommendation. Design record: `docs/desk/COMPANY
     about $7.87 a year on the Batch API; 59 S&P releases since the run (Oct–Dec 2026); 1,619 filings without exhibit
     text (mostly 2005–2009).
 - Manuals (EN, RU, LLM context) carry the route and the corrected share.
+
+## 396. Claude: the page notes brought up to date; Russell on the watchlist; the daily macro CRITICAL fixed (2026-12-05)
+
+- **Owner (2026-12-04):** "whats the report on the ui and our todo on each page" and, for idle time, full autonomy on
+  the notes that pay. Triage of the 150 notes sent; this entry is the first pass.
+- **Russell 1000 on the watchlist:** the watchlist read only the S&P part of the snapshot, so a followed Russell
+  company showed as "outside the covered companies" with no price, and the follow box did not offer it.
+  `Watchlist.tsx` now uses `allCompanies(snapshot)`. "Latest filings" (Today) read only the S&P file:
+  `readLatestFilings()` (`api/services/desk-company-files.ts`) now joins both folders' `filings-latest.json`
+  (deduplicated by CIK and accession, newest first). Tests: `src/desk/WatchlistRussell.test.tsx` (own file: the
+  module-level query client keeps list data across mounts of one file) and a service test.
+- **Operations CRITICAL most of the day:** `macro-scenario-lineage` failed every day with "Derived inputs changed:
+  report:macro-transmission-atlas". The scenarios read the atlas, but the job did not wait for it: it ran at
+  14:48Z, the atlas at 15:01Z. `macro-scenarios` now depends on `macro-transmission-atlas` (no cycle; the atlas's
+  ancestors are facts-fetch-daily, macro-event-study, macro-manifest-qa, research-series). `docs/OPERATIONS.md`
+  regenerated. Scenarios rebuilt by hand at 01:32Z; the daily report shows 0 errors. The scheduler needs a restart
+  to load the new parent list (done when idle, below).
+- **Notes** (`src/desk/devnotes-data.ts`): out-of-scale figures 24 at ten S&P companies and 97 at 23 Russell
+  companies (build logs of 12-04; McDonald's no longer among them); Russell pages have no guidance, splits and
+  dividends or holders yet; the task names K08, K09, K10, K24 replaced by what is actually short; the owner-only
+  report note removed (`contracts/report-files.ts` already marks them owner); the CRITICAL note removed.
+- Gates: check, 341 files / 2,062 tests, build, diff check.

@@ -1,5 +1,6 @@
 /**
- * The viewer's watchlist, managed in place: follow an index company from the search box, unfollow from the row.
+ * The viewer's watchlist, managed in place: follow an S&P 500 or Russell 1000 company from the search box, unfollow
+ * from the row.
  * Membership is the per-user universe of the classic view (the same rows), so both views always agree.
  */
 import { useMemo, useState } from "react";
@@ -8,7 +9,7 @@ import { Sparkline } from "../charts/Sparkline";
 import { IntradaySpark } from "../charts/IntradayChart";
 import { Card, CompanyLink, Delta, Notice, Shimmer } from "../components";
 import { useDocumentTitle } from "../context";
-import { nextReportDate, searchCompanies, useDeskSnapshot, useWatchlist } from "../data";
+import { allCompanies, nextReportDate, searchCompanies, useDeskSnapshot, useWatchlist } from "../data";
 import { DevNotes } from "../DevNotes";
 import { fmtCap, fmtClock, fmtDate, fmtPrice } from "../format";
 import { useDeskIntradayMarket } from "../intraday";
@@ -20,8 +21,9 @@ export default function Watchlist() {
   const intraday = useDeskIntradayMarket();
   const [query, setQuery] = useState("");
   const data = snapshot.data;
-  const byCik = useMemo(() => new Map((data?.companies ?? []).map((company) => [company.cik, company])), [data]);
-  const suggestions = useMemo(() => (data ? searchCompanies(data.companies, query, 6).filter((company) => !watch.ciks.has(company.cik)) : []), [data, query, watch.ciks]);
+  // the S&P 500 and research companies and the other Russell 1000 companies: all have a page and can be followed
+  const byCik = useMemo(() => new Map(allCompanies(data).map((company) => [company.cik, company])), [data]);
+  const suggestions = useMemo(() => (data ? searchCompanies(allCompanies(data), query, 6).filter((company) => !watch.ciks.has(company.cik)) : []), [data, query, watch.ciks]);
 
   if (snapshot.isLoading || watch.isLoading) return <Shimmer height={420} />;
   if (snapshot.error) return <Notice title="The market snapshot could not be loaded">{snapshot.error.message}</Notice>;

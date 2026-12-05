@@ -5,7 +5,7 @@
  */
 import { existsSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
-import { DESK_COMPANY_SCHEMA_VERSION } from "@contracts/desk-company";
+import { DESK_COMPANY_SCHEMA_VERSION, type DeskLatestFilings } from "@contracts/desk-company";
 
 const MAX_CACHED = 60;
 const cache = new Map<string, { mtimeMs: number; size: number; value: unknown }>();
@@ -54,6 +54,20 @@ export interface WatchlistFiling {
   accessionNo: string;
   acceptedEt: string | null;
   earnings: boolean;
+}
+
+/**
+ * The latest-filings files of the main and the Russell folders as one feed, newest first: a followed Russell company
+ * (in the registry since 2026-11-30) has its filings in the Russell folder only. Null when neither file exists.
+ */
+export function readLatestFilings(root: string = deskCompanyRoot(), russellRoot: string = deskCompanyRussellRoot()): DeskLatestFilings | null {
+  const files = [readDeskCompanyFile<DeskLatestFilings>("filings-latest.json", root), readDeskCompanyFile<DeskLatestFilings>("filings-latest.json", russellRoot)].filter((file): file is DeskLatestFilings => file !== null);
+  if (!files.length) return null;
+  const seen = new Set<string>();
+  const filings = files.flatMap((file) => file.filings)
+    .filter((filing) => !seen.has(`${filing.cik}|${filing.accession}`) && Boolean(seen.add(`${filing.cik}|${filing.accession}`)))
+    .sort((a, b) => (b.acceptedEt ?? b.filed).localeCompare(a.acceptedEt ?? a.filed));
+  return { ...files[0], asOf: files.map((file) => file.asOf).sort().at(-1)!, filings };
 }
 
 /**

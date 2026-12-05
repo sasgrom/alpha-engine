@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { DESK_COMPANY_SCHEMA_VERSION } from "@contracts/desk-company";
-import { latestWatchlistFilings, readDeskCompanyFile } from "./desk-company-files";
+import { latestWatchlistFilings, readDeskCompanyFile, readLatestFilings } from "./desk-company-files";
 
 const file = {
   filings: [
@@ -44,5 +44,25 @@ describe("the company files of the Russell companies outside the S&P 500", () =>
     expect(readDeskCompanyFile<{ schemaVersion: number; from: string }>("statements/2.json")?.from).toBe("russell");
     expect(readDeskCompanyFile("statements/3.json")).toBeNull();
     expect(readDeskCompanyFile("screen.json")).toBeNull();
+  });
+
+  it("joins the latest filings of both folders into one feed, newest first, so a followed Russell company has its own", () => {
+    const cwd = mkdtempSync(path.join(tmpdir(), "desk-company-"));
+    vi.spyOn(process, "cwd").mockReturnValue(cwd);
+    const main = path.join(cwd, "worker/.runs/desk-company"), russell = path.join(cwd, "worker/.runs/desk-company-r1000");
+    expect(readLatestFilings()).toBeNull();
+    const head = { schemaVersion: DESK_COMPANY_SCHEMA_VERSION, days: 30, builtAt: "2026-12-04T00:00:00Z" };
+    write(path.join(main, "filings-latest.json"), { ...head, asOf: "2026-12-02", filings: [
+      { cik: 1, ticker: "ONE", accession: "0000000001-26-000002", form: "8-K", filed: "2026-12-02", acceptedEt: "2026-12-02T08:00:00", earnings: true },
+      { cik: 1, ticker: "ONE", accession: "0000000001-26-000001", form: "10-Q", filed: "2026-11-20", acceptedEt: null, earnings: false },
+    ] });
+    write(path.join(russell, "filings-latest.json"), { ...head, asOf: "2026-12-03", filings: [
+      { cik: 7, ticker: "LAMR", accession: "0000000007-26-000001", form: "8-K", filed: "2026-12-03", acceptedEt: "2026-12-03T16:10:00", earnings: true },
+      { cik: 7, ticker: "LAMR", accession: "0000000007-26-000000", form: "10-Q", filed: "2026-11-25", acceptedEt: "2026-11-25T09:00:00", earnings: false },
+    ] });
+    const feed = readLatestFilings();
+    expect(feed?.asOf).toBe("2026-12-03");
+    expect(feed?.filings.map((filing) => filing.ticker + " " + filing.filed)).toEqual(["LAMR 2026-12-03", "ONE 2026-12-02", "LAMR 2026-11-25", "ONE 2026-11-20"]);
+    expect(latestWatchlistFilings(feed, [7], 5).map((row) => row.accessionNo)).toEqual(["0000000007-26-000001", "0000000007-26-000000"]);
   });
 });

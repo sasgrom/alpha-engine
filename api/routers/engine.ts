@@ -1,11 +1,10 @@
 import { z } from "zod";
 import { and, eq, sql, count } from "drizzle-orm";
 import { TRPCError } from "@trpc/server";
-import type { DeskLatestFilings } from "@contracts/desk-company";
 import { createRouter, authedQuery, effectiveUserId } from "../middleware";
 import { getDb } from "../queries/connection";
 import { companies, userUniverse } from "@db/schema";
-import { latestWatchlistFilings, readDeskCompanyFile } from "../services/desk-company-files";
+import { latestWatchlistFilings, readLatestFilings } from "../services/desk-company-files";
 import { recordUniverseAction } from "../services/runner";
 import { companyInDb, invalidateScreenerCache } from "../services/membership";
 import { readDeskMacro } from "../services/desk-macro";
@@ -28,9 +27,10 @@ export const dashboardRouter = createRouter({
       .from(userUniverse)
       .where(and(eq(userUniverse.userId, effectiveUserId(ctx)), eq(userUniverse.active, true)));
     if (myCiks.length === 0) return [];
-    // The feed is read from the desk's own file (scripts/build-desk-company.mts: the release calendar and, after it,
-    // the nightly SEC cache). The app's filings table is not read: nothing has filled it since 2026-11-05.
-    return latestWatchlistFilings(readDeskCompanyFile<DeskLatestFilings>("filings-latest.json"), myCiks.map((row) => row.cik), input.limit);
+    // The feed is read from the desk's own files (scripts/build-desk-company.mts: the release calendar and, after it,
+    // the nightly SEC cache), the S&P folder's and the Russell folder's together. The app's filings table is not read:
+    // nothing has filled it since 2026-11-05.
+    return latestWatchlistFilings(readLatestFilings(), myCiks.map((row) => row.cik), input.limit);
   }),
 
   /** The newest published values of the card's FRED series, from the macro archive's own file (scripts/build-desk-macro.mts). */

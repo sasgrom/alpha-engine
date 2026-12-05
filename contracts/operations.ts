@@ -405,9 +405,9 @@ export const OPERATION_JOBS: OperationJob[] = [
     destination: "Local static evidence only; no production write.", requirements: ["network", "driveD", "review"], notes: "Missing geography and hedge evidence stays missing. Fresh SEC facts are collected locally only.",
   }),
   job({
-    id: "macro-scenarios", name: "Availability-anchored macro scenarios", group: "research", mode: "scheduled", cron: null, defaultEnabled: true, dependsOn: ["macro-manifest-qa", "company-exposure-evidence", "pilot-exposure-evidence"],
-    ...npx("scripts/build-macro-scenarios.mts"), purpose: "Recompute rate, oil, USD and credit scenarios after QA and current SEC exposure evidence.",
-    input: "Normalized FRED baselines, pilot evidence and company exposures.", output: "macro-scenarios.json and .md with formulas, provenance and computability status.",
+    id: "macro-scenarios", name: "Availability-anchored macro scenarios", group: "research", mode: "scheduled", cron: null, defaultEnabled: true, dependsOn: ["macro-manifest-qa", "company-exposure-evidence", "pilot-exposure-evidence", "macro-transmission-atlas"],
+    ...npx("scripts/build-macro-scenarios.mts"), purpose: "Recompute rate, oil, USD and credit scenarios after QA, current SEC exposure evidence and the day's Macro Transmission Atlas (the scenarios read its measured responses).",
+    input: "Normalized FRED baselines, pilot evidence, company exposures and the Macro Transmission Atlas.", output: "macro-scenarios.json and .md with formulas, provenance and computability status.",
     destination: "Local Scenario Lab only; no production write.", requirements: ["driveD", "review"], notes: "Upper bounds and gross exposure are not profit forecasts. Missing or stale evidence remains historical-only or not computable.",
   }),
   job({

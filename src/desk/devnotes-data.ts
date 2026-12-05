@@ -16,7 +16,7 @@ export const DEV_NOTES = {
       "Report dates: a date the company has announced comes from Yahoo's calendar (255 of 501 companies on 3 December 2026); the others are projected from each company's own calendar (same quarter last year + 52 weeks, else + 13 weeks) and carry a ~.",
       "Guidance changes and the engine's reading for companies that just reported.",
       "CPI inflation is shown for the newest month that has a year-earlier month: October 2025 was never published (the 2025 shutdown), so October 2026 has none and the card shows September.",
-      "“Latest filings” covers the watchlist's S&P 500 companies, from the desk's own SEC file (rebuilt nightly); a followed company outside the index has none.",
+      "“Latest filings” covers every followed company, S&P 500 and Russell 1000 alike, from the desk's own SEC files (both rebuilt nightly).",
       "News briefs (since 25 November 2026, owner and NDA reviewers only): written by the local model from headlines and feed summaries, not the articles; every number and name is checked against the cited stories, and a part that fails shows its headline. The model can still misread who said something (a Seeking Alpha contributor's “rating upgrade” read as analysts') or join two true items wrongly (Costco's special dividend and a $30 membership offer); the check cannot catch either.",
     ],
     better: [
@@ -89,7 +89,7 @@ export const DEV_NOTES = {
       "Market value, yield and beta from our own data: they are Schwab's. Share counts of companies with several share classes and the dividends after April 2024 have gaps in the standards.",
       "Per-share figures for about twenty companies (several share classes, a changed registrant): Schwab's stand in, shown grey.",
       "Saved screens and column choice.",
-      "Valuation that is right on past dates (task K08).",
+      "Valuation as it stood on past dates: the as-traded prices and the point-in-time fundamentals are in the research database, but nothing joins them for the screener yet.",
     ],
     better: [
       ["Sorting by measured signals", "signal readings beyond the 50 research companies"],
@@ -101,7 +101,8 @@ export const DEV_NOTES = {
       "Valuation, probability and sentiment panels: not carried from the old company page on purpose (the old factor engine never passed an out-of-sample test).",
       "Filings: 10-K, 10-Q and 8-K with their amendments: the release calendar to 12 November 2026, then the nightly SEC cache. Proxy statements, prospectuses and insider forms are not listed.",
       "The reader shows earnings releases only, as plain text (tables as rows of cells). Annual and quarterly reports open at the SEC.",
-      "Statements: 197 filed share counts and per-share figures of the last ten years are out of scale (a filing gave millions or thousands) and are named, not shown; their years have no per-share figure (McDonald's since 2023). The standard fundamentals could repair them.",
+      "Statements: 24 filed share counts and per-share figures of the last ten years at ten S&P 500 companies (Brown & Brown has six) and 97 at 23 Russell companies are out of scale (a filing gave millions or thousands) and are named, not shown; their years have no per-share figure. The standard fundamentals could repair them.",
+      "Russell companies outside the S&P 500 have statements, insiders and filings, but no guidance history, splits and dividends, or fund holders yet.",
       "Guidance: the reported adjusted figure is read from the releases' reconciliation tables for about half of the adjusted quarterly guidance (890 of 1,672 periods, 149 companies) and a quarter of the yearly guidance. Not read yet: Nvidia, Broadcom, Procter & Gamble, Oracle, Medtronic, Clorox, Equifax and others with table layouts the reader does not know.",
       "Guidance: some adjusted rows are GAAP figures the extraction labelled adjusted (Analog Devices' 0.97 for a quarter that came in at 1.85); they show as another measure.",
       "The engine's reading is on the Outlook view for the S&P 500 companies; the Russell companies outside the index have none.",
@@ -137,8 +138,8 @@ export const DEV_NOTES = {
       "The consensus is Yahoo's, looked up once a night since 2 December 2026 (S&P 500 only). A report shows its surprise when Yahoo's report date is within three days of ours (497 of 500 on 3 December), and readers without the agreement do not see it.",
     ],
     better: [
-      ["Each company's history of reactions and drifts, and season statistics by sector", "the K06 calendar loaded into the database (36,900 releases with their exhibits are on D:)"],
-      ["Reading every release on the day (figures, guidance)", "the local-model pass on new releases as a scheduled job"],
+      ["Each company's history of reactions and drifts, and season statistics by sector", "a build over the release calendar (36,900 releases with their exhibits on D:) and the daily prices, both in hand"],
+      ["Reported figures read from every release the night it comes out", "the owner's decision on the Claude Haiku reader (candidate r1, about $8 a year); guidance is already read nightly by the local reader"],
     ],
   },
   volatility: {
@@ -160,7 +161,7 @@ export const DEV_NOTES = {
       "Fixed against floating debt and hedges: every figure here is an upper bound.",
     ],
     better: [
-      ["Market sensitivity of each company to rates, oil and the dollar from returns", "task K10"],
+      ["The measured share reaction to rates, oil and the dollar for the whole index, not only the 46 companies the Macro Transmission Atlas covers", "an exposure history for every company: its fuel-cost and foreign-revenue parts come from 10-K/10-Q documents cached only for the research 50"],
       ["Macro tiles with trend and release calendar", "a history endpoint and the release dates of each series"],
     ],
   },
@@ -236,7 +237,7 @@ export const DEV_NOTES = {
   watchlist: {
     missing: [
       "More than one list, notes per company, and alerts.",
-      "Companies outside the index and the research list cannot be followed: adding one was dropped (it started the old ingest job, and the company had no desk page).",
+      "Only the S&P 500, the Russell 1000 and the research companies can be followed: adding any other company was dropped (it started the old ingest job, and the company had no desk page).",
     ],
     better: [
       ["Alerts on reports, insider purchases and large moves", "a notification channel: none exists"],
@@ -246,12 +247,10 @@ export const DEV_NOTES = {
   operations: {
     missing: [
       "History of runs: the scheduler keeps only the last run of each job, so durations and failures over time are not shown.",
-      "Owner-only reports: the daily operations, coverage and data-health reports still open for any reviewer who accepted the NDA (task K24).",
       "The registry check lives in the snapshot build, not in the daily report.",
     ],
     better: [
-      ["One health view per data source with freshness and coverage", "task K09 (data health), waiting for approval"],
-      ["A status that is not CRITICAL most of the day", "the macro lineage check compares run times, not content (task K24)"],
+      ["How many companies each source covers, beside its freshness on the Sources card", "time only"],
     ],
   },
   messages: {
