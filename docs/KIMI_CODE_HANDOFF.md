@@ -2915,3 +2915,41 @@ estimates source I had made no recommendation. Design record: `docs/desk/COMPANY
 - The scheduler restart that section 400 asked for was done at 05:10Z (one scheduler; both g3 jobs loaded).
 - Gates: check, 344 files / 2,086 tests, build, diff check. UI only: the build is current, no server restart needed
   beyond the next one.
+
+## 402. Claude: Flows rebuilt every night after new 13F reports; the Russell 1000 joins the money map (2026-12-05)
+
+- Page note "Daily rebuild after new reports arrive" done. Three registry jobs (118 in all; `docs/OPERATIONS.md`
+  regenerated): `fund-books-fetch` 21:30 PT daily (`scripts/fetch-13f-cache.mts --all-cached --since-days 400`),
+  then `fund-books` (`scripts/build-fund-books.mts`), then `fund-flows` (`scripts/build-fund-flows.mts`).
+- **Fetch:** every fund with a folder in `worker/cache/13f` (358, the books' list). New helper `listFilingsSince` in
+  `worker/lib/edgar-listing.ts` reads only the submissions pages that reach the start date (`edgar.ts` untouched;
+  1 new test). Owner's skip rule: two retries per fund or filing, `todo.jsonl`, one post pass; only the cache off D:,
+  an SEC 403 or no fund listed fail the job. Summary under `D:/research/alpha-engine/fund-books/fetch/<stamp>/`.
+  First run 2026-12-05 05:31Z: 358/358 funds, 1,452 filings since 2025-10-31, 13 new tables (all 13F-HR/A
+  amendments), 0 failed, 75 s.
+- **Books** (05:35Z, 104 s, code 054992dfd00a): 8,699 filings, 13 read. The books now match 1,037 of 1,204 companies
+  (was 500 of 502 on 2026-11-26): the `companies` table holds the Russell 1000 members since then. 2026-06-30:
+  349 funds, covered $47.49tn of $60.78tn filed.
+- **Flows**, three fixes found by checking the first build with the Russell members:
+  - sectors: the Russell members came in as "Other" (537 companies, the table has no sector for them). The builder
+    now takes names and sectors from the desk snapshot's `companies` and `others` (the sectors the Screener shows);
+    one company left in Other (ENLT, $1.1bn).
+  - a false "shares exchanged" factor: `shareBasisChange` (worker/lib/fund-flows.ts) took a scattered middle ratio
+    above 1.25 as a change of basis. SpaceX (listed 2026, float being released) got ÷1.781, so Alphabet (551.2M →
+    555.0M shares) read as −$64bn sold and Industrials as −$243bn. A scattered middle above 1 now counts only at a
+    clean split; consolidations below 0.8 and common ratios are unchanged. Across all quarters 95 such factors go
+    (acquirers that issued shares: ADI/Maxim, AMD/Xilinx, COF/Discover, OMC/IPG, SPGI/IHS; young listings); none
+    added. Q3 2026 now: bought $2.33T, sold $2.14T, Industrials +$21.8bn. 2 new tests.
+  - headquarters: `scripts/build-company-headquarters.mts` added 544 companies (0 failed) to
+    `research/engine/company-headquarters.json` (committed as data, separately). New companies later need that
+    script by hand (incremental); without it they simply have no state on the hall's map.
+  - Result: 24 flow quarters, 357 funds, 1,037 companies, 67 splits corrected, code a9a97c077840. The files written
+    before are kept at `D:/research/alpha-engine/fund-books/desk-flows-before-20261205/` (49 MB).
+- **How it trades** (`scripts/build-flow-trading.mts`) failed with the new list ("only 28 sessions with most companies
+  priced": the Russell members have Schwab bars in `prices` only since their fetch began). The session calendar now
+  comes from the companies with 200 bars or more (498), and the market and sector dollar sums count only companies
+  priced through the whole window (497), so the late starters do not raise recent weeks; ratios to normal were
+  already member-matched. Rebuilt: 1,037 company files, 53 weeks. Activists rebuilt too (642 stakes).
+- Screenshots (map, 3D library, reading view, trading layer) show no page errors; the hall lays out the larger shelf.
+- Gates: check, 344 files / 2,087 tests, build, diff check.
+- Next: restart the scheduler when idle so the three jobs load.

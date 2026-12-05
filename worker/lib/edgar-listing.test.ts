@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { detailedRowsFromBlock, fillFilingDetails } from "./edgar-listing";
+import { detailedRowsFromBlock, fillFilingDetails, pagesSince } from "./edgar-listing";
 
 const block = {
   accessionNumber: ["0000320193-26-000101", "0000320193-26-000102", "0000320193-26-000103", "0000320193-26-000104"],
@@ -49,5 +49,19 @@ describe("filing list with acceptance time and items", () => {
     // a stored null (the SEC gave none) is a stored answer too
     const none: { acceptedEt?: string | null; items?: string | null } = { acceptedEt: null, items: null };
     expect(fillFilingDetails(none, { acceptedEt: "2026-11-19T16:31:05", items: "2.02" })).toBe(false);
+  });
+});
+
+describe("archived submissions pages for a recent window", () => {
+  it("reads only the pages that reach the start date, and a page without dates", () => {
+    const files = [
+      { name: "CIK0000102909-submissions-001.json", filingFrom: "2024-02-01", filingTo: "2026-01-30" },
+      { name: "CIK0000102909-submissions-002.json", filingFrom: "2021-05-03", filingTo: "2024-01-31" },
+      { name: "CIK0000102909-submissions-003.json" },
+    ];
+    expect(pagesSince(files, "2025-10-31").map((file) => file.name)).toEqual(["CIK0000102909-submissions-001.json", "CIK0000102909-submissions-003.json"]);
+    expect(pagesSince(files, "2026-01-30").map((file) => file.name)).toEqual(["CIK0000102909-submissions-001.json", "CIK0000102909-submissions-003.json"]);
+    expect(pagesSince(files, "2026-01-31").map((file) => file.name)).toEqual(["CIK0000102909-submissions-003.json"]);
+    expect(pagesSince(undefined, "2025-10-31")).toEqual([]);
   });
 });

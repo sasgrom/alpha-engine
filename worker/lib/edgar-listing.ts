@@ -65,3 +65,31 @@ export function fillFilingDetails(entry: { acceptedEt?: string | null; items?: s
   if (entry.items === undefined && listed.items !== undefined) { entry.items = listed.items; changed = true; }
   return changed;
 }
+
+/** One archived page of a company's submissions, as listed in its `filings.files`. */
+export interface SubmissionsPage { name: string; filingFrom?: string; filingTo?: string }
+
+/**
+ * The archived pages that can hold a filing made on or after `since` (YYYY-MM-DD). The SEC lists each page with the
+ * first and last filing date it holds; a page without those dates is read, so nothing is missed.
+ */
+export function pagesSince(files: SubmissionsPage[] | undefined, since: string): SubmissionsPage[] {
+  return (files ?? []).filter((file) => !file.filingTo || file.filingTo >= since);
+}
+
+/**
+ * A company's filings made on or after `since`: the recent block, plus only the archived pages that reach that date
+ * (a busy filer's history runs to dozens of pages, which a look at the latest quarters does not need). The caller
+ * still filters by date; the list may hold older filings from the recent block.
+ */
+export async function listFilingsSince(cik: number, forms: Set<string>, since: string): Promise<DetailedEdgarFiling[]> {
+  const padded = String(cik).padStart(10, "0");
+  const submissions = await (await secGet(`${SEC_DATA_BASE}/submissions/CIK${padded}.json`)).json() as any;
+  const all = detailedRowsFromBlock(submissions?.filings?.recent, forms);
+  for (const file of pagesSince(submissions?.filings?.files, since)) {
+    const page = await (await secGet(`${SEC_DATA_BASE}/submissions/${file.name}`)).json() as any;
+    all.push(...detailedRowsFromBlock(page, forms));
+  }
+  const seen = new Set<string>();
+  return all.filter((row) => (seen.has(row.accessionNo) ? false : (seen.add(row.accessionNo), true)));
+}

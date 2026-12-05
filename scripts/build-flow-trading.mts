@@ -84,16 +84,18 @@ for (const row of rows as { cik: number; date: string; close: number | null; vol
   bars.set(Number(row.cik), byDate);
 }
 await client.end?.();
-// sessions: days on which most of the map's companies have a bar
+// sessions: days on which most of the map's companies with a long record have a bar (the Russell 1000 members outside
+// the S&P 500 have Schwab bars in this table only since their own fetch began; they count once their record is long)
+const longRecord = companies.filter((company) => (bars.get(company.cik)?.size ?? 0) >= 200);
 const perDate = new Map<string, number>();
-for (const company of companies) for (const date of bars.get(company.cik)?.keys() ?? []) perDate.set(date, (perDate.get(date) ?? 0) + 1);
-const sessions = [...perDate].filter(([, n]) => n >= companies.length * 0.6).map(([date]) => date).sort();
+for (const company of longRecord) for (const date of bars.get(company.cik)?.keys() ?? []) perDate.set(date, (perDate.get(date) ?? 0) + 1);
+const sessions = [...perDate].filter(([, n]) => n >= longRecord.length * 0.6).map(([date]) => date).sort();
 if (sessions.length < 60) throw new Error(`only ${sessions.length} sessions with most companies priced; the prices table looks incomplete`);
 const allWeeks = weeksOf(sessions);
 const weeks = allWeeks.slice(-WEEKS).filter((week) => week.index[0] >= 10);
 const dailyOf = (cik: number) => sessions.map((date) => bars.get(cik)?.get(date)?.usd ?? null);
 const daily = new Map(wanted.map((cik) => [cik, dailyOf(cik)]));
-log(`${rows.length.toLocaleString("en-US")} bars, ${sessions.length} sessions ${sessions[0]}..${sessions.at(-1)}, ${weeks.length} weeks`);
+log(`${rows.length.toLocaleString("en-US")} bars, ${sessions.length} sessions ${sessions[0]}..${sessions.at(-1)} (calendar from ${longRecord.length} of ${companies.length} companies with 200 bars or more), ${weeks.length} weeks`);
 
 // --- buy and sell from the saved intraday bars (worker/lib/buy-sell.ts) --------------------------------------------
 const tickerOf = new Map<number, string>(companies.map((company) => [company.cik, company.ticker]));
@@ -137,8 +139,13 @@ const companyRows: FlowTradingFile["companies"] = companies.map((company) => {
   if (buySell) row.push(weeks.map((week) => (own ? round(groupNet([own], week.index), 4) : null)));
   return row;
 });
-const marketDollars = weeks.map((_, w) => companyRows.reduce((sum, row) => sum + (row[1][w] ?? 0), 0));
-const marketCount = weeks.map((_, w) => companyRows.filter((row) => row[1][w] !== null).length);
+// The dollar sums of the market and the sectors count the companies priced through the whole window, so a company
+// whose bars begin inside it (a new listing, or a Russell 1000 member whose own fetch began recently) does not raise
+// the later weeks; its own row and the ratios to normal (same members on both sides) include it.
+const steady = new Set(companies.filter((company) => (daily.get(company.cik) ?? []).filter((value) => value !== null).length >= 0.9 * sessions.length).map((company) => company.cik));
+const steadyRows = companyRows.filter((row) => steady.has(row[0]));
+const marketDollars = weeks.map((_, w) => steadyRows.reduce((sum, row) => sum + (row[1][w] ?? 0), 0));
+const marketCount = weeks.map((_, w) => steadyRows.filter((row) => row[1][w] !== null).length);
 const allSplits = splitsOf(companies.map((company) => company.cik));
 const market = {
   dollars: marketDollars.map((value) => round(value)),
@@ -148,7 +155,7 @@ const market = {
 };
 const sectors: FlowTradingSector[] = overview.sectorNames.map((sector) => {
   const members = companies.filter((company) => company.sector === sector);
-  const dollars = weeks.map((_, w) => members.reduce((sum, company) => sum + (companyRows.find((row) => row[0] === company.cik)![1][w] ?? 0), 0));
+  const dollars = weeks.map((_, w) => members.filter((company) => steady.has(company.cik)).reduce((sum, company) => sum + (companyRows.find((row) => row[0] === company.cik)![1][w] ?? 0), 0));
   const memberSplits = splitsOf(members.map((company) => company.cik));
   return {
     sector,
@@ -239,7 +246,7 @@ for (const company of companies) {
   written++;
 }
 const etfWithData = etf.filter((entry) => entry.dollars.some((value) => value !== null && value !== 0)).length;
-log(`written trading.json (${companies.length} companies, ${weeks.length} weeks to ${weeks.at(-1)?.end}, ${etfWithData} funds with flows) and ${written} company files`);
+log(`written trading.json (${companies.length} companies, ${steady.size} priced through the window and summed into the market and sectors, ${weeks.length} weeks to ${weeks.at(-1)?.end}, ${etfWithData} funds with flows) and ${written} company files`);
 process.exit(0);
 
 function round(value: number | null, digits = 0): number | null {

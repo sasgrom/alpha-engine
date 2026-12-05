@@ -497,6 +497,24 @@ export const OPERATION_JOBS: OperationJob[] = [
     destination: "Local MySQL; production transfer is a separate reviewed manual job.", requirements: ["network", "mysql", "driveD"], notes: "Monday and Thursday checks are sufficient for a quarterly disclosure source with a long filing lag. No LLM is used.",
   }),
   job({
+    id: "fund-books-fetch", name: "Fund books: new 13F reports", group: "fundamentals", mode: "scheduled", cron: "30 21 * * *", defaultEnabled: true, dependsOn: [],
+    ...npx("scripts/fetch-13f-cache.mts", ["--all-cached", "--since-days", "400"]), purpose: "Cache the 13F reports and amendments the fund books' funds filed for the last four quarter ends.",
+    input: "SEC submissions (only the pages that reach the start date) and filing documents, for every fund with a folder in worker/cache/13f.", output: "worker/cache/13f/<fund CIK>/<accession>.xml and .primary.xml (on D:); summary.json and todo.jsonl under D:/research/alpha-engine/fund-books/fetch/<UTC stamp>.",
+    destination: "Local raw cache only; no database write and no production write.", requirements: ["network", "driveD"], notes: "A file already cached is never fetched again. A fund or filing that fails is tried twice more, listed in todo.jsonl and skipped, with one more pass after the main pass; only the cache off D:, an SEC refusal or no fund listed at all fail the job. About 360 SEC requests on a day without new reports.",
+  }),
+  job({
+    id: "fund-books", name: "Fund books: quarter-end books", group: "fundamentals", mode: "scheduled", cron: null, defaultEnabled: true, dependsOn: ["fund-books-fetch"],
+    ...npx("scripts/build-fund-books.mts"), purpose: "Rebuild the funds' quarter-end books from the cached 13F tables, so new reports reach the Flows pages.",
+    input: "worker/cache/13f (tables and cover pages) and, read-only, the database (cusip_map, companies, prices).", output: "D:/research/alpha-engine/fund-books: filings/<fund CIK>/<accession>.json, quarters/<quarter>.json, manifest.json.",
+    destination: "Local files on D:; no database write and no production write.", requirements: ["mysql", "driveD"], notes: "A filing whose reader version and source files are unchanged is reused, so a day without new reports takes about two minutes. A missing cache or output drive stops the run; finished filings are kept.",
+  }),
+  job({
+    id: "fund-flows", name: "Fund books: flows for the desk", group: "fundamentals", mode: "scheduled", cron: null, defaultEnabled: true, dependsOn: ["fund-books"],
+    ...npx("scripts/build-fund-flows.mts"), purpose: "Rebuild the desk's fund flows (Flows hall, money map, fund and company pages) from the fund books.",
+    input: "The fund books on D: (schema-checked against their manifest) and, read-only, the database (companies, prices, macro_points, fund names and tiers).", output: "worker/.runs/desk-flows/overview.json, fund/<cik>.json and company/<cik>.json, written atomically and read by the desk.",
+    destination: "Local files read by the desk; no database write and no production write.", requirements: ["mysql", "driveD"], notes: "Runs after every book rebuild, so what followed the money also moves with the latest prices. About two minutes.",
+  }),
+  job({
     id: "schwab-refresh-manual", name: "Schwab token keepalive", group: "maintenance", mode: "scheduled", cron: "0 2 */2 * *", defaultEnabled: true, dependsOn: [],
     ...npx("worker/schwab-refresh.mts"), purpose: "Rotate the access and refresh tokens every two days so the seven-day refresh-token window does not expire during normal unattended operation.",
     input: "Local refresh token and Schwab client credentials available in the scheduler process environment.", output: "Updated local token file and an AAPL HTTP smoke result; no token values in the UI.",

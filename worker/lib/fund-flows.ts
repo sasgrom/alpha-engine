@@ -136,14 +136,21 @@ export function commonRatio(ratios: number[], minimum = 20, band = 0.02, share =
  * In an ordinary quarter the middle holder's count hardly moves (index funds and long-term holders are most of
  * the list). So either most holders share one ratio away from 1, or the middle ratio itself is far from 1 while
  * the funds around it also traded (a spin-off with a share consolidation: every count halves, and many funds
- * adjust on top). A ratio within 1.5% of a clean split is that split.
+ * adjust on top; or a split). A ratio within 1.5% of a clean split is that split. A scattered middle above 1
+ * that is no split is buying, not a change of basis.
  */
 export function shareBasisChange(ratios: number[], minimum = 20): number | null {
   const usable = ratios.filter((ratio) => Number.isFinite(ratio) && ratio > 0);
   if (usable.length < minimum) return null;
   const common = commonRatio(usable, minimum);
   const middle = median(usable)!;
-  const ratio = common !== null && Math.abs(common - 1) > 0.03 ? common : middle < 0.8 || middle > 1.25 ? middle : null;
+  // A scattered middle far from 1 is a change of basis downwards (a consolidation: every count falls and funds trade on
+  // top) or at a clean split. Above 1 and no split, it is buying: a young listing whose float is being released, or a
+  // company that issued shares, whose index holders buy the new weight (SpaceX and Charter in the third quarter of 2026).
+  let ratio: number | null = null;
+  if (common !== null && Math.abs(common - 1) > 0.03) ratio = common;
+  else if (middle < 0.8) ratio = middle;
+  else if (middle > 1.25 && snapSplit(middle, 0.015) !== 1) ratio = middle;
   if (ratio === null) return null;
   const clean = snapSplit(ratio, 0.015);
   return clean !== 1 ? clean : ratio;

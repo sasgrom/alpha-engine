@@ -152,7 +152,7 @@ does not have yet, and what could be better with what we are short of.
 | Ownership | `/desk/research/ownership` | all | insider trades from the insider standard, institutional holdings, short interest |
 | Library | `/desk/research/library` | all | the volatility handbook and the factor definitions |
 | Release reading | `/desk/research/release-reading` | owner | every earnings release's figures against the 10-Q/10-K (and the merged figures f1), guidance g3 by the reader that found each row, the reading's cost, one line per company; every company page ends with the same view release by release |
-| Flows | `/desk/flows` | all | the money map (13F holdings by company and sector, quarter by quarter from Q3 2020), the 3D hall of fund flows, people (leaders of the largest filers), how it trades (dollar volume against the usual day), net buying estimated from intraday bars, politicians (House and Senate reports), insiders, activists (Schedule 13D) |
+| Flows | `/desk/flows` | all | the money map (13F holdings by company and sector, quarter by quarter from Q3 2020; the S&P 500 and the other Russell 1000 members the funds hold; rebuilt nightly after new reports), the 3D hall of fund flows, people (leaders of the largest filers), how it trades (dollar volume against the usual day), net buying estimated from intraday bars, politicians (House and Senate reports), insiders, activists (Schedule 13D) |
 | Engine | `/desk/engine` | owner | version 1 of the engine traced step by step: build, validate, restart; sealed outcomes are withheld |
 | Watchlist | `/desk/watchlist` | all | one list per user, S&P 500 and research companies |
 | Operations | `/desk/operations` | owner | scheduler state, every job's last run and log, the queue, health banner, security events, the daily reports |
@@ -222,7 +222,8 @@ last runs early; only the owner can sign in again.
 | Insiders, S&P and Russell | i1.1: Forms 3/4/5 from 2006, owner groups, amendments, persons | `...\insiders\std\current.json`, `...\insiders\r1000\current.json`, `std_insider_*` | nightly (S&P Mon–Sat 03:35, Russell 04:00); database load Sunday 04:10 |
 | Guidance | g3: both readers of every earnings release joined, S&P 500 and Russell 1000 as one set (87,467 releases, 528,757 statements, 438,227 in the guidance view) | `...\guidance\g3\current.json` | nightly: submit 03:20, build 05:15 |
 | Reported figures | f1: per company-quarter, the release's figure and the 10-Q/10-K's, each with the day it became public (87,432 quarters, 1,380 companies) | `...\engine\release-read\figures-merged\current.json` | nightly with g3 |
-| 13F holdings | k16.5 tables; k16.6 (September 2026 quarter) as files, read by the desk | D:, `std_13f_*` | by hand |
+| 13F holdings | k16.5 tables; k16.6 (September 2026 quarter) as files, read by the company page | D:, `std_13f_*` | by hand |
+| Fund books (Flows) | the quarter-end books of the 358 tracked funds from their filed 13F tables, and the flows between quarters | `...\fund-books\`, `worker\.runs\desk-flows\` | nightly 21:30: new reports, books, flows |
 | Release calendar | p1: earnings releases with exact acceptance times, to 2026-11-12; pinned, never rerun | `D:\research\alpha-engine\engine\events\` | after it, the nightly SEC cache and the calendar addendum |
 | Russell 1000 price panel | current `20261129T162438Z`, 1990 to 2026-11-27, total-return closes | `...\engine\r1000-panel\current.json` | weekly, Sunday 06:30 |
 | S&P 500 membership as it was | from N-PORT holdings of the Vanguard 500 fund, 2019-09 to 2026-06; the fable1 test bed extends it to 2005 with former members | `...\engine\fable1\data\` | by hand |
@@ -298,6 +299,7 @@ Known limits worth remembering:
 | 16:35 | Schwab Russell prices |
 | 16:45 | Schwab research-50 fetch (chains) → snapshot → Feature Lab; then daily bars (after both fetches) → desk snapshot, "how it trades", UI rebuild |
 | 18:30 | S&P 500 outlook files |
+| 21:30 | new 13F reports of the tracked funds → fund books → fund flows (Flows pages) |
 | all day | news wires every 5 minutes, the model reads every 10, company feeds six times a day, ETF share counts and Stocktwits hourly |
 
 A session counts as complete at 16:00 Pacific. The market run should be done by 17:15; otherwise the health banner

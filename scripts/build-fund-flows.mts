@@ -4,8 +4,9 @@
  * split-corrected flows of the funds that filed both, the estimated sector rotation, what followed the money, and
  * a profile per fund and per company.
  *
- * Reads the books under --books (default D:/research/alpha-engine/fund-books) and, read-only, the database
- * (companies, prices, macro_points; fund names and tiers from fund_holdings). Writes
+ * Reads the books under --books (default D:/research/alpha-engine/fund-books), the desk snapshot
+ * (public/reports/desk-snapshot.json: the names and sectors the desk shows, S&P 500 and the other Russell 1000
+ * members) and, read-only, the database (companies, prices, macro_points; fund names and tiers from fund_holdings). Writes
  * worker/.runs/desk-flows/overview.json, fund/<cik>.json and company/<cik>.json atomically.
  *
  *   npx tsx scripts/build-fund-books.mts
@@ -90,7 +91,12 @@ const open = coverage.filter((row) => row.q > quarters.at(-1)!).at(-1) ?? null;
 // --- companies, prices, inflation ---------------------------------------------------------------------------------
 const directory = new Map<number, { ticker: string; name: string; sector: string }>();
 if (existsSync(SNAPSHOT)) {
-  for (const company of JSON.parse(readFileSync(SNAPSHOT, "utf8")).companies ?? []) directory.set(Number(company.cik), { ticker: company.ticker, name: company.name, sector: company.sector });
+  // the S&P 500 and the other Russell 1000 members, with the sectors the desk shows (GICS; for the Russell members the
+  // published Russell sector build, else the panel's SIC-mapped sector)
+  const snapshot = JSON.parse(readFileSync(SNAPSHOT, "utf8")) as { companies?: { cik: number; ticker: string; name: string; sector: string | null }[]; others?: { cik: number; ticker: string; name: string; sector: string | null }[] };
+  for (const company of [...(snapshot.companies ?? []), ...(snapshot.others ?? [])]) {
+    if (!directory.has(Number(company.cik))) directory.set(Number(company.cik), { ticker: company.ticker, name: company.name, sector: company.sector ?? "Other" });
+  }
 }
 for (const row of await select<{ cik: number; ticker: string; name: string | null; sector: string | null }>("SELECT cik, ticker, name, sector FROM companies")) {
   if (!directory.has(Number(row.cik))) directory.set(Number(row.cik), { ticker: row.ticker, name: cleanName(row.name ?? row.ticker), sector: row.sector ?? "Other" });

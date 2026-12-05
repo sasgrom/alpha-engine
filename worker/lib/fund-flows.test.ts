@@ -101,6 +101,13 @@ describe("what is not trading", () => {
     // heavy selling by many is still trading
     expect(shareBasisChange(Array.from({ length: 30 }, (_, index) => 0.7 + index * 0.012))).toBeNull();
     expect(shareBasisChange([0.5, 0.5])).toBeNull();
+    // a young listing whose float is being released: index funds and others add by very different amounts, the middle
+    // near 1.78 (SpaceX, third quarter of 2026); that is buying, not an exchange of shares
+    const released = [0.001, 0.4, 0.701, 0.9, 1.0, 1.0, 1.05, 1.118, 1.2, 1.333, 1.5, 1.7, 1.778, 1.781, 1.9, 2.125, 2.4, 2.756, 3.5, 4.666, 8, 12.372, 549.553];
+    expect(shareBasisChange(released)).toBeNull();
+    // a two-for-one split with many funds trading on top still reads as the split
+    const split = [0.9, 1.4, 1.6, 1.8, 1.9, 1.95, 1.98, 1.99, 2.0, 2.01, 2.01, 2.02, 2.05, 2.1, 2.2, 2.4, 2.6, 3, 3.5, 4, 6];
+    expect(shareBasisChange(split)).toBe(2);
   });
 
   it("tells a book moved at once from a book that was traded", () => {

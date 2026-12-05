@@ -185,7 +185,7 @@ export const DEV_NOTES = {
       "Successor links between filers: when a manager starts reporting under a new entity (BlackRock in 2024, Vanguard in 2026) the old and the new are two funds here, and the quarter of the change has no flows for them.",
       "Stock-funded mergers where the acquirer's holder list changes (many holders of the target become new holders of the acquirer) still read as purchases. Exchanges that leave the holder list unchanged are recognised and left out.",
       "Options: puts and calls are read from the reports and shown per fund, but not drawn in the hall or counted in any flow.",
-      "Securities outside the 496 covered companies (funds, bonds, foreign shares) are the entrance, marked Outside; the reports hold them, the hall does not show them.",
+      "Securities outside the covered companies (funds, bonds, foreign shares) are the entrance, marked Outside; the reports hold them, the hall does not show them. Covered since 2026-12-05: the S&P 500 and the other Russell 1000 members the funds hold (1,037 companies in the third quarter of 2026), with the sectors the desk shows.",
       "Filing dates: outcomes “once the filings were public” start at the 45-day deadline, not at each report's own date.",
       "Confidential holdings: 92 later additions to reports have no table in the cache, and Norges Bank's reports become public a year late.",
       "A phone layout for the hall; on a narrow screen the reading view is the usable one.",
@@ -195,7 +195,7 @@ export const DEV_NOTES = {
       "The map table places a company at today's headquarters (its SEC record keeps no history), so a company that moved, such as Tesla or Oracle to Texas, counts there in earlier quarters too; 23 companies headquartered abroad share one flag.",
       "Leaders: 92 of the largest filers have a leader from public sources (men and women as the sources name them); the other funds stand as wooden mannequins.",
       "How it trades (added 2026-11-28): dollar volume of the map's companies, week by week, against each company's usual day. Volume has no direction: a daily bar cannot split buying from selling (its estimate is the day's move restated); net buying comes from intraday bars (next note). Real money in and out shows only for ETFs, from their share counts: SPY and the sector funds since 2026-11-11, 51 funds since 2026-11-28; the session each count belongs to is still being measured. The 3D hall and the reading view do not have this layer.",
-      "Net buying (added 2026-11-28): an estimate from intraday bars, shown on the map (Trading shown as: Net buying), in the sector table and on the company page. Each bar's dollars count as buying when it closed above the bar before (tick rule). 1-minute bars from 2026-10-12, 5-minute bars from 2026-03-13; earlier weeks have none. Only the money map's companies, not the other Russell 1000 names. The tick rule leans with the day's price move (Spearman 0.34 on 1-minute bars, 0.50 on 5-minute bars), and the 5-minute reading is coarse: per stock-day it agrees with the 1-minute reading at 0.58 (same direction 71%, 18,296 stock-days; no 5-minute method tested did better than 0.63). Weeks before 2026-10-12 are that coarser reading. It is not trade-by-trade data.",
+      "Net buying (added 2026-11-28): an estimate from intraday bars, shown on the map (Trading shown as: Net buying), in the sector table and on the company page. Each bar's dollars count as buying when it closed above the bar before (tick rule). 1-minute bars from 2026-10-12, 5-minute bars from 2026-03-13; earlier weeks have none. The Russell 1000 members outside the S&P 500 joined the map on 2026-12-05: their intraday bars begin with the save of 2026-11-30 and their daily bars in the prices table only with their own fetch, so their weeks start late, and the market and sector dollar sums count only the companies priced through the whole year (496). The tick rule leans with the day's price move (Spearman 0.34 on 1-minute bars, 0.50 on 5-minute bars), and the 5-minute reading is coarse: per stock-day it agrees with the 1-minute reading at 0.58 (same direction 71%, 18,296 stock-days; no 5-minute method tested did better than 0.63). Weeks before 2026-10-12 are that coarser reading. It is not trade-by-trade data.",
     ],
     better: [
       ["A volume measure that predicts returns", "evidence: a first screen found none, no daily volume measure (own, peers', up-day share) ranked next-week or next-month returns of the Russell 1000, 2019-2026, beyond the known short-term reversal"],
@@ -206,7 +206,6 @@ export const DEV_NOTES = {
       ["Names on every ribbon and on the threads of a selected book or fund", "label room: the five or six widest ribbons are named, the rest only on hover"],
       ["Talking, typing and sitting people", "animation clips the free figures do not have (Mixamo or hand-made loops)"],
       ["History before the third quarter of 2020", "the older 13F reports, which were never downloaded"],
-      ["Daily rebuild after new reports arrive", "a scheduler entry for the two build scripts (they take about two minutes together)"],
     ],
   },
   library: {
