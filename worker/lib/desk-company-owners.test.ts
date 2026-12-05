@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildDeskCompanyHolders, buildDeskCompanyInsiders, buildDeskInsiderMarket, buildDeskInsiderPersons, type InsiderFilingDoc, type ThirteenFCompanyQuarter } from "./desk-company";
+import { buildDeskCompanyHolders, buildDeskCompanyInsiders, buildDeskInsiderMarket, buildDeskInsiderPersons, holdersShareNote, type InsiderFilingDoc, type ThirteenFCompanyQuarter } from "./desk-company";
 
 const quarter = (over: Partial<ThirteenFCompanyQuarter>): ThirteenFCompanyQuarter => ({
   cik: 5, period: "2026-06-30", knownAt: "2026-08-17", rowKind: "deadline", holders: 260, valueHeldUsd: 2.4e12, percentOfSharesOutstanding: 57.2, percentAbove100: false,
@@ -26,6 +26,23 @@ describe("desk company holders", () => {
     const out = buildDeskCompanyHolders({ cik: 5, ticker: "HOLD", builtAt: "", rows, quarters: 2 })!;
     expect(out.quarters.map((row) => [row.period, row.shareOfStock])).toEqual([["2026-03-31", null], ["2026-06-30", null]]);
     expect(buildDeskCompanyHolders({ cik: 5, ticker: "HOLD", builtAt: "", rows: [] })).toBeNull();
+    // without a limit every quarter of the standard is kept (its history reaches back to 2013)
+    expect(buildDeskCompanyHolders({ cik: 5, ticker: "HOLD", builtAt: "", rows: Array.from({ length: 30 }, (_, index) => quarter({ period: `${2019 + Math.floor(index / 4)}-${["03-31", "06-30", "09-30", "12-31"][index % 4]}` })) })!.quarters).toHaveLength(30);
+  });
+
+  it("says why a share of the stock is missing, from the standard's own evidence", () => {
+    const stale = { cik: 5, period: "2026-06-30", rowKind: "plus_10", quarterEnd: "2009-12-31", rawValue: 1_877_000_000 };
+    expect(holdersShareNote(quarter({}), undefined, 400)).toBeNull();
+    // a count of a quarter more than 400 days before (k16.10's rule), a count too small, none at all
+    expect(holdersShareNote(quarter({ percentOfSharesOutstanding: null }), stale, 400)).toBe("No share count filed within 400 days of the quarter: the latest known then is of the quarter to 2009-12-31 (often a company with several share classes that stopped filing a total).");
+    expect(holdersShareNote(quarter({ percentOfSharesOutstanding: null }), { ...stale, quarterEnd: "2026-03-31", rawValue: 3_412 }, 400)).toBe("The share count filed (3,412) is too small to be the company's total.");
+    expect(holdersShareNote(quarter({ percentOfSharesOutstanding: null }), undefined, 400)).toBe("No share count for the company in its standard fundamentals by then.");
+    // above 100%: issued shares, or a count narrower than the funds' shares
+    expect(holdersShareNote(quarter({ percentOfSharesOutstanding: 104.4, percentAbove100: true, percentReason: "The filing reports issued shares, including treasury shares, rather than shares outstanding" }), undefined, 400)).toBe("The funds' shares come to 104% of the count filed, which is of issued shares (treasury shares included).");
+    expect(holdersShareNote(quarter({ percentOfSharesOutstanding: 3455, percentAbove100: true }), undefined, 400)).toContain("come to 3,455% of the count filed: the count covers less than the funds' shares");
+    // the desk file carries the note beside the empty share
+    const out = buildDeskCompanyHolders({ cik: 5, ticker: "HOLD", builtAt: "", rows: [quarter({ rowKind: "plus_10", percentOfSharesOutstanding: null })], exclusions: new Map([["2026-06-30|plus_10", stale]]), maxAgeDays: 400 })!;
+    expect(out.quarters[0]).toMatchObject({ shareOfStock: null, shareNote: expect.stringContaining("quarter to 2009-12-31") });
   });
 });
 

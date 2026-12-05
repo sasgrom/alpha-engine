@@ -7,10 +7,14 @@
  * Which security is which company is decided by prices, not by a lookup: the price the filers report for a security
  * (value ÷ shares at a quarter end) over the company's split-adjusted close of that day is exactly 1 for the
  * company's stock, or the split factor since (4, 20, …). That ratio also puts every share count on today's split
- * basis. The stored CUSIP map only proposes candidates for securities with a short record. Another share class
- * with its own price is found by its steady price ratio to the company's main security.
+ * basis. The split-adjusted close is the standard prices' as-traded close on today's basis for a standard company
+ * (D:/research/alpha-engine/prices/std), Schwab's history for the others, and Yahoo's closes with its listed
+ * distributions undone for a company Schwab's history (spin-offs and special distributions taken out) leaves without
+ * a clean level (the newest Russell 1000 Yahoo actions run on D:). The stored CUSIP map only proposes
+ * candidates for securities with a short record. Another share class with its own price is found by its steady price
+ * ratio to the company's main security.
  *
- * Read-only on the cache and on the database (cusip_map, companies, prices). Writes under --out
+ * Read-only on the cache, the standard prices, the Yahoo actions and the database (cusip_map, companies, prices). Writes under --out
  * (default D:/research/alpha-engine/fund-books):
  *   filings/<fund CIK>/<accession>.json   one result per filing; reused while the reader version and the size and
  *                                          modification time of both source files are unchanged
@@ -27,8 +31,10 @@ import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from "n
 import path from "node:path";
 import { getDb } from "../api/queries/connection";
 import { FUND_BOOKS_SCHEMA_VERSION, type FundBookEntry, type FundBooksManifest, type FundBooksQuarter } from "../contracts/fund-books";
-import { findSuccessors, positionBasis, standardPriceHistory } from "../worker/lib/fund-books-matching";
+import type { YahooChartActions } from "../worker/lib/desk-company";
+import { findSuccessors, positionBasis, standardPriceHistory, yahooSplitOnlyCloses } from "../worker/lib/fund-books-matching";
 import { writeJsonAtomic } from "../worker/lib/json-file";
+import { newestYahooActions } from "../worker/lib/yahoo-r1000-actions";
 import {
   FILED_TABLE_VERSION,
   classShares,
@@ -341,6 +347,15 @@ for (const cik of companies.keys()) {
   const history = standardPriceHistory(readFileSync(file, "utf8"), periods);
   if (history) standardHistories.set(cik, history);
 }
+// the closes the price levels are tested against: a standard company's as-traded close on today's share basis (splits
+// only, as the filed prices are), Schwab's history for the others. Schwab also takes some spin-offs and special
+// dividends out of its history, which leaves no clean level (Corteva's closes before October 2026 stand at about a
+// sixth of the traded price).
+const levelCloses = new Map(priceOnly);
+for (const [cik, history] of standardHistories) {
+  const closes = history.map((row) => (row.close !== null && row.periodFactor ? row.close / row.periodFactor : null));
+  if (closes.some((close) => close !== null)) levelCloses.set(cik, closes);
+}
 const holdersOf = (id: number): number[] => periods.map((_, period) => implied.get(key(period, id))?.holders ?? 0);
 const fundHolders = new Map<number, Set<number>[]>();
 for (const filing of usable) {
@@ -374,7 +389,7 @@ const proposed = new Map<number, number>();
   }
 }
 
-type MatchHow = "price levels" | "map and price levels" | "map and price moves" | "map, company without price history" | "share class of the main security" | `successor of ${string}`;
+type MatchHow = "price levels" | "price levels on Yahoo's closes" | "map and price levels" | "map and price moves" | "map, company without price history" | "share class of the main security" | `successor of ${string}`;
 interface SecurityMatch {
   id: number;
   company: number;
@@ -395,29 +410,33 @@ const securityIds = new Set<number>();
 for (const id of implied.keys()) securityIds.add(id % 2 ** 22);
 const flat = (factor: number) => new Array<number>(periods.length).fill(factor);
 
+/** The company whose closes the security's filed prices fit at a clean split level over enough quarters, if any. */
+function levelMatch(id: number, prices: (number | null)[], mapped: number | undefined, closes: Map<number, (number | null)[]>, how: MatchHow): SecurityMatch | null {
+  let best: SecurityMatch | null = null;
+  let anchor = periods.length - 1;
+  while (anchor >= 0 && prices[anchor] === null) anchor--;
+  for (const [company, stock] of closes) {
+    // the latest quarter decides most candidates at once: the filed price is the close times a split factor, or a little above it
+    if (!stock[anchor]) continue;
+    const level = prices[anchor]! / stock[anchor]!;
+    if (cleanLevel(level) === null && !nearClean.some((clean) => level / clean > 1.006 && level / clean <= 1.12)) continue;
+    const record = levelRecord(prices, stock);
+    if (!record || !levelRecordConfirms(record, MATCH_PERIODS)) continue;
+    // between two fits the company the map proposes, then the longer record
+    if (!best || company === mapped || (best.company !== mapped && record.periods > best.periods)) {
+      best = { id, company, how, periods: record.periods, pairs: record.pairs, consistent: record.exact, factors: record.factors, splits: record.splits, value: 0 };
+    }
+  }
+  return best;
+}
+
 // 1. by price levels alone, and for a short record with the map's proposal
 const unmatched: number[] = [];
 for (const id of securityIds) {
   const mapped = proposed.get(id);
   const prices = runOf(id, MIN_FILERS);
   const tested = prices.filter((price) => price !== null).length;
-  let best: SecurityMatch | null = null;
-  if (tested >= MATCH_PERIODS) {
-    let anchor = periods.length - 1;
-    while (anchor >= 0 && prices[anchor] === null) anchor--;
-    for (const [company, stock] of priceOnly) {
-      // the latest quarter decides most candidates at once: the filed price is the close times a split factor, or a little above it
-      if (!stock[anchor]) continue;
-      const level = prices[anchor]! / stock[anchor]!;
-      if (cleanLevel(level) === null && !nearClean.some((clean) => level / clean > 1.006 && level / clean <= 1.12)) continue;
-      const record = levelRecord(prices, stock);
-      if (!record || !levelRecordConfirms(record, MATCH_PERIODS)) continue;
-      // between two fits the company the map proposes, then the longer record
-      if (!best || company === mapped || (best.company !== mapped && record.periods > best.periods)) {
-        best = { id, company, how: "price levels", periods: record.periods, pairs: record.pairs, consistent: record.exact, factors: record.factors, splits: record.splits, value: 0 };
-      }
-    }
-  }
+  const best = tested >= MATCH_PERIODS ? levelMatch(id, prices, mapped, levelCloses, "price levels") : null;
   if (best) {
     if (mapped !== undefined && mapped !== best.company) corrected.push({ cusip: cusips[id], mapped: tickerOf(mapped), matched: tickerOf(best.company) });
     matches.set(id, best);
@@ -426,7 +445,7 @@ for (const id of securityIds) {
   if (mapped === undefined) { unmatched.push(id); continue; }
   // a short record: the map proposes, the prices must confirm
   const thin = runOf(id, 1);
-  const stock = priceOnly.get(mapped);
+  const stock = levelCloses.get(mapped);
   if (stock) {
     const record = levelRecord(thin, stock);
     if (record && (record.pairs === 0 ? record.anchorExact : record.near / record.pairs >= 0.6)) {
@@ -449,13 +468,51 @@ for (const id of securityIds) {
   else rejected.push({ cusip: cusips[id], ticker: tickerOf(mapped), reason: pairs ? `mapped, but its price moves with the stock in only ${agreed} of ${pairs} quarters` : "mapped, but too thinly held to test" });
 }
 
+// 1b. Yahoo's closes for a company outside the standard prices that the Schwab levels found no security for. Schwab
+// takes some spin-offs and special distributions out of its history (Corteva's 2026 separation, Array Digital's and
+// Net Lease Office's special distributions), which leaves no clean level; Yahoo's closes with the distributions it
+// lists undone are the traded price on today's split basis (worker/lib/fund-books-matching.ts yahooSplitOnlyCloses).
+// Its splits are taken as listed here; the desk and the 13F standard check them against the filed share counts.
+const yahooLevels = new Map<number, (number | null)[]>();
+const yahooActionsDir = newestYahooActions();
+{
+  const covered = new Set([...matches.values()].map((match) => match.company));
+  if (yahooActionsDir) {
+    const manifest = JSON.parse(readFileSync(path.join(yahooActionsDir, "manifest.json"), "utf8")) as { results: Array<{ ticker: string; status: string }> };
+    const answered = new Set(manifest.results.filter((row) => row.status === "ok" || row.status === "resumed").map((row) => row.ticker));
+    const universe = JSON.parse(readFileSync(path.resolve("worker/research-universe-r1000-current.json"), "utf8")) as Array<{ cik: number; ticker: string }>;
+    for (const row of universe) {
+      const cik = Number(row.cik);
+      if (!companies.has(cik) || standardHistories.has(cik) || covered.has(cik) || !answered.has(row.ticker)) continue;
+      const file = path.join(yahooActionsDir, `${row.ticker}.json`);
+      if (!existsSync(file)) continue;
+      const closes = yahooSplitOnlyCloses(JSON.parse(readFileSync(file, "utf8")) as YahooChartActions, periods);
+      if (closes) yahooLevels.set(cik, closes);
+    }
+  }
+  for (const id of unmatched) {
+    if (matches.has(id)) continue;
+    const prices = runOf(id, MIN_FILERS);
+    if (prices.filter((price) => price !== null).length < MATCH_PERIODS) continue;
+    const best = levelMatch(id, prices, proposed.get(id), yahooLevels, "price levels on Yahoo's closes");
+    if (!best) continue;
+    const mapped = proposed.get(id);
+    if (mapped !== undefined && mapped !== best.company) corrected.push({ cusip: cusips[id], mapped: tickerOf(mapped), matched: tickerOf(best.company) });
+    matches.set(id, best);
+  }
+  // only the companies matched on them keep Yahoo's closes, for the split basis of their positions below
+  const onYahoo = new Set([...matches.values()].filter((match) => match.how === "price levels on Yahoo's closes").map((match) => match.company));
+  for (const cik of [...yahooLevels.keys()]) if (!onYahoo.has(cik)) yahooLevels.delete(cik);
+  console.log(`[fund-books] Yahoo's closes: ${onYahoo.size} companies matched on them (${[...onYahoo].map(tickerOf).sort().join(", ") || "none"})${yahooActionsDir ? "" : "; no Yahoo actions run on D:"}`);
+}
+
 // 2. other share classes: a steady price ratio to the company's main security, and prices that move together
 interface MainSeries { price: (number | null)[]; factor: number[]; cusip: (string | null)[] }
 const mains = new Map<number, MainSeries>();
 {
   const widest = new Map<number, number[]>();
   for (const match of matches.values()) {
-    if (match.how !== "price levels" && match.how !== "map and price levels") continue;
+    if (match.how !== "price levels" && match.how !== "price levels on Yahoo's closes" && match.how !== "map and price levels") continue;
     const holders = holdersOf(match.id);
     const main = mains.get(match.company) ?? mains.set(match.company, { price: new Array(periods.length).fill(null), factor: flat(1), cusip: new Array(periods.length).fill(null) }).get(match.company)!;
     const most = widest.get(match.company) ?? widest.set(match.company, new Array(periods.length).fill(0)).get(match.company)!;
@@ -505,7 +562,7 @@ for (const id of unmatched.filter(id => !matches.has(id))) {
   }
   if (!found && mapped !== undefined) {
     // the map proposed a company and neither the price levels nor a class relation confirm it
-    const stock = priceOnly.get(mapped);
+    const stock = levelCloses.get(mapped);
     const levels = stock ? tested.filter((period) => stock[period]).map((period) => prices[period]! / stock[period]!) : [];
     const level = middle(levels);
     rejected.push({ cusip: cusips[id], ticker: tickerOf(mapped), reason: level === null ? "mapped, but never held in a quarter the company has a price for" : `mapped, but its price is ${level.toPrecision(3)} times the company's close` });
@@ -554,7 +611,7 @@ for (const cusip of (argument("--explain") ?? "").split(",").filter(Boolean)) {
   if (id === undefined) { console.log(`[explain] ${cusip}: not in any filing`); continue; }
   const match = matches.get(id);
   const company = match?.company ?? proposed.get(id);
-  const stock = company === undefined ? undefined : standardHistories.get(company)?.map(row => row.close) ?? priceOnly.get(company);
+  const stock = company === undefined ? undefined : standardHistories.get(company)?.map(row => row.close) ?? yahooLevels.get(company) ?? priceOnly.get(company);
   console.log(`[explain] ${cusip}: ${match ? `matched ${tickerOf(match.company)} (${match.how}, ${match.consistent}/${match.pairs} pairs over ${match.periods} quarters)` : "not matched"}; map proposes ${proposed.has(id) ? tickerOf(proposed.get(id)!) : "nothing"}`);
   for (let period = 0; period < periods.length; period++) {
     const entry = implied.get(key(period, id));
@@ -651,7 +708,7 @@ for (const entry of fundQuarters) {
     const standard = standardHistories.get(match.company)?.[period], standardFactor = standard?.periodFactor ?? null;
     const useStandard = standardFactor !== null && standardFactor > 0;
     const classFactor = useStandard ? classFactors.get(match.id)?.[period] ?? 1 : 1;
-    const close = useStandard ? standard?.close ?? null : priceOnly.get(match.company)?.[period] ?? null;
+    const close = useStandard ? standard?.close ?? null : (yahooLevels.get(match.company) ?? priceOnly.get(match.company))?.[period] ?? null;
     const periodFactor = useStandard ? standardFactor : match.factors[period] ?? null;
     const candidates = useStandard ? standard?.candidates ?? [] : periodFactor !== null ? [periodFactor] : [];
     const basis = positionBasis(position.shares, position.value, close, classFactor, periodFactor, candidates);
@@ -719,6 +776,7 @@ const manifest: FundBooksManifest = {
   codeVersion,
   readerVersion: FILED_TABLE_VERSION,
   cache: CACHE,
+  yahooActions: yahooActionsDir,
   filings: {
     total: filings.length,
     read: parsed,

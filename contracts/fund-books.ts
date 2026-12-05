@@ -53,6 +53,8 @@ export interface FundBooksManifest {
   codeVersion: string;
   readerVersion: number;
   cache: string;
+  /** The Yahoo actions run whose closes matched the companies Schwab's history gave no clean level for (null: none on D:). */
+  yahooActions?: string | null;
   filings: {
     total: number;
     read: number;

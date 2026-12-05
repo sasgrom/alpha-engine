@@ -83,12 +83,13 @@ export const FAMOUS_FACES: FamousFace[] = [
 ];
 
 /**
- * Public figures whose trades the books do not have yet: placeholders by the entrance. The owner asked for members of
- * Congress and the executive branch (2026-11-26); their trade reports are being collected (task K34).
+ * Public figures whose trades the books do not have: placeholders by the entrance. The owner asked for members of
+ * Congress and the executive branch (2026-11-26); Congress's trade reports are collected (K34) and drawn on the money
+ * map's Politicians group, the executive branch's disclosures are not collected.
  */
 export const NOT_COLLECTED: { name: string; note: string }[] = [
-  { name: "Nancy Pelosi", note: "congressional trade reports, being collected" },
-  { name: "Donald Trump", note: "executive financial disclosures, being collected" },
+  { name: "Nancy Pelosi", note: "congressional trade reports: on the money map (Politicians), not in the hall's books" },
+  { name: "Donald Trump", note: "executive-branch financial disclosures: not collected" },
 ];
 
 /**

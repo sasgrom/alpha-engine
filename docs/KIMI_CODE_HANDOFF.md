@@ -3704,3 +3704,30 @@ done.
 - Running: the 13F history fetch since 2013-03-31 (`scripts/fetch-13f-cache.mts --all-cached --since 2013-03-31`,
   SEC_RPS 5, started 15:41Z, two todo entries after three 5xx attempts each). After it: books, flows, 13F standard
   k16.10 with the Russell companies, desk files (next section).
+
+## 436. Claude: the holders card says why a share is unknown; fund books on standard closes and Yahoo's closes (2026-12-05)
+
+- Company holders card (`worker/lib/desk-company.ts` `holdersShareNote`, `src/desk/pages/company/Holders.tsx`): a
+  quarter without a share of the stock carries the 13F standard's reason from `denominator-exclusions.json` (count
+  above the funds' shares, of issued shares, stale beyond the standard's share-count age, too small, none filed). The
+  desk build reads that file from the holders folder and keeps every quarter in which at least 60% of the typical
+  number of funds filed (drops 2013-03, when few funds filed in XML). Tests in desk-company-owners.test.ts and
+  CompanyHoldersNoShare.test.tsx.
+- Fund books (`scripts/build-fund-books.mts`):
+  - A standard company's filed prices are tested against its standard as-traded close on today's share basis
+    (close ÷ period factor), the others against Schwab's history. Fixes predecessor and legal-identity mismatches
+    in Schwab's series (CB, JCI, RTX).
+  - New fallback `yahooSplitOnlyCloses` (`worker/lib/fund-books-matching.ts`): for a company outside the standard
+    prices that the Schwab levels found no security for, Yahoo's closes with the distributions Yahoo lists among
+    its splits undone (Corteva's 2026-10-01 6665:1000: 11.65 × 6.665 = 77.65 filed). Those positions take their
+    split basis from the same closes. The newest-run picker moved to `worker/lib/yahoo-r1000-actions.ts`
+    (`newestYahooActions`), shared with the desk build. Manifest field `yahooActions`.
+  - Trial (`D:/research/alpha-engine/fund-books-trial-20261205`, cache as fetched so far): 1,195 of 1,204 companies
+    matched (was 1,189). On Yahoo's closes: CTVA (22052L104, 29/29 pairs), TXCP (Texas Capital, 88224Q107), VISN
+    (CommScope → Vistance, 20337X109), MSGK (MSG Sports → MSG Knickerbockers, 55825T103), AD (US Cellular → Array
+    Digital, 911684108), NLOP (64110Y108); every CUSIP checked against the issuer and the universe CIK. Still
+    without: AUGO, BLSH, DPC, INIO, JMKE, NIQ, VYLR (new listings), XOM_PRE, SITC (its CUSIP since the 2024 reverse
+    split, 82981J851, fits Yahoo's closes exactly from 2024-12-31 on, but Yahoo took the 2024-10-01 Curbline
+    spin-off out of its earlier closes without listing it: 18.00 at 2024-09-30 against 60.50 filed).
+- Gates at this commit: `npm run check` clean, 370 files / 2,208 tests passed, build complete, `git diff --check`
+  clean.

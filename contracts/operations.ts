@@ -529,7 +529,7 @@ export const OPERATION_JOBS: OperationJob[] = [
   job({
     id: "fund-books", name: "Fund books: quarter-end books", group: "fundamentals", mode: "scheduled", cron: null, defaultEnabled: true, dependsOn: ["fund-books-fetch"],
     ...npx("scripts/build-fund-books.mts"), purpose: "Rebuild the funds' quarter-end books from the cached 13F tables, so new reports reach the Flows pages.",
-    input: "worker/cache/13f (tables and cover pages) and, read-only, the database (cusip_map, companies, prices).", output: "D:/research/alpha-engine/fund-books: filings/<fund CIK>/<accession>.json, quarters/<quarter>.json, manifest.json.",
+    input: "worker/cache/13f (tables and cover pages), the standard prices (D:/research/alpha-engine/prices/std: a standard company's filed prices are matched against its as-traded closes on today's share basis), the newest Russell 1000 Yahoo actions run (D:/research/alpha-engine/prices/yahoo: closes with Yahoo's listed distributions undone, for a company Schwab's history leaves without a clean level) and, read-only, the database (cusip_map, companies, prices).", output: "D:/research/alpha-engine/fund-books: filings/<fund CIK>/<accession>.json, quarters/<quarter>.json, manifest.json.",
     destination: "Local files on D:; no database write and no production write.", requirements: ["mysql", "driveD"], notes: "A filing whose reader version and source files are unchanged is reused, so a day without new reports takes about two minutes. A missing cache or output drive stops the run; finished filings are kept.",
   }),
   job({

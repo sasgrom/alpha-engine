@@ -1,4 +1,19 @@
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
+
+export const YAHOO_ROOT = "D:/research/alpha-engine/prices/yahoo";
+
+/** The newest run of this job over the Russell 1000 universe with at least one answer, or null (no archive on D:). */
+export function newestYahooActions(root = YAHOO_ROOT): string | null {
+  if (!existsSync(root)) return null;
+  for (const name of readdirSync(root).filter((entry) => /^r1000-actions-\d{4}-\d{2}-\d{2}T\d{9}Z$/.test(entry)).sort().reverse()) {
+    const manifestFile = path.join(root, name, "manifest.json");
+    if (!existsSync(manifestFile)) continue;
+    const manifest = JSON.parse(readFileSync(manifestFile, "utf8")) as { universeFiles?: string[]; counts?: { ok?: number } };
+    if ((manifest.universeFiles ?? []).some((file) => /research-universe-r1000-current\.json$/.test(file)) && (manifest.counts?.ok ?? 0) > 0) return path.join(root, name);
+  }
+  return null;
+}
 
 export function yahooActionsRunOptions(argv: string[], cwd: string) {
   const arg = (name: string) => { const index = argv.indexOf(name); return index >= 0 ? argv[index + 1] : null; };

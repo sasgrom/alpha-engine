@@ -597,6 +597,8 @@ export interface DeskHoldersQuarter {
   valueUsd: number;
   /** Shares held by those funds / shares outstanding; null where the standard marks the figure as unusable. */
   shareOfStock: number | null;
+  /** Why `shareOfStock` is null (files built before 2026-12-05 have none). */
+  shareNote?: string | null;
   /** Among funds that reported both this quarter and the one before: new holders, full exits, and (entries - exits) / those funds. */
   entries: number | null;
   exits: number | null;

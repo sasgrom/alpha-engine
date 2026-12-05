@@ -114,7 +114,9 @@ export const DEV_NOTES = {
       "Implied volatility (owner and NDA reviewers): the option standard o1 to 13 November 2026 (DoltHub's vendor volatility, about three readings a week before 2025), then each evening's Schwab chain read the same way. The 60- and 91-day readings start with Schwab's chains: DoltHub's chains reach about six weeks out. A thin chain (evening bids of zero) gives no 30-day reading that night.",
       "News: the last 30 days of stories since collection began on 25 November 2026; “About it” needs the model's reading, the company's own SEC filing or a wire's ticker tag, so a story not yet read shows only under “Every mention” when its company feed returned it. A followed company's News card opens with its brief (owner and NDA reviewers): the morning brief since the previous close and the day's updates, shown for three days.",
     ],
-    better: [],
+    better: [
+      ["The funds' share of the stock for companies whose filings give no total share count (several share classes: Visa, Mastercard, Comcast, UPS, Nike, Ford …)", "a count of the class the funds hold: the SEC's financial statement data sets carry per-class counts from the balance sheets, but which class is the listed one has to be matched first"],
+    ],
   },
   signals: {
     missing: [
@@ -193,7 +195,7 @@ export const DEV_NOTES = {
       "Confidential holdings: 92 later additions to reports have no table in the cache, and Norges Bank's reports become public a year late.",
       "A phone layout for the hall; on a narrow screen the reading view is the usable one.",
       "People: age comes from the firm's first SEC filing (EDGAR's records begin in 1993-1996, so the oldest firms all look the same age), not from its founding or its leader.",
-      "The People audience misses six well-known investors whose 13F reports are not in the books yet (Burry, Druckenmiller, Tepper, Icahn, Einhorn, Li Lu); about 60 more famous funds, activists (13D/13G), executives (insider standard) and members of Congress (K34, being collected) are to join the map's people list.",
+      "People: the hall's People audience and the money map's Famous faces name 57 investors behind 59 of the funds (since 26 November 2026; a firm whose leader has no sourced page stays under its own name). Members of Congress (their House and Senate transaction reports), insiders (Form 4) and activists (Schedule 13D stakes above 5%) are groups of the money map only; in the hall, Nancy Pelosi stands as a placeholder by the entrance, and Donald Trump too: executive-branch financial disclosures are not collected.",
       "The money map (the main view since 2026-11-26): tiles are sized by the latest quarter's holdings, so a company the funds held only earlier is small or absent in old quarters; at most 60 pins of a group stand on the map; no logos on the tiles yet; the map is not reachable by keyboard (the lists on both sides are).",
       "The map table places a company at today's headquarters (its SEC record keeps no history), so a company that moved, such as Tesla or Oracle to Texas, counts there in earlier quarters too; 23 companies headquartered abroad share one flag.",
       "Leaders: 92 of the largest filers have a leader from public sources (men and women as the sources name them); the other funds stand as wooden mannequins.",

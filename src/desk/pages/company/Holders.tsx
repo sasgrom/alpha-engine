@@ -54,7 +54,7 @@ export function CompanyHolders({ cik }: { cik: number }) {
     <>
       <div className="desk-stats" style={{ gridTemplateColumns: "1fr" }}>
         <Stat label={`Funds holding (${fmtDate(last.period, "medium")})`} value={`${last.holders.toLocaleString("en-US")} of ${last.fundsFiled.toLocaleString("en-US")}`} title={`Of the ${last.fundsFiled} large funds whose report for the quarter was on file by ${fmtDate(last.knownAt, "medium")}`} />
-        <Stat label="Share of the stock they hold" value={last.shareOfStock === null ? "—" : fmtPct(last.shareOfStock, 1, false)} title="Shares held by these funds ÷ shares outstanding, both on today's share basis" />
+        <Stat label="Share of the stock they hold" value={last.shareOfStock === null ? "—" : fmtPct(last.shareOfStock, 1, false)} title={last.shareOfStock === null && last.shareNote ? last.shareNote : "Shares held by these funds ÷ shares outstanding, both on today's share basis"} />
         <Stat label="Value held" value={fmtCap(last.valueUsd)} />
         {last.entries !== null && last.exits !== null && (
           <Stat label="New holders / full exits in the quarter" value={`${last.entries} / ${last.exits}`} title={last.continuing !== null ? `Among the ${last.continuing} funds that reported this quarter and the one before` : undefined} />
@@ -76,14 +76,15 @@ const usd = (value: number) => (value > 0 ? fmtCap(value) : "$0");
 const signedUsd = (value: number) => `${value > 0 ? "+" : value < 0 ? "−" : ""}${usd(Math.abs(value))}`;
 
 /**
- * A company the 13F standard does not cover (the Russell 1000 companies outside the S&P 500): its latest quarter in the
- * fund books behind the Flows page, which follow fewer funds and carry no share of the stock.
+ * A company the 13F standard has no rows for (since k16.10 it covers the S&P 500 and the other Russell 1000 companies;
+ * left out are those without a share basis or share counts in the standards): its latest quarter in the fund books
+ * behind the Flows page, which carry no share of the stock.
  */
 function FundBooksHolders({ flows, loading }: { flows: FundFlowsCompany | null; loading: boolean }) {
   if (loading) return <Shimmer height={16} />;
   const point = flows?.series.at(-1);
   if (!flows || !point || point.holders === 0) {
-    return <div className="desk-empty" style={{ padding: "6px 0" }}>No fund the fund books follow holds this company. The 13F standard, which reads every large fund's report, covers the S&amp;P 500 companies.</div>;
+    return <div className="desk-empty" style={{ padding: "6px 0" }}>No fund the fund books follow holds this company, and the 13F standard has no rows for it.</div>;
   }
   return (
     <>
@@ -95,7 +96,7 @@ function FundBooksHolders({ flows, loading }: { flows: FundFlowsCompany | null; 
         {flows.holders.slice(0, 3).map((holder) => <Stat key={holder.cik} label={entityName(holder.name)} value={fmtCap(holder.usd)} />)}
       </div>
       <p className="desk-muted" style={{ fontSize: 12, margin: "8px 0 0" }}>
-        From the fund books behind the Flows page. The 13F standard (every large fund's report, the share of the stock) covers the S&amp;P 500 companies.
+        From the fund books behind the Flows page: the 13F standard, which gives the share of the stock, has no rows for this company (its share basis or share counts are not in the standards).
       </p>
     </>
   );
@@ -128,7 +129,7 @@ export function CompanyHoldersHistory({ cik }: { cik: number }) {
     title: `Quarter to ${fmtDate(quarter.period, "medium")}${quarter.sharesBought !== null && quarter.sharesSold !== null ? ` · bought ${fmtCompact(quarter.sharesBought)}, sold ${fmtCompact(quarter.sharesSold)} shares` : ""}`,
   }));
   const first = quarters[0], last = quarters.at(-1)!;
-  // the standard's share counts come from the S&P 500's standard fundamentals: a former member now in the Russell 1000 has none
+  // a company with no usable share count in any quarter (several share classes, no total filed) shows why instead of a chart
   const withShare = quarters.some((quarter) => quarter.shareOfStock !== null);
   return (
     <Card
@@ -143,7 +144,7 @@ export function CompanyHoldersHistory({ cik }: { cik: number }) {
             <PeriodBars bars={share} format={(value) => fmtPct(value, 1, false)} axisFormat={(value) => fmtPct(value, 0, false)} yearSteps={4} name="Share of the stock held by the funds read, by quarter" height={130} palette={palette} />
           ) : (
             <div className="desk-muted" style={{ fontSize: 12.5, paddingTop: 8 }} data-holders-no-share>
-              Not known for this company: the 13F standard takes the shares outstanding from the standard fundamentals of the S&amp;P 500 members, and this company is not one of them.
+              Not known for this company. {last.shareNote ?? "The 13F standard has no usable share count for it."}
             </div>
           )}
         </div>
@@ -175,7 +176,7 @@ export function CompanyHoldersHistory({ cik }: { cik: number }) {
                   <td className="num" title={`${quarter.fundsFiled.toLocaleString("en-US")} funds' reports read by ${fmtDate(quarter.knownAt, "medium")}; ${quarter.fundsInBook.toLocaleString("en-US")} filed in the end; BlackRock's and Vanguard's several filers count as one holder each`}>
                     {quarter.holders.toLocaleString("en-US")} <span className="desk-muted">of {quarter.fundsFiled.toLocaleString("en-US")}</span>
                   </td>
-                  <td className="num">{quarter.shareOfStock === null ? "—" : fmtPct(quarter.shareOfStock, 1, false)}</td>
+                  <td className="num" title={quarter.shareOfStock === null ? quarter.shareNote ?? undefined : undefined}>{quarter.shareOfStock === null ? "—" : fmtPct(quarter.shareOfStock, 1, false)}</td>
                   <td className="num">{fmtCap(quarter.valueUsd)}</td>
                   <td className="num" title={quarter.continuing !== null ? `Among ${quarter.continuing} funds that reported both quarters` : undefined}>{quarter.entries !== null && quarter.exits !== null ? `${quarter.entries} / ${quarter.exits}` : "—"}</td>
                   <td className="num">{quarter.breadthChange === null ? "—" : fmtPct(quarter.breadthChange, 1)}</td>
@@ -197,9 +198,8 @@ export function CompanyHoldersHistory({ cik }: { cik: number }) {
 }
 
 /**
- * A company the 13F standard does not cover (the Russell 1000 companies outside the S&P 500): its quarters in the fund
- * books behind the Flows page. Every report on file counts, in dollars at each quarter's end; there is no share of the
- * stock, which needs the standard's share counts.
+ * A company the 13F standard has no rows for: its quarters in the fund books behind the Flows page. Every report on file
+ * counts, in dollars at each quarter's end; there is no share of the stock, which needs the standard's share counts.
  */
 function FundBooksHistory({ cik }: { cik: number }) {
   const { palette } = useDesk();
@@ -222,7 +222,7 @@ function FundBooksHistory({ cik }: { cik: number }) {
     <Card
       className="desk-span-12"
       title="Fund holdings by quarter"
-      subtitle={`From the fund books behind the Flows page · ${series.length} quarters, ${fmtDate(first.quarter, "medium")} to ${fmtDate(last.quarter, "medium")}, every report on file · in dollars at each quarter's end; the share of the stock needs the 13F standard, which covers the S&P 500 companies`}
+      subtitle={`From the fund books behind the Flows page · ${series.length} quarters, ${fmtDate(first.quarter, "medium")} to ${fmtDate(last.quarter, "medium")}, every report on file · in dollars at each quarter's end; no share of the stock: the 13F standard has no rows for this company`}
     >
       <div className="desk-pair-charts" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", gap: 24, marginBottom: 14 }} data-books-history>
         <div data-books-held>

@@ -16,10 +16,12 @@ describe("fund holdings of a company without a share count in the 13F standard",
     DESK_DATA.holdersWithoutShare = false;
   });
 
-  it("says why the share of the stock is missing and still charts the shares bought less sold", async () => {
+  it("says why the share of the stock is missing, from the standard's evidence, and still charts the shares bought less sold", async () => {
     desk = await mountDesk("admin", "/desk/company/AAPL", "Fund holdings by quarter");
     const history = [...desk.host.querySelectorAll("section.desk-card")].find(node => node.textContent?.startsWith("Fund holdings by quarter"))!;
-    expect(history.querySelector("[data-holders-no-share]")?.textContent).toContain("Not known for this company: the 13F standard takes the shares outstanding from the standard fundamentals of the S&P 500 members");
+    expect(history.querySelector("[data-holders-no-share]")?.textContent).toContain("Not known for this company. No share count filed within 400 days of the quarter: the latest known then is of the quarter to 2009-12-31");
+    // each quarter's dash carries the same reason
+    expect(history.querySelector("td[title^='No share count filed within 400 days']")?.textContent).toBe("—");
     expect(history.querySelectorAll("[data-holders-share] rect[data-bar]")).toHaveLength(0);
     expect(history.textContent).not.toContain("the share of the stock is the figure to compare");
     expect(history.querySelectorAll("[data-holders-net] rect[data-bar]")).toHaveLength(2);

@@ -1,4 +1,5 @@
 /** Deterministic matching and split-basis rules for the fund-book builder. */
+import { yahooEventIsSplit, type YahooChartActions } from "./desk-company";
 
 export interface SecurityHistory {
   cusip: string;
@@ -37,6 +38,41 @@ export function standardPriceHistory(csv: string, periods: string[]): QuarterPri
     const candidates = [...new Set(rows.filter(row => row.date >= period).map(row => today / row.splitIndex))].sort((a, b) => a - b);
     return { close, periodFactor: point ? today / point.splitIndex : null, candidates };
   });
+}
+
+/**
+ * Yahoo's closes at the quarter ends on today's share basis, with splits alone taken out, as a 13F filer's price
+ * (value ÷ shares) is after a split. Yahoo adjusts its chart closes for every event it lists among its splits, the
+ * spin-offs and special distributions it lists as odd ratios included, and for no cash dividend; undoing those
+ * distributions leaves the traded price on today's split basis. The latest close on or before each quarter end, at
+ * most ten days old. Sessions are stamped at New York's open, so the UTC date is the trading day.
+ */
+export function yahooSplitOnlyCloses(chart: YahooChartActions, periods: string[]): (number | null)[] | null {
+  const result = chart.chart.result?.[0];
+  const stamps = result?.timestamp ?? [];
+  const closes = result?.indicators?.quote?.[0]?.close ?? [];
+  if (!stamps.length) return null;
+  const day = (seconds: number) => new Date(seconds * 1000).toISOString().slice(0, 10);
+  const distributions = Object.values(result?.events?.splits ?? {})
+    .filter(event => event.numerator > 0 && event.denominator > 0 && !yahooEventIsSplit(event.numerator, event.denominator))
+    .map(event => ({ date: day(event.date), factor: event.numerator / event.denominator }));
+  const sessions: { date: string; close: number }[] = [];
+  for (let index = 0; index < stamps.length; index++) {
+    const close = closes[index];
+    if (typeof close !== "number" || !(close > 0) || !Number.isFinite(close)) continue;
+    const date = day(stamps[index]);
+    // a distribution dated after the session was taken out of its close
+    const factor = distributions.reduce((product, event) => (event.date > date ? product * event.factor : product), 1);
+    sessions.push({ date, close: close * factor });
+  }
+  if (!sessions.length) return null;
+  let cursor = 0;
+  const out = periods.map(period => {
+    while (cursor < sessions.length && sessions[cursor].date <= period) cursor++;
+    const point = cursor ? sessions[cursor - 1] : null;
+    return point && Date.parse(period) - Date.parse(point.date) <= 10 * 86_400_000 ? point.close : null;
+  });
+  return out.some(close => close !== null) ? out : null;
 }
 
 export interface SuccessorCandidate {

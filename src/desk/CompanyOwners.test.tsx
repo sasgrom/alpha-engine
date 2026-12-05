@@ -98,7 +98,7 @@ describe("desk company holders and insiders, from the standards", () => {
     DESK_DATA.noStatements = true;
     desk = await mountDesk("admin", "/desk/company/MSFT", "Insider transactions");
     await waitUntil(() => desk!.host.textContent?.includes("No insider filings are in the standard for this company.") ?? false);
-    expect(desk.host.textContent).toContain("No fund the fund books follow holds this company.");
+    expect(desk.host.textContent).toContain("No fund the fund books follow holds this company, and the 13F standard has no rows for it.");
     // and no quarter history
     expect(desk.host.textContent).not.toContain("Fund holdings by quarter");
   });

@@ -11,8 +11,8 @@
  *                          them (the Russell companies outside the S&P 500), from Yahoo's corporate actions (the newest
  *                          weekly archive of job yahoo-actions-r1000-weekly, --yahoo-actions), whose splits also set the
  *                          share basis of the statements
- *   holders/<cik>.json     20 quarters of fund holdings (holders, share of the stock, entries and exits), from the 13F
- *                          standard's company quarters
+ *   holders/<cik>.json     every quarter of fund holdings in the 13F standard (holders, share of the stock, entries and
+ *                          exits), from its company quarters
  *   insiders/<cik>.json    three years of insider stock transactions and 20 quarters of open-market purchases and
  *                          sales, from the insider standard's per-company files
  *   insiders-market.json   the same lines across companies: the last 90 days' totals, recent purchases, windows of
@@ -61,12 +61,13 @@ import { createInterface } from "node:readline";
 import { DESK_COMPANY_SCHEMA_VERSION, DESK_GUIDANCE_METRICS, type DeskCompanyFilings, type DeskCompanyGuidance, type DeskCompanyIndex, type DeskCompanyInsiders, type DeskScreen, type DeskScreenCompany } from "../contracts/desk-company";
 import {
   buildDeskCompanyActions, buildDeskCompanyFilings, checkedYahooActions, buildDeskLatestFilings, calendarRowsFromCache, buildDeskCompanyGuidance, buildDeskCompanyHolders, buildDeskCompanyInsiders, buildDeskCompanyStatements, buildDeskGuidanceMarket, buildDeskInsiderMarket, buildDeskInsiderPersons, buildDeskScreenCompany, fiscalYearEpsFromFacts, isGuidanceRow, mergeAdjustedActuals,
-  type AdjustedEpsActual, type CachedFilingEntry, type CalendarFilingRow, type GuidanceStatementRow, type InsiderFilingDoc, type StandardCompanyDoc, type StandardField, type StandardPriceRow, type ThirteenFCompanyQuarter, type YahooChartActions,
+  type AdjustedEpsActual, type CachedFilingEntry, type CalendarFilingRow, type GuidanceStatementRow, type InsiderFilingDoc, type StandardCompanyDoc, type StandardField, type StandardPriceRow, type ThirteenFCompanyQuarter, type ThirteenFDenominatorExclusion, type YahooChartActions,
 } from "../worker/lib/desk-company";
 import { writeJsonAtomic } from "../worker/lib/json-file";
 import { deskCompanyInsiderArgs, listedTicker } from "../worker/lib/desk-company-input";
 import { russellOtherCompanies } from "../worker/lib/schwab-price-series";
 import { publishedStandardDir } from "../worker/lib/published-standard";
+import { newestYahooActions } from "../worker/lib/yahoo-r1000-actions";
 
 const arg = (name: string) => { const i = process.argv.indexOf(name); return i > -1 ? process.argv[i + 1] : null; };
 // the standard fundamentals are refreshed on a schedule (lab std-fundamentals-refresh.mts); its pointer names the published build
@@ -155,6 +156,24 @@ for await (const line of createInterface({ input: createReadStream(holdersFile, 
   if (holdersPeriod === null || row.period > holdersPeriod) holdersPeriod = row.period;
 }
 if (holdersRead !== holdersBuild.companyQuarterRows) throw new Error(`13F company quarters read ${holdersRead}, the manifest says ${holdersBuild.companyQuarterRows}; nothing was changed`);
+// the share counts the standard found but would not divide by (too old, too small): the reason a share of the stock is missing
+const holdersExclusions = new Map<number, Map<string, ThirteenFDenominatorExclusion>>();
+{
+  const file = path.join(holdersDir, "denominator-exclusions.json");
+  if (!existsSync(file)) throw new Error(`13F standard denominator exclusions not found at ${file}; nothing was changed`);
+  for (const row of JSON.parse(readFileSync(file, "utf8")) as ThirteenFDenominatorExclusion[]) {
+    const byKey = holdersExclusions.get(row.cik) ?? holdersExclusions.set(row.cik, new Map()).get(row.cik)!;
+    byKey.set(`${row.period}|${row.rowKind}`, row);
+  }
+}
+const holdersMaxAgeDays = (holdersBuild as { inputs?: { shareCountMaxAgeDays?: number } }).inputs?.shareCountMaxAgeDays ?? null;
+// the quarters shown: as on the Flows page, a quarter whose funds' reports on file number at least 60% of the typical
+// quarter's (the first 13F quarter of the XML tables, March 2013, has only the few funds that filed in that format)
+const holdersFundsFiled = new Map<string, number>();
+for (const rows of holderRows.values()) for (const row of rows) holdersFundsFiled.set(row.period, Math.max(holdersFundsFiled.get(row.period) ?? 0, row.fundsFiled));
+const holdersTypical = [...holdersFundsFiled.values()].sort((a, b) => a - b)[Math.floor(holdersFundsFiled.size / 2)] ?? 0;
+const holdersPeriods = new Set([...holdersFundsFiled].filter(([, funds]) => funds >= 0.6 * holdersTypical).map(([period]) => period));
+const holdersPeriodsLeftOut = [...holdersFundsFiled.keys()].filter((period) => !holdersPeriods.has(period)).sort();
 
 // The release calendar: the 10-K, 10-Q and 8-K filings of the research 50, of the other index companies and of the six added later.
 const calendarNames = arg("--calendar-files")?.split(",").map((name) => name.trim()).filter(Boolean) ?? null;
@@ -299,17 +318,6 @@ function priceRows(cik: number): StandardPriceRow[] | null {
 // Yahoo's corporate actions for the companies without standard prices: the newest weekly archive of the Russell 1000
 // universe (job yahoo-actions-r1000-weekly, one chart answer per listed ticker). No archive: those companies keep no
 // actions file, as before.
-const YAHOO_ROOT = "D:/research/alpha-engine/prices/yahoo";
-function newestYahooActions(): string | null {
-  if (!existsSync(YAHOO_ROOT)) return null;
-  for (const name of readdirSync(YAHOO_ROOT).filter((entry) => /^r1000-actions-\d{4}-\d{2}-\d{2}T\d{9}Z$/.test(entry)).sort().reverse()) {
-    const manifestFile = path.join(YAHOO_ROOT, name, "manifest.json");
-    if (!existsSync(manifestFile)) continue;
-    const manifest = JSON.parse(readFileSync(manifestFile, "utf8")) as { universeFiles?: string[]; counts?: { ok?: number } };
-    if ((manifest.universeFiles ?? []).some((file) => /research-universe-r1000-current\.json$/.test(file)) && (manifest.counts?.ok ?? 0) > 0) return path.join(YAHOO_ROOT, name);
-  }
-  return null;
-}
 const yahooActionsDir = arg("--yahoo-actions") ? path.resolve(arg("--yahoo-actions")!) : newestYahooActions();
 const yahooTickers = new Set<string>();
 if (yahooActionsDir) {
@@ -365,7 +373,7 @@ for (const name of files) {
   if (screened) screen.push(screened);
   const guidance = buildDeskCompanyGuidance({ doc, rows: guidanceRows.get(doc.cik) ?? [], guidanceVersion: guidanceBuild.guidanceVersion, standard, builtAt, adjusted: mergeAdjustedActuals(adjustedActuals.get(doc.cik), haikuActuals.get(doc.cik)), adjustedVersion, haikuVersion, fiscalYearEps: fiscalYearEps(doc.cik) });
   if (guidance.periods.length) guided.push({ guidance });
-  const holders = buildDeskCompanyHolders({ cik: doc.cik, ticker: doc.ticker, rows: holderRows.get(doc.cik) ?? [], builtAt });
+  const holders = buildDeskCompanyHolders({ cik: doc.cik, ticker: doc.ticker, rows: (holderRows.get(doc.cik) ?? []).filter((row) => holdersPeriods.has(row.period)), builtAt, exclusions: holdersExclusions.get(doc.cik), maxAgeDays: holdersMaxAgeDays });
   const filings = await insiderFilings(doc.cik);
   if (filings) {
     for (const item of filings) if (insidersAsOf === null || item.filing.filingDate > insidersAsOf) insidersAsOf = item.filing.filingDate;
@@ -445,4 +453,4 @@ const summary: DeskCompanyIndex = {
 };
 if (!dryRun) writeJsonAtomic(path.join(out, "index.json"), summary, true);
 const empty = companies.filter((company) => company.quarters === 0).length;
-console.log(`[desk-company] ${dryRun ? "dry run · " : ""}${companies.length} companies${relabelled ? ` (${relabelled} named by their listed ticker for the standard's CIK label)` : ""} · statements from ${standard} (${quarters} quarters, ${empty} without own quarters, ${outOfScale} share or per-share figures marked out of scale) · guidance ${guidanceBuild.guidanceVersion} for ${withGuidance} (adjusted earnings ${adjustedVersion ?? "not read"} for ${adjustedActuals.size} companies, ${haikuVersion} for ${haikuActuals.size}; yearly EPS from companyfacts for ${withYearEps}) · splits and dividends for ${withActions} (prices to ${pricesAsOf}${withYahooActions ? `; ${withYahooActions} from Yahoo's actions ${path.basename(yahooActionsDir!)}, splits since 2010 against filed share counts: ${yahooSplitChecks.agrees} agree, ${yahooSplitChecks.contradicted} contradicted (made distributions), ${yahooSplitChecks.differs} moved otherwise${yahooSplitsNamed.length ? ` (${yahooSplitsNamed.join("; ")})` : ""}, ${yahooSplitChecks.unchecked} unchecked` : ""}) · holders ${holdersBuild.buildVersion} for ${withHolders} (to ${holdersPeriod}) · insiders ${insidersFinal?.buildVersion ?? "not read"} for ${withInsiders} (filings to ${insidersAsOf}; ${personFiles} person records) · filings for ${withFilings} (calendar to ${calendarAsOf}, with ${filingsFromCache} later ones from the nightly cache to ${filingsAsOf}) · ${(bytes / 1_048_576).toFixed(1)} MB · hash ${summary.contentHash.slice(0, 12)} · ${out}`);
+console.log(`[desk-company] ${dryRun ? "dry run · " : ""}${companies.length} companies${relabelled ? ` (${relabelled} named by their listed ticker for the standard's CIK label)` : ""} · statements from ${standard} (${quarters} quarters, ${empty} without own quarters, ${outOfScale} share or per-share figures marked out of scale) · guidance ${guidanceBuild.guidanceVersion} for ${withGuidance} (adjusted earnings ${adjustedVersion ?? "not read"} for ${adjustedActuals.size} companies, ${haikuVersion} for ${haikuActuals.size}; yearly EPS from companyfacts for ${withYearEps}) · splits and dividends for ${withActions} (prices to ${pricesAsOf}${withYahooActions ? `; ${withYahooActions} from Yahoo's actions ${path.basename(yahooActionsDir!)}, splits since 2010 against filed share counts: ${yahooSplitChecks.agrees} agree, ${yahooSplitChecks.contradicted} contradicted (made distributions), ${yahooSplitChecks.differs} moved otherwise${yahooSplitsNamed.length ? ` (${yahooSplitsNamed.join("; ")})` : ""}, ${yahooSplitChecks.unchecked} unchecked` : ""}) · holders ${holdersBuild.buildVersion} for ${withHolders} (${holdersPeriods.size} quarters to ${holdersPeriod}${holdersPeriodsLeftOut.length ? `; left out for too few reports: ${holdersPeriodsLeftOut.join(", ")}` : ""}) · insiders ${insidersFinal?.buildVersion ?? "not read"} for ${withInsiders} (filings to ${insidersAsOf}; ${personFiles} person records) · filings for ${withFilings} (calendar to ${calendarAsOf}, with ${filingsFromCache} later ones from the nightly cache to ${filingsAsOf}) · ${(bytes / 1_048_576).toFixed(1)} MB · hash ${summary.contentHash.slice(0, 12)} · ${out}`);

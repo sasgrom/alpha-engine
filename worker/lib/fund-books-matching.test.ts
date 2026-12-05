@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { findSuccessors, nearestSplitProduct, positionBasis, standardPriceHistory, type CompanyHistory, type SecurityHistory } from "./fund-books-matching";
+import { findSuccessors, nearestSplitProduct, positionBasis, standardPriceHistory, yahooSplitOnlyCloses, type CompanyHistory, type SecurityHistory } from "./fund-books-matching";
 
 const ids = (count: number, start = 1) => new Set(Array.from({ length: count }, (_, index) => start + index));
 const periods = ["2025-12-31", "2026-03-31"];
@@ -96,5 +96,34 @@ describe("company-specific split factors", () => {
     expect(history.map(row => row.close)).toEqual([8.34, 39.75]);
     expect(history.map(row => row.candidates)).toEqual([[0.2, 1], [1]]);
     expect(positionBasis(110626, 4795637, 43.35, 1, history[1].periodFactor, history[1].candidates).factor).toBe(1);
+  });
+});
+
+describe("Yahoo's closes on today's split basis", () => {
+  const at = (day: string) => Date.parse(`${day}T13:30:00Z`) / 1000;
+  const chart = (days: string[], closes: Array<number | null>, splits: Array<[string, number, number]>) => ({
+    chart: {
+      result: [{
+        timestamp: days.map(at),
+        indicators: { quote: [{ close: closes }] },
+        events: { splits: Object.fromEntries(splits.map(([day, numerator, denominator]) => [String(at(day)), { date: at(day), numerator, denominator }])) },
+      }],
+    },
+  });
+
+  it("undoes a distribution Yahoo lists among its splits and keeps a true split taken out", () => {
+    // Corteva's 2026 separation, listed as 6665 for 1000: the September close stood at 77.65 as traded
+    const closes = yahooSplitOnlyCloses(chart(["2026-06-30", "2026-09-30", "2026-10-01"], [12.7, 11.65, 11.7], [["2026-10-01", 6665, 1000]]), ["2026-06-30", "2026-09-30", "2026-12-31"]);
+    expect(closes?.[0]).toBeCloseTo(84.6455, 6);
+    expect(closes?.[1]).toBeCloseTo(77.64725, 6);
+    expect(closes?.[2]).toBeNull();
+    // a 2-for-1 split stays taken out: the filed price before it is twice the close on today's basis
+    expect(yahooSplitOnlyCloses(chart(["2026-03-31", "2026-06-30"], [50, 51], [["2026-05-01", 2, 1]]), ["2026-03-31", "2026-06-30"])).toEqual([50, 51]);
+  });
+
+  it("takes the latest close within ten days of the quarter end and returns nothing without one", () => {
+    expect(yahooSplitOnlyCloses(chart(["2026-03-23", "2026-06-15"], [10, null], []), ["2026-03-31", "2026-06-30"])).toEqual([10, null]);
+    expect(yahooSplitOnlyCloses(chart(["2026-03-10"], [10], []), ["2026-03-31"])).toBeNull();
+    expect(yahooSplitOnlyCloses({ chart: { result: null } }, ["2026-03-31"])).toBeNull();
   });
 });

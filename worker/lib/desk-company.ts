@@ -1036,6 +1036,8 @@ export interface ThirteenFCompanyQuarter {
   /** In percent (57.4 = 57.4%). */
   percentOfSharesOutstanding: number | null;
   percentAbove100: boolean;
+  /** The standard's reason for a share above 100% (k16.6 on). */
+  percentReason?: string | null;
   continuingFunds: number | null;
   entries: number | null;
   exits: number | null;
@@ -1048,20 +1050,56 @@ export interface ThirteenFCompanyQuarter {
   buildVersion: string;
 }
 
-/** A company's last quarters of fund holdings: per quarter the later of the standard's two rows (the one with the late reports). */
-export function buildDeskCompanyHolders(params: { cik: number; ticker: string; rows: ThirteenFCompanyQuarter[]; builtAt: string; quarters?: number }): DeskCompanyHolders | null {
+/** A row of the 13F standard's denominator-exclusions.json: a share count it found but would not divide by. */
+export interface ThirteenFDenominatorExclusion {
+  cik: number;
+  period: string;
+  rowKind: string;
+  /** The quarter the count is of, and the count as filed. */
+  quarterEnd: string | null;
+  rawValue: number | null;
+}
+
+/**
+ * Why a company quarter has no share of the stock, in the desk's words, from the standard's own evidence: a share
+ * count too old (k16.10: more than `maxAgeDays` before the quarter), one too small to be the company's, a share above
+ * 100% (the count covers less than the funds' shares), or no count at all. Null when the share is known.
+ */
+export function holdersShareNote(row: ThirteenFCompanyQuarter, exclusion: ThirteenFDenominatorExclusion | undefined, maxAgeDays: number | null): string | null {
+  if (row.percentOfSharesOutstanding !== null && !row.percentAbove100) return null;
+  if (row.percentOfSharesOutstanding !== null) {
+    const percent = Math.round(row.percentOfSharesOutstanding).toLocaleString("en-US");
+    return /issued shares/i.test(row.percentReason ?? "")
+      ? `The funds' shares come to ${percent}% of the count filed, which is of issued shares (treasury shares included).`
+      : `The funds' shares come to ${percent}% of the count filed: the count covers less than the funds' shares (one class or listing, or a fund counted twice).`;
+  }
+  if (exclusion?.quarterEnd && maxAgeDays !== null && (Date.parse(row.period) - Date.parse(exclusion.quarterEnd)) / 86_400_000 > maxAgeDays) {
+    return `No share count filed within ${maxAgeDays} days of the quarter: the latest known then is of the quarter to ${exclusion.quarterEnd} (often a company with several share classes that stopped filing a total).`;
+  }
+  if (exclusion) return `The share count filed${exclusion.rawValue !== null ? ` (${exclusion.rawValue.toLocaleString("en-US")})` : ""} is too small to be the company's total.`;
+  return "No share count for the company in its standard fundamentals by then.";
+}
+
+/**
+ * A company's quarters of fund holdings, every one the standard holds unless `quarters` asks for the newest few: per
+ * quarter the later of the standard's two rows (the one with the late reports). `exclusions` (keyed period|rowKind) and
+ * `maxAgeDays` say why a share is missing.
+ */
+export function buildDeskCompanyHolders(params: { cik: number; ticker: string; rows: ThirteenFCompanyQuarter[]; builtAt: string; quarters?: number; exclusions?: Map<string, ThirteenFDenominatorExclusion>; maxAgeDays?: number | null }): DeskCompanyHolders | null {
   const byPeriod = new Map<string, ThirteenFCompanyQuarter>();
   for (const row of params.rows) {
     const held = byPeriod.get(row.period);
     if (!held || row.knownAt > held.knownAt) byPeriod.set(row.period, row);
   }
-  const rows = [...byPeriod.values()].sort((a, b) => a.period.localeCompare(b.period)).slice(-(params.quarters ?? 20));
+  const sorted = [...byPeriod.values()].sort((a, b) => a.period.localeCompare(b.period));
+  const rows = params.quarters ? sorted.slice(-params.quarters) : sorted;
   if (!rows.length) return null;
   return {
     schemaVersion: DESK_COMPANY_SCHEMA_VERSION, cik: params.cik, ticker: params.ticker, version: rows[rows.length - 1].buildVersion, builtAt: params.builtAt,
     quarters: rows.map((row) => ({
       period: row.period, knownAt: row.knownAt, holders: row.holders, fundsFiled: row.fundsFiled, fundsInBook: row.fundsInBook, valueUsd: row.valueHeldUsd,
       shareOfStock: row.percentOfSharesOutstanding === null || row.percentAbove100 ? null : row.percentOfSharesOutstanding / 100,
+      shareNote: holdersShareNote(row, params.exclusions?.get(`${row.period}|${row.rowKind}`), params.maxAgeDays ?? null),
       entries: row.entries, exits: row.exits, continuing: row.continuingFunds, breadthChange: row.breadthChange,
       sharesBought: row.sharesBought, sharesSold: row.sharesSold, top10Share: row.top10Share,
     })),

@@ -557,7 +557,7 @@ function answer(procedure: string, role: string, input?: unknown): unknown {
     case "desk.companyHolders":
       if (DESK_DATA.empty || DESK_DATA.noStatements || DESK_DATA.noHolders) return null;
       // a former S&P 500 member: the 13F standard has its holders but no share count
-      return DESK_DATA.holdersWithoutShare ? { ...COMPANY_HOLDERS, quarters: COMPANY_HOLDERS.quarters.map((quarter) => ({ ...quarter, shareOfStock: null })) } : COMPANY_HOLDERS;
+      return DESK_DATA.holdersWithoutShare ? { ...COMPANY_HOLDERS, quarters: COMPANY_HOLDERS.quarters.map((quarter) => ({ ...quarter, shareOfStock: null, shareNote: "No share count filed within 400 days of the quarter: the latest known then is of the quarter to 2009-12-31 (often a company with several share classes that stopped filing a total)." })) } : COMPANY_HOLDERS;
     case "desk.news": return DESK_DATA.empty ? { builtAt: null, hours: 24, total: 0, matching: 0, read: 0, copies: 0, stories: [], events: [], publishers: [], companies: [], readings: owner } : {
       builtAt: "2026-11-25T14:30:00.000Z", hours: 24, total: 40, matching: 2, read: 2, copies: 1, stories: stripReading(NEWS_STORIES, owner),
       events: owner ? [{ event: "capital_return", stories: 1 }, { event: "stock_move_recap", stories: 1 }] : [],
