@@ -83,16 +83,20 @@ export interface BasisChange {
  * Schwab re-bases a series' whole history after a split (and after some spin-offs and special dividends): every stored
  * close before one date differs from the new candle by one factor, and from that date on they agree. Three such dates
  * at least, so that a one-day correction stays a conflict; mixed factors or a moved date after an agreeing one are no
- * basis change either (they stay conflicts, as before).
+ * basis change either (they stay conflicts, as before). Nor is one cash amount taken off every moved close: that is a
+ * distribution (distributionShift), even when the stock moved so little that the amount also reads as one factor
+ * (Costco's $30 on closes of 1,046 to 1,098 in the window of 2026-12-04: every ratio within 0.2%; read as a split, the
+ * whole history was re-based by 0.97257).
  */
 export function basisChange(stored: PriceBar[], candidates: PriceBar[]): BasisChange | null {
   const byDate = new Map(stored.map((bar) => [bar.date, bar]));
   const pairs = candidates
     .filter((bar) => bar.close && byDate.get(bar.date)?.close)
-    .map((bar) => ({ date: bar.date, ratio: bar.close! / byDate.get(bar.date)!.close!, same: same(bar.close, byDate.get(bar.date)!.close) }))
+    .map((bar) => ({ date: bar.date, ratio: bar.close! / byDate.get(bar.date)!.close!, amount: byDate.get(bar.date)!.close! - bar.close!, same: same(bar.close, byDate.get(bar.date)!.close) }))
     .sort((a, b) => a.date.localeCompare(b.date));
   const moved = pairs.filter((pair) => !pair.same);
   if (moved.length < 3) return null;
+  if (moved.every((pair) => Math.abs(pair.amount - moved[0].amount) <= 0.01)) return null;
   const ratio = [...moved.map((pair) => pair.ratio)].sort((a, b) => a - b)[Math.floor(moved.length / 2)];
   if (Math.abs(Math.log(ratio)) < Math.log(1.01) || moved.some((pair) => Math.abs(Math.log(pair.ratio / ratio)) > 0.002)) return null;
   const lastMoved = moved.at(-1)!.date;

@@ -135,6 +135,15 @@ describe("a special cash distribution Schwab took off the history", () => {
     expect(distributionShift(stored.slice(0, 3), fetched)).toEqual({ amount: 30, exDate: "2026-11-23", lastShifted: "2026-11-20", dates: 3 });
   });
 
+  it("is never read as a split when the stock moved so little that the amount looks like one factor (Costco, 2026-12-04)", () => {
+    // the traded closes of 4 to 23 November and Schwab's history 30.00 lower: every ratio within 0.2% of 0.9726
+    const traded = [["2026-11-04", 1046.47], ["2026-11-05", 1065.59], ["2026-11-06", 1053.56], ["2026-11-09", 1066.18], ["2026-11-10", 1066.14], ["2026-11-11", 1087.61], ["2026-11-12", 1092.21], ["2026-11-13", 1106.21]] as const;
+    const kept = traded.map(([date, close]) => bar(date, close));
+    const shifted = [...traded.map(([date, close]) => bar(date, Math.round((close - 30) * 100) / 100)), bar("2026-11-23", 1097.91), bar("2026-11-24", 1091.71)];
+    expect(basisChange([...kept, bar("2026-11-23", 1097.91)], shifted)).toBeNull();
+    expect(distributionShift([...kept, bar("2026-11-23", 1097.91)], shifted)).toMatchObject({ amount: 30, exDate: "2026-11-23", dates: 8 });
+  });
+
   it("is not recognised for mixed amounts, fewer than three dates, a ratio, or no known ex-date", () => {
     expect(distributionShift(stored, [bar("2026-11-18", 1066.62), bar("2026-11-19", 1060), bar("2026-11-20", 1072.15), bar("2026-11-23", 1097.91)])).toBeNull();
     expect(distributionShift(stored, [bar("2026-11-19", 1063.83), bar("2026-11-20", 1072.15), bar("2026-11-23", 1097.91)])).toBeNull();
