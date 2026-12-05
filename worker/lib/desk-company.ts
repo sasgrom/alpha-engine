@@ -416,10 +416,15 @@ export interface GuidanceStatementRow {
   quote?: string | null;
   /** The SEC accession of the filing that carried the release. */
   accessionNo?: string | null;
+  /** g3: whose figure it is (company, segment, other); g1.2 has none. */
+  scope?: string | null;
+  /** g3: the readers that found the statement ("haiku", "local"). */
+  readers?: string[] | null;
 }
 
 const GUIDANCE_SCALE: Record<string, number> = { usd_millions: 1e6, usd_billions: 1e9, usd_per_share: 1 };
-const NOT_GUIDANCE = new Set(["metric_conflict", "metric_unconfirmed", "unit_mismatch", "low_above_high"]);
+// local_only (g3): a statement only the GPU reader found in a release the release reading also read
+const NOT_GUIDANCE = new Set(["metric_conflict", "metric_unconfirmed", "unit_mismatch", "low_above_high", "local_only"]);
 /** Rows of one release for one period that differ by more than this are two different things, not one statement. */
 const AMBIGUOUS = 0.1;
 /** A reported figure further than this from the guided midpoint is another measure (a segment, another definition). */
@@ -504,7 +509,9 @@ export function buildDeskCompanyGuidance(params: {
       const spoken = (defining.length ? defining : rows.filter((row) => Math.abs(row.mid * GUIDANCE_SCALE[row.unit] - mid) === nearest)).filter((row) => (row.quote ?? "").trim());
       const words = (spoken.find((row) => row.low !== null && row.high !== null) ?? spoken[0])?.quote?.replace(/\s+/g, " ").trim();
       const accession = ranged.find((row) => row.accessionNo)?.accessionNo ?? rows.find((row) => row.accessionNo)?.accessionNo;
-      const update: DeskGuidanceUpdate = { issued: release.slice(0, 10), low: lows.length ? Math.min(...lows) : null, high: highs.length ? Math.max(...highs) : null, mid, ...(words ? { quote: words.slice(0, 180) } : {}), ...(accession ? { accession } : {}) };
+      // who found the figure: the readers of the statements that give it
+      const readers = [...new Set(ranged.flatMap((row) => row.readers ?? []))].sort();
+      const update: DeskGuidanceUpdate = { issued: release.slice(0, 10), low: lows.length ? Math.min(...lows) : null, high: highs.length ? Math.max(...highs) : null, mid, ...(words ? { quote: words.slice(0, 180) } : {}), ...(accession ? { accession } : {}), ...(readers.length ? { readers } : {}) };
       const previous = updates.at(-1);
       if (previous && previous.mid === update.mid && previous.low === update.low && previous.high === update.high) reaffirmed++;
       else updates.push(update);

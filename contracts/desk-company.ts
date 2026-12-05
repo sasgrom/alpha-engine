@@ -140,6 +140,8 @@ export interface DeskGuidanceUpdate {
   quote?: string;
   /** The SEC accession of the filing that carried the release. */
   accession?: string;
+  /** Guidance g3: the readers of the release that found the figure (Claude Haiku "haiku", the local GPU reader "local"). */
+  readers?: string[];
 }
 
 export type DeskGuidanceNote = "not_reported_yet" | "adjusted_basis" | "not_in_standard" | "other_meaning";

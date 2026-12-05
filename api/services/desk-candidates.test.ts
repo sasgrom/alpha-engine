@@ -13,12 +13,12 @@ function build(root: string, dir = path.join(root, "20261205T001803Z")) {
   return dir;
 }
 
-describe("release reading candidate files", () => {
+describe("release reading desk files", () => {
   it("reads the build the pointer names; a missing pointer, build or company is null", () => {
     const root = mkdtempSync(path.join(tmpdir(), "desk-candidates-"));
     expect(readCandidatesSummary(root)).toBeNull();
     build(root);
-    expect(readCandidatesSummary(root)?.reading.usd).toBe(144.63);
+    expect(readCandidatesSummary(root)?.reading.usd).toBe(145.93);
     expect(readCandidatesCompany(320193, root)?.releases).toHaveLength(3);
     expect(readCandidatesCompany(1, root)).toBeNull();
     // a pointer to a build that is gone (an unmounted drive) is null, never an empty build

@@ -54,6 +54,8 @@ export function guidanceHabit(periods: DeskGuidancePeriod[]): string | null {
   return `Reported above its own guided midpoint in ${above} of ${misses.length} periods; the median difference was ${fmtPct(median, 1)}.`;
 }
 
+const READERS_TITLE = "Who found the figure in the release: Claude Haiku 5.5, the local GPU reader, or both (guidance g3)";
+
 function updatesTitle(period: DeskGuidancePeriod): string {
   const lines = period.updates.map((update) => `${fmtDate(update.issued, "medium")}: ${guidedText(update, period.metric)}`);
   if (period.reaffirmed) lines.push(`Repeated unchanged in ${period.reaffirmed} later release${period.reaffirmed === 1 ? "" : "s"}`);
@@ -127,7 +129,10 @@ export function GuidanceTable({ data, metric, limit }: { data: DeskCompanyGuidan
                         {[...period.updates].reverse().map((update) => (
                           <li key={update.issued}>
                             <span className="desk-ink-2">{update.accession ? <Link className="desk-link" to={{ search: `?read=${encodeURIComponent(update.accession)}` }} title="Read the release">{fmtDate(update.issued, "medium")}</Link> : fmtDate(update.issued, "medium")}</span>
-                            <strong>{guidedText(update, metric)}</strong>
+                            <span>
+                              <strong>{guidedText(update, metric)}</strong>
+                              {update.readers && <span className="desk-muted" title={READERS_TITLE}> · {update.readers.length > 1 ? "both readers" : update.readers[0] === "haiku" ? "Claude Haiku" : "local reader"}</span>}
+                            </span>
                             <span className="desk-muted">{update.quote ? `“${update.quote}”` : "The release's words are not kept for this figure."}</span>
                           </li>
                         ))}
@@ -177,7 +182,7 @@ export function CompanyGuidance({ cik }: { cik: number }) {
             </button>
           )}
           <p className="desk-muted" style={{ fontSize: 12, margin: "10px 0 0" }}>
-            The statements were read from the releases by a language model and kept only when the quote is in the release and its numbers are in the quote. Hover a guided figure for its changes.
+            The statements were read from the releases by language models and kept only when the quote is in the release and its numbers are in the quote: Claude Haiku reads every release; the local GPU reader read the S&P 500 releases to November 2026, and a figure only it found is left out. Hover a guided figure for its changes; open it for each release's words and readers.
           </p>
         </>
       )}

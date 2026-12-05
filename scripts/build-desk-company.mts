@@ -35,7 +35,8 @@
  *   --insiders-pointer D:/research/alpha-engine/insiders/r1000/current.json --no-insider-market
  *   --out worker/.runs/desk-company-r1000
  * --no-insider-market suppresses the unused across-company file; the server falls back per company only, so it cannot
- * replace the S&P insiders-market.json. Other inputs have no Russell rows yet: no guidance, holders or actions files.
+ * replace the S&P insiders-market.json. Guidance comes from g3 when it is published (both lists); holders and actions
+ * have no Russell rows yet.
  *
  * Defaults: D:\research\alpha-engine\fundamentals\standard\v3.2 (share counts and per-share figures back on their scale,
  * docs/engine/STANDARD_FUNDAMENTALS.md section 10), D:\research\alpha-engine\guidance\std\20261123T033803Z (g1.2 final),
@@ -64,8 +65,11 @@ const arg = (name: string) => { const i = process.argv.indexOf(name); return i >
 const sourcePointer = arg("--source-pointer");
 if (sourcePointer && !existsSync(sourcePointer)) throw new Error(`${sourcePointer} is not there (is the D: drive away?); nothing was changed`);
 const source = path.resolve(arg("--source") ?? (sourcePointer ? publishedStandardDir(sourcePointer, "") : publishedStandardDir("D:/research/alpha-engine/fundamentals/standard/current.json", "D:/research/alpha-engine/fundamentals/standard/v3.2")));
-// the guidance standard is refreshed on a schedule (lab std-guidance-refresh.mts); its pointer names the published build
-const guidanceDir = path.resolve(arg("--guidance") ?? publishedStandardDir("D:/research/alpha-engine/guidance/std/current.json", "D:/research/alpha-engine/guidance/std/20261123T033803Z"));
+// the guidance standard is refreshed on a schedule; its pointer names the published build. g3 (2026-12-05, lab
+// std-guidance-g3-refresh.mts) joins both readings of every company's releases and replaces g1.2 (S&P only) once published
+const G3_POINTER = "D:/research/alpha-engine/guidance/g3/current.json";
+const guidanceDir = path.resolve(arg("--guidance") ?? (existsSync(G3_POINTER) ? publishedStandardDir(G3_POINTER, "")
+  : publishedStandardDir("D:/research/alpha-engine/guidance/std/current.json", "D:/research/alpha-engine/guidance/std/20261123T033803Z")));
 const pricesDir = path.resolve(arg("--prices") ?? "D:/research/alpha-engine/prices/std/daily");
 const holdersDir = path.resolve(arg("--holders") ?? "D:/research/alpha-engine/fund-books/std-k16.6");
 // the insider standard is refreshed on a schedule (lab std-insiders-refresh.mts); its pointer names the published build
@@ -108,9 +112,12 @@ for await (const line of createInterface({ input: createReadStream(guidanceFile,
   const row = JSON.parse(line) as GuidanceStatementRow & { guidanceVersion: string };
   if (row.guidanceVersion !== guidanceBuild.guidanceVersion) throw new Error(`${guidanceFile} holds version ${row.guidanceVersion}, its manifest ${guidanceBuild.guidanceVersion}`);
   if ((row.metric !== "revenue" && row.metric !== "eps") || !isGuidanceRow(row)) continue;
+  // g3: a segment's or another entity's revenue or EPS is not the company's guidance
+  if (row.scope && row.scope !== "company") continue;
   const kept: GuidanceStatementRow = {
     cik: row.cik, availableFrom: row.availableFrom, acceptedEt: row.acceptedEt, metric: row.metric, basis: row.basis, periodKind: row.periodKind, periodEnd: row.periodEnd,
     timing: row.timing, duplicateOf: row.duplicateOf, flags: row.flags, low: row.low, high: row.high, mid: row.mid, unit: row.unit, quote: row.quote ?? null, accessionNo: row.accessionNo ?? null,
+    ...(row.readers ? { readers: row.readers } : {}),
   };
   guidanceRows.set(row.cik, [...(guidanceRows.get(row.cik) ?? []), kept]);
 }

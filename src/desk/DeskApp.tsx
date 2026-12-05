@@ -1,6 +1,6 @@
 /** The desk view's routes (mounted at /desk/*). Each page loads on first visit. */
 import { lazy, Suspense } from "react";
-import { Link, Route, Routes } from "react-router";
+import { Link, Navigate, Route, Routes } from "react-router";
 import DeskShell from "./DeskShell";
 import { Notice, Shimmer } from "./components";
 
@@ -15,7 +15,7 @@ const InsiderPerson = lazy(() => import("./pages/InsiderPerson"));
 const Signals = lazy(() => import("./pages/research/Signals"));
 const Earnings = lazy(() => import("./pages/research/Earnings"));
 const Guidance = lazy(() => import("./pages/research/Guidance"));
-const Candidates = lazy(() => import("./pages/research/Candidates"));
+const ReleaseReading = lazy(() => import("./pages/research/Candidates"));
 const Volatility = lazy(() => import("./pages/research/Volatility"));
 const Macro = lazy(() => import("./pages/research/Macro"));
 const Ownership = lazy(() => import("./pages/research/Ownership"));
@@ -52,7 +52,8 @@ export default function DeskApp() {
           <Route path="research" element={<Signals />} />
           <Route path="research/earnings" element={<Earnings />} />
           <Route path="research/guidance" element={<Guidance />} />
-          <Route path="research/candidates" element={<Candidates />} />
+          <Route path="research/release-reading" element={<ReleaseReading />} />
+          <Route path="research/candidates" element={<Navigate to="/desk/research/release-reading" replace />} />
           <Route path="research/volatility" element={<Volatility />} />
           <Route path="research/macro" element={<Macro />} />
           <Route path="research/ownership" element={<Ownership />} />

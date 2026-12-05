@@ -131,7 +131,19 @@ describe("desk company guidance", () => {
     expect(isGuidanceRow(row({ duplicateOf: "abc" }))).toBe(false);
     expect(isGuidanceRow(row({ flags: ["metric_conflict"] }))).toBe(false);
     expect(isGuidanceRow(row({ flags: ["window_cut_off"] }))).toBe(true);
+    // g3: a statement only the GPU reader found in a release the release reading also read is not in the view
+    expect(isGuidanceRow(row({ flags: ["local_only"] }))).toBe(false);
+    expect(isGuidanceRow(row({ flags: ["readers_disagree"] }))).toBe(true);
     expect(build([row({ timing: "reported" }), row({ unit: "percent" }), row({ mid: 133 }), row({ mid: 190, low: 180, high: 200 })]).periods).toEqual([]);
+  });
+
+  it("keeps who found each figure: the readers of the statements that give it", () => {
+    const [both] = build([row({ readers: ["local", "haiku"] }), row({ readers: ["haiku"], quote: "Revenue of $130 to $136 million" })]).periods;
+    expect(both.updates[0].readers).toEqual(["haiku", "local"]);
+    const [one] = build([row({ readers: ["haiku"] })]).periods;
+    expect(one.updates[0].readers).toEqual(["haiku"]);
+    // g1.2's rows carry no readers, and the figure none
+    expect(build([row({})]).periods[0].updates[0]).not.toHaveProperty("readers");
   });
 });
 

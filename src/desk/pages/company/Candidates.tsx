@@ -1,13 +1,14 @@
 /**
- * The release reading's two candidates for one company, beside what the desk uses today (owner only, for review):
- * - reported figures r1: what each earnings release printed, with the 10-Q/10-K figure and the desk's adjusted EPS;
- * - guidance g2: Claude Haiku's reading of the releases, paired row by row with the published standard g1.2.
- * Nothing on the desk uses either candidate yet.
+ * The release reading for one company (owner only):
+ * - reported figures: what each earnings release printed, with the 10-Q/10-K figure and the desk's adjusted EPS (the
+ *   merged figures f1 take the release's figure first and the filed one when it arrives);
+ * - guidance: the rows of the standard g3 per release, with the readers that found each one (Claude Haiku 5.5, the
+ *   local GPU reader, or both); rows only the local reader found are shown muted, outside the desk's view.
  */
 import { Fragment, useEffect, useMemo, useState } from "react";
 import { useLocation } from "react-router";
 import { ChevronDown, ChevronRight } from "lucide-react";
-import type { CandidateFigure, CandidateFigureStatus, CandidateGuidanceRow, CandidateMetric, CandidatePair, CandidatePairMatch, CandidateRelease } from "@contracts/desk-candidates";
+import type { CandidateFigure, CandidateFigureStatus, CandidateGuidanceRow, CandidateMetric, CandidateRelease, GuidanceFoundBy } from "@contracts/desk-candidates";
 import { trpc } from "@/providers/trpc";
 import { Card, Segmented, Shimmer, StatusLabel } from "../../components";
 import { useDesk } from "../../context";
@@ -35,8 +36,13 @@ export const FIGURE_STATUS: Record<CandidateFigureStatus, { kind: string; label:
   unchecked: { kind: "unknown", label: "no reference" },
 };
 
-export const MATCH_LABEL: Record<CandidatePairMatch, string> = { same: "same", relabelled: "same figure, other label", g2: "only g2", g12: "only g1.2" };
-const MATCH_KIND: Record<CandidatePairMatch, string> = { same: "ok", relabelled: "warning", g2: "pending", g12: "error" };
+export const FOUND_BY: Record<GuidanceFoundBy, { kind: string; label: string }> = {
+  both: { kind: "ok", label: "both readers" },
+  haiku: { kind: "pending", label: "Claude Haiku only" },
+  local: { kind: "error", label: "local reader only · left out" },
+  "haiku-sole": { kind: "unknown", label: "Claude Haiku (the only reader)" },
+  "local-sole": { kind: "unknown", label: "local reader (the only reader)" },
+};
 
 const plain = (value: number) => value.toLocaleString("en-US", { maximumFractionDigits: 4 });
 
@@ -140,7 +146,7 @@ function FiguresTable({ releases }: { releases: CandidateRelease[] }) {
                 <td className="desk-ink-2">{fmtDate(release.fiscalPeriodEnd, "medium")}</td>
                 {release.read === "yes"
                   ? COLUMNS.map((column) => <FigureCell key={column.metric} figure={pick(release, column.metric)} />)
-                  : <td colSpan={COLUMNS.length} className="desk-muted">{release.read === "no text" ? "The filing has no exhibit text to read." : release.read === "no" ? "Released after the reading run; not read yet." : "The reading failed."}</td>}
+                  : <td colSpan={COLUMNS.length} className="desk-muted">{release.read === "no text" ? "The filing has no exhibit text to read." : release.read === "no" ? "Not read yet: the nightly reading takes it next." : "The reading failed."}</td>}
               </tr>
             ))}
           </tbody>
@@ -155,35 +161,30 @@ function FiguresTable({ releases }: { releases: CandidateRelease[] }) {
   );
 }
 
-function counts(pairs: CandidatePair[]) {
-  const by = (match: CandidatePairMatch) => pairs.filter((pair) => pair.match === match).length;
-  return { g2: pairs.filter((pair) => pair.g2).length, g12: pairs.filter((pair) => pair.g12).length, same: by("same"), relabelled: by("relabelled"), only2: by("g2"), only12: by("g12") };
+function counts(rows: CandidateGuidanceRow[]) {
+  const by = (found: GuidanceFoundBy) => rows.filter((row) => row.foundBy === found).length;
+  return { view: rows.filter((row) => row.inView).length, both: by("both"), haiku: by("haiku"), local: by("local"), sole: by("haiku-sole") + by("local-sole") };
 }
 
-function PairRows({ pairs }: { pairs: CandidatePair[] }) {
+function GuidanceRows({ rows }: { rows: CandidateGuidanceRow[] }) {
   return (
     <table className="desk-table desk-candidate-pairs" style={{ fontSize: 12 }}>
       <thead>
-        <tr><th scope="col">Measure</th><th scope="col">Period</th><th scope="col">g2 (Claude Haiku)</th><th scope="col">g1.2 (local reader)</th><th scope="col">Match</th><th scope="col">In the release's words</th></tr>
+        <tr><th scope="col">Measure</th><th scope="col">Period</th><th scope="col">Guided</th><th scope="col">Found by</th><th scope="col">In the release's words</th></tr>
       </thead>
       <tbody>
-        {pairs.map((pair, i) => {
-          const row = (pair.g2 ?? pair.g12)!;
-          const quotes = [pair.g2?.quote, pair.g12 && pair.g12.quote !== pair.g2?.quote ? pair.g12.quote : null].filter(Boolean) as string[];
+        {rows.map((row, i) => {
+          const found = FOUND_BY[row.foundBy];
           return (
-            <tr key={i} style={{ cursor: "default" }}>
+            <tr key={i} style={{ cursor: "default" }} className={row.inView ? undefined : "desk-muted"}>
               <td>
-                {pair.g2 ? guidedMeasure(pair.g2) : guidedMeasure(row)}
-                {pair.g12 && pair.g2 && guidedMeasure(pair.g12) !== guidedMeasure(pair.g2) && <div className="desk-muted">g1.2: {guidedMeasure(pair.g12)}</div>}
-                {pair.g2?.scope && pair.g2.scope !== "company" && <div className="desk-muted">scope: {pair.g2.scope}</div>}
+                {guidedMeasure(row)}
+                {row.scope && row.scope !== "company" && <div className="desk-muted">scope: {row.scope}</div>}
               </td>
               <td className="desk-ink-2" title={row.periodText}>{guidedPeriod(row)}</td>
-              <td>{pair.g2 ? guidedValue(pair.g2) : <span className="desk-muted">—</span>}</td>
-              <td>{pair.g12 ? guidedValue(pair.g12) : <span className="desk-muted">—</span>}</td>
-              <td><StatusLabel status={MATCH_KIND[pair.match]} label={MATCH_LABEL[pair.match]} /></td>
-              <td className="desk-muted" style={{ whiteSpace: "normal", minWidth: 280, maxWidth: 620 }}>
-                {quotes.map((quote, q) => <div key={q}>{quotes.length > 1 ? (q === 0 ? "g2: " : "g1.2: ") : ""}“{quote}”</div>)}
-              </td>
+              <td>{guidedValue(row)}</td>
+              <td><StatusLabel status={found.kind} label={found.label} /></td>
+              <td className="desk-muted" style={{ whiteSpace: "normal", minWidth: 280, maxWidth: 620 }}>“{row.quote}”</td>
             </tr>
           );
         })}
@@ -200,14 +201,14 @@ function GuidanceTable({ releases }: { releases: CandidateRelease[] }) {
   const rows = useMemo(() => releases
     .map((release) => ({
       release,
-      pairs: release.pairs.filter((pair) => (scope === "all" || (pair.g2 ?? pair.g12)!.core || Boolean(pair.g12?.core)) && (only === "all" || pair.match !== "same")),
+      guidance: release.guidance.filter((row) => (scope === "all" || row.core) && (only === "all" || row.foundBy !== "both")),
     }))
-    .filter((row) => row.pairs.length), [releases, scope, only]);
+    .filter((row) => row.guidance.length), [releases, scope, only]);
   return (
     <>
       <div className="desk-controls" style={{ marginBottom: 10 }}>
         <Segmented<Scope> label="Measures" options={[{ value: "core", label: "Core measures" }, { value: "all", label: "All measures" }]} value={scope} onChange={(next) => { setScope(next); setAll(false); }} />
-        <Segmented<Rows> label="Rows" options={[{ value: "all", label: "All rows" }, { value: "differences", label: "Only differences" }]} value={only} onChange={(next) => { setOnly(next); setAll(false); }} />
+        <Segmented<Rows> label="Rows" options={[{ value: "all", label: "All rows" }, { value: "differences", label: "Found by one reader" }]} value={only} onChange={(next) => { setOnly(next); setAll(false); }} />
       </div>
       {!rows.length ? (
         <div className="desk-empty">No guidance row matches in this company's releases.</div>
@@ -218,38 +219,39 @@ function GuidanceTable({ releases }: { releases: CandidateRelease[] }) {
               <tr>
                 <th scope="col">Released</th>
                 <th scope="col">Quarter to</th>
-                <th scope="col" className="num">g2 rows</th>
-                <th scope="col" className="num">g1.2 rows</th>
-                <th scope="col" className="num">Same</th>
-                <th scope="col" className="num">Other label</th>
-                <th scope="col" className="num">Only g2</th>
-                <th scope="col" className="num">Only g1.2</th>
+                <th scope="col">Read by</th>
+                <th scope="col" className="num">In the view</th>
+                <th scope="col" className="num">Both readers</th>
+                <th scope="col" className="num">Haiku only</th>
+                <th scope="col" className="num" title="Found only by the local reader: left out of the view">Local only</th>
+                <th scope="col" className="num">One reader read it</th>
               </tr>
             </thead>
             <tbody>
-              {(all ? rows : rows.slice(0, SHOWN)).map(({ release, pairs }) => {
-                const n = counts(pairs);
+              {(all ? rows : rows.slice(0, SHOWN)).map(({ release, guidance }) => {
+                const n = counts(guidance);
                 const expanded = open === release.accession;
+                const readBy = [release.read === "yes" && "Claude Haiku", release.localRead && "local reader"].filter(Boolean).join(" and ");
                 return (
                   <Fragment key={release.accession}>
                     <tr style={{ cursor: "default" }}>
                       <td>
-                        <button type="button" className="desk-guidance-toggle" aria-expanded={expanded} aria-label={`Release of ${fmtDate(release.acceptedEt, "medium")}: the rows of both readers`} onClick={() => setOpen(expanded ? null : release.accession)}>
+                        <button type="button" className="desk-guidance-toggle" aria-expanded={expanded} aria-label={`Release of ${fmtDate(release.acceptedEt, "medium")}: its guidance rows`} onClick={() => setOpen(expanded ? null : release.accession)}>
                           {expanded ? <ChevronDown size={13} aria-hidden="true" /> : <ChevronRight size={13} aria-hidden="true" />}
                           <span>{fmtDate(release.acceptedEt, "medium")}</span>
                         </button>
                       </td>
                       <td className="desk-ink-2">{fmtDate(release.fiscalPeriodEnd, "medium")}</td>
-                      <td className="num">{release.read === "yes" ? n.g2 : <span className="desk-muted" title="Claude Haiku did not read this release">not read</span>}</td>
-                      <td className="num">{release.g12Read ? n.g12 : <span className="desk-muted" title="The local reader of g1.2 reads only the S&P 500 releases">not read</span>}</td>
-                      <td className="num">{n.same || <span className="desk-muted">0</span>}</td>
-                      <td className="num">{n.relabelled || <span className="desk-muted">0</span>}</td>
-                      <td className="num">{n.only2 || <span className="desk-muted">0</span>}</td>
-                      <td className="num">{n.only12 || <span className="desk-muted">0</span>}</td>
+                      <td className="desk-ink-2">{readBy || <span className="desk-muted">not read</span>}</td>
+                      <td className="num">{n.view}</td>
+                      <td className="num">{n.both || <span className="desk-muted">0</span>}</td>
+                      <td className="num">{n.haiku || <span className="desk-muted">0</span>}</td>
+                      <td className="num">{n.local || <span className="desk-muted">0</span>}</td>
+                      <td className="num">{n.sole || <span className="desk-muted">0</span>}</td>
                     </tr>
                     {expanded && (
                       <tr className="desk-guidance-history">
-                        <td colSpan={8}><PairRows pairs={pairs} /></td>
+                        <td colSpan={8}><GuidanceRows rows={guidance} /></td>
                       </tr>
                     )}
                   </Fragment>
@@ -274,26 +276,26 @@ export function CompanyCandidates({ cik }: { cik: number }) {
   const query = trpc.desk.companyCandidates.useQuery({ cik }, { enabled: isAdmin && cik > 0, staleTime: 30 * 60_000, refetchOnWindowFocus: false });
   const { hash } = useLocation();
   const data = query.data;
-  // the Candidates page links here with #candidates: once the section has its rows, bring it into view
+  // the Release reading page links here with #release-reading: once the section has its rows, bring it into view
   useEffect(() => {
-    if (hash === "#candidates" && data) document.getElementById("candidates")?.scrollIntoView({ block: "start" });
+    if (hash === "#release-reading" && data) document.getElementById("release-reading")?.scrollIntoView({ block: "start" });
   }, [hash, data]);
   if (!isAdmin) return null;
   return (
-    <div id="candidates" className="desk-span-12" style={{ scrollMarginTop: 72 }}>
+    <div id="release-reading" className="desk-span-12" style={{ scrollMarginTop: 72 }}>
       <Card
-        title="Release reading: candidates for review"
+        title="Release reading"
         subtitle={data
-          ? `Claude Haiku's reading of every earnings release (build ${data.build}) beside what the desk uses today · nothing on the desk uses it yet`
-          : "Claude Haiku's reading of every earnings release beside what the desk uses today"}
-        action={<Segmented<View> label="Candidate" options={[{ value: "figures", label: "Reported figures (r1)" }, { value: "guidance", label: "Guidance (g2 against g1.2)" }]} value={view} onChange={setView} />}
+          ? `Every earnings release read by Claude Haiku and, for the S&P 500 to 2026-11, the local reader (build ${data.build})`
+          : "Every earnings release read by Claude Haiku and, for the S&P 500 to 2026-11, the local reader"}
+        action={<Segmented<View> label="Show" options={[{ value: "figures", label: "Reported figures" }, { value: "guidance", label: "Guidance g3 by reader" }]} value={view} onChange={setView} />}
       >
         {query.isLoading ? (
           <Shimmer height={220} />
         ) : query.error ? (
-          <div className="desk-empty">The candidates could not be loaded: {query.error.message}</div>
+          <div className="desk-empty">The release reading could not be loaded: {query.error.message}</div>
         ) : !data ? (
-          <div className="desk-empty">No candidate file for this company: the D: drive is not mounted, the build is missing, or no release of the company was read.</div>
+          <div className="desk-empty">No release-reading file for this company: the D: drive is not mounted, the build is missing, or no release of the company was read.</div>
         ) : view === "figures" ? (
           <>
             <FiguresTable releases={data.releases} />
@@ -305,7 +307,7 @@ export function CompanyCandidates({ cik }: { cik: number }) {
           <>
             <GuidanceTable releases={data.releases} />
             <p className="desk-muted" style={{ fontSize: 12, margin: "10px 0 0" }}>
-              Rows in the guidance view of each build (forward-looking, no duplicates, no conflicting or mismatched figures). "Same" agrees on measure, period and values; "other label" agrees on period and values under another measure or basis. The local reader of g1.2 read only the S&P 500 releases.
+              The forward-looking rows of guidance g3, the desk's guidance. g3 joins both readers: a row both found is confirmed; a row only Claude Haiku found stays on the desk (23 to 24 of 25 were right by hand); a row only the local reader found is left out (about half were wrong: another unit or period, results, sensitivities) and is shown here muted. The local reader read the S&P 500 releases to November 2026; Claude Haiku reads every release of both lists, the new ones nightly.
             </p>
           </>
         )}

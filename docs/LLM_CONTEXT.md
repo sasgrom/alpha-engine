@@ -67,7 +67,7 @@ acting. Earlier editions (ALPHA-BAYES-MOE stages, iteration logs, sandbox report
 `/desk` Today · `markets` · `screener` · `news` · `company/:ticker` · `company/:ticker/outlook` (owner) · `research`
 (signal ledger, `src/desk/evidence.ts`) · `research/earnings` · `research/guidance` · `research/volatility` ·
 `research/macro` · `research/ownership` · `research/library` (+ `/volatility-handbook`, `/factors`) ·
-`research/candidates` (owner; r1/g2 review, files `engine/release-read/desk/current.json`) · `flows` ·
+`research/release-reading` (owner; figures vs 10-Q/10-K, g3 rows by reader; files `engine/release-read/desk/current.json`) · `flows` ·
 `engine` (owner) · `watchlist` · `operations` (owner) · `messages` · `security` · `admin` (owner; manuals). Page
 notes: `src/desk/devnotes-data.ts`. Manuals bundled by `npx tsx scripts/gen-manuals-content.mts` →
 `api/services/manuals-content.ts`.
@@ -81,12 +81,12 @@ notes: `src/desk/devnotes-data.ts`. Manuals bundled by `npx tsx scripts/gen-manu
 | Fundamentals Russell ex-S&P | r1-v3.3 | `fundamentals/standard-r1000/current.json` | 04:12 |
 | Normalized fundamentals | n1, PIT TTM, 39 codes, month ends 2009-01..2026-10, today's 500 | `fundamentals/normalized/n1/panel.parquet` | by hand |
 | Insiders | i1.1, Forms 3/4/5 since 2006 | `insiders/std/current.json`, `insiders/r1000/current.json`, `std_insider_*` | S&P Mon–Sat 03:35, Russell 04:00, DB load Sun 04:10 |
-| Guidance | g1.2, 176,459 statements | `guidance/std/current.json` | 02:25 |
+| Guidance | g3 (owner 2026-12-05: one set, index = filter): Haiku `full-1`+`live` base joined with the local GPU reading; rows carry `readers`; confirmed 108,144, Haiku-only 121,694 (kept), local-only 69,886 (flag `local_only`, out of view), 528,757 statements of 87,467 releases; desk reads it (company scope); g1.2 (`guidance/std`, 02:25) still runs as the local reader's feed | `guidance/g3/current.json` | submit 03:20, build 05:15 |
+| Reported figures | f1: per company-quarter release figure (+acceptance) and 10-Q/10-K first/latest + PIT `known`; 87,432 quarters, 1,380 companies; rev 95.3% / EPS 98.1% / NI 96.6% confirmed | `engine/release-read/figures-merged/current.json` | with g3 |
 | 13F | k16.5 tables (`std_13f_*`); k16.6 Sept 2026 files (desk) | D: | by hand |
 | Release calendar | p1, PINNED (never rerun; leave `worker/lib/edgar.ts` alone, new listing code in `edgar-listing.ts`) | `engine/events/filings-*.jsonl` | addendum nightly 02:50 |
 | Russell panel | `20261129T162438Z`, 1990..2026-11-27, TRC/TRO/close/volume/chain | `engine/r1000-panel/current.json` | Sun 06:30 |
 | S&P membership PIT | N-PORT (Vanguard 500) 2019-09..2026-06; fable1 test bed 2005-02..2026-11 with 113 former members | `engine/fable1/data/` | by hand |
-| Candidates (not loaded) | reported figures r1 `figures/20261204T111325Z` (rev 95.2%, EPS 97.7%, NI 96.2% confirmed) and guidance g2 `candidates/20261204T111431Z` (2.04× g1.2 core rows; holds 82% of g1.2's one to one), both from the complete Haiku `full-1` (S&P 39,185/39,201, Russell 46,580/48,183, $144.63; ~$8/yr to keep current); on the desk at `research/candidates`; owner review pending | `engine/release-read/`, `guidance/candidates/` | — |
 
 All paths above are under `D:\research\alpha-engine\`. Sources: SEC EDGAR (filings, companyfacts, Forms 3/4/5, 13F,
 13D, N-PORT, FSDS 2009q1–2026q3), Schwab market data, Tiingo dump, Stooq, Yahoo (actions, splits, sectors,

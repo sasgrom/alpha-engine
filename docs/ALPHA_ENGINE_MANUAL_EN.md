@@ -123,8 +123,8 @@ Vitest 4. Research: Python with numpy, pandas, scipy, statsmodels and scikit-lea
 | Model | Where | Used for |
 |---|---|---|
 | `gemma4:12b` (Ollama) | home GPU | reading news items (subject, event, direction, novelty); briefs for followed companies |
-| local model (Ollama) | home GPU | the guidance standard g1.2's extraction and its nightly refresh |
-| Claude Haiku 5.5 (Batch API) | Anthropic API, key `ANTHROPIC_RESEARCH_API_KEY` only | reading earnings releases: reported figures and guidance (run `full-1`) |
+| local model (Ollama) | home GPU | the second reader of guidance g3: the S&P 500 releases to 2026-11 (the g1.2 reading) and the new S&P releases nightly |
+| Claude Haiku 5.5 (Batch API) | Anthropic API, key `ANTHROPIC_RESEARCH_API_KEY` only | reading every earnings release: reported figures (f1) and guidance (g3); run `full-1` for the history, run `live` for new releases nightly (at most $3 a night) |
 | Claude Opus 5.5 (headless) | the owner's subscription | the Outlook v2 analysts (research, AMD) |
 
 Never use `ANTHROPIC_API_KEY` or `ant auth login`. LLM keys never reach the browser, logs or files.
@@ -142,7 +142,7 @@ does not have yet, and what could be better with what we are short of.
 | Markets | `/desk/markets` | all | the S&P 500 map sized by market value, intraday paths from five-minute snapshots, sectors |
 | Screener | `/desk/screener` | all | S&P 500 and Russell 1000 companies with standard fundamentals and Schwab market values; next report date |
 | News | `/desk/news` | all; readings for owner and NDA | stories of the last 24 h to 3 days, by publication time, deduplicated across outlets; scope (our companies, watchlist, all); the model's reading and filters for owner and NDA; an "Unconfirmed" mark from the outlet's own wording |
-| Company | `/desk/company/:ticker` | all; some cards owner and NDA | price (as traded and adjusted) with a trading strip; statements from standard fundamentals v3.3; adjusted EPS (reader a8); earnings card (reaction timed by the release, consensus for owner and NDA; for owner and NDA also the move the options priced on the eve and for the next report, from the S&P 500 chains since 2026-11-11); guidance (g1.2, misreads marked "check"); insiders (each name opens the person's record at `/desk/insider/:cik`: every company, role and trade of the last six years); fund holders (13F k16.6) with their 20 quarters; short interest; measured peers; news card with the brief; filings and a release reader; Buffett's eight rules (a description, not a vote); option chain for the 50 research companies (owner and NDA) |
+| Company | `/desk/company/:ticker` | all; some cards owner and NDA | price (as traded and adjusted) with a trading strip; statements from standard fundamentals v3.3; adjusted EPS (reader a8); earnings card (reaction timed by the release, consensus for owner and NDA; for owner and NDA also the move the options priced on the eve and for the next report, from the S&P 500 chains since 2026-11-11); guidance (g3, the company's own revenue and EPS; each figure says which reader found it); insiders (each name opens the person's record at `/desk/insider/:cik`: every company, role and trade of the last six years); fund holders (13F k16.6) with their 20 quarters; short interest; measured peers; news card with the brief; filings and a release reader; Buffett's eight rules (a description, not a vote); option chain for the 50 research companies (owner and NDA) |
 | Company Outlook | `/desk/company/:ticker/outlook` | owner | the forecast for the next report (section 6.4), the bell, the zoomable timeline of every signal, each thesis with its record, the "why" of each topic with its data, the report ahead and expected fundamentals |
 | Research (ledger) | `/desk/research` | all | every signal family, its question, its status and the measured figures (section 6.2) |
 | Earnings | `/desk/research/earnings` | all; consensus for owner and NDA | reports with the reaction (timed by the release since 2026-12-04; ² marks an untimed two-session window), the drift after, EPS against consensus, for owner and NDA the move the options priced on the eve (at-the-money straddle to the first expiry after the reaction; since 2026-11-11), reports coming up with their priced move |
@@ -151,7 +151,7 @@ does not have yet, and what could be better with what we are short of.
 | Macro | `/desk/research/macro` | all | exposure evidence (rates, debt that reprices, the dollar) and scenarios for the 50 research companies; every figure is an upper bound |
 | Ownership | `/desk/research/ownership` | all | insider trades from the insider standard, institutional holdings, short interest |
 | Library | `/desk/research/library` | all | the volatility handbook and the factor definitions |
-| Candidates | `/desk/research/candidates` | owner | the release reading's candidates r1 and g2 beside what the desk uses (10-Q/10-K, adjusted EPS a8, guidance g1.2): totals, the reading's cost, one line per company; every company page ends with the same comparison release by release |
+| Release reading | `/desk/research/release-reading` | owner | every earnings release's figures against the 10-Q/10-K (and the merged figures f1), guidance g3 by the reader that found each row, the reading's cost, one line per company; every company page ends with the same view release by release |
 | Flows | `/desk/flows` | all | the money map (13F holdings by company and sector, quarter by quarter from Q3 2020), the 3D hall of fund flows, people (leaders of the largest filers), how it trades (dollar volume against the usual day), net buying estimated from intraday bars, politicians (House and Senate reports), insiders, activists (Schedule 13D) |
 | Engine | `/desk/engine` | owner | version 1 of the engine traced step by step: build, validate, restart; sealed outcomes are withheld |
 | Watchlist | `/desk/watchlist` | all | one list per user, S&P 500 and research companies |
@@ -220,28 +220,38 @@ last runs early; only the owner can sign in again.
 | Fundamentals, Russell outside the S&P | r1-v3.3 | `...\fundamentals\standard-r1000\current.json` | nightly 04:12 |
 | Normalized fundamentals | n1: point-in-time trailing-twelve-month panel, 39 codes, month ends 2009-01 to 2026-10 | `...\fundamentals\normalized\n1\` | by hand |
 | Insiders, S&P and Russell | i1.1: Forms 3/4/5 from 2006, owner groups, amendments, persons | `...\insiders\std\current.json`, `...\insiders\r1000\current.json`, `std_insider_*` | nightly (S&P Mon–Sat 03:35, Russell 04:00); database load Sunday 04:10 |
-| Guidance | g1.2: 176,459 statements from earnings releases | `...\guidance\std\current.json` | nightly 02:25 (local model) |
+| Guidance | g3: both readers of every earnings release joined, S&P 500 and Russell 1000 as one set (87,467 releases, 528,757 statements, 438,227 in the guidance view) | `...\guidance\g3\current.json` | nightly: submit 03:20, build 05:15 |
+| Reported figures | f1: per company-quarter, the release's figure and the 10-Q/10-K's, each with the day it became public (87,432 quarters, 1,380 companies) | `...\engine\release-read\figures-merged\current.json` | nightly with g3 |
 | 13F holdings | k16.5 tables; k16.6 (September 2026 quarter) as files, read by the desk | D:, `std_13f_*` | by hand |
 | Release calendar | p1: earnings releases with exact acceptance times, to 2026-11-12; pinned, never rerun | `D:\research\alpha-engine\engine\events\` | after it, the nightly SEC cache and the calendar addendum |
 | Russell 1000 price panel | current `20261129T162438Z`, 1990 to 2026-11-27, total-return closes | `...\engine\r1000-panel\current.json` | weekly, Sunday 06:30 |
 | S&P 500 membership as it was | from N-PORT holdings of the Vanguard 500 fund, 2019-09 to 2026-06; the fable1 test bed extends it to 2005 with former members | `...\engine\fable1\data\` | by hand |
 | Consensus pairing | rule `consensus_pair`: the consensus is taken from a source whose own reported figure equals the release's (Yahoo first) | lab | nightly Yahoo look-up kept on D: |
 
-**Candidates waiting for the owner's review** (built from the Claude Haiku release reading, not loaded anywhere):
-reported figures r1 and guidance g2, rebuilt on 2026-12-04 on the complete reading run `full-1` (S&P 39,185 of
-39,201 filings, 2003–2026; Russell 46,580 of 48,183; $144.63 in all).
-- **r1** (`engine/release-read/figures/20261204T111325Z/`): 285,920 figures, 78,802 company-quarters; against the
-  10-Q/10-K, revenue 95.2%, GAAP diluted EPS 97.7% and net income 96.2% confirmed (96.9–98.4% from 2013 on; the
-  years to 2012 are weaker mostly because XBRL's first filings restate the comparatives). Adjusted EPS agrees with
-  Alpha Vantage to the cent in 78.3% (85.8% from 2020).
-- **g2** (`guidance/candidates/20261204T111431Z/`): 434,408 rows in the guidance view; on the S&P it has 2.04 times
-  g1.2's core rows and 82% of g1.2's core rows when the rows are paired one to one by period and values (the
-  README's first count, 85%, let one row match twice).
-- Each folder's README has the checks and the hand reviews. Both candidates are on the desk for review: Research ›
-  Candidates and the last section of each company page (owner only; files `engine/release-read/desk/current.json`,
-  lab `src/engine/release_read/desk_candidates.py`).
-- Keeping both current would cost about $8 a year on the Batch API (about 1,970 S&P and 2,780 Russell earnings
-  filings a year at $0.0018 and $0.0016 a filing); 59 S&P releases came in after the run.
+**Guidance g3 and reported figures f1** (owner, 2026-12-05: one standardized set for every company we follow; the
+S&P 500 and the Russell 1000 are a filter column, not separate standards):
+- **Two readers.** Claude Haiku 5.5 read every earnings release, 2003 to today (S&P 39,260, Russell 48,207;
+  $145.93 in all). The local GPU reader read the S&P 500 releases to 2026-11 (the g1.2 reading). Filings without
+  cached text were fetched from the SEC first (`worker/edgar-release-exhibits.mts`).
+- **g3 joins them per release.** Claude Haiku's rows are the base. A local row confirms a base row when it has the
+  same signature, the same period, values and unit with overlapping words, or the same values for the same measure
+  and period. A row both found is confirmed (108,144); a row only Claude Haiku found stays (121,694; by hand 23 to 24
+  of 25 right); a row only the local reader found is kept with flag `local_only` and left out of the guidance view
+  (69,886; by hand about half wrong: another unit or period, results, sensitivities, assumptions). 229,033 rows come
+  from releases only Claude Haiku read (the Russell companies). Every row lists its `readers`.
+- **The desk** reads g3 since 2026-12-05: the company's own revenue and EPS (scope company), 344 S&P and 471 Russell
+  companies with guidance. Companies g1.2 had and g3 lacks were g1.2's misreads (copper pounds and gold ounces as
+  revenue, currency sensitivities as EPS, net income as revenue).
+- **f1** joins the figures each release printed (revenue, GAAP diluted EPS, net income, adjusted EPS) with the
+  10-Q/10-K figures of the standard fundamentals: against the filing, revenue 95.3%, GAAP EPS 98.1% and net income
+  96.6% confirmed. Per figure: the release value with its acceptance time, the first and latest filed values, and
+  the point-in-time history `known`.
+- **Nightly** (jobs `std-guidance-g3-submit` and `std-guidance-g3-refresh`, lab
+  `src/research/guidance/std-guidance-g3-refresh.mts`): new earnings filings from both calendar addenda join the run
+  `live`, missing texts are fetched, Claude Haiku reads them on the Batch API (at most $3 a night; about $8 a year);
+  the later job collects, builds g3 (gates, then no statement lost against the published build), moves the pointer,
+  rebuilds f1, the release-reading desk files and the desk's company files.
+
 
 Known limits worth remembering:
 
@@ -451,9 +461,7 @@ Test beds: fable1 (`D:\research\alpha-engine\engine\fable1\data`: prices, member
 
 - **Owner's parked items** (`docs/TODO.md`): the low short-sale share and discretionary insider selling as engine
   inputs.
-- **Waiting for the owner:** the review of the reported-figures r1 and guidance g2 candidates (rebuilt on the
-  complete reading on 2026-12-04), and for g2 whether the view keeps segment rows and how the nightly refresh would
-  read new releases; the v1.1 forecaster of "the report fails to beat"; the Zacks history files (owner: "no
+- **Waiting for the owner:** the v1.1 forecaster of "the report fails to beat"; the Zacks history files (owner: "no
   yet"); paper trading (deferred until an edge is proven).
 - **Not built:** Russell standard prices (K39), 13F k16.7 (K40), the a8 incremental job (K43). Option features are
   built for the research 50 only, though chains for the S&P 500 are captured daily since 2026-11-11.

@@ -2857,3 +2857,48 @@ estimates source I had made no recommendation. Design record: `docs/desk/COMPANY
     $4.0M bought).
   - Trade rows now carry `ownerCik`; files built before carry none and show plain names.
 - Notes for the two items removed; manuals EN/RU updated. Gates: check, 343 files / 2,079 tests, build, diff check.
+
+## 400. Claude: guidance g3 and figures f1 — one standardized set for every company; the desk on g3 (2026-12-05)
+
+- **Owner, 2026-12-05:** "not a choice - correct answer the data needs to be standardized ... lets merge what we have
+  and fetch what we are missing, we are not separating the companies based on the lists, snp500 and russel 100 just a
+  common filter nothing more". r1/g2 stop being candidates; g1.2's local reading and g2's Haiku reading become one
+  guidance standard (g3), and the release figures join the filed ones (f1).
+- **Fetched what was missing:** `worker/edgar-release-exhibits.mts` (new; 3 tests) took the 796 filings without
+  cached text: 791 fetched (1,166 files), 3 had nothing to add, 2 failed (one is a SEC 404,
+  `1538990-0001104659-16-117958`). Output `D:/research/alpha-engine/engine/release-read/exhibit-fetch/20261205/`.
+  Haiku re-read them in `full-1` ($1.16). Reading now: S&P 39,201 of 39,201, Russell 48,179 of 48,183 (4 without
+  text), plus 59 S&P and 28 Russell releases since the run in the new run `live` ($0.14). Spent $145.93 in all.
+- **g3** (lab `g3_input.py`, `build_guidance_std.py` G3 mode): Haiku's record of each filing is the base, the local
+  reading of the same filing (pass2, pass2-rest, the long rerun, pass2-new) the union. Published
+  `D:/research/alpha-engine/guidance/g3/20261205T044758Z` (pointer `guidance/g3/current.json`, first publication):
+  87,467 releases, 528,757 statements, 438,227 in the view; gates pass. Readers: confirmed 108,144 (view 105,996),
+  Haiku-only 121,694 (view 112,144), local-only 69,886 (flag `local_only`, view 0), Haiku as the only reader 229,033.
+  No filing has the local record as its base any more (all 39,260 local filings were read by Haiku). Hand checks:
+  local-only rows about half wrong, Haiku-only rows 23–24 of 25 right.
+- **f1** (lab `figures_merge.py`): `D:/research/alpha-engine/engine/release-read/figures-merged/20261205T045156Z`
+  (pointer `figures-merged/current.json`): 87,432 company-quarters of 1,380 companies; against the 10-Q/10-K revenue
+  95.3%, GAAP EPS 98.1%, net income 96.6% confirmed.
+- **The desk reads g3:** `scripts/build-desk-company.mts` prefers the g3 pointer, keeps only company-scope rows and
+  carries each figure's `readers` (the company page's guidance history says "both readers" / "Claude Haiku").
+  `local_only` is outside the view (`worker/lib/desk-company.ts`). Rebuilt both folders: S&P 344 companies with
+  guidance (g1.2 had 350 — the 6 lost and the big drops are g1.2 misreads: FCX copper pounds and NEM gold ounces as
+  revenue, MCD currency sensitivities as EPS, DE net income as revenue), Russell 471 (none before).
+- **Research › Candidates became Research › Release reading** (`/desk/research/release-reading`; the old address
+  redirects): figures against the 10-Q/10-K plus f1's counts, g3's rows by reader, the reading's cost, one line per
+  company; each company page's last section shows the same per release. Desk files schema 2 (lab
+  `desk_candidates.py`, build `release-read/desk/20261205T045310Z`).
+- **Nightly** (lab `src/research/guidance/std-guidance-g3-refresh.mts`, two jobs so the single lane stays free):
+  `std-guidance-g3-submit` 03:20 (queue both calendar addenda into `live`, fetch missing texts, Batch submit, at most
+  $3 a night) and `std-guidance-g3-refresh` 05:15 (collect; fingerprint, unchanged → stop; g2 input → g3 input →
+  build → gates → regression against the published g3 → pointer; figures → f1 → pointer; release-reading desk files;
+  desk company files S&P and Russell). Summaries `worker/.runs/local-generated/std-guidance-g3-{submit,refresh}.json`.
+  The g1.2 job `std-guidance-refresh` (02:25) stays: its GPU reading of new S&P releases is g3's second reader. The
+  freshness row "Guidance" follows the g3 refresh.
+- **Lab commits:** ced4d75 … 1e57e4d, 8f5c0dd (release-reading desk files and the nightly step).
+- **Superseded, kept:** trial builds `guidance/candidates/20261205T040936Z`, `041713Z`, `042218Z`, the unpublished
+  `guidance/g3/20261205T043700Z` and `figures-merged/20261205T041904Z`, `044044Z`.
+- **Market chain after the Costco revert:** `schwab-daily-bars` 04:46Z, `schwab-snapshot`, `desk-snapshot` 04:56Z
+  and `earnings-moves` 05:03Z all done.
+- Gates: check, 344 files / 2,084 tests, build, diff check. Web server rebuilt and restarted (one server on 3000).
+- **Next:** the scheduler must be restarted when idle so the two new jobs load from the registry.

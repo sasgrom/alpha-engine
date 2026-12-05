@@ -1,8 +1,8 @@
 /**
- * Reads the release reading's candidate files (lab src/engine/release_read/desk_candidates.py): the pointer
- * <root>/current.json names the build folder, which holds summary.json and companies/<cik>.json. The files stay on
- * the D: drive where the lab writes them (about 300 MB): an unmounted drive or a missing build is null, and the page
- * says the candidates are not available; nothing is rebuilt or copied here.
+ * Reads the release reading's desk files (lab src/engine/release_read/desk_candidates.py, rebuilt nightly by the g3
+ * refresh): the pointer <root>/current.json names the build folder, which holds summary.json and
+ * companies/<cik>.json. The files stay on the D: drive where the lab writes them (about 300 MB): an unmounted drive or
+ * a missing build is null, and the page says the release reading is not available; nothing is rebuilt or copied here.
  */
 import { existsSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
@@ -21,7 +21,7 @@ function buildDir(root: string): string | null {
   if (!existsSync(pointer)) return null;
   const dir = path.resolve((JSON.parse(readFileSync(pointer, "utf8")) as { dir: string }).dir);
   const inside = path.relative(root, dir);
-  if (!inside || inside.startsWith("..") || path.isAbsolute(inside)) throw new Error(`Candidates pointer names ${dir}, outside ${root}`);
+  if (!inside || inside.startsWith("..") || path.isAbsolute(inside)) throw new Error(`Release-reading pointer names ${dir}, outside ${root}`);
   return existsSync(dir) ? dir : null;
 }
 
@@ -35,7 +35,7 @@ function readJson<T extends { schemaVersion: number }>(file: string): T | null {
     return hit.value as T;
   }
   const value = JSON.parse(readFileSync(file, "utf8")) as T;
-  if (value.schemaVersion !== DESK_CANDIDATES_SCHEMA_VERSION) throw new Error(`Candidates file ${path.basename(file)} has schema ${String(value.schemaVersion)}, not the expected ${DESK_CANDIDATES_SCHEMA_VERSION}; rebuild it`);
+  if (value.schemaVersion !== DESK_CANDIDATES_SCHEMA_VERSION) throw new Error(`Release-reading file ${path.basename(file)} has schema ${String(value.schemaVersion)}, not the expected ${DESK_CANDIDATES_SCHEMA_VERSION}; rebuild it`);
   cache.set(file, { mtimeMs, size, value });
   while (cache.size > MAX_CACHED) cache.delete(cache.keys().next().value!);
   return value;

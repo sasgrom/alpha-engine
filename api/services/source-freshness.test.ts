@@ -17,7 +17,7 @@ describe("the sources table's inputs", () => {
     write("worker/.runs/desk-short-interest.json", { asOf: "2026-10-30", settlements: ["2026-10-30"] });
     write("public/reports/prediction-markets.json", { asOf: "2026-11-24T00:35:00.180Z" });
     write("worker/.runs/local-generated/std-insiders-refresh.json", { status: "failed", finishedAt: "2026-11-24T11:50:00Z", error: "Regression check refused the load" });
-    write("worker/.runs/local-generated/std-guidance-refresh.json", { status: "complete", finishedAt: "2026-11-24T10:28:31Z" });
+    write("worker/.runs/local-generated/std-guidance-g3-refresh.json", { status: "complete", finishedAt: "2026-11-24T10:28:31Z" });
     const inputs = sourceInputs(root, { "desk-company-statements": { status: "done", endedAt: "2026-11-24T10:06:42Z" }, "13f-refresh": { status: "done", endedAt: "2026-11-23T13:00:36Z" } }, "2026-11-23");
     const rows = Object.fromEntries(sourceFreshness(inputs, "2026-11-24").map((row) => [row.id, row]));
     expect(rows.filings).toMatchObject({ newest: "2026-11-23", state: "current", run: { status: "done" } });

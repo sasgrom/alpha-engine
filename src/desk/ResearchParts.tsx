@@ -13,8 +13,8 @@ const TABS = [
   { label: "Ownership", path: "/desk/research/ownership" },
   { label: "Library", path: "/desk/research/library" },
 ];
-/** Builds waiting for the owner's decision: the owner's tab only. */
-const OWNER_TABS = [{ label: "Candidates", path: "/desk/research/candidates" }];
+/** The owner's tab only: the release reading behind guidance g3 and figures f1. */
+const OWNER_TABS = [{ label: "Release reading", path: "/desk/research/release-reading" }];
 
 const ICON: Record<EvidenceStatus, typeof FlaskConical> = {
   candidate: FlaskConical,
