@@ -108,12 +108,12 @@ export const DEV_NOTES = {
       "Analysts' consensus (Earnings card): Yahoo's, looked up nightly since 2 December 2026 for the S&P 500 companies and shown to the owner and NDA reviewers; the Russell companies outside the index have none. Alpha Vantage's longer history (back to 1996) is used in research, not shown.",
       "Peers (since 2026-11-28) are measured: daily moves after the market correlate at 0.30 or more over two years, and the two share an industry ETF (N-PORT holdings). They are measured once a quarter, on the Russell 1000 research panel, so they lag by up to a quarter; a company in no industry ETF shows its measured peers marked as such, one with none shows the largest of its industry, labelled as not measured. A peer outside the index has no trading figure.",
       "Trading strip under the price chart: the last 60 sessions' dollar volume against the usual day; it has no direction (buying and selling are not split).",
+      "Implied volatility (owner and NDA reviewers): the option standard o1 to 13 November 2026 (DoltHub's vendor volatility, about three readings a week before 2025), then each evening's Schwab chain read the same way. The 60- and 91-day readings start with Schwab's chains: DoltHub's chains reach about six weeks out. A thin chain (evening bids of zero) gives no 30-day reading that night.",
       "News: the last 30 days of stories since collection began on 25 November 2026; “About it” needs the model's reading, the company's own SEC filing or a wire's ticker tag, so a story not yet read shows only under “Every mention” when its company feed returned it. A followed company's News card opens with its brief (owner and NDA reviewers): the morning brief since the previous close and the day's updates, shown for three days.",
     ],
     better: [
-      ["Option panels for every company", "features built on the S&P 500 chains"],
-      ["Option chains of earlier days and for all 500 companies", "the daily collector keeps the chains of the 50 research companies; the page reads the latest only"],
-      ["Implied-volatility history and rank", "a per-company IV series in the snapshot (the option history 2019–2026 is on D:)"],
+      ["Expected moves by expiry window and the price chart's options cone for every company", "the snapshot's option features built on the S&P 500 chains (the 50 research companies have them)"],
+      ["Option chains of earlier evenings", "the archive keeps every evening's chain since 11 November 2026; the dialog opens the latest"],
     ],
   },
   signals: {
@@ -139,9 +139,10 @@ export const DEV_NOTES = {
   },
   volatility: {
     missing: [
-      "Implied-volatility rank and history charts.",
+      "The page covers the S&P 500 companies with a 30-day reading on the latest evening chain (487 of the 498 on 4 December). The history chart of each is on its company page; the rank needs 100 readings in the year.",
+      "Since 5 December the evening chains are read without adjusted contracts (after mergers and spin-offs: FOXA1, DD2 and 23 other chains on 4 December) and a contract's volatility counts only with a two-sided quote. The option standard o1's own Schwab rows (30 October to 13 November) were read without these rules: against the same captures their 30-day readings are identical (560 of 560), their 91-day readings differ in 37 (BA, COF, COP, CVX; up to 1.3 points) and their skew in 21 of 559, where a zero-bid contract fell between the deltas (AT&T −93 points against −2, Rivian).",
+      "The option standard o1's DoltHub 60- and 91-day readings are flat extrapolations of expirations up to six weeks out (the lab code's ten-day limit compares years with days; 539,694 of 539,843 rows carry the flag): the desk shows the 91-day history from Schwab's chains only.",
       "Earnings moves against the priced move per company are on the company page and the Earnings page; a company has at most one season of them (chains since 11 November 2026).",
-      "Coverage beyond the 50 research companies.",
     ],
     better: [
       ["Skew and term-structure readings with their own evidence", "a direction test of option readings outside releases"],

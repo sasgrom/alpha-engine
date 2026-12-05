@@ -35,6 +35,15 @@ describe("Schwab chain normalization", () => {
     expect(normalized.chainTruncated).toBe(false);
   });
 
+  it("leaves out adjusted contracts, which share the strike and expiration of a standard one", () => {
+    const adjusted = JSON.parse(chain) as { callExpDateMap: Record<string, Record<string, unknown[]>> };
+    // FOXA1-style root after a corporate action: another deliverable, flagged nonStandard by Schwab
+    adjusted.callExpDateMap["2026-10-30:0"]["345.0"].push({ symbol: "AAPL1 261030C00345000", optionRoot: "AAPL1", nonStandard: true, strikePrice: 345, bid: 40, ask: 41, volatility: 90 });
+    const normalized = normalizeSchwabChain(JSON.stringify(adjusted), "2026-10-30T12:00:00Z");
+    expect(normalized.rows.map((row) => row.symbol)).toEqual(["AAPL 261030C00345000", "AAPL 261030C00350000"]);
+    expect(schwabQa(normalized.rows).duplicateOsi).toBe(0);
+  });
+
   it("detects duplicate IDs, zero quotes, crossed markets and invalid IV", () => {
     const normalized = normalizeSchwabChain(chain, "2026-10-30T12:00:00Z");
     const rows = [

@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from "vitest";
 import { mountDesk, waitUntil, type MountedDesk } from "./desk-test-harness";
+import { fmtPrice } from "./format";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -14,13 +15,17 @@ describe("desk research tools and the watchlist, for the owner", () => {
   it("compares implied with realized volatility and sizes a position", async () => {
     desk = await mountDesk("admin", "/desk/research/volatility", "All companies with option data");
     const text = desk.host.textContent ?? "";
-    // one-month implied 24.0% against 26.7% realized: the options are cheaper than the stock has moved
-    expect(text).toContain("24.0%");
-    expect(text).toContain("26.7%");
-    expect(text).toContain("−2.7%");
-    expect(text).toContain("Options richer than realized0 of 1");
-    // target 20% over a 24% forecast: 83% of the full position
-    expect(text).toContain("Share of the full position83%");
+    // AAPL: 30-day implied 24.0% against 26.7% realized, the options cheaper than the stock has moved; NVDA richer
+    const rows = [...desk.host.querySelectorAll(".desk-table tbody tr")].map((row) => [...row.querySelectorAll("td")].map((cell) => cell.textContent));
+    expect(rows.map((row) => row[0]?.slice(0, 4))).toEqual(["NVDA", "AAPL"]);
+    expect(rows[1].slice(2, 10)).toEqual(["26.7%", "24.0%", "23.2%", "22.8%", "−2.7%", "40%", "15%–38%", "−1.2"]);
+    expect(text).toContain("Options richer than realized1 of 2");
+    expect(text).toContain("Implied high for its year1 of 2");
+    expect(text).toContain("option chains of the Nov 10, 2026 close · 2 S&P 500 companies");
+    // target 20% over NVDA's 52% forecast: 38% of the full position; one standard deviation over 30 days on $38,462
+    expect(text).toContain("Share of the full position38%");
+    expect(text).toContain(`±${fmtPrice(100_000 * (0.2 / 0.52) * 0.52 * Math.sqrt(30 / 365))}`);
+    expect(desk.calls).toContain("desk.optionMarket");
     expect(text).toContain("Measured: risk, not direction");
   });
 

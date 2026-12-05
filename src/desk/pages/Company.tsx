@@ -17,6 +17,7 @@ import { CompanyGuidance } from "./company/Guidance";
 import { CompanyCandidates } from "./company/Candidates";
 import { CompanyEarningsHistory } from "./company/EarningsHistory";
 import { CompanyHolders, CompanyHoldersHistory } from "./company/Holders";
+import { CompanyImpliedVolatility } from "./company/ImpliedVolatility";
 import { CompanyInsiders } from "./company/Insiders";
 import { CompanyNews } from "./company/News";
 import { CompanyViews } from "./company/ViewSwitch";
@@ -374,6 +375,8 @@ export default function CompanyPage() {
         </Card>
 
         <CompanyEarningsHistory cik={cik} />
+
+        <CompanyImpliedVolatility cik={cik} ticker={company.ticker} chain={!company.options} />
 
         <CompanyInsiders cik={cik} />
 

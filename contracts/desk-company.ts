@@ -397,6 +397,63 @@ export interface DeskEarningsSeasons {
   seasons: DeskEarningsSeason[];
 }
 
+/**
+ * A company's implied volatility at its latest session (scripts/build-option-history.mts): the option standard o1's
+ * constant-maturity reading (docs/engine/STANDARD_OPTIONS.md), carried past the standard's last session with the same
+ * reading of the nightly Schwab chains (worker/lib/option-reading.ts). Annualized fractions.
+ */
+export interface DeskOptionLatest {
+  session: string;
+  /** At-the-money implied volatility at 30, 60 and 91 days. */
+  iv30: number;
+  iv60: number | null;
+  iv91: number | null;
+  /** 25-delta put minus call implied volatility at 30 days. */
+  skew30: number | null;
+  /** iv91 − iv30. */
+  termSlope: number | null;
+  /** Realized volatility of the last 21 daily returns. */
+  rv21: number | null;
+  putCallOiRatio: number | null;
+  /** Where iv30 stands in the year before: (iv30 − low) / (high − low), and the share of the year's readings below it. */
+  rank: number | null;
+  percentile: number | null;
+  low: number | null;
+  high: number | null;
+  /** Readings in that year (the older years have about three a week). */
+  window: number;
+  /** iv30 five readings earlier. */
+  iv30Before: number | null;
+}
+
+/** A company's implied volatility by session since 2019, oldest first (option-history/<cik>.json). */
+export interface DeskOptionHistory {
+  schemaVersion: typeof DESK_COMPANY_SCHEMA_VERSION;
+  cik: number;
+  ticker: string;
+  builtAt: string;
+  /** The option standard read and its last session; later sessions come from the nightly chains. */
+  standard: { build: string; through: string };
+  /** First session read from Schwab's chains; the sessions before it are DoltHub's (vendor IV, about three a week before 2025). */
+  schwabFrom: string | null;
+  sessions: string[];
+  iv30: Array<number | null>;
+  /** Only from Schwab's chains: DoltHub's chains reach about six weeks out, too short for 91 days. */
+  iv91: Array<number | null>;
+  skew30: Array<number | null>;
+  rv21: Array<number | null>;
+  latest: DeskOptionLatest | null;
+}
+
+/** Every covered company's latest reading, for the Volatility page (option-market.json). */
+export interface DeskOptionMarket {
+  schemaVersion: typeof DESK_COMPANY_SCHEMA_VERSION;
+  builtAt: string;
+  session: string;
+  standard: { build: string; through: string };
+  companies: Array<{ cik: number; ticker: string; latest: DeskOptionLatest }>;
+}
+
 /** Splits, dividends and other distributions from the standard prices, in as-traded amounts. */
 export interface DeskCompanyActions {
   schemaVersion: typeof DESK_COMPANY_SCHEMA_VERSION;

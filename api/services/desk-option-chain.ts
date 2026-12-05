@@ -14,22 +14,25 @@ import type { SchwabManifest, SchwabManifestEntry } from "../../worker/lib/schwa
 import { normalizeSchwabChain, type SchwabOptionRow } from "../../worker/lib/schwab-normalize";
 
 const MAX_CACHED = 4;
+/** The rest of the S&P 500's chains (since 11 November 2026), read when the research archive has no chain for a ticker. */
+export const SP500_CHAIN_ROOT = "D:/research/alpha-engine/schwab-sp500";
 const chains = new Map<string, { rows: SchwabOptionRow[]; delayed: boolean }>();
-let manifestCache: { file: string; mtimeMs: number; size: number; latest: Map<string, SchwabManifestEntry> } | null = null;
+const manifests = new Map<string, { mtimeMs: number; size: number; latest: Map<string, SchwabManifestEntry> }>();
 
 function latestEntries(root: string): Map<string, SchwabManifestEntry> {
   const file = path.join(root, "manifest.json");
   if (!existsSync(file)) throw new Error("The option archive cannot be read (its manifest is not there). Is the data drive connected?");
   const { mtimeMs, size } = statSync(file);
-  if (manifestCache && manifestCache.file === file && manifestCache.mtimeMs === mtimeMs && manifestCache.size === size) return manifestCache.latest;
+  const held = manifests.get(file);
+  if (held && held.mtimeMs === mtimeMs && held.size === size) return held.latest;
   const manifest = JSON.parse(readFileSync(file, "utf8")) as SchwabManifest;
   const latest = new Map<string, SchwabManifestEntry>();
   for (const entry of manifest.tickers) {
     if (entry.status !== "complete") continue;
-    const held = latest.get(entry.ticker);
-    if (!held || entry.capturedAt > held.capturedAt) latest.set(entry.ticker, entry);
+    const current = latest.get(entry.ticker);
+    if (!current || entry.capturedAt > current.capturedAt) latest.set(entry.ticker, entry);
   }
-  manifestCache = { file, mtimeMs, size, latest };
+  manifests.set(file, { mtimeMs, size, latest });
   return latest;
 }
 
@@ -38,9 +41,16 @@ const quote = (row: SchwabOptionRow): DeskOptionQuote => ({
   iv: row.iv !== null && row.iv > 0 && row.iv <= 5 ? row.iv : null, delta: row.delta,
 });
 
-/** `root` is the collector's archive folder; null when the manifest names no complete capture for the ticker. */
-export function readDeskOptionChain(params: { ticker: string; expiration?: string }, root: string = schwabTokenDirectory()): DeskOptionChain | null {
-  const entry = latestEntries(root).get(params.ticker);
+/**
+ * `roots` are the collectors' archive folders, asked in order (the research companies', then the rest of the S&P 500);
+ * null when no manifest names a complete capture for the ticker.
+ */
+export function readDeskOptionChain(params: { ticker: string; expiration?: string }, roots: string | string[] = [schwabTokenDirectory(), SP500_CHAIN_ROOT]): DeskOptionChain | null {
+  let root = "", entry: SchwabManifestEntry | undefined;
+  for (const candidate of Array.isArray(roots) ? roots : [roots]) {
+    entry = latestEntries(candidate).get(params.ticker);
+    if (entry) { root = candidate; break; }
+  }
   if (!entry) return null;
   // the manifest's file is a relative path inside the archive: never followed outside it
   const file = path.resolve(root, entry.file);

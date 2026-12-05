@@ -54,6 +54,17 @@ describe("the desk's option chain", () => {
     expect(readDeskOptionChain({ ticker: "MSFT" }, root)).toBeNull();
   });
 
+  it("asks the research archive first, then the rest of the S&P 500's", () => {
+    const research = archive([{ ticker: "AAPL", capturedAt: "2026-11-23T21:45:00.000Z", text: raw() }]);
+    const sp500 = archive([
+      { ticker: "AAPL", capturedAt: "2026-11-24T21:45:00.000Z", text: raw({ underlyingPrice: 300 }) },
+      { ticker: "MMM", capturedAt: "2026-11-24T21:45:00.000Z", text: raw({ underlyingPrice: 120 }) },
+    ]);
+    expect(readDeskOptionChain({ ticker: "AAPL" }, [research, sp500])!.capturedAt).toBe("2026-11-23T21:45:00.000Z");
+    expect(readDeskOptionChain({ ticker: "MMM" }, [research, sp500])).toMatchObject({ ticker: "MMM", capturedAt: "2026-11-24T21:45:00.000Z", underlyingPrice: 120 });
+    expect(readDeskOptionChain({ ticker: "MSFT" }, [research, sp500])).toBeNull();
+  });
+
   it("refuses a chain that does not match the collector's hash, a file outside the archive, and a missing archive", () => {
     const changed = archive([{ ticker: "AAPL", capturedAt: "2026-11-23T21:45:00.000Z", text: raw(), sourceHash: "0".repeat(64) }]);
     expect(() => readDeskOptionChain({ ticker: "AAPL" }, changed)).toThrow("does not match the hash");

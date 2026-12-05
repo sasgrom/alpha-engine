@@ -2988,3 +2988,44 @@ Earnings page note "Each company's history of reactions and drifts, and season s
   Manuals EN/RU: Company and Earnings rows, desk files, the 16:45 chain.
 - Gates: check, 346 files / 2,096 tests, build, diff check.
 - Web server restarted on the new bundle; scheduler restart pending (new registry job) when idle.
+
+## 404. Claude: implied volatility for every S&P 500 company — history, rank, the Volatility page (2026-12-05)
+
+Company notes "Implied-volatility history and rank", "Option chains … for all 500 companies" and Volatility notes
+"Implied-volatility rank and history charts", "Coverage beyond the 50 research companies" — done.
+
+- **Reading** `worker/lib/option-reading.ts` (7 tests): the option standard o1's constant-maturity reading ported from
+  the lab (parity forward, ATM IV in ln K, 25-delta skew, 30/60/91 days in total variance, nearest expiration within
+  ten days, expirations under seven days left out, parity price within 20% of the close). Two desk rules beyond o1
+  (reading r3): an IV counts only with a two-sided quote (evening chains of thin names carry zero bids with model
+  IVs of 100%+: Ford's skew read −156 points, FITB's −56), and the 25-delta bracket is taken among usable contracts.
+- **Adjusted contracts** (`nonStandard`, roots FOXA1, DD2, FITB1 …; 25 of ~518 chains on 2026-12-04, research BA, COF,
+  COP, CVX among them) share the OSI id of the standard strike: they broke put-call parity (95 readings refused,
+  now 4: SNDK 11-16..19) and every reader that groups by strike. `normalizeSchwabChain` now drops them (test added):
+  this also cleans the option chain dialog, earnings moves and the research-50 features from the next runs.
+- **o1 checked against the same captures** (560 of its 1,919 Schwab rows still have their file): 30-day readings
+  identical 560/560; 91-day differ in 37 (BA, COF, COP, CVX, adjusted contracts, up to 1.3 points); skew differs in
+  21 of 559 (zero-bid contracts between the deltas: AT&T −93 points against −2, Rivian). Also found: the lab's
+  "nearest within ten days" compares years with 10, so o1's DoltHub iv60/iv91 are flat extrapolations (539,694 of
+  539,843 rows flagged); the desk shows the 91-day history from Schwab's chains only. o1 itself is unchanged.
+- **Build** `scripts/build-option-history.mts`, job `option-history` after `desk-snapshot` (local files, no
+  production write): o1 rows (read only) carried past 2026-11-13 with the earliest capture after each close from
+  both archives; 21-session realized volatility from the stored closes; rank and percentile over 365 days (at least
+  100 readings); per-chain reading cache `D:/research/alpha-engine/option-desk/readings.r3.jsonl` (readings.jsonl
+  and readings.r2.jsonl are the superseded r1/r2 caches). Writes `worker/.runs/desk-company/option-history/<cik>.json`
+  and `option-market.json`; stops without writing when under half the companies read on the latest session.
+  Run 2026-12-05 00:31 (499 s, cold cache): 7,001 captures, 6,936 sessions read, 61 without a parity price (KVUE,
+  NVR, TECH, AES), 4 refused; 498 companies, 487 read on 2026-12-04, 474 ranked. Spot checks: AAPL 22.8% (rank 37%,
+  RV 18.6%); NVDA 62.1% against RV 126.7% (stored closes −14% on 11-20, +31% on 11-23); CMS, HST, NWSA, REG, UDR get
+  no 30-day reading on some nights (evening bids of zero). The closes query needs FORCE INDEX (65 s → 22 s).
+- **API** `desk.companyOptionHistory`, `desk.optionMarket` (owner and NDA reviewers); `desk.companyOptionChain` now
+  opens any S&P 500 chain (research archive first, then schwab-sp500).
+- **UI**: company card "Implied volatility" (span 12, owner/NDA): today's 30-day reading and its change over five
+  readings, place in the year's range with low/high/percentile, realized, IV − RV, term 30·60·91 with its shape,
+  skew; implied and realized lines (1Y / 3Y / since 2019, crosshair, seam where Schwab's chains start); the chain
+  button where the Options card does not offer it. Volatility page on `option-market.json`: 487 companies, sector
+  filter, sort by IV − RV / IV / RV / rank / term / skew, KPIs richer-than-realized (240 of 487) and high-for-its-year
+  (34 of 474), sizing with one standard deviation over 30 days. Tests: src/desk/ImpliedVolatility.test.tsx (4),
+  DeskResearch, member check.
+- Devnotes, manuals EN/RU (Company and Volatility rows, desk files, 16:45 chain, Options standard row), OPERATIONS.md.
+- Gates: check, 348 files / 2,109 tests, build, diff check.

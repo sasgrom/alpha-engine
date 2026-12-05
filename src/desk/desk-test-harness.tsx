@@ -347,6 +347,25 @@ const EARNINGS_SEASONS = {
   ],
 };
 
+/** AAPL's implied volatility: DoltHub's readings to Nov 6, then the evening chains; the latest a little below the middle of its year. */
+const OPTION_LATEST = { session: "2026-11-10", iv30: 0.24, iv60: 0.232, iv91: 0.228, skew30: 0.024, termSlope: -0.012, rv21: 0.267, putCallOiRatio: 0.53, rank: 0.4, percentile: 0.45, low: 0.15, high: 0.375, window: 210, iv30Before: 0.228 };
+const COMPANY_OPTION_HISTORY = {
+  schemaVersion: 2, cik: 320193, ticker: "AAPL", builtAt: "2026-11-11T02:00:00.000Z", standard: { build: "o1.20261114", through: "2026-11-06" }, schwabFrom: "2026-11-09",
+  sessions: ["2025-11-14", "2026-02-13", "2026-05-15", "2026-08-14", "2026-11-06", "2026-11-09", "2026-11-10"],
+  iv30: [0.2, 0.375, 0.15, 0.22, 0.228, 0.236, 0.24],
+  iv91: [null, null, null, null, null, 0.23, 0.228],
+  skew30: [0.02, 0.05, 0.01, 0.02, 0.022, 0.023, 0.024],
+  rv21: [0.18, 0.41, 0.13, 0.2, 0.25, 0.26, 0.267],
+  latest: OPTION_LATEST,
+};
+const OPTION_MARKET = {
+  schemaVersion: 2, builtAt: "2026-11-11T02:00:00.000Z", session: "2026-11-10", standard: { build: "o1.20261114", through: "2026-11-06" },
+  companies: [
+    { cik: 320193, ticker: "AAPL", latest: OPTION_LATEST },
+    { cik: 1045810, ticker: "NVDA", latest: { ...OPTION_LATEST, iv30: 0.52, iv60: 0.5, iv91: 0.48, rv21: 0.41, rank: 0.9, percentile: 0.95, low: 0.3, high: 0.55 } },
+  ],
+};
+
 /** An option chain of two expirations; the December one has strikes from 250 to 450, the price is 349.48. */
 const optionQuote = (bid: number, delta: number) => ({ bid, ask: bid + 0.4, last: bid + 0.1, volume: 120, openInterest: 3400, iv: 0.266, delta });
 function optionChain(expiration?: string) {
@@ -509,6 +528,8 @@ function answer(procedure: string, role: string, input?: unknown): unknown {
     }
     case "desk.companyEarningsHistory": return DESK_DATA.empty || DESK_DATA.noStatements || (input as { cik?: number })?.cik !== 320193 ? null : COMPANY_EARNINGS_HISTORY;
     case "desk.earningsSeasons": return DESK_DATA.empty ? null : EARNINGS_SEASONS;
+    case "desk.companyOptionHistory": return DESK_DATA.empty || !owner || (input as { cik?: number })?.cik !== 320193 ? null : COMPANY_OPTION_HISTORY;
+    case "desk.optionMarket": return DESK_DATA.empty || !owner ? null : OPTION_MARKET;
     case "desk.companyInsiders": return DESK_DATA.empty || DESK_DATA.noStatements ? null : COMPANY_INSIDERS;
     case "desk.insiderPerson": return (input as { ownerCik?: number } | undefined)?.ownerCik === 1214156 ? INSIDER_PERSON : null;
     case "desk.companyOutlook": return owner ? COMPANY_OUTLOOK : null;

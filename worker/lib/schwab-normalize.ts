@@ -109,6 +109,9 @@ export function normalizeSchwabChain(raw: string, capturedAt: string): { rows: S
       for (const contracts of Object.values(strikeMap)) {
         if (!Array.isArray(contracts)) throw new Error(`Invalid Schwab contract list: ${expirationKey}`);
         for (const contract of contracts) {
+          // an adjusted contract (after a merger or spin-off: root FOXA1, DD2 …) delivers something other than 100 shares
+          // and shadows the standard contract at the same strike and expiration: never part of the company's chain
+          if (contract.nonStandard === true) continue;
           const strike = num(contract.strikePrice);
           if (strike === null || strike <= 0) throw new Error(`Invalid Schwab strike: ${expirationKey}`);
           const putCall = side as "CALL" | "PUT";
