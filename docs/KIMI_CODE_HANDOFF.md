@@ -2756,3 +2756,18 @@ estimates source I had made no recommendation. Design record: `docs/desk/COMPANY
   dividends or holders yet; the task names K08, K09, K10, K24 replaced by what is actually short; the owner-only
   report note removed (`contracts/report-files.ts` already marks them owner); the CRITICAL note removed.
 - Gates: check, 341 files / 2,062 tests, build, diff check.
+
+## 397. Claude: guidance changes open their release; the Earnings list shows what each report did to the guidance (2026-12-05)
+
+- **Data:** the desk guidance files now keep the SEC accession of the release behind each update
+  (`DeskGuidanceUpdate.accession`, `DeskGuidanceChange.accession`; taken from g1.2's `accessionNo` of the statement
+  the midpoint is from). `scripts/build-desk-company.mts` was run by hand at 01:43Z: all 1,806 changes of the last
+  year carry an accession, and every one is in its company's filing list with exhibit text.
+- **Company page:** `?read=<accession>` opens the release reader on that filing; when the list lacks it, the Filings
+  card says so and links the SEC's filing index. Each update in a guidance period's history links there.
+- **Guidance page:** the release date of each change opens the release on the company page.
+- **Earnings page (owner and NDA reviewers):** a "Guidance" column on Reported: the changes dated from the day before
+  the report date to four days after; one line for revenue and one for EPS (a revision before first figures, the
+  year before the quarter, adjusted EPS before GAAP), every change on hover, the period opening the release. A
+  revision over 25% shows "revised?" (the Guidance page's rule).
+- The two notes for these removed. Gates: check, 341 files / 2,065 tests, build, diff check.

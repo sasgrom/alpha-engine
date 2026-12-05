@@ -31,6 +31,15 @@ describe("desk company guidance", () => {
     expect(period.actual).toEqual({ value: 140e6, filed: "2026-05-01", how: "quarter" });
   });
 
+  it("keeps the filing each figure came from, so a page can open the release", () => {
+    const year = { periodKind: "FY", periodEnd: "2026-12-31" };
+    const [period] = build([
+      row({ ...year, low: 500, high: 520, mid: 510, accessionNo: "0000000007-26-000001" }),
+      row({ ...year, availableFrom: "2026-05-02", acceptedEt: "2026-05-01T16:05:00", low: 520, high: 540, mid: 530, accessionNo: "0000000007-26-000002" }),
+    ]).periods;
+    expect(period.updates.map((update) => [update.issued, update.accession])).toEqual([["2026-02-11", "0000000007-26-000001"], ["2026-05-02", "0000000007-26-000002"]]);
+  });
+
   it("keeps the changes release after release and counts unchanged repeats", () => {
     const [period] = build([
       row({ periodKind: "FY", periodEnd: "2025-12-29", availableFrom: "2025-02-11", acceptedEt: "2025-02-10T16:05:00", low: 440, high: 460, mid: 450 }),

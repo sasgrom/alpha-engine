@@ -138,6 +138,8 @@ export interface DeskGuidanceUpdate {
   mid: number;
   /** The release's own words for the figure (the statement the midpoint is from), at most 180 characters. */
   quote?: string;
+  /** The SEC accession of the filing that carried the release. */
+  accession?: string;
 }
 
 export type DeskGuidanceNote = "not_reported_yet" | "adjusted_basis" | "not_in_standard" | "other_meaning";
@@ -198,6 +200,8 @@ export interface DeskGuidanceChange {
   change: number | null;
   /** The release's own words for the figure, where the statement behind it is known. */
   quote: string | null;
+  /** The SEC accession of the filing that carried the release, where the guidance file has it. */
+  accession?: string | null;
 }
 
 /** How a company's reported figures fell against its own last guidance, over the periods of its guidance file. */

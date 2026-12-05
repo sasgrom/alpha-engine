@@ -36,6 +36,9 @@ describe("the desk Guidance page, for the owner", () => {
       ["Nov 4, 2026", "NVDA", "EPS, adjusted", "FY 2026", "Cut", "$4.90 to $5.10", "$4.40 to $4.60", "−10.0%", "Adjusted EPS is now expected between $4.40 and $4.60"],
       ["Oct 28, 2026", "MSFT", "Revenue", "FY 2026", "Raisedcheck", "about $25.0M", "about $6.7B", "+26544%", "reducing our full year revenue guidance at the midpoint to $6.661 billion"],
     ]);
+    // the release date opens the release on the company page; a change without its filing has no link
+    const dates = [...desk!.host.querySelectorAll("[data-guidance-changes] tbody tr")].map((row) => row.querySelector("td:first-child a")?.getAttribute("href") ?? null);
+    expect(dates).toEqual(["/desk/company/AAPL?read=0000320193-26-000099", "/desk/company/NVDA?read=0001045810-26-000050", null]);
   });
 
   it("filters the changes by kind, measure, period and ticker", async () => {

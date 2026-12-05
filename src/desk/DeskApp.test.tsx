@@ -93,6 +93,14 @@ describe("desk view for the owner", () => {
       expect(text).toContain("Thu, Nov 19in 8 days · announced · after the close");
       expect(text).toContain("~Wed, Nov 18in 7 days · from last year");
       expect(text).toContain("2.40+4.3% in 90 days");
+      // the owner sees what each report did to the guidance, the period opening the release
+      const reportedCard = [...desk.host.querySelectorAll("section.desk-card")].find((node) => node.querySelector("h2")?.textContent === "Reported")!;
+      await waitUntil(() => reportedCard.textContent?.includes("Rev. FY 2026") ?? false);
+      const guided = [...reportedCard.querySelectorAll("tbody tr")].find((row) => row.textContent?.includes("AAPL"))!;
+      expect(guided.textContent).toContain("Rev. FY 2026 +2.5%");
+      // the day before the report date counts (a release before the open); a company with no change shows a dash
+      expect([...reportedCard.querySelectorAll("tbody tr")].map((row) => row.querySelectorAll("td")[4].textContent)).toEqual(["Rev. FY 2026 +2.5%", "EPS FY 2026 −10.0%", "—"]);
+      expect(guided.querySelector('a[href="/desk/company/AAPL?read=0000320193-26-000099"]')?.textContent).toBe("Rev. FY 2026");
     } finally {
       vi.useRealTimers();
     }

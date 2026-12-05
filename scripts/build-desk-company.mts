@@ -110,7 +110,7 @@ for await (const line of createInterface({ input: createReadStream(guidanceFile,
   if ((row.metric !== "revenue" && row.metric !== "eps") || !isGuidanceRow(row)) continue;
   const kept: GuidanceStatementRow = {
     cik: row.cik, availableFrom: row.availableFrom, acceptedEt: row.acceptedEt, metric: row.metric, basis: row.basis, periodKind: row.periodKind, periodEnd: row.periodEnd,
-    timing: row.timing, duplicateOf: row.duplicateOf, flags: row.flags, low: row.low, high: row.high, mid: row.mid, unit: row.unit, quote: row.quote ?? null,
+    timing: row.timing, duplicateOf: row.duplicateOf, flags: row.flags, low: row.low, high: row.high, mid: row.mid, unit: row.unit, quote: row.quote ?? null, accessionNo: row.accessionNo ?? null,
   };
   guidanceRows.set(row.cik, [...(guidanceRows.get(row.cik) ?? []), kept]);
 }

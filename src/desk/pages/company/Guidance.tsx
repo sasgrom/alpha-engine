@@ -1,5 +1,6 @@
 import { Fragment, useState } from "react";
 import { ChevronDown, ChevronRight } from "lucide-react";
+import { Link } from "react-router";
 import { trpc } from "@/providers/trpc";
 import type { DeskCompanyGuidance, DeskGuidancePeriod, DeskGuidanceUpdate } from "@contracts/desk-company";
 import { Card, Delta, Segmented, Shimmer } from "../../components";
@@ -125,7 +126,7 @@ export function GuidanceTable({ data, metric, limit }: { data: DeskCompanyGuidan
                       <ol>
                         {[...period.updates].reverse().map((update) => (
                           <li key={update.issued}>
-                            <span className="desk-ink-2">{fmtDate(update.issued, "medium")}</span>
+                            <span className="desk-ink-2">{update.accession ? <Link className="desk-link" to={{ search: `?read=${encodeURIComponent(update.accession)}` }} title="Read the release">{fmtDate(update.issued, "medium")}</Link> : fmtDate(update.issued, "medium")}</span>
                             <strong>{guidedText(update, metric)}</strong>
                             <span className="desk-muted">{update.quote ? `“${update.quote}”` : "The release's words are not kept for this figure."}</span>
                           </li>

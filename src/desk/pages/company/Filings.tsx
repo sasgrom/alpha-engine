@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ArrowUpRight } from "lucide-react";
+import { useSearchParams } from "react-router";
 import { trpc } from "@/providers/trpc";
 import type { DeskCompanyFiling } from "@contracts/desk-company";
 import { Card, Segmented, Shimmer } from "../../components";
@@ -32,6 +33,11 @@ export function filingAbout(filing: DeskCompanyFiling): string {
   if (filing.form.startsWith("10-Q")) return filing.period ? `Quarter to ${fmtDate(filing.period, "medium")}` : "Quarterly report";
   const names = filing.items.filter((item) => item !== "9.01").map((item) => ITEMS[item] ?? `Item ${item}`);
   return names.length ? names.join(" · ") : filing.earnings ? "Results of operations" : "Current report";
+}
+
+/** A company page that opens the reader on one release: the guidance pages link a figure to the release it came from. */
+export function releaseReaderPath(ticker: string, accession: string): string {
+  return `/desk/company/${encodeURIComponent(ticker)}?read=${encodeURIComponent(accession)}`;
 }
 
 /** The SEC's own copy: the main document when its name is known, else the filing's index page. */
@@ -73,6 +79,20 @@ export function CompanyFilings({ cik }: { cik: number }) {
   const [reading, setReading] = useState<DeskCompanyFiling | null>(null);
   const query = trpc.desk.companyFilings.useQuery({ cik }, { enabled: cik > 0, staleTime: 30 * 60_000 });
   const data = query.data;
+  // ?read=<accession> opens the reader on that release (a link from a guidance figure)
+  const [params, setParams] = useSearchParams();
+  const wanted = params.get("read");
+  const linked = wanted && data ? data.filings.find((filing) => filing.accession === wanted) ?? null : null;
+  useEffect(() => {
+    if (linked?.exhibits.length) setReading(linked);
+  }, [linked]);
+  const close = () => {
+    setReading(null);
+    if (!wanted) return;
+    const next = new URLSearchParams(params);
+    next.delete("read");
+    setParams(next, { replace: true });
+  };
   const matching = (data?.filings ?? []).filter((filing) => kind === "all" || kindOf(filing) === kind);
   const rows = all ? matching : matching.slice(0, SHOWN);
   return (
@@ -131,7 +151,13 @@ export function CompanyFilings({ cik }: { cik: number }) {
           )}
         </>
       )}
-      {reading && <Reader cik={cik} filing={reading} onClose={() => setReading(null)} />}
+      {wanted && data && !linked?.exhibits.length && (
+        <p className="desk-muted" style={{ fontSize: 12.5, margin: "8px 0 0" }}>
+          The linked release ({wanted}) is not among these filings with its text; the SEC has it:{" "}
+          <a className="desk-link" href={`https://www.sec.gov/Archives/edgar/data/${cik}/${wanted.replaceAll("-", "")}/${wanted}-index.htm`} target="_blank" rel="noreferrer">filing index <ArrowUpRight size={12} aria-hidden="true" /></a>
+        </p>
+      )}
+      {reading && <Reader cik={cik} filing={reading} onClose={close} />}
     </Card>
   );
 }

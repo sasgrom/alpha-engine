@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { Link } from "react-router";
 import type { DeskGuidanceChange, DeskGuidanceRecord } from "@contracts/desk-company";
 import { trpc } from "@/providers/trpc";
 import { Card, CompanyLink, Delta, Kpi, Segmented, Shimmer } from "../../components";
@@ -7,6 +8,7 @@ import { findCompany, useDeskSnapshot } from "../../data";
 import { DevNotes } from "../../DevNotes";
 import { fmtDate, fmtPct } from "../../format";
 import { EvidenceNote, ResearchFrame } from "../../ResearchParts";
+import { releaseReaderPath } from "../company/Filings";
 import { guidancePeriodLabel, guidedText } from "../company/Guidance";
 
 type Days = "30" | "90" | "365";
@@ -119,7 +121,7 @@ export default function Guidance() {
                     <tbody>
                       {(all ? rows : rows.slice(0, SHOWN)).map((row) => (
                         <tr key={`${row.cik}|${row.issued}|${row.metric}|${row.basis}|${row.kind}|${row.periodEnd}`} style={{ cursor: "default" }}>
-                          <td>{fmtDate(row.issued, "medium")}</td>
+                          <td className="desk-nowrap">{row.accession ? <Link className="desk-link" to={releaseReaderPath(row.ticker, row.accession)} title="Read the release on the company page">{fmtDate(row.issued, "medium")}</Link> : fmtDate(row.issued, "medium")}</td>
                           <td>{companyLink(row.ticker)}</td>
                           <td className="desk-ink-2">{measure(row)}</td>
                           <td className="desk-ink-2" title={`Period to ${fmtDate(row.periodEnd, "medium")}`}>{guidancePeriodLabel(row)}</td>

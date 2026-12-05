@@ -65,6 +65,19 @@ describe("desk company filings and the release reader", () => {
     await waitUntil(() => desk!.host.querySelector('[role="dialog"]') === null);
   });
 
+  it("opens the release a link names, and points to the SEC when the list does not hold it", async () => {
+    desk = await mountDesk("admin", "/desk/company/AAPL?read=0000320193-26-000099", "Filings");
+    await waitUntil(() => desk!.host.querySelector(".desk-document") !== null);
+    expect(desk.host.querySelector('[role="dialog"]')!.getAttribute("aria-label")).toBe("Earnings release filed Oct 29, 2026");
+    act(() => (desk!.host.querySelector('button[aria-label="Close dialog"]') as HTMLButtonElement).click());
+    await waitUntil(() => desk!.host.querySelector('[role="dialog"]') === null);
+    desk.unmount();
+    desk = await mountDesk("admin", "/desk/company/AAPL?read=0000320193-26-000001", "Filings");
+    await waitUntil(() => card().textContent?.includes("The linked release (0000320193-26-000001) is not among these filings") ?? false);
+    expect(desk.host.querySelector('[role="dialog"]')).toBeNull();
+    expect([...card().querySelectorAll("a")].map((link) => link.getAttribute("href"))).toContain("https://www.sec.gov/Archives/edgar/data/320193/000032019326000001/0000320193-26-000001-index.htm");
+  });
+
   it("says so when the calendar holds nothing for the company", async () => {
     DESK_DATA.noStatements = true;
     desk = await mountDesk("admin", "/desk/company/MSFT", "Filings");

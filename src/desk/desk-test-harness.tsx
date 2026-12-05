@@ -243,7 +243,7 @@ const COMPANY_GUIDANCE = {
   periods: [
     { metric: "revenue", basis: "unclear", kind: "Q", periodEnd: "2026-12-26", fy: null, fq: null, updates: [{ issued: "2026-10-30", low: 120e9, high: 126e9, mid: 123e9 }], reaffirmed: 0, actual: null, note: "not_reported_yet" },
     { metric: "revenue", basis: "unclear", kind: "Q", periodEnd: "2026-09-26", fy: 2026, fq: 4, updates: [{ issued: "2026-07-31", low: 108e9, high: 112e9, mid: 110e9 }], reaffirmed: 0, actual: { value: 114_477_000_000, filed: "2026-11-03", how: "quarter" }, note: null },
-    { metric: "revenue", basis: "unclear", kind: "FY", periodEnd: "2025-09-27", fy: 2025, fq: null, updates: [{ issued: "2025-01-30", low: null, high: null, mid: 400e9 }, { issued: "2025-07-31", low: null, high: null, mid: 410e9, quote: "We now expect revenue of about $410 billion for the year" }], reaffirmed: 1, actual: { value: 405e9, filed: "2025-10-31", how: "four_quarters" }, note: null },
+    { metric: "revenue", basis: "unclear", kind: "FY", periodEnd: "2025-09-27", fy: 2025, fq: null, updates: [{ issued: "2025-01-30", low: null, high: null, mid: 400e9 }, { issued: "2025-07-31", low: null, high: null, mid: 410e9, accession: "0000320193-25-000070", quote: "We now expect revenue of about $410 billion for the year" }], reaffirmed: 1, actual: { value: 405e9, filed: "2025-10-31", how: "four_quarters" }, note: null },
     { metric: "eps", basis: "non_gaap", kind: "Q", periodEnd: "2026-09-26", fy: 2026, fq: 4, updates: [{ issued: "2026-07-31", low: 1.7, high: 1.8, mid: 1.75 }], reaffirmed: 0, actual: null, note: "adjusted_basis" },
     { metric: "eps", basis: "non_gaap", kind: "Q", periodEnd: "2026-06-27", fy: 2026, fq: 3, updates: [{ issued: "2026-05-01", low: 1.45, high: 1.55, mid: 1.5 }], reaffirmed: 0, actual: { value: 1.62, filed: "2026-07-31", how: "release" }, note: null },
   ],
@@ -285,14 +285,14 @@ const SCREEN = {
 };
 
 /** Guidance across companies: a raise and a cut inside 90 days, a misread "raise", a first figure, an older change. */
-const GUIDANCE_CHANGE = { cik: 320193, ticker: "AAPL", metric: "revenue", basis: "unclear", kind: "FY", periodEnd: "2026-12-26", fy: 2026, fq: null, issued: "2026-11-05", what: "raised", before: { low: 400e9, high: 410e9, mid: 405e9 }, now: { low: 410e9, high: 420e9, mid: 415e9 }, change: 0.0247, quote: "We now expect revenue of $410 billion to $420 billion" };
+const GUIDANCE_CHANGE = { cik: 320193, ticker: "AAPL", metric: "revenue", basis: "unclear", kind: "FY", periodEnd: "2026-12-26", fy: 2026, fq: null, issued: "2026-11-05", what: "raised", before: { low: 400e9, high: 410e9, mid: 405e9 }, now: { low: 410e9, high: 420e9, mid: 415e9 }, change: 0.0247, quote: "We now expect revenue of $410 billion to $420 billion", accession: "0000320193-26-000099" };
 const GUIDANCE_MARKET = {
   schemaVersion: 2, guidanceVersion: "g1.2.20261122", standard: "v3.2", asOf: "2026-11-10", builtAt: "2026-11-23T00:00:00.000Z", companies: 349,
   changes: [
     GUIDANCE_CHANGE,
-    { ...GUIDANCE_CHANGE, cik: 1045810, ticker: "NVDA", metric: "eps", basis: "non_gaap", issued: "2026-11-04", what: "cut", before: { low: 4.9, high: 5.1, mid: 5 }, now: { low: 4.4, high: 4.6, mid: 4.5 }, change: -0.1, quote: "Adjusted EPS is now expected between $4.40 and $4.60" },
-    { ...GUIDANCE_CHANGE, cik: 789019, ticker: "MSFT", issued: "2026-10-28", before: { low: null, high: null, mid: 25e6 }, now: { low: null, high: null, mid: 6.661e9 }, change: 265.44, quote: "reducing our full year revenue guidance at the midpoint to $6.661 billion" },
-    { ...GUIDANCE_CHANGE, cik: 789019, ticker: "MSFT", metric: "eps", basis: "gaap", kind: "Q", periodEnd: "2026-12-31", fq: 2, issued: "2026-10-28", what: "first", before: null, now: { low: 3.1, high: 3.2, mid: 3.15 }, change: null, quote: "second-quarter diluted EPS of $3.10 to $3.20" },
+    { ...GUIDANCE_CHANGE, cik: 1045810, ticker: "NVDA", metric: "eps", basis: "non_gaap", issued: "2026-11-04", what: "cut", before: { low: 4.9, high: 5.1, mid: 5 }, now: { low: 4.4, high: 4.6, mid: 4.5 }, change: -0.1, quote: "Adjusted EPS is now expected between $4.40 and $4.60", accession: "0001045810-26-000050" },
+    { ...GUIDANCE_CHANGE, cik: 789019, ticker: "MSFT", issued: "2026-10-28", before: { low: null, high: null, mid: 25e6 }, now: { low: null, high: null, mid: 6.661e9 }, change: 265.44, quote: "reducing our full year revenue guidance at the midpoint to $6.661 billion", accession: null },
+    { ...GUIDANCE_CHANGE, cik: 789019, ticker: "MSFT", metric: "eps", basis: "gaap", kind: "Q", periodEnd: "2026-12-31", fq: 2, issued: "2026-10-28", what: "first", before: null, now: { low: 3.1, high: 3.2, mid: 3.15 }, change: null, quote: "second-quarter diluted EPS of $3.10 to $3.20", accession: null },
     { ...GUIDANCE_CHANGE, issued: "2026-05-02", before: { low: 390e9, high: 400e9, mid: 395e9 }, now: { low: 400e9, high: 410e9, mid: 405e9 }, change: 0.0253, quote: "revenue of $400 billion to $410 billion" },
   ],
   records: [

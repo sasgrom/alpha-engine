@@ -132,7 +132,6 @@ export const DEV_NOTES = {
   },
   earnings: {
     missing: [
-      "Guidance raised or lowered beside each report here: it is on the Guidance page and each company's page, not joined to this list.",
       "Reaction measured against the move the options had priced.",
       "The reaction runs from the last close before the release to the first close after it when the release's time is known: Yahoo's time, which falls in the same session as the company's SEC filing in 1,856 of 1,901 quarters (most of the rest are releases sent before the open and filed later; Targa Resources' times are wrong). Where the time is not known, or the release came during the session, it spans the two sessions around the report day, marked ².",
       "The consensus is Yahoo's, looked up once a night since 2 December 2026 (S&P 500 only). A report shows its surprise when Yahoo's report date is within three days of ours (497 of 500 on 3 December), and readers without the agreement do not see it.",
@@ -168,7 +167,6 @@ export const DEV_NOTES = {
   guidance: {
     missing: [
       "Measures other than revenue and earnings per share (margins, cash flow, capital spending): the standard holds them, the page does not show them.",
-      "A link from a change to the release itself.",
       "Releases since the guidance standard's last nightly build (02:25): the page says to which day it reads.",
     ],
     better: [

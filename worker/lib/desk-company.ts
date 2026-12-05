@@ -414,6 +414,8 @@ export interface GuidanceStatementRow {
   unit: string;
   /** The release's own words for the figure. */
   quote?: string | null;
+  /** The SEC accession of the filing that carried the release. */
+  accessionNo?: string | null;
 }
 
 const GUIDANCE_SCALE: Record<string, number> = { usd_millions: 1e6, usd_billions: 1e9, usd_per_share: 1 };
@@ -501,7 +503,8 @@ export function buildDeskCompanyGuidance(params: {
       const nearest = Math.min(...rows.map((row) => Math.abs(row.mid * GUIDANCE_SCALE[row.unit] - mid)));
       const spoken = (defining.length ? defining : rows.filter((row) => Math.abs(row.mid * GUIDANCE_SCALE[row.unit] - mid) === nearest)).filter((row) => (row.quote ?? "").trim());
       const words = (spoken.find((row) => row.low !== null && row.high !== null) ?? spoken[0])?.quote?.replace(/\s+/g, " ").trim();
-      const update: DeskGuidanceUpdate = { issued: release.slice(0, 10), low: lows.length ? Math.min(...lows) : null, high: highs.length ? Math.max(...highs) : null, mid, ...(words ? { quote: words.slice(0, 180) } : {}) };
+      const accession = ranged.find((row) => row.accessionNo)?.accessionNo ?? rows.find((row) => row.accessionNo)?.accessionNo;
+      const update: DeskGuidanceUpdate = { issued: release.slice(0, 10), low: lows.length ? Math.min(...lows) : null, high: highs.length ? Math.max(...highs) : null, mid, ...(words ? { quote: words.slice(0, 180) } : {}), ...(accession ? { accession } : {}) };
       const previous = updates.at(-1);
       if (previous && previous.mid === update.mid && previous.low === update.low && previous.high === update.high) reaffirmed++;
       else updates.push(update);
@@ -592,7 +595,7 @@ export function buildDeskGuidanceMarket(params: {
           cik: guidance.cik, ticker: guidance.ticker, metric: period.metric, basis: period.basis, kind: period.kind, periodEnd: period.periodEnd, fy: period.fy, fq: period.fq,
           issued: now.issued, what: !before ? "first" : now.mid > before.mid ? "raised" : now.mid < before.mid ? "cut" : "range",
           before: before ? { low: before.low, high: before.high, mid: before.mid } : null, now: { low: now.low, high: now.high, mid: now.mid },
-          change: change === null ? null : rounded(change), quote: now.quote ?? null,
+          change: change === null ? null : rounded(change), quote: now.quote ?? null, accession: now.accession ?? null,
         });
       });
     }

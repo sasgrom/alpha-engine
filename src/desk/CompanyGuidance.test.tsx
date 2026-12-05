@@ -51,6 +51,8 @@ describe("desk company guidance, splits and dividends", () => {
       ["Jan 30, 2025", "about $400.0B", "The release's words are not kept for this figure."],
     ]);
     expect(table.querySelector(".desk-guidance-history p")?.textContent).toBe("Repeated unchanged in 1 later release.");
+    // a release whose filing is known opens in the reader on this page
+    expect([...table.querySelectorAll(".desk-guidance-history li a")].map(link => link.getAttribute("href"))).toEqual(["/desk/company/AAPL?read=0000320193-25-000070"]);
   });
 
   it("says that adjusted earnings have nothing filed to compare with", async () => {

@@ -1,12 +1,16 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router";
+import type { DeskGuidanceChange } from "@contracts/desk-company";
 import type { DeskCompany } from "@contracts/desk-snapshot";
+import { trpc } from "@/providers/trpc";
 import { Card, CompanyLink, Delta, Kpi, Notice, Segmented, Shimmer } from "../../components";
-import { useDocumentTitle } from "../../context";
+import { useDesk, useDocumentTitle } from "../../context";
 import { epsSurprise, impliedMoveFor, nextReportBasis, nextReportDate, periodBreadth, useDeskSnapshot } from "../../data";
 import { DevNotes } from "../../DevNotes";
 import { daysBetween, fmtCap, fmtDate, fmtNum, fmtPct, localToday, relativeDay } from "../../format";
 import { EvidenceNote, ResearchFrame } from "../../ResearchParts";
+import { releaseReaderPath } from "../company/Filings";
+import { guidancePeriodLabel, guidedText } from "../company/Guidance";
 
 type Span = "7" | "14" | "30";
 type SortKey = "date" | "reaction" | "surprise" | "drift" | "cap";
@@ -42,6 +46,48 @@ function SurpriseCell({ company }: { company: DeskCompany }) {
   );
 }
 
+/** A revision of more than a quarter of the figure is more often a misread figure or another measure (the Guidance page's rule). */
+const LARGE_REVISION = 0.25;
+const BASIS_ORDER: Record<DeskGuidanceChange["basis"], number> = { non_gaap: 0, gaap: 1, unclear: 2 };
+
+/** The guidance changes the company file dates to this report: from the day before the report date to four days after. */
+function guidanceAtReport(changes: DeskGuidanceChange[], company: DeskCompany): DeskGuidanceChange[] {
+  const day = company.lastEarnings;
+  if (!day) return [];
+  return changes.filter((row) => row.cik === company.cik && daysBetween(day, row.issued) >= -1 && daysBetween(day, row.issued) <= 4);
+}
+
+/** One line a measure: a revision before first figures, the year before the quarter, adjusted EPS before GAAP. */
+function leading(rows: DeskGuidanceChange[]): DeskGuidanceChange | null {
+  return [...rows].sort((a, b) => Number(a.what === "first") - Number(b.what === "first") || Number(a.kind === "Q") - Number(b.kind === "Q") || BASIS_ORDER[a.basis] - BASIS_ORDER[b.basis])[0] ?? null;
+}
+
+const changeLine = (row: DeskGuidanceChange) =>
+  `${row.metric === "revenue" ? "Revenue" : row.basis === "non_gaap" ? "EPS, adjusted" : row.basis === "gaap" ? "EPS, GAAP" : "EPS"} ${guidancePeriodLabel(row)}: ${row.before ? `${guidedText(row.before, row.metric)} → ` : "first figures "}${guidedText(row.now, row.metric)}${row.change !== null && row.what !== "range" ? ` (${fmtPct(row.change, 1)})` : ""}`;
+
+/** What the report did to the company's guidance: revenue and EPS, each by its leading change; every change on hover. */
+function GuidanceCell({ rows, ticker }: { rows: DeskGuidanceChange[]; ticker: string }) {
+  if (!rows.length) return <span className="desk-muted" title="No new guidance figures dated to this report: none given, or the same as before">—</span>;
+  const lines = (["revenue", "eps"] as const).map((metric) => leading(rows.filter((row) => row.metric === metric))).filter((row): row is DeskGuidanceChange => row !== null);
+  return (
+    <span title={rows.map(changeLine).join("\n")}>
+      {lines.map((row) => {
+        const label = `${row.metric === "revenue" ? "Rev." : "EPS"} ${guidancePeriodLabel(row)}`;
+        const large = row.change !== null && Math.abs(row.change) > LARGE_REVISION;
+        return (
+          <span key={`${row.metric}|${row.kind}|${row.periodEnd}|${row.basis}`} style={{ display: "block", whiteSpace: "nowrap" }}>
+            {row.accession ? <Link className="desk-link" to={releaseReaderPath(ticker, row.accession)}>{label}</Link> : <span className="desk-ink-2">{label}</span>}{" "}
+            {row.what === "first" ? <span className="desk-muted">first figures</span>
+              : row.what === "range" ? <span className="desk-muted">range moved</span>
+              : large ? <span className="desk-muted" title="A change this large is more often a misread figure or another measure">revised?</span>
+              : <Delta value={row.change} digits={1} />}
+          </span>
+        );
+      })}
+    </span>
+  );
+}
+
 /** "continued" when the move after the reaction window has the reaction's sign, "reversed" when the opposite. */
 function follow(company: DeskCompany): string {
   const reaction = company.lastEarningsReaction;
@@ -58,6 +104,10 @@ export default function Earnings() {
   const [sort, setSort] = useState<SortKey>("date");
   const data = snapshot.data;
   const today = localToday();
+  // guidance is for the owner and reviewers who accepted the agreement: nobody else's browser asks for it
+  const { isPresentation, audienceReady } = useDesk();
+  const guidance = trpc.desk.guidanceMarket.useQuery(undefined, { enabled: audienceReady && isPresentation, staleTime: 30 * 60_000, refetchOnWindowFocus: false });
+  const changes = guidance.data?.changes ?? null;
 
   const reported = useMemo(() => {
     if (!data) return [];
@@ -131,7 +181,7 @@ export default function Earnings() {
       </div>
 
       <div className="desk-grid">
-        <Card className="desk-span-7" flush title="Reported" subtitle="Reaction: from the last close before the release to the first close after it (two sessions around the report, marked ², where the release time is not known) · EPS against the analysts' consensus before it (Yahoo, one basis) · Since then: from the end of that window to the latest close">
+        <Card className="desk-span-7" flush title="Reported" subtitle={`Reaction: from the last close before the release to the first close after it (two sessions around the report, marked ², where the release time is not known) · EPS against the analysts' consensus before it (Yahoo, one basis) · Since then: from the end of that window to the latest close${changes ? " · Guidance: what the release changed, the year's figure before the quarter's (hover for all, the period opens the release)" : ""}`}>
           <div className="desk-table-wrap scroll" style={{ maxHeight: 620 }}>
             <table className="desk-table">
               <thead>
@@ -140,6 +190,7 @@ export default function Earnings() {
                   <th>Report</th>
                   <th className="num">Reaction</th>
                   <th className="num">EPS vs consensus</th>
+                  {changes && <th>Guidance</th>}
                   <th className="num">Since then</th>
                   <th>Followed</th>
                   <th className="num">Market value</th>
@@ -160,6 +211,7 @@ export default function Earnings() {
                       {company.lastEarningsReaction !== null && !company.lastEarningsReactionTimed && company.lastEarningsReactionSessions === 2 ? <span className="desk-muted" title="Two sessions around the report: the release time is not known">²</span> : null}
                     </td>
                     <td className="num"><SurpriseCell company={company} /></td>
+                    {changes && <td style={{ fontSize: 12 }}><GuidanceCell rows={guidanceAtReport(changes, company)} ticker={company.ticker} /></td>}
                     <td className="num">
                       <Delta value={company.lastEarningsDrift ?? null} digits={1} />
                       {company.lastEarningsDriftSessions ? <span className="desk-muted" style={{ fontSize: 11.5 }}> · {company.lastEarningsDriftSessions}d</span> : null}

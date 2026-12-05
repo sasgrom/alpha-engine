@@ -12,6 +12,14 @@ const compared = (end: string, miss: number, metric: "revenue" | "eps" = "revenu
   period({ metric, kind: "Q", periodEnd: end, updates: [update("2026-08-01", null, null, 100)], actual: { value: 100 * (1 + miss), filed: end, how: "quarter" }, note: null });
 
 describe("guidance across companies", () => {
+  it("carries the filing of each change, where the company file has it", () => {
+    const market = buildDeskGuidanceMarket({
+      standard: "v-test", builtAt: "",
+      companies: [{ guidance: guidance(5, "RAIS", [period({ updates: [{ ...update("2026-07-30", 400, 410, 405), accession: "0000000005-26-000001" }, update("2026-10-30", 410, 420, 415)] })]) }],
+    })!;
+    expect(market.changes.map((change) => [change.issued, change.accession])).toEqual([["2026-10-30", null], ["2026-07-30", "0000000005-26-000001"]]);
+  });
+
   it("lists the changes of the last year with what stood before, and the words the company file carries", () => {
     const market = buildDeskGuidanceMarket({
       standard: "v-test", builtAt: "",
