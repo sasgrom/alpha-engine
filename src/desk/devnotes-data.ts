@@ -100,7 +100,7 @@ export const DEV_NOTES = {
       "Filings: 10-K, 10-Q and 8-K with their amendments: the release calendar to 12 November 2026, then the nightly SEC cache. Proxy statements, prospectuses and insider forms are not listed.",
       "The reader shows earnings releases only, as plain text (tables as rows of cells). Annual and quarterly reports open at the SEC.",
       "Statements: 24 filed share counts and per-share figures of the last ten years at ten S&P 500 companies (Brown & Brown has six) and 97 at 23 Russell companies are out of scale (a filing gave millions or thousands) and are named, not shown; their years have no per-share figure. The standard fundamentals could repair them.",
-      "Russell companies outside the S&P 500 have statements, insiders, filings and guidance (g3, since 5 December 2026), but no splits and dividends or fund holders yet.",
+      "Russell companies outside the S&P 500 have statements, insiders, filings, the earnings history and guidance (g3, since 5 December 2026), but no splits and dividends or fund holders yet.",
       "Guidance: the reported adjusted figure is read from the releases' reconciliation tables for 1,301 of the 2,206 adjusted quarterly guidance periods (155 companies; 99 periods are not reported yet) and 342 of the 1,463 yearly ones. Not read yet: companies whose table layouts the reader does not know (Nvidia, Broadcom, Procter & Gamble, Oracle and others). The release reading's own adjusted EPS (figures f1) covers them and could replace this reader.",
       "Guidance: a guided EPS more than half away from the reported figure is shown as another measure, not compared (246 GAAP and 79 adjusted periods): the basis was misread, or the figure changed meaning after the guidance.",
       "The engine's reading is on the Outlook view for the S&P 500 companies; the Russell companies outside the index have none.",
@@ -129,12 +129,12 @@ export const DEV_NOTES = {
   earnings: {
     missing: [
       "The reaction against the move the options priced starts with the S&P 500 chain archive (11 November 2026): 34 reports this season, the history grows by one season at a time. The older option history (DoltHub, 2019 on) has no expiry closer than 10–17 days, too far to price one release.",
-      "The reaction runs from the last close before the release to the first close after it when the release's time is known: Yahoo's time, which falls in the same session as the company's SEC filing in 1,856 of 1,901 quarters (most of the rest are releases sent before the open and filed later; Targa Resources' times are wrong). Where the time is not known, or the release came during the session, it spans the two sessions around the report day, marked ².",
+      "The reaction runs from the last close before the release to the first close after it when the release's time is known: the SEC's acceptance time of its 8-K, and for the latest report Yahoo's time where it is earlier (a release sent before the open and filed later). On 5 December the two agree for 1,103 latest reports and Yahoo's earlier time decides 7; a release filed during the session with no earlier time spans the two sessions around the report day, marked ².",
+      "Earnings history (company pages, Seasons by sector): every release since December 2021, where the release calendar starts; 32 companies without stored closes have none. Reports before the latest are timed by the SEC filing alone, so a release sent before the open and filed after the close (as Charles Schwab's) is measured a session late: 1 of 1,110 latest reports. 2.7% of the 23,395 reactions are untimed (²). 65 companies have a gap of more than 130 days between releases (82 reports the release calendar does not mark as earnings, as MicroStrategy's of 2022–2023): the chart leaves the gap, and a move across more than 100 sessions is not given.",
       "The consensus is Yahoo's, looked up once a night since 2 December 2026 (S&P 500 only). A report shows its surprise when Yahoo's report date is within three days of ours (497 of 500 on 3 December), and readers without the agreement do not see it.",
     ],
     better: [
-      ["Each company's history of reactions and drifts, and season statistics by sector", "a build over the release calendar (36,900 releases with their exhibits on D:) and the daily prices, both in hand"],
-      ["Reported figures read from every release the night it comes out", "the owner's decision on the Claude Haiku reader (candidate r1, about $8 a year); guidance is already read nightly by the local reader"],
+      ["Each past report's surprise against the consensus beside its reaction in the earnings history", "the Alpha Vantage EPS history (research, back to 1996) joined to the release calendar on the release's EPS basis (rule consensus_pair)"],
     ],
   },
   volatility: {

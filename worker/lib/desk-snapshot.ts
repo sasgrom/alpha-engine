@@ -21,6 +21,7 @@ import {
   type DeskSnapshot,
   type DeskSnapshotInputs,
 } from "../../contracts/desk-snapshot";
+import { releaseSession } from "./earnings-moves";
 import type { YahooReading } from "./yahoo-consensus";
 
 export interface StoredCloseRow {
@@ -206,7 +207,22 @@ export function resolveSession(lastDates: string[], calendar: string[]): { sessi
 // ---------------------------------------------------------------------------
 // earnings
 // ---------------------------------------------------------------------------
-/** Close before the report day to the close of the session after it; the report day alone when that is all there is. */
+const SESSION_ORDER: Record<DeskReportSession, number> = { before: 0, during: 1, after: 2 };
+
+/**
+ * The session a release came in, from the SEC's acceptance time of its 8-K (Eastern) and Yahoo's release time when
+ * Yahoo holds the report. A release cannot come after its filing, so Yahoo's session counts when it is not later
+ * than the filing's (a release before the open filed in the morning, or before the open filed in the evening); a
+ * Yahoo session later than the filing is Yahoo's error. Without Yahoo, a filing before the open or after the close
+ * dates the release; one during the session leaves it unknown (the release may have come before the open).
+ */
+export function reportSession(acceptedEt: string | null, yahoo: DeskReportSession | null): DeskReportSession | null {
+  const filed = acceptedEt ? releaseSession(acceptedEt) : null;
+  if (!filed) return yahoo;
+  if (yahoo && SESSION_ORDER[yahoo] <= SESSION_ORDER[filed]) return yahoo;
+  return filed === "during" ? null : filed;
+}
+
 /**
  * The first reaction to a report. With the release's session known, from the last close before the release to the
  * first close after it (`timed`, one session): a report after the close runs from that day's close, one before the
@@ -488,6 +504,8 @@ export interface DeskBuildInput {
   options: Map<string, DeskOptions>;
   /** Stored earnings event dates per cik, any order. */
   events: Map<number, string[]>;
+  /** The SEC's acceptance time (Eastern) of each earnings event per cik, keyed by the event date; the earliest of a day. */
+  releaseTimes?: Map<number, Map<string, string>>;
   shortInterest?: Map<number, DeskShortInterest>;
   /** Form 4 rows per cik (any period); the snapshot keeps the 90 days up to the session. */
   insiderRows?: Map<number, InsiderTradeRow[]>;
@@ -515,9 +533,10 @@ export function buildDeskSnapshot(input: DeskBuildInput): DeskSnapshot {
     const candidates = [history.at(-1) ?? null, fundamentals?.lastEarnings && fundamentals.lastEarnings <= session ? fundamentals.lastEarnings : null].filter((date): date is string => !!date);
     const lastEarnings = candidates.length ? candidates.sort().at(-1)! : null;
     const yahoo = input.yahoo?.get(normalizeTicker(company.ticker)) ?? null;
-    // the release's session counts only when Yahoo's latest report is the desk's, on the same day
-    const releaseSession = yahoo?.latestReport && yahoo.latestReport.date === lastEarnings ? yahoo.latestReport.session : null;
-    const reaction = lastEarnings ? earningsReaction(series, lastEarnings, releaseSession) : null;
+    // Yahoo's session counts only when its latest report is the desk's, on the same day; the SEC's filing time decides with it
+    const yahooSession = yahoo?.latestReport && yahoo.latestReport.date === lastEarnings ? yahoo.latestReport.session : null;
+    const lastSession = lastEarnings ? reportSession(input.releaseTimes?.get(company.cik)?.get(lastEarnings) ?? null, yahooSession) : null;
+    const reaction = lastEarnings ? earningsReaction(series, lastEarnings, lastSession) : null;
     const next = nextReport(projectNextEarnings(history, lastEarnings, session), yahoo, lastEarnings, session);
     const drift = lastEarnings && metrics.lastDate === session ? earningsDrift(series, lastEarnings, reaction?.end ?? null) : null;
     companies.push({
@@ -546,6 +565,7 @@ export function buildDeskSnapshot(input: DeskBuildInput): DeskSnapshot {
       lastEarningsReaction: reaction?.reaction ?? null,
       lastEarningsReactionSessions: reaction?.sessions ?? null,
       lastEarningsReactionTimed: reaction?.timed ?? false,
+      lastEarningsSession: lastSession,
       nextEarnings: next?.date ?? null,
       nextEarningsBasis: next?.basis ?? null,
       nextEarningsSession: next?.session ?? null,

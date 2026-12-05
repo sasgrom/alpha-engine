@@ -168,8 +168,18 @@ function russellSector(cik: number): { sector: string | null; industry: string |
   return sic ? { sector: sic, industry: null, sectorSource: "sic" } : { sector: null, industry: null };
 }
 const eventRows = [...companyRows, ...russellRows].flatMap((company) =>
-  (deskCompanyFile<{ filings: { earnings: boolean; period: string | null; filed: string }[] }>("filings", Number(company.cik))?.filings ?? [])
-    .filter((filing) => filing.earnings).map((filing) => ({ cik: Number(company.cik), date: filing.period ?? filing.filed })));
+  (deskCompanyFile<{ filings: { earnings: boolean; period: string | null; filed: string; acceptedEt?: string | null }[] }>("filings", Number(company.cik))?.filings ?? [])
+    .filter((filing) => filing.earnings).map((filing) => ({ cik: Number(company.cik), date: filing.period ?? filing.filed, acceptedEt: filing.acceptedEt ?? null })));
+// the SEC's acceptance time of each earnings release, the earliest of its day, keyed by the day it was accepted (an 8-K's
+// event date can lie days before its release: MSTR's of 2026-10-29 names 10-26): with Yahoo's time it dates the session
+const releaseTimes = new Map<number, Map<string, string>>();
+for (const row of eventRows) {
+  if (!row.acceptedEt) continue;
+  const byDate = releaseTimes.get(row.cik) ?? releaseTimes.set(row.cik, new Map()).get(row.cik)!;
+  const day = row.acceptedEt.slice(0, 10);
+  const held = byDate.get(day);
+  if (!held || row.acceptedEt < held) byDate.set(day, row.acceptedEt);
+}
 // Short interest: FINRA's settlement files for every company (worker/finra-short-interest.mts). The app's
 // short_interest table is not read: it held 50 companies and ended on 2026-10-15. A missing file leaves the field empty.
 const shortFile = path.resolve("worker/.runs/desk-short-interest.json");
@@ -283,6 +293,7 @@ const snapshot = buildDeskSnapshot({
   fundamentals,
   options,
   events,
+  releaseTimes,
   shortInterest,
   insiderRows,
   yahoo,
@@ -323,6 +334,7 @@ const russellBuild = russellPriced.length
       fundamentals,
       options,
       events,
+      releaseTimes,
       shortInterest,
       insiderRows,
       yahoo,

@@ -126,13 +126,16 @@ export interface DeskCompany {
   /** Latest earnings report date: stored 8-K events for research companies, else Schwab's last earnings date. */
   lastEarnings: string | null;
   /**
-   * The first reaction. Timed (the release's session known from Yahoo's release time, on the desk's report day): from
-   * the last close before the release to the first close after it. Otherwise the close before the report day to the
-   * close of the session after it (1 when only the report day exists).
+   * The first reaction. Timed (the release's session known from the SEC's acceptance time of its 8-K and Yahoo's
+   * release time, worker/lib/desk-snapshot.ts reportSession): from the last close before the release to the first close
+   * after it. Otherwise the close before the report day to the close of the session after it (1 when only the report
+   * day exists).
    */
   lastEarningsReaction: number | null;
   lastEarningsReactionSessions: 1 | 2 | null;
   lastEarningsReactionTimed?: boolean;
+  /** The session the last report came in (reportSession); null when not known. */
+  lastEarningsSession?: DeskReportSession | null;
   /**
    * Next report date: the company's announced date where Yahoo holds one ("announced"), else projected from the same
    * quarter last year + 52 weeks ("history") or the last report + 13 weeks ("cadence").

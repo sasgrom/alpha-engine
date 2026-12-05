@@ -51,6 +51,9 @@ describe("desk view for a member", () => {
     // what the options priced for the reports is option data: no request for it
     expect(desk.calls).not.toContain("desk.companyEarningsMoves");
     expect(desk.host.textContent).not.toContain("Against what the options priced");
+    // the earnings history is closes and filing times: a member sees it
+    await waitUntil(() => desk!.host.textContent?.includes("Reports measured") ?? false);
+    expect(desk.calls).toContain("desk.companyEarningsHistory");
   });
 
   it("sends a member who opens the guidance record to the Today page, without asking the server for it", async () => {

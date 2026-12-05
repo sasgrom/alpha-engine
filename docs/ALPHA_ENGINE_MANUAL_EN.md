@@ -142,10 +142,10 @@ does not have yet, and what could be better with what we are short of.
 | Markets | `/desk/markets` | all | the S&P 500 map sized by market value, intraday paths from five-minute snapshots, sectors |
 | Screener | `/desk/screener` | all | S&P 500 and Russell 1000 companies with standard fundamentals and Schwab market values; next report date; Figures: Place in sector shows each figure as the share of the sector's companies it beats |
 | News | `/desk/news` | all; readings for owner and NDA | stories of the last 24 h to 3 days, by publication time, deduplicated across outlets; scope (our companies, watchlist, all); the model's reading and filters for owner and NDA; an "Unconfirmed" mark from the outlet's own wording |
-| Company | `/desk/company/:ticker` | all; some cards owner and NDA | price (as traded and adjusted) with a trading strip; statements from standard fundamentals v3.3; adjusted EPS (reader a8); earnings card (reaction timed by the release, consensus for owner and NDA; for owner and NDA also the move the options priced on the eve and for the next report, from the S&P 500 chains since 2026-11-11); guidance (g3, the company's own revenue and EPS; each figure says which reader found it); insiders (each name opens the person's record at `/desk/insider/:cik`: every company, role and trade of the last six years); fund holders (13F k16.6) with their 20 quarters; short interest; measured peers; news card with the brief; filings and a release reader; Buffett's eight rules (a description, not a vote); option chain for the 50 research companies (owner and NDA) |
+| Company | `/desk/company/:ticker` | all; some cards owner and NDA | price (as traded and adjusted) with a trading strip; statements from standard fundamentals v3.3; adjusted EPS (reader a8); earnings card (reaction timed by the release, consensus for owner and NDA; for owner and NDA also the move the options priced on the eve and for the next report, from the S&P 500 chains since 2026-11-11); earnings history (every release since December 2021: the first reaction and the move to the next report against SPY, chart and table); guidance (g3, the company's own revenue and EPS; each figure says which reader found it); insiders (each name opens the person's record at `/desk/insider/:cik`: every company, role and trade of the last six years); fund holders (13F k16.6) with their 20 quarters; short interest; measured peers; news card with the brief; filings and a release reader; Buffett's eight rules (a description, not a vote); option chain for the 50 research companies (owner and NDA) |
 | Company Outlook | `/desk/company/:ticker/outlook` | owner | the forecast for the next report (section 6.4), the bell, the zoomable timeline of every signal, each thesis with its record, the "why" of each topic with its data, the report ahead and expected fundamentals |
 | Research (ledger) | `/desk/research` | all | every signal family, its question, its status and the measured figures (section 6.2) |
-| Earnings | `/desk/research/earnings` | all; consensus for owner and NDA | reports with the reaction (timed by the release since 2026-12-04; ² marks an untimed two-session window), the drift after, EPS against consensus, for owner and NDA the move the options priced on the eve (at-the-money straddle to the first expiry after the reaction; since 2026-11-11), reports coming up with their priced move |
+| Earnings | `/desk/research/earnings` | all; consensus for owner and NDA | reports with the reaction (timed by the release since 2026-12-04; ² marks an untimed two-session window), the drift after, EPS against consensus, for owner and NDA the move the options priced on the eve (at-the-money straddle to the first expiry after the reaction; since 2026-11-11), reports coming up with their priced move; seasons by sector (every S&P 500 and Russell 1000 release since December 2021 by the quarter it reports on: median reaction, usual move against the sector's own, move to the next report beyond the market) |
 | Guidance | `/desk/research/guidance` | all | raised and lowered guidance from the guidance standard, as of its last nightly build |
 | Volatility | `/desk/research/volatility` | all | implied against realized volatility and expected moves for the 50 research companies |
 | Macro | `/desk/research/macro` | all | exposure evidence (rates, debt that reprices, the dollar) and scenarios for the 50 research companies; every figure is an upper bound |
@@ -161,7 +161,7 @@ does not have yet, and what could be better with what we are short of.
 | Admin | `/desk/admin` | owner | accounts, reviewer access, logs, the manuals (this file, the Russian edition, LLM context) |
 
 The desk reads **files**, not live queries: the snapshot (`desk-snapshot`, after the daily bars; `desk-snapshot-live`
-in the session), company files (`desk-company-statements` nightly), news files, outlook files, flows files. When a
+in the session), the earnings history (`earnings-history`, after the snapshot), company files (`desk-company-statements` nightly), news files, outlook files, flows files. When a
 page looks stale, check the file's own date first (section 5.5).
 
 ---
@@ -297,7 +297,7 @@ Known limits worth remembering:
 | 16:10 | Schwab S&P 500 and funds fetch |
 | 16:15 | prediction markets |
 | 16:35 | Schwab Russell prices |
-| 16:45 | Schwab research-50 fetch (chains) → snapshot → Feature Lab; then daily bars (after both fetches) → desk snapshot, "how it trades", UI rebuild |
+| 16:45 | Schwab research-50 fetch (chains) → snapshot → Feature Lab; then daily bars (after both fetches) → desk snapshot → earnings moves and earnings history, "how it trades", UI rebuild |
 | 18:30 | S&P 500 outlook files |
 | 21:30 | new 13F reports of the tracked funds → fund books → fund flows (Flows pages) |
 | all day | news wires every 5 minutes, the model reads every 10, company feeds six times a day, ETF share counts and Stocktwits hourly |

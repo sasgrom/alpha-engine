@@ -12,6 +12,7 @@ import {
   momentum12m1,
   normalizeTicker,
   projectNextEarnings,
+  reportSession,
   resolveSession,
   schwabFundamentals,
   seriesMetrics,
@@ -143,6 +144,22 @@ describe("earnings", () => {
     // during the session, or after the close with no later close yet: the untimed window
     expect(earningsReaction(series, "2026-10-29", "during")).toMatchObject({ sessions: 2, timed: false });
     expect(earningsReaction(series, "2026-11-10", "after")).toMatchObject({ sessions: 1, timed: false, end: "2026-11-10" });
+  });
+
+  it("times a report by the SEC's acceptance and Yahoo's time, the earlier one deciding", () => {
+    // the filing alone: before the open, after the close; during the session is not a timed release
+    expect(reportSession("2026-10-29T07:02:11", null)).toBe("before");
+    expect(reportSession("2026-10-29T16:05:00", null)).toBe("after");
+    expect(reportSession("2026-10-29T11:30:00", null)).toBeNull();
+    // Yahoo's time counts when it is not later than the filing's (the release went out before the 8-K)
+    expect(reportSession("2026-10-29T16:05:00", "before")).toBe("before");
+    expect(reportSession("2026-10-29T11:30:00", "before")).toBe("before");
+    expect(reportSession("2026-10-29T16:20:00", "after")).toBe("after");
+    // a Yahoo time later than the filing is wrong: the filing decides
+    expect(reportSession("2026-10-29T07:02:11", "after")).toBe("before");
+    // no filing time: Yahoo's alone
+    expect(reportSession(null, "after")).toBe("after");
+    expect(reportSession(null, null)).toBeNull();
   });
 
   it("projects from the same quarter a year earlier, else 13 weeks on, and drops a projection already passed", () => {

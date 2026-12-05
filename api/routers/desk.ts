@@ -22,7 +22,7 @@
  */
 import { z } from "zod";
 import { readDeskOptionChain } from "../services/desk-option-chain";
-import type { DeskCompanyActions, DeskCompanyEarningsMoves, DeskCompanyFilings, DeskCompanyGuidance, DeskCompanyHolders, DeskCompanyInsiders, DeskCompanyStatements, DeskEarningsMovesMarket, DeskGuidanceMarket, DeskInsiderMarket, DeskScreen } from "@contracts/desk-company";
+import type { DeskCompanyActions, DeskCompanyEarningsHistory, DeskCompanyEarningsMoves, DeskCompanyFilings, DeskCompanyGuidance, DeskCompanyHolders, DeskCompanyInsiders, DeskCompanyStatements, DeskEarningsMovesMarket, DeskEarningsSeasons, DeskGuidanceMarket, DeskInsiderMarket, DeskScreen } from "@contracts/desk-company";
 import type { EngineFlowCompany, EngineFlowIndex } from "@contracts/engine-flow";
 import type { FlowActivistsFile, FlowInsidersFile, FlowPoliticiansFile, FlowTradingCompany, FlowTradingFile, FundFlowsCompany, FundFlowsFund, FundFlowsOverview } from "@contracts/fund-flows";
 import { operationsHealth } from "../../worker/lib/operations-health";
@@ -94,6 +94,10 @@ export const deskRouter = createRouter({
     ctx.user.role === "admin" || ctx.reviewerAccess?.acceptedAt ? readDeskCompanyFile<DeskEarningsMovesMarket>("earnings-moves.json") : null),
   companyEarningsMoves: authedQuery.input(entity).query(({ ctx, input }) =>
     ctx.user.role === "admin" || ctx.reviewerAccess?.acceptedAt ? readDeskCompanyFile<DeskCompanyEarningsMoves>(`earnings-moves/${input.cik}.json`) : null),
+  // every report's first move and the drift to the next report, and the seasons by sector (scripts/build-earnings-history.mts):
+  // stored closes and public filing times, for every signed-in user like the snapshot's latest reaction
+  companyEarningsHistory: authedQuery.input(entity).query(({ input }) => readDeskCompanyFile<DeskCompanyEarningsHistory>(`earnings-history/${input.cik}.json`)),
+  earningsSeasons: authedQuery.query(() => readDeskCompanyFile<DeskEarningsSeasons>("earnings-seasons.json")),
   // the news: headlines, outlets and the companies tied to them for every signed-in user; the local model's readings
   // (event, direction, novelty, the one-line fact) are our own research product, for the owner and NDA reviewers only
   news: authedQuery

@@ -319,6 +319,34 @@ const COMPANY_EARNINGS_MOVES = {
   upcoming: null,
 };
 
+/** AAPL's last three reports: a fall after the close in July and its move to the November report, then the running one. */
+const AAPL_REACTION = { accession: "0000320193-26-000099", date: "2026-11-05", session: "after", timed: true, start: "2026-11-05", end: "2026-11-06", reaction: 0.031, market: 0.004, driftEnd: "2026-11-10", drift: 0.012, driftMarket: 0.002, driftSessions: 2, driftComplete: false, season: "2026-09-30" };
+const COMPANY_EARNINGS_HISTORY = {
+  schemaVersion: 2, cik: 320193, ticker: "AAPL", builtAt: "2026-11-11T02:00:00.000Z",
+  summary: { reports: 3, since: "2026-04-30", medianAbs: 0.031, rose: 2, medianExcess: 0.027, afterRise: { reports: 1, median: 0.15 }, afterFall: { reports: 1, median: 0.096 } },
+  reactions: [
+    AAPL_REACTION,
+    { ...AAPL_REACTION, accession: "0000320193-26-000070", date: "2026-07-30", start: "2026-07-30", end: "2026-07-31", reaction: -0.0735, market: 0.0072, driftEnd: "2026-11-05", drift: 0.096, driftMarket: 0, driftSessions: 68, driftComplete: true, season: "2026-06-30" },
+    { ...AAPL_REACTION, accession: "0000320193-26-000040", date: "2026-04-30", session: null, timed: false, start: "2026-04-29", end: "2026-05-01", reaction: 0.0324, market: 0.0028, driftEnd: "2026-07-30", drift: 0.19, driftMarket: 0.04, driftSessions: 61, driftComplete: true, season: "2026-03-31" },
+  ],
+};
+const seasonRow = (sector: string, reports: number, medianAbs: number, drifts = 0) => ({ sector, reports, medianReaction: 0.004, medianAbs, rose: Math.round(reports * 0.55), medianExcess: 0.002, drifts, medianDriftExcess: drifts ? 0.011 : null });
+const EARNINGS_SEASONS = {
+  schemaVersion: 2, builtAt: "2026-11-11T02:00:00.000Z", latestClose: "2026-11-10", companies: { sp500: 499, others: 671 },
+  seasons: [
+    { season: "2026-09-30", first: "2026-10-01", last: "2026-11-10", groups: {
+      all: [seasonRow("All sectors", 900, 0.041, 50), seasonRow("Information Technology", 140, 0.068, 5)],
+      sp500: [seasonRow("All sectors", 400, 0.038, 20), seasonRow("Information Technology", 60, 0.061)],
+      others: [seasonRow("All sectors", 500, 0.044, 30), seasonRow("Information Technology", 80, 0.07)],
+    } },
+    { season: "2026-06-30", first: "2026-07-01", last: "2026-09-30", groups: {
+      all: [seasonRow("All sectors", 1200, 0.04, 1180), seasonRow("Information Technology", 170, 0.04, 168)],
+      sp500: [seasonRow("All sectors", 500, 0.037, 495), seasonRow("Information Technology", 70, 0.048, 69)],
+      others: [seasonRow("All sectors", 700, 0.042, 685), seasonRow("Information Technology", 100, 0.052, 99)],
+    } },
+  ],
+};
+
 /** An option chain of two expirations; the December one has strikes from 250 to 450, the price is 349.48. */
 const optionQuote = (bid: number, delta: number) => ({ bid, ask: bid + 0.4, last: bid + 0.1, volume: 120, openInterest: 3400, iv: 0.266, delta });
 function optionChain(expiration?: string) {
@@ -479,6 +507,8 @@ function answer(procedure: string, role: string, input?: unknown): unknown {
       if (cik === 320193) return COMPANY_EARNINGS_MOVES;
       return cik === 1045810 ? { ...COMPANY_EARNINGS_MOVES, cik, ticker: "NVDA", summary: { reports: 0, above: 0, medianRatio: null }, moves: [], upcoming: EARNINGS_MOVES.upcoming[0] } : null;
     }
+    case "desk.companyEarningsHistory": return DESK_DATA.empty || DESK_DATA.noStatements || (input as { cik?: number })?.cik !== 320193 ? null : COMPANY_EARNINGS_HISTORY;
+    case "desk.earningsSeasons": return DESK_DATA.empty ? null : EARNINGS_SEASONS;
     case "desk.companyInsiders": return DESK_DATA.empty || DESK_DATA.noStatements ? null : COMPANY_INSIDERS;
     case "desk.insiderPerson": return (input as { ownerCik?: number } | undefined)?.ownerCik === 1214156 ? INSIDER_PERSON : null;
     case "desk.companyOutlook": return owner ? COMPANY_OUTLOOK : null;

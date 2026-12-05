@@ -2953,3 +2953,38 @@ estimates source I had made no recommendation. Design record: `docs/desk/COMPANY
 - Screenshots (map, 3D library, reading view, trading layer) show no page errors; the hall lays out the larger shelf.
 - Gates: check, 344 files / 2,087 tests, build, diff check.
 - Next: restart the scheduler when idle so the three jobs load.
+
+## 403. Claude: earnings history for every company, and the seasons by sector (2026-12-05)
+
+Earnings page note "Each company's history of reactions and drifts, and season statistics by sector" — done.
+
+- **One timing rule** (`reportSession`, worker/lib/desk-snapshot.ts): the SEC's acceptance time of the release's 8-K
+  decides before the open / after the close; Yahoo's time counts for the latest report when it is not later than the
+  filing's (a release sent before the open and filed later); a filing during the session with no earlier time is
+  untimed (two sessions around the report day, ²). The snapshot now reads the acceptance times
+  (`releaseTimes`, keyed by the day accepted: an 8-K's event date can lie days before its release, MSTR's of
+  2026-10-29 names 10-26) and writes `lastEarningsSession`. Latest reports on 2026-12-05: 1,103 filing and Yahoo
+  agree, 7 take Yahoo's earlier time, 7 untimed, 85 have no release filing on the report day.
+- **Build** `scripts/build-earnings-history.mts` (pure functions in worker/lib/earnings-history.ts, 4 tests; 1 new
+  snapshot test): every earnings release in both desk filings folders since 2021-12-02 — the first reaction, SPY
+  over the same closes, the move to the next report's eve (null across more than 100 sessions; the latest is
+  "running"). Writes `worker/.runs/desk-company/earnings-history/<cik>.json` and `earnings-seasons.json`. It stops
+  without writing when its latest reactions disagree with the snapshot's for more than max(5, 1%) companies.
+  Run 2026-12-05: 1,202 companies, 24,021 releases, 23,395 measured at 1,170 (32 without closes), 97.3% timed,
+  20 seasons (Q4 2021..Q3 2026; Q3 2021's 55 left out), snapshot check 1,117 of 1,117 agree, 19 s.
+  Spot checks: NTAP 2026-12-01 after the close −6.78%; AAPL 20 reports, usual move 2.9%; NVDA usual 5.2%.
+  65 companies have a gap of more than 130 days (82 reports the release calendar does not mark, e.g. MSTR 2022–23).
+- **Registry**: job `earnings-history` after `desk-snapshot` (local files, no production write); OPERATIONS.md
+  regenerated.
+- **API**: `desk.companyEarningsHistory` and `desk.earningsSeasons` for every signed-in user (closes and filing times).
+- **UI**: company page card "Earnings history" (span 12): six figures (reports, usual move, rose, beyond the market,
+  after a rise / a fall to the next report) and two aligned panels on a time axis — the reaction, then the move to
+  the next report beyond the market (running one faint) — with hover and a table view. Earnings page card
+  "Seasons by sector": season select, All / S&P 500 / Other Russell 1000, sector rows with the usual move against
+  the sector's own median over all seasons (▲ above 1.25×), and the move to the next report once half the season's
+  reports have one. Tests: src/desk/EarningsHistory.test.tsx (4), member check in DeskApp.member.test.tsx.
+- Devnotes: timing note rewritten to the SEC + Yahoo rule; history coverage note; the two "better" items removed
+  (the history is done; reported figures are read nightly by g3/f1); new item: past surprises beside the reactions.
+  Manuals EN/RU: Company and Earnings rows, desk files, the 16:45 chain.
+- Gates: check, 346 files / 2,096 tests, build, diff check.
+- Web server restarted on the new bundle; scheduler restart pending (new registry job) when idle.

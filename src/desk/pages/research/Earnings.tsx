@@ -11,6 +11,7 @@ import { daysBetween, fmtCap, fmtDate, fmtNum, fmtPct, localToday, relativeDay }
 import { EvidenceNote, ResearchFrame } from "../../ResearchParts";
 import { releaseReaderPath } from "../company/Filings";
 import { guidancePeriodLabel, guidedText } from "../company/Guidance";
+import { EarningsSeasons } from "./EarningsSeasons";
 
 type Span = "7" | "14" | "30";
 type SortKey = "date" | "reaction" | "surprise" | "drift" | "cap";
@@ -309,6 +310,8 @@ export default function Earnings() {
           </div>
           {!upcoming.length && <div className="desk-empty" style={{ padding: 20 }}>No reports expected in the next 30 days.</div>}
         </Card>
+
+        <EarningsSeasons />
       </div>
 
       <p className="desk-muted" style={{ fontSize: 12.5, marginTop: 12 }}>

@@ -310,6 +310,93 @@ export interface DeskEarningsPriced {
   spot: number;
 }
 
+/**
+ * One earnings release's first reaction and what followed until the next report (scripts/build-earnings-history.mts,
+ * worker/lib/earnings-history.ts). Closes are the stored daily closes (Stooq history, Schwab bars after it); the market
+ * is SPY over the same closes.
+ */
+export interface DeskEarningsReaction {
+  accession: string;
+  /** The release's Eastern date (the SEC's acceptance), and its session (worker/lib/desk-snapshot.ts reportSession); null when not known. */
+  date: string;
+  session: "before" | "during" | "after" | null;
+  /** True when the window runs from the last close before the release to the first close after it; false: the two sessions around the report day. */
+  timed: boolean;
+  /** The closes the reaction runs from and to. */
+  start: string;
+  end: string;
+  reaction: number;
+  /** SPY over the same closes; null when a close is missing. */
+  market: number | null;
+  /** From the reaction's last close to `driftEnd`: the eve of the next report, or the latest close while that report is ahead. */
+  driftEnd: string | null;
+  drift: number | null;
+  driftMarket: number | null;
+  driftSessions: number | null;
+  /** True when the drift runs to the next report's eve; false for the latest report (still running). */
+  driftComplete: boolean;
+  /** The earnings season: the last calendar quarter end before the release ("2026-09-30" for a release in October). */
+  season: string;
+}
+
+export interface DeskEarningsHistorySummary {
+  reports: number;
+  /** The first report with a reaction. */
+  since: string | null;
+  /** Median of |reaction|: the company's usual move on a report. */
+  medianAbs: number | null;
+  rose: number;
+  /** Median of reaction − market. */
+  medianExcess: number | null;
+  /** Median drift against the market to the next report's eve, after a reaction up and after one down (complete drifts only). */
+  afterRise: { reports: number; median: number | null };
+  afterFall: { reports: number; median: number | null };
+}
+
+/** One company's earnings releases with their reactions, newest first. */
+export interface DeskCompanyEarningsHistory {
+  schemaVersion: typeof DESK_COMPANY_SCHEMA_VERSION;
+  cik: number;
+  ticker: string;
+  builtAt: string;
+  summary: DeskEarningsHistorySummary;
+  reactions: DeskEarningsReaction[];
+}
+
+/** A group's reports of one season (all of a sector's companies, or all companies). */
+export interface DeskEarningsSeasonRow {
+  sector: string;
+  reports: number;
+  medianReaction: number | null;
+  medianAbs: number | null;
+  rose: number;
+  medianExcess: number | null;
+  /** Drifts that reached the next report's eve, and their median against the market. */
+  drifts: number;
+  medianDriftExcess: number | null;
+}
+
+export type DeskEarningsGroup = "all" | "sp500" | "others";
+
+export interface DeskEarningsSeason {
+  /** The quarter end the season reports on, and the first and last report day in it. */
+  season: string;
+  first: string;
+  last: string;
+  /** Per list: all companies, the S&P 500, the Russell 1000 members outside it; "All sectors" first, then each sector. */
+  groups: Record<DeskEarningsGroup, DeskEarningsSeasonRow[]>;
+}
+
+/** Every season's reactions by sector, newest season first, for the Earnings page. */
+export interface DeskEarningsSeasons {
+  schemaVersion: typeof DESK_COMPANY_SCHEMA_VERSION;
+  builtAt: string;
+  /** The latest close the reactions and drifts read. */
+  latestClose: string;
+  companies: { sp500: number; others: number };
+  seasons: DeskEarningsSeason[];
+}
+
 /** Splits, dividends and other distributions from the standard prices, in as-traded amounts. */
 export interface DeskCompanyActions {
   schemaVersion: typeof DESK_COMPANY_SCHEMA_VERSION;
