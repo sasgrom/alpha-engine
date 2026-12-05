@@ -3188,3 +3188,21 @@ Today note "Guidance changes … for companies that just reported" — done (the
   with tonight's first scheduled g3 runs (`std-guidance-g3-submit` 03:20, `-refresh` 05:15 PT).
 - Devnotes (Today), manuals EN/RU (Today row), manuals-content.
 - Gates: check, 355 files / 2,145 tests, build, diff check. Web server restarted (one on 3000).
+
+## 411. Claude: the market map colored by the last report's move or by the options' volatility (2026-12-05)
+
+Markets note "Colouring the map by a signal" — done for the readings the whole index has.
+
+- **Color by** on the Markets page: the period's return (as before), the move on the last report (snapshot
+  `lastEarningsReaction`, ±10% scale, everyone), and for the owner and NDA reviewers implied (30 days) minus realized
+  (21 days) volatility in points (±15 pt) and the implied volatility's place in its year (percentile, year's low to
+  high), both from `desk.optionMarket` (each company's latest evening chain; asked for only when chosen). The volatility
+  readings have their own hues (ColorBrewer purple–orange, `VOLATILITY_HUES`), since blue and red are returns.
+  `MarketMap` takes a `measure`; the table view adds the reading's column and sorts by it; a company without a reading
+  is grey.
+- **Checked against the data:** chains of 4 December, 487 of the 501 snapshot companies; implied minus realized p10
+  −20.9 pt, median −0.2, p90 +7.5. The semiconductors' realized volatility is real, not an artifact: NVDA's last 22
+  closes run 145.98 → 125.53 → 165.05 (vol20 127%, implied 62%), AMD and MU alike.
+- Devnotes (Markets), manuals EN/RU (Markets row). Tests: `src/desk/MarketsColor.test.tsx` (2), member check in
+  `DeskApp.member.test.tsx`.
+- Gates: check, 356 files / 2,148 tests, build, diff check. Web server restarted (one on 3000).

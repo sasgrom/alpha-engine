@@ -89,6 +89,20 @@ export function tradingColor(vsNormal: number | null, palette: ChartPalette, hue
 }
 
 /** Symmetric clamp of the diverging scale per return period. */
+/**
+ * Volatility readings on the market map: implied against realized (rich or cheap) and the implied volatility's place
+ * in its year. Their own hues, ColorBrewer's purple–orange pair, which color-blind readers tell apart, because blue
+ * and red are returns on the desk.
+ */
+export const VOLATILITY_HUES: Record<ResolvedTheme, { high: string; low: string }> = {
+  light: { high: "#c96a12", low: "#6a51a3" },
+  dark: { high: "#e8913a", low: "#9a86d6" },
+};
+export function pairColor(value: number | null, limit: number, mid: string, high: string, low: string): string {
+  if (value === null || !Number.isFinite(value) || limit <= 0) return mid;
+  return mixOklab(mid, value >= 0 ? high : low, Math.min(1, Math.abs(value) / limit));
+}
+
 export const DIVERGING_LIMIT: Record<string, number> = { d1: 0.03, w1: 0.06, m1: 0.1, m3: 0.2, ytd: 0.3, y1: 0.4 };
 
 function luminance(hex: string): number {

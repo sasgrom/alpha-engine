@@ -29,9 +29,9 @@ export const DEV_NOTES = {
       "Index weights: tiles are sized by market value, not by float-adjusted S&P weight.",
       "Full raw responses at every five-minute slot: compact snapshots are kept each time, raw responses only at the 20-minute marks.",
       "Replay of past sessions: the map shows the latest snapshot only.",
+      "Colors other than the return (since 5 December 2026): the move on the last report for everyone; implied against realized volatility and the implied volatility's place in its year for the owner and NDA reviewers, from the latest evening chains (487 of the 501 companies on 4 December; the rest stay grey). Guidance is not a map color: between seasons almost no company has a fresh change.",
     ],
     better: [
-      ["Colouring the map by a signal (reaction, guidance, implied against realized volatility) instead of return", "those readings for the whole index"],
       ["True interval extremes and a streaming live map", "tick or streaming data; the current map and day paths are built from snapshots"],
     ],
   },

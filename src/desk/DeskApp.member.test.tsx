@@ -12,6 +12,18 @@ describe("desk view for a member", () => {
     desk = null;
   });
 
+  it("colors the market map by the last report's move, without the option readings", async () => {
+    desk = await mountDesk("user", "/desk/markets", "Market map");
+    const select = desk.host.querySelector("select[aria-label='Color by']") as HTMLSelectElement;
+    expect([...select.options].map((option) => option.value)).toEqual(["return", "reaction"]);
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value")!.set!.call(select, "reaction");
+      select.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+    expect(desk.host.querySelector("[aria-label^='Color scale from a 10% fall']")).not.toBeNull();
+    expect(desk.calls).not.toContain("desk.optionMarket");
+  });
+
   it("hides the owner's pages and finds companies from Ctrl+K", async () => {
     desk = await mountDesk("user");
     const host = desk.host;

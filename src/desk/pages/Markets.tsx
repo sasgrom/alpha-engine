@@ -1,29 +1,105 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactElement } from "react";
 import { useNavigate } from "react-router";
-import { DESK_PERIODS, type DeskPeriod } from "@contracts/desk-snapshot";
-import { DivergingLegend, MarketMap } from "../charts/MarketMap";
+import type { DeskOptionLatest } from "@contracts/desk-company";
+import { DESK_PERIODS, type DeskCompany, type DeskPeriod } from "@contracts/desk-snapshot";
+import { trpc } from "@/providers/trpc";
+import { VOLATILITY_HUES, divergingColor, pairColor, type ChartPalette } from "../charts/color";
+import { DivergingLegend, MarketMap, MeasureLegend, type MapMeasure } from "../charts/MarketMap";
 import { useWidth } from "../charts/scale";
 import { Card, CompanyLink, Delta, Notice, Segmented, Shimmer } from "../components";
 import { useDesk, useDocumentTitle } from "../context";
 import { periodLabel, useDeskSnapshot } from "../data";
 import { DevNotes } from "../DevNotes";
-import { fmtCap, fmtClock, fmtDate, fmtPrice } from "../format";
+import { fmtCap, fmtClock, fmtDate, fmtNum, fmtPct, fmtPrice } from "../format";
 
 const PERIOD_OPTIONS = DESK_PERIODS.map((period) => ({ value: period, label: periodLabel(period) }));
+
+type ColorBy = "return" | "reaction" | "richness" | "rank";
+/** The reaction scale's ends, and implied against realized volatility's (in volatility points). */
+const REACTION_LIMIT = 0.1;
+const RICHNESS_LIMIT = 0.15;
+
+const ordinal = (share: number) => {
+  const n = Math.round(share * 100);
+  const tail = n % 100 >= 11 && n % 100 <= 13 ? "th" : n % 10 === 1 ? "st" : n % 10 === 2 ? "nd" : n % 10 === 3 ? "rd" : "th";
+  return `${n}${tail}`;
+};
+const points = (value: number | null) => (value === null ? "no reading" : `${value >= 0.0005 ? "+" : value <= -0.0005 ? "−" : "±"}${fmtNum(Math.abs(value) * 100, 1)} pt`);
+
+/** The map's readings other than the period's return, with their legends; the option readings come from each company's latest evening chain. */
+export function mapMeasure(colorBy: Exclude<ColorBy, "return">, palette: ChartPalette, hues: { high: string; low: string }, options: Map<number, DeskOptionLatest>): { measure: MapMeasure; legend: ReactElement } {
+  if (colorBy === "reaction") {
+    const color = (value: number | null) => divergingColor(value, REACTION_LIMIT, palette);
+    return {
+      measure: {
+        label: "Move on its last report",
+        value: (company) => company.lastEarningsReaction,
+        color,
+        format: (value) => (value === null ? "no report" : fmtPct(value, Math.abs(value) >= 0.1 ? 0 : 1)),
+        rows: (company) => [["Report", fmtDate(company.lastEarnings, "medium")]],
+      },
+      legend: <MeasureLegend label="Color scale from a 10% fall to a 10% rise on the report" stops={Array.from({ length: 11 }, (_, k) => color(((k - 5) / 5) * REACTION_LIMIT))} labels={["−10%", "0%", "+10%"]} />,
+    };
+  }
+  const reading = (company: DeskCompany) => options.get(company.cik) ?? null;
+  if (colorBy === "richness") {
+    const color = (value: number | null) => pairColor(value, RICHNESS_LIMIT, palette.mid, hues.high, hues.low);
+    return {
+      measure: {
+        label: "Implied (30 days) minus realized (21 days)",
+        value: (company) => {
+          const latest = reading(company);
+          return latest && latest.rv21 !== null ? latest.iv30 - latest.rv21 : null;
+        },
+        color,
+        format: points,
+        rows: (company) => {
+          const latest = reading(company);
+          return latest ? [["Implied, 30 days", fmtPct(latest.iv30, 1, false)], ["Realized, 21 days", fmtPct(latest.rv21, 1, false)], ["Chain of", fmtDate(latest.session, "medium")]] : [];
+        },
+      },
+      legend: <MeasureLegend label="Color scale from implied volatility 15 points below realized to 15 points above" stops={Array.from({ length: 11 }, (_, k) => color(((k - 5) / 5) * RICHNESS_LIMIT))} labels={["implied 15 pt below", "equal", "15 pt above"]} />,
+    };
+  }
+  const color = (value: number | null) => pairColor(value === null ? null : value - 0.5, 0.5, palette.mid, hues.high, hues.low);
+  return {
+    measure: {
+      label: "Implied volatility's place in its year",
+      value: (company) => reading(company)?.percentile ?? null,
+      color,
+      format: (value) => (value === null ? "no reading" : ordinal(value)),
+      rows: (company) => {
+        const latest = reading(company);
+        return latest ? [["Implied, 30 days", fmtPct(latest.iv30, 1, false)], ["Year's range", `${fmtPct(latest.low, 0, false)} – ${fmtPct(latest.high, 0, false)}`], ["Readings in the year", String(latest.window)]] : [];
+      },
+    },
+    legend: <MeasureLegend label="Color scale from the year's lowest implied volatility to its highest" stops={Array.from({ length: 11 }, (_, k) => color(k / 10))} labels={["year's low", "median", "year's high"]} />,
+  };
+}
 
 export default function Markets() {
   useDocumentTitle("Markets");
   const navigate = useNavigate();
-  const { palette } = useDesk();
+  const { palette, theme, isPresentation, audienceReady } = useDesk();
   const snapshot = useDeskSnapshot();
   const [period, setPeriod] = useState<DeskPeriod>("d1");
+  const [colorBy, setColorBy] = useState<ColorBy>("return");
+  // option readings are for the owner and NDA reviewers, and are asked for only when the map is colored by one
+  const usesOptions = colorBy === "richness" || colorBy === "rank";
+  const optionMarket = trpc.desk.optionMarket.useQuery(undefined, { enabled: audienceReady && isPresentation && usesOptions, staleTime: 30 * 60_000, refetchOnWindowFocus: false });
+  const options = useMemo(() => new Map((optionMarket.data?.companies ?? []).map((row) => [row.cik, row.latest])), [optionMarket.data]);
+  const hues = VOLATILITY_HUES[theme.resolved === "dark" ? "dark" : "light"];
+  const colored = useMemo(() => (colorBy === "return" ? null : mapMeasure(colorBy, palette, hues, options)), [colorBy, palette, hues, options]);
   const [sizeBy, setSizeBy] = useState<"cap" | "equal">("cap");
   const [view, setView] = useState<"map" | "table">("map");
   const [sector, setSector] = useState("all");
   const [frame, width] = useWidth<HTMLDivElement>();
   const data = snapshot.data;
   const companies = useMemo(() => (data?.companies ?? []).filter((company) => sector === "all" || company.sector === sector), [data, sector]);
-  const tableRows = useMemo(() => [...companies].sort((a, b) => (b.returns[period] ?? -Infinity) - (a.returns[period] ?? -Infinity)), [companies, period]);
+  const tableRows = useMemo(() => {
+    const value = (company: DeskCompany) => (colored ? colored.measure.value(company) : company.returns[period]);
+    return [...companies].sort((a, b) => (value(b) ?? -Infinity) - (value(a) ?? -Infinity));
+  }, [companies, period, colored]);
 
   if (snapshot.isLoading) return <Shimmer height={640} />;
   if (snapshot.error) return <Notice title="The market snapshot could not be loaded">{snapshot.error.message}</Notice>;
@@ -42,24 +118,34 @@ export default function Markets() {
               : <>S&amp;P 500 · close of {fmtDate(data.session, "long")}</>}
           </span>
           <h1>Market map</h1>
-          <p className="desk-lede">Every company in the index, grouped by sector, sized by market value and colored by its return. Hover a tile for the details, select it to open the company.</p>
+          <p className="desk-lede">Every company in the index, grouped by sector, sized by market value and colored by its return, or by its move on its last report, or by its options' volatility. Hover a tile for the details, select it to open the company.</p>
         </div>
       </div>
 
       <div className="desk-controls">
-        <Segmented label="Return period" options={PERIOD_OPTIONS} value={period} onChange={setPeriod} />
+        <select className="desk-select" aria-label="Color by" value={colorBy} onChange={(event) => setColorBy(event.target.value as ColorBy)}>
+          <option value="return">Color: return</option>
+          <option value="reaction">Color: move on the last report</option>
+          {isPresentation && <option value="richness">Color: implied against realized volatility</option>}
+          {isPresentation && <option value="rank">Color: implied volatility in its year</option>}
+        </select>
+        {(colorBy === "return" || view === "table") && <Segmented label="Return period" options={PERIOD_OPTIONS} value={period} onChange={setPeriod} />}
         <Segmented label="Tile size" options={[{ value: "cap", label: "Market value" }, { value: "equal", label: "Equal" }]} value={sizeBy} onChange={setSizeBy} />
         <select className="desk-select" aria-label="Sector" value={sector} onChange={(event) => setSector(event.target.value)}>
           <option value="all">All sectors</option>
           {data.sectors.map((row) => <option key={row.name} value={row.name}>{row.name}</option>)}
         </select>
         <Segmented label="View" options={[{ value: "map", label: "Map" }, { value: "table", label: "Table" }]} value={view} onChange={setView} />
-        <span style={{ marginLeft: "auto" }}><DivergingLegend period={period} palette={palette} /></span>
+        <span style={{ marginLeft: "auto" }}>{colored ? colored.legend : <DivergingLegend period={period} palette={palette} />}</span>
       </div>
 
       <div ref={frame}>
         {view === "map" ? (
-          <MarketMap companies={companies} period={period} sizeBy={sizeBy} height={height} palette={palette} onOpen={(company) => navigate(`/desk/company/${encodeURIComponent(company.ticker)}`)} />
+          <>
+            {usesOptions && optionMarket.data && <p className="desk-muted" style={{ fontSize: 12.5, margin: "0 0 8px" }}>Options of {optionMarket.data.companies.length} companies, from the evening chains of {fmtDate(optionMarket.data.session, "medium")}; a grey tile has no reading.</p>}
+            {usesOptions && optionMarket.isLoading && <p className="desk-muted" style={{ fontSize: 12.5, margin: "0 0 8px" }}>Reading the option chains…</p>}
+            <MarketMap companies={companies} period={period} sizeBy={sizeBy} height={height} palette={palette} measure={colored?.measure} onOpen={(company) => navigate(`/desk/company/${encodeURIComponent(company.ticker)}`)} />
+          </>
         ) : (
           <Card flush>
             <div className="desk-table-wrap scroll">
@@ -70,6 +156,7 @@ export default function Markets() {
                     <th>Sector</th>
                     <th className="num">Close</th>
                     <th className="num">{periodLabel(period)}</th>
+                    {colored && <th className="num">{colored.measure.label}</th>}
                     <th className="num">Market value</th>
                   </tr>
                 </thead>
@@ -85,6 +172,7 @@ export default function Markets() {
                       <td className="desk-ink-2">{company.sector}</td>
                       <td className="num">{fmtPrice(company.close)}</td>
                       <td className="num"><Delta value={company.returns[period]} digits={2} /></td>
+                      {colored && <td className="num">{colored.measure.format(colored.measure.value(company))}</td>}
                       <td className="num">{fmtCap(company.marketCap)}</td>
                     </tr>
                   ))}
