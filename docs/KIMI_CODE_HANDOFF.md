@@ -3657,3 +3657,15 @@ done.
   the owner's call).
 - Scheduler restart for finra-short-volume is still pending (an idle moment before Monday 17:10 PT).
 - Gates: check, 370 files / 2,203 tests, build, diff check. Web server restarted.
+
+## 434. Claude: fund holdings by quarter for the Russell companies outside the 13F standard (2026-12-05)
+
+- A company without a 13F standard history now gets the card "Fund holdings by quarter" from the fund books behind
+  the Flows page (`FundBooksHistory`, src/desk/pages/company/Holders.tsx; `desk.flowsCompany` series). That covers
+  the Russell 1000 companies outside the S&P 500 and the 28 former members' none.
+  - The card has two charts, value held and dollars bought less sold, plus a table of funds holding, value held,
+    new/full exits, funds buying/selling and bought less sold: 25 quarters from 2020-09-30.
+  - The subtitle says the card has no share of the stock and counts every report on file. SNOW checked on the
+    live desk.
+- Company devnote updated. Test: CompanyHoldersBooks.test.tsx (2 tests).
+- Gates: check, 2,204 tests, build, diff check. Web server restarted.

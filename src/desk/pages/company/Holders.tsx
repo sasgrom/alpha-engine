@@ -115,7 +115,7 @@ export function CompanyHoldersHistory({ cik }: { cik: number }) {
   const [all, setAll] = useState(false);
   const query = trpc.desk.companyHolders.useQuery({ cik }, { enabled: cik > 0, staleTime: 30 * 60_000 });
   const quarters = query.data?.quarters ?? [];
-  if (quarters.length < 2) return null;
+  if (quarters.length < 2) return query.isLoading ? null : <FundBooksHistory cik={cik} />;
   const newestFirst = [...quarters].reverse();
   const rows = all ? newestFirst : newestFirst.slice(0, SHOWN_QUARTERS);
   const share = quarters.map((quarter) => ({
@@ -190,6 +190,79 @@ export function CompanyHoldersHistory({ cik }: { cik: number }) {
       {quarters.length > SHOWN_QUARTERS && (
         <button type="button" className="desk-link" style={{ border: "none", background: "transparent", padding: 0, marginTop: 8, font: "inherit", fontSize: 12.5, cursor: "pointer" }} onClick={() => setAll((open) => !open)}>
           {all ? `Show the latest ${SHOWN_QUARTERS}` : `Show all ${quarters.length} quarters`}
+        </button>
+      )}
+    </Card>
+  );
+}
+
+/**
+ * A company the 13F standard does not cover (the Russell 1000 companies outside the S&P 500): its quarters in the fund
+ * books behind the Flows page. Every report on file counts, in dollars at each quarter's end; there is no share of the
+ * stock, which needs the standard's share counts.
+ */
+function FundBooksHistory({ cik }: { cik: number }) {
+  const { palette } = useDesk();
+  const [all, setAll] = useState(false);
+  const flows = trpc.desk.flowsCompany.useQuery({ cik }, { enabled: cik > 0, staleTime: 30 * 60_000 });
+  const series = (flows.data?.series ?? []).filter((point) => point.holders > 0);
+  if (series.length < 2) return null;
+  const newestFirst = [...series].reverse();
+  const rows = all ? newestFirst : newestFirst.slice(0, SHOWN_QUARTERS);
+  const held = series.map((point) => ({
+    key: point.quarter, label: quarterLabel(point.quarter), value: point.held,
+    title: `Quarter to ${fmtDate(point.quarter, "medium")} · ${point.holders.toLocaleString("en-US")} funds hold it`,
+  }));
+  const net = series.map((point) => ({
+    key: point.quarter, label: quarterLabel(point.quarter), value: point.net,
+    title: `Quarter to ${fmtDate(point.quarter, "medium")} · ${point.buyers} funds bought ${usd(point.bought)}, ${point.sellers} sold ${usd(point.sold)}`,
+  }));
+  const first = series[0], last = series.at(-1)!;
+  return (
+    <Card
+      className="desk-span-12"
+      title="Fund holdings by quarter"
+      subtitle={`From the fund books behind the Flows page · ${series.length} quarters, ${fmtDate(first.quarter, "medium")} to ${fmtDate(last.quarter, "medium")}, every report on file · in dollars at each quarter's end; the share of the stock needs the 13F standard, which covers the S&P 500 companies`}
+    >
+      <div className="desk-pair-charts" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", gap: 24, marginBottom: 14 }} data-books-history>
+        <div data-books-held>
+          <div className="desk-muted" style={{ fontSize: 12, marginBottom: 2 }}>Value the funds hold</div>
+          <PeriodBars bars={held} format={fmtCap} yearSteps={4} name="Value held by the funds of the fund books, by quarter" height={130} palette={palette} />
+        </div>
+        <div data-books-net>
+          <div className="desk-muted" style={{ fontSize: 12, marginBottom: 2 }}>Dollars bought less dollars sold by the funds</div>
+          <PeriodBars bars={net} format={signedUsd} yearSteps={0} name="Dollars the funds bought less sold, by quarter" height={130} palette={palette} />
+        </div>
+      </div>
+      <div className="desk-table-wrap">
+        <table className="desk-table" style={{ fontSize: 12.5 }}>
+          <thead>
+            <tr>
+              <th scope="col" style={{ position: "static" }}>Quarter</th>
+              <th scope="col" className="num" style={{ position: "static" }}>Funds holding</th>
+              <th scope="col" className="num" style={{ position: "static" }}>Value held</th>
+              <th scope="col" className="num" style={{ position: "static" }}>New / full exits</th>
+              <th scope="col" className="num" style={{ position: "static" }}>Funds buying / selling</th>
+              <th scope="col" className="num" style={{ position: "static" }}>Bought less sold</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((point) => (
+              <tr key={point.quarter} style={{ cursor: "default" }}>
+                <td>{fmtDate(point.quarter, "medium")}</td>
+                <td className="num">{point.holders.toLocaleString("en-US")}</td>
+                <td className="num">{fmtCap(point.held)}</td>
+                <td className="num">{point.opened} / {point.closed}</td>
+                <td className="num">{point.buyers} / {point.sellers}</td>
+                <td className="num" title={`Bought ${usd(point.bought)}, sold ${usd(point.sold)}`}>{signedUsd(point.net)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {series.length > SHOWN_QUARTERS && (
+        <button type="button" className="desk-link" style={{ border: "none", background: "transparent", padding: 0, marginTop: 8, font: "inherit", fontSize: 12.5, cursor: "pointer" }} onClick={() => setAll((open) => !open)}>
+          {all ? `Show the latest ${SHOWN_QUARTERS}` : `Show all ${series.length} quarters`}
         </button>
       )}
     </Card>
