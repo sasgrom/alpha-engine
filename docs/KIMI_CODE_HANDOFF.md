@@ -3275,3 +3275,13 @@ Guidance note "The record split by quarters and fiscal years" — done.
   none (foreign filers such as SPOT, NU, VIK). 701 Russell companies on the 4 December close.
 - Tests: listedTicker, readDeskScreen, ScreenerRussell.test.tsx. Devnotes, manuals EN/RU. Gates: check, 358 files /
   2,156 tests, build, diff check. Web server restarted (one on 3000).
+
+## 416. Claude: the 13F test result on the Flows page (2026-12-05)
+
+- Flows (map, hall and reading views): the research record "Institutional accumulation (13F)" — no link with the
+  following quarter, every t below 1.2 — stands under the description, for the owner and NDA reviewers (a member does
+  not see it). The flows devnote now asks for the clean test (every filer of each quarter, intervals, hold-out).
+- The sector table's "Net, share of held" uses the desk's percent format (Energy showed "-0.00%" for −$11.65M of
+  $1.56T; now "0.00%", negatives with the minus sign).
+- Tests: FlowsPage.test.tsx, DeskApp.member.test.tsx. Gates: check, 358 files / 2,156 tests, build, diff check. Web
+  server restarted (one on 3000).

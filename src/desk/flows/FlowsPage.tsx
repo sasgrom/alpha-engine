@@ -10,6 +10,7 @@ import type { FlowQuarter, FundFlowsOverview } from "@contracts/fund-flows";
 import { Card, Notice, Segmented, Shimmer } from "../components";
 import { useDesk, useDocumentTitle } from "../context";
 import { DevNotes } from "../DevNotes";
+import { EvidenceNote } from "../ResearchParts";
 import { fmtCap, fmtDate, fmtPct } from "../format";
 import { FlowTape, FlowTimeline, RotationDiagram } from "./charts";
 import { deflatorSince, fmtNet, quarterLabel, quarterSentence, standingOf, timesNormal, useFlowsCompany, useFlowsActivists, useFlowsFund, useFlowsInsiders, useFlowsOverview, useFlowsPoliticians, useFlowsTrading, weekLabel, type Who } from "./data";
@@ -61,7 +62,7 @@ function useFlowState(overview: FundFlowsOverview | null | undefined) {
 
 export default function FlowsPage() {
   useDocumentTitle("Fund flows");
-  const { palette, theme, flowsOpen, audienceReady } = useDesk();
+  const { palette, theme, flowsOpen, audienceReady, isPresentation } = useDesk();
   const overview = useFlowsOverview(flowsOpen);
   const state = useFlowState(overview.data);
   const { row, fund, company, sector, set, params } = state;
@@ -356,6 +357,9 @@ export default function FlowsPage() {
     </p>
   );
 
+  // what following the funds has been worth when tested (the research record; the owner and NDA reviewers)
+  const evidence = isPresentation ? <EvidenceNote family="institutions" /> : null;
+
   if (view === "map") {
     const onMapPick = (pick: MapPick) => {
       setTour(null);
@@ -423,6 +427,7 @@ export default function FlowsPage() {
         </Suspense>
         <div style={{ marginTop: 14, display: "grid", gap: 6 }}>
           {provenance}
+          {evidence}
           <DevNotes page="flows" />
         </div>
       </>
@@ -587,6 +592,7 @@ export default function FlowsPage() {
         </div>
         <div style={{ marginTop: 14, display: "grid", gap: 6 }}>
           {provenance}
+          {evidence}
           <DevNotes page="flows" />
         </div>
       </>
@@ -623,6 +629,7 @@ export default function FlowsPage() {
       <div style={{ marginTop: 14, display: "grid", gap: 6 }}>
         {provenance}
         <p className="desk-muted" style={{ margin: 0, fontSize: 12 }}><BookOpen size={13} aria-hidden="true" /> A 13F report is a list of holdings at a quarter end, public up to 45 days later. A flow here is the change between two such lists; nothing inside a quarter is seen.</p>
+        {evidence}
         <DevNotes page="flows" />
       </div>
     </div>
@@ -689,7 +696,7 @@ function SectorTable({ row, onSector }: { row: FlowQuarter; onSector: (name: str
               <td className="num">{fmtCap(sector.sold)}</td>
               <td className="num">{sector.net < 0 ? "−" : "+"}{fmtCap(Math.abs(sector.net))}</td>
               <td className="num">{fmtCap(sector.held)}</td>
-              <td className="num">{sector.held > 0 ? `${((sector.net / sector.held) * 100).toFixed(2)}%` : "—"}</td>
+              <td className="num">{sector.held > 0 ? fmtPct(sector.net / sector.held, 2, false) : "—"}</td>
             </tr>
           ))}
         </tbody>

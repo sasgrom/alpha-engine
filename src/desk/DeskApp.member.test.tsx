@@ -83,5 +83,7 @@ describe("desk view for a member", () => {
     expect(desk.calls).toContain("desk.flowsOverview");
     expect(desk.host.textContent).toContain("In Q2 2026, 3 funds bought");
     expect(desk.host.querySelector(".desk-devnotes")).toBeNull();
+    // the research record is the owner's and the NDA reviewers'
+    expect(desk.host.textContent).not.toContain("Institutional accumulation (13F)");
   });
 });

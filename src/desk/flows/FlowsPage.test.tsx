@@ -40,6 +40,9 @@ describe("the fund-flow page, reading view", () => {
     expect(text()).toContain("Left out as reporting changes (1): Example Trust Bank.");
     expect(text()).toContain("Left out as new in the books: GEV.");
     expect(text()).toContain("Q3 2026 is still being filed (51 reports so far) and is not shown.");
+    // the research record of following the funds stands under the description
+    expect(text()).toContain("Institutional accumulation (13F)");
+    expect(text()).toContain("every t below 1.2");
     // the largest seller is a way into its record
     await click(button(host, "Berkshire Hathaway"));
     await waitUntil(() => text().includes("From its own filings"));

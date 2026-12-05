@@ -200,7 +200,7 @@ export const DEV_NOTES = {
     ],
     better: [
       ["A volume measure that predicts returns", "evidence: a first screen found none, no daily volume measure (own, peers', up-day share) ranked next-week or next-month returns of the Russell 1000, 2019-2026, beyond the known short-term reversal"],
-      ["A test of whether following the money pays, with intervals and a hold-out period", "time: the figures shown are a description of 22 quarters, not a test"],
+      ["A test of following the money on every filer of each quarter, with intervals and a hold-out period", "the research test shown under the views (since 5 December 2026) took today's largest funds and found no link (every t below 1.2); the figures above it describe 22 quarters, they are not a test"],
       ["Books that open: a company's page inside the hall with price, reports and the funds around it", "time only"],
       ["Walking the hall by keyboard alone, with every book and person reachable in order", "time; the reading view is the accessible twin until then"],
       ["The walk through the quarter with more stops: each sector in turn, the largest buyers and sellers, a fund's own story", "time; the six stops shown are computed from the quarter's figures"],
