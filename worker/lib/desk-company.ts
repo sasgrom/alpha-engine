@@ -453,8 +453,31 @@ function firstReported(doc: StandardCompanyDoc, field: string, quarterIndex: num
   return versions.length ? { value: versions[0][1], filed: versions[0][0] } : null;
 }
 
-/** An adjusted earnings-per-share figure an earnings release printed for a period (scripts/build-adjusted-eps.mts), usable grades only. */
-export interface AdjustedEpsActual { kind: "Q" | "FY"; periodEnd: string; value: number; released: string }
+/**
+ * An adjusted earnings-per-share figure an earnings release printed for a period: read from the release's
+ * reconciliation table (scripts/build-adjusted-eps.mts, usable grades only; "table", the default) or by Claude Haiku's
+ * reading of the release (the figures standard f1; "haiku").
+ */
+export interface AdjustedEpsActual { kind: "Q" | "FY"; periodEnd: string; value: number; released: string; reader?: AdjustedEpsReader }
+export type AdjustedEpsReader = "table" | "haiku";
+
+/**
+ * One adjusted figure per period from the two readings of the releases: the table reader's where it read the period
+ * (it places each figure by the filed GAAP figure printed in the same table, and takes only figures a later release
+ * repeated or the same row confirms), else Haiku's reading of the release. Where both read a quarter of the S&P 500
+ * (12,635 quarters, 5 December 2026) they print the same figure to the cent in 98.3%. Haiku's reading holds quarters
+ * only: a fiscal year is the table reader's.
+ */
+export function mergeAdjustedActuals(table: readonly AdjustedEpsActual[] | undefined, haiku: readonly AdjustedEpsActual[] | undefined): AdjustedEpsActual[] {
+  const merged = (table ?? []).map((item) => ({ ...item, reader: item.reader ?? "table" as const }));
+  const read = merged.filter((item) => item.kind === "Q");
+  for (const item of haiku ?? []) {
+    if (item.kind !== "Q" || !Number.isFinite(item.value)) continue;
+    if (read.some((other) => daysApart(other.periodEnd, item.periodEnd) <= 10)) continue;
+    merged.push({ ...item, reader: "haiku" });
+  }
+  return merged;
+}
 
 export function buildDeskCompanyGuidance(params: {
   doc: StandardCompanyDoc;
@@ -462,9 +485,10 @@ export function buildDeskCompanyGuidance(params: {
   guidanceVersion: string;
   standard: string;
   builtAt: string;
-  /** The company's reported adjusted earnings per share, and the version of that reading. */
+  /** The company's reported adjusted earnings per share (mergeAdjustedActuals), and the version of each reading. */
   adjusted?: AdjustedEpsActual[];
   adjustedVersion?: string;
+  haikuVersion?: string;
   /** Periods ending more than this many years before the company's latest quarter are left out. */
   years?: number;
 }): DeskCompanyGuidance {
@@ -540,7 +564,7 @@ export function buildDeskCompanyGuidance(params: {
       ? (params.adjusted ?? []).find((item) => item.kind === group.kind && daysApart(item.periodEnd, group.periodEnd) <= 10 && item.released > updates.at(-1)!.issued) ?? null
       : null;
     if (!COMPARED.has(group.metric)) note = "not_compared";
-    else if (printed) actual = { value: printed.value, filed: printed.released, how: "release" };
+    else if (printed) actual = { value: printed.value, filed: printed.released, how: "release", reader: printed.reader ?? "table" };
     else if (!reportedOwn) note = lastOwn !== null && group.periodEnd > lastOwn ? "not_reported_yet" : "not_in_standard";
     else if (group.metric === "eps" && group.basis !== "gaap") note = group.basis === "non_gaap" ? "adjusted_basis" : "not_in_standard";
     else if (group.kind === "Q") {
@@ -567,9 +591,12 @@ export function buildDeskCompanyGuidance(params: {
     });
   }
   periods.sort((a, b) => b.periodEnd.localeCompare(a.periodEnd) || a.metric.localeCompare(b.metric) || a.kind.localeCompare(b.kind) || a.basis.localeCompare(b.basis));
+  // the readings the file's adjusted figures come from
+  const used = (reader: AdjustedEpsReader) => periods.some((period) => period.actual?.how === "release" && period.actual.reader === reader);
+  const versions = [used("table") ? params.adjustedVersion : null, used("haiku") ? params.haikuVersion : null].filter((version): version is string => !!version);
   return {
     schemaVersion: DESK_COMPANY_SCHEMA_VERSION, cik: doc.cik, ticker: doc.ticker, guidanceVersion, standard,
-    ...(params.adjustedVersion && periods.some((period) => period.actual?.how === "release") ? { adjustedVersion: params.adjustedVersion } : {}), builtAt, periods,
+    ...(versions.length ? { adjustedVersion: versions.join(" + ") } : {}), builtAt, periods,
   };
 }
 

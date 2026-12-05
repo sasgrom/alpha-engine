@@ -17,7 +17,7 @@ const COMPARED = new Set<DeskGuidanceMetric>(["revenue", "eps"]);
 const MEASURES = Object.keys(DESK_GUIDANCE_METRICS) as DeskGuidanceMetric[];
 const NOTE: Record<NonNullable<DeskGuidancePeriod["note"]>, string> = {
   not_reported_yet: "Not reported yet",
-  adjusted_basis: "Guided on an adjusted basis; no adjusted figure could be verified in the release",
+  adjusted_basis: "Guided on an adjusted basis; no adjusted figure for this period was read from the releases",
   not_in_standard: "No comparable figure in the filed statements",
   other_meaning: "The guided figure is another measure (a segment or another definition)",
   not_compared: "Shown as guided; only revenue and earnings per share are compared",
@@ -143,7 +143,7 @@ export function GuidanceTable({ data, metric, limit }: { data: DeskCompanyGuidan
                   <td>{fmtDate(period.updates[0].issued, "medium")}</td>
                   {compared && <td className="num" title={period.actual
                     ? period.actual.how === "release"
-                      ? `The adjusted figure as the earnings release printed it, ${fmtDate(period.actual.filed, "medium")}; it is not in the filed statements`
+                      ? `The adjusted figure as the earnings release printed it, ${fmtDate(period.actual.filed, "medium")}, ${period.actual.reader === "haiku" ? "read by Claude Haiku (the release's reconciliation table was not read for this quarter)" : "read from the release's reconciliation table"}; it is not in the filed statements`
                       : `As first reported, filed ${fmtDate(period.actual.filed, "medium")}${period.actual.how === "four_quarters" ? " · the sum of the year's four quarters" : ""}`
                     : undefined}>
                     {period.actual ? guidanceFigure(period.actual.value, metric) : <span className="desk-muted" style={{ display: "inline-block", maxWidth: 230, whiteSpace: "normal", textAlign: "right" }}>{NOTE[period.note ?? "not_in_standard"]}</span>}

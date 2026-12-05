@@ -83,7 +83,9 @@ every row is read back and compared with the files; the builds row is written la
 - **Not the outcome.** Revenue and GAAP earnings per share are compared with the filed statements. Adjusted earnings
   per share, the commonest kind of earnings guidance (24,749 forward rows against 7,722 GAAP ones), have no filed
   counterpart: the reported adjusted figure is read from the releases' reconciliation tables by a separate reader
-  (`scripts/build-adjusted-eps.mts`, handoff 217).
+  (`scripts/build-adjusted-eps.mts`, handoff 217), and for a quarter that reader did not read, from Claude Haiku's
+  reading of the release (the figures standard f1; the desk's rule is `mergeAdjustedActuals` in
+  `worker/lib/desk-company.ts`, handoff 423).
 - **Revenue basis labels are noise:** the same revenue series comes out labelled GAAP, adjusted or unlabelled from
   one release to the next. Treat revenue as one series; the basis matters for earnings per share only.
 - **A quote can be right and the measure another:** segment revenue, a non-comparable definition. Consumers compare

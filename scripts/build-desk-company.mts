@@ -26,6 +26,7 @@
  *                                           [--prices <standard prices daily folder>] [--holders <13F standard folder>]
  *                                           [--insiders <insider standard build folder>] [--calendar <release calendar folder>]
  *                                           [--exhibits <EDGAR exhibit cache>] [--adjusted <adjusted-eps build folder>]
+ *                                           [--figures <figures standard f1 folder> | --figures-pointer <current.json>]
  *                                           [--out <folder>] [--quarters 40] [--dry-run]
  *                                           [--calendar-files <name,name>] [--no-insiders]
  *                                           [--insiders-pointer <current.json>] [--no-insider-market]
@@ -43,7 +44,8 @@
  * docs/engine/STANDARD_FUNDAMENTALS.md section 10), D:\research\alpha-engine\guidance\std\20261123T033803Z (g1.2 final),
  * D:\research\alpha-engine\prices\std\daily, D:\research\alpha-engine\fund-books\std-k16.6 (k16.6 with the September
  * 2026 quarter; files only, the research database keeps the final k16.5), D:\research\alpha-engine\insiders\std\20261116T223552Z
- * (i1.1 final), D:\research\alpha-engine\engine\events, worker/cache/edgar and D:\research\alpha-engine\engine\adjusted-eps\a8.
+ * (i1.1 final), D:\research\alpha-engine\engine\events, worker/cache/edgar, D:\research\alpha-engine\engine\adjusted-eps\a8 and
+ * the figures standard f1 its pointer names (D:\research\alpha-engine\engine\release-read\figures-merged\current.json).
  * Output: worker/.runs/desk-company, written atomically, with index.json. A missing or unreadable source stops the build and leaves the previous files in place (AGENTS.md
  * section 3.1: a missing D: is never an empty archive).
  */
@@ -53,7 +55,7 @@ import path from "node:path";
 import { createInterface } from "node:readline";
 import { DESK_COMPANY_SCHEMA_VERSION, DESK_GUIDANCE_METRICS, type DeskCompanyFilings, type DeskCompanyGuidance, type DeskCompanyIndex, type DeskCompanyInsiders, type DeskScreen, type DeskScreenCompany } from "../contracts/desk-company";
 import {
-  buildDeskCompanyActions, buildDeskCompanyFilings, buildDeskLatestFilings, calendarRowsFromCache, buildDeskCompanyGuidance, buildDeskCompanyHolders, buildDeskCompanyInsiders, buildDeskCompanyStatements, buildDeskGuidanceMarket, buildDeskInsiderMarket, buildDeskInsiderPersons, buildDeskScreenCompany, isGuidanceRow,
+  buildDeskCompanyActions, buildDeskCompanyFilings, buildDeskLatestFilings, calendarRowsFromCache, buildDeskCompanyGuidance, buildDeskCompanyHolders, buildDeskCompanyInsiders, buildDeskCompanyStatements, buildDeskGuidanceMarket, buildDeskInsiderMarket, buildDeskInsiderPersons, buildDeskScreenCompany, isGuidanceRow, mergeAdjustedActuals,
   type AdjustedEpsActual, type CachedFilingEntry, type CalendarFilingRow, type GuidanceStatementRow, type InsiderFilingDoc, type StandardCompanyDoc, type StandardField, type StandardPriceRow, type ThirteenFCompanyQuarter,
 } from "../worker/lib/desk-company";
 import { writeJsonAtomic } from "../worker/lib/json-file";
@@ -84,6 +86,13 @@ const calendarDir = path.resolve(arg("--calendar") ?? "D:/research/alpha-engine/
 // The adjusted earnings per share the releases print (scripts/build-adjusted-eps.mts), beside the adjusted guidance;
 // a read that is missing stops the build (below).
 const adjustedDir = path.resolve(arg("--adjusted") ?? "D:/research/alpha-engine/engine/adjusted-eps/a8");
+// The figures standard f1 (Claude Haiku's reading of every release, S&P and Russell; lab figures_merge.py, refreshed
+// nightly by std-guidance-g3-refresh): its adjusted EPS fills the quarters the table reader did not read
+// (mergeAdjustedActuals). A missing pointer stops the build like a missing a8.
+const FIGURES_POINTER = "D:/research/alpha-engine/engine/release-read/figures-merged/current.json";
+const figuresPointer = arg("--figures-pointer") ?? FIGURES_POINTER;
+if (!arg("--figures") && !existsSync(figuresPointer)) throw new Error(`${figuresPointer} is not there (is the D: drive away?); nothing was changed`);
+const figuresDir = path.resolve(arg("--figures") ?? publishedStandardDir(figuresPointer, ""));
 const out = path.resolve(arg("--out") ?? "worker/.runs/desk-company");
 const quarters = Number(arg("--quarters") ?? 40);
 const dryRun = process.argv.includes("--dry-run");
@@ -242,6 +251,21 @@ for await (const line of createInterface({ input: createReadStream(path.join(adj
   if (usable(row.quarter)) list.push({ kind: "Q", periodEnd: row.fiscalPeriodEnd, value: row.quarter!.value, released });
   if (usable(row.year)) list.push({ kind: "FY", periodEnd: row.fiscalPeriodEnd, value: row.year!.value, released });
 }
+// Haiku's adjusted EPS of each quarter, as the release printed it (f1 keeps the release's figure apart from the filed ones)
+const figuresFile = path.join(figuresDir, "quarters.jsonl");
+if (!existsSync(figuresFile)) throw new Error(`Figures standard not found at ${figuresDir} (quarters.jsonl); nothing was changed`);
+const haikuVersion = `f1 ${path.basename(figuresDir)}`;
+const haikuActuals = new Map<number, AdjustedEpsActual[]>();
+for await (const line of createInterface({ input: createReadStream(figuresFile, "utf8"), crlfDelay: Infinity })) {
+  if (!line) continue;
+  const row = JSON.parse(line) as { cik: number; quarterEnd: string; figures: { eps_adjusted?: { release?: { value: number; knownFrom: string; periodKind: string } | null } } };
+  const figure = row.figures.eps_adjusted?.release;
+  if (!figure || figure.periodKind !== "quarter" || !Number.isFinite(figure.value)) continue;
+  const released = figure.knownFrom.slice(11, 16) >= "16:00" ? new Date(Date.parse(`${figure.knownFrom.slice(0, 10)}T00:00:00Z`) + 86_400_000).toISOString().slice(0, 10) : figure.knownFrom.slice(0, 10);
+  const list = haikuActuals.get(row.cik) ?? haikuActuals.set(row.cik, []).get(row.cik)!;
+  list.push({ kind: "Q", periodEnd: row.quarterEnd, value: figure.value, released, reader: "haiku" });
+}
+if (!haikuActuals.size) throw new Error(`${figuresFile} holds no adjusted earnings per share; nothing was changed`);
 
 if (!existsSync(pricesDir)) throw new Error(`Standard prices not found at ${pricesDir}; nothing was changed`);
 function priceRows(cik: number): StandardPriceRow[] | null {
@@ -280,7 +304,7 @@ for (const name of files) {
   const statements = buildDeskCompanyStatements({ doc, fields: index.fields, standard, standardGeneratedAt: index.generatedAt, builtAt, quarters, splits: actions ? actions.splits : null });
   const screened = buildDeskScreenCompany({ statements, prices });
   if (screened) screen.push(screened);
-  const guidance = buildDeskCompanyGuidance({ doc, rows: guidanceRows.get(doc.cik) ?? [], guidanceVersion: guidanceBuild.guidanceVersion, standard, builtAt, adjusted: adjustedActuals.get(doc.cik), adjustedVersion });
+  const guidance = buildDeskCompanyGuidance({ doc, rows: guidanceRows.get(doc.cik) ?? [], guidanceVersion: guidanceBuild.guidanceVersion, standard, builtAt, adjusted: mergeAdjustedActuals(adjustedActuals.get(doc.cik), haikuActuals.get(doc.cik)), adjustedVersion, haikuVersion });
   if (guidance.periods.length) guided.push({ guidance });
   const holders = buildDeskCompanyHolders({ cik: doc.cik, ticker: doc.ticker, rows: holderRows.get(doc.cik) ?? [], builtAt });
   const filings = await insiderFilings(doc.cik);
@@ -362,4 +386,4 @@ const summary: DeskCompanyIndex = {
 };
 if (!dryRun) writeJsonAtomic(path.join(out, "index.json"), summary, true);
 const empty = companies.filter((company) => company.quarters === 0).length;
-console.log(`[desk-company] ${dryRun ? "dry run · " : ""}${companies.length} companies${relabelled ? ` (${relabelled} named by their listed ticker for the standard's CIK label)` : ""} · statements from ${standard} (${quarters} quarters, ${empty} without own quarters, ${outOfScale} share or per-share figures marked out of scale) · guidance ${guidanceBuild.guidanceVersion} for ${withGuidance} (adjusted earnings ${adjustedVersion ?? "not read"} for ${adjustedActuals.size} companies) · splits and dividends for ${withActions} (prices to ${pricesAsOf}) · holders ${holdersBuild.buildVersion} for ${withHolders} (to ${holdersPeriod}) · insiders ${insidersFinal?.buildVersion ?? "not read"} for ${withInsiders} (filings to ${insidersAsOf}; ${personFiles} person records) · filings for ${withFilings} (calendar to ${calendarAsOf}, with ${filingsFromCache} later ones from the nightly cache to ${filingsAsOf}) · ${(bytes / 1_048_576).toFixed(1)} MB · hash ${summary.contentHash.slice(0, 12)} · ${out}`);
+console.log(`[desk-company] ${dryRun ? "dry run · " : ""}${companies.length} companies${relabelled ? ` (${relabelled} named by their listed ticker for the standard's CIK label)` : ""} · statements from ${standard} (${quarters} quarters, ${empty} without own quarters, ${outOfScale} share or per-share figures marked out of scale) · guidance ${guidanceBuild.guidanceVersion} for ${withGuidance} (adjusted earnings ${adjustedVersion ?? "not read"} for ${adjustedActuals.size} companies, ${haikuVersion} for ${haikuActuals.size}) · splits and dividends for ${withActions} (prices to ${pricesAsOf}) · holders ${holdersBuild.buildVersion} for ${withHolders} (to ${holdersPeriod}) · insiders ${insidersFinal?.buildVersion ?? "not read"} for ${withInsiders} (filings to ${insidersAsOf}; ${personFiles} person records) · filings for ${withFilings} (calendar to ${calendarAsOf}, with ${filingsFromCache} later ones from the nightly cache to ${filingsAsOf}) · ${(bytes / 1_048_576).toFixed(1)} MB · hash ${summary.contentHash.slice(0, 12)} · ${out}`);

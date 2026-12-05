@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildDeskCompanyActions, buildDeskCompanyGuidance, isGuidanceRow, type GuidanceStatementRow, type StandardCompanyDoc } from "./desk-company";
+import { buildDeskCompanyActions, buildDeskCompanyGuidance, isGuidanceRow, mergeAdjustedActuals, type GuidanceStatementRow, type StandardCompanyDoc } from "./desk-company";
 
 const quarter = (end: string, start: string, fy: number, fq: number, filed: string, form = "10-Q") => ({ end, start, fy, fq, filed, form });
 const doc: StandardCompanyDoc = {
@@ -115,6 +115,33 @@ describe("desk company guidance", () => {
     expect(early.adjustedVersion).toBeUndefined();
     const far = buildDeskCompanyGuidance({ doc, rows, guidanceVersion: "g-test", standard: "v-test", builtAt: "", adjusted: [{ ...adjusted[0], value: 3.2 }] });
     expect(far.periods.find((period) => period.basis === "non_gaap")).toMatchObject({ actual: null, note: "other_meaning" });
+  });
+
+  it("takes a quarter's adjusted figure from the table reader first and from Haiku's reading only where the table reader read none", () => {
+    const table = [{ kind: "Q" as const, periodEnd: "2026-03-29", value: 1.46, released: "2026-05-01" }, { kind: "FY" as const, periodEnd: "2025-12-31", value: 5.1, released: "2026-02-05" }];
+    const haiku = [
+      { kind: "Q" as const, periodEnd: "2026-03-28", value: 1.47, released: "2026-05-01" },
+      { kind: "Q" as const, periodEnd: "2025-12-27", value: 1.31, released: "2026-02-05" },
+      { kind: "Q" as const, periodEnd: "2025-09-27", value: Number.NaN, released: "2025-10-30" },
+    ];
+    expect(mergeAdjustedActuals(table, haiku)).toEqual([
+      { ...table[0], reader: "table" },
+      { ...table[1], reader: "table" },
+      { ...haiku[1], reader: "haiku" },
+    ]);
+    expect(mergeAdjustedActuals(undefined, haiku.slice(0, 1))).toEqual([{ ...haiku[0], reader: "haiku" }]);
+    expect(mergeAdjustedActuals(undefined, undefined)).toEqual([]);
+  });
+
+  it("says who read the adjusted figure and names the readings the file draws on", () => {
+    const rows = [row({ metric: "eps", unit: "usd_per_share", basis: "non_gaap", low: 1.3, high: 1.5, mid: 1.4 })];
+    const adjusted = mergeAdjustedActuals(undefined, [{ kind: "Q", periodEnd: "2026-03-28", value: 1.47, released: "2026-05-01" }]);
+    const out = buildDeskCompanyGuidance({ doc, rows, guidanceVersion: "g-test", standard: "v-test", builtAt: "", adjusted, adjustedVersion: "a-test", haikuVersion: "f1-test" });
+    expect(out.periods[0]).toMatchObject({ actual: { value: 1.47, how: "release", reader: "haiku" }, note: null });
+    expect(out.adjustedVersion).toBe("f1-test");
+    const both = buildDeskCompanyGuidance({ doc, rows, guidanceVersion: "g-test", standard: "v-test", builtAt: "", adjusted: mergeAdjustedActuals([{ kind: "Q", periodEnd: "2026-03-29", value: 1.46, released: "2026-05-01" }], []), adjustedVersion: "a-test", haikuVersion: "f1-test" });
+    expect(both.periods[0].actual).toMatchObject({ value: 1.46, reader: "table" });
+    expect(both.adjustedVersion).toBe("a-test");
   });
 
   it("says why there is nothing to compare with", () => {

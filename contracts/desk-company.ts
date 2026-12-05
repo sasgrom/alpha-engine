@@ -188,9 +188,11 @@ export interface DeskGuidancePeriod {
   /**
    * The figure as first reported: from the standard fundamentals ("quarter", or "four_quarters" for a fiscal year's
    * revenue), or, for adjusted earnings per share, the figure the earnings release itself printed ("release"; `filed`
-   * is then the release's first session, and only figures a later release repeated, or from that same row, are used).
+   * is then the release's first session). `reader` says who read the release's figure: its reconciliation table
+   * ("table": only figures a later release repeated, or from that same row) or, for a quarter the table reader did
+   * not read, Claude Haiku's reading of the release ("haiku", the figures standard f1).
    */
-  actual: { value: number; filed: string; how: "quarter" | "four_quarters" | "release" } | null;
+  actual: { value: number; filed: string; how: "quarter" | "four_quarters" | "release"; reader?: "table" | "haiku" } | null;
   /** Why there is nothing to compare with, when `actual` is null. */
   note: DeskGuidanceNote | null;
 }
@@ -202,7 +204,7 @@ export interface DeskCompanyGuidance {
   /** The guidance standard and the standard fundamentals the file was built from. */
   guidanceVersion: string;
   standard: string;
-  /** The version of the adjusted-earnings reading, when the file carries figures from it. */
+  /** The versions of the adjusted-earnings readings the file carries figures from ("a8 + f1 20261205T045156Z"). */
   adjustedVersion?: string;
   builtAt: string;
   /** Newest period first. */

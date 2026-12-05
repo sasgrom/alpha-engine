@@ -3389,3 +3389,27 @@ Screener note "Range filters and saved screens" — done.
 - Tests: screen-filters.test.tsx, ScreenerFilters.test.tsx. Devnotes, manuals EN/RU. Gates: check, 366 files / 2,178
   tests, build, diff check. Web server restarted (one on 3000); screenshot of P/E ≤ 15 and growth ≥ 10% sorted by P/E:
   34 of 501 S&P companies.
+
+## 423. Claude: adjusted EPS outcomes from both readings of the releases (2026-12-05)
+
+Company page note "The release reading's own adjusted EPS (figures f1) covers them and could replace this reader" —
+done as a merge, not a replacement.
+
+- Rule (`mergeAdjustedActuals`, worker/lib/desk-company.ts): a quarter's reported adjusted EPS is the table reader
+  a8's figure where a8 read the quarter (usable grades), else Claude Haiku's figure from the figures standard f1
+  (`D:/research/alpha-engine/engine/release-read/figures-merged/current.json`, release value, quarters only). Where
+  both read a quarter (12,635 S&P quarters) they agree to the cent in 98.3%; of the 220 differences one is a year read
+  as the quarter (about 4×), 53 are more than half apart (the guidance gate already sets those aside). A fiscal year
+  stays a8's: a four-quarter sum matched a8's printed year within 1% in only 86.8% of 1,618 years, so it is not used.
+- `scripts/build-desk-company.mts` reads f1 through its pointer (`--figures` / `--figures-pointer`); a missing pointer
+  or file stops the build like a missing a8. Each outcome carries `reader` ("table" or "haiku"); the file's
+  `adjustedVersion` names the readings it used ("a8 + f1 20261205T045156Z"). The card's tooltip says who read it.
+- Rebuilt both desk folders (S&P 500 hash ff84b91e61c5, Russell 5ecdee4eba29). Adjusted quarterly EPS periods with an
+  outcome: S&P 1,299 table + 679 Haiku (was 1,299), Russell 1,817 Haiku (was 0); without a figure 31 S&P and 65 Russell.
+  Median outcome against the guided midpoint: table +6.1% (91% above), Haiku S&P +5.1% (87%), Russell +9.1% (85%).
+- The "other meaning" gate (more than half from the midpoint) now sets aside 109 S&P and 267 Russell adjusted periods;
+  most of eight Russell ones checked were real large beats on small figures (Five Below $0.86 against a guided $0.50
+  to $0.61), not misreads. Devnotes say so; the gate is unchanged.
+- Tests: desk-company-guidance.test.ts (merge rule, reader, versions), CompanyGuidance.test.tsx. Manuals EN/RU,
+  STANDARD_GUIDANCE.md, OPERATIONS.md. Gates: check, 366 files / 2,180 tests, build, diff check. Web server restarted
+  (one on 3000). The nightly std-guidance-g3-refresh (05:15) rebuilds the desk files with this code.
