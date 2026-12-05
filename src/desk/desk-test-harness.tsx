@@ -414,6 +414,11 @@ function optionChain(expiration?: string, capture?: string) {
   return { ticker: "AAPL", capturedAt, captures, underlyingPrice: capturedAt === captures[0] ? 349.48 : 340.1, delayed: false, expirations, expiration: shown, strikes };
 }
 
+/** A director's two purchases at AAPL filed on one day, for the Watchlist's alerts. */
+const WATCH_BUYS = [
+  { cik: 320193, ticker: "AAPL", date: "2026-11-04", filed: "2026-11-06", owner: "LEVINSON ARTHUR D", more: 0, role: "Director", code: "P", shares: 1000, price: 250, valueUsd: 250_000, plan: false, ownerCik: 1214128 },
+  { cik: 320193, ticker: "AAPL", date: "2026-11-03", filed: "2026-11-06", owner: "LEVINSON ARTHUR D", more: 0, role: "Director", code: "P", shares: 500, price: 250, valueUsd: 125_000, plan: false, ownerCik: 1214128 },
+];
 const INSIDER_MARKET = {
   schemaVersion: 2, version: "i-test", asOf: "2026-11-13", builtAt: "2026-11-23T00:00:00Z", companies: 500, days: 90,
   totals: { bought: 12_400_000, sold: 2_100_000_000, buyers: 14, sellers: 610, buyingCompanies: 9, sellingCompanies: 302, soldUnderPlan: 1_470_000_000 },
@@ -561,6 +566,7 @@ function answer(procedure: string, role: string, input?: unknown): unknown {
     case "workersLocal.operationHistory": return OPS_HISTORY;
     case "workersLocal.operationRuns": return { runs: (input as { jobId?: string } | undefined)?.jobId === "facts-fetch-daily" ? OPS_JOB_RUNS : [] };
     case "desk.insiderMarket": return DESK_DATA.empty ? null : INSIDER_MARKET;
+    case "desk.watchInsiderBuys": return DESK_DATA.empty ? [] : WATCH_BUYS.filter((row) => ((input as { ciks?: number[] } | undefined)?.ciks ?? []).includes(row.cik));
     case "desk.screen": return DESK_DATA.empty ? null : SCREEN;
     case "desk.companyOptionChain": return DESK_DATA.empty || !owner ? null : optionChain((input as { expiration?: string } | undefined)?.expiration, (input as { capture?: string } | undefined)?.capture);
     case "desk.guidanceMarket": return DESK_DATA.empty || !owner ? null : DESK_DATA.guidanceKinds ? GUIDANCE_MARKET_KINDS : GUIDANCE_MARKET;

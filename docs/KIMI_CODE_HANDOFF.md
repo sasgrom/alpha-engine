@@ -3313,3 +3313,27 @@ Library note "One search across definitions, methods and evidence": the methods 
 - Tests: Markdown.test.tsx (ids, sections, code blocks), PaletteSearch.test.tsx (manualEntries; the owner's palette
   opens the section). Devnotes, manuals EN/RU. Gates: check, 2,160 tests, build, diff check. Web server restarted
   (one on 3000).
+
+## 419. Claude: alerts for the followed companies (2026-12-05)
+
+Watchlist note "Alerts on reports, insider purchases and large moves" — done inside the desk (no channel outside it).
+
+- Watchlist page, card "Alerts": Ahead (reports of the next 14 days, soonest first) and Recent (newest first):
+  reports of the last 7 days with the first reaction and, for the owner and NDA reviewers, what each did to the
+  guidance; the last session's move when it is at least 3 times the company's usual daily move (standard deviation of
+  the snapshot's three months of closes, the day itself left out; a report's own session is left to the report); a
+  close at a 52-week high or low (only with a year of closes); open-market purchases outside trading plans filed in
+  the last 30 days to each insider file's day (one person's lines filed the same day joined); guidance changes of the
+  last 7 days not dated to a report (owner and NDA). Rules: `src/desk/watch-alerts.ts`; card: `src/desk/WatchAlerts.tsx`;
+  purchases: `desk.watchInsiderBuys` → `recentInsiderPurchases` (`api/services/desk-company-files.ts`, S&P and Russell
+  folders). Today's watchlist card says "N alerts · Manage".
+- Fixed: Today's watchlist tiles looked companies up among the S&P 500 only, so a followed Russell company showed
+  "Outside the index" without a price; they now use `allCompanies`.
+- Real data (snapshot of 4 December): the owner's 9 companies give 6 alerts, all insider purchases (PLD director
+  $587K, BA four directors, BRK-B $250K, SMCI $49.9K); no report within 14 days. NVDA's −7.8% is 1.7 times its usual
+  move (4.8% a day over three months: the stored Schwab bars of 20 and 23 November, −14% and +31%, match SPY's −3.6%
+  and +4.7% and record volumes). Across all 1,202 companies the rules give 3 moves, 66 highs, 22 lows, 34 reports and
+  36 reports ahead.
+- Tests: watch-alerts.test.tsx, WatchAlerts.test.tsx, WatchAlerts.member.test.tsx, WatchlistRussell.test.tsx (Today),
+  desk-company-files.test.ts. Devnotes, manuals EN/RU. Gates: check, 362 files / 2,169 tests, build, diff check. Web
+  server restarted (one on 3000).

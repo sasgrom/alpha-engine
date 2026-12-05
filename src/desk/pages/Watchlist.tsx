@@ -13,6 +13,7 @@ import { allCompanies, nextReportDate, searchCompanies, useDeskSnapshot, useWatc
 import { DevNotes } from "../DevNotes";
 import { fmtCap, fmtClock, fmtDate, fmtPrice } from "../format";
 import { useDeskIntradayMarket } from "../intraday";
+import { WatchAlertsCard } from "../WatchAlerts";
 
 export default function Watchlist() {
   useDocumentTitle("Watchlist");
@@ -34,7 +35,7 @@ export default function Watchlist() {
         <div>
           <span className="desk-eyebrow">Your workspace</span>
           <h1>Watchlist</h1>
-          <p className="desk-lede">The companies you follow. They lead the Today page and feed “Latest filings”.</p>
+          <p className="desk-lede">The companies you follow. They lead the Today page, feed “Latest filings” and raise the alerts below.</p>
         </div>
       </div>
 
@@ -56,6 +57,8 @@ export default function Watchlist() {
         <span className="desk-muted" style={{ fontSize: 13, paddingTop: 8 }}>{watch.rows.length} followed</span>
         {watch.error && <span className="desk-down" style={{ fontSize: 13, paddingTop: 8 }}>{watch.error}</span>}
       </div>
+
+      <WatchAlertsCard ciks={watch.ciks} />
 
       <Card flush>
         {watch.rows.length ? (
@@ -115,7 +118,7 @@ export default function Watchlist() {
         )}
       </Card>
       <p className="desk-muted" style={{ fontSize: 12.5, marginTop: 10 }}>
-        The watchlist takes the companies the desk covers: the index and the research list.
+        The watchlist takes the companies the desk covers: the S&amp;P 500, the Russell 1000 and the research list.
       </p>
       <p className="desk-muted" style={{ fontSize: 12.5, marginTop: 6 }}>
         {intraday.data ? `Today's line: 5-minute prices · ${intraday.data.marketOpen ? "open session" : `last session ${fmtDate(intraday.data.session, "short")}`} · as of ${fmtClock(intraday.data.asOf)}.` : "No 5-minute prices are stored yet."}

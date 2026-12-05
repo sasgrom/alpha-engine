@@ -816,6 +816,24 @@ button.desk-list-row {
   white-space: nowrap;
 }
 
+/* the Watchlist's alerts: reports ahead beside what happened, one column when narrow */
+.desk-watch-alerts {
+  margin-bottom: 16px;
+}
+
+.desk-watch-alerts-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 28px;
+}
+
+@media (max-width: 1180px) {
+  .desk-watch-alerts-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+}
+
 .desk-empty {
   padding: 22px 6px;
   color: var(--d-muted);

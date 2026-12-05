@@ -5,7 +5,7 @@
  */
 import { existsSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
-import { DESK_COMPANY_SCHEMA_VERSION, type DeskInsiderPerson, type DeskLatestFilings, type DeskScreen } from "@contracts/desk-company";
+import { DESK_COMPANY_SCHEMA_VERSION, type DeskCompanyInsiders, type DeskInsiderPerson, type DeskLatestFilings, type DeskScreen, type DeskWatchInsiderBuy, WATCH_INSIDER_DAYS } from "@contracts/desk-company";
 
 const MAX_CACHED = 60;
 const cache = new Map<string, { mtimeMs: number; size: number; value: unknown }>();
@@ -109,6 +109,21 @@ export function readDeskScreen(root: string = deskCompanyRoot(), russellRoot: st
   const seen = new Set<number>();
   const companies = files.flatMap((file) => file.companies).filter((company) => !seen.has(company.cik) && Boolean(seen.add(company.cik)));
   return { ...files[0], standard: [...new Set(files.map((file) => file.standard))].join(" and "), companies };
+}
+
+/**
+ * The open-market purchases outside trading plans (code P, the snapshot's "buys") that the given companies' insiders
+ * filed in the last `days` days to each insider file's day, newest filing first. A company without a file has none.
+ */
+export function recentInsiderPurchases(ciks: readonly number[], days = WATCH_INSIDER_DAYS, root: string = deskCompanyRoot()): DeskWatchInsiderBuy[] {
+  const rows: DeskWatchInsiderBuy[] = [];
+  for (const cik of new Set(ciks)) {
+    const file = readDeskCompanyFile<DeskCompanyInsiders>(`insiders/${cik}.json`, root);
+    if (!file) continue;
+    const from = new Date(Date.parse(`${file.asOf}T00:00:00Z`) - days * 86_400_000).toISOString().slice(0, 10);
+    for (const trade of file.trades) if (trade.code === "P" && !trade.plan && trade.filed >= from) rows.push({ ...trade, cik, ticker: file.ticker });
+  }
+  return rows.sort((a, b) => b.filed.localeCompare(a.filed) || b.date.localeCompare(a.date) || (b.valueUsd ?? 0) - (a.valueUsd ?? 0));
 }
 
 /**

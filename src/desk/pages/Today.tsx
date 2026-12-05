@@ -10,12 +10,13 @@ import { Sparkline } from "../charts/Sparkline";
 import { IntradaySpark } from "../charts/IntradayChart";
 import { Card, CompanyLink, Delta, Kpi, Notice, Segmented, Shimmer, TickerMark } from "../components";
 import { useDesk, useDocumentTitle } from "../context";
-import { earningsRadar, impliedMoveFor, marketBrief, movers, nextReportBasis, nextReportDate, periodBreadth, periodLabel, useDeskSnapshot, useWatchlist } from "../data";
+import { allCompanies, earningsRadar, impliedMoveFor, marketBrief, movers, nextReportBasis, nextReportDate, periodBreadth, periodLabel, useDeskSnapshot, useWatchlist } from "../data";
 import { DevNotes } from "../DevNotes";
 import { daysBetween, fmtClock, fmtDate, fmtPct, fmtPrice, localToday, relativeDay } from "../format";
 import { useDeskIntradayMarket } from "../intraday";
 import { GuidanceCell, guidanceAtReport } from "../guidance-at-report";
 import { MacroBackdropRows } from "../MacroBackdrop";
+import { useWatchAlerts } from "../WatchAlerts";
 
 const PERIOD_OPTIONS = DESK_PERIODS.map((period) => ({ value: period, label: periodLabel(period) }));
 
@@ -112,6 +113,7 @@ export default function Today() {
   const [period, setPeriod] = useState<DeskPeriod>("d1");
   const [moverSide, setMoverSide] = useState<"gainers" | "losers">("gainers");
   const watch = useWatchlist();
+  const watchAlerts = useWatchAlerts(watch.ciks);
   const intraday = useDeskIntradayMarket();
   const filings = trpc.dashboard.latestFilings.useQuery({ limit: 8 }, { staleTime: 60_000 });
   // the news briefs of the followed companies: null for viewers who may not see the model's writing
@@ -133,7 +135,8 @@ export default function Today() {
       movers: movers(data.companies, period, 6),
       radar: earningsRadar(data, 7, 14),
       brief: marketBrief(data),
-      byCik: new Map(data.companies.map((company) => [company.cik, company])),
+      // a followed Russell 1000 company outside the S&P 500 is among the snapshot's others
+      byCik: new Map(allCompanies(data).map((company) => [company.cik, company])),
     };
   }, [data, period]);
 
@@ -161,6 +164,7 @@ export default function Today() {
   const radar = { reported: derived.radar.reported, upcoming: derived.radar.upcoming.filter((company) => company.nextEarnings! >= today) };
   const benchmark = data.benchmark;
   const watchRows = watch.rows.map((row) => ({ row, company: byCik.get(row.cik) ?? null }));
+  const alertCount = watchAlerts.alerts ? watchAlerts.alerts.ahead.length + watchAlerts.alerts.recent.length : 0;
   const ma200Share = data.breadth.withMa200 ? data.breadth.aboveMa200 / data.breadth.withMa200 : null;
   const upShare = breadth.measured ? breadth.up / breadth.measured : 0;
   const downShare = breadth.measured ? breadth.down / breadth.measured : 0;
@@ -283,7 +287,7 @@ export default function Today() {
           )}
         </Card>
 
-        <Card className="desk-span-12" title="Your watchlist" subtitle={intraday.data ? `Companies you follow · today's line as of ${fmtClock(intraday.data.asOf)}` : "Companies you follow"} action={<Link className="desk-link" to="/desk/watchlist">Manage</Link>}>
+        <Card className="desk-span-12" title="Your watchlist" subtitle={intraday.data ? `Companies you follow · today's line as of ${fmtClock(intraday.data.asOf)}` : "Companies you follow"} action={<Link className="desk-link" to="/desk/watchlist">{alertCount ? `${alertCount} alert${alertCount === 1 ? "" : "s"} · ` : ""}Manage</Link>}>
           {watch.isLoading ? (
             <Shimmer height={90} />
           ) : watchRows.length ? (

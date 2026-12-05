@@ -231,11 +231,11 @@ export const DEV_NOTES = {
   },
   watchlist: {
     missing: [
-      "More than one list, notes per company, and alerts.",
+      "More than one list and notes per company.",
       "Only the S&P 500, the Russell 1000 and the research companies can be followed: adding any other company was dropped (it started the old ingest job, and the company had no desk page).",
     ],
     better: [
-      ["Alerts on reports, insider purchases and large moves", "a notification channel: none exists"],
+      ["Alerts that reach you outside the desk (mail or phone)", "a notification channel: none exists; the Alerts card (since 5 December 2026) shows them on this page and Today counts them"],
       ["A longer custom intraday window", "research five-minute history; snapshot sessions accumulate on D:, while the desk reads at most five"],
     ],
   },

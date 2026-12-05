@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { DESK_COMPANY_SCHEMA_VERSION } from "@contracts/desk-company";
-import { latestWatchlistFilings, readDeskCompanyFile, readDeskScreen, readInsiderPerson, readLatestFilings } from "./desk-company-files";
+import { latestWatchlistFilings, readDeskCompanyFile, readDeskScreen, readInsiderPerson, readLatestFilings, recentInsiderPurchases } from "./desk-company-files";
 
 const file = {
   filings: [
@@ -99,5 +99,25 @@ describe("the company files of the Russell companies outside the S&P 500", () =>
     expect(joined).toMatchObject({ name: "DOE JANE", names: ["DOE JANE M"], since: "2020-12-04", asOf: "2026-12-02", tradeCount: 4, marketCount: 3 });
     expect(joined.companies.map((company) => company.ticker)).toEqual(["LAMR", "ONE"]);
     expect(joined.trades.map((row) => `${row.ticker} ${row.date}`)).toEqual(["LAMR 2026-11-19", "ONE 2026-11-01"]);
+  });
+
+  it("takes the followed companies' open-market purchases outside plans filed in the last 30 days, from both folders, newest filing first", () => {
+    const cwd = mkdtempSync(path.join(tmpdir(), "desk-company-"));
+    vi.spyOn(process, "cwd").mockReturnValue(cwd);
+    const main = path.join(cwd, "worker/.runs/desk-company"), russell = path.join(cwd, "worker/.runs/desk-company-r1000");
+    const line = { owner: "DOE JANE", more: 0, role: "Director", code: "P", shares: 10, price: 5, valueUsd: 50, plan: false, ownerCik: 42 };
+    const head = { schemaVersion: DESK_COMPANY_SCHEMA_VERSION, version: "i1.1", asOf: "2026-12-04", builtAt: "", tradeCount: 0, marketCount: 0, quarters: [], year: {} };
+    write(path.join(main, "insiders/1.json"), { ...head, cik: 1, ticker: "ONE", trades: [
+      { ...line, date: "2026-12-01", filed: "2026-12-03" },
+      { ...line, date: "2026-12-02", filed: "2026-12-03", code: "S" },
+      { ...line, date: "2026-11-20", filed: "2026-11-21", plan: true },
+      { ...line, date: "2026-11-03", filed: "2026-11-04" },
+      { ...line, date: "2026-11-01", filed: "2026-11-03" },
+    ] });
+    write(path.join(russell, "insiders/7.json"), { ...head, cik: 7, ticker: "LAMR", trades: [{ ...line, date: "2026-11-25", filed: "2026-11-26", owner: "ROE RICHARD" }] });
+    const rows = recentInsiderPurchases([1, 7, 9, 1]);
+    // the sale, the plan purchase and the filing of 3 November (31 days before 4 December) are left out; company 9 has no file
+    expect(rows.map((row) => `${row.ticker} ${row.date} ${row.filed}`)).toEqual(["ONE 2026-12-01 2026-12-03", "LAMR 2026-11-25 2026-11-26", "ONE 2026-11-03 2026-11-04"]);
+    expect(rows[1]).toMatchObject({ cik: 7, owner: "ROE RICHARD", valueUsd: 50 });
   });
 });

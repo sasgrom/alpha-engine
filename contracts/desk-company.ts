@@ -625,6 +625,15 @@ export interface DeskCompanyInsiders {
   year: { bought: number; sold: number; buyers: number; sellers: number; soldUnderPlan: number };
 }
 
+/** Days of insider purchases the Watchlist's alerts take, counted back from each company's insider file day. */
+export const WATCH_INSIDER_DAYS = 30;
+
+/** An open-market purchase outside a trading plan at a followed company, for the Watchlist's alerts (desk.watchInsiderBuys). */
+export interface DeskWatchInsiderBuy extends DeskInsiderTrade {
+  cik: number;
+  ticker: string;
+}
+
 /** One open-market purchase with a usable dollar value, for the view across companies. */
 export interface DeskInsiderMarketTrade {
   cik: number;

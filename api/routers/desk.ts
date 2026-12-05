@@ -30,7 +30,7 @@ import { readSourceFreshness } from "../services/source-freshness";
 import { readSecuritySummary } from "../services/security-events";
 import { loadOperationsState } from "../../worker/lib/operations-scheduler";
 import { adminQuery, createRouter, authedQuery } from "../middleware";
-import { readDeskCompanyFile, readDeskScreen, readInsiderPerson } from "../services/desk-company-files";
+import { readDeskCompanyFile, readDeskScreen, readInsiderPerson, recentInsiderPurchases } from "../services/desk-company-files";
 import { readDeskDocumentText } from "../services/desk-documents";
 import { briefLines, companyNews, newsPage, readBrief } from "../services/desk-news";
 import { deskSnapshotFor, readDeskSnapshot } from "../services/desk-snapshot";
@@ -77,6 +77,8 @@ export const deskRouter = createRouter({
   insiderPerson: authedQuery.input(z.object({ ownerCik: z.number().int().positive() })).query(({ input }) => readInsiderPerson(input.ownerCik)),
   // insider trading across companies, from the same build as the company files (public Form 4 reports)
   insiderMarket: authedQuery.query(() => readDeskCompanyFile<DeskInsiderMarket>("insiders-market.json")),
+  // the followed companies' insider purchases of the last 30 days, for the Watchlist's alerts (public Form 4 reports)
+  watchInsiderBuys: authedQuery.input(z.object({ ciks: z.array(z.number().int().positive()).max(500) })).query(({ input }) => recentInsiderPurchases(input.ciks)),
   // the Screener's fundamentals for all companies (figures from public filings and prices)
   screen: authedQuery.query(() => readDeskScreen()),
   companyFilings: authedQuery.input(entity).query(({ input }) => readDeskCompanyFile<DeskCompanyFilings>(`filings/${input.cik}.json`)),
