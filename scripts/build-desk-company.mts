@@ -47,8 +47,8 @@
  *
  * Defaults: D:\research\alpha-engine\fundamentals\standard\v3.2 (share counts and per-share figures back on their scale,
  * docs/engine/STANDARD_FUNDAMENTALS.md section 10), D:\research\alpha-engine\guidance\std\20261123T033803Z (g1.2 final),
- * D:\research\alpha-engine\prices\std\daily, D:\research\alpha-engine\fund-books\std-k16.6 (k16.6 with the September
- * 2026 quarter; files only, the research database keeps the final k16.5), D:\research\alpha-engine\insiders\std\20261116T223552Z
+ * D:\research\alpha-engine\prices\std\daily, D:\research\alpha-engine\fund-books\std-k16.9 (k16.9: the fetched history
+ * from mid-2020 and fund families; files only, the research database keeps the final k16.5),D:\research\alpha-engine\insiders\std\20261116T223552Z
  * (i1.1 final), D:\research\alpha-engine\engine\events, worker/cache/edgar, D:\research\alpha-engine\engine\adjusted-eps\a8 and
  * the figures standard f1 its pointer names (D:\research\alpha-engine\engine\release-read\figures-merged\current.json).
  * Output: worker/.runs/desk-company, written atomically, with index.json. A missing or unreadable source stops the build and leaves the previous files in place (AGENTS.md
@@ -80,7 +80,7 @@ const G3_POINTER = "D:/research/alpha-engine/guidance/g3/current.json";
 const guidanceDir = path.resolve(arg("--guidance") ?? (existsSync(G3_POINTER) ? publishedStandardDir(G3_POINTER, "")
   : publishedStandardDir("D:/research/alpha-engine/guidance/std/current.json", "D:/research/alpha-engine/guidance/std/20261123T033803Z")));
 const pricesDir = path.resolve(arg("--prices") ?? "D:/research/alpha-engine/prices/std/daily");
-const holdersDir = path.resolve(arg("--holders") ?? "D:/research/alpha-engine/fund-books/std-k16.6");
+const holdersDir = path.resolve(arg("--holders") ?? "D:/research/alpha-engine/fund-books/std-k16.9");
 // the insider standard is refreshed on a schedule (lab std-insiders-refresh.mts); its pointer names the published build
 const insiderArgs = deskCompanyInsiderArgs(process.argv);
 if (insiderArgs.pointer && !existsSync(insiderArgs.pointer)) throw new Error(`${insiderArgs.pointer} is not there (is the D: drive away?); nothing was changed`);

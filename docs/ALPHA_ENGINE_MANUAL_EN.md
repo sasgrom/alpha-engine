@@ -226,7 +226,7 @@ last runs early; only the owner can sign in again.
 | Insiders, S&P and Russell | i1.1: Forms 3/4/5 from 2006, owner groups, amendments, persons | `...\insiders\std\current.json`, `...\insiders\r1000\current.json`, `std_insider_*` | nightly (S&P Mon–Sat 03:35, Russell 04:00); database load Sunday 04:10 |
 | Guidance | g3: both readers of every earnings release joined, S&P 500 and Russell 1000 as one set (87,467 releases, 528,757 statements, 438,227 in the guidance view) | `...\guidance\g3\current.json` | nightly: submit 03:20, build 05:15 |
 | Reported figures | f1: per company-quarter, the release's figure and the 10-Q/10-K's, each with the day it became public (87,432 quarters, 1,380 companies) | `...\engine\release-read\figures-merged\current.json` | nightly with g3 |
-| 13F holdings | k16.5 tables; k16.6 (September 2026 quarter) as files, read by the company page | D:, `std_13f_*` | by hand |
+| 13F holdings | k16.5 tables; k16.9 (history from mid-2020, fund families counted once, to September 2026) as files, read by the company page | D:, `std_13f_*` | by hand |
 | Fund books (Flows) | the quarter-end books of the 358 tracked funds from their filed 13F tables, and the flows between quarters | `...\fund-books\`, `worker\.runs\desk-flows\` | nightly 21:30: new reports, books, flows |
 | Release calendar | p1: earnings releases with exact acceptance times, to 2026-11-12; pinned, never rerun | `D:\research\alpha-engine\engine\events\` | after it, the nightly SEC cache and the calendar addendum |
 | Russell 1000 price panel | current `20261129T162438Z`, 1990 to 2026-11-27, total-return closes | `...\engine\r1000-panel\current.json` | weekly, Sunday 06:30 |

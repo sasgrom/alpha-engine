@@ -128,16 +128,24 @@ export function CompanyHoldersHistory({ cik }: { cik: number }) {
     title: `Quarter to ${fmtDate(quarter.period, "medium")}${quarter.sharesBought !== null && quarter.sharesSold !== null ? ` · bought ${fmtCompact(quarter.sharesBought)}, sold ${fmtCompact(quarter.sharesSold)} shares` : ""}`,
   }));
   const first = quarters[0], last = quarters.at(-1)!;
+  // the standard's share counts come from the S&P 500's standard fundamentals: a former member now in the Russell 1000 has none
+  const withShare = quarters.some((quarter) => quarter.shareOfStock !== null);
   return (
     <Card
       className="desk-span-12"
       title="Fund holdings by quarter"
-      subtitle={`13F standard ${query.data!.version} · ${quarters.length} quarters, ${fmtDate(first.period, "medium")} to ${fmtDate(last.period, "medium")}, each as known a set time after the quarter · the number of holders depends on how many funds' reports were read; the share of the stock is the figure to compare`}
+      subtitle={`13F standard ${query.data!.version} · ${quarters.length} quarters, ${fmtDate(first.period, "medium")} to ${fmtDate(last.period, "medium")}, each as known a set time after the quarter · the number of holders depends on how many funds' reports were read${withShare ? "; the share of the stock is the figure to compare" : ""}`}
     >
       <div className="desk-pair-charts" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", gap: 24, marginBottom: 14 }}>
         <div data-holders-share>
           <div className="desk-muted" style={{ fontSize: 12, marginBottom: 2 }}>Share of the stock the funds hold</div>
-          <PeriodBars bars={share} format={(value) => fmtPct(value, 1, false)} axisFormat={(value) => fmtPct(value, 0, false)} yearSteps={4} name="Share of the stock held by the funds read, by quarter" height={130} palette={palette} />
+          {withShare ? (
+            <PeriodBars bars={share} format={(value) => fmtPct(value, 1, false)} axisFormat={(value) => fmtPct(value, 0, false)} yearSteps={4} name="Share of the stock held by the funds read, by quarter" height={130} palette={palette} />
+          ) : (
+            <div className="desk-muted" style={{ fontSize: 12.5, paddingTop: 8 }} data-holders-no-share>
+              Not known for this company: the 13F standard takes the shares outstanding from the standard fundamentals of the S&amp;P 500 members, and this company is not one of them.
+            </div>
+          )}
         </div>
         <div data-holders-net>
           <div className="desk-muted" style={{ fontSize: 12, marginBottom: 2 }}>Shares bought less shares sold by the funds, on today's share basis</div>
@@ -164,7 +172,7 @@ export function CompanyHoldersHistory({ cik }: { cik: number }) {
               return (
                 <tr key={quarter.period} style={{ cursor: "default" }}>
                   <td title={`Reports on file by ${fmtDate(quarter.knownAt, "medium")}`}>{fmtDate(quarter.period, "medium")}</td>
-                  <td className="num" title={`${quarter.fundsFiled.toLocaleString("en-US")} funds' reports read by ${fmtDate(quarter.knownAt, "medium")}; ${quarter.fundsInBook.toLocaleString("en-US")} filed in the end`}>
+                  <td className="num" title={`${quarter.fundsFiled.toLocaleString("en-US")} funds' reports read by ${fmtDate(quarter.knownAt, "medium")}; ${quarter.fundsInBook.toLocaleString("en-US")} filed in the end; BlackRock's and Vanguard's several filers count as one holder each`}>
                     {quarter.holders.toLocaleString("en-US")} <span className="desk-muted">of {quarter.fundsFiled.toLocaleString("en-US")}</span>
                   </td>
                   <td className="num">{quarter.shareOfStock === null ? "—" : fmtPct(quarter.shareOfStock, 1, false)}</td>

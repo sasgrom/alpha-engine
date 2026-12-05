@@ -175,7 +175,7 @@ export const SOURCES = [
   { id: "filings", label: "SEC filings (10-K, 10-Q, 8-K)", newest: "2026-11-23", what: "newest filing on the desk", arrives: "nightly 02:00, then the desk files", maxAgeDays: 4, run: { status: "done", endedAt: "2026-11-24T10:06:42.000Z", error: null }, detail: null, ageDays: 1, state: "current" },
 ];
 
-export const DESK_DATA = { empty: false, unread: 0, noStatements: false, russellFollowed: false, guidanceKinds: false, noHolders: false };
+export const DESK_DATA = { empty: false, unread: 0, noStatements: false, russellFollowed: false, guidanceKinds: false, noHolders: false, holdersWithoutShare: false };
 /** Russell 1000 companies outside the S&P 500 (snapshot "others") when DESK_DATA.russellFollowed is set; LAMR is followed. */
 const RUSSELL_OTHERS = [{ ...row("LAMR", "Lamar Advertising", 1090425, 1.2e10, -0.004), sector: "Real Estate", dollarVolume: 1.5e8 }, { ...row("FHN", "First Horizon", 36966, 1.1e10, 0.002), sector: "Financials" }];
 /** Procedures that answer with an error until removed, as the server would: { "auth.login": { code: "UNAUTHORIZED", httpStatus: 401, message: "..." } }. */
@@ -554,7 +554,10 @@ function answer(procedure: string, role: string, input?: unknown): unknown {
       ? { ...COMPANY_ACTIONS, cik: 1090425, ticker: "LAMR", splits: [], distributions: [{ date: "2021-03-01", factor: 1.5 }], source: "yahoo" } : COMPANY_ACTIONS;
     case "desk.companyFilings": return DESK_DATA.empty || DESK_DATA.noStatements ? null : COMPANY_FILINGS;
     case "desk.companyDocument": return DESK_DATA.empty ? null : { accession: "0000320193-26-000099", file: "000032019326000099.ex-a8kex991.htm", paragraphs: ["Apple reports fourth quarter results", "Revenue | $114.5 billion"], truncated: false };
-    case "desk.companyHolders": return DESK_DATA.empty || DESK_DATA.noStatements || DESK_DATA.noHolders ? null : COMPANY_HOLDERS;
+    case "desk.companyHolders":
+      if (DESK_DATA.empty || DESK_DATA.noStatements || DESK_DATA.noHolders) return null;
+      // a former S&P 500 member: the 13F standard has its holders but no share count
+      return DESK_DATA.holdersWithoutShare ? { ...COMPANY_HOLDERS, quarters: COMPANY_HOLDERS.quarters.map((quarter) => ({ ...quarter, shareOfStock: null })) } : COMPANY_HOLDERS;
     case "desk.news": return DESK_DATA.empty ? { builtAt: null, hours: 24, total: 0, matching: 0, read: 0, copies: 0, stories: [], events: [], publishers: [], companies: [], readings: owner } : {
       builtAt: "2026-11-25T14:30:00.000Z", hours: 24, total: 40, matching: 2, read: 2, copies: 1, stories: stripReading(NEWS_STORIES, owner),
       events: owner ? [{ event: "capital_return", stories: 1 }, { event: "stock_move_recap", stories: 1 }] : [],

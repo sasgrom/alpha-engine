@@ -5,10 +5,10 @@ The research tables are provisional until Claude accepts them. Nothing here chan
 `alpha_engine` data, or the legacy table.
 
 - **Code:** `C:\dev\alpha-engine-lab\src\thirteenf\` in the lab repository.
-- **Inputs:** `D:\research\alpha-engine\fund-books\`, the standard price build loaded in the research database (p1.1 for k16.5, p1.20261122 for k16.6), and final standard fundamentals v3.1.
-- **Artifacts:** `D:\research\alpha-engine\fund-books\std\` (build `k16.5`, loaded and final) and `D:\research\alpha-engine\fund-books\std-k16.6\` (build `k16.6` with the September 2026 quarter, files only; section 10).
+- **Inputs:** `D:\research\alpha-engine\fund-books\`, the standard price build loaded in the research database (p1.1 for k16.5, p1.20261122 for k16.6, p1.20261129 for k16.9), and final standard fundamentals v3.1.
+- **Artifacts:** `D:\research\alpha-engine\fund-books\std\` (build `k16.5`, loaded and final) and `D:\research\alpha-engine\fund-books\std-k16.6\` (build `k16.6` with the September 2026 quarter, files only; section 10) and `D:\research\alpha-engine\fund-books\std-k16.9\` (build `k16.9`: the fetched history from mid-2020 and fund families, files only, read by the desk; section 11).
 - **Tables:** `alpha_research.std_13f_filings`, `std_13f_positions`, `std_13f_company_quarters`, `std_13f_builds` (k16.5).
-- **Unit tests:** nineteen deterministic `node:test` cases in `src/thirteenf/model.test.mts` and five on the build's inputs in `src/thirteenf/build-inputs.test.mts`, plus eleven fund-book matching and standard-price-basis regressions in `worker/lib/fund-books-matching.test.ts`.
+- **Unit tests:** twenty-three deterministic `node:test` cases in `src/thirteenf/model.test.mts` and five on the build's inputs in `src/thirteenf/build-inputs.test.mts`, plus eleven fund-book matching and standard-price-basis regressions in `worker/lib/fund-books-matching.test.ts`.
 
 ## 1. One filing reader and one set of book decisions
 
@@ -173,10 +173,21 @@ Flows use split- and class-corrected shares at each period's own `knownAt`. The 
 
 `alpha_engine.fund_quarters` is read-only and supplies filing dates already known there. For other accessions,
 `dates.mts` first reads `data.sec.gov/submissions/CIK##########.json`. The recent list contains only the latest 1,000
-filings, so an unresolved accession is then looked up only in the `filings.files` page whose range covers its signed
-date (±10 days):
+filings, so an unresolved accession is then looked up in the `filings.files` pages (since k16.9):
 
-- at most one recent-list request per missing fund and one request per selected page per run, with no hidden retry;
+- first every page within ten days of its signed date, the page whose range holds the date first. A report signed
+  just after one page's last filing is usually in the next page: until k16.8 only the oldest candidate page was read,
+  so Vanguard's February reports were never found.
+- Then the pages of the year in the accession number (`0000834237-22-008654` was filed in 2022). BlackRock Inc. signed
+  its December reports on the period's last day and filed them in February.
+- A cached recent list older than a report it lacks is fetched once more. "Older" means the report was signed within
+  ten days of the list's newest filing, or later. The old file and its meta move to `submissions/superseded/`, named
+  by their fetch time; nothing is deleted.
+
+The requests follow these rules:
+
+- at most one recent-list request per missing fund (two when its cached list is older than a report it lacks) and
+  one request per page per run, with no hidden retry;
 - serialized requests at least 210 ms apart, below five requests a second;
 - the same declared User-Agent as the existing EDGAR collectors;
 - successful answers and their hashes cached in `D:\research\alpha-engine\fund-books\submissions\`;
@@ -229,7 +240,7 @@ Run from the main repository so the research connection reads its configured env
 ```powershell
 npx tsx scripts/build-fund-books.mts
 npx tsx --test C:\dev\alpha-engine-lab\src\thirteenf\model.test.mts C:\dev\alpha-engine-lab\src\thirteenf\build-inputs.test.mts
-npx tsx C:\dev\alpha-engine-lab\src\thirteenf\build.mts --out D:\research\alpha-engine\fund-books\std-k16.6 --build-version k16.6 --prices-build p1.20261122
+npx tsx C:\dev\alpha-engine-lab\src\thirteenf\build.mts --out D:\research\alpha-engine\fund-books\std-k16.9 --build-version k16.9 --prices-build p1.20261129
 npx tsx C:\dev\alpha-engine-lab\src\thirteenf\load-mysql.mts D:\research\alpha-engine\fund-books\std k16.5 provisional --replace
 ```
 
@@ -484,5 +495,87 @@ request: 623 accessions resolved from cached submissions lists, 78 from cached d
     of every company in those two quarters move by one (about 1,900 rows).
 
 **Not loaded.** The research tables hold k16.5, final: the loader keeps one build and refuses to replace a final one.
-k16.6 is used from its files by the desk Company page (`scripts/build-desk-company.mts`). Loading it next to k16.5
-needs tables keyed by build version, a change for the owner to approve.
+k16.6 was used from its files by the desk Company page (`scripts/build-desk-company.mts`) until k16.9 replaced it
+(section 11). Loading it next to k16.5 needs tables keyed by build version, a change for the owner to approve.
+
+## 11. k16.7 to k16.9: the fetched history and fund families (2026-12-05)
+
+**Why.** k16.6 was built from books that lacked older reports of some of the largest filers. The share of a company's
+stock held by the funds therefore jumped when a filer's history began. At the deadline row, AAPL went from 32.6%
+(2023-06) to 38.2% (2023-09), when BlackRock Inc.'s reports appear, and from 43.3% (2024-12) to 52.1% (2025-03), when
+Vanguard's appear. The median company's share rose 7.5 and 10.2 points in those two quarters.
+
+**Inputs.**
+- The 13F history since 2020-06-30 was fetched for every tracked fund: `scripts/fetch-13f-cache.mts --all-cached
+  --since 2020-06-30` covered 358 of 358 funds and 9,268 filings. It added 571 new tables; 8,697 were already cached,
+  0 had no table and 0 failed.
+- The fund books were rebuilt the same day (code `054992dfd00a`, unchanged). They hold 28 quarters, 2019-12-31 to
+  2026-09-30. `manifest.json` SHA256 is `13b540e6136ebf6a595ff468406481f5758097bbd25045ce6dfdd967b47c5733`; September
+  (`quarters/2026-09-30.json`, `c0c2acc3ae438619e3df404d9c731ca01a0f49127361647ee78ab735519aaa85`) has 345 funds and
+  188,603 positions in 1,037 companies.
+- Standard prices are `p1.20261129` with the events file of their refresh folder; fundamentals are v3.1 final.
+
+**Code** (lab):
+- `43f2ca1`, fund families. The main repository's `FUND_FAMILIES` (`worker/lib/fund-flows.ts`) reads a manager's
+  successor filers as one fund: BlackRock 2012383 with BlackRock Inc. 1364742, and Vanguard 102909 with the seven
+  entities that file from 2026-03.
+  - Holders, the top-ten share and the flows (continuing funds, entries, exits, breadth, shares bought and sold) count
+    a family once (`familyRows`, `books.mts`), so a manager filing under a new CIK neither leaves nor enters.
+  - Filings, positions, `fundsFiled`, `fundsInBook` and `coverage` stay per filer.
+  - `build.json` records the families and the hash of `fund-flows.ts`.
+- `0b3c924`, scope. The books follow every company of the app's registry, which includes the Russell 1000 since
+  2026-11-30. A security whose company is outside the standard fundamentals' companies and has neither standard
+  prices nor an events record is left out: 510 securities of 509 companies, listed in `build.json`
+  `inputs.outOfScope`. The latest-quarter tie-out compares the standard's own companies; 73,989 positions of the
+  books' September quarter fall outside.
+- `dbf2918` and `4820dfc`, filing dates (section 5): every page near the signed date, then the pages of the
+  accession's year, and a stale recent list fetched again. Four regression tests.
+
+**Builds.** k16.7 and k16.8 are kept on D: but are not used.
+- k16.7 (`std-k16.7`, lab `0b3c924`) passed every gate, yet the median company's share held fell 18.5, 16.8, 11.9
+  and 7.4 points in the December quarters of 2020 to 2023. Vanguard's February reports had no date: they were looked
+  for in the older candidate page.
+- k16.8 (`std-k16.8`, lab `dbf2918`) still fell 9.2, 7.3 and 1.6 points in December 2020 to 2022. BlackRock Inc.
+  signed its December reports on 31 December and filed them in February, outside the ten-day window.
+- k16.9 (`std-k16.9`, lab `4820dfc`, generated 2026-12-05T15:21:05Z) is the build the desk reads:
+  - 9,271 filings, 2,809,505 positions and 26,887 company quarters (13,475 deadline and 13,412 plus_10 rows);
+  - 528 companies over 28 quarters, 2019-12-31 to 2026-09-30;
+  - no network request: earlier runs had fetched the missing pages and recent lists (209 requests: 173 by k16.7,
+    17 by k16.8 and 19 by a check of the remaining gaps);
+  - `build.json` SHA256 `f74863f6eafd9f9c96fa39f4156ae82b17ebb2d164fa13b3411085d3d79ed622`, `gates.json`
+    `88fcfa5aa97d754aed8e6f9a2926437d4d9b56e7ef16fa1663b3e32c7a4c055f`, `company-quarters.jsonl`
+    `e6ec866a3d7a98bf1cba9c4c8be23fbd3dddee50c4d2aa0425b5a4c53cd098eb`.
+
+**Gates (k16.9)**, all passed:
+- Cover totals agree with the manifest; ten random raw re-reads have zero mismatches.
+- Price levels: 98.578% of $799.12tn priced value is within 2%.
+- Unpriced value is 0.669% of all position value ($5.38tn), against 0.026% in k16.6:
+  - $5.13tn belongs to 28 companies outside the S&P 500 standard that have an events record but no standard price
+    series. They are former S&P 500 members, now in the Russell 1000 (VFC, CE, POOL, CAG, KMX …), so their shares are
+    on today's basis from the events only.
+  - $0.26tn belongs to six standard companies without an as-traded close within ten days.
+- Full-book corrections: zero differences across 528 companies.
+- Ownership: 226 above-100% rows with reasons; 194 small denominators excluded.
+- Dates: four residual gaps, all reports not used in a book: three JPMorgan reports replaced by whole-report
+  amendments, and one Goldman Sachs report. The absences are otherwise late filings (518, e.g. Norges Bank's
+  year-late reports and State Street's 2022-09 report one day late), cover pages, partial tables and unresolved
+  units.
+
+**What changed.**
+- The median company's quarterly change in the share held has no jump at a filer's start any more. In the two
+  quarters where k16.6 jumped (2023-09 +7.5 points, 2025-03 +10.2) it moves −0.4 and −0.5. The 2022-09 drop (−5.0)
+  and the 2022-12 rise (+6.1) come from State Street's report, filed one day late, and are in k16.6 too (−5.1, +6.0).
+- AAPL's deadline rows run from 43.2% (2022-09, State Street's late report) to 57.2%, with no step at a filer's
+  start.
+- Flows in the families' transition quarters now count them, e.g. AAPL 2024-09: 250.3M shares bought against 185.1M
+  in k16.6.
+- The 28 former members now have holders rows. Their share of the stock is null: their share counts would come from
+  the S&P 500's standard fundamentals. The desk card says so.
+
+**Not loaded.** The research tables keep k16.5, as for k16.6 (section 10). The desk's S&P and Russell company files
+read k16.9 by default since 2026-12-05 (`--holders`).
+
+**Not done:** the Russell 1000 companies outside the S&P 500 with no events record. These are the 509 companies left
+out above; the books hold them, and the Ownership card shows their latest quarter from the books. They need a share
+basis (the Yahoo corporate actions the desk now uses, checked against filed share counts) and share counts from the
+Russell standard fundamentals: task K40, not started.

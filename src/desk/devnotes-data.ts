@@ -185,7 +185,7 @@ export const DEV_NOTES = {
   },
   flows: {
     missing: [
-      "Successor links between filers are set by hand: BlackRock (BlackRock Inc. until mid-2024) and Vanguard (one filer until 2025, seven entities since 2026) are each read as one fund across the change, with flows in the quarter of the change (since 5 December 2026). Another manager that starts reporting under a new entity would show as two funds, with no flows for it in that quarter.",
+      "Successor links between filers are set by hand: BlackRock (BlackRock Inc. until mid-2024) and Vanguard (one filer until 2025, seven entities since 2026) are each read as one fund across the change, with flows in the quarter of the change (since 5 December 2026; the company pages' holders history, 13F standard k16.9, reads them the same way). Another manager that starts reporting under a new entity would show as two funds, with no flows for it in that quarter.",
       "Stock-funded mergers where the acquirer's holder list changes (many holders of the target become new holders of the acquirer) still read as purchases. Exchanges that leave the holder list unchanged are recognised and left out.",
       "Options: puts and calls are read from the reports and shown per fund, but not drawn in the hall or counted in any flow.",
       "Securities outside the covered companies (funds, bonds, foreign shares) are the entrance, marked Outside; the reports hold them, the hall does not show them. Covered since 2026-12-05: the S&P 500 and the other Russell 1000 members the funds hold (1,037 companies in the third quarter of 2026), with the sectors the desk shows.",

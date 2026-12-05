@@ -3622,3 +3622,38 @@ done.
 - Jobs: the scheduler is running its queue (yahoo-estimates-daily at commit time). It still needs one restart when
   idle for finra-short-volume (handoff 430), before Monday 17:10 PT. Web server restarted on the new build.
 - Gates: check, 369 files / 2,202 tests, build, diff check.
+
+## 433. Claude: 13F standard k16.9, the fetched history, fund families and two filing-date bugs (2026-12-05)
+
+- k16.6 (the S&P company page's holders history) was built before the 13F history fetch of handoff 432, so a
+  company's share held jumped when a filer's history began. AAPL at the deadline row went from 32.6% to 38.2% at
+  2023-09 (BlackRock Inc.) and from 43.3% to 52.1% at 2025-03 (Vanguard).
+- Lab changes (`C:/dev/alpha-engine-lab`, commits only):
+  - `43f2ca1`, families: holders, the top-ten share and the flows read `FUND_FAMILIES` once. Filings, positions and
+    coverage stay per filer.
+  - `0b3c924`, scope: the books follow the Russell 1000 too, so the 510 securities of 509 companies with neither
+    standard prices nor an events record are left out and listed in `build.json` `inputs.outOfScope`.
+  - `dbf2918`, `4820dfc`, filing dates. Every submissions page near the signed date is now tried, the one holding
+    the date first; until now only the oldest candidate was read, so Vanguard's February reports had no date. Then
+    the pages of the accession's year (BlackRock Inc. signed on 31 December and filed in February). A stale cached
+    recent list is fetched again once, and the old file is kept in `submissions/superseded/`.
+  - 28 lab tests pass.
+- Builds (`D:/research/alpha-engine/fund-books`):
+  - k16.7 and k16.8 passed their gates but are not used: both showed December dips from undated reports.
+  - **k16.9** (`std-k16.9`, lab `4820dfc`) has 9,271 filings, 2,809,505 positions and 26,887 company quarters (528
+    companies, 2019-12-31..2026-09-30). All gates pass: 0 full-book differences, 4 residual date gaps (all reports
+    not used in a book) and no network request.
+  - The median company's change in share held is −0.4 and −0.5 points where k16.6 jumped +7.5 and +10.2.
+  - `docs/engine/STANDARD_13F.md` section 11 has the hashes and figures; section 5 has the date rules.
+- Desk: `scripts/build-desk-company.mts` reads k16.9 by default. Both builds were run by hand:
+  - S&P: holders for 499 companies;
+  - Russell: holders for 28 former S&P members whose share of the stock is null, because their share counts would
+    come from the S&P standard fundamentals.
+  - The holders card says why the share is missing (`CompanyHoldersNoShare.test.tsx`), and the funds-holding tooltip
+    says BlackRock's and Vanguard's filers count once.
+  - The manuals and LLM_CONTEXT name k16.9.
+- Not done: holders history for the other 509 Russell companies (task K40). It needs their share basis (the Yahoo
+  actions) and the Russell standard's share counts. The research tables still hold k16.5 (loading another build is
+  the owner's call).
+- Scheduler restart for finra-short-volume is still pending (an idle moment before Monday 17:10 PT).
+- Gates: check, 370 files / 2,203 tests, build, diff check. Web server restarted.
