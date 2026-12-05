@@ -9,6 +9,8 @@
  */
 
 export const ALPHA_VANTAGE_URL = "https://www.alphavantage.co/query";
+/** The archive: raw/<TICKER>/<date>.json and manifest.json (on D:, with the other raw archives). */
+export const ALPHA_VANTAGE_EARNINGS_ROOT = "D:/research/alpha-engine/estimates/alphavantage/earnings";
 export const DAILY_LIMIT = 25;
 export const SPACING_MS = 15_000;
 

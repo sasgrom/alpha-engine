@@ -48,14 +48,10 @@ export interface YahooReading {
   latestReport: { date: string; session: DeskReportSession | null } | null;
 }
 
-/** Reads one saved answer; `asOf` is the UTC day of the look-up. Null when the answer holds nothing to show. */
-export function readYahooConsensus(body: unknown, asOf: string): YahooReading | null {
-  const result = (body as any)?.quoteSummary?.result?.[0];
-  if (!result || !DAY.test(asOf)) return null;
-
-  // past reports: the earnings chart carries each quarter's reported time, its EPS and the consensus before it
+/** Past reports: the earnings chart carries each quarter's reported time, its EPS and the consensus before it; oldest first. */
+function chartReports(result: any) {
   const chart: any[] = Array.isArray(result.earnings?.earningsChart?.quarterly) ? result.earnings.earningsChart.quarterly : [];
-  const reports = chart
+  return chart
     .map((row) => {
       const seconds = number(row?.reportedDate);
       // a time of exactly midnight UTC is Yahoo's date without a time: keep the date, not a session
@@ -63,11 +59,35 @@ export function readYahooConsensus(body: unknown, asOf: string): YahooReading | 
         : seconds % 86_400 === 0 ? { date: new Date(seconds * 1000).toISOString().slice(0, 10), session: null } : reportSession(seconds);
       return { when, quarterEnd: day(row?.periodEndDate), eps: number(row?.actual), consensus: number(row?.estimate) };
     })
-    .filter((row) => row.when && row.when.date <= asOf)
+    .filter((row) => row.when !== null)
     .sort((a, b) => a.when!.date.localeCompare(b.when!.date));
-  // figures in another currency than the dollar are not shown (the desk's EPS are dollars); the dates still are
+}
+
+/** Figures in another currency than the dollar are not shown (the desk's EPS are dollars); the dates still are. */
+const inDollars = (result: any) => {
   const currency = result.earnings?.financialCurrency;
-  const dollars = typeof currency !== "string" || currency === "USD";
+  return typeof currency !== "string" || currency === "USD";
+};
+
+/**
+ * Every past report one saved answer holds (Yahoo keeps the last four): its New York day, the EPS Yahoo holds as
+ * reported and the consensus before it, oldest first. Empty for a company reporting in another currency.
+ */
+export function yahooReportedQuarters(body: unknown): Array<{ date: string; quarterEnd: string | null; reported: number; consensus: number }> {
+  const result = (body as any)?.quoteSummary?.result?.[0];
+  if (!result || !inDollars(result)) return [];
+  return chartReports(result)
+    .filter((row) => row.eps !== null && row.consensus !== null)
+    .map((row) => ({ date: row.when!.date, quarterEnd: row.quarterEnd, reported: row.eps!, consensus: row.consensus! }));
+}
+
+/** Reads one saved answer; `asOf` is the UTC day of the look-up. Null when the answer holds nothing to show. */
+export function readYahooConsensus(body: unknown, asOf: string): YahooReading | null {
+  const result = (body as any)?.quoteSummary?.result?.[0];
+  if (!result || !DAY.test(asOf)) return null;
+
+  const reports = chartReports(result).filter((row) => row.when!.date <= asOf);
+  const dollars = inDollars(result);
   const latest = dollars ? reports.filter((row) => row.quarterEnd && row.eps !== null && row.consensus !== null).at(-1) : undefined;
   const last = latest ? { reported: latest.when!.date, quarterEnd: latest.quarterEnd!, eps: latest.eps!, consensus: latest.consensus! } : null;
   const sessions = reports.slice(-4).map((row) => row.when!.session);

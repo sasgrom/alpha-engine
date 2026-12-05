@@ -25,6 +25,9 @@ describe("the company's earnings history", () => {
     expect(stat(card, "Usual move")!.querySelector("strong")!.textContent).toBe("3.1%");
     expect(stat(card, "Rose on the report")!.querySelector("strong")!.textContent).toBe("2 of 3");
     expect(stat(card, "After a fall, to the next report")!.querySelector("strong")!.textContent).toBe("+9.6% median of 1");
+    // the record against the analysts' consensus: one beat, one miss, and the reaction after each
+    expect(stat(card, "Beat the consensus")!.querySelector("strong")!.textContent).toBe("1 of 2");
+    expect(stat(card, "Reaction after a miss")!.querySelector("strong")!.textContent).toBe("\u22127.3% median of 1");
     // three reactions above, three moves to the next report below (the latest still running)
     expect(card.querySelectorAll("svg rect")).toHaveLength(6);
   });
@@ -35,9 +38,14 @@ describe("the company's earnings history", () => {
     await click(table);
     const rows = [...desk.host.querySelectorAll("[data-earnings-history] tbody tr")].map((row) => [...row.querySelectorAll("td")].map((cell) => cell.textContent));
     expect(rows).toHaveLength(3);
-    expect(rows[0].slice(0, 5)).toEqual(["Nov 5, 2026", "after the close", "+3.1%", "+0.4%", "+1.2% running"]);
-    expect(rows[2][1]).toBe("time not known ²");
-    expect(rows[1][6]).toBe("+9.6%");
+    expect(rows[0].slice(0, 7)).toEqual(["Nov 5, 2026", "after the close", "1.85 vs 1.77", "+$0.08", "+3.1%", "+0.4%", "+1.2% running"]);
+    // Alpha Vantage's own pair is marked, and the release's own figure is named on the cell
+    expect(rows[1].slice(2, 4)).toEqual(["1.41 vs 1.44 ³", "\u2212$0.03"]);
+    const cell = desk.host.querySelectorAll("[data-earnings-history] tbody tr")[1].querySelectorAll("td")[2];
+    expect(cell.getAttribute("title")).toBe("Alpha Vantage's own figures: 1.41 reported against 1.44 expected, on its own definition (the release printed 1.57)");
+    expect(desk.host.querySelectorAll("[data-earnings-history] tbody tr")[0].querySelectorAll("td")[2].getAttribute("title")).toBe("Consensus 1.77 (Yahoo) against the release's adjusted EPS of 1.85; Alpha Vantage held 1.74");
+    expect(rows[2].slice(1, 4)).toEqual(["time not known ²", "—", "—"]);
+    expect(rows[1][8]).toBe("+9.6%");
   });
 
   it("shows nothing for a company without a measured history", async () => {

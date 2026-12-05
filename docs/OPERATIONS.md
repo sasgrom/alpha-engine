@@ -221,7 +221,7 @@ Cloud cannot spawn jobs. Every mutation requires the owner admin role and `LOCAL
 | Russell 1000 corrected panel | scheduled | 30 6 * * 0 | Local D: only; no production, scheduler or research-database write. |
 | Desk market snapshot | scheduled | after schwab-daily-bars | Local static UI artifact read by desk.snapshot; no production write and no push lane. |
 | Earnings moves against the priced move | scheduled | after desk-snapshot | Local files read by desk.earningsMoves and desk.companyEarningsMoves (owner and NDA reviewers only); no production write. |
-| Earnings history and seasons by sector | scheduled | after desk-snapshot | Local files read by desk.companyEarningsHistory and desk.earningsSeasons (every signed-in user); no production write. |
+| Earnings history and seasons by sector | scheduled | after desk-snapshot | Local files read by desk.companyEarningsHistory and desk.earningsSeasons (every signed-in user; each report's consensus only for the owner and NDA-accepted reviewers); no production write. |
 | Implied volatility history and rank | scheduled | after desk-snapshot | Local files read by desk.companyOptionHistory and desk.optionMarket (the owner and NDA reviewers); no production write. |
 | Schwab live prices every 5 minutes | scheduled | 40,45,50,55 6 * * 1-5; */5 7-12 * * 1-5; 0,5,10,15,20 13 * * 1-5 | Local only: no production push and no write to the daily price history. |
 | Desk snapshot with live prices | scheduled | after schwab-intraday | Local static UI artifacts read by desk.snapshot and desk.intradayMarket; no production write. |
@@ -768,11 +768,11 @@ npx tsx scripts/build-earnings-moves.mts
 - **Cron:** none
 - **Dependencies:** `desk-snapshot`
 - **Purpose:** Measure every earnings release of the S&P 500 and the other Russell 1000 companies since December 2021: its first reaction, the market over the same closes, and the move to the eve of the next report; sum up each company's record and each season by sector.
-- **Input:** The release calendar in the desk company files (S&P and Russell, with the SEC's acceptance times), the local daily closes (Stooq history, Schwab after) and SPY, and the desk snapshot's sectors and latest report sessions (Yahoo's time joined to the filing's).
+- **Input:** The release calendar in the desk company files (S&P and Russell, with the SEC's acceptance times), the local daily closes (Stooq history, Schwab after) and SPY, the desk snapshot's sectors and latest report sessions (Yahoo's time joined to the filing's), and on D: the EPS each release printed (figures standard f1), the saved Yahoo look-ups and the stored Alpha Vantage earnings histories.
 - **Output:** worker/.runs/desk-company/earnings-history/<cik>.json per company and earnings-seasons.json.
-- **Destination:** Local files read by desk.companyEarningsHistory and desk.earningsSeasons (every signed-in user); no production write.
-- **Requirements:** mysql
-- **Operational note:** Added 2026-12-05. The release is timed by the SEC's acceptance time (before the open, after the close); the latest report also by Yahoo's time when it is not later. A release filed during the session spans the two sessions around the report day. The build stops without writing when its latest reactions disagree with the snapshot's for more than 1% of the companies (at least 5).
+- **Destination:** Local files read by desk.companyEarningsHistory and desk.earningsSeasons (every signed-in user; each report's consensus only for the owner and NDA-accepted reviewers); no production write.
+- **Requirements:** mysql, driveD
+- **Operational note:** Added 2026-12-05. The release is timed by the SEC's acceptance time (before the open, after the close); the latest report also by Yahoo's time when it is not later. A release filed during the session spans the two sessions around the report day. Each report's consensus (since 2026-12-05) follows the rule consensus_pair: Yahoo, then Alpha Vantage, on a figure the release printed, else one source's own pair. The build stops without writing when its latest reactions disagree with the snapshot's for more than 1% of the companies (at least 5), or when the f1 pointer, the Yahoo look-ups or the Alpha Vantage manifest is missing.
 
 ```powershell
 npx tsx scripts/build-earnings-history.mts

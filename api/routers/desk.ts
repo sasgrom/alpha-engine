@@ -8,7 +8,8 @@
  * - the company files built from the research standards (one file per company): the statements, the splits and
  *   dividends, the fund holdings, the insider transactions, the list of filings and the text of cached earnings
  *   releases for every signed-in user (what the companies, the funds and the insiders filed with the SEC, and public
- *   corporate actions); the guidance
+ *   corporate actions); the earnings history for every signed-in user, each report's analysts' consensus only for the
+ *   owner and NDA-accepted reviewers; the guidance
  *   history, which is our own reading of the releases, only for the owner and NDA-accepted reviewers;
  * - the news stories built from the news archive, for every signed-in user; the local model's reading of each story
  *   only for the owner and NDA-accepted reviewers (services/desk-news.ts);
@@ -30,7 +31,7 @@ import { readSourceFreshness } from "../services/source-freshness";
 import { readSecuritySummary } from "../services/security-events";
 import { loadOperationsState } from "../../worker/lib/operations-scheduler";
 import { adminQuery, createRouter, authedQuery } from "../middleware";
-import { readDeskCompanyFile, readDeskScreen, readInsiderPerson, recentInsiderPurchases } from "../services/desk-company-files";
+import { earningsHistoryFor, readDeskCompanyFile, readDeskScreen, readInsiderPerson, recentInsiderPurchases } from "../services/desk-company-files";
 import { readDeskDocumentText } from "../services/desk-documents";
 import { briefLines, companyNews, newsPage, readBrief } from "../services/desk-news";
 import { deskSnapshotFor, readDeskSnapshot } from "../services/desk-snapshot";
@@ -112,8 +113,10 @@ export const deskRouter = createRouter({
   companyEarningsMoves: authedQuery.input(entity).query(({ ctx, input }) =>
     ctx.user.role === "admin" || ctx.reviewerAccess?.acceptedAt ? readDeskCompanyFile<DeskCompanyEarningsMoves>(`earnings-moves/${input.cik}.json`) : null),
   // every report's first move and the drift to the next report, and the seasons by sector (scripts/build-earnings-history.mts):
-  // stored closes and public filing times, for every signed-in user like the snapshot's latest reaction
-  companyEarningsHistory: authedQuery.input(entity).query(({ input }) => readDeskCompanyFile<DeskCompanyEarningsHistory>(`earnings-history/${input.cik}.json`)),
+  // stored closes and public filing times, for every signed-in user like the snapshot's latest reaction; each report's
+  // analysts' consensus only for the owner and NDA-accepted reviewers, like the snapshot's
+  companyEarningsHistory: authedQuery.input(entity).query(({ ctx, input }) =>
+    earningsHistoryFor(readDeskCompanyFile<DeskCompanyEarningsHistory>(`earnings-history/${input.cik}.json`), ctx.user.role === "admin" || Boolean(ctx.reviewerAccess?.acceptedAt))),
   earningsSeasons: authedQuery.query(() => readDeskCompanyFile<DeskEarningsSeasons>("earnings-seasons.json")),
   // the news: headlines, outlets and the companies tied to them for every signed-in user; the local model's readings
   // (event, direction, novelty, the one-line fact) are our own research product, for the owner and NDA reviewers only

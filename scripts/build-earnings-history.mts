@@ -6,14 +6,21 @@
  *     the earnings releases and their SEC acceptance times;
  *   - local MySQL (read only): the stored daily closes (Stooq history, Schwab bars after the last Stooq date), SPY for
  *     the market;
- *   - the desk snapshot (public/reports/desk-snapshot.json): each company's sector, and its latest reaction as a check.
+ *   - the desk snapshot (public/reports/desk-snapshot.json): each company's sector, and its latest reaction as a check;
+ *   - the analysts' consensus of each report, on D:: the EPS each release printed (the figures standard f1, by the
+ *     release's accession), Yahoo's saved look-ups (job yahoo-estimates-daily; each holds the last four quarters) and
+ *     Alpha Vantage's stored histories (job alpha-vantage-earnings; S&P 500, back to 1996), paired by the rule
+ *     consensus_pair (worker/lib/earnings-history.ts consensusPair). A missing archive stops the build: a drive that
+ *     is not there is not an empty archive.
  * Writes earnings-history/<cik>.json and earnings-seasons.json beside the desk company files.
  *
- *   npx tsx scripts/build-earnings-history.mts [--desk worker/.runs/desk-company] [--dry-run]
+ *   npx tsx scripts/build-earnings-history.mts [--desk worker/.runs/desk-company] [--out <folder>] [--figures-pointer <current.json>]
+ *     [--yahoo-lookups <folder>] [--alpha-vantage <folder>] [--dry-run]
  */
 import "dotenv/config";
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { createReadStream, existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
+import { createInterface } from "node:readline";
 import { getDb } from "../api/queries/connection";
 import {
   DESK_COMPANY_SCHEMA_VERSION,
@@ -25,15 +32,23 @@ import {
   type DeskEarningsSeasons,
 } from "../contracts/desk-company";
 import type { DeskSnapshot } from "../contracts/desk-snapshot";
-import { addDays, spliceCloses, type StoredCloseRow } from "../worker/lib/desk-snapshot";
-import { releaseReactions, seasonRows, summarizeHistory, type ReleaseInput } from "../worker/lib/earnings-history";
+import { ALPHA_VANTAGE_EARNINGS_ROOT, classifyAnswer, type Manifest as AlphaVantageManifest } from "../worker/lib/alpha-vantage-earnings";
+import { addDays, normalizeTicker, spliceCloses, type StoredCloseRow } from "../worker/lib/desk-snapshot";
+import { joinConsensus, releaseReactions, seasonRows, summarizeHistory, type ConsensusQuarter, type ReleaseEps, type ReleaseInput } from "../worker/lib/earnings-history";
 import { writeJsonAtomic } from "../worker/lib/json-file";
+import { yahooReportedQuarters } from "../worker/lib/yahoo-consensus";
+import { YAHOO_ESTIMATES_ROOT } from "../worker/lib/yahoo-estimates";
 
 const arg = (name: string) => { const i = process.argv.indexOf(name); return i > -1 ? process.argv[i + 1] : null; };
 const dryRun = process.argv.includes("--dry-run");
 const desk = path.resolve(arg("--desk") ?? "worker/.runs/desk-company");
+/** Where the files are written: beside the desk company files unless another folder is named (a trial build). */
+const out = path.resolve(arg("--out") ?? desk);
 const russellDesk = path.resolve("worker/.runs/desk-company-r1000");
 const SNAPSHOT = path.resolve("public/reports/desk-snapshot.json");
+const figuresPointer = path.resolve(arg("--figures-pointer") ?? "D:/research/alpha-engine/engine/release-read/figures-merged/current.json");
+const yahooLookups = path.resolve(arg("--yahoo-lookups") ?? path.join(YAHOO_ESTIMATES_ROOT, "lookups"));
+const alphaVantageRoot = path.resolve(arg("--alpha-vantage") ?? ALPHA_VANTAGE_EARNINGS_ROOT);
 /** A season with fewer reports is the edge of the filings window, not a season. */
 const MIN_SEASON_REPORTS = 100;
 const started = Date.now();
@@ -73,6 +88,62 @@ for (const company of companies) {
   if (release) release.session = latest.session;
 }
 
+// --- the analysts' consensus (read only, D:) -----------------------------------------------------------------------------
+for (const [what, where] of [["figures standard pointer", figuresPointer], ["Yahoo look-ups", yahooLookups], ["Alpha Vantage manifest", path.join(alphaVantageRoot, "manifest.json")]]) {
+  if (!existsSync(where)) throw new Error(`No ${what} at ${where}: the consensus archives live on D:; nothing was changed`);
+}
+const figuresDir = (JSON.parse(readFileSync(figuresPointer, "utf8")) as { dir: string }).dir;
+const figuresFile = path.join(figuresDir, "quarters.jsonl");
+if (!existsSync(figuresFile)) throw new Error(`Figures standard not found at ${figuresDir} (quarters.jsonl); nothing was changed`);
+// the EPS each release printed, by the release's accession: its adjusted figure and its GAAP figure for the quarter
+const releaseEps = new Map<string, ReleaseEps>();
+for await (const line of createInterface({ input: createReadStream(figuresFile, "utf8"), crlfDelay: Infinity })) {
+  if (!line) continue;
+  const row = JSON.parse(line) as { figures: Record<string, { release?: { value: number; accession?: string; periodKind: string } | null } | undefined> };
+  for (const [key, basis] of [["eps_adjusted", "adjusted"], ["eps_diluted", "gaap"]] as const) {
+    const figure = row.figures[key]?.release;
+    if (!figure || figure.periodKind !== "quarter" || !figure.accession || !Number.isFinite(figure.value)) continue;
+    const entry = releaseEps.get(figure.accession) ?? releaseEps.set(figure.accession, { adjusted: null, gaap: null }).get(figure.accession)!;
+    entry[basis] = figure.value;
+  }
+}
+if (!releaseEps.size) throw new Error(`${figuresFile} holds no release EPS; nothing was changed`);
+// Yahoo: every saved answer holds the last four quarters, so an answer every two months (and the newest) holds every
+// report; the first answer that holds a report gives it
+const yahooFolders = new Map(readdirSync(yahooLookups).filter((name) => /^[A-Z][A-Z0-9.-]{0,9}$/.test(name)).map((name) => [normalizeTicker(name), name]));
+let yahooFiles = 0;
+function yahooQuarters(ticker: string): ConsensusQuarter[] {
+  const folder = yahooFolders.get(normalizeTicker(ticker));
+  if (!folder) return [];
+  const names = readdirSync(path.join(yahooLookups, folder)).filter((name) => /^\d{8}T\d{6}Z\.json$/.test(name)).sort();
+  const day = (name: string) => Date.parse(`${name.slice(0, 4)}-${name.slice(4, 6)}-${name.slice(6, 8)}T00:00:00Z`) / 86_400_000;
+  const picked: string[] = [];
+  for (const [index, name] of names.entries()) {
+    if (!picked.length || day(name) - day(picked.at(-1)!) >= 60 || index === names.length - 1) picked.push(name);
+  }
+  const byDate = new Map<string, ConsensusQuarter>();
+  for (const name of picked) {
+    yahooFiles++;
+    for (const row of yahooReportedQuarters(JSON.parse(readFileSync(path.join(yahooLookups, folder, name), "utf8")))) {
+      if (!byDate.has(row.date)) byDate.set(row.date, { date: row.date, reported: row.reported, consensus: row.consensus });
+    }
+  }
+  return [...byDate.values()];
+}
+// Alpha Vantage: each company's newest stored answer (it holds the whole history), by the manifest's CIK
+const alphaVantageManifest = JSON.parse(readFileSync(path.join(alphaVantageRoot, "manifest.json"), "utf8")) as AlphaVantageManifest;
+const alphaVantage = new Map<number, ConsensusQuarter[]>();
+for (const entry of Object.values(alphaVantageManifest.tickers)) {
+  const newest = [...entry.files].sort((a, b) => a.date.localeCompare(b.date)).at(-1);
+  if (!newest || alphaVantage.has(entry.cik)) continue;
+  const answer = classifyAnswer(JSON.parse(readFileSync(path.join(alphaVantageRoot, newest.file), "utf8")));
+  if (answer.kind !== "data") continue;
+  alphaVantage.set(entry.cik, answer.quarters
+    .filter((row) => row.reportedEPS !== null && row.estimatedEPS !== null)
+    .map((row) => ({ date: row.reportedDate, reported: row.reportedEPS!, consensus: row.estimatedEPS! })));
+}
+log(`consensus inputs: release EPS of ${releaseEps.size} releases (${path.basename(figuresDir)}), Yahoo look-ups of ${yahooFolders.size} companies, Alpha Vantage histories of ${alphaVantage.size}`);
+
 // --- closes (read only) ------------------------------------------------------------------------------------------------
 const client = getDb().$client.promise();
 const select = async <T,>(sql: string, params: unknown[] = []): Promise<T[]> => {
@@ -92,7 +163,7 @@ const latestClose = market.at(-1)!.date;
 const builtAt = new Date().toISOString();
 const histories: DeskCompanyEarningsHistory[] = [];
 const bySeason = new Map<string, Array<{ group: Exclude<DeskEarningsGroup, "all">; sector: string; reaction: DeskEarningsReaction }>>();
-const counts = { companies: 0, withoutCloses: 0, releases: 0, measured: 0, checked: 0, checkDiffers: [] as string[] };
+const counts = { companies: 0, withoutCloses: 0, releases: 0, measured: 0, checked: 0, checkDiffers: [] as string[], consensus: 0, onRelease: 0, yahoo: 0, alphaVantage: 0 };
 const CHUNK = 100;
 for (let index = 0; index < companies.length; index += CHUNK) {
   const chunk = companies.slice(index, index + CHUNK);
@@ -107,8 +178,15 @@ for (let index = 0; index < companies.length; index += CHUNK) {
     counts.releases += company.releases.length;
     const series = spliceCloses(byCik.get(company.cik) ?? []);
     if (series.length < 2) { counts.withoutCloses++; continue; }
-    const reactions = releaseReactions(series, market, company.releases);
+    const reactions = joinConsensus(releaseReactions(series, market, company.releases), (accession) => releaseEps.get(accession) ?? null, yahooQuarters(company.ticker), alphaVantage.get(company.cik) ?? []);
     counts.measured += reactions.length;
+    for (const reaction of reactions) {
+      if (!reaction.consensus) continue;
+      counts.consensus++;
+      if (reaction.consensus.basis) counts.onRelease++;
+      if (reaction.consensus.source === "yahoo") counts.yahoo++;
+      else counts.alphaVantage++;
+    }
     if (!reactions.length) continue;
     // the latest reaction must be the snapshot's: same closes, same rule
     const check = latestReport.get(company.cik);
@@ -149,6 +227,7 @@ const seasonsFile: DeskEarningsSeasons = {
 };
 
 log(`${counts.measured} of ${counts.releases} releases measured at ${histories.length} companies (${counts.withoutCloses} without closes) · latest close ${latestClose}`);
+log(`consensus for ${counts.consensus} of ${counts.measured} reactions (Yahoo ${counts.yahoo}, Alpha Vantage ${counts.alphaVantage}; on a figure the release printed ${counts.onRelease}, a source's own pair ${counts.consensus - counts.onRelease}; ${yahooFiles} Yahoo answers read)`);
 log(`${seasons.length} seasons ${seasons.at(-1)?.season}..${seasons[0]?.season}${dropped.length ? ` (left out at the window's edge: ${dropped.join(", ")})` : ""}`);
 log(`check against the snapshot's latest reaction: ${counts.checked - counts.checkDiffers.length} of ${counts.checked} agree${counts.checkDiffers.length ? `; differ: ${counts.checkDiffers.slice(0, 8).join(" | ")}` : ""}`);
 if (counts.checkDiffers.length > Math.max(5, counts.checked * 0.01)) throw new Error("The reactions differ from the snapshot's for too many companies; nothing was written");
@@ -156,7 +235,7 @@ if (dryRun) {
   log(`dry run, nothing written (${((Date.now() - started) / 1000).toFixed(0)} s)`);
   process.exit(0);
 }
-for (const history of histories) writeJsonAtomic(path.join(desk, "earnings-history", `${history.cik}.json`), history);
-writeJsonAtomic(path.join(desk, "earnings-seasons.json"), seasonsFile);
-log(`written ${histories.length} company files and earnings-seasons.json in ${((Date.now() - started) / 1000).toFixed(0)} s → ${desk}`);
+for (const history of histories) writeJsonAtomic(path.join(out, "earnings-history", `${history.cik}.json`), history);
+writeJsonAtomic(path.join(out, "earnings-seasons.json"), seasonsFile);
+log(`written ${histories.length} company files and earnings-seasons.json in ${((Date.now() - started) / 1000).toFixed(0)} s → ${out}`);
 process.exit(0);

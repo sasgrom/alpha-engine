@@ -81,6 +81,8 @@ describe("desk view for a member", () => {
     // the earnings history is closes and filing times: a member sees it
     await waitUntil(() => desk!.host.textContent?.includes("Reports measured") ?? false);
     expect(desk.calls).toContain("desk.companyEarningsHistory");
+    // without the analysts' consensus, which the server leaves out for a member
+    expect(desk.host.textContent).not.toContain("Beat the consensus");
   });
 
   it("sends a member who opens the guidance record to the Today page, without asking the server for it", async () => {

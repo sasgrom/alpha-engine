@@ -378,6 +378,30 @@ export interface DeskEarningsReaction {
   driftComplete: boolean;
   /** The earnings season: the last calendar quarter end before the release ("2026-09-30" for a release in October). */
   season: string;
+  /**
+   * The analysts' consensus before the report and the reported EPS it is set against (the owner and NDA-accepted
+   * reviewers only: the desk router leaves it out for other readers); null or absent when no source holds the report.
+   */
+  consensus?: DeskEarningsConsensus | null;
+}
+
+/**
+ * A report's consensus EPS and the reported EPS, on one definition (rule consensus_pair, docs/desk/COMPANY_OUTLOOK.md
+ * section 15): a source's consensus is on the release's basis where the source's own reported figure equals one the
+ * release printed (its adjusted EPS, else its GAAP EPS) within a cent; Yahoo is asked first, then Alpha Vantage. Where
+ * neither source holds a figure the release printed, the pair is one source's own two figures (Alpha Vantage's, else
+ * Yahoo's): a difference inside one source is on that source's basis (another definition, or a later split).
+ */
+export interface DeskEarningsConsensus {
+  reported: number;
+  consensus: number;
+  source: "yahoo" | "alpha_vantage";
+  /** The release printed `reported` as its adjusted or its GAAP EPS; null: the source's own pair. */
+  basis: "adjusted" | "gaap" | null;
+  /** For a source's own pair: the EPS the release printed (adjusted, else GAAP), null when we hold none. */
+  releaseEps: number | null;
+  /** The other source's consensus where both held the release's figure and the two consensus figures are more than two cents apart. */
+  otherConsensus: number | null;
 }
 
 export interface DeskEarningsHistorySummary {
@@ -392,6 +416,17 @@ export interface DeskEarningsHistorySummary {
   /** Median drift against the market to the next report's eve, after a reaction up and after one down (complete drifts only). */
   afterRise: { reports: number; median: number | null };
   afterFall: { reports: number; median: number | null };
+  /**
+   * The reports with a consensus: how many beat it and missed it (a difference of half a cent or more), and the median
+   * first reaction after each (the owner and NDA-accepted reviewers only, like the reactions' consensus).
+   */
+  consensus?: {
+    reports: number;
+    beat: number;
+    missed: number;
+    afterBeat: { reports: number; median: number | null };
+    afterMiss: { reports: number; median: number | null };
+  } | null;
 }
 
 /** One company's earnings releases with their reactions, newest first. */

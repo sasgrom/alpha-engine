@@ -19,13 +19,13 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { getDb } from "../api/queries/connection";
-import { ALPHA_VANTAGE_URL, classifyAnswer, DAILY_LIMIT, pickTickers, SPACING_MS, symbolsFor, type Manifest } from "./lib/alpha-vantage-earnings";
+import { ALPHA_VANTAGE_EARNINGS_ROOT, ALPHA_VANTAGE_URL, classifyAnswer, DAILY_LIMIT, pickTickers, SPACING_MS, symbolsFor, type Manifest } from "./lib/alpha-vantage-earnings";
 import { writeJsonAtomic } from "./lib/json-file";
 import { startProgress } from "./lib/progress";
 import { russellOtherCompanies } from "./lib/schwab-price-series";
 
 const arg = (name: string) => { const index = process.argv.indexOf(name); return index > -1 ? process.argv[index + 1] : null; };
-const root = path.resolve(arg("--root") ?? "D:/research/alpha-engine/estimates/alphavantage/earnings");
+const root = path.resolve(arg("--root") ?? ALPHA_VANTAGE_EARNINGS_ROOT);
 const limit = Number(arg("--limit") ?? DAILY_LIMIT), dryRun = process.argv.includes("--dry-run");
 if (!Number.isInteger(limit) || limit < 1 || limit > DAILY_LIMIT) throw new Error(`--limit must be 1 to ${DAILY_LIMIT}`);
 const apiKey = process.env.ALPHAVANTAGE_API_KEY?.trim() ?? "";

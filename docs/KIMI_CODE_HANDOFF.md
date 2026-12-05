@@ -3474,3 +3474,32 @@ measures the filed statements hold on the guidance's own definition.
   record already was.
 - Tests: desk-company-guidance.test.ts, CompanyGuidance.test.tsx, GuidanceKinds.test.tsx. Devnotes (guidance),
   manuals EN/RU, STANDARD_GUIDANCE.md. Gates: check, 366 files / 2,183 tests, build, diff check. Web server restarted.
+
+## 427. Claude: each past report's consensus in the earnings history (2026-12-05)
+
+Earnings page note "Each past report's surprise against the consensus beside its reaction in the earnings history" —
+done.
+
+- `scripts/build-earnings-history.mts` reads on D: the EPS each release printed (figures standard f1, by the release's
+  accession: adjusted, else GAAP), the saved Yahoo look-ups (an answer every two months and the newest, each holds
+  the last four quarters) and the newest stored Alpha Vantage answer of each company (manifest by CIK), and pairs
+  them by the rule consensus_pair (`worker/lib/earnings-history.ts` consensusPair: a source whose own reported figure
+  is one the release printed, Yahoo first; else one source's own pair, Alpha Vantage first). A source's quarter goes
+  to the one release closest to its day. A missing archive stops the build (D: rule). New `--out` for trial builds.
+- Built 2026-12-05 13:08 UTC: consensus for 5,815 of 23,390 reactions (Yahoo 1,859, Alpha Vantage 3,956; 4,857 on a
+  figure the release printed, 958 a source's own pair). Across them: beat 4,556 (median first reaction +0.71%),
+  missed 1,018 (−1.53%), in line 241. Coverage grows with Alpha Vantage's 25 a day (248 of 502 S&P companies; the
+  other Russell companies after the S&P).
+- Gate: the consensus is presentation content; `earningsHistoryFor` (api/services/desk-company-files.ts) leaves it out
+  for a reader without the NDA (checked through the router: member 0 of 21 AMD reports, admin and an NDA reviewer 20).
+- The card: "EPS vs consensus" and "Surprise" columns (³ marks a source's own pair; the cell's title names the
+  source and the release's figure), an "Against the consensus" strip in the chart (filled = beat, open = missed,
+  dash = in line), and Beat the consensus / Reaction after a beat / after a miss.
+- Also corrected the earnings devnote on the companies without a history: 32 of the 1,202 desk companies, 25 foreign
+  issuers (20-F/40-F), Bank OZK (no SEC financial data), Array Digital Infrastructure (no usable panel prices, so not
+  in the Russell fundamentals) and five that file no Item 2.02 8-K (EchoStar, Urban Outfitters, Highwoods, Net Lease
+  Office Properties, Liberty Live).
+- Tests: earnings-history.test.ts, yahoo-consensus.test.ts, desk-company-files.test.ts, EarningsHistory.test.tsx,
+  DeskApp.member.test.tsx. Docs: devnotes, manuals EN/RU, COMPANY_OUTLOOK.md section 15, operations job
+  (requirements now mysql + driveD), OPERATIONS.md. Gates: check, 366 files / 2,189 tests, build, diff check. Web
+  server restarted.

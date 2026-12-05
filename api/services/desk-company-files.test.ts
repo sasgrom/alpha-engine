@@ -2,8 +2,8 @@ import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { DESK_COMPANY_SCHEMA_VERSION } from "@contracts/desk-company";
-import { latestWatchlistFilings, readDeskCompanyFile, readDeskScreen, readInsiderPerson, readLatestFilings, recentInsiderPurchases } from "./desk-company-files";
+import { DESK_COMPANY_SCHEMA_VERSION, type DeskCompanyEarningsHistory } from "@contracts/desk-company";
+import { earningsHistoryFor, latestWatchlistFilings, readDeskCompanyFile, readDeskScreen, readInsiderPerson, readLatestFilings, recentInsiderPurchases } from "./desk-company-files";
 
 const file = {
   filings: [
@@ -13,6 +13,24 @@ const file = {
     { cik: 1, ticker: "ONE", accession: "0000000001-26-000001", form: "10-K", filed: "2026-11-19", acceptedEt: "2026-11-19T17:00:00", earnings: false },
   ],
 };
+
+describe("the earnings history for one reader", () => {
+  it("leaves each report's analysts' consensus out for a reader without the agreement", () => {
+    const consensus = { reported: 1.85, consensus: 1.77, source: "yahoo" as const, basis: "adjusted" as const, releaseEps: null, otherConsensus: null };
+    const history: DeskCompanyEarningsHistory = {
+      schemaVersion: DESK_COMPANY_SCHEMA_VERSION, cik: 320193, ticker: "AAPL", builtAt: "2026-12-05T00:00:00.000Z",
+      summary: { reports: 1, since: "2026-11-05", medianAbs: 0.03, rose: 1, medianExcess: 0.02, afterRise: { reports: 0, median: null }, afterFall: { reports: 0, median: null }, consensus: { reports: 1, beat: 1, missed: 0, afterBeat: { reports: 1, median: 0.03 }, afterMiss: { reports: 0, median: null } } },
+      reactions: [{ accession: "a", date: "2026-11-05", session: "after" as const, timed: true, start: "2026-11-05", end: "2026-11-06", reaction: 0.03, market: 0.01, driftEnd: null, drift: null, driftMarket: null, driftSessions: null, driftComplete: false, season: "2026-09-30", consensus }],
+    };
+    expect(earningsHistoryFor(history, true)).toBe(history);
+    const member = earningsHistoryFor(history, false)!;
+    expect(member.summary.consensus).toBeNull();
+    expect(member.reactions[0].consensus).toBeNull();
+    expect(member.reactions[0].reaction).toBe(0.03);
+    expect(history.reactions[0].consensus).toBe(consensus);
+    expect(earningsHistoryFor(null, false)).toBeNull();
+  });
+});
 
 describe("the watchlist's filings feed", () => {
   it("keeps the followed companies, in the file's order, up to the limit", () => {

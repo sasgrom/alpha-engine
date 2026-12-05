@@ -664,6 +664,10 @@ cents (3%), in line with revenue landing 3% above the guided midpoint in both qu
 3. A report row says where its estimate came from (`estimateFrom`), and carries the other source's estimate where
    two passing sources are more than two cents apart.
 
+The desk's earnings history applies the same rule to every report since December 2021 (since 2026-12-05,
+`worker/lib/earnings-history.ts` consensusPair): the release's figure is the EPS the figures standard f1 read from
+that release, its adjusted EPS first, then its GAAP EPS, so a GAAP-only report is compared too.
+
 **What it changed at AMD** (file before and after, same day):
 
 | | Before | After |

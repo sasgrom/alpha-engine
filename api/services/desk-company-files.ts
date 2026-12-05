@@ -5,7 +5,7 @@
  */
 import { existsSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
-import { DESK_COMPANY_SCHEMA_VERSION, type DeskCompanyInsiders, type DeskInsiderPerson, type DeskLatestFilings, type DeskScreen, type DeskWatchInsiderBuy, WATCH_INSIDER_DAYS } from "@contracts/desk-company";
+import { DESK_COMPANY_SCHEMA_VERSION, type DeskCompanyEarningsHistory, type DeskCompanyInsiders, type DeskInsiderPerson, type DeskLatestFilings, type DeskScreen, type DeskWatchInsiderBuy, WATCH_INSIDER_DAYS } from "@contracts/desk-company";
 
 const MAX_CACHED = 60;
 const cache = new Map<string, { mtimeMs: number; size: number; value: unknown }>();
@@ -48,6 +48,16 @@ export function readDeskCompanyFile<T extends { schemaVersion: number }>(relativ
  * company and of a Russell company outside it. Companies and trades are joined (newest first, the trade caps of each
  * file kept), counts summed, the newer file's name leads. Null when neither folder has the person.
  */
+/**
+ * A company's earnings history for one reader: the reactions are stored closes and public filing times (every signed-in
+ * reader), the analysts' consensus of each report is presentation content like the snapshot's (the owner and
+ * NDA-accepted reviewers only).
+ */
+export function earningsHistoryFor(history: DeskCompanyEarningsHistory | null, presentation: boolean): DeskCompanyEarningsHistory | null {
+  if (!history || presentation) return history;
+  return { ...history, summary: { ...history.summary, consensus: null }, reactions: history.reactions.map((reaction) => ({ ...reaction, consensus: null })) };
+}
+
 export function readInsiderPerson(ownerCik: number, root: string = deskCompanyRoot(), russellRoot: string = deskCompanyRussellRoot()): DeskInsiderPerson | null {
   const relative = path.join("insiders", "persons", `${ownerCik}.json`);
   const files = [readDeskCompanyFile<DeskInsiderPerson>(relative, root), readDeskCompanyFile<DeskInsiderPerson>(relative, russellRoot)].filter((file): file is DeskInsiderPerson => file !== null);

@@ -356,12 +356,16 @@ const COMPANY_EARNINGS_MOVES = {
 
 /** AAPL's last three reports: a fall after the close in July and its move to the November report, then the running one. */
 const AAPL_REACTION = { accession: "0000320193-26-000099", date: "2026-11-05", session: "after", timed: true, start: "2026-11-05", end: "2026-11-06", reaction: 0.031, market: 0.004, driftEnd: "2026-11-10", drift: 0.012, driftMarket: 0.002, driftSessions: 2, driftComplete: false, season: "2026-09-30" };
+// the analysts' consensus of two reports: Yahoo's on the release's adjusted EPS, and Alpha Vantage's own pair (the release printed another figure)
 const COMPANY_EARNINGS_HISTORY = {
   schemaVersion: 2, cik: 320193, ticker: "AAPL", builtAt: "2026-11-11T02:00:00.000Z",
-  summary: { reports: 3, since: "2026-04-30", medianAbs: 0.031, rose: 2, medianExcess: 0.027, afterRise: { reports: 1, median: 0.15 }, afterFall: { reports: 1, median: 0.096 } },
+  summary: {
+    reports: 3, since: "2026-04-30", medianAbs: 0.031, rose: 2, medianExcess: 0.027, afterRise: { reports: 1, median: 0.15 }, afterFall: { reports: 1, median: 0.096 },
+    consensus: { reports: 2, beat: 1, missed: 1, afterBeat: { reports: 1, median: 0.031 }, afterMiss: { reports: 1, median: -0.0735 } },
+  },
   reactions: [
-    AAPL_REACTION,
-    { ...AAPL_REACTION, accession: "0000320193-26-000070", date: "2026-07-30", start: "2026-07-30", end: "2026-07-31", reaction: -0.0735, market: 0.0072, driftEnd: "2026-11-05", drift: 0.096, driftMarket: 0, driftSessions: 68, driftComplete: true, season: "2026-06-30" },
+    { ...AAPL_REACTION, consensus: { reported: 1.85, consensus: 1.7712, source: "yahoo", basis: "adjusted", releaseEps: null, otherConsensus: 1.74 } },
+    { ...AAPL_REACTION, accession: "0000320193-26-000070", date: "2026-07-30", start: "2026-07-30", end: "2026-07-31", reaction: -0.0735, market: 0.0072, driftEnd: "2026-11-05", drift: 0.096, driftMarket: 0, driftSessions: 68, driftComplete: true, season: "2026-06-30", consensus: { reported: 1.41, consensus: 1.44, source: "alpha_vantage", basis: null, releaseEps: 1.57, otherConsensus: null } },
     { ...AAPL_REACTION, accession: "0000320193-26-000040", date: "2026-04-30", session: null, timed: false, start: "2026-04-29", end: "2026-05-01", reaction: 0.0324, market: 0.0028, driftEnd: "2026-07-30", drift: 0.19, driftMarket: 0.04, driftSessions: 61, driftComplete: true, season: "2026-03-31" },
   ],
 };
@@ -579,7 +583,9 @@ function answer(procedure: string, role: string, input?: unknown): unknown {
       if (cik === 320193) return COMPANY_EARNINGS_MOVES;
       return cik === 1045810 ? { ...COMPANY_EARNINGS_MOVES, cik, ticker: "NVDA", summary: { reports: 0, above: 0, medianRatio: null }, moves: [], upcoming: EARNINGS_MOVES.upcoming[0] } : null;
     }
-    case "desk.companyEarningsHistory": return DESK_DATA.empty || DESK_DATA.noStatements || (input as { cik?: number })?.cik !== 320193 ? null : COMPANY_EARNINGS_HISTORY;
+    // the server leaves each report's consensus out for a member (api/services/desk-company-files.ts earningsHistoryFor)
+    case "desk.companyEarningsHistory": return DESK_DATA.empty || DESK_DATA.noStatements || (input as { cik?: number })?.cik !== 320193 ? null
+      : owner ? COMPANY_EARNINGS_HISTORY : { ...COMPANY_EARNINGS_HISTORY, summary: { ...COMPANY_EARNINGS_HISTORY.summary, consensus: null }, reactions: COMPANY_EARNINGS_HISTORY.reactions.map((reaction) => ({ ...reaction, consensus: null })) };
     case "desk.earningsSeasons": return DESK_DATA.empty ? null : EARNINGS_SEASONS;
     case "desk.companyOptionHistory": return DESK_DATA.empty || !owner || (input as { cik?: number })?.cik !== 320193 ? null : COMPANY_OPTION_HISTORY;
     case "desk.optionMarket": return DESK_DATA.empty || !owner ? null : OPTION_MARKET;

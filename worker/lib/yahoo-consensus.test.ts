@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readYahooConsensus, reportSession } from "./yahoo-consensus";
+import { readYahooConsensus, reportSession, yahooReportedQuarters } from "./yahoo-consensus";
 import { deskConsensus, nextReport } from "./desk-snapshot";
 
 // Unix seconds of a New York wall-clock time in December (EST, UTC-5)
@@ -28,6 +28,19 @@ function answer(over: { chart?: unknown[]; trend?: unknown[]; dates?: number[]; 
 }
 
 describe("Yahoo consensus reading", () => {
+  it("lists every past report an answer holds, by its New York day, and none in another currency", () => {
+    expect(yahooReportedQuarters(answer())).toEqual([
+      { date: "2025-11-04", quarterEnd: "2025-09-30", reported: 1.2, consensus: 1.17 },
+      { date: "2026-02-03", quarterEnd: "2025-12-31", reported: 1.53, consensus: 1.32 },
+      { date: "2026-05-05", quarterEnd: "2026-03-31", reported: 1.37, consensus: 1.29 },
+      { date: "2026-11-03", quarterEnd: "2026-09-30", reported: 2.09, consensus: 1.95 },
+    ]);
+    const euros = answer();
+    (euros.quoteSummary.result[0].earnings as Record<string, unknown>).financialCurrency = "EUR";
+    expect(yahooReportedQuarters(euros)).toEqual([]);
+    expect(yahooReportedQuarters({})).toEqual([]);
+  });
+
   it("places a report in its New York session", () => {
     expect(reportSession(et("2026-12-14", "06:55"))).toEqual({ date: "2026-12-14", session: "before" });
     expect(reportSession(et("2026-12-14", "09:30"))).toEqual({ date: "2026-12-14", session: "during" });
