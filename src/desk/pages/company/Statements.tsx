@@ -73,16 +73,38 @@ export function sumProvenance(sum: DeskStatementSum, kind: DeskStatementKind, re
 
 export interface ViewColumn { key: string; label: string; title: string }
 /** `value` is null for a filed figure that is out of scale: it is named, not shown. */
-export interface ViewCell { value: number | null; title: string; mark?: "restated" | "suspect" }
+export interface ViewCell { value: number | null; title: string; mark?: "restated" | "suspect" | "slip" }
 export interface ViewRow { code: string; label: string; kind: DeskStatementKind; cells: Array<ViewCell | null> }
 export interface StatementView { columns: ViewColumn[]; rows: ViewRow[]; emptyTitle: string; yearSteps: number }
 
-function quarterCell(cell: DeskStatementCell | null, kind: DeskStatementKind): ViewCell | null {
-  if (!cell) return null;
-  if (cell.suspect) {
-    return { value: null, mark: "suspect", title: `The filed figure, ${formatStatementValue(cell.value, kind)}, is out of scale against the company's other share figures: a units slip in the filing of ${fmtDate(cell.filed, "medium")}, or a figure derived from one. It is left out.` };
+const TIMES: Record<number, string> = { 2: "a hundred", 3: "a thousand", 6: "a million", 9: "a billion" };
+
+const SHARE_COUNTS = new Set(["sharesBasic", "shareswa", "shareswaDil"]);
+
+/** Why a figure is named and not shown, from what it is. */
+export function suspectReason(cell: DeskStatementCell, code: string, kind: DeskStatementKind): string {
+  const figure = formatStatementValue(cell.value, kind);
+  const filing = fmtDate(cell.filed, "medium");
+  if (SHARE_COUNTS.has(code) && [1, 10, 100, 1000].includes(cell.value)) {
+    return `A count of ${cell.value.toLocaleString("en-US")} share${cell.value === 1 ? "" : "s"} (filing of ${filing}): the company was then wholly owned by a parent, or a shell before a spin-off, merger or listing. It is left out.`;
   }
-  return { value: onTodaysBasis(cell.value, kind, cell.factor), title: `${filedAs(cell.value, kind, cell.factor)}${cellProvenance(cell, kind)}`, mark: cell.restated ? "restated" : undefined };
+  if (code === "netIncComStock") {
+    return `The filed figure, ${figure}, is a per-share figure filed as net income to common stockholders (filing of ${filing}), against a net income of a million dollars or more. It is left out.`;
+  }
+  return `The filed figure, ${figure}, is out of scale against the quarter's other share figures and net income, and no power of ten settles it: the figures of two companies in one filing (a shell or SPAC and the business it joined), a figure derived from such a figure, or a slip in the filing of ${filing}. It is left out.`;
+}
+
+function quarterCell(cell: DeskStatementCell | null, code: string, kind: DeskStatementKind): ViewCell | null {
+  if (!cell) return null;
+  if (cell.suspect) return { value: null, mark: "suspect", title: suspectReason(cell, code, kind) };
+  const slip = cell.slip
+    ? `Filed as ${formatStatementValue(cell.slip.asFiled, kind)}, ${TIMES[Math.abs(cell.slip.power)] ?? `10^${Math.abs(cell.slip.power)}`} times too ${cell.slip.power > 0 ? "small" : "large"}: a units slip that the quarter's own figures settle; shown corrected · `
+    : "";
+  return {
+    value: onTodaysBasis(cell.value, kind, cell.factor),
+    title: `${slip}${filedAs(cell.value, kind, cell.factor)}${cellProvenance(cell, kind)}`,
+    mark: cell.slip ? "slip" : cell.restated ? "restated" : undefined,
+  };
 }
 
 /** One statement as a table of periods: the quarters, the fiscal years, or the year ending at each quarter. */
@@ -95,7 +117,7 @@ export function statementView(data: DeskCompanyStatements, statement: DeskStatem
   if (period === "quarterly") {
     return {
       columns: data.quarters.map((quarter) => quarterColumn(quarter, "Quarter ended")), emptyTitle: "Not reported", yearSteps: 4,
-      rows: quarterly.map((row) => ({ code: row.code, label: row.label, kind: row.kind, cells: row.cells.map((cell) => quarterCell(cell, row.kind)) })),
+      rows: quarterly.map((row) => ({ code: row.code, label: row.label, kind: row.kind, cells: row.cells.map((cell) => quarterCell(cell, row.code, row.kind)) })),
     };
   }
   const annual = period === "annual";
@@ -112,7 +134,7 @@ export function statementView(data: DeskCompanyStatements, statement: DeskStatem
       code: row.code, label: row.label, kind: row.kind,
       cells: at.map((column, index) => {
         // an amount at a date (the balance sheet) is the period's last quarter-end figure
-        if (row.kind === "instant") return quarterCell(row.cells[column], row.kind);
+        if (row.kind === "instant") return quarterCell(row.cells[column], row.code, row.kind);
         const sum = sums.get(row.code)?.[index] ?? null;
         if (!sum) return null;
         return {
@@ -160,6 +182,7 @@ export function StatementsTable({ view, span, line, onLine }: { view: StatementV
                     <>
                       {formatStatementValue(cell.value, row.kind)}
                       {cell.mark === "restated" && <sup className="desk-muted" aria-label="later restated"> r</sup>}
+                      {cell.mark === "slip" && <sup className="desk-muted" aria-label="units slip corrected"> u</sup>}
                     </>
                   )}
                 </td>
@@ -225,7 +248,8 @@ export function CompanyStatements({ cik }: { cik: number }) {
           <p className="desk-muted" style={{ fontSize: 12, margin: "10px 0 0" }}>
             Hover a figure for its filing date and source. <sup>r</sup> marks a figure that a later filing changed; the first report is shown.
             {" "}Share counts and per-share figures are on today's share basis where a split came later; the hover gives the figure as filed.
-            {" "}n/a marks a filed share count or per-share figure that is out of scale (a units slip in the filing); it is left out of the yearly figures.
+            {" "}<sup>u</sup> marks a share count or per-share figure filed in the wrong unit (thousands, millions, a hundred times off) and corrected by the quarter's own figures.
+            {" "}n/a marks a figure out of scale that no power of ten settles (the shell before a merger, a parent's 1,000 shares, two companies in one filing); it is left out of the yearly figures.
           </p>
         </>
       )}

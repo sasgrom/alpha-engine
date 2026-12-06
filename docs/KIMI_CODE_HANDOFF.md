@@ -3994,3 +3994,55 @@ done.
   - Nuveen from January to November 2017.
 - Scratch work, not committed: the quote checker and the merge are in the session scratchpad.
 - Gates: `npm run check` clean, 371 files / 2,223 tests passed, build complete, `git diff --check` clean.
+
+## 445. Claude: share counts filed in the wrong units, and fewer misread EBITDA figures in guidance (2026-12-06)
+
+- **Statements, out-of-scale figures repaired** (`worker/lib/desk-company.ts`: `unitsSlip`, `rescaled`, the
+  builder's `repair`).
+  - A share count, an EPS figure or income to common that the scale check flags is shown corrected when exactly one
+    power of ten brings it into a range set by other figures.
+  - Count lines can move by 10^±3, 10^±6 or 10^±9. The ranges are: the line's later filed version, the quarter's
+    other count lines, net income over the filed EPS, and the line's settled neighbour quarters.
+  - Per-share lines can move by 10^±2, 10^±3 or 10^±6. The ranges are: the later version, and income over the
+    repaired weighted-average count.
+  - A repair that the check still flags is dropped. Round owner counts (1, 10, 100, 1000) are never moved.
+  - The cell carries `slip: { asFiled, power }`. The page marks it `u` and shows the filed figure on hover.
+  - Versions of a line that equal the first one, on the split basis of the first, are rescaled with it. This removed
+    BRO 2017's stale "restated 0.0068".
+- **Scale check, fewer false flags.**
+  - EPS is out of scale only if it is off against both income to common and net income (Everest).
+  - Income to common below 1,000 against net income of a million or more is junk. It is marked, along with any EPS
+    derived from it (Corteva's EPS filed as income to common, 17 quarters; Nutanix once).
+  - Diluted EPS no larger than a filed positive basic EPS is not flagged on its own (TeraWulf).
+- **Counts:**
+  - S&P: 24 to 12 marked; 10 repaired at three companies (BRO's fourth quarters of 2016 to 2018, COHR, BE).
+  - Russell: 143 to 73 marked; 67 repaired at 12 companies (IOVA, ASH, LOAR among them).
+  - Still marked: round parent or shell counts (28), the Corteva and Nutanix income lines, and SPAC/shell
+    combinations (Aurora, Open, SoFi, Vertiv, Linde 2018). Each has a reason on hover (`suspectReason` in
+    `Statements.tsx`).
+- **Guidance, EBITDA** (`EBITDA_YEAR_FLOOR` 0.15, `EBITDA_PART_BELOW` 0.5, `EBITDA_PART_WORDS`).
+  - The rule compares a fiscal year's guided EBITDA with operating income plus |D&A| over the last four own quarters
+    known at the release (spanning 350–380 days).
+  - The figure is left out when it is below 15% of that, or below half with increment, benefit, run-rate, savings
+    or quarter words within six words after the figure.
+  - 12 figures were left out: 9 S&P (WM ×4, IRM ×2, LYB ×2, NRG) and 3 Russell (GPK, RXO, ATR). Every one is a part of
+    the year.
+  - ENOV's 2022 figure is kept: its "benefit" belongs to the EPS clause.
+  - The lowest real yearly figures: Maravai 0.17, VISN 0.27. WM 2026 now shows 8.2B, with 3 figures left out.
+- **Guidance, period day** (`periodDay`).
+  - A fiscal year's row whose `periodText` names a day more than 10 days from its period end is a quarter column, and
+    is left out.
+  - 17 g3 figures of the desk's measures: SBAC Q2 2010, and ENTG's quarters of 2025 and 2026 (ENTG 2026-12-26
+    228M is gone).
+  - The kept row carries `periodText` when it names a day.
+- **Rebuilt** the S&P and Russell desk files and the snapshot. Server restarted (pid 15848, HTTP 200).
+- **Notes:** Statements and Guidance page notes, and both manuals' Company row. The "better" item now reads "fewer misread per-share figures among
+  the large changes".
+- **Tests:** Everest, Corteva, TeraWulf, unitsSlip cases, builder repair and round-count tests, EBITDA and period-day
+  tests, and `Statements.test.tsx` (slip view, suspect reasons). `CompanyStatements.test.tsx` was updated to the new
+  reason wording.
+- **Gates:** `npm run check` clean, 372 files / 2,234 tests passed, build complete, `git diff --check` clean.
+- **Next:** the 13F items.
+  - The listed-class share for companies with a large unlisted class (Nike, UPS, from FSDS per-class balance-sheet
+    counts).
+  - Qiagen's CUSIP chain, Enovis 2022, HEICO 2013–14.

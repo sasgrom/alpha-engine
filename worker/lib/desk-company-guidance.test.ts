@@ -74,6 +74,41 @@ describe("desk company guidance", () => {
     expect(capex.updates).toEqual([{ issued: "2026-02-11", low: 420e6, high: 480e6, mid: 450e6 }]);
   });
 
+  it("leaves out a year's EBITDA that is a part of it: far below the last four quarters, or below half and said to be an increment, a benefit or a quarter's", () => {
+    // operating income 20 million and D&A 5 million a quarter: 100 million over the four quarters reported by 2026-02-11
+    const withEbitda: StandardCompanyDoc = {
+      ...doc,
+      fields: {
+        ...doc.fields,
+        opinc: [0, 1, 2, 3].map((index): [number, Array<[string, number, number]>] => [index, [[doc.quarters[index].filed!, 20e6, 0]]]),
+        depamor: [0, 1, 2, 3].map((index): [number, Array<[string, number, number]>] => [index, [[doc.quarters[index].filed!, -5e6, 0]]]),
+      },
+    };
+    const ebitda = (mid: number, quote: string) => buildDeskCompanyGuidance({
+      doc: withEbitda, guidanceVersion: "g-test", standard: "v-test", builtAt: "2026-11-22T00:00:00Z",
+      rows: [row({ metric: "ebitda", periodKind: "FY", periodEnd: "2026-12-31", low: mid, high: mid, mid, quote })],
+    }).periods;
+    // a segment's EBITDA in a table, 12% of the year
+    expect(ebitda(12, "Sustainability Growth Operating EBITDA | $12")).toHaveLength(0);
+    // an increment, and a quarter's figure read as the year's
+    expect(ebitda(40, "the projects will contribute incremental run-rate adjusted EBITDA of about $40 million")).toHaveLength(0);
+    expect(ebitda(25, "RXO expects first-quarter 2026 adjusted EBITDA to be between $20 million and $30 million.")).toHaveLength(0);
+    // the year's own figure after a real fall stays, and so does a guided loss and a year a quarter's guidance implies
+    expect(ebitda(40, "Adjusted EBITDA is now expected to be in the range of $38 million to $42 million.")[0].updates).toHaveLength(1);
+    // a benefit the rest of the sentence speaks of is not the figure's
+    expect(ebitda(40, "The Company updated its 2026 adjusted EBITDA outlook to $38-42 million, and it updated its adjusted EPS guidance to $2.15-$2.35 to reflect currency pressures and the second quarter tax planning benefit.")[0].updates).toHaveLength(1);
+    expect(ebitda(-30, "we will aim to manage our 2026 Adjusted EBITDA losses to approximately $30 million")[0].updates).toHaveLength(1);
+    expect(ebitda(120, "Our fourth-quarter Adjusted EBITDA guidance implies full-year 2026 Adjusted EBITDA of $120 million")[0].updates).toHaveLength(1);
+  });
+
+  it("leaves out a year's statement whose period the release names as another day: a quarter's column of the table", () => {
+    const year = { periodKind: "FY", periodEnd: "2026-12-31", metric: "ebitda" };
+    // Entegris: "Adjusted EBITDA | $220 - $236 |" for the quarter ending June 27, 2026, read as the year's
+    expect(build([row({ ...year, low: 220, high: 236, mid: 228, periodText: "June 27, 2026" })]).periods).toHaveLength(0);
+    expect(build([row({ ...year, low: 900, high: 940, mid: 920, periodText: "December 31, 2026" })]).periods[0].updates).toHaveLength(1);
+    expect(build([row({ ...year, low: 900, high: 940, mid: 920, periodText: "fiscal 2026" })]).periods[0].updates).toHaveLength(1);
+  });
+
   it("takes the range from the statement the midpoint is from, not from the figure the release says it replaces", () => {
     const eps = { metric: "eps", basis: "non_gaap", unit: "usd_per_share", periodKind: "FY", periodEnd: "2026-12-31", high: null };
     // "at least $9.50" in the headline and in the outlook, "up from at least $9.00" beside it

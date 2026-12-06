@@ -88,7 +88,7 @@ describe("desk company statements", () => {
     const table = [...desk.host.querySelectorAll("table")].find(node => node.textContent?.includes("Revenue"))!;
     const shares = [...[...table.querySelectorAll("tbody tr")].find(row => row.textContent?.startsWith("Weighted"))!.querySelectorAll("td")];
     expect(shares.map(td => td.textContent)).toEqual(["n/a", "14.8B"]);
-    expect(shares[0].getAttribute("title")).toContain("The filed figure, 14.8K, is out of scale against the company's other share figures");
+    expect(shares[0].getAttribute("title")).toContain("The filed figure, 14.8K, is out of scale against the quarter's other share figures and net income, and no power of ten settles it");
     // a per-share figure filed before a later split is shown on today's share basis, and the hover gives it as filed
     const basic = [...[...table.querySelectorAll("tbody tr")].find(row => row.textContent?.startsWith("Earnings per basic share"))!.querySelectorAll("td")];
     expect(basic.map(td => td.textContent)).toEqual(["1.90", "1.86"]);

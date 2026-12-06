@@ -34,6 +34,13 @@ export interface DeskStatementCell {
    */
   suspect?: true;
   /**
+   * A units slip repaired: the filing gave `asFiled`, a share count in thousands or millions or a per-share figure a
+   * hundred or a thousand times off, and `value` is `asFiled` × 10^`power`, the figure the quarter's own figures (its
+   * other share counts, net income / earnings per share), the line's neighbouring quarters or a later filing of the
+   * same figure agree on. Only one power of ten may fit.
+   */
+  slip?: { asFiled: number; power: number };
+  /**
    * Share counts and per-share figures only, and only when a split came after the filing the figure is from: today's
    * share basis / that filing's. The page multiplies a share count by it and divides a per-share figure by it, so a
    * line reads on one basis; the hover gives the figure as filed.
@@ -200,6 +207,8 @@ export interface DeskGuidancePeriod {
   /**
    * Releases whose figure for a fiscal year's revenue was left out: below a third of the company's last four reported
    * quarters as known then (a quarter's figure read as the year's, a segment, a run-rate target). Since 2026-12-05.
+   * Since 2026-12-06 also a fiscal year's EBITDA that is a part of it: below 15% of the last four quarters' operating
+   * income plus D&A, or below half and stated as an increment, a benefit, savings, a run-rate or a quarter's EBITDA.
    */
   offScale?: number;
 }

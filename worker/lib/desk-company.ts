@@ -118,8 +118,8 @@ export function shareBasis(own: Array<{ filed: string | null }>, shares: Array<n
 
 // --- out-of-scale share counts and per-share figures ---------------------------------------------------------------------
 
-/** Lines checked for scale: share counts and earnings per share. */
-export const SCALE_CODES = ["sharesBasic", "shareswa", "shareswaDil", "eps", "epsDil"] as const;
+/** Lines checked for scale: share counts, earnings per share, and net income to common stockholders. */
+export const SCALE_CODES = ["sharesBasic", "shareswa", "shareswaDil", "eps", "epsDil", "netIncComStock"] as const;
 export type ScaleCode = (typeof SCALE_CODES)[number];
 
 /** One quarter's figures as its first report gave them; `basis` is that report's share basis. */
@@ -134,6 +134,8 @@ export interface ScaleQuarter {
   epsDilFiled: boolean;
   /** Net income to common stockholders (else net income). */
   income: number | null;
+  /** Net income, when the quarter has both lines: a per-share figure is then marked only when out of scale against each. */
+  netIncome?: number | null;
   basis: number | null;
 }
 
@@ -148,17 +150,29 @@ const median = (values: number[]) => { const s = [...values].sort((a, b) => a - 
  * quarter: the balance-sheet count, the weighted average, and net income / filed earnings per share. Two that agree
  * (within 3 times) give the quarter's count; a quarter without two takes the median of its nearest settled neighbours
  * (four each side, moved to its share basis). A share count 30 times or more off that count is marked, and so is an
- * earnings-per-share figure 30 times or more off net income / that count.
+ * earnings-per-share figure 30 times or more off net income / that count (off both net income lines when the quarter
+ * has both: Everest's net income to common of the fourth quarter of 2020 was $1.7 million against $63.6 million of net
+ * income, and its $1.59 a share was right).
+ *
+ * Net income to common stockholders below a thousand dollars while net income is a million or more is a per-share
+ * figure filed as income (Corteva gave its earnings per share under that tag in 2019-2023, Nutanix once in 2022); it
+ * is marked, with a per-share figure the standard derived from it. A diluted figure between minus and plus an
+ * in-scale, positive basic figure is no units slip: dilution can take a gain out (TeraWulf's third quarter of 2026,
+ * $1.42 basic and -$0.03 diluted).
  */
 export function scaleSuspects(quarters: ScaleQuarter[]): Array<Set<ScaleCode>> {
   const positive = (value: number | null): number | null => (value !== null && value > 0 ? value : null);
   const implied = (income: number | null, eps: number | null, filed: boolean): number | null =>
     filed && income !== null && eps !== null && Math.abs(eps) >= 0.05 && income / eps > 0 ? income / eps : null;
-  const agreed: Array<number | null> = quarters.map((quarter) => {
+  // net income to common that is a per-share figure filed as income
+  const commonOff = quarters.map((quarter) => quarter.income !== null && quarter.netIncome != null && Math.abs(quarter.income) < 1000 && Math.abs(quarter.netIncome) >= 1e6);
+  const incomes = quarters.map((quarter, k) => [commonOff[k] ? null : quarter.income, quarter.netIncome ?? null].filter((value): value is number => value !== null));
+  const agreed: Array<number | null> = quarters.map((quarter, k) => {
+    const income = incomes[k][0] ?? null;
     const basic = positive(quarter.sharesBasic);
     const weightedAll = [positive(quarter.shareswa), positive(quarter.shareswaDil)].filter((value): value is number => value !== null);
     const weighted = weightedAll.length === 2 ? (within(weightedAll[0], weightedAll[1], SCALE_AGREE) ? Math.sqrt(weightedAll[0] * weightedAll[1]) : null) : weightedAll[0] ?? null;
-    const impliedAll = [implied(quarter.income, quarter.eps, quarter.epsFiled), implied(quarter.income, quarter.epsDil, quarter.epsDilFiled)].filter((value): value is number => value !== null);
+    const impliedAll = [implied(income, quarter.eps, quarter.epsFiled), implied(income, quarter.epsDil, quarter.epsDilFiled)].filter((value): value is number => value !== null);
     const fromEps = impliedAll.length === 2 ? (within(impliedAll[0], impliedAll[1], SCALE_AGREE) ? Math.sqrt(impliedAll[0] * impliedAll[1]) : null) : impliedAll[0] ?? null;
     for (const [a, b] of [[weighted, fromEps], [basic, fromEps], [basic, weighted]]) {
       if (a !== null && b !== null && within(a, b, SCALE_AGREE)) return Math.sqrt(a * b);
@@ -188,19 +202,54 @@ export function scaleSuspects(quarters: ScaleQuarter[]): Array<Set<ScaleCode>> {
       if (value === null) continue;
       if (value <= 0 || (shares !== null && !within(value, shares, SCALE_OFF))) out.add(code);
     }
-    if (shares !== null && quarter.income !== null) {
-      const expected = Math.abs(quarter.income / shares);
+    if (shares !== null && incomes[k].length) {
       for (const code of ["eps", "epsDil"] as const) {
         const value = quarter[code];
         if (value === null) continue;
         const size = Math.abs(value);
-        // below ten cents either way the comparison is rounding noise; a filed zero counts from fifty cents
-        if (Math.max(size, expected) >= (size === 0 ? 0.5 : 0.1) && (size === 0 || expected === 0 || !within(size, expected, SCALE_OFF))) out.add(code);
+        const off = incomes[k].every((income) => {
+          const expected = Math.abs(income / shares);
+          // below ten cents either way the comparison is rounding noise; a filed zero counts from fifty cents
+          return Math.max(size, expected) >= (size === 0 ? 0.5 : 0.1) && (size === 0 || expected === 0 || !within(size, expected, SCALE_OFF));
+        });
+        if (off) out.add(code);
       }
     }
+    if (commonOff[k]) {
+      out.add("netIncComStock");
+      if (quarter.eps !== null && !quarter.epsFiled) out.add("eps");
+      if (quarter.epsDil !== null && !quarter.epsDilFiled) out.add("epsDil");
+    }
+    if (out.has("epsDil") && !out.has("eps") && quarter.epsDilFiled && quarter.eps !== null && quarter.eps > 0 && quarter.epsDil !== null && Math.abs(quarter.epsDil) <= quarter.eps) out.delete("epsDil");
     return out;
   });
 }
+
+/** The powers of ten a units slip takes: share counts given in thousands, millions or billions, or the reverse; per-share figures a hundred, a thousand or a million times off. */
+const COUNT_POWERS = [3, 6, 9, -3, -6, -9], PER_SHARE_POWERS = [2, 3, 6, -2, -3, -6];
+
+/** A range a figure is known to lie in: from its quarter's other figures, its neighbours on the same line, or a later filing of the same figure. */
+export interface ScaleRange { low: number; high: number }
+
+/**
+ * The power of ten that brings a figure marked out of scale into a range its quarter's own figures give, when exactly
+ * one power does; null otherwise. A count of 1, 10, 100 or 1,000 shares is never repaired: it is a real count, of a
+ * company wholly owned by a parent or of a shell before a spin-off, merger or listing (Viatris' 100 shares before the
+ * Upjohn spin-off, Smithfield's 1,000 under WH Group), and a round count matched to a round count proves nothing.
+ */
+export function unitsSlip(value: number, ranges: ScaleRange[], unit: "count" | "perShare"): number | null {
+  if (!Number.isFinite(value) || value === 0 || !ranges.length) return null;
+  if (unit === "count" && [1, 10, 100, 1000].includes(value)) return null;
+  const found = new Set<number>();
+  for (const power of unit === "count" ? COUNT_POWERS : PER_SHARE_POWERS) {
+    const moved = value * 10 ** power;
+    if (ranges.some((range) => moved >= range.low && moved <= range.high)) found.add(power);
+  }
+  return found.size === 1 ? [...found][0] : null;
+}
+
+/** A figure moved by a power of ten, without the binary dust of the multiplication. */
+export const rescaled = (value: number, power: number): number => Number((value * 10 ** power).toPrecision(12));
 
 // --- fiscal years and trailing years ------------------------------------------------------------------------------------
 
@@ -308,7 +357,21 @@ export function buildDeskCompanyStatements(params: {
   const chosen = own.slice(from);
   const position = new Map(chosen.map(({ index }, column) => [index, column]));
   const quarters: DeskStatementQuarter[] = chosen.map(({ q }) => ({ end: q.end, fy: q.fy ?? null, fq: q.fq ?? null, form: q.form ?? null, filed: q.filed ?? null }));
-  const versionsOf = (code: string) => new Map((doc.fields[code] ?? []).map(([quarterIndex, versions]) => [quarterIndex, versions]));
+  const rawVersionsOf = (code: string) => new Map((doc.fields[code] ?? []).map(([quarterIndex, versions]) => [quarterIndex, versions]));
+  // units slips repaired below: line -> quarter index -> power of ten. Every version that is the first report's figure
+  // (on its own share basis: a later filing gave the same slip after a split) is moved with it.
+  const slips = new Map<string, Map<number, number>>();
+  const versionsOf = (code: string) => {
+    const map = rawVersionsOf(code);
+    const unit = code === "eps" || code === "epsDil" ? "perShare" : "count";
+    for (const [index, power] of slips.get(code) ?? []) {
+      const list = map.get(index), first = filedVersions(list)[0];
+      if (!list || !first) continue;
+      const same = (version: StandardVersion) => version[1] === first[1] || Math.abs(onBasisOf(version[1], version[0], first[0], unit) / first[1] - 1) < 0.02;
+      map.set(index, list.map((version): StandardVersion => (same(version) ? [version[0], rescaled(version[1], power), version[2]] : version)));
+    }
+    return map;
+  };
 
   // The share basis of every own report, from the splits and the weighted share count each report itself gave.
   const weighted = [versionsOf("shareswaDil"), versionsOf("shareswa")];
@@ -336,15 +399,95 @@ export function buildDeskCompanyStatements(params: {
   const today = params.splits === null ? null : splits.reduce((product, split) => (split.ratio > 0 ? product * split.ratio : product), 1);
   const bases: ShareBases = { at: basisAt, today };
 
-  // Share counts and per-share figures out of scale, per own quarter (first reports).
-  const firstOf = (code: string) => { const map = versionsOf(code); return (index: number) => filedVersions(map.get(index))[0] ?? null; };
-  const firsts = { sharesBasic: firstOf("sharesBasic"), shareswa: firstOf("shareswa"), shareswaDil: firstOf("shareswaDil"), eps: firstOf("eps"), epsDil: firstOf("epsDil"), common: firstOf("netIncComStock"), net: firstOf("netinc") };
+  // Share counts and per-share figures out of scale, per own quarter (first reports). A units slip that the quarter's
+  // own figures, the line's neighbours or a later filing of the same figure settle is repaired, share counts first and
+  // per-share figures against the repaired counts; the rest are marked.
   const tagged = (version: StandardVersion | null) => version !== null && typeof version[2] === "number" && sourceLabel(doc.sources[version[2]]) !== "derived";
-  const suspects = scaleSuspects(own.map(({ index }, i) => ({
+  const firstsNow = () => {
+    const firstOf = (code: string) => { const map = versionsOf(code); return (index: number) => filedVersions(map.get(index))[0] ?? null; };
+    return { sharesBasic: firstOf("sharesBasic"), shareswa: firstOf("shareswa"), shareswaDil: firstOf("shareswaDil"), eps: firstOf("eps"), epsDil: firstOf("epsDil"), common: firstOf("netIncComStock"), net: firstOf("netinc") };
+  };
+  const scaleCheck = (firsts: ReturnType<typeof firstsNow>) => scaleSuspects(own.map(({ index }, i) => ({
     sharesBasic: firsts.sharesBasic(index)?.[1] ?? null, shareswa: firsts.shareswa(index)?.[1] ?? null, shareswaDil: firsts.shareswaDil(index)?.[1] ?? null,
     eps: firsts.eps(index)?.[1] ?? null, epsFiled: tagged(firsts.eps(index)), epsDil: firsts.epsDil(index)?.[1] ?? null, epsDilFiled: tagged(firsts.epsDil(index)),
-    income: (firsts.common(index) ?? firsts.net(index))?.[1] ?? null, basis: params.splits === null ? null : basis[i],
+    income: (firsts.common(index) ?? firsts.net(index))?.[1] ?? null, netIncome: firsts.common(index) ? firsts.net(index)?.[1] ?? null : null,
+    basis: params.splits === null ? null : basis[i],
   })));
+  const raw = firstsNow();
+  const marked = scaleCheck(raw);
+  // a figure filed on one day, on the share basis of a filing of another day (unmoved where a basis is not known)
+  const onBasisOf = (value: number, filed: string, of: string, unit: "count" | "perShare") => {
+    const a = basisAt(filed), b = basisAt(of);
+    return a === null || b === null || a === b ? value : unit === "count" ? (value * b) / a : (value * a) / b;
+  };
+  const around = (value: number, share: number): ScaleRange => ({ low: Math.min(value * (1 - share), value * (1 + share)), high: Math.max(value * (1 - share), value * (1 + share)) });
+  const latestOf = (code: string, index: number) => filedVersions(rawVersionsOf(code).get(index)).at(-1) ?? null;
+  const repair = (code: ScaleCode, unit: "count" | "perShare", ranges: (i: number, index: number, first: StandardVersion) => ScaleRange[]) => {
+    own.forEach(({ index }, i) => {
+      if (!marked[i].has(code)) return;
+      const first = raw[code as keyof typeof raw](index);
+      if (!first) return;
+      const power = unitsSlip(first[1], ranges(i, index, first), unit);
+      if (power === null) return;
+      if (!slips.has(code)) slips.set(code, new Map());
+      slips.get(code)!.set(index, power);
+    });
+  };
+  const COUNT_CODES = ["sharesBasic", "shareswa", "shareswaDil"] as const;
+  for (const code of COUNT_CODES) {
+    repair(code, "count", (i, index, first) => {
+      const ranges: ScaleRange[] = [];
+      const later = latestOf(code, index);
+      if (later && later[0] > first[0] && later[1] > 0) ranges.push(around(onBasisOf(later[1], later[0], first[0], "count"), 0.02));
+      // the quarter's other share counts
+      for (const other of COUNT_CODES) {
+        const version = other === code || marked[i].has(other) ? null : raw[other](index);
+        if (version && version[1] > 0) ranges.push(around(onBasisOf(version[1], version[0], first[0], "count"), 0.03));
+      }
+      // net income / filed earnings per share, within the rounding of a figure filed to the cent
+      for (const perShare of ["eps", "epsDil"] as const) {
+        const eps = marked[i].has(perShare) ? null : raw[perShare](index);
+        if (!eps || !tagged(eps) || Math.abs(eps[1]) < 0.05) continue;
+        for (const income of [marked[i].has("netIncComStock") ? null : raw.common(index), raw.net(index)]) {
+          if (!income || income[1] / eps[1] <= 0) continue;
+          const size = Math.abs(eps[1]);
+          ranges.push({ low: (Math.abs(income[1]) / (size + 0.005)) * 0.98, high: (Math.abs(income[1]) / (size - 0.005)) * 1.02 });
+        }
+      }
+      // the same line's nearest settled quarters before and after
+      for (const step of [-1, 1]) {
+        for (let j = i + step; j >= 0 && j < own.length; j += step) {
+          const version = raw[code](own[j].index);
+          if (!version) continue;
+          if (!marked[j].has(code) && version[1] > 0) ranges.push(around(onBasisOf(version[1], version[0], first[0], "count"), 0.03));
+          break;
+        }
+      }
+      return ranges;
+    });
+  }
+  const counted = firstsNow();
+  for (const [code, countCodes] of [["eps", ["shareswa"]], ["epsDil", ["shareswaDil", "shareswa"]]] as const) {
+    repair(code, "perShare", (i, index, first) => {
+      const ranges: ScaleRange[] = [];
+      const later = latestOf(code, index);
+      if (later && later[0] > first[0]) { const value = onBasisOf(later[1], later[0], first[0], "perShare"); ranges.push({ low: value - 0.005, high: value + 0.005 }); }
+      // net income / the quarter's share count (repaired), within a cent's rounding and three per cent of dilution
+      for (const countCode of countCodes) {
+        const shares = marked[i].has(countCode) && !slips.get(countCode)?.has(index) ? null : counted[countCode](index);
+        if (!shares || !(shares[1] > 0)) continue;
+        for (const income of [marked[i].has("netIncComStock") ? null : raw.common(index), raw.net(index)]) {
+          if (!income) continue;
+          const value = income[1] / onBasisOf(shares[1], shares[0], first[0], "count");
+          if (Math.abs(value) >= 0.05) ranges.push({ low: value - 0.005 - 0.03 * Math.abs(value), high: value + 0.005 + 0.03 * Math.abs(value) });
+        }
+      }
+      return ranges;
+    });
+  }
+  const suspects = scaleCheck(firstsNow());
+  // a repair that leaves the figure out of scale is no repair
+  own.forEach(({ index }, i) => { for (const [code, repairs] of slips) if (repairs.has(index) && suspects[i].has(code as ScaleCode)) repairs.delete(index); });
   const suspectAt = new Map(own.map(({ index }, i) => [index, suspects[i]]));
   const isSuspect = (code: string, index: number) => suspectAt.get(index)?.has(code as ScaleCode) ?? false;
 
@@ -372,6 +515,9 @@ export function buildDeskCompanyStatements(params: {
       if (column === undefined) continue;
       const value = cell(list, doc.sources, shareUnit(field), bases);
       if (value && isSuspect(field.code, quarterIndex)) value.suspect = true;
+      const power = slips.get(field.code)?.get(quarterIndex);
+      const asFiled = power === undefined ? null : filedVersions(rawVersionsOf(field.code).get(quarterIndex))[0];
+      if (value && power !== undefined && asFiled) value.slip = { asFiled: asFiled[1], power };
       cells[column] = value;
     }
     if (cells.every((value) => value === null)) continue;
@@ -420,6 +566,16 @@ export interface GuidanceStatementRow {
   scope?: string | null;
   /** g3: the readers that found the statement ("haiku", "local"). */
   readers?: string[] | null;
+  /** The release's words for the period, kept by the build when they name one day ("June 27, 2026"). */
+  periodText?: string | null;
+}
+
+const MONTHS = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
+/** A period the release names as one day ("June 27, 2026"), as an ISO date; null for any other words. */
+export function periodDay(text: string | null | undefined): string | null {
+  const match = /^([A-Za-z]+)\s+(\d{1,2}),\s+(\d{4})$/.exec((text ?? "").trim());
+  const month = match ? MONTHS.indexOf(match[1].toLowerCase()) + 1 : 0;
+  return match && month ? `${match[3]}-${String(month).padStart(2, "0")}-${match[2].padStart(2, "0")}` : null;
 }
 
 const GUIDANCE_SCALE: Record<string, number> = { usd_millions: 1e6, usd_billions: 1e9, usd_per_share: 1, percent: 0.01 };
@@ -450,6 +606,28 @@ const OTHER_MEANING_POINTS = 0.1;
  * year before (Moderna, the second quarter of 2023).
  */
 export const REVENUE_YEAR_FLOOR = 1 / 3;
+/**
+ * A fiscal year's guided EBITDA against the company's EBITDA over its last four reported quarters as known at the
+ * release (operating income + depreciation and amortization, first reports). Below 15% it is a part of the year's
+ * EBITDA (Waste Management's Sustainability Growth segment, $620 million against $6.1 billion); below half, a
+ * statement whose figure is called an increment, a benefit, savings, a run-rate or a quarter's EBITDA is one too (Iron
+ * Mountain's Project Summit benefits, NRG's incremental run-rate, RXO's first quarter). On 6 December 2026 the lowest
+ * real yearly figures were Maravai's 2023 (0.17 of the year before) and VISN's 2026 (0.27); quarterly figures
+ * read as the year's in a table without words (Entegris, 0.35 to 0.46) are not told apart from such a fall.
+ */
+export const EBITDA_YEAR_FLOOR = 0.15, EBITDA_PART_BELOW = 0.5;
+export const EBITDA_PART_WORDS = /\b(incremental|run[- ]rate|benefits?|improvements?|contribut\w*|synerg\w*|savings|uplift|accreti\w*)\b|\b(first|second|third|fourth)[- ]quarter\b(\s+\S+){0,2}?\s+(adjusted\s+)?(operating\s+)?EBITDA\b/i;
+/**
+ * The words of a statement up to six words after its first dollar figure: what the figure is said to be, not what the
+ * rest of the sentence adds ("... adjusted EBITDA outlook to $235-255 million, and ... adjusted EPS guidance ... to
+ * reflect ... the second quarter tax planning benefit", Enovis 2022).
+ */
+export function figureWords(quote: string): string {
+  const figure = /\$\s?\(?[\d.,]+(?:\s?(?:-|–|to)\s?\$?[\d.,]+)?\)?(?:\s*(?:million|billion|thousand|[MB])\b)?/i.exec(quote);
+  if (!figure) return quote;
+  const end = figure.index + figure[0].length;
+  return `${quote.slice(0, end)} ${quote.slice(end).split(/\s+/).filter(Boolean).slice(0, 6).join(" ")}`;
+}
 /** Spending guided as a negative amount (a cash-flow table's parentheses) is the same spending: its sign is dropped. */
 const SPENDING = new Set<DeskGuidanceMetric>(["capex", "operating_expenses"]);
 
@@ -582,6 +760,18 @@ export function buildDeskCompanyGuidance(params: {
     const sum = four.reduce((total, item) => total + item.first!.value, 0);
     return days > 350 && days < 380 && sum > 0 ? sum : null;
   };
+  // the company's EBITDA over its last four reported quarters as known on a day: operating income + D&A, each quarter as first reported
+  const reportedEbitda = own.map(({ q, index }) => {
+    const income = firstReported(doc, "opinc", index), amortization = firstReported(doc, "depamor", index);
+    return { q, filed: q.filed ?? null, value: income && amortization ? income.value + Math.abs(amortization.value) : null };
+  }).filter((item) => item.filed !== null);
+  const yearOfEbitda = (day: string): number | null => {
+    const four = reportedEbitda.filter((item) => item.filed! < day).slice(-4);
+    if (four.length < 4 || four.some((item) => item.value === null)) return null;
+    const days = daysApart(four[0].q.start ?? four[0].q.end, four[3].q.end);
+    const sum = four.reduce((total, item) => total + item.value!, 0);
+    return days > 350 && days < 380 && sum > 0 ? sum : null;
+  };
   const groups = new Map<string, { metric: DeskGuidanceMetric; basis: DeskGuidancePeriod["basis"]; kind: "Q" | "FY"; periodEnd: string; byRelease: Map<string, GuidanceStatementRow[]> }>();
   for (const statement of params.rows) {
     if (!isGuidanceRow(statement) || !statement.periodEnd || !statement.availableFrom || !(statement.unit in GUIDANCE_SCALE)) continue;
@@ -595,6 +785,11 @@ export function buildDeskCompanyGuidance(params: {
     if (!GUIDANCE_UNITS[measure.unit].has(row.unit) || !Number.isFinite(row.mid) || (row.mid === 0 && metric !== "revenue_growth")) continue;
     const periodEnd = quarterAt(statement.periodEnd)?.q.end ?? statement.periodEnd;
     if (periodEnd < cutoff) continue;
+    // A year's statement whose period the release names as a day other than the year's end is a quarter's figure from
+    // a table's other column, or a figure at that day (SBAC's second quarter of 2010, Entegris' quarters of 2025 and
+    // 2026: 17 such figures of the desk's measures in g3 on 6 December 2026).
+    const day = periodKind === "FY" ? periodDay(statement.periodText) : null;
+    if (day && daysApart(day, statement.periodEnd) > 10) continue;
     // The basis matters for earnings per share, margins, income, expenses and the tax rate (GAAP against adjusted) and
     // for growth (reported against organic). For revenue, EBITDA, cash flows and capital spending the label is noise:
     // the same series comes out as GAAP, adjusted or unlabelled from one release to the next, so each is one series.
@@ -618,6 +813,13 @@ export function buildDeskCompanyGuidance(params: {
       if (group.metric === "revenue" && group.kind === "FY") {
         const year = yearOfRevenue(release.slice(0, 10));
         if (year !== null && mid < year * REVENUE_YEAR_FLOOR) {
+          offScale++;
+          continue;
+        }
+      }
+      if (group.metric === "ebitda" && group.kind === "FY" && mid > 0) {
+        const year = yearOfEbitda(release.slice(0, 10));
+        if (year !== null && (mid < year * EBITDA_YEAR_FLOOR || (mid < year * EBITDA_PART_BELOW && rows.some((row) => EBITDA_PART_WORDS.test(figureWords(row.quote ?? "")))))) {
           offScale++;
           continue;
         }

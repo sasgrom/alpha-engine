@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildDeskCompanyStatements, scaleSuspects, shareBasis, sumFourQuarters, type ScaleQuarter, type StandardCompanyDoc, type StandardField, type StandardVersion } from "./desk-company";
+import { buildDeskCompanyStatements, scaleSuspects, shareBasis, sumFourQuarters, unitsSlip, type ScaleQuarter, type StandardCompanyDoc, type StandardField, type StandardVersion } from "./desk-company";
 
 const fields: StandardField[] = [
   { code: "revenue", statement: "income", kind: "flow", meaning: "Revenue" },
@@ -115,6 +115,49 @@ describe("share counts and per-share figures out of scale", () => {
     const after: ScaleQuarter = { ...good, sharesBasic: null, shareswa: 400e6, shareswaDil: 404e6, eps: null, epsFiled: false, epsDil: null, epsDilFiled: false, basis: 4 };
     expect(scaleSuspects([good, good, after])[2].size).toBe(0);
   });
+
+  it("marks a per-share figure only when it is out of scale against both net income lines", () => {
+    // Everest, fourth quarter of 2020: net income to common $1.7 million, net income $63.6 million, $1.59 a share on 39.5 million shares
+    const everest: ScaleQuarter = { sharesBasic: 39.6e6, shareswa: 39.5e6, shareswaDil: 39.6e6, eps: 1.59, epsFiled: true, epsDil: 1.59, epsDilFiled: true, income: 1.674e6, netIncome: 63.6e6, basis: 1 };
+    expect(scaleSuspects([everest])[0].size).toBe(0);
+    // with net income to common alone, the same figures are marked
+    expect([...scaleSuspects([{ ...everest, netIncome: null }])[0]].sort()).toEqual(["eps", "epsDil"]);
+  });
+
+  it("marks net income to common that is a per-share figure, with the per-share figure derived from it", () => {
+    // Corteva gave its earnings per share under the income tag: -0.81 against $608 million of net loss
+    const corteva: ScaleQuarter = { ...good, income: -0.81, netIncome: -608e6, eps: -0.81, epsDil: -4e-11, epsDilFiled: false };
+    expect([...scaleSuspects([corteva])[0]].sort()).toEqual(["epsDil", "netIncComStock"]);
+  });
+
+  it("leaves a diluted figure that dilution took a gain out of", () => {
+    // TeraWulf, third quarter of 2026: $1.42 basic, -$0.03 diluted
+    const terawulf: ScaleQuarter = { sharesBasic: 505e6, shareswa: 500e6, shareswaDil: 520e6, eps: 1.42, epsFiled: true, epsDil: -0.03, epsDilFiled: true, income: 709.9e6, basis: 1 };
+    expect(scaleSuspects([terawulf])[0].size).toBe(0);
+    // a diluted figure a thousand times the basic one stays marked
+    expect([...scaleSuspects([{ ...terawulf, epsDil: 1420 }])[0]]).toEqual(["epsDil"]);
+  });
+});
+
+describe("units slips the quarter's own figures settle", () => {
+  it("finds the one power of ten that brings a figure into range", () => {
+    // Iovance's weighted shares of 2019 in thousands, against net income / earnings per share
+    expect(unitsSlip(126_273, [{ low: 125.9e6, high: 128.4e6 }], "count")).toBe(3);
+    // Ashland's in millions
+    expect(unitsSlip(46, [{ low: 45.5e6, high: 47.8e6 }], "count")).toBe(6);
+    // Brown & Brown's fourth-quarter earnings per share a hundred times too small, Coherent's a thousand times too large
+    expect(unitsSlip(0.0041, [{ low: 0.39, high: 0.43 }], "perShare")).toBe(2);
+    expect(unitsSlip(70, [{ low: 0.058, high: 0.072 }], "perShare")).toBe(-3);
+  });
+
+  it("repairs nothing that no power, or more than one, settles, and never a round count of a wholly owned company", () => {
+    expect(unitsSlip(12_345, [{ low: 9.7e6, high: 10.3e6 }], "count")).toBeNull();
+    expect(unitsSlip(-0.92, [{ low: -0.012, high: 0.003 }], "perShare")).toBeNull();
+    expect(unitsSlip(5, [{ low: 4.9e3, high: 5.1e3 }, { low: 4.9e6, high: 5.1e6 }], "count")).toBeNull();
+    // Paramount Skydance's shell: 1,000 shares on the balance sheet, a billion weighted in the same filing
+    expect(unitsSlip(1000, [{ low: 0.97e9, high: 1.03e9 }], "count")).toBeNull();
+    expect(unitsSlip(100, [{ low: 0.97e5, high: 1.03e5 }], "count")).toBeNull();
+  });
 });
 
 describe("fiscal years and trailing years of the company statements", () => {
@@ -182,14 +225,38 @@ describe("fiscal years and trailing years of the company statements", () => {
     expect(row(unknown.annual.income, "revenue").cells[1]).toEqual({ value: 620 });
   });
 
-  it("marks an out-of-scale quarter and keeps it out of the year", () => {
-    const doc = company({ shareswaDil: each([10e6, 10e6, 10e6, 10e6, 10e6, 10_000, 10e6, 10e6], 3) });
+  it("marks an out-of-scale quarter that no power of ten settles and keeps it out of the year", () => {
+    const doc = company({ shareswaDil: each([10e6, 10e6, 10e6, 10e6, 10e6, 12_345, 10e6, 10e6], 3) });
     const out = build(doc);
     const quarterly = row(out.statements.income, "shareswaDil").cells as Array<{ suspect?: true } | null>;
     expect(quarterly.map((cell) => cell?.suspect ?? false)).toEqual([false, false, false, false, false, true, false, false]);
     expect(row(out.annual.income, "shareswaDil").cells).toEqual([{ value: 10e6 }, null]);
     // the year's earnings per share fall back to the quarters' own filed figures
     expect(row(out.annual.income, "epsDil").cells[1]).toEqual({ value: 6.2 });
+  });
+
+  it("repairs a share count in thousands and a per-share figure a thousand times off, and the year counts them", () => {
+    const doc = company({
+      shareswaDil: each([10e6, 10e6, 10e6, 10e6, 10e6, 10_000, 10e6, 10e6], 3),
+      // the slip repeated in a later filing is the same figure, moved with it
+      epsDil: each([1, 1.1, 1.2, 1.3, 1.4, 1.5, 1600, 1.7], 2).map(([index, versions]): [number, StandardVersion[]] => [index, index === 6 ? [...versions, ["2026-11-01", 1600, 2]] : versions]),
+    });
+    const out = build(doc);
+    const shares = row(out.statements.income, "shareswaDil").cells as Array<{ value: number; suspect?: true; slip?: unknown } | null>;
+    expect(shares[5]).toMatchObject({ value: 10e6, slip: { asFiled: 10_000, power: 3 } });
+    expect(shares[5]?.suspect).toBeUndefined();
+    const eps = row(out.statements.income, "epsDil").cells as Array<{ value: number; slip?: unknown } | null>;
+    expect(eps[6]).toMatchObject({ value: 1.6, slip: { asFiled: 1600, power: -3 } });
+    expect(eps[6]).not.toHaveProperty("restated");
+    expect(row(out.annual.income, "shareswaDil").cells).toEqual([{ value: 10e6 }, { value: 10e6 }]);
+    expect(row(out.annual.income, "epsDil").cells[1]).toMatchObject({ value: 6.2 });
+  });
+
+  it("keeps a round count of a wholly owned company marked", () => {
+    const doc = company({ shareswaDil: each([10e6, 10e6, 10e6, 10e6, 10e6, 1000, 10e6, 10e6], 3) });
+    const shares = row(build(doc).statements.income, "shareswaDil").cells as Array<{ value: number; suspect?: true; slip?: unknown } | null>;
+    expect(shares[5]).toMatchObject({ value: 1000, suspect: true });
+    expect(shares[5]?.slip).toBeUndefined();
   });
 
   it("gives no year across a gap in the quarters", () => {

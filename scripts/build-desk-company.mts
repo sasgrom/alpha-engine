@@ -64,7 +64,7 @@ import path from "node:path";
 import { createInterface } from "node:readline";
 import { DESK_COMPANY_SCHEMA_VERSION, DESK_GUIDANCE_METRICS, type DeskCompanyFilings, type DeskCompanyGuidance, type DeskCompanyIndex, type DeskCompanyInsiders, type DeskScreen, type DeskScreenCompany } from "../contracts/desk-company";
 import {
-  buildDeskCompanyActions, buildDeskCompanyFilings, checkedYahooActions, buildDeskLatestFilings, calendarRowsFromCache, buildDeskCompanyGuidance, buildDeskCompanyHolders, buildDeskCompanyInsiders, buildDeskCompanyStatements, buildDeskGuidanceMarket, buildDeskInsiderMarket, buildDeskInsiderPersons, buildDeskScreenCompany, fiscalYearEpsFromFacts, isGuidanceRow, mergeAdjustedActuals,
+  buildDeskCompanyActions, buildDeskCompanyFilings, periodDay, checkedYahooActions, buildDeskLatestFilings, calendarRowsFromCache, buildDeskCompanyGuidance, buildDeskCompanyHolders, buildDeskCompanyInsiders, buildDeskCompanyStatements, buildDeskGuidanceMarket, buildDeskInsiderMarket, buildDeskInsiderPersons, buildDeskScreenCompany, fiscalYearEpsFromFacts, isGuidanceRow, mergeAdjustedActuals,
   type AdjustedEpsActual, type CachedFilingEntry, type CalendarFilingRow, type GuidanceStatementRow, type InsiderFilingDoc, type StandardCompanyDoc, type StandardField, type StandardPriceRow, type ThirteenFCompanyQuarter, type ThirteenFDenominatorExclusion, type YahooChartActions,
 } from "../worker/lib/desk-company";
 import { writeJsonAtomic } from "../worker/lib/json-file";
@@ -139,6 +139,7 @@ for await (const line of createInterface({ input: createReadStream(guidanceFile,
     cik: row.cik, availableFrom: row.availableFrom, acceptedEt: row.acceptedEt, metric: row.metric, basis: row.basis, periodKind: row.periodKind, periodEnd: row.periodEnd,
     timing: row.timing, duplicateOf: row.duplicateOf, flags: row.flags, low: row.low, high: row.high, mid: row.mid, unit: row.unit, quote: row.quote ?? null, accessionNo: row.accessionNo ?? null,
     ...(row.readers ? { readers: row.readers } : {}),
+    ...(periodDay(row.periodText) ? { periodText: row.periodText } : {}),
   };
   guidanceRows.set(row.cik, [...(guidanceRows.get(row.cik) ?? []), kept]);
 }
@@ -345,7 +346,7 @@ const hash = createHash("sha256");
 const stable = (value: { builtAt: string }) => { const { builtAt: _builtAt, ...rest } = value; return JSON.stringify(rest); };
 const companies: DeskCompanyIndex["companies"] = [];
 const filedLists: DeskCompanyFilings[] = [];
-let bytes = 0, withGuidance = 0, withActions = 0, withHolders = 0, withFilings = 0, outOfScale = 0, pricesAsOf: string | null = null;
+let bytes = 0, withGuidance = 0, withActions = 0, withHolders = 0, withFilings = 0, outOfScale = 0, slipsRepaired = 0, pricesAsOf: string | null = null;
 const insiderInputs: Array<{ cik: number; ticker: string; filings: InsiderFilingDoc[]; at: number }> = [];
 const screen: DeskScreenCompany[] = [];
 const guided: Array<{ guidance: DeskCompanyGuidance }> = [];
@@ -395,7 +396,10 @@ for (const name of files) {
     if (pricesAsOf === null || actions.pricesAsOf > pricesAsOf) pricesAsOf = actions.pricesAsOf;
   }
   const rows = statements.statements.income.length + statements.statements.balance.length + statements.statements.cashflow.length;
-  for (const row of [...statements.statements.income, ...statements.statements.balance]) outOfScale += row.cells.filter((cell) => cell?.suspect).length;
+  for (const row of [...statements.statements.income, ...statements.statements.balance]) {
+    outOfScale += row.cells.filter((cell) => cell?.suspect).length;
+    slipsRepaired += row.cells.filter((cell) => cell?.slip).length;
+  }
   companies.push({ cik: doc.cik, ticker: doc.ticker, quarters: statements.quarters.length, lastQuarter: statements.quarters.at(-1)?.end ?? null, rows, guidancePeriods: guidance.periods.length, actions: actions !== null, holders: holders !== null, insiderTrades: 0, filings: filed?.filings.length ?? 0 });
   if (dryRun) continue;
   writeJsonAtomic(path.join(out, "statements", `${doc.cik}.json`), statements);
@@ -457,4 +461,4 @@ const summary: DeskCompanyIndex = {
 };
 if (!dryRun) writeJsonAtomic(path.join(out, "index.json"), summary, true);
 const empty = companies.filter((company) => company.quarters === 0).length;
-console.log(`[desk-company] ${dryRun ? "dry run · " : ""}${companies.length} companies${relabelled ? ` (${relabelled} named by their listed ticker for the standard's CIK label)` : ""} · statements from ${standard} (${quarters} quarters, ${empty} without own quarters, ${outOfScale} share or per-share figures marked out of scale) · guidance ${guidanceBuild.guidanceVersion} for ${withGuidance} (adjusted earnings ${adjustedVersion ?? "not read"} for ${adjustedActuals.size} companies, ${haikuVersion} for ${haikuActuals.size}; yearly EPS from companyfacts for ${withYearEps}) · splits and dividends for ${withActions} (prices to ${pricesAsOf}${withYahooActions ? `; ${withYahooActions} from Yahoo's actions ${path.basename(yahooActionsDir!)}, splits since 2010 against filed share counts: ${yahooSplitChecks.agrees} agree, ${yahooSplitChecks.contradicted} contradicted (made distributions), ${yahooSplitChecks.differs} moved otherwise${yahooSplitsNamed.length ? ` (${yahooSplitsNamed.join("; ")})` : ""}, ${yahooSplitChecks.unchecked} unchecked` : ""}) · holders ${holdersBuild.buildVersion} for ${withHolders} (${holdersPeriods.size} quarters to ${holdersPeriod}${holdersPeriodsLeftOut.length ? `; left out for too few reports: ${holdersPeriodsLeftOut.join(", ")}` : ""}) · insiders ${insidersFinal?.buildVersion ?? "not read"} for ${withInsiders} (filings to ${insidersAsOf}; ${personFiles} person records) · filings for ${withFilings} (calendar to ${calendarAsOf}, with ${filingsFromCache} later ones from the nightly cache to ${filingsAsOf}) · ${(bytes / 1_048_576).toFixed(1)} MB · hash ${summary.contentHash.slice(0, 12)} · ${out}`);
+console.log(`[desk-company] ${dryRun ? "dry run · " : ""}${companies.length} companies${relabelled ? ` (${relabelled} named by their listed ticker for the standard's CIK label)` : ""} · statements from ${standard} (${quarters} quarters, ${empty} without own quarters, ${outOfScale} figures marked out of scale, ${slipsRepaired} units slips repaired) · guidance ${guidanceBuild.guidanceVersion} for ${withGuidance} (adjusted earnings ${adjustedVersion ?? "not read"} for ${adjustedActuals.size} companies, ${haikuVersion} for ${haikuActuals.size}; yearly EPS from companyfacts for ${withYearEps}) · splits and dividends for ${withActions} (prices to ${pricesAsOf}${withYahooActions ? `; ${withYahooActions} from Yahoo's actions ${path.basename(yahooActionsDir!)}, splits since 2010 against filed share counts: ${yahooSplitChecks.agrees} agree, ${yahooSplitChecks.contradicted} contradicted (made distributions), ${yahooSplitChecks.differs} moved otherwise${yahooSplitsNamed.length ? ` (${yahooSplitsNamed.join("; ")})` : ""}, ${yahooSplitChecks.unchecked} unchecked` : ""}) · holders ${holdersBuild.buildVersion} for ${withHolders} (${holdersPeriods.size} quarters to ${holdersPeriod}${holdersPeriodsLeftOut.length ? `; left out for too few reports: ${holdersPeriodsLeftOut.join(", ")}` : ""}) · insiders ${insidersFinal?.buildVersion ?? "not read"} for ${withInsiders} (filings to ${insidersAsOf}; ${personFiles} person records) · filings for ${withFilings} (calendar to ${calendarAsOf}, with ${filingsFromCache} later ones from the nightly cache to ${filingsAsOf}) · ${(bytes / 1_048_576).toFixed(1)} MB · hash ${summary.contentHash.slice(0, 12)} · ${out}`);
