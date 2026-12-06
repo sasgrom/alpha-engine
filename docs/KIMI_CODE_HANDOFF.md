@@ -3767,3 +3767,41 @@ done.
   Raymond James Financial; T. Rowe's two entities), rebuild books, flows and k16.11. k16.11 should also read the S&P
   share counts from fundamentals v3.3 (the desk's; k16.10 still reads v3.1, whose AAPL 2014-03 count of 861,745 was
   filed in thousands and is excluded as under a million shares: one of the 193 small-denominator exclusions).
+
+## 438. Claude: the 52 large 13F filers, twelve successor links, k16.11 on the desk (2026-12-06)
+
+- Fetch of the 52 untracked filers that held $50bn+ at two year-ends or the latest, since 2013-03-31
+  (`fetch/20261205T232822Z`, 23:28–01:03Z): 52/52 filers, 2,189 filings, 2,150 new tables, 37 without an XML table,
+  6 SEC 502 errors retried, 0 failing. Cache now 416 filers.
+- Double-count check (scratchpad scripts, all cached filers): where a filer names another as an other included
+  manager and the other also files, at most 0.05% of the named filer's lines repeat in the naming filer's table (292
+  checks). Co-filing is not double counting.
+- `FUND_FAMILIES` (`worker/lib/fund-flows.ts`, rule in its comment, test): twelve links checked on cover pages (the
+  successor names the predecessor, or the predecessor named the successor; totals add up): T. Rowe Price 80255←1897612;
+  Nuveen 1871926←1521019, 887793, 939222; Raymond James 720005←1084208, 1462284; UBS Group 1610520←1114446; Pictet
+  1993888←1291274, 1361570; Amundi 1330387←1102598; Russell Investments 1692234←721204; Bank of America 70858←1418660;
+  Janus Henderson 1274173←812295; Morgan Stanley 895421←932859, 1076598; JANA 1998597←1159159; DME 1489933←1079114.
+  Not linked (no cover page names them): OppenheimerFunds→Invesco 2019-06 and Putnam→Franklin 2024-03 (the flows
+  block both acquirers' quarters as reporting changes), Schwab Investment Advisory (empty from 2024-06).
+- Books rebuilt (code `c17beb39d6df`): 20,075 filings of 416 filers, 55 quarters, manifest `7fc5f317…b1b974a56`;
+  2026-09: 370 funds, 227,419 positions, 1,191 companies. Flows rebuilt (code `df67c16fe29c`): 53 flow quarters,
+  385 funds, 1,191 companies.
+- Lab: `00778a8` (S&P share counts from the published standard v3.3, 484/500 with counts) and `6fcb2da` (price gate
+  weighs a filed price over 3× the close at its close value, as the books lower it; coverage at filed weights recorded).
+  The first k16.11 (`std-k16.11-attempt1`, kept) failed the price gate at 97.956%: Amundi Pioneer's original 2019-09
+  report filed dollar rows inside a report in thousands ($4.8tn; restated in full 2020-02).
+- 13F standard k16.11 (`fund-books/std-k16.11`, lab `6fcb2da`, 02:39Z): all gates pass; 9,270,894 positions, 106,698
+  company quarters; 98.441% priced value within 2% (97.956% at filed weights; 2,142 rows over 3× the close, $6.26tn
+  filed); 0 latest-quarter differences; 426 above-100% rows (216 in k16.10, same denominators, more funds); 3,781
+  excluded denominators (121 under a million shares, 3,660 stale); 4 unresolved dates. Median share held 56.6%
+  (2013-06) → 77.7% (2026-09) (k16.10: 49.6% → 73.5%); AAPL 2014-03 now 49.5%. T. Rowe Price and Nuveen filed June
+  2019 one day late: deadline-row median −2.6 / +3.0 points (plus_10 rows hold both). STANDARD_13F section 13.
+- Coverage of all 13F value (SEC data sets): 75.7% 2013-09, 79.7% 2016-12, 82.2% 2020-12, 85.3% 2025-09, 86.1%
+  2026-06 (k16.10: 67.2% … 81.3%); no untracked filer at $50bn+.
+- Desk: `scripts/build-desk-company.mts` holders default → std-k16.11; S&P files (holders 499/500, 54 quarters) and
+  Russell files (holders 670/712, 584 with a share of the stock) rebuilt; AAPL and WING holders cards checked on screen.
+- Docs: STANDARD_13F section 13, manuals (EN/RU) and LLM_CONTEXT 13F rows, Flows and Company page notes.
+- Gates: `npm run check` clean, 370 files / 2,210 tests passed, build complete, `git diff --check` clean.
+- Next: 16 S&P companies have no share count in fundamentals v3.3 (META, ABNB, DASH, LEN, TSN, RDDT, TKO, CVNA, XYZ,
+  EL, RL, ERIE, UHS, MKC, HRL, STZ) and so no share of the stock; the standard holds their weighted-average basic
+  shares. The hall's leaders table lacks T. Rowe Price, Amundi and Janus Henderson.

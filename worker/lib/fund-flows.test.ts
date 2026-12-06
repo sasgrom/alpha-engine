@@ -6,6 +6,7 @@ import {
   bookReturn,
   bookShape,
   commonRatio,
+  FUND_FAMILIES,
   familyBooks,
   familyHoldings,
   familyOf,
@@ -31,6 +32,17 @@ describe("one manager across a change of reporting entity", () => {
   const entry = (fund: number, book: number, signed: string) => ({
     fund, manager: `filer ${fund}`, filings: [`a${fund}`], filed: 1, signed, book, covered: book / 2, positions: 1, securities: 10,
     optionsCovered: { puts: 1, calls: 2 }, options: { puts: 3, calls: 4 }, principal: 0, thousands: false, totalsAgree: true,
+  });
+
+  it("reads a book that moved into another filer's report as that filer's", () => {
+    // T. Rowe Price's 2022 split, Nuveen's TIAA filers, Raymond James's two dealers, UBS's holding company, Pictet's two
+    // earlier filers, Amundi's US filer, Morgan Stanley's Parametric and Eaton Vance; a fund outside every family is its own
+    expect([1897612, 887793, 939222, 1521019, 1084208, 1462284, 1114446, 1291274, 1361570, 1102598, 932859, 1076598, 315066].map(familyOf))
+      .toEqual([80255, 1871926, 1871926, 1871926, 720005, 720005, 1610520, 1993888, 1993888, 1330387, 895421, 895421, 315066]);
+    // no filer belongs to two families, and no family head is another family's member
+    const members = Object.values(FUND_FAMILIES).flat();
+    expect(new Set(members).size).toBe(members.length);
+    for (const head of Object.keys(FUND_FAMILIES)) expect(members).not.toContain(Number(head));
   });
 
   it("reads BlackRock's earlier filer and Vanguard's 2026 entities as one fund each", () => {

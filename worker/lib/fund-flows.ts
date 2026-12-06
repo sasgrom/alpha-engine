@@ -34,10 +34,53 @@ export interface PositionFlow {
  * combination report for 39 managers ($1.82tn) and the six stopped. The Vanguard Group (102909) reported for itself
  * and the affiliates its cover pages name as other included managers to the fourth quarter of 2025; since 2026 seven
  * Vanguard entities file for themselves.
+ *
+ * The rule for the others (checked on the filers' cover pages, 2026-12-06): a filer's book moves into another filer's
+ * report from the quarter after its last one, the cover pages say so (the successor names it as an other included
+ * manager, or it named the successor), and the book totals add up. Acquired managers that kept filing until their
+ * owner's report took them in count too: the family is the book, whoever owned it. Each member files distinct
+ * positions; no member's lines repeat in another's table.
+ * - T. Rowe Price Associates (80255) and, since the third quarter of 2022, T. Rowe Price Investment Management
+ *   (1897612), which reports for part of the old book ($791bn in 2022-06; $610bn + $125bn in 2022-09).
+ * - Nuveen, LLC (1871926) since 2025: Nuveen Asset Management (1521019) to 2024 ($354bn), which since the second
+ *   quarter of 2019 includes TIAA-CREF Investment Management (887793, $141bn) and Teachers Advisors (939222, $82bn).
+ * - Raymond James Financial (720005) since the fourth quarter of 2024: Raymond James & Associates (1084208, $164bn)
+ *   and Raymond James Financial Services Advisors (1462284, $75bn) to the third ($269bn together after).
+ * - UBS Group AG (1610520), the holding company since the fourth quarter of 2014, files UBS AG's (1114446) report
+ *   with the same three included managers ($136bn, then $143bn).
+ * - Pictet Asset Management Holding (1993888) since the third quarter of 2023: Pictet Asset Management Ltd (1291274)
+ *   to the second quarter of 2021, then Pictet Asset Management SA (1361570), each including the one before.
+ * - Amundi (1330387) since the second quarter of 2021: Amundi Asset Management US, formerly Pioneer (1102598), to the
+ *   first ($131bn, then $144bn).
+ * - Russell Investments Group (1692234) since the fourth quarter of 2016: Frank Russell Co (721204) to the first
+ *   (76 of the 94 included sub-advisers the same; neither filed for the two quarters between).
+ * - Bank of America (70858) since the third quarter of 2015 includes Managed Account Advisors (1418660; $308bn +
+ *   $121bn in 2015-06, $402bn after).
+ * - Janus Henderson (1274173, Henderson Group to the first quarter of 2017) includes Janus Capital Management
+ *   (812295) since the second ($14bn + $122bn, then $146bn).
+ * - Morgan Stanley (895421) includes Parametric (932859) since the second quarter of 2022 and Eaton Vance (1076598)
+ *   since the fourth.
+ * - JANA Partners Management (1998597) and DME Capital Management (1489933, Greenlight's) took over the reports of
+ *   JANA Partners (1159159) in 2023 and Greenlight Capital (1079114) in 2024.
+ * Not linked: OppenheimerFunds (728889, to 2019-03) and Putnam (1421578, to 2023-12), whose acquirers' cover pages do
+ * not name them; Charles Schwab Investment Advisory (1501902), empty from 2024-06 with no cover page naming where its
+ * $73bn went; Credit Suisse (824468, to 2024-03).
  */
 export const FUND_FAMILIES: Readonly<Record<number, readonly number[]>> = {
   2012383: [1364742, 1086364, 1006249, 1003283, 913414, 1305227, 1085635],
   102909: [2100119, 2100121, 933478, 1811242, 1680208, 947529, 1550100],
+  80255: [1897612],
+  1871926: [1521019, 887793, 939222],
+  720005: [1084208, 1462284],
+  1610520: [1114446],
+  1993888: [1291274, 1361570],
+  1330387: [1102598],
+  1692234: [721204],
+  70858: [1418660],
+  1274173: [812295],
+  895421: [932859, 1076598],
+  1998597: [1159159],
+  1489933: [1079114],
 };
 const FAMILY_OF = new Map(Object.entries(FUND_FAMILIES).flatMap(([family, members]) => [[Number(family), Number(family)] as const, ...members.map((member) => [member, Number(family)] as const)]));
 

@@ -685,3 +685,107 @@ them, or that stopped filing, is absent in early years.
 - Multi-class share counts. A company that stopped tagging a total count has no share of the stock after 400 days.
 - The S&P 500 share counts still come from fundamentals v3.1. v3.3, which the desk reads, puts counts filed in
   thousands back on their scale; Apple's 2014-03 count of 861,745 is one of the 193 small-denominator exclusions.
+
+## 13. k16.11: the 52 large filers and their successor links (2026-12-06)
+
+**Why.** k16.10's tracked filers held 67% of all 13F value in 2013 and 81% in 2026 (section 12), so part of the rise
+in the share held was the list. T. Rowe Price, Amundi and Janus Henderson were not tracked at all. The S&P 500 share
+counts still came from fundamentals v3.1.
+
+**Inputs.**
+- The 52 untracked filers that held $50bn or more at two year-ends or at the latest were fetched since 2013-03-31
+  (`scripts/fetch-13f-cache.mts --ciks …`, run `fetch/20261205T232822Z`): 52 of 52 filers, 2,189 filings, 2,150 new
+  tables, 2 already cached, 37 without an XML table. Six SEC server errors (HTTP 502) were retried; none failed.
+- **Double counting.** A filer that names another as an other included manager reports the holdings they share; the
+  other files the rest. Over 292 checks (every pair where one filer names another that also filed, at the first and the
+  last common quarter), at most 0.05% of the named filer's lines repeat in the naming filer's table (same CUSIP and share
+  count). Adding the filers does not count a holding twice.
+- **Successor links.** The main repository's `FUND_FAMILIES` reads a filer's book as another's when the book moves into
+  the other's report from the next quarter, a cover page says so (the successor names the predecessor as an other
+  included manager, or the predecessor named the successor) and the totals add up. An acquired manager that kept filing
+  until its owner's report took it in counts too: the family is the book. Twelve were added, each checked on the cover
+  pages:
+  - T. Rowe Price Associates (80255) and T. Rowe Price Investment Management (1897612), which reports part of the old
+    book since 2022-09 ($791bn in 2022-06; $610bn + $125bn in 2022-09);
+  - Nuveen, LLC (1871926) since 2025-03, Nuveen Asset Management (1521019) before, which includes TIAA-CREF Investment
+    Management (887793) and Teachers Advisors (939222) since 2019-06;
+  - Raymond James Financial (720005) since 2024-12: Raymond James & Associates (1084208, $164bn) and Raymond James
+    Financial Services Advisors (1462284, $75bn) before ($269bn after);
+  - UBS Group (1610520) since 2014-12, UBS AG (1114446) before (the same three included managers, $136bn then $143bn);
+  - Pictet Asset Management Holding (1993888) since 2023-09: Pictet Asset Management Ltd (1291274) to 2021-06, then
+    Pictet Asset Management SA (1361570), each including the one before;
+  - Amundi (1330387) since 2021-06, Amundi Asset Management US, formerly Pioneer (1102598), before;
+  - Russell Investments Group (1692234) since 2016-12, Frank Russell Co (721204) to 2016-03 (76 of the 94 included
+    sub-advisers the same; neither filed for the two quarters between);
+  - Bank of America (70858), which includes Managed Account Advisors (1418660) since 2015-09 ($308bn + $121bn, then $402bn);
+  - Janus Henderson (1274173), which includes Janus Capital Management (812295) since 2017-06 ($14bn + $122bn, then $146bn);
+  - Morgan Stanley (895421), which includes Parametric (932859) since 2022-06 and Eaton Vance (1076598) since 2022-12;
+  - JANA Partners Management (1998597) after JANA Partners (1159159) in 2023, and DME Capital Management (1489933)
+    after Greenlight Capital (1079114) in 2024.
+  - Not linked, because no cover page names them: OppenheimerFunds (728889) into Invesco in 2019-06 and Putnam
+    (1421578) into Franklin in 2024-03. The desk flows mark both acquirers' quarters as reporting changes. Charles
+    Schwab Investment Advisory (1501902) is empty from 2024-06, and no cover page says where its $73bn went.
+- **Fund books**, code `c17beb39d6df` unchanged: 20,075 filings of 416 filers in 55 quarters, 17,919 fund-quarters;
+  1,195 of 1,204 companies matched. `manifest.json` SHA256 `7fc5f317b71701fcc56ae4e3bce3a6f5f095ea50629a635428201f5b1b974a56`.
+  September (`quarters/2026-09-30.json`, `9e46d28570a5238f8f452be073fd97a92b196647c46f0212620650b409879053`) has 370
+  funds and 227,419 positions in 1,191 companies.
+- **Desk flows** (code `df67c16fe29c`): 53 flow quarters, 2013-09-30 to 2026-09-30, 385 funds, 1,191 companies.
+- **S&P 500 share counts** come from the published standard fundamentals (`fundamentals/standard/current.json`, v3.3,
+  folder `v3.3-20261205T113739Z`, index SHA256 `889ba6f9b39353d11f966f38e10129c97215e5f923d30d394d05e7ad6aa801df`), the
+  counts the desk reads. 484 of 500 companies have one. `--sp-fundamentals-v31` keeps the database's v3.1.
+- Other inputs as k16.10: standard prices `p1.20261129`, the Russell standard fundamentals and Yahoo's actions.
+
+**Code** (lab):
+- `00778a8`: the S&P 500 share counts from the standard's pointer; `build.json` `inputs.fundamentalsBuild` records the
+  pointer, folder, rules, fingerprint, index hash and the number of companies with counts.
+- `6fcb2da`: the price-level gate weighs a position whose filed price is more than three times the close at its value at
+  the close (`gateWeight`), as the books lower such a value. Amundi Pioneer's original September 2019 report filed
+  dollar rows inside a report in thousands (restated in full in February 2020); at filed weights those rows alone weigh
+  $4.8tn. The gate also records the coverage at filed weights.
+
+**Build.** `std-k16.11` (lab `6fcb2da`, generated 2026-12-06T02:39:34Z):
+- 20,075 filings, 9,270,894 positions and 106,698 company quarters (53,629 deadline rows); 1,170 companies over 55
+  quarters; no EDGAR requests.
+- `build.json` SHA256 `2b19ef6e809dd3845fa056d9ae28544bb0c8377e817579e4c320cf2b2e9bb0e4`, `gates.json`
+  `d544de35eddd41e802e0d54810d55c3c78dd9b18537b702755902b1b91b084e1`, `company-quarters.jsonl`
+  `6f3ee349707888d2ad9754619dd4eb345f9c109d489511a5f5eb93821abe8336`.
+- In the latest quarter, 1,026 of 1,169 companies have a share of the stock.
+- The first attempt, `std-k16.11-attempt1` (lab `00778a8`, kept, not used), failed the price gate at 97.956%. Its
+  company quarters are byte-identical to the build's.
+
+**Gates (k16.11)**, all passed:
+- Cover totals agree with the manifest; ten random raw re-reads have zero mismatches.
+- Price levels: 98.441% of priced value is within 2% at gate weights; 97.956% at filed weights. 2,142 positions are
+  priced more than three times the close: $6.26tn filed, $0.16tn at the close.
+- Unpriced value is 9.73% of all position value: the 670 companies without a standard as-traded series.
+- Full-book corrections: zero differences across 1,168 companies at the latest quarter; the 1,168 point-in-time
+  differences are the twelve funds whose September reports came after `knownAt` (2026-11-17).
+- Ownership: 426 above-100% rows with reasons. 3,781 denominators are excluded: 121 counts below one million shares and
+  3,660 counts more than 400 days old.
+- Dates: the same four residual gaps as k16.10. Absent fund periods: 1,300, of which 1,110 are late filings.
+
+**What changed against k16.10.**
+- The median company's share held is 56.6% at 2013-06 and 77.7% at 2026-09 (k16.10: 49.6% and 73.5%). At 2013-09 it is
+  58.8% (51.2%). The rise over the thirteen years is 21.1 points instead of 23.9.
+- 29 company quarters gained a share of the stock and none lost one. Apple's 2014-03 is 49.5%: v3.3 puts its count,
+  filed in thousands, back on its scale. 72 fewer counts fall below one million shares.
+- Above-100% rows rose from 216 to 426 with the same denominators: more funds hold more of the same small and mid-sized
+  companies (Wingstop 2017-06: T. Rowe Price 3.4 million and Waddell & Reed 1.2 million of 29 million shares).
+- T. Rowe Price ($576bn) and Nuveen ($215bn) filed their June 2019 reports one day late. The median company's share held
+  in the deadline rows falls 2.6 points in 2019-06 and rises 3.0 in 2019-09; the plus_10 rows hold both reports. State
+  Street's late 2022-09 report still moves the deadline rows (−4.7 and +5.8 points).
+
+**Coverage, measured** as in section 12, with the 416 cached filers: 75.7% of all 13F value at 2013-09, 79.7% at
+2016-12, 82.2% at 2020-12, 85.3% at 2025-09 and 86.1% at 2026-06 (`fund-books/sec-13f-datasets/coverage-416-20261206.log`).
+No untracked filer held $50bn or more at two year-ends or at the latest.
+
+**Not loaded.** The research tables keep k16.5. The desk's S&P and Russell company files read k16.11 by default since
+2026-12-06 (`--holders`): 499 S&P companies and 670 Russell companies have holders, 584 of the Russell companies a share
+of the stock.
+
+**Not done:**
+- 16 S&P companies have no share count in fundamentals v3.3 (META, ABNB, DASH, LEN, TSN, RDDT, TKO, CVNA, XYZ, EL, RL,
+  ERIE, UHS, MKC, HRL, STZ), so no share of the stock. The standard has their weighted-average basic shares but no
+  total count.
+- Multi-class share counts: a company that stopped tagging a total count has no share of the stock after 400 days.
+- The hall's leaders table has no entry for T. Rowe Price, Amundi or Janus Henderson.
