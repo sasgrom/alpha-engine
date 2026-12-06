@@ -54,9 +54,16 @@ describe("operations registry", () => {
     expect(nextCronRun(job.cron!, new Date(2026, 10, 14, 3, 0))).toEqual(new Date(2026, 10, 15, 2, 0));
   });
 
+  it("gives the fund books and their flows a larger Node heap, passed through tsx", () => {
+    const books = OPERATION_JOBS.find((job) => job.id === "fund-books")!;
+    expect(books.args).toEqual(["tsx", "--max-old-space-size=12288", "scripts/build-fund-books.mts"]);
+    expect(books.command).toBe("npx tsx --max-old-space-size=12288 scripts/build-fund-books.mts");
+  });
+
   it("points every executable job at a real script", () => {
     for (const job of OPERATION_JOBS) {
-      if (job.executable === "npx") expect(existsSync(path.join(OPERATIONS_ROOT, job.args[1])), job.id).toBe(true);
+      // Node's own flags (a larger heap) come before the script
+      if (job.executable === "npx") expect(existsSync(path.join(OPERATIONS_ROOT, job.args.slice(1).find((arg) => !arg.startsWith("--"))!)), job.id).toBe(true);
       if (job.executable === "npm") expect(job.args).toEqual(["run", "build"]);
     }
   });

@@ -153,6 +153,9 @@ describe("which securities are the company's stock", () => {
     expect(cleanLevel(39.9)).toBe(40);
     expect(cleanLevel(2.2501)).toBe(2.25);
     expect(cleanLevel(0.1251)).toBe(0.125);
+    // an old CUSIP retired at a reverse split: 1-for-40 and 1-for-12
+    expect(cleanLevel(1.69 / 67.6)).toBeCloseTo(1 / 40, 12);
+    expect(cleanLevel(0.0834)).toBeCloseTo(1 / 12, 12);
     // an exchange-traded fund, a blank-cheque company at $10 and another company's stock are none of these
     expect(cleanLevel(0.4032)).toBeNull();
     expect(cleanLevel(0.2819)).toBeNull();

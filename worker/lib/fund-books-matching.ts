@@ -157,3 +157,91 @@ export function findSuccessors(
   }
   return { matches, ambiguous };
 }
+
+// --- another listed class of the same issuer ----------------------------------------------------------------------------------
+
+/** A title of class that names a company's shares (class A, series N, common, ordinary shares). */
+const SHARE_TITLE = /\bCL\b|\bCLASS\b|\bSER\b|\bSERIES\b|\bCOM\b|COMMON|\bSHS\b|\bSHARES?\b|\bORD\b|\bSTOCK\b/;
+/** Titles that name something else: notes, preferred shares, warrants, rights, units, depositary receipts, convertibles. */
+const NOT_SHARE_TITLE = /NOTE|DEB|BOND|CONV|CNV|\bCON\b|%|PFD|\bPF\b|PREF|PERP|\bWT|WARR|\*W|W EXP|RIGHT|\bRTS?\b|UNIT|ADR|ADS|SPON|\bDEP|\bNT\b|\bSR\b|\bCV\b|\bCALL\b|\bPUT\b/;
+
+export function isShareClassTitle(title: string): boolean {
+  const upper = title.toUpperCase();
+  return SHARE_TITLE.test(upper) && !NOT_SHARE_TITLE.test(upper);
+}
+
+/** A CUSIP whose issue number (places 7 and 8) is two digits: an equity issue (notes and bonds carry letters there). */
+export function equityIssueNumber(cusip: string): boolean {
+  return /^\d\d$/.test(cusip.slice(6, 8));
+}
+
+/** The title of class and the issuer's name each wanted CUSIP is filed under in one information table (the first row that names it). */
+export function filedTitles(xml: string, wanted: ReadonlySet<string>): Map<string, { title: string; issuer: string }> {
+  const titles = new Map<string, { title: string; issuer: string }>();
+  for (const entry of xml.split(/<(?:[\w-]+:)?infoTable\b[^>]*>/i).slice(1)) {
+    const cusip = /<(?:[\w-]+:)?cusip>\s*([^<\s]+)\s*</i.exec(entry)?.[1]?.toUpperCase().padStart(9, "0");
+    if (!cusip || !wanted.has(cusip) || titles.has(cusip)) continue;
+    const title = /<(?:[\w-]+:)?titleOfClass>\s*([^<]*?)\s*</i.exec(entry)?.[1];
+    const issuer = /<(?:[\w-]+:)?nameOfIssuer>\s*([^<]*?)\s*</i.exec(entry)?.[1] ?? "";
+    if (title) titles.set(cusip, { title: title.replace(/&amp;/g, "&"), issuer: issuer.replace(/&amp;/g, "&") });
+  }
+  return titles;
+}
+
+/** Words of a company name that do not tell companies apart: legal forms, a state of incorporation, "new". */
+const NAME_NOISE = new Set(["THE", "INC", "INCORPORATED", "CORP", "CORPORATION", "CO", "COMPANY", "LTD", "LIMITED", "PLC", "NV", "SA", "AG", "SE", "LLC", "LP", "DEL", "DE", "NEW", "COM", "CL"]);
+function nameWords(name: string): string[] {
+  return name.toUpperCase().replace(/\/[A-Z]{2,3}\//g, " ").replace(/&/g, " AND ").replace(/[^A-Z0-9 ]+/g, " ").split(/\s+/).filter((word) => word && !NAME_NOISE.has(word));
+}
+/** A filer's abbreviation of a word: the same first letter and its letters in order (HLDGS of HOLDINGS, PETE of PETROLEUM). */
+function abbreviates(short: string, long: string): boolean {
+  if (short === long) return true;
+  if (short.length >= long.length || short[0] !== long[0]) return false;
+  let at = 0;
+  for (const letter of long) if (letter === short[at]) at++;
+  return at === short.length;
+}
+
+/**
+ * Whether the issuer's name a 13F filer gives a security is one of a company's former names, as the SEC lists them
+ * (Centennial Resource Development for Permian Resources, JDS Uniphase for Viavi): the first two distinguishing words
+ * agree, a filer's abbreviation counting ("CENTENNIAL RESOURCE DEV"). A one-word name has to agree in its word.
+ */
+export function issuerFormerName(filed: string, formerNames: readonly string[]): boolean {
+  const words = nameWords(filed);
+  if (!words.length) return false;
+  return formerNames.some((name) => {
+    const other = nameWords(name);
+    if (!other.length || (words.length === 1) !== (other.length === 1)) return false;
+    for (let index = 0; index < Math.min(2, words.length, other.length); index++) {
+      const [a, b] = [words[index], other[index]];
+      if (!(a.length <= b.length ? abbreviates(a, b) : abbreviates(b, a))) return false;
+    }
+    return true;
+  });
+}
+
+/**
+ * Whether a security's filed prices behave as another listed class of the company's main security: in every tested
+ * quarter (both priced) but at most one the price is between half and twice the main's, and from one tested quarter to
+ * the next it moves with the main within 10% in at least 85% of the steps. A tracking stock of another group of the
+ * same issuer moves on its own and fails; a class at a varying voting premium or discount (HEICO's class A at 0.72 to
+ * 0.93 of its common) passes. The one quarter outside the band is an event: Under Armour's class A stood at twice its
+ * new class C at 2016-03, when each class A share still carried the class C share distributed in April. At least four
+ * tested quarters and three steps.
+ */
+export function listedClassRecord(prices: (number | null)[], main: (number | null)[], minimumQuarters = 4): { periods: number; pairs: number; together: number; lowest: number; highest: number } | null {
+  const tested: number[] = [];
+  for (let period = 0; period < prices.length; period++) if (prices[period] && main[period]) tested.push(period);
+  if (tested.length < minimumQuarters) return null;
+  const ratios = tested.map((period) => prices[period]! / main[period]!);
+  const lowest = Math.min(...ratios), highest = Math.max(...ratios);
+  if (ratios.filter((ratio) => ratio < 0.5 || ratio > 2).length > 1) return null;
+  let pairs = 0, together = 0;
+  for (let index = 1; index < ratios.length; index++) {
+    pairs++;
+    if (Math.abs(ratios[index] / ratios[index - 1] - 1) <= 0.1) together++;
+  }
+  if (pairs < 3 || together / pairs < 0.85) return null;
+  return { periods: tested.length, pairs, together, lowest, highest };
+}

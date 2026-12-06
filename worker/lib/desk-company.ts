@@ -1084,7 +1084,11 @@ export function holdersShareNote(row: ThirteenFCompanyQuarter, exclusion: Thirte
   const weighted = row.sharesOutstandingSource?.startsWith(WEIGHTED_AVERAGE_SOURCE_PREFIX) ?? false;
   const of = weighted ? `the weighted-average basic shares of the quarter to ${row.sharesOutstandingQuarterEnd}` : "the count filed";
   if (row.percentOfSharesOutstanding !== null && !row.percentAbove100) {
-    return weighted ? `Of the weighted-average basic shares of the quarter to ${row.sharesOutstandingQuarterEnd}, all classes: the company files no usable total share count on its report covers (one count per class, or none recent).` : null;
+    if (!weighted) return null;
+    // k16.13: a valid cover count of one class gives way when the funds' books count the company's other listed class
+    return exclusion?.coverState === "valid"
+      ? `Of the weighted-average basic shares of the quarter to ${row.sharesOutstandingQuarterEnd}, all classes: the count on the company's report covers is of one class, and the funds' books count its other listed class too.`
+      : `Of the weighted-average basic shares of the quarter to ${row.sharesOutstandingQuarterEnd}, all classes: the company files no usable total share count on its report covers (one count per class, or none recent).`;
   }
   if (row.percentOfSharesOutstanding !== null) {
     const percent = Math.round(row.percentOfSharesOutstanding).toLocaleString("en-US");

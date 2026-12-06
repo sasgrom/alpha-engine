@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { findSuccessors, nearestSplitProduct, positionBasis, standardPriceHistory, yahooSplitOnlyCloses, type CompanyHistory, type SecurityHistory } from "./fund-books-matching";
+import { equityIssueNumber, filedTitles, issuerFormerName, findSuccessors, isShareClassTitle, listedClassRecord, nearestSplitProduct, positionBasis, standardPriceHistory, yahooSplitOnlyCloses, type CompanyHistory, type SecurityHistory } from "./fund-books-matching";
 
 const ids = (count: number, start = 1) => new Set(Array.from({ length: count }, (_, index) => start + index));
 const periods = ["2025-12-31", "2026-03-31"];
@@ -125,5 +125,55 @@ describe("Yahoo's closes on today's split basis", () => {
     expect(yahooSplitOnlyCloses(chart(["2026-03-23", "2026-06-15"], [10, null], []), ["2026-03-31", "2026-06-30"])).toEqual([10, null]);
     expect(yahooSplitOnlyCloses(chart(["2026-03-10"], [10], []), ["2026-03-31"])).toBeNull();
     expect(yahooSplitOnlyCloses({ chart: { result: null } }, ["2026-03-31"])).toBeNull();
+  });
+});
+
+describe("another listed class of the same issuer", () => {
+  it("reads share-class titles and refuses notes, preferred shares, warrants and convertibles", () => {
+    for (const title of ["CL A", "COM SER N", "CL A SPL", "SHS CL C", "COM", "ORD SHARES", "Class B Common Stock", "COM LBTY ONE S C"]) expect(isShareClassTitle(title)).toBe(true);
+    for (const title of ["6.25 CON SER D", "SERIES A PERP PF", "*W EXP 06/30/205", "CORP CV", "CONB", "SPONSORED ADR", "NOTE 1.000% 6/1", "UNIT 99/99/9999"]) expect(isShareClassTitle(title)).toBe(false);
+    expect(equityIssueNumber("422806208")).toBe(true);
+    expect(equityIssueNumber("67066GAC8")).toBe(false);
+  });
+
+  it("finds the title each wanted CUSIP is filed under, with or without a namespace", () => {
+    const xml = `<informationTable><ns1:infoTable><ns1:nameOfIssuer>HEICO CORP NEW</ns1:nameOfIssuer><ns1:titleOfClass>CL A</ns1:titleOfClass><ns1:cusip>422806208</ns1:cusip></ns1:infoTable>`
+      + `<ns1:infoTable><ns1:titleOfClass>COM</ns1:titleOfClass><ns1:cusip>422806109</ns1:cusip></ns1:infoTable>`
+      + `<infoTable><titleOfClass>BROWN FORMAN CL A &amp; B</titleOfClass><cusip>115637100</cusip></infoTable></informationTable>`;
+    expect([...filedTitles(xml, new Set(["422806208", "115637100"]))]).toEqual([["422806208", { title: "CL A", issuer: "HEICO CORP NEW" }], ["115637100", { title: "BROWN FORMAN CL A & B", issuer: "" }]]);
+  });
+
+  it("knows an older security by a former name of the company, abbreviations counting, and not by another company's", () => {
+    expect(issuerFormerName("CENTENNIAL RESOURCE DEV INC", ["Centennial Resource Development, Inc.", "Silver Run Acquisition Corp"])).toBe(true);
+    expect(issuerFormerName("JDS UNIPHASE CORP", ["JDS UNIPHASE CORP /CA/", "UNIPHASE CORP /CA/"])).toBe(true);
+    expect(issuerFormerName("SPRINGLEAF HLDGS INC", ["Springleaf Holdings, Inc."])).toBe(true);
+    expect(issuerFormerName("OASIS PETE INC NEW", ["Oasis Petroleum Inc."])).toBe(true);
+    expect(issuerFormerName("DOWDUPONT INC", ["DowDuPont Inc."])).toBe(true);
+    // Legacy Healthcare Realty is not a former name of the continuing company (Healthcare Trust of America)
+    expect(issuerFormerName("HEALTHCARE RLTY TR", ["HEALTHCARE TRUST OF AMERICA, INC.", "Grubb & Ellis Healthcare REIT, Inc."])).toBe(false);
+    expect(issuerFormerName("COMPUTER SCIENCES CORP", ["Everett SpinCo, Inc."])).toBe(false);
+    expect(issuerFormerName("HOWARD HUGHES CORP", [])).toBe(false);
+    // one word against two never agrees
+    expect(issuerFormerName("APPLE INC", ["Applied Materials Inc"])).toBe(false);
+  });
+
+  it("takes a class at a steady discount that moves with the main security and refuses a tracking stock or a fixed ratio far away", () => {
+    // HEICO's class A at about 0.78-0.82 of its common
+    const main = [100, 110, 120, 115, 130, 140, null, 150];
+    const classA = [78, 87, 96, 92, 105, 113, 118, 121];
+    expect(listedClassRecord(classA, main)).toMatchObject({ periods: 7, pairs: 6, together: 6 });
+    // a tracking stock of another group: its own moves
+    expect(listedClassRecord([50, 70, 52, 60, 45, 80, 60, 50], main)).toBeNull();
+    // Berkshire's class A: 1,500 times the class B price
+    expect(listedClassRecord(main.map((price) => (price === null ? null : price * 1500)), main)).toBeNull();
+    // too few quarters
+    expect(listedClassRecord([78, 87, 96, null, null, null, null, null], main)).toBeNull();
+    // a premium that drifts by up to 10% a quarter (HEICO's class A from 0.79 to 0.73)
+    expect(listedClassRecord([79, 80.6, 88.8, 84.2, 102.7, 110.6, 118, 129], main)).toMatchObject({ periods: 7, pairs: 6, together: 6 });
+    // one event quarter outside the band (Under Armour's class A with the class C share still attached) ...
+    const full = [100, 110, 120, 115, 130, 140, 145, 150];
+    expect(listedClassRecord([203, 112, 121, 117, 131, 142, 147, 151], full)).toMatchObject({ periods: 8, pairs: 7, together: 6, highest: 2.03 });
+    // ... but not two
+    expect(listedClassRecord([203, 225, 121, 117, 131, 142, 147, 151], full)).toBeNull();
   });
 });

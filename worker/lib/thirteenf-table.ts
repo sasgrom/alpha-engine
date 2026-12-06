@@ -252,6 +252,13 @@ const CLEAN_LEVELS: number[] = (() => {
   }
   return [...levels].sort((x, y) => x - y);
 })();
+/**
+ * A reverse split of 1-for-N, N a whole product of those splits up to 100: an old CUSIP retired at Ginkgo's 1-for-40 in
+ * 2024 stands at a fortieth of today's close, at Paysafe's 1-for-12 in 2022 at a twelfth. Only as an exact level: these
+ * lie too close together for the 12% a cash payment may lift a filed price.
+ */
+const REVERSE_LEVELS: number[] = CLEAN_LEVELS.filter((level) => level > 1 && Number.isInteger(level) && !CLEAN_LEVELS.includes(1 / level)).map((level) => 1 / level);
+const EXACT_LEVELS: number[] = [...CLEAN_LEVELS, ...REVERSE_LEVELS].sort((x, y) => x - y);
 const STEPS = [1, ...SINGLE_SPLITS, ...SINGLE_SPLITS.map((split) => 1 / split)];
 const nearest = (candidates: number[], ratio: number, tolerance: number): number | null => {
   if (!(ratio > 0) || !Number.isFinite(ratio)) return null;
@@ -266,11 +273,13 @@ const nearest = (candidates: number[], ratio: number, tolerance: number): number
 
 /**
  * A price in the filings over the split-adjusted close of the same day is the number of today's shares one share of
- * that day stands for: exactly 1 after the last split, 4 before a 4-for-1, 40 before a 4-for-1 and a 10-for-1.
- * Returns that number when the ratio is one, or null when the two prices are not the same stock.
+ * that day stands for: exactly 1 after the last split, 4 before a 4-for-1, 40 before a 4-for-1 and a 10-for-1, a
+ * fortieth before a 1-for-40. Returns that number when the ratio is one, or null when the two prices are not the same
+ * stock. `reverse` false leaves the reverse splits out: a note's price per dollar of principal can stand at a whole
+ * fraction of the stock's.
  */
-export function cleanLevel(ratio: number, tolerance = 0.006): number | null {
-  return nearest(CLEAN_LEVELS, ratio, tolerance);
+export function cleanLevel(ratio: number, tolerance = 0.006, reverse = true): number | null {
+  return nearest(reverse ? EXACT_LEVELS : CLEAN_LEVELS, ratio, tolerance);
 }
 
 /** The change of that ratio from one quarter end to the next: 1 (nothing happened), a single split, or null. */
@@ -308,13 +317,13 @@ export interface LevelRecord {
  * between two quarter ends moves that distance by the amount paid, which counts as near. A history scaled for a
  * spin-off steps by an odd ratio once and fits before and after.
  */
-export function levelRecord(security: (number | null)[], stock: (number | null)[]): LevelRecord | null {
+export function levelRecord(security: (number | null)[], stock: (number | null)[], reverse = true): LevelRecord | null {
   const tested: number[] = [];
   for (let index = 0; index < security.length; index++) if (security[index] && stock[index] && security[index]! > 0 && stock[index]! > 0) tested.push(index);
   if (!tested.length) return null;
   const anchor = tested[tested.length - 1];
   const level = security[anchor]! / stock[anchor]!;
-  let start = cleanLevel(level);
+  let start = cleanLevel(level, undefined, reverse);
   const anchorExact = start !== null;
   // cash paid out after the latest quarter end already lowers its close: the filed price then sits up to 12% above a split factor
   if (start === null) for (const candidate of CLEAN_LEVELS) if (level / candidate > 1.006 && level / candidate <= 1.12) start = candidate;

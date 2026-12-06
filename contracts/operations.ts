@@ -22,7 +22,10 @@ export interface OperationJob {
 }
 
 const job = (value: OperationJob): OperationJob => value;
-const npx = (script: string, args: string[] = []) => ({ executable: "npx" as const, args: ["tsx", script, ...args], command: `npx tsx ${script}${args.length ? ` ${args.join(" ")}` : ""}` });
+/** A tsx script; `node` holds Node's own flags (a larger heap), which tsx passes on to Node. */
+const npx = (script: string, args: string[] = [], node: string[] = []) => ({ executable: "npx" as const, args: ["tsx", ...node, script, ...args], command: `npx tsx ${[...node, script, ...args].join(" ")}` });
+/** The fund books hold every fund's quarter in memory: 416 filers from 2013 need more than Node's default 4 GB heap (the first scheduled run, 2026-12-06, ran out). */
+const LARGE_HEAP = ["--max-old-space-size=12288"];
 
 export const OPERATION_JOBS: OperationJob[] = [
   job({
@@ -528,13 +531,13 @@ export const OPERATION_JOBS: OperationJob[] = [
   }),
   job({
     id: "fund-books", name: "Fund books: quarter-end books", group: "fundamentals", mode: "scheduled", cron: null, defaultEnabled: true, dependsOn: ["fund-books-fetch"],
-    ...npx("scripts/build-fund-books.mts"), purpose: "Rebuild the funds' quarter-end books from the cached 13F tables, so new reports reach the Flows pages.",
-    input: "worker/cache/13f (tables and cover pages), the standard prices (D:/research/alpha-engine/prices/std: a standard company's filed prices are matched against its as-traded closes on today's share basis), the newest Russell 1000 Yahoo actions run (D:/research/alpha-engine/prices/yahoo: closes with Yahoo's listed distributions undone, for a company Schwab's history leaves without a clean level) and, read-only, the database (cusip_map, companies, prices).", output: "D:/research/alpha-engine/fund-books: filings/<fund CIK>/<accession>.json, quarters/<quarter>.json, manifest.json.",
+    ...npx("scripts/build-fund-books.mts", [], LARGE_HEAP), purpose: "Rebuild the funds' quarter-end books from the cached 13F tables, so new reports reach the Flows pages.",
+    input: "worker/cache/13f (tables and cover pages), the standard prices (D:/research/alpha-engine/prices/std: a standard company's filed prices are matched against its as-traded closes on today's share basis), the newest Russell 1000 Yahoo actions run (D:/research/alpha-engine/prices/yahoo: closes with Yahoo's listed distributions undone, for a company Schwab's history leaves without a clean level and for a Russell company's older CUSIP), the SEC submissions files of the event calendar (D:/research/alpha-engine/engine/events/sec-submissions: former names, which tell an older CUSIP of the company from another company's) and, read-only, the database (cusip_map, companies, prices).", output: "D:/research/alpha-engine/fund-books: filings/<fund CIK>/<accession>.json, quarters/<quarter>.json, manifest.json.",
     destination: "Local files on D:; no database write and no production write.", requirements: ["mysql", "driveD"], notes: "A filing whose reader version and source files are unchanged is reused, so a day without new reports takes about two minutes. A missing cache or output drive stops the run; finished filings are kept.",
   }),
   job({
     id: "fund-flows", name: "Fund books: flows for the desk", group: "fundamentals", mode: "scheduled", cron: null, defaultEnabled: true, dependsOn: ["fund-books"],
-    ...npx("scripts/build-fund-flows.mts"), purpose: "Rebuild the desk's fund flows (Flows hall, money map, fund and company pages) from the fund books.",
+    ...npx("scripts/build-fund-flows.mts", [], LARGE_HEAP), purpose: "Rebuild the desk's fund flows (Flows hall, money map, fund and company pages) from the fund books.",
     input: "The fund books on D: (schema-checked against their manifest) and, read-only, the database (companies, prices, macro_points, fund names and tiers).", output: "worker/.runs/desk-flows/overview.json, fund/<cik>.json, company/<cik>.json and accumulation.json (the Ownership page's ranking), written atomically and read by the desk.",
     destination: "Local files read by the desk; no database write and no production write.", requirements: ["mysql", "driveD"], notes: "Runs after every book rebuild, so what followed the money also moves with the latest prices (Stooq history, then Schwab bars). 12 to 20 minutes.",
   }),

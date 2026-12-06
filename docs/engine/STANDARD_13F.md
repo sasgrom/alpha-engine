@@ -6,7 +6,7 @@ The research tables are provisional until Claude accepts them. Nothing here chan
 
 - **Code:** `C:\dev\alpha-engine-lab\src\thirteenf\` in the lab repository.
 - **Inputs:** `D:\research\alpha-engine\fund-books\`, the standard price build loaded in the research database (p1.1 for k16.5, p1.20261122 for k16.6, p1.20261129 for k16.9), and final standard fundamentals v3.1.
-- **Artifacts:** `D:\research\alpha-engine\fund-books\std\` (build `k16.5`, loaded and final) and `D:\research\alpha-engine\fund-books\std-k16.6\` (build `k16.6` with the September 2026 quarter, files only; section 10) and `D:\research\alpha-engine\fund-books\std-k16.9\` (build `k16.9`: the fetched history from mid-2020 and fund families, files only, read by the desk; section 11).
+- **Artifacts:** `D:\research\alpha-engine\fund-books\std\` (build `k16.5`, loaded and final) and `D:\research\alpha-engine\fund-books\std-k16.6\` (build `k16.6` with the September 2026 quarter, files only; section 10) and `D:\research\alpha-engine\fund-books\std-k16.9\` (build `k16.9`: the fetched history from mid-2020 and fund families, files only; section 11) and `D:\research\alpha-engine\fund-books\std-k16.10\` to `std-k16.13\` (files only, sections 12 to 15; the desk reads `std-k16.13` since 2026-12-06).
 - **Tables:** `alpha_research.std_13f_filings`, `std_13f_positions`, `std_13f_company_quarters`, `std_13f_builds` (k16.5).
 - **Unit tests:** twenty-three deterministic `node:test` cases in `src/thirteenf/model.test.mts` and five on the build's inputs in `src/thirteenf/build-inputs.test.mts`, plus eleven fund-book matching and standard-price-basis regressions in `worker/lib/fund-books-matching.test.ts`.
 
@@ -887,3 +887,127 @@ note on a known share too.
   read low.
 - A weighted average lags the period-end count after a listing, a merger or a large buyback.
 - Tyson and Erie have no count of either kind in the standard.
+
+## 15. k16.13: other listed classes, older CUSIPs and Russell successors in the fund books (2026-12-06)
+
+**Why.** k16.12 left the share of the stock empty where funds also hold another listed class that the books do not
+count (HEICO, Brown-Forman, U-Haul, Zillow, News Corp, Under Armour). Looking at those classes showed a second gap:
+some companies' holdings stopped or started at a CUSIP change. Outfront had no holders from 2014 to 2024, Enovis
+(Colfax) none before 2022, and Service Properties and Gates almost none in September 2026.
+
+**The books** (main repository: `scripts/build-fund-books.mts`, `worker/lib/fund-books-matching.ts`,
+`worker/lib/thirteenf-table.ts`). Four additions; each new match is listed in the build log.
+1. **Another listed class of the same issuer** (stage 2c), counted one share for one share. The security must:
+   - be an equity issue (two digits in places 7 and 8 of the CUSIP) under the issuer prefix of a company's main security;
+   - be filed under a share-class title (no note, preferred share, warrant, right, unit or depositary receipt);
+   - have filed prices between half and twice the main security's in every tested quarter but one;
+   - move with the main security within 10% from one tested quarter to the next in at least 85% of the steps, over at
+     least four tested quarters;
+   - fit exactly one company.
+
+   The one quarter outside the band is an event: Under Armour's class A stood at twice its new class C at 2016-03,
+   when each class A share still carried the class C share distributed in April. 23 classes match: Brown-Forman,
+   HEICO, Under Armour and Zillow class A; Lennar, News Corp, Constellation, Bio-Rad and Liberty Global class B; Liberty
+   Global class C; Comcast's class A Special; Google's class C before 2015; U-Haul's Series N; McCormick's voting
+   stock; CBS's class A to 2019 (Paramount Skydance); NRG Yield's class A (Clearway); Liberty Media's series C of the
+   Formula One group, before and after 2023, and of the Liberty Live group, before and after 2025; GCI Liberty's
+   series C; a second New Providence Acquisition security (AST SpaceMobile); Qiagen's 2024 CUSIP. These
+   positions are `secondary` in the standard and keep the period's split factor: a class at a premium or discount
+   must not read as a split (lab `f112c09`).
+
+   Left out:
+   - Molson Coors class A (up to twice the class B, steps above 10%);
+   - ViacomCBS's and Paramount's class A, 2020 to 2025 (up to 2.13 times the class B);
+   - Liberty Global's 2023 class B (12 quarters, steps above 10%);
+   - the LiLAC and SiriusXM tracking stocks, which move on their own.
+2. **An old CUSIP retired at a reverse split** stands at a whole fraction of today's close (a fortieth at a 1-for-40).
+   These fractions now count as exact levels, for equity issues only: a convertible note's price per dollar of
+   principal can stand at one (Elevance's notes stay a share class). New matches:
+   - DowDuPont for DuPont, the same registrant: 2017-09 to 2019-03, $620bn of holdings; DuPont's 1-for-3 reverse
+     splits of 2019 and 2026 make a DowDuPont share a ninth of today's;
+   - Beyond Meat (1-for-30), Ginkgo (1-for-40), Vroom (1-for-80), Paysafe (1-for-12) and Synta for Madrigal (1-for-35).
+3. **Older CUSIPs of Russell companies on Yahoo's closes.** Yahoo's closes, with its listed distributions undone,
+   were tried only for companies Schwab's history found no security for. They are now also tried for an older security
+   of a company the Schwab levels did match. Outfront's CUSIP until 2024 stands 2% off Schwab's history; Colfax's
+   predates it. Yahoo keys a history by today's ticker, which can carry another company's prices, so an older security
+   counts only when:
+   - it carries the company's issuer prefix, or the name the filers give it is one of the company's former names at
+     the SEC (the event calendar's submissions files, `issuerFormerName`: the first two distinguishing words agree, an
+     abbreviation counting); and
+   - it was widely held beside the company's own securities in at most two quarters.
+
+   12 count:
+   - by issuer prefix: Outfront to 2024, Colfax (Enovis), Oasis (Chord), Aimco's two CUSIPs before 2020, and the
+     Formula One group's series A before 2023;
+   - by former name: Centennial Resource Development (Permian Resources), JDS Uniphase (Viavi), Springleaf (OneMain),
+     Lion Biotechnologies (Iovance), NRG Yield (Clearway) and New Providence Acquisition (AST SpaceMobile).
+
+   8 are refused:
+   - Legacy Healthcare Realty: the continuing company is Healthcare Trust of America, whose own CUSIP the books do not
+     match before 2022;
+   - Computer Sciences (DXC), Howard Hughes Corp (Howard Hughes Holdings), Cott and Primo Water (Primo Brands) and
+     RADA (Leonardo DRS): other registrants;
+   - Harbinger and HRG Group, traded beside the old Spectrum Brands stock that the Schwab levels match to Spectrum
+     Brands.
+4. **Successors for the Russell companies.** A short new CUSIP that takes over the predecessor's funds was found
+   only for standard (S&P) companies. A Russell company now uses the closes its securities were matched on, on today's
+   split basis, so the new CUSIP is one of today's shares. New:
+   - Gates (2026-09), Service Properties (2026-09, after its 1-for-5), Ascendis's ordinary shares replacing its ADSs
+     (2026-06) and Sunbelt Rentals (2025-12);
+   - SL Green's 2021-12 CUSIP, a standard company that the Russell path reached.
+
+The books match 1,432 securities (1,403 for k16.12): 1,323 by price levels, 43 by the map, 18 on Yahoo's closes, 17
+share classes, 23 other listed classes and 8 successors. The flows were rebuilt from them (385 funds, 1,193 companies).
+
+**The standard** (lab `src/thirteenf/model.mts` `chooseShareDenominator`, lab `dbb4575`). The share of the stock must
+divide by every class the books count. When the books count another listed class of the company in a quarter, a valid
+cover count gives way to the weighted-average basic shares of every class if the latest filing that gave both counts
+shows the cover count to be of one class: the weighted average more than 15% above it. The age, size and 150% rules of
+section 14 apply. Otherwise the cover count stays. HEICO's cover count is its common stock, 55 million of about 139
+million shares. A first build without this rule (kept as `std-k16.13-attempt1`) gave HEICO 106% to 179% of that count
+in 44 quarters, and no share was shown.
+
+**Scheduled run.** The first scheduled `fund-books` run (2026-12-06 06:32Z) ran out of Node's default 4 GB heap.
+`fund-books` and `fund-flows` now run as `npx tsx --max-old-space-size=12288 …`; tsx passes the flag on to Node.
+
+**Scan.** `unmatched-classes.py` over the books above:
+`fund-books/sec-13f-datasets/unmatched-listed-20261206-k1613.json` (SHA256 `2aaaa9bdd5ae7adde2d114fb7598b45480effc17440167c80ea62edca935a3d3`, matched securities `34af02182473…`).
+A scan of an intermediate build is kept as `…-k1613-attempt1.json`, not used. The companies still at 5% or more in a
+period:
+- Liberty Media (the SiriusXM and Braves tracking stocks, 2016 to 2023);
+- Liberty Live (2023-12);
+- Citigroup (its CUSIP from before the 2011 reverse split, 2016-12 and 2018-12);
+- Qiagen's CUSIPs of 2025 and 2026.
+
+**Build.** `fund-books/std-k16.13` (`std-k16.13-build-20261206.log`, 2026-12-06 08:14Z, lab `dbb4575`). Every gate
+passed:
+- 9,364,544 positions (9,270,894 for k16.12) and 107,352 company quarters (106,698);
+- price coverage 98.41% (98.44%);
+- the latest tie-out holds 1,169 companies with no difference;
+- check 5: 448 above-100% rows (443) and 9,595 exclusion rows (9,606), 20 of them `unmatched_listed` (565).
+
+`build.json` `bcce41be…`, `company-quarters.jsonl` `ccf1068e…`, `gates.json` `8bd8b941…`.
+
+**Result, deadline rows against k16.12:**
+- 53,953 rows (53,629): 324 new, none gone. The new rows are the older securities' quarters: Outfront 40, Enovis 35,
+  Aimco 30, Chord 30, Formula One 30, Beyond Meat 29, Permian Resources 23 and others.
+- 51,866 rows have a share of the stock (51,306). 560 rows gained one and none lost one. The most: Under Armour 51,
+  HEICO 47, Zillow 46, News Corp 44, Outfront 43, Brown-Forman 40, Enovis 35, Liberty Global 31.
+- The share moved by more than one point in 78 rows. The class now counted raised it: Lennar by 2.5 points in 2026-09
+  (class B), Brown-Forman by 2.4 to 3.8 points.
+- Latest quarter: 1,144 of 1,169 companies have a share (1,135). The median share moved by at most 0.3 points in any
+  quarter (2015-12); it is 58.4% in 2013-09 and 76.7% in 2026-09.
+- Examples for 2026-09: HEICO 65.4% (2016-06: 44.1%), Under Armour 72.4%, Zillow 54.5%, News Corp 66.7%, Brown-Forman
+  39.9%, U-Haul 29.5%, Liberty Media's Formula One group 70.4%, Outfront 90.4% (2014-12: 87.8%), DuPont 71.0% (2017-09,
+  as DowDuPont: 59.1%).
+
+**Left as they are:**
+- **Enovis 2022-03 (192%).** Colfax's 1-for-3 reverse split of April 2022 came with the ESAB spin-off. Yahoo lists the
+  two as one factor, 0.581, which the Russell split check treats as a distribution. The share basis before April 2022
+  is therefore Colfax's own. The shares are three times today's count, and so are the counts they divide by. In
+  2022-03 alone, the count (December 2021, restated in May 2022) is already on the new basis.
+- **Beyond Meat 2025-12 (160%).** Its debt exchange of October 2025 multiplied the shares after the September count.
+- **HEICO 2013-06 to 2014-12.** No valid cover count, and the weighted average disagrees with the last cover count (it
+  is of one class).
+
+All three show no share on the desk, with the reason.

@@ -3842,3 +3842,51 @@ done.
     U-Haul Series N, News Corp class B, Zillow and Under Armour class A). Those companies would then show a share again.
   - Qiagen's new CUSIPs since 2024 are unmatched.
   - The hall's leaders table lacks T. Rowe Price, Amundi and Janus Henderson.
+
+## 440. Claude: other listed classes, older CUSIPs and Russell successors in the fund books; 13F k16.13 on the desk (2026-12-06)
+
+- **Why:** k16.12 blanked the share of the stock wherever funds also hold another listed class the books did not
+  count (HEICO, Brown-Forman, Under Armour, Zillow, News Corp, U-Haul). Some holdings also stopped at a CUSIP change:
+  Outfront had no holders 2014–2024, Enovis none before 2022, and Service Properties and Gates almost none in 2026-09.
+- **Books** (`scripts/build-fund-books.mts`, `worker/lib/fund-books-matching.ts`, `worker/lib/thirteenf-table.ts`, tests):
+  1. Another listed class of the same issuer, counted share for share (`listedClassRecord`: an equity issue under the
+     issuer prefix, a share-class title, prices between half and twice the main class in every tested quarter but
+     one, steps within 10% in at least 85% of at least four tested quarters, exactly one company). 23 classes.
+  2. Reverse splits: whole fractions 1/N are exact levels, for equity issues only (DowDuPont for DuPont, Beyond Meat,
+     Ginkgo, Vroom, Paysafe, Madrigal).
+  3. Older CUSIPs of a Russell company on Yahoo's closes when the Schwab levels match its newer security. Each needs
+     the issuer prefix, or a filed name that is one of the company's SEC former names (`issuerFormerName`, the
+     event calendar's submissions files), and it may overlap the company's own securities in at most two quarters.
+     12 accepted, 8 refused (DXC, HR, PRMB ×2, HHH, DRS by name; Harbinger and HRG Group by overlap).
+  4. Successors for Russell companies on the closes their securities were matched on (Gates, Service Properties,
+     Ascendis, Sunbelt Rentals, SL Green's 2021 CUSIP).
+  Result: 1,432 securities (1,403): 1,323 by price levels, 43 map, 18 Yahoo, 17 share classes, 23 listed classes,
+  8 successors. Flows rebuilt (385 funds, 1,193 companies). Manifest copies before each step are in
+  `fund-books/before-listed-classes-20261206/` and `before-predecessors-20261206/`.
+- **Scheduler:** the first scheduled `fund-books` run (06:32Z) died with exit 134 (Node's 4 GB heap). `fund-books` and
+  `fund-flows` now run `npx tsx --max-old-space-size=12288 …` (`contracts/operations.ts` `LARGE_HEAP`; test). The
+  registry is read at start: the scheduler is restarted once it is idle.
+- **Scan:** `sec-13f-datasets/unmatched-listed-20261206-k1613.json` (SHA256 `2aaaa9bd…`, matched `34af0218…`), 63
+  listed; still at 5% or more: Liberty Media's trackers 2016–2023, Liberty Live 2023-12, Citigroup's pre-2011 CUSIP
+  (2016-12 and 2018-12), Qiagen's 2025 and 2026 CUSIPs.
+- **Standard** (lab `f112c09`, `976a60e`, `dbb4575`): listed-class positions are `secondary` and keep the period's split
+  factor. A cover count of one class gives way to the weighted-average basic shares when the books count another
+  listed class (HEICO: 55 of about 139 million shares; the first build gave it 106–179% in 44 quarters and is kept as
+  `std-k16.13-attempt1`, not used). Lab tests 31/31.
+- **Build** `std-k16.13` (08:14Z): all gates passed; 9,364,544 positions, 107,352 company quarters, price coverage
+  98.41%, check 5 448 above-100% rows and 9,595 exclusions (20 `unmatched_listed`, was 565). `build.json`
+  `bcce41be…`, `company-quarters.jsonl` `ccf1068e…`.
+- **Result, deadline rows:** 53,953 (53,629), 324 new; 51,866 with a share (51,306), 560 gained, none lost; latest
+  quarter 1,144 of 1,169 (1,135). HEICO 65.4%, Under Armour 72.4%, Zillow 54.5%, News Corp 66.7%, Outfront 90.4%.
+  Left as they are: Enovis 2022-03 (192%: Yahoo merges Colfax's 1-for-3 and the ESAB spin-off into one 0.581
+  factor), Beyond Meat 2025-12 (160%: shares issued after the September count), HEICO 2013-06..2014-12 (no valid
+  cover count). STANDARD_13F section 15.
+- **Desk:** `scripts/build-desk-company.mts` holders default → std-k16.13. S&P files: 490 of 499 with a share in
+  the latest quarter (488), 31 from the weighted average. Russell files: 638 of 670 (631), 88 from the weighted
+  average. `holdersShareNote` names a one-class cover count (test). Server restarted (PID 13132); the HEICO, Outfront
+  and Under Armour holders cards were checked on screen (65.4%, 90.4%, 72.4%).
+- **Docs:** STANDARD_13F section 15 and its artifacts line, the manuals (EN/RU), the LLM_CONTEXT 13F row, the Company
+  and Flows page notes.
+- **Gates:** `npm run check` clean, 370 files / 2,215 tests passed, build complete, `git diff --check` clean.
+- **Next:** Qiagen's chain of CUSIPs since 2025; a Yahoo factor that merges a reverse split with a spin-off (Enovis
+  2022); the hall's leaders table lacks T. Rowe Price, Amundi and Janus Henderson.
