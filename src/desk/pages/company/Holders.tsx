@@ -54,7 +54,7 @@ export function CompanyHolders({ cik }: { cik: number }) {
     <>
       <div className="desk-stats" style={{ gridTemplateColumns: "1fr" }}>
         <Stat label={`Funds holding (${fmtDate(last.period, "medium")})`} value={`${last.holders.toLocaleString("en-US")} of ${last.fundsFiled.toLocaleString("en-US")}`} title={`Of the ${last.fundsFiled} large funds whose report for the quarter was on file by ${fmtDate(last.knownAt, "medium")}`} />
-        <Stat label="Share of the stock they hold" value={last.shareOfStock === null ? "—" : fmtPct(last.shareOfStock, 1, false)} title={last.shareOfStock === null && last.shareNote ? last.shareNote : "Shares held by these funds ÷ shares outstanding, both on today's share basis"} />
+        <Stat label="Share of the stock they hold" value={last.shareOfStock === null ? "—" : fmtPct(last.shareOfStock, 1, false)} title={last.shareNote ?? "Shares held by these funds ÷ shares outstanding, both on today's share basis"} />
         <Stat label="Value held" value={fmtCap(last.valueUsd)} />
         {last.entries !== null && last.exits !== null && (
           <Stat label="New holders / full exits in the quarter" value={`${last.entries} / ${last.exits}`} title={last.continuing !== null ? `Among the ${last.continuing} funds that reported this quarter and the one before` : undefined} />
@@ -176,7 +176,7 @@ export function CompanyHoldersHistory({ cik }: { cik: number }) {
                   <td className="num" title={`${quarter.fundsFiled.toLocaleString("en-US")} funds' reports read by ${fmtDate(quarter.knownAt, "medium")}; ${quarter.fundsInBook.toLocaleString("en-US")} filed in the end; BlackRock's and Vanguard's several filers count as one holder each`}>
                     {quarter.holders.toLocaleString("en-US")} <span className="desk-muted">of {quarter.fundsFiled.toLocaleString("en-US")}</span>
                   </td>
-                  <td className="num" title={quarter.shareOfStock === null ? quarter.shareNote ?? undefined : undefined}>{quarter.shareOfStock === null ? "—" : fmtPct(quarter.shareOfStock, 1, false)}</td>
+                  <td className="num" title={quarter.shareNote ?? undefined}>{quarter.shareOfStock === null ? "—" : fmtPct(quarter.shareOfStock, 1, false)}</td>
                   <td className="num">{fmtCap(quarter.valueUsd)}</td>
                   <td className="num" title={quarter.continuing !== null ? `Among ${quarter.continuing} funds that reported both quarters` : undefined}>{quarter.entries !== null && quarter.exits !== null ? `${quarter.entries} / ${quarter.exits}` : "—"}</td>
                   <td className="num">{quarter.breadthChange === null ? "—" : fmtPct(quarter.breadthChange, 1)}</td>

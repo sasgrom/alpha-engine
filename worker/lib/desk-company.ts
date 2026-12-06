@@ -1038,6 +1038,9 @@ export interface ThirteenFCompanyQuarter {
   percentAbove100: boolean;
   /** The standard's reason for a share above 100% (k16.6 on). */
   percentReason?: string | null;
+  /** The count divided by: its source (k16.12: prefixed "weighted-average basic shares" when it stands in for the cover count) and quarter. */
+  sharesOutstandingSource?: string | null;
+  sharesOutstandingQuarterEnd?: string | null;
   continuingFunds: number | null;
   entries: number | null;
   exits: number | null;
@@ -1055,10 +1058,22 @@ export interface ThirteenFDenominatorExclusion {
   cik: number;
   period: string;
   rowKind: string;
-  /** The quarter the count is of, and the count as filed. */
+  /** The cover count's quarter and the count as filed. */
   quarterEnd: string | null;
   rawValue: number | null;
+  /**
+   * k16.12: the outcome. "stale" and "small" (the cover count, and no weighted average stands in), "weighted_average_used",
+   * "weighted_average_disagrees" and "weighted_average_above_150" (the stand-in tried and refused), "unmatched_listed".
+   * Absent in earlier builds.
+   */
+  kind?: string | null;
+  coverState?: "valid" | "stale" | "small" | "none";
+  weightedAverage?: { quarterEnd: string; rawValue: number; percent: number | null; overlap: { quarterEnd: string; cover: number; weighted: number; ratio: number } | null } | null;
+  unmatchedListed?: { cusip: string; title: string; issuer: string; share: number; scanPeriod: string } | null;
 }
+
+/** The source prefix the 13F standard (k16.12) gives a weighted-average basic count that stands in for the cover count. */
+export const WEIGHTED_AVERAGE_SOURCE_PREFIX = "weighted-average basic shares";
 
 /**
  * Why a company quarter has no share of the stock, in the desk's words, from the standard's own evidence: a share
@@ -1066,18 +1081,36 @@ export interface ThirteenFDenominatorExclusion {
  * 100% (the count covers less than the funds' shares), or no count at all. Null when the share is known.
  */
 export function holdersShareNote(row: ThirteenFCompanyQuarter, exclusion: ThirteenFDenominatorExclusion | undefined, maxAgeDays: number | null): string | null {
-  if (row.percentOfSharesOutstanding !== null && !row.percentAbove100) return null;
+  const weighted = row.sharesOutstandingSource?.startsWith(WEIGHTED_AVERAGE_SOURCE_PREFIX) ?? false;
+  const of = weighted ? `the weighted-average basic shares of the quarter to ${row.sharesOutstandingQuarterEnd}` : "the count filed";
+  if (row.percentOfSharesOutstanding !== null && !row.percentAbove100) {
+    return weighted ? `Of the weighted-average basic shares of the quarter to ${row.sharesOutstandingQuarterEnd}, all classes: the company files no usable total share count on its report covers (one count per class, or none recent).` : null;
+  }
   if (row.percentOfSharesOutstanding !== null) {
     const percent = Math.round(row.percentOfSharesOutstanding).toLocaleString("en-US");
     return /issued shares/i.test(row.percentReason ?? "")
       ? `The funds' shares come to ${percent}% of the count filed, which is of issued shares (treasury shares included).`
+      : weighted ? `The funds' shares come to ${percent}% of ${of}: the average is below the funds' shares (shares issued during the quarter, as at a listing or a merger, or an average of one class).`
       : `The funds' shares come to ${percent}% of the count filed: the count covers less than the funds' shares (one class or listing, or a fund counted twice).`;
   }
-  if (exclusion?.quarterEnd && maxAgeDays !== null && (Date.parse(row.period) - Date.parse(exclusion.quarterEnd)) / 86_400_000 > maxAgeDays) {
-    return `No share count filed within ${maxAgeDays} days of the quarter: the latest known then is of the quarter to ${exclusion.quarterEnd} (often a company with several share classes that stopped filing a total).`;
+  const listed = exclusion?.unmatchedListed;
+  if (exclusion?.kind === "unmatched_listed" && listed) {
+    return `Funds also hold ${listed.title} (CUSIP ${listed.cusip}) of the same issuer, ${Math.round(100 * listed.share).toLocaleString("en-US")}% of the value of the shares counted here in the ${listed.scanPeriod} 13F data; the funds' books do not count it with the company yet, so a share of all its shares would read too low.`;
   }
-  if (exclusion) return `The share count filed${exclusion.rawValue !== null ? ` (${exclusion.rawValue.toLocaleString("en-US")})` : ""} is too small to be the company's total.`;
-  return "No share count for the company in its standard fundamentals by then.";
+  const stale = exclusion?.kind ? exclusion.coverState === "stale" : Boolean(exclusion?.quarterEnd && maxAgeDays !== null && (Date.parse(row.period) - Date.parse(exclusion.quarterEnd)) / 86_400_000 > maxAgeDays);
+  const small = exclusion?.kind ? exclusion.coverState === "small" : Boolean(exclusion);
+  const cover = stale && exclusion ? `No share count filed within ${maxAgeDays ?? "400"} days of the quarter: the latest known then is of the quarter to ${exclusion.quarterEnd} (often a company with several share classes that stopped filing a total).`
+    : small && exclusion ? `The share count filed${exclusion.rawValue !== null ? ` (${exclusion.rawValue.toLocaleString("en-US")})` : ""} is too small to be the company's total.`
+    : exclusion?.kind ? "No total share count on the company's report covers by then."
+    : "No share count for the company in its standard fundamentals by then.";
+  const average = exclusion?.weightedAverage;
+  if (exclusion?.kind === "weighted_average_disagrees" && average?.overlap) {
+    return `${cover} Its weighted-average basic shares do not stand in: in the quarter to ${average.overlap.quarterEnd} they were ${average.overlap.weighted.toLocaleString("en-US")} against ${average.overlap.cover.toLocaleString("en-US")} on the cover (one class against all).`;
+  }
+  if (exclusion?.kind === "weighted_average_above_150" && average) {
+    return `${cover} Its weighted-average basic shares do not stand in: the funds' shares come to ${average.percent === null ? "an unknown share" : `${Math.round(average.percent).toLocaleString("en-US")}%`} of them (a count in another class's units).`;
+  }
+  return cover;
 }
 
 /**

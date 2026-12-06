@@ -3805,3 +3805,40 @@ done.
 - Next: 16 S&P companies have no share count in fundamentals v3.3 (META, ABNB, DASH, LEN, TSN, RDDT, TKO, CVNA, XYZ,
   EL, RL, ERIE, UHS, MKC, HRL, STZ) and so no share of the stock; the standard holds their weighted-average basic
   shares. The hall's leaders table lacks T. Rowe Price, Amundi and Janus Henderson.
+
+## 439. Claude: 13F k16.12, the weighted-average basic shares and the issuers' other listed securities (2026-12-06)
+
+- **Why:** in k16.11's latest quarter 143 of 1,169 companies had no share of the stock: no cover count, a stale one or
+  one under a million. That includes 16 S&P companies (META, ABNB, DASH …), which print one count per class.
+- **Rule** (lab `fc31118`, `9ccd9cc`; `model.mts` `chooseShareDenominator`, four tests):
+  1. The cover count as before.
+  2. Else the standard's weighted-average basic shares (`shareswa`), under the same 400-day and 1,000,000 rules. The
+     latest filing that gave both counts must agree within 15% (56,478 quarters with both: median ratio 0.9999, 96.8%
+     within 15%), and the funds' shares must come to at most 150% of it.
+  3. Neither, when funds hold another listed security of the issuer that the books do not count, at 5% or more of the
+     matched value in that period's SEC 13F data set.
+- **Scan:** lab `src/thirteenf/unmatched-classes.py` over the 16 data sets on D: → `fund-books/sec-13f-datasets/unmatched-listed-20261206.json`
+  (SHA256 `f7cea814…`; keyed to the matched securities `63f6314a…`, so a books rebuild that matches the same securities
+  keeps it valid). The first scan counted convertible bonds filed as shares; it is kept as `…-attempt1.json`, not used.
+- **Build** `std-k16.12` (`std-k16.12-build-20261206.log`, 04:14Z). All gates passed, k16.11's figures except check 5:
+  443 above-100% rows (17 new; the average lags shares issued at a listing or merger) and 9,606 exclusion rows, which
+  now carry `kind`. `build.json` `e1ce198a…`, `company-quarters.jsonl` `a61a534e…`.
+- **Result, deadline rows:** 51,306 of 53,629 have a share (47,433). 3,977 rows of 160 companies gained one; 104 rows of
+  6 companies lost one (HEICO, Brown-Forman, Citigroup 2016-12..2019-09, U-Haul, SL Green, Outfront). Latest quarter:
+  1,135 of 1,169 (1,026). 14 of the 16 S&P companies have a share (META 59.7%, DASH 77.2%, HRL 38.0% …); TSN and ERIE
+  have no count of either kind. Median share 58.3% (2013-09) → 76.7% (2026-09). STANDARD_13F section 14.
+- **Desk:**
+  - `scripts/build-desk-company.mts` holders default → std-k16.12.
+  - `holdersShareNote` reads the kinds and says what a known share divides by; the holders card shows that note on a
+    known share too. Contract comment updated, tests.
+  - S&P files: 488 of 499 with a share in the latest quarter, 29 from the weighted average. Russell files: 631 of 670,
+    81 from the weighted average.
+  - Server restarted; the META and UHAL cards were checked on screen.
+- **Docs:** STANDARD_13F section 14, the manuals (EN/RU), the LLM_CONTEXT 13F row, and the Company page notes (the
+  Russell line and two "better" items).
+- **Gates:** `npm run check` clean, 370 files / 2,210 tests passed, build complete, `git diff --check` clean.
+- **Next:**
+  - Count the other listed classes in the fund books, one share for one share (HEICO and Brown-Forman class A,
+    U-Haul Series N, News Corp class B, Zillow and Under Armour class A). Those companies would then show a share again.
+  - Qiagen's new CUSIPs since 2024 are unmatched.
+  - The hall's leaders table lacks T. Rowe Price, Amundi and Janus Henderson.

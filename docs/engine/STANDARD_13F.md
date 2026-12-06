@@ -789,3 +789,101 @@ of the stock.
   total count.
 - Multi-class share counts: a company that stopped tagging a total count has no share of the stock after 400 days.
 - The hall's leaders table has no entry for T. Rowe Price, Amundi or Janus Henderson.
+
+## 14. k16.12: the weighted-average basic shares and the issuers' other listed securities (2026-12-06)
+
+**Why.** A share of the stock needs the company's share count. k16.11 read only the cover count (`sharesBasic`: shares
+outstanding at the quarter end, else the filing's cover). In the latest quarter, 143 of 1,169 companies had no share of
+the stock. They had no count at all, a count older than 400 days, or one under a million shares. Sixteen S&P 500
+companies have no cover count in the standard at all (Meta, Airbnb and DoorDash print one count per class and no
+total). The same standards hold each quarter's weighted-average basic shares (`shareswa`, the denominator of basic EPS),
+which count every class.
+
+**Rule** (lab `model.mts` `chooseShareDenominator`):
+1. **The cover count first**, as before: of a quarter at most 400 days before the 13F quarter, and at least 1,000,000
+   shares.
+2. **Else the weighted-average basic shares** of the latest quarter known by `knownAt`, under the same age and size
+   rules. Two conditions apply:
+   - The latest filing that gave both a valid cover count and a weighted average must show them within 15% of each
+     other. Otherwise one counts a class and the other all classes.
+   - The funds' shares must come to at most 150% of the weighted average. Otherwise it is in another class's units,
+     like Berkshire's class A equivalents.
+   - Evidence for the band: over 56,478 quarters that have both counts, the median ratio of the weighted average to the
+     cover count is 0.9999. 94.0% are within 5% and 96.8% within 15%.
+3. **Neither** count is used when the funds also hold another listed security of the company's issuer that the books do
+   not count with the company, worth 5% or more of the matched value in that period's SEC 13F data set. Examples are
+   U-Haul's non-voting Series N and HEICO's class A. Dividing the funds' holdings of one class by the company's total
+   would read too low.
+   - The scan (lab `src/thirteenf/unmatched-classes.py`) reads every Form 13F data set on D:, 16 periods from 2013-09 to
+     2026-06. A period uses the latest scan at or before it, else the earliest.
+   - It lists every other CUSIP of the matched securities' 6-character issuer prefix with an equity issue number (two
+     digits in places 7 and 8). It must be held by 10 or more reports, matched to no company, and its title must not be
+     a note, preferred share, warrant, right, unit or depositary receipt.
+   - Output: `fund-books/sec-13f-datasets/unmatched-listed-20261206.json`, SHA256
+     `f7cea81418afa468557242c6c76a9b51aae308bd45f477e6f45e9cd4cefd300e`. It holds 165 listed securities; 15 companies
+     are at 5% or more in at least one period.
+   - The scan is keyed to the matched securities (`matchedSecuritiesSha256` `63f6314a89ce…`), so a books rebuild that
+     matches the same securities keeps it valid.
+   - A first scan (`unmatched-listed-20261206-attempt1.json`, kept, not used) counted convertible bonds that some filers
+     report as shares. Nvidia's 2014 convertible weighed 29 times its stock.
+4. Every row of `denominator-exclusions.json` now states its `kind`, the cover count's state (`coverState`), the
+   weighted average tried (with the overlap and the percent) and the unmatched security. The kinds are:
+   `weighted_average_used`, `stale`, `small`, `weighted_average_disagrees`, `weighted_average_above_150` and
+   `unmatched_listed`. A company row whose count is the weighted average has a `sharesOutstandingSource` beginning
+   "weighted-average basic shares (no usable cover count)".
+
+**Code** (lab): `fc31118` (the rule, the exclusion rows, four tests) and `9ccd9cc` (the scan's issue-number rule, four
+data sets at a time). Main repository: the desk's `holdersShareNote` reads the kinds, and the holders card shows the
+note on a known share too.
+
+**Build.** `std-k16.12` (lab `9ccd9cc`, generated 2026-12-06T04:14:13Z), inputs as k16.11:
+- 106,698 company quarters (53,629 deadline rows).
+- `build.json` SHA256 `e1ce198adf841206bb5a4fbae9e6e54f9bced6a0ce23a20f8a9a24ae8ace38d4`, `gates.json`
+  `94dde06e42adcee7c552af1263479042cb341d0e1ac0c10a68559929a6b64492`, `company-quarters.jsonl`
+  `a61a534e16a3524ca30cf8b3bae7af1f63b8a65cc56850a17f8b8324e56096a5`, `denominator-exclusions.json`
+  `5e7dc1f87b262a37d4127204708d69515c001b4c9cbcba3a35d0186c15827122`.
+- Company quarters by outcome (both row kinds): 94,218 cover count, 7,866 weighted average, 2,874 no count, 712
+  weighted average refused for disagreeing, 12 refused above 150%, 565 another listed security, 392 stale, 59 small.
+
+**Gates**, all passed. They are k16.11's figures except check 5:
+- Price levels: 98.441% at gate weights, 97.956% at filed weights.
+- Full-book corrections: zero differences.
+- Dates: four residual gaps; 1,300 absent fund periods.
+- Check 5: 443 above-100% rows with reasons (426 in k16.11) and 9,606 exclusion rows, which now include the 7,866 rows
+  the weighted average stands in for. The 17 new above-100% rows divide by a weighted average that lags shares issued
+  during the quarter: Peloton 2019-09 (its listing), WillScot 2017-12 and Knight-Swift 2017-09 and 2017-12 (mergers),
+  and Carvana 2021-06 and 2022-06, PBF 2013-06 and Shoals 2021-06 to 2021-12.
+
+**What changed against k16.11.**
+- **Deadline rows:** 51,306 of 53,629 have a share of the stock (47,433 in k16.11).
+  - 3,977 rows of 160 companies gained one.
+  - 104 rows of 6 companies lost one, through the other-listed-security rule. HEICO has 47 quarters from 2015 and
+    Brown-Forman 38 from 2013, both through their class A. Citigroup lost 8 from 2016-12 to 2019-09: funds still report
+    its CUSIP from before the 2011 reverse split, 6% to 8% of the value. U-Haul lost 4 (Series N, 2022-12 to 2023-09).
+    SL Green lost 4 (2021-12 to 2022-09) and Outfront 3 (2024-12 to 2025-06): funds hold a CUSIP the books do not match.
+- **Latest quarter:** 1,135 of 1,169 companies have a share (1,026).
+- **The sixteen S&P 500 companies**, 14 of which now have a share. At 2026-09: Meta 59.7%, Airbnb 56.3%, DoorDash
+  77.2%, Lennar 75.1%, Reddit 63.7%, TKO 72.7%, Carvana 81.6%, Block 66.2%, Estée Lauder 57.1%, Ralph Lauren 56.0%,
+  Universal Health 78.8%, McCormick 84.6%, Hormel 38.0%, Constellation 72.8%. Tyson and Erie have no weighted average in the
+  standard either (both report per-class figures).
+- **Companies whose cover count went stale** (Visa, Mastercard, Comcast, Ford, Nike, UPS and others) also have a share
+  again. It is of all classes: for Nike and UPS, whose unlisted class A is large, it is lower than the listed class's.
+- **Refused:** the weighted average disagreed with the cover count at 13 companies (AFRM, AOS, BRK-B, BROS, CHTR,
+  DKS, ECHO, HEI, LYFT, NXT, QS, RNG, VICR). It came to over 150% at OKLO, OPEN and QS.
+- **Medians:** the median share held is 58.3% at 2013-09 and 76.7% at 2026-09 (58.8% and 77.7%). Apple, Nvidia and
+  Microsoft are unchanged.
+
+**Desk.** `scripts/build-desk-company.mts` reads k16.12 since 2026-12-06:
+- S&P: 499 companies have holders; 488 have a share in the latest quarter, 29 of them from the weighted average.
+- Russell: 670 companies have holders; 631 have a share in the latest quarter, 81 of them from the weighted average.
+- The research tables keep k16.5.
+
+**Not done:**
+- The other listed classes are not counted in the books: HEICO and Brown-Forman class A, U-Haul Series N, News Corp
+  class B, Zillow class A, Under Armour class A, Liberty's series, and Comcast's class A Special and Google's class C
+  before 2015. The books' class rule matches a class whose price moves with the main one at a fixed ratio; these trade
+  at a varying premium. Counting them, one share for one share, would give these companies a share of the stock again.
+- Qiagen's new CUSIPs since 2024, Outfront's in 2024-12 and SL Green's in 2021-12 are not matched, so their holders
+  read low.
+- A weighted average lags the period-end count after a listing, a merger or a large buyback.
+- Tyson and Erie have no count of either kind in the standard.
