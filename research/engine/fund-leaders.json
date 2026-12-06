@@ -2060,6 +2060,96 @@
     }
    ],
    "note": "Firm has no formal CEO; co-founder used as nominal face. Low confidence."
+  },
+  {
+   "cik": 80255,
+   "entity": "PRICE T ROWE ASSOCIATES INC",
+   "firm": "T. Rowe Price",
+   "face": "ceo",
+   "leaders": [
+    {
+     "name": "Bill Stromberg",
+     "title": "CEO",
+     "from": "2020-07",
+     "to": "2021-12",
+     "gender": "male",
+     "quote": "will retire from his roles at the company on December 31, 2021, after 35 years at the firm.",
+     "source": "https://www.sec.gov/Archives/edgar/data/1113169/000111316921000026/pressrelease-trowepricelea.htm"
+    },
+    {
+     "name": "Rob Sharps",
+     "title": "President & CEO",
+     "from": "2022-01",
+     "to": null,
+     "gender": "male",
+     "quote": "Mr. Sharps will become president and CEO and take over as chair of the Management Committee.",
+     "source": "https://www.sec.gov/Archives/edgar/data/1113169/000111316921000026/pressrelease-trowepricelea.htm"
+    }
+   ],
+   "note": "Sharps effective 2022-01-01; still chair and CEO in the release of 2026-05-18 (https://www.troweprice.com/en/us/press/2026/press-release--t--rowe-price-expands-leadership-team). The book includes T. Rowe Price Investment Management's filer (CIK 1897612) since 2022 (13F standard k16.11)."
+  },
+  {
+   "cik": 1330387,
+   "entity": "PIONEER INVESTMENT MANAGEMENT INC",
+   "firm": "Amundi",
+   "face": "ceo",
+   "leaders": [
+    {
+     "name": "Yves Perrier",
+     "title": "CEO",
+     "from": "2020-07",
+     "to": "2021-05",
+     "gender": "male",
+     "quote": "As architect of Amundi's creation in 2010, he was Chief Executive Officer until May 2021.",
+     "source": "https://about.amundi.com/article/change-amundi-s-corporate-governance"
+    },
+    {
+     "name": "Valérie Baudson",
+     "title": "CEO",
+     "from": "2021-05",
+     "to": null,
+     "gender": "female",
+     "quote": "She was appointed Chief Executive Officer of Amundi in May 2021.",
+     "source": "https://about.amundi.com/news/valerie-baudson"
+    }
+   ],
+   "note": "Amundi's US filer (formerly Pioneer, with Amundi's other book, CIK 1102598, joined in 13F standard k16.11); group CEO used. Baudson still CEO in Amundi's appointments of 2026-05-18."
+  },
+  {
+   "cik": 1274173,
+   "entity": "HENDERSON GROUP PLC",
+   "firm": "Janus Henderson Group",
+   "face": "ceo",
+   "leaders": [
+    {
+     "name": "Dick Weil",
+     "title": "CEO",
+     "from": "2020-07",
+     "to": "2022-03",
+     "gender": "male",
+     "quote": "Dick will remain in his role until March 2022",
+     "source": "https://www.professionaladviser.com/news/4040699/janus-henderson-ceo-retire"
+    },
+    {
+     "name": "Roger Thompson",
+     "title": "Interim CEO",
+     "from": "2022-04",
+     "to": "2022-06",
+     "gender": "male",
+     "quote": "He is also a member of the Executive Committee.",
+     "source": "https://www.janushenderson.com/en-us/advisor/press-releases/janus-henderson-announces-ali-dibadj-as-next-chief-executive-officer"
+    },
+    {
+     "name": "Ali Dibadj",
+     "title": "CEO",
+     "from": "2022-06",
+     "to": null,
+     "gender": "male",
+     "quote": "under the leadership of Ali and his talented team",
+     "source": "https://janushenderson.com/corporate/press-releases/janus-henderson-completes-take-private-transaction-with-trian-general-catalyst-and-qia"
+    }
+   ],
+   "note": "Janus Henderson's own filer (Janus Capital's book, CIK 812295, joined in 13F standard k16.11); leaders and sources as for the take-private vehicle Jupiter Topco LLC (CIK 2146052)."
   }
  ]
 }

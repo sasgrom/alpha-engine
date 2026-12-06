@@ -96,6 +96,9 @@ export const FUND_LEADERS: Record<number, { firm: string; leaders: LeaderRow[] }
   312348: { firm: "Loomis Sayles (Natixis IM)", leaders: [["Kevin Charleston", "2020-07", null, "m"]] },
   1716774: { firm: "Aberdeen Group (abrdn)", leaders: [["Stephen Bird", "2020-07", "2024-06", "m"], ["Jason Windsor", "2024-05", null, "m"]] },
   1595888: { firm: "Jane Street Group", leaders: [["Robert Granieri", "2020-07", null, "m"]] },
+  80255: { firm: "T. Rowe Price", leaders: [["Bill Stromberg", "2020-07", "2021-12", "m"], ["Rob Sharps", "2022-01", null, "m"]] },
+  1330387: { firm: "Amundi", leaders: [["Yves Perrier", "2020-07", "2021-05", "m"], ["Valérie Baudson", "2021-05", null, "f"]] },
+  1274173: { firm: "Janus Henderson Group", leaders: [["Dick Weil", "2020-07", "2022-03", "m"], ["Roger Thompson", "2022-04", "2022-06", "m"], ["Ali Dibadj", "2022-06", null, "m"]] },
   102909: { firm: "Vanguard Group", leaders: [["Tim Buckley", "2020-07", "2024-07", "m"], ["Salim Ramji", "2024-07", null, "m"]] },
   1364742: { firm: "BlackRock", leaders: [["Larry Fink", "2020-07", null, "m"]] },
 };

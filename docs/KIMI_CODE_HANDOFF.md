@@ -3909,3 +3909,16 @@ done.
   section 440).
 - **Docs:** the News page notes (old news in the company feeds; the reading item).
 - **Gates:** `npm run check` clean, 370 files / 2,216 tests passed, build complete, `git diff --check` clean.
+
+## 442. Claude: leaders for T. Rowe Price, Amundi and Janus Henderson in the hall (2026-12-06)
+
+- The three large filers joined in k16.11 stood as mannequins. `research/engine/fund-leaders.json` now has them, and
+  `scripts/build-fund-leaders.mts` regenerated `src/desk/flows/hall/leaders-data.ts` (95 rows):
+  - T. Rowe Price (80255): Bill Stromberg 2020-07..2021-12, then Rob Sharps from 2022-01. Source: the company's 8-K
+    press release of July 2021 on sec.gov. Sharps is still chair and CEO in the release of 2026-05-18.
+  - Amundi (1330387, the US filer that carries Amundi's book): Yves Perrier to 2021-05, then Valérie Baudson. Sources:
+    Amundi's governance article and Baudson's page.
+  - Janus Henderson (1274173): the leaders and sources already recorded for Jupiter Topco (2146052).
+  Each gender comes from a verbatim gendered sentence on the fetched page.
+- Flows page note: 95 filers with a leader.
+- Gates: `npm run check` clean, 370 files / 2,216 tests passed, build complete, `git diff --check` clean.
