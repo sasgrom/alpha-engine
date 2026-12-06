@@ -989,7 +989,7 @@ npx tsx worker/news-feeds.mts --set company --batch 0
 - **Mode:** scheduled; **enabled by default:** yes
 - **Cron:** 4-59/10 * * * *
 - **Dependencies:** none
-- **Purpose:** Let gemma4:12b read the news stored in the last two days, one item per story and newest first, for three minutes per run: subject, other companies, event type, direction, novelty and a one-line fact; code resolves the names to SEC identities.
+- **Purpose:** Let gemma4:12b read the news stored in the last two days, one item per story and newest first (old articles a search feed returns again, published more than three days before first seen, after every fresh one), for three minutes per run: subject, other companies, event type, direction, novelty and a one-line fact; code resolves the names to SEC identities.
 - **Input:** items/<UTC date>.jsonl of the news archive; the local Ollama model gemma4:12b; news/lookup/company-index.json.
 - **Output:** D:/research/alpha-engine/news/extract/<first-seen UTC date>.jsonl: one row per item read, with the model's digest, the prompt version and our extraction time.
 - **Destination:** Local D: archive only; research input; no production write and no database write.
@@ -1704,14 +1704,14 @@ npx tsx scripts/fetch-13f-cache.mts --all-cached --since-days 400
 - **Cron:** none
 - **Dependencies:** `fund-books-fetch`
 - **Purpose:** Rebuild the funds' quarter-end books from the cached 13F tables, so new reports reach the Flows pages.
-- **Input:** worker/cache/13f (tables and cover pages), the standard prices (D:/research/alpha-engine/prices/std: a standard company's filed prices are matched against its as-traded closes on today's share basis), the newest Russell 1000 Yahoo actions run (D:/research/alpha-engine/prices/yahoo: closes with Yahoo's listed distributions undone, for a company Schwab's history leaves without a clean level) and, read-only, the database (cusip_map, companies, prices).
+- **Input:** worker/cache/13f (tables and cover pages), the standard prices (D:/research/alpha-engine/prices/std: a standard company's filed prices are matched against its as-traded closes on today's share basis), the newest Russell 1000 Yahoo actions run (D:/research/alpha-engine/prices/yahoo: closes with Yahoo's listed distributions undone, for a company Schwab's history leaves without a clean level and for a Russell company's older CUSIP), the SEC submissions files of the event calendar (D:/research/alpha-engine/engine/events/sec-submissions: former names, which tell an older CUSIP of the company from another company's) and, read-only, the database (cusip_map, companies, prices).
 - **Output:** D:/research/alpha-engine/fund-books: filings/<fund CIK>/<accession>.json, quarters/<quarter>.json, manifest.json.
 - **Destination:** Local files on D:; no database write and no production write.
 - **Requirements:** mysql, driveD
 - **Operational note:** A filing whose reader version and source files are unchanged is reused, so a day without new reports takes about two minutes. A missing cache or output drive stops the run; finished filings are kept.
 
 ```powershell
-npx tsx scripts/build-fund-books.mts
+npx tsx --max-old-space-size=12288 scripts/build-fund-books.mts
 ```
 
 ### 83. Fund books: flows for the desk
@@ -1728,7 +1728,7 @@ npx tsx scripts/build-fund-books.mts
 - **Operational note:** Runs after every book rebuild, so what followed the money also moves with the latest prices (Stooq history, then Schwab bars). 12 to 20 minutes.
 
 ```powershell
-npx tsx scripts/build-fund-flows.mts
+npx tsx --max-old-space-size=12288 scripts/build-fund-flows.mts
 ```
 
 ### 84. Schwab token keepalive

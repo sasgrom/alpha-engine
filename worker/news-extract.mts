@@ -6,7 +6,8 @@
  * Reads items/<UTC date>.jsonl of the last --days days (today included), skips copies of a story already stored, and
  * asks gemma4:12b for subject, other companies, event type, direction, novelty and a one-line fact, newest items first,
  * until the time budget ends (the scheduler has one lane; a run never holds it longer than the budget plus one item).
- * Items tied to a followed company (lookup/followed.json, written by worker/news-briefs.mts) are read first.
+ * Items tied to a followed company (lookup/followed.json, written by worker/news-briefs.mts) are read first; old news
+ * that a search feed returns again (published more than three days before first seen) waits until every fresh item is read.
  * Every answer is appended at once to extract/<the item's first-seen UTC date>.jsonl, so an interrupted run loses at
  * most the item it was reading; a damaged last line is ignored and that item is asked again.
  * Each row carries the model, its digest, the prompt version and our extraction time. For research the item's
@@ -18,7 +19,7 @@ import { appendFileSync, existsSync, mkdirSync, readFileSync, realpathSync } fro
 import path from "node:path";
 import { CompanyIndex } from "./lib/news-companies";
 import { newsLanguage } from "./lib/news-language";
-import { EXTRACT_MODEL, EXTRACT_SCHEMA, EXTRACT_SYSTEM, itemText, parseAnswer, pickItems, PROMPT_VERSION, resolveName, tiedCiks, userMessage, type NewsItemRow, type TieInputs } from "./lib/news-extract";
+import { EXTRACT_MODEL, EXTRACT_SCHEMA, EXTRACT_SYSTEM, isStale, itemText, parseAnswer, pickItems, PROMPT_VERSION, resolveName, tiedCiks, userMessage, type NewsItemRow, type TieInputs } from "./lib/news-extract";
 
 const arg = (name: string) => { const index = process.argv.indexOf(name); return index > -1 ? process.argv[index + 1] : null; };
 const root = path.resolve(arg("--root") ?? "D:/research/alpha-engine/news");
@@ -68,8 +69,8 @@ const isFollowed = (row: NewsItemRow) => followed.size > 0 && tiedCiks(row as Ti
 
 // English only (owner, 2026-11-25): items stored before the collector dropped other languages are not read
 const todo = pickItems(items.filter(row => newsLanguage(row).english), done, limit, isFollowed);
-const followedToRead = todo.filter(isFollowed).length;
-console.log(JSON.stringify({ days: dates, items: items.length, stories: items.filter(row => !row.copyOfEarlierStory).length, alreadyRead: done.size, toRead: todo.length, followed: followed.size, followedToRead, model: EXTRACT_MODEL, promptVersion: PROMPT_VERSION, minutes }));
+const followedToRead = todo.filter(isFollowed).length, oldNewsToRead = todo.filter(isStale).length;
+console.log(JSON.stringify({ days: dates, items: items.length, stories: items.filter(row => !row.copyOfEarlierStory).length, alreadyRead: done.size, toRead: todo.length, followed: followed.size, followedToRead, oldNewsToRead, model: EXTRACT_MODEL, promptVersion: PROMPT_VERSION, minutes }));
 if (dryRun || !todo.length) process.exit(0);
 
 const tags = await fetch(`${OLLAMA}/api/tags`, { signal: AbortSignal.timeout(5000) }).then(response => response.ok ? response.json() as Promise<{ models: { name: string; digest: string }[] }> : null).catch(() => null);

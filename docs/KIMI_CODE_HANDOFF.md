@@ -3890,3 +3890,22 @@ done.
 - **Gates:** `npm run check` clean, 370 files / 2,215 tests passed, build complete, `git diff --check` clean.
 - **Next:** Qiagen's chain of CUSIPs since 2025; a Yahoo factor that merges a reverse split with a spin-off (Enovis
   2022); the hall's leaders table lacks T. Rowe Price, Amundi and Janus Henderson.
+
+## 441. Claude: the news reader reads fresh stories before old articles from search feeds (2026-12-06)
+
+- **Found:** the model's reading could not keep up. On 6 December (to 08:40Z) 11,212 English stories had arrived and
+  2,410 were read. 10,929 came from Google News: its company searches return old articles. The median story was 41
+  days old when first seen, and 8,082 were over a week old. Ordered by first-seen time, these bursts pushed fresh
+  stories out of the two-day window: 245 fresh stories of 4 December and 582 of 5 December were never read.
+- **Fix:** `worker/lib/news-extract.ts` `isStale` (published more than three days before first seen) and `pickItems`
+  rank: followed fresh, other fresh, followed old, other old; newest first in each. Test. The reader's start line
+  counts `oldNewsToRead`; dry run: 12,252 to read, of which 10,207 old. Fresh stories run 4,500 to 6,600 a day
+  (1 to 5 December); at about 13,000 reads a day the fresh ones are read within the hour.
+- **Tried and undone:** Ollama with four parallel slots (`OLLAMA_NUM_PARALLEL=4`, restarted twice; the user variable is
+  removed again and the server runs as before, `NUM_PARALLEL:0`). It read 83 stories a minute against 63 one at a
+  time, with 14.1 GB of the card's 16 GB in use. Not worth it. Two sequential runs of the same 60 items gave identical
+  answers for only 43 of them, so the reader is not exactly repeatable even at one slot.
+- **Registry:** the news-extract purpose text; OPERATIONS.md regenerated (it also carries the fund-books 12 GB heap of
+  section 440).
+- **Docs:** the News page notes (old news in the company feeds; the reading item).
+- **Gates:** `npm run check` clean, 370 files / 2,216 tests passed, build complete, `git diff --check` clean.

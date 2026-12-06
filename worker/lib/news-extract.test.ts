@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { CompanyIndex } from "./news-companies";
-import { EXTRACT_SCHEMA, EXTRACT_SYSTEM, itemText, parseAnswer, pickItems, PROMPT_VERSION, resolveName, tiedCiks, userMessage, type NewsItemRow } from "./news-extract";
+import { EXTRACT_SCHEMA, EXTRACT_SYSTEM, isStale, itemText, parseAnswer, pickItems, PROMPT_VERSION, resolveName, tiedCiks, userMessage, type NewsItemRow } from "./news-extract";
 
 const row = (id: string, firstSeenAt: string, copy = false): NewsItemRow => ({ id, feed: "globenewswire-public", publisher: "GlobeNewswire", title: `Title ${id}`, summary: null, firstSeenAt, storyId: copy ? "s0" : id, copyOfEarlierStory: copy });
 
@@ -37,6 +37,16 @@ describe("news extraction", () => {
     const rows = [row("a", "2026-11-25T10:00:00Z"), row("b", "2026-11-25T12:00:00Z"), row("e", "2026-11-25T09:00:00Z"), row("f", "2026-11-25T08:00:00Z")];
     const followed = (item: NewsItemRow) => item.id === "e" || item.id === "f";
     expect(pickItems(rows, new Set(), 10, followed).map(item => item.id)).toEqual(["e", "f", "b", "a"]);
+  });
+
+  it("reads old news resurfacing in a search feed after every fresh item, followed companies first in each", () => {
+    const old = (id: string, firstSeenAt: string) => ({ ...row(id, firstSeenAt), publishedAt: "2026-10-01T00:00:00Z" });
+    // g: seen today, published two months before; h: a followed company's old article; a: fresh; i: published 2 days before
+    const rows = [old("g", "2026-11-25T13:00:00Z"), old("h", "2026-11-25T14:00:00Z"), row("a", "2026-11-25T10:00:00Z"), { ...row("i", "2026-11-25T09:00:00Z"), publishedAt: "2026-11-23T09:00:00Z" }, row("e", "2026-11-25T08:00:00Z")];
+    const followed = (item: NewsItemRow) => item.id === "h" || item.id === "e";
+    expect(pickItems(rows, new Set(), 10, followed).map(item => item.id)).toEqual(["e", "a", "i", "h", "g"]);
+    expect(isStale({ firstSeenAt: "2026-11-25T10:00:00Z", publishedAt: null })).toBe(false);
+    expect(isStale({ firstSeenAt: "2026-11-25T10:00:00Z", publishedAt: "2026-11-22T09:00:00Z" })).toBe(true);
   });
 
   it("ties an unread item to its filer, tagged tickers, the asked company and later asks", () => {

@@ -45,7 +45,7 @@ fact: the news in at most 20 words, in English.`;
 
 export const PROMPT_VERSION = createHash("sha256").update(EXTRACT_SYSTEM).update(JSON.stringify(EXTRACT_SCHEMA)).digest("hex").slice(0, 16);
 
-export interface NewsItemRow { id: string; feed: string; publisher: string; title: string; summary?: string | null; firstSeenAt: string; storyId: string; copyOfEarlierStory: boolean }
+export interface NewsItemRow { id: string; feed: string; publisher: string; title: string; summary?: string | null; publishedAt?: string | null; firstSeenAt: string; storyId: string; copyOfEarlierStory: boolean }
 export interface Label { subject: string; mentioned: string[]; eventType: string; direction: string; novelty: string; fact: string }
 export interface Resolved { cik: number; tickers: string[]; how: string }
 
@@ -67,12 +67,20 @@ export function parseAnswer(content: string): Label | null {
     eventType: value.eventType, direction: value.direction, novelty: value.novelty, fact: value.fact.trim() };
 }
 
+/** An item published more than this before the collector first saw it is old news resurfacing in a search feed. */
+export const STALE_AFTER_DAYS = 3;
+/** Old news: Google News answers a company search with articles of weeks and months before (on 2026-12-06, 74% of its
+ * stories were over a week old when first seen). Items without a publication date are not stale. */
+export const isStale = (row: Pick<NewsItemRow, "publishedAt" | "firstSeenAt">) =>
+  Boolean(row.publishedAt) && Date.parse(row.firstSeenAt) - Date.parse(row.publishedAt!) > STALE_AFTER_DAYS * 86_400_000;
+
 /** Items still to read: one per story (copies are skipped, the first copy carries the story), newest first; items
- * for which `first` holds (tied to a followed company) come before all others. */
+ * for which `first` holds (tied to a followed company) come before all others, and old news (isStale) comes after
+ * every fresh item, so the model's time goes to what is new. */
 export function pickItems(rows: NewsItemRow[], done: Set<string>, limit: number, first: (row: NewsItemRow) => boolean = () => false): NewsItemRow[] {
   const rank = new Map<string, number>();
   const todo = rows.filter(row => !row.copyOfEarlierStory && !done.has(row.id));
-  for (const row of todo) rank.set(row.id, first(row) ? 0 : 1);
+  for (const row of todo) rank.set(row.id, (isStale(row) ? 2 : 0) + (first(row) ? 0 : 1));
   return todo.sort((a, b) => rank.get(a.id)! - rank.get(b.id)! || b.firstSeenAt.localeCompare(a.firstSeenAt) || a.id.localeCompare(b.id)).slice(0, limit);
 }
 
