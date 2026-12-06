@@ -1,6 +1,6 @@
 {
- "generatedAt": "2026-11-12T06:44:20.436Z",
- "method": "Leaders from public sources (company pages, major news outlets, Wikipedia); gender only where a fetched page refers to the person with gendered words, quoted here. Dates are month precision.",
+ "generatedAt": "2026-12-06T11:01:38.854Z",
+ "method": "Leaders from public sources (company pages, major news outlets, Wikipedia); gender only where a fetched page refers to the person with gendered words, quoted here. Dates are month precision; a leader in office before the 13F books' first quarter (Q2 2013) is dated from 2013-04. Leaders before July 2020 were added on 2026-12-06 with the sentences that date them (startQuote, endQuote), each found verbatim on its page.",
  "entities": [
   {
    "cik": 2012383,
@@ -11,11 +11,13 @@
     {
      "name": "Larry Fink",
      "title": "Chairman & CEO (co-founder)",
-     "from": "2020-07",
+     "from": "2013-04",
      "to": null,
      "gender": "male",
      "quote": "He is a co-chairman of the World Economic Forum.",
-     "source": "https://en.wikipedia.org/wiki/Larry_Fink"
+     "source": "https://en.wikipedia.org/wiki/Larry_Fink",
+     "startQuote": "In 1988, under the corporate umbrella of The Blackstone Group, Fink co-founded BlackRock and became its director and CEO.",
+     "startSource": "https://en.wikipedia.org/wiki/Larry_Fink"
     }
    ],
    "note": null
@@ -27,13 +29,28 @@
    "face": "ceo",
    "leaders": [
     {
+     "name": "Bill McNabb",
+     "title": "CEO (chairman from 2009)",
+     "from": "2013-04",
+     "to": "2017-12",
+     "gender": "male",
+     "quote": "He was named CEO in 2008 and chairman in 2009.",
+     "source": "https://prnewswire.com/news-releases/tim-buckley-to-succeed-bill-mcnabb-as-vanguard-ceo-greg-davis-named-chief-investment-officer-300488131.html",
+     "startQuote": "He was named CEO in 2008 and chairman in 2009.",
+     "startSource": "https://prnewswire.com/news-releases/tim-buckley-to-succeed-bill-mcnabb-as-vanguard-ceo-greg-davis-named-chief-investment-officer-300488131.html",
+     "endQuote": "McNabb had stepped down as Vanguard's CEO at the end of last year.",
+     "endSource": "https://www.investmentnews.com/practice-management/news/vanguard-ceo-buckley-to-add-role-of-chairman-76794"
+    },
+    {
      "name": "Tim Buckley",
      "title": "Chairman & CEO",
-     "from": "2020-07",
+     "from": "2018-01",
      "to": "2024-07",
      "gender": "male",
      "quote": "He lives in Wayne, Pennsylvania.",
-     "source": "https://en.wikipedia.org/wiki/Mortimer_J._Buckley"
+     "source": "https://en.wikipedia.org/wiki/Mortimer_J._Buckley",
+     "startQuote": "Buckley was appointed CEO of Vanguard in January 2018 after serving as its chief investment officer from 2013 to 2017, as head of its retail investor group from 2006 to 2012, and as chief information officer from 2001 to 2006.",
+     "startSource": "https://www.investmentnews.com/practice-management/news/vanguard-ceo-buckley-to-add-role-of-chairman-76794"
     },
     {
      "name": "Salim Ramji",
@@ -54,13 +71,28 @@
    "face": "ceo",
    "leaders": [
     {
+     "name": "Joseph L. Hooley",
+     "title": "Chairman & CEO",
+     "from": "2013-04",
+     "to": "2018-12",
+     "gender": "male",
+     "quote": "Mr. Hooley said the board asked him to stay on as chairman for one more year after he steps down as CEO, and he agreed.",
+     "source": "https://www.foxbusiness.com/features/state-street-names-ceos-successor-wsj",
+     "startQuote": "Mr. Hooley, who became CEO in 2010, led State Street through the aftermath of the last financial crisis.",
+     "startSource": "https://www.foxbusiness.com/features/state-street-names-ceos-successor-wsj",
+     "endQuote": "Mr. Hooley's retirement as Chief Executive Officer will be effective following the close of business on December 31, 2018",
+     "endSource": "https://www.sec.gov/Archives/edgar/data/0000093751/000009375118000509/form8-kceosuccession.htm"
+    },
+    {
      "name": "Ronald O'Hanley",
      "title": "Chairman & CEO",
-     "from": "2020-07",
+     "from": "2019-01",
      "to": null,
      "gender": "male",
      "quote": "He joined State Street in 2015.",
-     "source": "https://www.statestreet.com/gb/en/about/our-people/leadership/ronaldohanley"
+     "source": "https://www.statestreet.com/gb/en/about/our-people/leadership/ronaldohanley",
+     "startQuote": "Mr. O'Hanley will succeed Mr. Hooley as Chief Executive Officer on January 1, 2019",
+     "startSource": "https://www.sec.gov/Archives/edgar/data/0000093751/000009375118000509/form8-kceosuccession.htm"
     }
    ],
    "note": "CEO since 2019; no change found in window."
@@ -72,13 +104,28 @@
    "face": "ceo",
    "leaders": [
     {
+     "name": "Bill McNabb",
+     "title": "CEO (chairman from 2009)",
+     "from": "2013-04",
+     "to": "2017-12",
+     "gender": "male",
+     "quote": "He was named CEO in 2008 and chairman in 2009.",
+     "source": "https://prnewswire.com/news-releases/tim-buckley-to-succeed-bill-mcnabb-as-vanguard-ceo-greg-davis-named-chief-investment-officer-300488131.html",
+     "startQuote": "He was named CEO in 2008 and chairman in 2009.",
+     "startSource": "https://prnewswire.com/news-releases/tim-buckley-to-succeed-bill-mcnabb-as-vanguard-ceo-greg-davis-named-chief-investment-officer-300488131.html",
+     "endQuote": "McNabb had stepped down as Vanguard's CEO at the end of last year.",
+     "endSource": "https://www.investmentnews.com/practice-management/news/vanguard-ceo-buckley-to-add-role-of-chairman-76794"
+    },
+    {
      "name": "Tim Buckley",
      "title": "Chairman & CEO",
-     "from": "2020-07",
+     "from": "2018-01",
      "to": "2024-07",
      "gender": "male",
      "quote": "He lives in Wayne, Pennsylvania.",
-     "source": "https://en.wikipedia.org/wiki/Mortimer_J._Buckley"
+     "source": "https://en.wikipedia.org/wiki/Mortimer_J._Buckley",
+     "startQuote": "Buckley was appointed CEO of Vanguard in January 2018 after serving as its chief investment officer from 2013 to 2017, as head of its retail investor group from 2006 to 2012, and as chief information officer from 2001 to 2006.",
+     "startSource": "https://www.investmentnews.com/practice-management/news/vanguard-ceo-buckley-to-add-role-of-chairman-76794"
     },
     {
      "name": "Salim Ramji",
@@ -99,13 +146,28 @@
    "face": "ceo",
    "leaders": [
     {
+     "name": "Edward C. Johnson III",
+     "title": "Chairman and CEO",
+     "from": "2013-04",
+     "to": "2014-10",
+     "gender": "male",
+     "quote": "He then became president of the company in 1972, and chairman and CEO in 1977.",
+     "source": "https://en.wikipedia.org/wiki/Edward_Johnson_III",
+     "startQuote": "He then became president of the company in 1972, and chairman and CEO in 1977.",
+     "startSource": "https://en.wikipedia.org/wiki/Edward_Johnson_III",
+     "endQuote": "Abigail Johnson is succeeding her father, Edward “Ned” Johnson III, as CEO of Fidelity's parent company FMR LLC.",
+     "endSource": "https://www.wbur.org/news/2014/10/14/fidelity-ceo-abigail-johnson"
+    },
+    {
      "name": "Abigail P. Johnson",
      "title": "Chairman & CEO",
-     "from": "2020-07",
+     "from": "2014-10",
      "to": null,
      "gender": "female",
      "quote": "She also owns an office building in London.",
-     "source": "https://en.wikipedia.org/wiki/Abigail_Johnson"
+     "source": "https://en.wikipedia.org/wiki/Abigail_Johnson",
+     "startQuote": "Abigail “Abby” Johnson has been named CEO of Fidelity Investments, according to an internal memo to shareholders that Fortune obtained on Monday.",
+     "startSource": "https://fortune.com/2014/10/13/abby-johnson-named-ceo-of-fidelity-investments/"
     }
    ],
    "note": null
@@ -119,11 +181,13 @@
     {
      "name": "Vince Gubitosi",
      "title": "President & CEO",
-     "from": "2020-07",
+     "from": "2013-04",
      "to": "2020-12",
      "gender": "male",
      "quote": "He holds the title of Co-President at Accuidity LLC.",
-     "source": "https://ca.marketscreener.com/insider/VINCE-GUBITOSI-A19XAV/"
+     "source": "https://ca.marketscreener.com/insider/VINCE-GUBITOSI-A19XAV/",
+     "startQuote": "Perold was later succeeded in 2007 by Vince Gubitosi, who in 2021 was succeeded by Bob Minicus.",
+     "startSource": "https://en.wikipedia.org/wiki/Geode_Capital_Management"
     },
     {
      "name": "Bob Minicus",
@@ -146,11 +210,13 @@
     {
      "name": "Jamie Dimon",
      "title": "Chairman & CEO",
-     "from": "2020-07",
+     "from": "2013-04",
      "to": null,
      "gender": "male",
      "quote": "He has said he uses the OODA loop method in scenario evaluation.",
-     "source": "https://en.wikipedia.org/wiki/Jamie_Dimon"
+     "source": "https://en.wikipedia.org/wiki/Jamie_Dimon",
+     "startQuote": "On December 31, 2005, he was named CEO of JPMorgan Chase, and on December 31, 2006, he was named chairman and president.",
+     "startSource": "https://en.wikipedia.org/wiki/Jamie_Dimon"
     }
    ],
    "note": "Group CEO chosen over J.P. Morgan Asset & Wealth Management head."
@@ -164,11 +230,13 @@
     {
      "name": "James Gorman",
      "title": "Chairman & CEO",
-     "from": "2020-07",
+     "from": "2013-04",
      "to": "2023-12",
      "gender": "male",
      "quote": "He lives in Manhattan and has two adult children.",
-     "source": "https://en.wikipedia.org/wiki/James_P._Gorman"
+     "source": "https://en.wikipedia.org/wiki/James_P._Gorman",
+     "startQuote": "In September 2009, it was announced that Gorman would become CEO of Morgan Stanley in January 2010.",
+     "startSource": "https://en.wikipedia.org/wiki/James_P._Gorman"
     },
     {
      "name": "Ted Pick",
@@ -191,11 +259,13 @@
     {
      "name": "Marty Flanagan",
      "title": "President & CEO",
-     "from": "2020-07",
+     "from": "2013-04",
      "to": "2023-06",
      "gender": "male",
      "quote": "He�s ranked as one of the highest-paid chief executives in Georgia, sometimes even topping the list.",
-     "source": "https://www.ajc.com/news/marty-flanagan-to-retire-as-invesco-ceo-prompting-leadership-shakeup/75UDF6XLWJHQNDYHL2XMPHFR24"
+     "source": "https://www.ajc.com/news/marty-flanagan-to-retire-as-invesco-ceo-prompting-leadership-shakeup/75UDF6XLWJHQNDYHL2XMPHFR24",
+     "startQuote": "Marty Flanagan, who has been Invesco’s president and CEO since 2005, will retire June 30, according to a news release .",
+     "startSource": "https://www.ajc.com/news/marty-flanagan-to-retire-as-invesco-ceo-prompting-leadership-shakeup/75UDF6XLWJHQNDYHL2XMPHFR24"
     },
     {
      "name": "Andrew Schlossberg",
@@ -218,11 +288,13 @@
     {
      "name": "Yngve Slyngstad",
      "title": "CEO, Norges Bank Investment Management",
-     "from": "2020-07",
+     "from": "2013-04",
      "to": "2020-08",
      "gender": "male",
      "quote": "In 2021 he was appointed as the CEO and senior partner of Aker Asset Management (AAM).",
-     "source": "https://en.wikipedia.org/wiki/Yngve_Slyngstad"
+     "source": "https://en.wikipedia.org/wiki/Yngve_Slyngstad",
+     "startQuote": "Slyngstad tiltrer stillingen 1. januar 2008.",
+     "startSource": "https://www.nbim.no/en/the-fund/news-list/2007/yngve-slyngstad-appointed-new-nbim-executive-director"
     },
     {
      "name": "Nicolai Tangen",
@@ -245,11 +317,13 @@
     {
      "name": "Brian Moynihan",
      "title": "Chairman & CEO",
-     "from": "2020-07",
+     "from": "2013-04",
      "to": null,
      "gender": "male",
      "quote": "He became the Chancellor of Brown University in July 2024.",
-     "source": "https://en.wikipedia.org/wiki/Brian_Moynihan"
+     "source": "https://en.wikipedia.org/wiki/Brian_Moynihan",
+     "startQuote": "He is the chairman, president, and CEO of Bank of America, having been promoted to these positions in 2010.",
+     "startSource": "https://en.wikipedia.org/wiki/Brian_Moynihan"
     }
    ],
    "note": "Group CEO used."
@@ -261,13 +335,28 @@
    "face": "ceo",
    "leaders": [
     {
+     "name": "Frederick H. Waddell",
+     "title": "Chairman & CEO",
+     "from": "2013-04",
+     "to": "2018-01",
+     "gender": "male",
+     "quote": "He will remain chairman after he retires on Dec. 31.",
+     "source": "https://www.americanbanker.com/news/northern-trust-promotes-michael-ogrady-to-ceo",
+     "startQuote": "Waddell, 64, has been CEO of the $126 billion-asset Northern Trust since January 2008 and has served as chairman since 2009.",
+     "startSource": "https://www.americanbanker.com/news/northern-trust-promotes-michael-ogrady-to-ceo",
+     "endQuote": "Waddell, 64, Chairman and Chief Executive Officer, will be stepping down from his role as Chief Executive Officer on January 1, 2018.",
+     "endSource": "https://www.sec.gov/Archives/edgar/data/0000073124/000007312417000294/ntrs101717release.htm"
+    },
+    {
      "name": "Michael O'Grady",
      "title": "Chairman & CEO",
-     "from": "2020-07",
+     "from": "2018-01",
      "to": null,
      "gender": "male",
      "quote": "He also serves on the Finance Council of the Archdiocese of Chicago, and the Civic Committee of the Commercial Club of Chicago.",
-     "source": "https://www.chicagofed.org/people/o/o-grady-michael"
+     "source": "https://www.chicagofed.org/people/o/o-grady-michael",
+     "startQuote": "O’Grady, 52, will assume the role of Chief Executive Officer on January 1, in addition to his current position as President.",
+     "startSource": "https://www.sec.gov/Archives/edgar/data/0000073124/000007312417000294/ntrs101717release.htm"
     }
    ],
    "note": "Still CEO per latest source found (Oct 2024); no later succession found, not fully verified for 2025-26."
@@ -281,11 +370,13 @@
     {
      "name": "Tim Armour",
      "title": "Chairman & CEO",
-     "from": "2020-07",
+     "from": "2015-07",
      "to": "2023-10",
      "gender": "male",
      "quote": "He has held several leadership roles at the company.",
-     "source": "https://www.capitalgroup.com/about-us/news-room/CG-announces-long-planned-leadership-transition.html"
+     "source": "https://www.capitalgroup.com/about-us/news-room/CG-announces-long-planned-leadership-transition.html",
+     "startQuote": "was named the chairman of the money manager, succeeding James Rothenberg, who died of a heart attack last week.",
+     "startSource": "https://www.investmentnews.com/mutual-funds/capital-group-parent-names-armour-chairman-replacing-rothenberg/63627"
     },
     {
      "name": "Mike Gitlin",
@@ -308,11 +399,13 @@
     {
      "name": "Tim Armour",
      "title": "Chairman & CEO",
-     "from": "2020-07",
+     "from": "2015-07",
      "to": "2023-10",
      "gender": "male",
      "quote": "He has held several leadership roles at the company.",
-     "source": "https://www.capitalgroup.com/about-us/news-room/CG-announces-long-planned-leadership-transition.html"
+     "source": "https://www.capitalgroup.com/about-us/news-room/CG-announces-long-planned-leadership-transition.html",
+     "startQuote": "was named the chairman of the money manager, succeeding James Rothenberg, who died of a heart attack last week.",
+     "startSource": "https://www.investmentnews.com/mutual-funds/capital-group-parent-names-armour-chairman-replacing-rothenberg/63627"
     },
     {
      "name": "Mike Gitlin",
@@ -333,13 +426,28 @@
    "face": "ceo",
    "leaders": [
     {
+     "name": "Lloyd Blankfein",
+     "title": "Chairman & CEO",
+     "from": "2013-04",
+     "to": "2018-09",
+     "gender": "male",
+     "quote": "He received multiple rounds of treatment of chemotherapy and by October 2016 was in remission.",
+     "source": "https://en.wikipedia.org/wiki/Lloyd_Blankfein",
+     "startQuote": "Shortly after Paulson was sworn in, Blankfein was asked to serve as chairman and chief executive officer in July 2006.",
+     "startSource": "https://en.wikipedia.org/wiki/Lloyd_Blankfein",
+     "endQuote": "It was announced in July 2018 that Solomon would become CEO on October 1, 2018 and chairman by the end of 2018.",
+     "endSource": "https://en.wikipedia.org/wiki/Lloyd_Blankfein"
+    },
+    {
      "name": "David Solomon",
      "title": "Chairman & CEO",
-     "from": "2020-07",
+     "from": "2018-10",
      "to": null,
      "gender": "male",
      "quote": "He listed the apartment for $24 million in May 2016.",
-     "source": "https://en.wikipedia.org/wiki/David_M._Solomon"
+     "source": "https://en.wikipedia.org/wiki/David_M._Solomon",
+     "startQuote": "Solomon took office as the chief executive officer (CEO) of the firm on October 1, 2018.",
+     "startSource": "https://en.wikipedia.org/wiki/David_M._Solomon"
     }
    ],
    "note": "Group CEO used."
@@ -353,11 +461,13 @@
     {
      "name": "Walt Bettinger",
      "title": "President & CEO",
-     "from": "2020-07",
+     "from": "2013-04",
      "to": "2024-12",
      "gender": "male",
      "quote": "He has led Schwab to record results over the last 16 years.",
-     "source": "https://planadviser.com/charles-schwab-ceo-walt-bettinger-retire"
+     "source": "https://planadviser.com/charles-schwab-ceo-walt-bettinger-retire",
+     "startQuote": "The Board of Directors of CSC appointed Mr. Bettinger to serve as President and Chief Executive Officer of the Corporation, effective October 1, 2008.",
+     "startSource": "https://www.sec.gov/Archives/edgar/data/0000316709/000118143108044402/rrd213819.htm"
     },
     {
      "name": "Rick Wurster",
@@ -380,11 +490,13 @@
     {
      "name": "Sergio Ermotti",
      "title": "Group CEO",
-     "from": "2020-07",
+     "from": "2013-04",
      "to": "2020-10",
      "gender": "male",
      "quote": "His salary in fiscal year 2017 was estimated to be US$14.9 million.",
-     "source": "https://en.wikipedia.org/wiki/Sergio_Ermotti"
+     "source": "https://en.wikipedia.org/wiki/Sergio_Ermotti",
+     "startQuote": "He was appointed interim group CEO in September 2011 and permanently in November 2011.",
+     "startSource": "https://en.wikipedia.org/wiki/Sergio_Ermotti"
     },
     {
      "name": "Ralph Hamers",
@@ -414,13 +526,28 @@
    "face": "ceo",
    "leaders": [
     {
+     "name": "Gerald Hassell",
+     "title": "Chairman and CEO",
+     "from": "2013-04",
+     "to": "2017-07",
+     "gender": "male",
+     "quote": "He retained the presidency on the merger with Mellon and in 2011 became chairman and chief executive officer, stepping down as president in 2012.",
+     "source": "https://en.wikipedia.org/wiki/Gerald_Hassell",
+     "startQuote": "He retained the presidency on the merger with Mellon and in 2011 became chairman and chief executive officer, stepping down as president in 2012.",
+     "startSource": "https://en.wikipedia.org/wiki/Gerald_Hassell",
+     "endQuote": "Hassell remained CEO until Charles Scharf replaced him in July 2017 and will step down as chairman at the beginning of 2018.",
+     "endSource": "https://en.wikipedia.org/wiki/Gerald_Hassell"
+    },
+    {
      "name": "Todd Gibbons",
      "title": "CEO",
-     "from": "2020-07",
+     "from": "2019-09",
      "to": "2022-08",
      "gender": "male",
      "quote": "He thanked Gibbons for his \"outstanding leadership\" throughout the pandemic",
-     "source": "https://www.americanbanker.com/news/bny-mellon-picks-next-ceo-as-todd-gibbons-retires"
+     "source": "https://www.americanbanker.com/news/bny-mellon-picks-next-ceo-as-todd-gibbons-retires",
+     "startQuote": "Gibbons has served as interim CEO since September 2019.",
+     "startSource": "https://www.bny.com/corporate/global/en/about-us/newsroom/press-release/thomas-p-todd-gibbons-appointed-chief-executive-officer-of-bny-mellon-03-30-2020-newsid-130103.html"
     },
     {
      "name": "Robin Vince",
@@ -441,13 +568,28 @@
    "face": "ceo",
    "leaders": [
     {
+     "name": "Perry Traquina",
+     "title": "Managing Partner & CEO",
+     "from": "2013-04",
+     "to": "2014-06",
+     "gender": "male",
+     "quote": "He became the firm's president in 2002 and managing partner and CEO in 2004.",
+     "source": "https://www.winsor.edu/leader/perry-m-traquina/",
+     "startQuote": "He became the firm's president in 2002 and managing partner and CEO in 2004.",
+     "startSource": "https://www.winsor.edu/leader/perry-m-traquina/",
+     "endQuote": "Perry Traquina, who as previously announced, will step down as CEO on June 30, 2014.",
+     "endSource": "https://en.wikipedia.org/wiki/Wellington_Management_Company"
+    },
+    {
      "name": "Brendan Swords",
      "title": "CEO",
-     "from": "2020-07",
+     "from": "2014-07",
      "to": "2021-06",
      "gender": "male",
      "quote": "Since 2014, she has served as one the firm’s three Managing Partners alongside Mr. Swords.",
-     "source": "https://www.wellington.com/en-au/professional/wellington-news/ceo-succession-plan-press-release"
+     "source": "https://www.wellington.com/en-au/professional/wellington-news/ceo-succession-plan-press-release",
+     "startQuote": "Brendan Swords became chief executive officer in 2014, succeeding Perry Traquina.",
+     "startSource": "https://en.wikipedia.org/wiki/Wellington_Management_Company"
     },
     {
      "name": "Jean Hynes",
@@ -470,11 +612,13 @@
     {
      "name": "Nigel Wilson",
      "title": "Group CEO",
-     "from": "2020-07",
+     "from": "2013-04",
      "to": "2023-12",
      "gender": "male",
      "quote": "He attended Ferryhill Grammar School.",
-     "source": "https://en.wikipedia.org/wiki/Nigel_Wilson_(businessman)"
+     "source": "https://en.wikipedia.org/wiki/Nigel_Wilson_(businessman)",
+     "startQuote": "Wilson was the chief executive of Legal & General Group from 30 June 2012 to 31 December 2023",
+     "startSource": "https://en.wikipedia.org/wiki/Nigel_Wilson_(businessman)"
     },
     {
      "name": "Antonio Simoes",
@@ -494,6 +638,19 @@
    "firm": "Franklin Resources (Franklin Templeton)",
    "face": "ceo",
    "leaders": [
+    {
+     "name": "Greg Johnson",
+     "title": "CEO (later Executive chairman)",
+     "from": "2013-04",
+     "to": "2020-02",
+     "gender": "male",
+     "quote": "In June 2013, Johnson succeeded his father, Charles B. Johnson, as chairman of Franklin Templeton Investments.",
+     "source": "https://en.wikipedia.org/wiki/Greg_Johnson_(businessman)",
+     "startQuote": "Johnson was CEO of Franklin from January 2004 to 2021.",
+     "startSource": "https://en.wikipedia.org/wiki/Greg_Johnson_(businessman)",
+     "endQuote": "taking over from her brother Greg Johnson who became Executive chairman.",
+     "endSource": "https://en.wikipedia.org/wiki/Jenny_Johnson_(businesswoman)"
+    },
     {
      "name": "Jenny Johnson",
      "title": "President & CEO",
@@ -515,11 +672,13 @@
     {
      "name": "Tim Armour",
      "title": "Chairman & CEO",
-     "from": "2020-07",
+     "from": "2015-07",
      "to": "2023-10",
      "gender": "male",
      "quote": "He has held several leadership roles at the company.",
-     "source": "https://www.capitalgroup.com/about-us/news-room/CG-announces-long-planned-leadership-transition.html"
+     "source": "https://www.capitalgroup.com/about-us/news-room/CG-announces-long-planned-leadership-transition.html",
+     "startQuote": "was named the chairman of the money manager, succeeding James Rothenberg, who died of a heart attack last week.",
+     "startSource": "https://www.investmentnews.com/mutual-funds/capital-group-parent-names-armour-chairman-replacing-rothenberg/63627"
     },
     {
      "name": "Mike Gitlin",
@@ -540,13 +699,28 @@
    "face": "ceo",
    "leaders": [
     {
+     "name": "Bill McNabb",
+     "title": "CEO (chairman from 2009)",
+     "from": "2013-04",
+     "to": "2017-12",
+     "gender": "male",
+     "quote": "He was named CEO in 2008 and chairman in 2009.",
+     "source": "https://prnewswire.com/news-releases/tim-buckley-to-succeed-bill-mcnabb-as-vanguard-ceo-greg-davis-named-chief-investment-officer-300488131.html",
+     "startQuote": "He was named CEO in 2008 and chairman in 2009.",
+     "startSource": "https://prnewswire.com/news-releases/tim-buckley-to-succeed-bill-mcnabb-as-vanguard-ceo-greg-davis-named-chief-investment-officer-300488131.html",
+     "endQuote": "McNabb had stepped down as Vanguard's CEO at the end of last year.",
+     "endSource": "https://www.investmentnews.com/practice-management/news/vanguard-ceo-buckley-to-add-role-of-chairman-76794"
+    },
+    {
      "name": "Tim Buckley",
      "title": "Chairman & CEO",
-     "from": "2020-07",
+     "from": "2018-01",
      "to": "2024-07",
      "gender": "male",
      "quote": "He lives in Wayne, Pennsylvania.",
-     "source": "https://en.wikipedia.org/wiki/Mortimer_J._Buckley"
+     "source": "https://en.wikipedia.org/wiki/Mortimer_J._Buckley",
+     "startQuote": "Buckley was appointed CEO of Vanguard in January 2018 after serving as its chief investment officer from 2013 to 2017, as head of its retail investor group from 2006 to 2012, and as chief information officer from 2001 to 2006.",
+     "startSource": "https://www.investmentnews.com/practice-management/news/vanguard-ceo-buckley-to-add-role-of-chairman-76794"
     },
     {
      "name": "Salim Ramji",
@@ -567,13 +741,28 @@
    "face": "ceo",
    "leaders": [
     {
+     "name": "John Amboian",
+     "title": "Chairman and CEO, Nuveen Investments",
+     "from": "2013-04",
+     "to": "2015-12",
+     "gender": "male",
+     "quote": "Amboian spent over twenty years of his career at Nuveen Investments, Inc., or Nuveen (formerly NYSE: JNC), where he served as Chairman and Chief Executive Officer for almost a decade.",
+     "source": "https://www.sec.gov/Archives/edgar/data/1779020/000121390020011159/f424b40520_liveoak.htm",
+     "startQuote": "Amboian, an interested Board Member of the Funds, joined Nuveen Investments, Inc. in June 1995 and became Chief Executive Officer in July 2007 and Chairman in November 2007.",
+     "startSource": "https://www.sec.gov/Archives/edgar/data/0000885734/000095012310059228/n58186ndef14a.htm",
+     "endQuote": "He served as Chairman and Chief Executive Officer of Nuveen Investments, Inc., or Nuveen (formerly NYSE: JNC), from 2007 to 2016.",
+     "endSource": "https://www.sec.gov/Archives/edgar/data/1779020/000121390020011159/f424b40520_liveoak.htm"
+    },
+    {
      "name": "Jose Minaya",
      "title": "CEO",
-     "from": "2020-07",
+     "from": "2020-01",
      "to": "2024-07",
      "gender": "male",
      "quote": "He started his career at J.P. Morgan Chase and also spent time at Merrill, which is now owned by Bank of America.",
-     "source": "https://www.planadviser.com/nuveen-ceo-minaya-stepping-president-takes-role/"
+     "source": "https://www.planadviser.com/nuveen-ceo-minaya-stepping-president-takes-role/",
+     "startQuote": "Jose Minaya was named CEO of Nuveen, effective January 13, 2020.",
+     "startSource": "https://dev.swfinstitute.org/news/76071/jose-minaya-named-ceo-of-nuveen"
     },
     {
      "name": "William Huffman",
@@ -594,13 +783,28 @@
    "face": "ceo",
    "leaders": [
     {
+     "name": "David Booth",
+     "title": "Co-CEO (later Executive Chairman)",
+     "from": "2013-04",
+     "to": "2017-02",
+     "gender": "male",
+     "quote": "Mr. Butler will share the co-CEO title with Eduardo Repetto, who has been co-CEO with Mr. Booth since 2010.",
+     "source": "https://www.investmentnews.com/industry-news/dimensional-fund-advisors-david-booth-replaced-by-dave-butler-as-co-ceo/70694",
+     "startQuote": "Mr. Butler will share the co-CEO title with Eduardo Repetto, who has been co-CEO with Mr. Booth since 2010.",
+     "startSource": "https://www.investmentnews.com/industry-news/dimensional-fund-advisors-david-booth-replaced-by-dave-butler-as-co-ceo/70694",
+     "endQuote": "Dave Butler was appointed co-CEO at Dimensional Fund Advisors, replacing David Booth",
+     "endSource": "https://www.investmentnews.com/industry-news/dimensional-fund-advisors-david-booth-replaced-by-dave-butler-as-co-ceo/70694"
+    },
+    {
      "name": "Dave Butler",
      "title": "Co-CEO",
-     "from": "2020-07",
+     "from": "2017-02",
      "to": null,
      "gender": "male",
      "quote": "He received the CFA� designation in 1998.",
-     "source": "https://dimensional.com/us-en/bios/dave-butler"
+     "source": "https://dimensional.com/us-en/bios/dave-butler",
+     "startQuote": "Dave Butler was appointed co-CEO at Dimensional Fund Advisors, replacing David Booth",
+     "startSource": "https://www.investmentnews.com/industry-news/dimensional-fund-advisors-david-booth-replaced-by-dave-butler-as-co-ceo/70694"
     },
     {
      "name": "Gerard O'Reilly",
@@ -623,11 +827,13 @@
     {
      "name": "Sergio Ermotti",
      "title": "Group CEO",
-     "from": "2020-07",
+     "from": "2013-04",
      "to": "2020-10",
      "gender": "male",
      "quote": "His salary in fiscal year 2017 was estimated to be US$14.9 million.",
-     "source": "https://en.wikipedia.org/wiki/Sergio_Ermotti"
+     "source": "https://en.wikipedia.org/wiki/Sergio_Ermotti",
+     "startQuote": "He was appointed interim group CEO in September 2011 and permanently in November 2011.",
+     "startSource": "https://en.wikipedia.org/wiki/Sergio_Ermotti"
     },
     {
      "name": "Ralph Hamers",
@@ -659,11 +865,13 @@
     {
      "name": "Jim Cracchiolo",
      "title": "Chairman & CEO",
-     "from": "2020-07",
+     "from": "2013-04",
      "to": null,
      "gender": "male",
      "quote": "He is also a member of the Board of Advisors of the March of Dimes Foundation.",
-     "source": "https://en.wikipedia.org/wiki/James_M._Cracchiolo"
+     "source": "https://en.wikipedia.org/wiki/James_M._Cracchiolo",
+     "startQuote": "He has held these positions since September 2005, when the company was spun off from American Express.",
+     "startSource": "https://en.wikipedia.org/wiki/James_Cracchiolo"
     }
    ],
    "note": "Still CEO per FY2025-era secondary sources."
@@ -675,13 +883,28 @@
    "face": "ceo",
    "leaders": [
     {
+     "name": "Gordon Nixon",
+     "title": "President & CEO",
+     "from": "2013-04",
+     "to": "2014-08",
+     "gender": "male",
+     "quote": "Born in Montreal, Quebec, he was educated at Lower Canada College.",
+     "source": "https://en.wikipedia.org/wiki/Gordon_Nixon",
+     "startQuote": "Nixon was appointed president of Royal Bank of Canada on April 1, 2001, and chief executive officer on August 1, 2001, succeeding John Cleghorn in both capacities.",
+     "startSource": "https://en.wikipedia.org/wiki/Gordon_Nixon",
+     "endQuote": "Nixon relinquished his title of president at the Annual Meeting on February 26, 2014, and after 13 years as chief executive officer he retired on August 1, 2014, being succeeded in both roles by David McKay",
+     "endSource": "https://en.wikipedia.org/wiki/Gordon_Nixon"
+    },
+    {
      "name": "Dave McKay",
      "title": "President & CEO",
-     "from": "2020-07",
+     "from": "2014-08",
      "to": null,
      "gender": "male",
      "quote": "He became Group Head of Canadian Banking in 2008.",
-     "source": "https://www.rbc.com/newsroom/news/executive-biographies/dave-mckay.html"
+     "source": "https://www.rbc.com/newsroom/news/executive-biographies/dave-mckay.html",
+     "startQuote": "he retired on August 1, 2014, being succeeded in both roles by David McKay",
+     "startSource": "https://en.wikipedia.org/wiki/Gordon_Nixon"
     }
    ],
    "note": "Group CEO used. From memory plus Wikipedia link, not freshly verified."
@@ -695,11 +918,13 @@
     {
      "name": "Warren Buffett",
      "title": "Chairman & CEO",
-     "from": "2020-07",
+     "from": "2013-04",
      "to": "2025-12",
      "gender": "male",
      "quote": "He remains a director of the company.",
-     "source": "https://en.wikipedia.org/wiki/Warren_Buffett"
+     "source": "https://en.wikipedia.org/wiki/Warren_Buffett",
+     "startQuote": "chairman and CEO Warren Buffett (from 1970 to 2025)",
+     "startSource": "https://en.wikipedia.org/wiki/Berkshire_Hathaway"
     },
     {
      "name": "Greg Abel",
@@ -720,13 +945,28 @@
    "face": "ceo",
    "leaders": [
     {
+     "name": "John Stumpf",
+     "title": "Chairman & CEO",
+     "from": "2013-04",
+     "to": "2016-10",
+     "gender": "male",
+     "quote": "Stumpf shared a bedroom with his brothers until he was married.",
+     "source": "https://en.wikipedia.org/wiki/John_Stumpf",
+     "startQuote": "Stumpf became CEO of Wells Fargo in June 2007 and chairman in January 2010.",
+     "startSource": "https://en.wikipedia.org/wiki/John_Stumpf",
+     "endQuote": "Stumpf resigned as chairman and CEO of Wells Fargo on October 12, 2016, after a scandal",
+     "endSource": "https://en.wikipedia.org/wiki/John_Stumpf"
+    },
+    {
      "name": "Charles Scharf",
      "title": "Chairman & CEO",
-     "from": "2020-07",
+     "from": "2019-10",
      "to": null,
      "gender": "male",
      "quote": "He is an emeritus trustee of Johns Hopkins University.",
-     "source": "https://en.wikipedia.org/wiki/Charles_Scharf"
+     "source": "https://en.wikipedia.org/wiki/Charles_Scharf",
+     "startQuote": "Scharf became president and CEO of Wells Fargo on October 21, 2019.",
+     "startSource": "https://en.wikipedia.org/wiki/Charles_Scharf"
     }
    ],
    "note": "Group CEO used."
@@ -738,13 +978,28 @@
    "face": "ceo",
    "leaders": [
     {
+     "name": "Anshu Jain",
+     "title": "Co-CEO",
+     "from": "2013-07",
+     "to": "2015-06",
+     "gender": "male",
+     "quote": "Mr. Jain will step down on June 30, 2015, and the Supervisory Board has asked him to remain as a consultant with Deutsche Bank from July 1, 2015, to January 2016.",
+     "source": "https://www.db.com/news/detail/20150607-media-release-deutsche-bank-appoints-john-cryan-to-succeed-juergen-fitschen-and-anshu-jain?language_id=1",
+     "startQuote": "Appointed in 2012 to succeed the legendary Josef Ackermann, co-CEOs Jain and Fitschen set ambitious financial goals, and missed all of the big ones by a spectacular margin.",
+     "startSource": "https://fortune.com/2015/06/10/deutsche-bank-troubles",
+     "endQuote": "Mr. Jain will step down on June 30, 2015, and the Supervisory Board has asked him to remain as a consultant with Deutsche Bank from July 1, 2015, to January 2016.",
+     "endSource": "https://www.db.com/news/detail/20150607-media-release-deutsche-bank-appoints-john-cryan-to-succeed-juergen-fitschen-and-anshu-jain?language_id=1"
+    },
+    {
      "name": "Christian Sewing",
      "title": "CEO",
-     "from": "2020-07",
+     "from": "2018-04",
      "to": null,
      "gender": "male",
      "quote": "He is married and has four children.",
-     "source": "https://en.wikipedia.org/wiki/Christian_Sewing"
+     "source": "https://en.wikipedia.org/wiki/Christian_Sewing",
+     "startQuote": "The Supervisory Board of Deutsche Bank (XETRA: DBKGn.DE / NYSE: DB) has appointed Christian Sewing as Chief Executive Officer with immediate effect.",
+     "startSource": "https://www.db.com/news/detail/20180408-christian-sewing-appointed-as-new-chief-executive-officer-of-deutsche-bank"
     }
    ],
    "note": "Group CEO used."
@@ -756,13 +1011,28 @@
    "face": "ceo",
    "leaders": [
     {
+     "name": "Robert Manning",
+     "title": "Chairman and Chief Executive Officer (co-CEO from 2015)",
+     "from": "2013-04",
+     "to": "2016-12",
+     "gender": "male",
+     "quote": "Manning, who was previously president, will himself continue to serve as chief executive officer and chief investment officer.",
+     "source": "https://www.financial-planning.com/news/mfs-promotes-roberge-to-president",
+     "startQuote": "Robert Manning, MFS Chairman and Chief Executive Officer since 2004",
+     "startSource": "https://www.fundssociety.com/en/news/nombramientos/mfs-promotes-michael-roberge-to-co-chief-executive-officer/",
+     "endQuote": "He also previously held the roles of president of MFS from 2010 through 2017 and co-CEO from 2015 through 2016.",
+     "endSource": "https://mfs.com/en-us/individual-investor/about-mfs/our-people/individual-bios/michael-w-roberge.html"
+    },
+    {
      "name": "Michael Roberge",
      "title": "CEO (Chair & CEO from 2022-03)",
-     "from": "2020-07",
+     "from": "2015-01",
      "to": null,
      "gender": "male",
      "quote": "He was named president and CIO in January 2010.",
-     "source": "https://www.investmentnews.com/ria-news/mfs-names-438-billion-investment-chief-roberge-as-co-ceo/59162"
+     "source": "https://www.investmentnews.com/ria-news/mfs-names-438-billion-investment-chief-roberge-as-co-ceo/59162",
+     "startQuote": "Michael Roberge, MFS President and Chief Investment Officer, has been promoted to Co-CEO, effective January 1, 2015.",
+     "startSource": "https://www.fundssociety.com/en/news/nombramientos/mfs-promotes-michael-roberge-to-co-chief-executive-officer/"
     }
    ],
    "note": null
@@ -776,11 +1046,13 @@
     {
      "name": "Ken Fisher",
      "title": "Founder & Executive Chairman / CEO",
-     "from": "2020-07",
+     "from": "2013-04",
      "to": null,
      "gender": "male",
      "quote": "He lives in Dallas, Texas.",
-     "source": "https://en.wikipedia.org/wiki/Kenneth_Fisher"
+     "source": "https://en.wikipedia.org/wiki/Kenneth_Fisher",
+     "startQuote": "He founded the firm in 1979, incorporated in 1986, and was CEO until July 2016, when he was succeeded by long-time employee Damian Ornani.",
+     "startSource": "https://en.wikipedia.org/wiki/Ken_Fisher"
     }
    ],
    "note": "Founder is public face."
@@ -792,13 +1064,28 @@
    "face": "ceo",
    "leaders": [
     {
+     "name": "Peter Kraus",
+     "title": "Chairman & CEO",
+     "from": "2013-04",
+     "to": "2017-05",
+     "gender": "male",
+     "quote": "We thank Peter Kraus for his service to AB and its stakeholders since taking over in the challenging environment of 2008.",
+     "source": "https://www.sec.gov/Archives/edgar/data/825313/000082531317000028/exhibit991.htm",
+     "startQuote": "From 2008 through 2017, Kraus was the chairman and chief executive officer of AllianceBernstein (AB), a global asset management firm with approximately US$400 billion under management listed on the New York Stock Exchange as NYSE : AB .",
+     "startSource": "https://en.wikipedia.org/wiki/Peter_S._Kraus",
+     "endQuote": "Zoellick and Bernstein succeed Peter Kraus, following his departure as CEO and Chairman of the Board of Directors.",
+     "endSource": "https://www.sec.gov/Archives/edgar/data/825313/000082531317000028/exhibit991.htm"
+    },
+    {
      "name": "Seth Bernstein",
      "title": "President & CEO",
-     "from": "2020-07",
+     "from": "2017-05",
      "to": null,
      "gender": "male",
      "quote": "He joined the firm in May 2017.",
-     "source": "https://www.marketscreener.com/insider/SETH-BERNSTEIN-A054PE/"
+     "source": "https://www.marketscreener.com/insider/SETH-BERNSTEIN-A054PE/",
+     "startQuote": "Seth Bernstein President and Chief Executive Officer",
+     "startSource": "https://www.sec.gov/Archives/edgar/data/825313/000082531317000028/exhibit991.htm"
     }
    ],
    "note": "In office since 2017-05; a later announcement says he retires 2027-03-31 (outside window)."
@@ -810,13 +1097,28 @@
    "face": "ceo",
    "leaders": [
     {
+     "name": "Antony Jenkins",
+     "title": "Group Chief Executive",
+     "from": "2013-04",
+     "to": "2015-07",
+     "gender": "male",
+     "quote": "In February 2014, he announced he would be declining his bonus for 2013 following a series of scandals.",
+     "source": "https://en.wikipedia.org/wiki/Antony_Jenkins",
+     "startQuote": "Jenkins was appointed as Barclays' group chief executive on 30 August 2012.",
+     "startSource": "https://en.wikipedia.org/wiki/Antony_Jenkins",
+     "endQuote": "He was the group chief executive of Barclays from August 2012 until July 2015.",
+     "endSource": "https://en.wikipedia.org/wiki/Antony_Jenkins"
+    },
+    {
      "name": "Jes Staley",
      "title": "Group CEO",
-     "from": "2020-07",
+     "from": "2015-12",
      "to": "2021-10",
      "gender": "male",
      "quote": "He spent 34 years at J.P. Morgan's investment bank.",
-     "source": "https://en.wikipedia.org/wiki/Jes_Staley"
+     "source": "https://en.wikipedia.org/wiki/Jes_Staley",
+     "startQuote": "will take up the role and join the bank's boards as a director on 1 December.",
+     "startSource": "https://www.mortgagesolutions.co.uk/mortgage-news/2015/10/28/2015-10-28-barclays-confirms-new-chief-executive/"
     },
     {
      "name": "C. S. Venkatakrishnan",
@@ -837,13 +1139,28 @@
    "face": "ceo",
    "leaders": [
     {
+     "name": "Stuart Gulliver",
+     "title": "Group Chief Executive",
+     "from": "2013-04",
+     "to": "2018-02",
+     "gender": "male",
+     "quote": "He officially lives in Hong Kong.",
+     "source": "https://en.wikipedia.org/wiki/Stuart_Gulliver",
+     "startQuote": "was appointed as the new Group CEO of HSBC Holdings plc, effective 1 January 2011.",
+     "startSource": "https://en.wikipedia.org/wiki/Stuart_Gulliver",
+     "endQuote": "He was succeeded on 21 February 2018 by John Flint.",
+     "endSource": "https://en.wikipedia.org/wiki/Stuart_Gulliver"
+    },
+    {
      "name": "Noel Quinn",
      "title": "Group CEO",
-     "from": "2020-07",
+     "from": "2019-08",
      "to": "2024-09",
      "gender": "male",
      "quote": "On 30 April 2024, Quinn announced his intention to retire.",
-     "source": "https://en.wikipedia.org/wiki/Noel_Quinn"
+     "source": "https://en.wikipedia.org/wiki/Noel_Quinn",
+     "startQuote": "He was appointed interim group chief executive in August 2019 and confirmed in the role in March 2020.",
+     "startSource": "https://en.wikipedia.org/wiki/Noel_Quinn"
     },
     {
      "name": "Georges Elhedery",
@@ -866,11 +1183,13 @@
     {
      "name": "Cliff Asness",
      "title": "Founder, Managing & Founding Principal",
-     "from": "2020-07",
+     "from": "2013-04",
      "to": null,
      "gender": "male",
      "quote": "He has frequently spoken out against high hedge fund fees.",
-     "source": "https://en.wikipedia.org/wiki/Cliff_Asness"
+     "source": "https://en.wikipedia.org/wiki/Cliff_Asness",
+     "startQuote": "In January 1998, Asness along with Krail, Liew, and several other Goldman Sachs colleagues, resigned and formed AQR (Applied Quantitative Research) Capital Management LLC.",
+     "startSource": "https://www.chicagobooth.edu/alumni/distinguished-alumni-award/honorees/clifford-asness"
     }
    ],
    "note": null
@@ -882,13 +1201,28 @@
    "face": "ceo",
    "leaders": [
     {
+     "name": "Nobuyuki Hirano",
+     "title": "President & Group CEO",
+     "from": "2013-04",
+     "to": "2019-04",
+     "gender": "male",
+     "quote": "Hirano will lead Bank of Tokyo-Mitsubishi UFJ Ltd., where he has served as deputy president, from April 1, according to a statement released in Tokyo.",
+     "source": "https://japantimes.co.jp/news/2012/01/31/business/mufg-taps-hirano-to-lead-bank-unit",
+     "startQuote": "Hirano was appointed President of the Bank, and a year later, in April 2013, began concurrently serving as President & Group CEO of MUFG.",
+     "startSource": "https://www.weforum.org/people/nobuyuki-hirano",
+     "endQuote": "2019年4月に社長と頭取を兼ねた三毛氏は、1年で社長を退き、副会長として頭取にとどまった。",
+     "endSource": "https://the-shashi.com/en/tse/8306/mike-kanetsugu/"
+    },
+    {
      "name": "Hironori Kamezawa",
      "title": "President & Group CEO",
-     "from": "2020-07",
+     "from": "2020-04",
      "to": "2026-03",
      "gender": "male",
      "quote": "His specialist field was number theory.",
-     "source": "https://en.wikipedia.org/wiki/Hironori_Kamezawa"
+     "source": "https://en.wikipedia.org/wiki/Hironori_Kamezawa",
+     "startQuote": "2020年4月にMUFGの社長に就任した亀澤宏規氏は、銀行の頭取を務めた経歴を持たなかった。",
+     "startSource": "https://the-shashi.com/en/tse/8306/mike-kanetsugu/"
     },
     {
      "name": "Junichi Hanzawa",
@@ -911,11 +1245,13 @@
     {
      "name": "Paul Reilly",
      "title": "Chairman & CEO",
-     "from": "2020-07",
+     "from": "2013-04",
      "to": "2025-01",
      "gender": "male",
      "quote": "He replaced James as executive chairman in 2017.",
-     "source": "https://www.wealthmanagement.com/ria-news/raymond-james-names-paul-shoukry-to-succeed-reilly-as-ceo"
+     "source": "https://www.wealthmanagement.com/ria-news/raymond-james-names-paul-shoukry-to-succeed-reilly-as-ceo",
+     "startQuote": "Reilly joined the firm in 2009 as president, becoming CEO a year later and succeeding Tom James who had led the firm for 40 years.",
+     "startSource": "https://www.investmentnews.com/ria-news/raymond-james-firms-up-ceo-succession-plans-for-2025/258490"
     },
     {
      "name": "Paul Shoukry",
@@ -974,11 +1310,13 @@
     {
      "name": "Thomas Jordan",
      "title": "Chairman of the Governing Board",
-     "from": "2020-07",
+     "from": "2013-04",
      "to": "2024-09",
      "gender": "male",
      "quote": "His successor Martin Schlegel assumed the position on 1 October 2024.",
-     "source": "https://en.wikipedia.org/wiki/Thomas_Jordan_(economist)"
+     "source": "https://en.wikipedia.org/wiki/Thomas_Jordan_(economist)",
+     "startQuote": "He was appointed chairman on 18 April 2012, following the resignation of Philipp Hildebrand from that role.",
+     "startSource": "https://en.wikipedia.org/wiki/Thomas_Jordan_(economist)"
     },
     {
      "name": "Martin Schlegel",
@@ -1001,11 +1339,13 @@
     {
      "name": "Anthony (Tony) Ryan",
      "title": "President & CEO",
-     "from": "2020-07",
+     "from": "2017-01",
      "to": null,
      "gender": "male",
      "quote": "He chaired the firm's Operating Committee and now serves as a Non-Executive Director on Arrowstreet Capital's Board of Directors.",
-     "source": "https://boardoftrustees.washu.edu/people/anthony-w-ryan/"
+     "source": "https://boardoftrustees.washu.edu/people/anthony-w-ryan/",
+     "startQuote": "now serves as the CEO of Arrowstreet after Clarke stepped down from his position as CEO in 2014.",
+     "startSource": "https://en.wikipedia.org/wiki/Arrowstreet_Capital"
     }
    ],
    "note": "Low confidence: one bio uses past tense for the CEO role; dates not confirmed. Co-founder Peter Rathjens is CIO."
@@ -1055,11 +1395,13 @@
     {
      "name": "Dana Emery",
      "title": "Chair & CEO",
-     "from": "2020-07",
+     "from": "2013-12",
      "to": "2025-12",
      "gender": "female",
      "quote": "she played key role in expanding the firm's global research, investment strategies, and client service capabilities",
-     "source": "https://www.investmentnews.com/mutual-funds/dodge-cox-reveals-ceo-dana-emery-to-step-down/258866"
+     "source": "https://www.investmentnews.com/mutual-funds/dodge-cox-reveals-ceo-dana-emery-to-step-down/258866",
+     "startQuote": "Emery (52) President-elect Senior Vice President since 2008 Trustee since 1993 Chief Executive Officer (since 2013), President (since 2011), Executive Vice President (2011), and Director of Dodge & Cox; Director of Fixed Income, Portfolio Manager and member of FIIPC.",
+     "startSource": "https://www.sec.gov/Archives/edgar/data/0000029440/000119312514072101/d664931ddef14a.htm"
     },
     {
      "name": "Roger Kuo",
@@ -1082,11 +1424,13 @@
     {
      "name": "Michael Corbat",
      "title": "CEO",
-     "from": "2020-07",
+     "from": "2013-04",
      "to": "2021-02",
      "gender": "male",
      "quote": "Corbat's annual salary was cut 21% as he was on his way out.",
-     "source": "https://en.wikipedia.org/wiki/Michael_Corbat"
+     "source": "https://en.wikipedia.org/wiki/Michael_Corbat",
+     "startQuote": "In October 2012, Mike Corbat was appointed CEO of Citi after Vikram Pandit 's resignation.",
+     "startSource": "https://en.wikipedia.org/wiki/Michael_Corbat"
     },
     {
      "name": "Jane Fraser",
@@ -1106,6 +1450,19 @@
    "firm": "National Pension Service (Korea)",
    "face": "cio",
    "leaders": [
+    {
+     "name": "Hong Wan-sun",
+     "title": "Chief Investment Officer",
+     "from": "2014-07",
+     "to": "2016-02",
+     "gender": "male",
+     "quote": "Hong will stay in the post until his successor is appointed.",
+     "source": "https://www.koreajoongangdaily.com/business/battles-at-nps-cost-two-top-jobs/10845519",
+     "startQuote": "Hong, whose term is effective from November 4 for the next three years, succeeds Lee Chan-woo who stepped down from his post in October.",
+     "startSource": "https://www.asiaasset.com/people-moves/new-cio-for-koreas-nps/",
+     "endQuote": "designated Kang Myoun Wook, former chief executive of Meritz Asset Management, as its new chief investment officer, with his term due to start today.",
+     "endSource": "https://www.asianinvestor.net/article/koreas-nps-replaces-cio/405893"
+    },
     {
      "name": "Seo Won-joo",
      "title": "Chief Investment Officer (Fund Management Director)",
@@ -1134,13 +1491,28 @@
    "face": "ceo",
    "leaders": [
     {
+     "name": "Mark Wiseman",
+     "title": "President & CEO",
+     "from": "2013-04",
+     "to": "2016-06",
+     "gender": "male",
+     "quote": "He has one sister, who is a veterinarian.",
+     "source": "https://en.wikipedia.org/wiki/Mark_Wiseman",
+     "startQuote": "Mark Wiseman has headed up Canada's national pension plan since 2012, but will step down for a job at Blackrock on June 13.",
+     "startSource": "https://www.cbc.ca/news/business/cppib-wiseman-machin-earnings-1.3589114",
+     "endQuote": "Mark Wiseman, who has held the top job at Canada's national pension plan for four years, will step down on June 13, CPPIB said in a statement.",
+     "endSource": "https://www.cbc.ca/news/business/cppib-wiseman-machin-earnings-1.3589114"
+    },
+    {
      "name": "Mark Machin",
      "title": "President & CEO",
-     "from": "2020-07",
+     "from": "2016-06",
      "to": "2021-02",
      "gender": "male",
      "quote": "He is also the chairman of Society For Project Green Leaf.",
-     "source": "https://en.wikipedia.org/wiki/Mark_Machin"
+     "source": "https://en.wikipedia.org/wiki/Mark_Machin",
+     "startQuote": "Machin was appointed CEO of the CPPIB in June 2016.",
+     "startSource": "https://en.wikipedia.org/wiki/Mark_Machin"
     },
     {
      "name": "John Graham",
@@ -1163,11 +1535,13 @@
     {
      "name": "Joel Fried",
      "title": "President (co-founder)",
-     "from": "2020-07",
+     "from": "2013-04",
      "to": null,
      "gender": "male",
      "quote": "He is proud to receive the 2019 Distinguished Alumni Award.",
-     "source": "https://www.anderson.ucla.edu/alumni/alumni-awards/joel-fried-86"
+     "source": "https://www.anderson.ucla.edu/alumni/alumni-awards/joel-fried-86",
+     "startQuote": "Joel P. Fried, President of PRIMECAP Management Company.",
+     "startSource": "https://www.sec.gov/Archives/edgar/data/0001293967/000089418911000729/pcof_485b.htm"
     }
    ],
    "note": "No single CEO; President Joel Fried per firm-linked bio, Wikipedia lists Alfred Mordecai as president (conflict). Low confidence."
@@ -1179,13 +1553,28 @@
    "face": "ceo",
    "leaders": [
     {
+     "name": "Bill McNabb",
+     "title": "CEO (chairman from 2009)",
+     "from": "2013-04",
+     "to": "2017-12",
+     "gender": "male",
+     "quote": "He was named CEO in 2008 and chairman in 2009.",
+     "source": "https://prnewswire.com/news-releases/tim-buckley-to-succeed-bill-mcnabb-as-vanguard-ceo-greg-davis-named-chief-investment-officer-300488131.html",
+     "startQuote": "He was named CEO in 2008 and chairman in 2009.",
+     "startSource": "https://prnewswire.com/news-releases/tim-buckley-to-succeed-bill-mcnabb-as-vanguard-ceo-greg-davis-named-chief-investment-officer-300488131.html",
+     "endQuote": "McNabb had stepped down as Vanguard's CEO at the end of last year.",
+     "endSource": "https://www.investmentnews.com/practice-management/news/vanguard-ceo-buckley-to-add-role-of-chairman-76794"
+    },
+    {
      "name": "Tim Buckley",
      "title": "Chairman & CEO",
-     "from": "2020-07",
+     "from": "2018-01",
      "to": "2024-07",
      "gender": "male",
      "quote": "He lives in Wayne, Pennsylvania.",
-     "source": "https://en.wikipedia.org/wiki/Mortimer_J._Buckley"
+     "source": "https://en.wikipedia.org/wiki/Mortimer_J._Buckley",
+     "startQuote": "Buckley was appointed CEO of Vanguard in January 2018 after serving as its chief investment officer from 2013 to 2017, as head of its retail investor group from 2006 to 2012, and as chief information officer from 2001 to 2006.",
+     "startSource": "https://www.investmentnews.com/practice-management/news/vanguard-ceo-buckley-to-add-role-of-chairman-76794"
     },
     {
      "name": "Salim Ramji",
@@ -1206,13 +1595,28 @@
    "face": "ceo",
    "leaders": [
     {
+     "name": "Mehdi Mahmud",
+     "title": "CEO of Jennison Associates",
+     "from": "2013-04",
+     "to": "2016-03",
+     "gender": "male",
+     "quote": "Prior to his CEO role, he held several senior management positions at Jennison relating to product and business strategy, investment supervision of the firm’s value, small-cap, opportunistic and income-equity capabilities, and oversight of key support areas including institutional, retail and sub-advisory client activities.",
+     "source": "https://firsteagle.com/our-people/mehdi-mahmud",
+     "startQuote": "Jan. 10 (Bloomberg) -- Prudential Financial Inc., the second-largest U.S. life insurer, promoted Mehdi Mahmud to chief executive officer of Jennison Associates LLC, the investment unit with about $126.7 billion in assets under management.",
+     "startSource": "https://08ohec.blogspot.com/2012/01/prudential-promotes-mahmud-to-run-127.html",
+     "endQuote": "Mehdi came to First Eagle in March 2016 from Jennison Associates, where he was CEO and chairman of the board.",
+     "endSource": "https://firsteagle.com/our-people/mehdi-mahmud"
+    },
+    {
      "name": "Jeff Becker",
      "title": "Chairman & CEO",
-     "from": "2020-07",
+     "from": "2016-10",
      "to": null,
      "gender": "male",
      "quote": "Formerly, Mr. Becker was Chief Executive Officer at Jennison Associates LLC from 2016 to 2025.",
-     "source": "https://www.marketscreener.com/insider/JEFF-BECKER-A03QK5/"
+     "source": "https://www.marketscreener.com/insider/JEFF-BECKER-A03QK5/",
+     "startQuote": "At Jennison, Becker will serve as chairman and CEO starting October 3.",
+     "startSource": "https://www.ai-cio.com/news/voya-appoints-asset-management-ceo/"
     }
    ],
    "note": "Jennison treated as separate firm with its own CEO; one aggregator names Mehdi Mahmud, unverified."
@@ -1224,13 +1628,28 @@
    "face": "ceo",
    "leaders": [
     {
+     "name": "Bill Downe",
+     "title": "President and CEO",
+     "from": "2013-04",
+     "to": "2017-10",
+     "gender": "male",
+     "quote": "Downe, who has held his position for longer than any other chief executive of a major Canadian bank, will stay in his role until the end of October, with White taking the reins on Nov. 1, the start of BMO's financial year.",
+     "source": "https://www.foxbusiness.com/features/bmo-financial-group-promotes-coo-white-to-ceo-role",
+     "startQuote": "Downe, 65, has served a decade in the role since his appointment in March 2007.",
+     "startSource": "https://www.foxbusiness.com/features/bmo-financial-group-promotes-coo-white-to-ceo-role",
+     "endQuote": "Downe, who has held his position for longer than any other chief executive of a major Canadian bank, will stay in his role until the end of October, with White taking the reins on Nov. 1, the start of BMO's financial year.",
+     "endSource": "https://www.foxbusiness.com/features/bmo-financial-group-promotes-coo-white-to-ceo-role"
+    },
+    {
      "name": "Darryl White",
      "title": "CEO",
-     "from": "2020-07",
+     "from": "2017-11",
      "to": null,
      "gender": "male",
      "quote": "He was named CFO of Bank of Montreal in November 2016, and CEO in November 2017.",
-     "source": "https://en.wikipedia.org/wiki/W._Darryl_White"
+     "source": "https://en.wikipedia.org/wiki/W._Darryl_White",
+     "startQuote": "Downe, who has held his position for longer than any other chief executive of a major Canadian bank, will stay in his role until the end of October, with White taking the reins on Nov. 1, the start of BMO's financial year.",
+     "startSource": "https://www.foxbusiness.com/features/bmo-financial-group-promotes-coo-white-to-ceo-role"
     }
    ],
    "note": "Group CEO used. From memory plus Wikipedia link."
@@ -1244,11 +1663,13 @@
     {
      "name": "Jean-Laurent Bonnafe",
      "title": "CEO",
-     "from": "2020-07",
+     "from": "2013-04",
      "to": null,
      "gender": "male",
      "quote": "He was widely credited with implementing the acquisitions of Paribas, BNL and Fortis.",
-     "source": "https://en.wikipedia.org/wiki/Jean-Laurent_Bonnaf%C3%A9"
+     "source": "https://en.wikipedia.org/wiki/Jean-Laurent_Bonnaf%C3%A9",
+     "startQuote": "In 2011, Bonnafé was appointed as chief executive, taking over from Baudouin Prot.",
+     "startSource": "https://en.wikipedia.org/wiki/Jean-Laurent_Bonnaf%C3%A9"
     }
    ],
    "note": "Group CEO used."
@@ -1260,13 +1681,28 @@
    "face": "ceo",
    "leaders": [
     {
+     "name": "Larry Zimpleman",
+     "title": "Chairman, President and CEO (executive chairman from August 2015)",
+     "from": "2013-04",
+     "to": "2015-08",
+     "gender": "male",
+     "quote": "“In his 44 years at The Principal, Larry drove a number of significant advancements for the organization,” said Dan Houston, president and chief executive officer at The Principal.",
+     "source": "https://www.sec.gov/Archives/edgar/data/1126328/000112632815000293/zimplemanretire.htm",
+     "startQuote": "Principal’s stock declined by more than half in 2008, Zimpleman’s first year as CEO, as the insurer’s investment portfolio lost value in the financial crisis.",
+     "startSource": "https://www.fa-mag.com/news/principal-names-ceo--will-build-on-retirement--asset-management-businesses-22825.html",
+     "endQuote": "Houston president and chief executive officer effective August 18, 2015.",
+     "endSource": "https://www.sec.gov/Archives/edgar/data/0001126328/000112632815000221/ex-9981915pressrelease.htm"
+    },
+    {
      "name": "Dan Houston",
      "title": "Chairman, President & CEO",
-     "from": "2020-07",
+     "from": "2015-08",
      "to": "2025-01",
      "gender": "male",
      "quote": "He set the company's growth agenda and led it through a significant transformation.",
-     "source": "https://www.fundssociety.com/en/news/appointments/principal-names-deanna-strable-as-the-new-president-and-ceo-succeeding-dan-houston/"
+     "source": "https://www.fundssociety.com/en/news/appointments/principal-names-deanna-strable-as-the-new-president-and-ceo-succeeding-dan-houston/",
+     "startQuote": "Houston president and chief executive officer effective August 18, 2015.",
+     "startSource": "https://www.sec.gov/Archives/edgar/data/0001126328/000112632815000221/ex-9981915pressrelease.htm"
     },
     {
      "name": "Deanna Strable",
@@ -1289,11 +1725,13 @@
     {
      "name": "Jonathan Thomas",
      "title": "President & CEO",
-     "from": "2020-07",
+     "from": "2013-04",
      "to": null,
      "gender": "male",
      "quote": "As the company's highest-ranking executive, he also leads the firm's management committee and reports to, and is a member of, the firm's board of directors.",
-     "source": "https://www.americancentury.com/newsroom/lgbt-great-names-ceo-and-cio-in-top-100-executive-allies/"
+     "source": "https://www.americancentury.com/newsroom/lgbt-great-names-ceo-and-cio-in-top-100-executive-allies/",
+     "startQuote": "Jonathan Thomas has served as Chief Executive Officer and President of American Century Investments ® since 2007.",
+     "startSource": "https://americancentury.com/bio/jonathan-thomas"
     }
    ],
    "note": "Per company newsroom, CEO since 2007; not freshly verified for 2026."
@@ -1305,13 +1743,28 @@
    "face": "ceo",
    "leaders": [
     {
+     "name": "Edward B. Rust Jr.",
+     "title": "CEO (Chairman)",
+     "from": "2013-04",
+     "to": "2015-09",
+     "gender": "male",
+     "quote": "Rust began his State Farm career in 1975 and is a graduate of Illinois Wesleyan.",
+     "source": "https://www.insurancejournal.com/news/national/2015/06/05/370626.htm",
+     "startQuote": "Rust was named CEO in 1985 and is the company’s longest serving CEO.",
+     "startSource": "https://www.insurancejournal.com/news/national/2015/06/05/370626.htm",
+     "endQuote": "will succeed outgoing CEO Edward B. Rust Jr. in September",
+     "endSource": "https://www.insurancejournal.com/news/national/2015/06/05/370626.htm"
+    },
+    {
      "name": "Michael Tipsord",
      "title": "Chairman & CEO",
-     "from": "2020-07",
+     "from": "2015-09",
      "to": "2024-06",
      "gender": "male",
      "quote": "Tipsord began his State Farm career in 1988.",
-     "source": "https://www.insurancejournal.com/news/national/2024/03/15/765011.htm"
+     "source": "https://www.insurancejournal.com/news/national/2024/03/15/765011.htm",
+     "startQuote": "will succeed outgoing CEO Edward B. Rust Jr. in September",
+     "startSource": "https://www.insurancejournal.com/news/national/2015/06/05/370626.htm"
     },
     {
      "name": "Jon Farney",
@@ -1332,13 +1785,28 @@
    "face": "ceo",
    "leaders": [
     {
+     "name": "Anne Stausboll",
+     "title": "Chief Executive Officer",
+     "from": "2013-04",
+     "to": "2016-06",
+     "gender": "female",
+     "quote": "Anne Stausboll, who has led the $275 billion fund since January 2009, has announced her retirement.",
+     "source": "https://www.ai-cio.com/news/calpers-ceo-to-depart/",
+     "startQuote": "Anne Stausboll, who has led the $275 billion fund since January 2009, has announced her retirement.",
+     "startSource": "https://www.ai-cio.com/news/calpers-ceo-to-depart/",
+     "endQuote": "Anne Stausboll (2009–June 2016)",
+     "endSource": "https://en.wikipedia.org/wiki/CalPERS"
+    },
+    {
      "name": "Marcie Frost",
      "title": "Chief Executive Officer",
-     "from": "2020-07",
+     "from": "2016-10",
      "to": null,
      "gender": "female",
      "quote": "She is the ninth CEO and second woman to head America's largest public pension fund.",
-     "source": "https://www.calpers.ca.gov/about/organization/executive-officers/marcie-frost"
+     "source": "https://www.calpers.ca.gov/about/organization/executive-officers/marcie-frost",
+     "startQuote": "Marcie Frost (October 2016 – Present)",
+     "startSource": "https://en.wikipedia.org/wiki/CalPERS"
     }
    ],
    "note": "CEO since 2016-10; still listed Sept 2026."
@@ -1352,11 +1820,13 @@
     {
      "name": "David Brown",
      "title": "Chairman & CEO (founder)",
-     "from": "2020-07",
+     "from": "2013-08",
      "to": null,
      "gender": "male",
      "quote": "He is a Certified Public Accountant (inactive).",
-     "source": "https://institutional.vcm.com/about-victory/leadership-team/david-c-brown"
+     "source": "https://institutional.vcm.com/about-victory/leadership-team/david-c-brown",
+     "startQuote": "Brown has served as Chief Executive Officer of Victory Capital Holdings, Inc. (Victory Capital) since August 2013 and Chairman of the Board of Directors since April 2014.",
+     "startSource": "https://investor.vcm.com/about-victory/leadership-team/david-c-brown"
     }
    ],
    "note": "From memory; not freshly verified."
@@ -1370,11 +1840,13 @@
     {
      "name": "Bill Demchak",
      "title": "Chairman, President & CEO",
-     "from": "2020-07",
+     "from": "2013-04",
      "to": null,
      "gender": "male",
      "quote": "He says there is \"nowhere else I'd want to raise my family.\"",
-     "source": "https://en.wikipedia.org/wiki/William_S._Demchak"
+     "source": "https://en.wikipedia.org/wiki/William_S._Demchak",
+     "startQuote": "William S. Demchak has assumed the position of president and chief executive officer.",
+     "startSource": "https://investor.pnc.com/news-events/financial-press-releases/detail/217/william-s-demchak-succeeds-james-e-rohr-as-pnc-chief-executive-officer"
     }
    ],
    "note": "Group CEO used."
@@ -1386,13 +1858,28 @@
    "face": "ceo",
    "leaders": [
     {
+     "name": "Bill McNabb",
+     "title": "CEO (chairman from 2009)",
+     "from": "2013-04",
+     "to": "2017-12",
+     "gender": "male",
+     "quote": "He was named CEO in 2008 and chairman in 2009.",
+     "source": "https://prnewswire.com/news-releases/tim-buckley-to-succeed-bill-mcnabb-as-vanguard-ceo-greg-davis-named-chief-investment-officer-300488131.html",
+     "startQuote": "He was named CEO in 2008 and chairman in 2009.",
+     "startSource": "https://prnewswire.com/news-releases/tim-buckley-to-succeed-bill-mcnabb-as-vanguard-ceo-greg-davis-named-chief-investment-officer-300488131.html",
+     "endQuote": "McNabb had stepped down as Vanguard's CEO at the end of last year.",
+     "endSource": "https://www.investmentnews.com/practice-management/news/vanguard-ceo-buckley-to-add-role-of-chairman-76794"
+    },
+    {
      "name": "Tim Buckley",
      "title": "Chairman & CEO",
-     "from": "2020-07",
+     "from": "2018-01",
      "to": "2024-07",
      "gender": "male",
      "quote": "He lives in Wayne, Pennsylvania.",
-     "source": "https://en.wikipedia.org/wiki/Mortimer_J._Buckley"
+     "source": "https://en.wikipedia.org/wiki/Mortimer_J._Buckley",
+     "startQuote": "Buckley was appointed CEO of Vanguard in January 2018 after serving as its chief investment officer from 2013 to 2017, as head of its retail investor group from 2006 to 2012, and as chief information officer from 2001 to 2006.",
+     "startSource": "https://www.investmentnews.com/practice-management/news/vanguard-ceo-buckley-to-add-role-of-chairman-76794"
     },
     {
      "name": "Salim Ramji",
@@ -1413,13 +1900,28 @@
    "face": "ceo",
    "leaders": [
     {
+     "name": "Christian Clausen",
+     "title": "President and Group CEO",
+     "from": "2013-04",
+     "to": "2015-10",
+     "gender": "male",
+     "quote": "Christian Clausen will continue in an advisory role until the end of 2016, when he will retire.",
+     "source": "https://www.nordea.com/en/press/2015-08-11/nordea-appoints-new-group-ceo-and-new-group-coo",
+     "startQuote": "The new leadership team will succeed Christian Clausen who has decided to step down after more than 8 years as CEO of Nordea.",
+     "startSource": "https://www.nordea.com/en/press/2015-08-11/nordea-appoints-new-group-ceo-and-new-group-coo",
+     "endQuote": "The change will take effect 1 November 2015.",
+     "endSource": "https://www.nordea.com/en/press/2015-08-11/nordea-appoints-new-group-ceo-and-new-group-coo"
+    },
+    {
      "name": "Frank Vang-Jensen",
      "title": "President & Group CEO",
-     "from": "2020-07",
+     "from": "2019-09",
      "to": null,
      "gender": "male",
      "quote": "Han gik p� Viborg Handelsskole.",
-     "source": "https://lex.dk/Frank_Vang-Jensen"
+     "source": "https://lex.dk/Frank_Vang-Jensen",
+     "startQuote": "The Board of Directors of Nordea Bank Abp has appointed Frank Vang-Jensen as new President and Group CEO as of today",
+     "startSource": "https://www.nordea.com/en/press/2019-09-05/the-board-of-directors-of-nordea-bank-abp-has-appointed-frank-vang-jensen-as-new-president-and-group-ceo-as-of-today"
     }
    ],
    "note": "Group CEO since 2019-09; no change found in window."
@@ -1449,13 +1951,28 @@
    "face": "ceo",
    "leaders": [
     {
+     "name": "Jud Bergman",
+     "title": "Founder, Chairman and CEO",
+     "from": "2013-04",
+     "to": "2019-10",
+     "gender": "male",
+     "quote": "Envestnet CEO Judson Bergman, 62, and his wife, Mary Miller, were killed early Thursday morning",
+     "source": "https://www.investmentnews.com/ria-news/envestnet-founder-and-ceo-jud-bergman-killed-in-automobile-crash/170333",
+     "startQuote": "Mr. Bergman founded Envestnet in 1999 to create a software desktop for independent financial advisers.",
+     "startSource": "https://www.investmentnews.com/ria-news/envestnet-founder-and-ceo-jud-bergman-killed-in-automobile-crash/170333",
+     "endQuote": "After Bergman was killed in a car crash in October 2019",
+     "endSource": "https://en.wikipedia.org/wiki/Envestnet"
+    },
+    {
      "name": "Bill Crager",
      "title": "CEO",
-     "from": "2020-07",
+     "from": "2019-10",
      "to": "2024-03",
      "gender": "male",
      "quote": "commend Bill for his ongoing dedication, vision and commitment to Envestnet",
-     "source": "https://wealthmanagement.com/people/envestnet-officially-names-bill-crager-ceo"
+     "source": "https://wealthmanagement.com/people/envestnet-officially-names-bill-crager-ceo",
+     "startQuote": "In March 2020, Crager was named permanent CEO after serving as the interim CEO since October 2019.",
+     "startSource": "https://en.wikipedia.org/wiki/Envestnet"
     },
     {
      "name": "Jim Fox",
@@ -1487,11 +2004,13 @@
     {
      "name": "James Bowen",
      "title": "Chairman & CEO",
-     "from": "2020-07",
+     "from": "2013-04",
      "to": null,
      "gender": "male",
      "quote": "His perspective unveils the progress being brought about by entrepreneurs and risk takers around the globe.",
-     "source": "https://cmtassociation.org/?p=34577"
+     "source": "https://cmtassociation.org/?p=34577",
+     "startQuote": "James Bowen, who was previously the head of the UIT division, was selected to head up the new operation at Nike Securities.",
+     "startSource": "https://en.wikipedia.org/wiki/First_Trust_Portfolios"
     }
    ],
    "note": null
@@ -1503,13 +2022,28 @@
    "face": "ceo",
    "leaders": [
     {
+     "name": "Michael Dobson",
+     "title": "Chief Executive",
+     "from": "2013-04",
+     "to": "2016-04",
+     "gender": "male",
+     "quote": "He is a former chairman and chief executive (CEO) of Schroders plc, a British multinational asset management company.",
+     "source": "https://en.wikipedia.org/wiki/Michael_Dobson_(businessman)",
+     "startQuote": "Michael Dobson , Chief Executive since 2001, will step down from the role and be succeeded by Peter Harrison on 4 April 2016.",
+     "startSource": "https://www.fundssociety.com/es/noticias/appointments/schroders-ceo-michael-dobson-steps-down-peter-harrison-will-succeed-him/",
+     "endQuote": "Michael Dobson , Chief Executive since 2001, will step down from the role and be succeeded by Peter Harrison on 4 April 2016.",
+     "endSource": "https://www.fundssociety.com/es/noticias/appointments/schroders-ceo-michael-dobson-steps-down-peter-harrison-will-succeed-him/"
+    },
+    {
      "name": "Peter Harrison",
      "title": "Group CEO",
-     "from": "2020-07",
+     "from": "2016-04",
      "to": "2024-11",
      "gender": "male",
      "quote": "Harrison is expected to step down from his role sometime next year",
-     "source": "https://www.professionaladviser.com/news/4201026/schroders-begins-hunt-peter-harrisons-successor"
+     "source": "https://www.professionaladviser.com/news/4201026/schroders-begins-hunt-peter-harrisons-successor",
+     "startQuote": "Michael Dobson , Chief Executive since 2001, will step down from the role and be succeeded by Peter Harrison on 4 April 2016.",
+     "startSource": "https://www.fundssociety.com/es/noticias/appointments/schroders-ceo-michael-dobson-steps-down-peter-harrison-will-succeed-him/"
     },
     {
      "name": "Richard Oldfield",
@@ -1530,22 +2064,39 @@
    "face": "ceo",
    "leaders": [
     {
+     "name": "Wolfgang Kirsch",
+     "title": "Chief executive (Vorstandsvorsitzender) of DZ Bank",
+     "from": "2016-10",
+     "to": "2018-12",
+     "gender": "male",
+     "quote": "DZ-Bank-Chef Wolfgang Kirsch (62) gibt seinen Posten vorzeitig mit Jahresende 2018 ab.",
+     "source": "https://www.tt.com/artikel/13176184/deutsche-dz-bank-ab-2019-mit-doppelspitze",
+     "startQuote": "Kirsch führt die DZ Bank seit dem 15. September 2006, sein aktueller Vertrag wäre bis 2020 gelaufen.",
+     "startSource": "https://www.tt.com/artikel/13176184/deutsche-dz-bank-ab-2019-mit-doppelspitze",
+     "endQuote": "DZ-Bank-Chef Wolfgang Kirsch (62) gibt seinen Posten vorzeitig mit Jahresende 2018 ab.",
+     "endSource": "https://www.tt.com/artikel/13176184/deutsche-dz-bank-ab-2019-mit-doppelspitze"
+    },
+    {
      "name": "Uwe Froehlich",
      "title": "Co-CEO",
-     "from": "2020-07",
+     "from": "2019-01",
      "to": "2024-06",
      "gender": "male",
      "quote": "Er ist Mitglied der Deutschen Gruppe der Trilateralen Kommission in Europa (Stand Dezember 2019).",
-     "source": "https://de.wikipedia.org/wiki/Uwe_Fröhlich"
+     "source": "https://de.wikipedia.org/wiki/Uwe_Fröhlich",
+     "startQuote": "Per 1. Jänner 2019 bekommt das genossenschaftliche Spitzeninstitut in Frankfurt nach Angaben vom Dienstag eine Doppelspitze.",
+     "startSource": "https://www.tt.com/artikel/13176184/deutsche-dz-bank-ab-2019-mit-doppelspitze"
     },
     {
      "name": "Cornelius Riese",
      "title": "Co-CEO, sole CEO from 2024-07",
-     "from": "2020-07",
+     "from": "2019-01",
      "to": null,
      "gender": "male",
      "quote": "Er war in den Aufsichtsr�ten folgender Unternehmen aktiv:",
-     "source": "https://de.wikipedia.org/wiki/Cornelius_Riese"
+     "source": "https://de.wikipedia.org/wiki/Cornelius_Riese",
+     "startQuote": "Per 1. Jänner 2019 bekommt das genossenschaftliche Spitzeninstitut in Frankfurt nach Angaben vom Dienstag eine Doppelspitze.",
+     "startSource": "https://www.tt.com/artikel/13176184/deutsche-dz-bank-ab-2019-mit-doppelspitze"
     }
    ],
    "note": "Co-CEOs since 2019; Riese sole CEO from 2024-07-01."
@@ -1577,11 +2128,13 @@
     {
      "name": "George Walker",
      "title": "Chairman & CEO",
-     "from": "2020-07",
+     "from": "2013-04",
      "to": null,
      "gender": "male",
      "quote": "Before NB, he spent 14 years at Goldman Sachs, where he became a partner.",
-     "source": "https://www.investmentnews.com/companies/neuberger-berman/263526?page=1"
+     "source": "https://www.investmentnews.com/companies/neuberger-berman/263526?page=1",
+     "startQuote": "With the spin-off, George H. Walker became the independent firm's chairman and chief executive.",
+     "startSource": "https://en.wikipedia.org/wiki/Neuberger_Berman"
     }
    ],
    "note": null
@@ -1593,13 +2146,28 @@
    "face": "ceo",
    "leaders": [
     {
+     "name": "Mark Casady",
+     "title": "CEO",
+     "from": "2013-04",
+     "to": "2017-01",
+     "gender": "male",
+     "quote": "He led the firm through its initial public offering in 2010, as well as its transition from primarily brokerage to fee-based business.",
+     "source": "https://www.wealthmanagement.com/people/lpl-financial-ceo-mark-casady-retire",
+     "startQuote": "He led the firm through its initial public offering in 2010, as well as its transition from primarily brokerage to fee-based business.",
+     "startSource": "https://www.wealthmanagement.com/people/lpl-financial-ceo-mark-casady-retire",
+     "endQuote": "today announced that Mark Casady will retire from his role as CEO effective Jan. 3, 2017.",
+     "endSource": "https://www.globenewswire.com/news-release/2016/12/05/895112/0/en/LPL-Announces-Leadership-Transition.html"
+    },
+    {
      "name": "Dan Arnold",
      "title": "CEO",
-     "from": "2020-07",
+     "from": "2017-01",
      "to": "2024-10",
      "gender": "male",
      "quote": "He has also resigned from the board.",
-     "source": "https://www.investmentnews.com/ria-news/lpl-board-ends-dan-arnolds-run-as-ceo-after-investigation/257473"
+     "source": "https://www.investmentnews.com/ria-news/lpl-board-ends-dan-arnolds-run-as-ceo-after-investigation/257473",
+     "startQuote": "As part of its succession plan, the LPL Board of Directors has appointed Dan Arnold, current LPL president, to be president and CEO effective upon Casady’s retirement.",
+     "startSource": "https://www.globenewswire.com/news-release/2016/12/05/895112/0/en/LPL-Announces-Leadership-Transition.html"
     }
    ],
    "note": "From memory; not freshly verified."
@@ -1613,11 +2181,13 @@
     {
      "name": "Jack Ehnes",
      "title": "CEO",
-     "from": "2020-07",
+     "from": "2013-04",
      "to": "2021-06",
      "gender": "male",
      "quote": "His last day will be June 30.",
-     "source": "https://www.ai-cio.com/news/calstrs-appoints-first-female-ceo-cassandra-lichnock/"
+     "source": "https://www.ai-cio.com/news/calstrs-appoints-first-female-ceo-cassandra-lichnock/",
+     "startQuote": "In February 2002, the board appointed Jack Ehnes as chief executive officer",
+     "startSource": "https://en.wikipedia.org/wiki/California_State_Teachers%27_Retirement_System"
     },
     {
      "name": "Cassandra Lichnock",
@@ -1640,11 +2210,13 @@
     {
      "name": "Ken Griffin",
      "title": "Founder, CEO & CIO",
-     "from": "2020-07",
+     "from": "2013-04",
      "to": null,
      "gender": "male",
      "quote": "He made $5,000.",
-     "source": "https://en.wikipedia.org/wiki/Ken_Griffin"
+     "source": "https://en.wikipedia.org/wiki/Ken_Griffin",
+     "startQuote": "Griffin founded Citadel in 1990 and has since served as the firm’s chief executive officer.",
+     "startSource": "https://www.cnbc.com/2018/06/25/ken-griffin-delivering-alpha.html"
     }
    ],
    "note": null
@@ -1655,6 +2227,19 @@
    "firm": "Franklin Resources (Franklin Templeton)",
    "face": "ceo",
    "leaders": [
+    {
+     "name": "Greg Johnson",
+     "title": "CEO (later Executive chairman)",
+     "from": "2013-04",
+     "to": "2020-02",
+     "gender": "male",
+     "quote": "In June 2013, Johnson succeeded his father, Charles B. Johnson, as chairman of Franklin Templeton Investments.",
+     "source": "https://en.wikipedia.org/wiki/Greg_Johnson_(businessman)",
+     "startQuote": "Johnson was CEO of Franklin from January 2004 to 2021.",
+     "startSource": "https://en.wikipedia.org/wiki/Greg_Johnson_(businessman)",
+     "endQuote": "taking over from her brother Greg Johnson who became Executive chairman.",
+     "endSource": "https://en.wikipedia.org/wiki/Jenny_Johnson_(businesswoman)"
+    },
     {
      "name": "Jenny Johnson",
      "title": "President & CEO",
@@ -1682,13 +2267,28 @@
    "face": "ceo",
    "leaders": [
     {
+     "name": "Len Brennan",
+     "title": "CEO (then chairman through end of 2017)",
+     "from": "2013-04",
+     "to": "2017-09",
+     "gender": "male",
+     "quote": "he will become a strategic advisor to the firm.",
+     "source": "https://www.fa-mag.com/news/michelle-seitz-named-ceo-of-russell-investments-34505.html",
+     "startQuote": "Andrew S. Doman was CEO from early 2009, and was succeeded by Len Brennan in 2011.",
+     "startSource": "https://en.wikipedia.org/wiki/Russell_Investments",
+     "endQuote": "She succeeds CEO Len Brennan, who will serve as chairman of Russell Investments through the end of 2017",
+     "endSource": "https://www.fa-mag.com/news/michelle-seitz-named-ceo-of-russell-investments-34505.html"
+    },
+    {
      "name": "Michelle Seitz",
      "title": "Chairman & CEO",
-     "from": "2020-07",
+     "from": "2017-09",
      "to": "2022-12",
      "gender": "female",
      "quote": "Michelle has made a substantial impact and we are grateful for her leadership.",
-     "source": "https://russellinvestments.com/middle-east/about-us/newsroom/2022/russell-investments-announces-ceo-transition-process"
+     "source": "https://russellinvestments.com/middle-east/about-us/newsroom/2022/russell-investments-announces-ceo-transition-process",
+     "startQuote": "Michelle Seitz has been named chief executive officer of Russell Investments",
+     "startSource": "https://www.fa-mag.com/news/michelle-seitz-named-ceo-of-russell-investments-34505.html"
     },
     {
      "name": "Zach Buchwald",
@@ -1711,11 +2311,13 @@
     {
      "name": "David E. Shaw",
      "title": "Founder",
-     "from": "2020-07",
+     "from": "2013-04",
      "to": null,
      "gender": "male",
      "quote": "They divorced when he was 12 years of age.",
-     "source": "https://en.wikipedia.org/wiki/David_E._Shaw"
+     "source": "https://en.wikipedia.org/wiki/David_E._Shaw",
+     "startQuote": "In 1988, he started his own hedge fund, D. E. Shaw & Co, which used proprietary algorithms for securities trading.",
+     "startSource": "https://en.wikipedia.org/wiki/David_E._Shaw"
     }
    ],
    "note": "No CEO; firm run by an Executive Committee. Founder used as public face."
@@ -1729,11 +2331,13 @@
     {
      "name": "Lewis Sanders",
      "title": "Founder, CEO & Co-CIO",
-     "from": "2020-07",
+     "from": "2013-04",
      "to": null,
      "gender": "male",
      "quote": "He left this position in December, 2008.",
-     "source": "https://en.wikipedia.org/wiki/Lewis_A._Sanders"
+     "source": "https://en.wikipedia.org/wiki/Lewis_A._Sanders",
+     "startQuote": "who is the founder, CEO and Co-CIO of Sanders Capital",
+     "startSource": "https://en.wikipedia.org/wiki/Lewis_A._Sanders"
     }
    ],
    "note": null
@@ -1763,13 +2367,28 @@
    "face": "ceo",
    "leaders": [
     {
+     "name": "Jacques de Saussure",
+     "title": "Senior Managing Partner",
+     "from": "2013-04",
+     "to": "2016-06",
+     "gender": null,
+     "quote": null,
+     "source": "https://www.finews.com/news/english-news/23343-pictet-senior-managing-partner",
+     "startQuote": "Saussure was member of the owners of the bank since 1987 and was the senior managing partner since 2010.",
+     "startSource": "https://www.finews.com/news/english-news/23343-pictet-senior-managing-partner",
+     "endQuote": "Pictet will take over at the helm of the bank at the end of June",
+     "endSource": "https://www.finews.com/news/english-news/23343-pictet-senior-managing-partner"
+    },
+    {
      "name": "Renaud de Planta",
      "title": "Senior Partner",
-     "from": "2020-07",
+     "from": "2019-09",
      "to": "2024-06",
      "gender": "male",
      "quote": "Pictet would not be what it is today without him.",
-     "source": "https://www.pictet.com/us/en/corporate-news/change-in-board-of-partners"
+     "source": "https://www.pictet.com/us/en/corporate-news/change-in-board-of-partners",
+     "startQuote": "Renaud de Planta was appointed Senior Partner of the Pictet Group with effect from 1 September 2019.",
+     "startSource": "https://en.wikipedia.org/wiki/Renaud_de_Planta"
     },
     {
      "name": "Marc Pictet",
@@ -1819,11 +2438,13 @@
     {
      "name": "Rod Martin",
      "title": "Chairman & CEO",
-     "from": "2020-07",
+     "from": "2013-04",
      "to": "2022-12",
      "gender": "male",
      "quote": "We are grateful that Rod has agreed to serve as executive chairman upon his retirement as CEO.",
-     "source": "https://www.voya.com/news/2022/07/voya-financial-announces-leadership-succession-plan"
+     "source": "https://www.voya.com/news/2022/07/voya-financial-announces-leadership-succession-plan",
+     "startQuote": "He was the chairman and chief executive officer of Voya Financial, Inc. (NYSE: VOYA) , a Fortune 500 financial services company based in New York, New York from 2011 through December 2022.",
+     "startSource": "https://en.wikipedia.org/wiki/Rodney_O._Martin_Jr."
     },
     {
      "name": "Heather Lavallee",
@@ -1844,13 +2465,28 @@
    "face": "ceo",
    "leaders": [
     {
+     "name": "Donald Guloien",
+     "title": "President and Chief Executive Officer",
+     "from": "2013-04",
+     "to": "2017-09",
+     "gender": "male",
+     "quote": "Toronto – Manulife today announced that Donald Guloien, President and Chief Executive Officer, has made the decision to retire as of September 30, and that Roy Gori, who will become Manulife's President on June 5, will succeed Mr. Guloien as CEO and join Manulife's Board of Directors, effective October 1.",
+     "source": "https://www.sec.gov/Archives/edgar/data/0001086888/000108688817000062/exhibit99-1.htm",
+     "startQuote": "Donald Guloien, who will take over as President and CEO in May, is an extremely capable and experienced leader",
+     "startSource": "https://www.sec.gov/Archives/edgar/data/0001086888/000119312509064273/dex991.htm",
+     "endQuote": "Toronto – Manulife today announced that Donald Guloien, President and Chief Executive Officer, has made the decision to retire as of September 30, and that Roy Gori, who will become Manulife's President on June 5, will succeed Mr. Guloien as CEO and join Manulife's Board of Directors, effective October 1.",
+     "endSource": "https://www.sec.gov/Archives/edgar/data/0001086888/000108688817000062/exhibit99-1.htm"
+    },
+    {
      "name": "Roy Gori",
      "title": "President & CEO",
-     "from": "2020-07",
+     "from": "2017-10",
      "to": "2025-05",
      "gender": "male",
      "quote": "Gori himself said the business has been de-risked and has become a digital leader under his tenure.",
-     "source": "https://www.advisor.ca/industry-news/manulife-ceo-roy-gori-to-retire-phil-witherington-named-next-ceo/"
+     "source": "https://www.advisor.ca/industry-news/manulife-ceo-roy-gori-to-retire-phil-witherington-named-next-ceo/",
+     "startQuote": "Toronto – Manulife today announced that Donald Guloien, President and Chief Executive Officer, has made the decision to retire as of September 30, and that Roy Gori, who will become Manulife's President on June 5, will succeed Mr. Guloien as CEO and join Manulife's Board of Directors, effective October 1.",
+     "startSource": "https://www.sec.gov/Archives/edgar/data/0001086888/000108688817000062/exhibit99-1.htm"
     },
     {
      "name": "Phil Witherington",
@@ -1871,13 +2507,28 @@
    "face": "ceo",
    "leaders": [
     {
+     "name": "Michael Diekmann",
+     "title": "Chairman of the Board of Management (CEO)",
+     "from": "2013-04",
+     "to": "2015-05",
+     "gender": "male",
+     "quote": "Instead, he earned his degree from Goettingen University, where he studied law and philosophy.",
+     "source": "https://en.wikipedia.org/wiki/Michael_Diekmann",
+     "startQuote": "Diekmann became chief executive of Allianz in April 2003 and was first appointed to the Allianz management board in 1998.",
+     "startSource": "https://www.foxbusiness.com/features/allianz-ceo-diekmann-to-step-down-in-2015",
+     "endQuote": "Oliver Baete, 49, will become CEO after the 2015 annual general meeting on May 7, when Michael Diekmann will depart, Europe's biggest insurer by revenues said.",
+     "endSource": "https://www.foxbusiness.com/features/allianz-ceo-diekmann-to-step-down-in-2015"
+    },
+    {
      "name": "Oliver Baete",
      "title": "Chairman of the Board of Management (CEO)",
-     "from": "2020-07",
+     "from": "2015-05",
      "to": null,
      "gender": "male",
      "quote": "He is a member of The Trilateral Commission.",
-     "source": "https://en.wikipedia.org/wiki/Oliver_B%C3%A4te"
+     "source": "https://en.wikipedia.org/wiki/Oliver_B%C3%A4te",
+     "startQuote": "Oliver Baete, 49, will become CEO after the 2015 annual general meeting on May 7, when Michael Diekmann will depart, Europe's biggest insurer by revenues said.",
+     "startSource": "https://www.foxbusiness.com/features/allianz-ceo-diekmann-to-step-down-in-2015"
     }
    ],
    "note": "Group CEO used for Allianz Asset Management GmbH; mandate extended to 2028 AGM."
@@ -1891,11 +2542,13 @@
     {
      "name": "Ron Kruszewski",
      "title": "Chairman & CEO",
-     "from": "2020-07",
+     "from": "2014-01",
      "to": null,
      "gender": "male",
      "quote": "His tenure began in 1997 when he succeeded George Herbert Walker III.",
-     "source": "https://en.wikipedia.org/wiki/Ronald_Kruszewski"
+     "source": "https://en.wikipedia.org/wiki/Ronald_Kruszewski",
+     "startQuote": "His tenure began in 1997 when he succeeded George Herbert Walker III",
+     "startSource": "https://en.wikipedia.org/wiki/Ronald_Kruszewski"
     }
    ],
    "note": "From memory; not freshly verified."
@@ -1907,13 +2560,28 @@
    "face": "ceo",
    "leaders": [
     {
+     "name": "Roderick Munsters",
+     "title": "CEO",
+     "from": "2013-04",
+     "to": "2015-09",
+     "gender": "male",
+     "quote": "Mr. Munsters will leave once a smooth handover to his successor has been completed.",
+     "source": "https://www.fundssociety.com/en/news/business/roderick-munsters-to-leave-robeco",
+     "startQuote": "In 2009, Roderick Munsters became CEO of the company.",
+     "startSource": "https://en.wikipedia.org/wiki/Robeco",
+     "endQuote": "In September 2015, Munsters stepped down as CEO and was replaced by David Steyn.",
+     "endSource": "https://en.wikipedia.org/wiki/Robeco"
+    },
+    {
      "name": "Gilbert Van Hassel",
      "title": "CEO",
-     "from": "2020-07",
+     "from": "2016-09",
      "to": null,
      "gender": "male",
      "quote": "Before joining ING in 2007 he made his career at JP Morgan in various executive roles in Europe, Asia and the US.",
-     "source": "https://www.next-finance.net/Gilbert-Van-Hassel-appointed-as"
+     "source": "https://www.next-finance.net/Gilbert-Van-Hassel-appointed-as",
+     "startQuote": "as Chief Executive Officer and Chairman of the Management Board of Robeco as of 19 September 2016.",
+     "startSource": "https://www.next-finance.net/Gilbert-Van-Hassel-appointed-as"
     }
    ],
    "note": "Appointed 2016-09; end of tenure not checked. Low confidence."
@@ -1927,11 +2595,13 @@
     {
      "name": "Anne Richards",
      "title": "CEO",
-     "from": "2020-07",
+     "from": "2018-12",
      "to": "2023-11",
      "gender": "female",
      "quote": "She was chief investment officer at Aberdeen Asset Management before that.",
-     "source": "https://www.investing.com/news/stock-market-news/anne-richards-steps-down-as-fidelity-international-ceo-3239348"
+     "source": "https://www.investing.com/news/stock-market-news/anne-richards-steps-down-as-fidelity-international-ceo-3239348",
+     "startQuote": "In December, Richards will take over as chief executive of Fidelity International which operates outside the U.S. and has some $309 billion in assets under management.",
+     "startSource": "https://fortune.com/most-powerful-women-international/2018/anne-richards/"
     },
     {
      "name": "Keith Metters",
@@ -1954,11 +2624,13 @@
     {
      "name": "Thomas DiNapoli",
      "title": "State Comptroller (sole trustee)",
-     "from": "2020-07",
+     "from": "2013-04",
      "to": null,
      "gender": "male",
      "quote": "He served 20 years in the Assembly.",
-     "source": "https://en.wikipedia.org/wiki/Thomas_DiNapoli"
+     "source": "https://en.wikipedia.org/wiki/Thomas_DiNapoli",
+     "startQuote": "Tom was elected State Comptroller on February 7, 2007, by a bipartisan majority of the State Legislature.",
+     "startSource": "https://osc.ny.gov/about/comptroller-biography"
     }
    ],
    "note": "Comptroller is sole trustee; used as face."
@@ -1970,13 +2642,28 @@
    "face": "ceo",
    "leaders": [
     {
+     "name": "Ed Clark",
+     "title": "Group President and CEO",
+     "from": "2013-04",
+     "to": "2014-11",
+     "gender": "male",
+     "quote": "Mr. Clark had previously announced his intention to remain a Director",
+     "source": "https://td.mediaroom.com/2014-11-03-TD-Bank-Group-Welcomes-Bharat-Masrani-as-New-Group-President-and-CEO",
+     "startQuote": "became president and chief executive officer of TD Bank Group on December 20, 2002",
+     "startSource": "https://en.wikipedia.org/wiki/W._Edmund_Clark",
+     "endQuote": "Bharat would succeed Ed Clark on November 1, 2014.",
+     "endSource": "https://td.mediaroom.com/2014-11-03-TD-Bank-Group-Welcomes-Bharat-Masrani-as-New-Group-President-and-CEO"
+    },
+    {
      "name": "Bharat Masrani",
      "title": "President & CEO",
-     "from": "2020-07",
+     "from": "2014-11",
      "to": "2025-01",
      "gender": "male",
      "quote": "Following his retirement as CEO, Bharat Masrani will continue to serve as an advisor to the Bank until October 31, 2025.",
-     "source": "https://td.mediaroom.com/2024-09-19-TD-Bank-Group-President-and-CEO-Bharat-Masrani-to-Retire-April-10,-2025-Board-Names-Raymond-Chun-as-Successor"
+     "source": "https://td.mediaroom.com/2024-09-19-TD-Bank-Group-President-and-CEO-Bharat-Masrani-to-Retire-April-10,-2025-Board-Names-Raymond-Chun-as-Successor",
+     "startQuote": "TD Bank Group today welcomed new Group President and CEO Bharat Masrani to his role.",
+     "startSource": "https://td.mediaroom.com/2014-11-03-TD-Bank-Group-Welcomes-Bharat-Masrani-as-New-Group-President-and-CEO"
     },
     {
      "name": "Raymond Chun",
@@ -2005,13 +2692,28 @@
    "face": "ceo",
    "leaders": [
     {
+     "name": "Robert Blanding",
+     "title": "Chairman & CEO",
+     "from": "2013-04",
+     "to": "2015-05",
+     "gender": "male",
+     "quote": "He was named chairman and CEO in April 1995 after joining Loomis Sayles in 1977.",
+     "source": "https://www.investmentnews.com/industry-news/loomis-sayles-promotes-president-kevin-charleston-to-ceo/61325",
+     "startQuote": "He was named chairman and CEO in April 1995 after joining Loomis Sayles in 1977.",
+     "startSource": "https://www.investmentnews.com/industry-news/loomis-sayles-promotes-president-kevin-charleston-to-ceo/61325",
+     "endQuote": "Kevin Charleston was named CEO at Loomis Sayles & Co., effective May 1, according to company spokeswoman Erin Heard.",
+     "endSource": "https://www.investmentnews.com/industry-news/loomis-sayles-promotes-president-kevin-charleston-to-ceo/61325"
+    },
+    {
      "name": "Kevin Charleston",
      "title": "Chairman & CEO",
-     "from": "2020-07",
+     "from": "2015-05",
      "to": null,
      "gender": "male",
      "quote": "He will retain this position in addition to his new role.",
-     "source": "https://www.investmentnews.com/loomis-sayles-promotes-president-kevin-charleston-to-ceo-61325"
+     "source": "https://www.investmentnews.com/loomis-sayles-promotes-president-kevin-charleston-to-ceo-61325",
+     "startQuote": "Kevin Charleston was named CEO at Loomis Sayles & Co., effective May 1, according to company spokeswoman Erin Heard.",
+     "startSource": "https://www.investmentnews.com/industry-news/loomis-sayles-promotes-president-kevin-charleston-to-ceo/61325"
     }
    ],
    "note": "Latest confirmation 2020; no change found. Low confidence for later years."
@@ -2022,6 +2724,19 @@
    "firm": "Aberdeen Group (abrdn)",
    "face": "ceo",
    "leaders": [
+    {
+     "name": "Keith Skeoch",
+     "title": "Co-CEO, then Group Chief Executive",
+     "from": "2017-07",
+     "to": "2020-09",
+     "gender": "male",
+     "quote": "He enjoys fishing in his spare time.",
+     "source": "https://en.wikipedia.org/wiki/Keith_Skeoch",
+     "startQuote": "Following the merger with Standard Life in 2017, he became co-CEO alongside Keith Skeoch.",
+     "startSource": "https://www.professionaladviser.com/news/3072471/martin-gilbert-steps-ceo-standard-life-aberdeen",
+     "endQuote": "Keith Skeoch stood down as chief executive and was succeeded by Stephen Bird in September 2020.",
+     "endSource": "https://en.wikipedia.org/wiki/Abrdn"
+    },
     {
      "name": "Stephen Bird",
      "title": "CEO",
@@ -2052,11 +2767,13 @@
     {
      "name": "Robert Granieri",
      "title": "Co-founder, managing director",
-     "from": "2020-07",
+     "from": "2014-01",
      "to": null,
      "gender": "male",
      "quote": "Granieri claims he was 'duped' into funding $7 million into an alleged coup plot of South Sudan in 2024.",
-     "source": "https://en.wikipedia.org/wiki/Robert_Granieri"
+     "source": "https://en.wikipedia.org/wiki/Robert_Granieri",
+     "startQuote": "Jane Street was co-founded by Tim Reynolds, Robert Granieri, Marc Gerstein, and Michael Jenkins in 1999.",
+     "startSource": "https://en.wikipedia.org/wiki/Jane_Street_Capital"
     }
    ],
    "note": "Firm has no formal CEO; co-founder used as nominal face. Low confidence."
@@ -2068,13 +2785,28 @@
    "face": "ceo",
    "leaders": [
     {
+     "name": "James Kennedy",
+     "title": "CEO and President",
+     "from": "2013-04",
+     "to": "2015-12",
+     "gender": "male",
+     "quote": "Having become CEO and president in January 2007, just months before the onset of the global financial crisis, his leadership helped T. Rowe Price emerge from the downturn in remarkably good shape.",
+     "source": "https://www.sec.gov/Archives/edgar/data/0001113169/000111316915000020/pressrelease201505.htm",
+     "startQuote": "Having become CEO and president in January 2007, just months before the onset of the global financial crisis, his leadership helped T. Rowe Price emerge from the downturn in remarkably good shape.",
+     "startSource": "https://www.sec.gov/Archives/edgar/data/0001113169/000111316915000020/pressrelease201505.htm",
+     "endQuote": "The Board of Directors of T. Rowe Price Group (NASDAQ-GS: TROW) today announced that James A.C. Kennedy, CEO and president and chair of the firm’s Management Committee, has decided to step down from those roles, effective December 31, 2015.",
+     "endSource": "https://www.sec.gov/Archives/edgar/data/0001113169/000111316915000020/pressrelease201505.htm"
+    },
+    {
      "name": "Bill Stromberg",
      "title": "CEO",
-     "from": "2020-07",
+     "from": "2016-01",
      "to": "2021-12",
      "gender": "male",
      "quote": "will retire from his roles at the company on December 31, 2021, after 35 years at the firm.",
-     "source": "https://www.sec.gov/Archives/edgar/data/1113169/000111316921000026/pressrelease-trowepricelea.htm"
+     "source": "https://www.sec.gov/Archives/edgar/data/1113169/000111316921000026/pressrelease-trowepricelea.htm",
+     "startQuote": "T. Rowe Price Group (NASDAQ-GS: TROW) announced today that as planned its Board of Directors has formally approved the appointment of William J. Stromberg to succeed James A.C. Kennedy as president and CEO and chair of the Management Committee, effective January 1, 2016.",
+     "startSource": "https://www.sec.gov/Archives/edgar/data/0001113169/000111316915000029/exhibit991pressrelease12.htm"
     },
     {
      "name": "Rob Sharps",
@@ -2095,13 +2827,28 @@
    "face": "ceo",
    "leaders": [
     {
+     "name": "Sandro Pierri",
+     "title": "CEO of Pioneer Investments",
+     "from": "2013-04",
+     "to": "2015-01",
+     "gender": "male",
+     "quote": "Sandro Pierri will be stepping down from his post as CEO of Pioneer Investments effective January 31, 2015.",
+     "source": "https://www.fundssociety.com/en/news/business/leadership-change-at-pioneer-investments",
+     "startQuote": "and especially during his two and a half years as CEO.",
+     "startSource": "https://www.fundssociety.com/en/news/business/leadership-change-at-pioneer-investments",
+     "endQuote": "Sandro Pierri will be stepping down from his post as CEO of Pioneer Investments effective January 31, 2015.",
+     "endSource": "https://www.fundssociety.com/en/news/business/leadership-change-at-pioneer-investments"
+    },
+    {
      "name": "Yves Perrier",
      "title": "CEO",
-     "from": "2020-07",
+     "from": "2017-07",
      "to": "2021-05",
      "gender": "male",
      "quote": "As architect of Amundi's creation in 2010, he was Chief Executive Officer until May 2021.",
-     "source": "https://about.amundi.com/article/change-amundi-s-corporate-governance"
+     "source": "https://about.amundi.com/article/change-amundi-s-corporate-governance",
+     "startQuote": "As architect of Amundi's creation in 2010, he was Chief Executive Officer until May 2021.",
+     "startSource": "https://about.amundi.com/article/change-amundi-s-corporate-governance"
     },
     {
      "name": "Valérie Baudson",
@@ -2122,13 +2869,28 @@
    "face": "ceo",
    "leaders": [
     {
+     "name": "Andrew Formica",
+     "title": "Chief Executive of Henderson Group (to May 2017); Co-Chief Executive Officer of Janus Henderson (May 2017 to August 2018)",
+     "from": "2013-04",
+     "to": "2018-08",
+     "gender": "male",
+     "quote": "In this role, Mr Formica, in conjunction with Richard Weil, is responsible for the strategic direction and overall day-to-day management of the firm.",
+     "source": "https://www.sec.gov/Archives/edgar/data/0001274173/000110465918019397/a18-8483_1ex99d2.htm",
+     "startQuote": "Prior to this, Mr Formica was Chief Executive and an Executive Director of Henderson Group from November 2008 to May 2017.",
+     "startSource": "https://www.sec.gov/Archives/edgar/data/0001274173/000110465918019397/a18-8483_1ex99d2.htm",
+     "endQuote": "Formica ceased serving as Co-Chief Executive Officer and a member of the Board of Janus Henderson Group plc (Janus Henderson), effective as of August 1, 2018 (the Transition Date).",
+     "endSource": "https://www.sec.gov/Archives/edgar/data/0001274173/000110465918048459/a18-17911_18k.htm"
+    },
+    {
      "name": "Dick Weil",
      "title": "CEO",
-     "from": "2020-07",
+     "from": "2017-05",
      "to": "2022-03",
      "gender": "male",
      "quote": "Dick will remain in his role until March 2022",
-     "source": "https://www.professionaladviser.com/news/4040699/janus-henderson-ceo-retire"
+     "source": "https://www.professionaladviser.com/news/4040699/janus-henderson-ceo-retire",
+     "startQuote": "Richard Weil | Age 54 Co-Chief Executive Officer and Executive Director since May 2017.",
+     "startSource": "https://www.sec.gov/Archives/edgar/data/0001274173/000110465918019397/a18-8483_1ex99d2.htm"
     },
     {
      "name": "Roger Thompson",

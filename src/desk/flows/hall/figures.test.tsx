@@ -12,13 +12,20 @@ describe("who a fund is in the hall", () => {
     expect(leaderAt(1, "2026-06-30")).toBeNull();
   });
 
-  it("names no leader before the research's first recorded start", () => {
-    // BlackRock's leader is recorded from July 2020; the books' quarters reach back to 2013
-    expect(leaderAt(2012383, "2020-09-30")?.name).toBe("Larry Fink");
-    expect(leaderAt(2012383, "2019-12-31")).toBeNull();
-    // Franklin's chief executive since February 2020 stands in the March 2020 quarter
+  it("follows the leaders back to the books' first quarter, and names nobody where the sources leave a gap", () => {
+    // the books' quarters reach back to 2013: Larry Fink from the first, none before it
+    expect(leaderAt(2012383, "2013-06-30")?.name).toBe("Larry Fink");
+    expect(leaderAt(2012383, "2013-03-31")).toBeNull();
+    // Vanguard: Bill McNabb to December 2017, Tim Buckley from January 2018
+    expect(leaderAt(2100119, "2017-12-31")).toEqual({ name: "Bill McNabb", gender: "m" });
+    expect(leaderAt(2100119, "2018-03-31")?.name).toBe("Tim Buckley");
+    // Franklin's chief executive since February 2020 stands in the March 2020 quarter, her predecessor before
     expect(leaderAt(38777, "2020-03-31")?.name).toBe("Jenny Johnson");
-    expect(leaderAt(38777, "2019-12-31")).toBeNull();
+    expect(leaderAt(38777, "2019-12-31")?.name).toBe("Greg Johnson");
+    // Jennison: Mehdi Mahmud to March 2016, Jeff Becker from October 2016; no sourced leader between
+    expect(leaderAt(53417, "2016-03-31")?.name).toBe("Mehdi Mahmud");
+    expect(leaderAt(53417, "2016-06-30")).toBeNull();
+    expect(leaderAt(53417, "2016-12-31")?.name).toBe("Jeff Becker");
   });
 
   it("dresses a fund by where its money stands and draws a mannequin when no source names the leader's gender", () => {

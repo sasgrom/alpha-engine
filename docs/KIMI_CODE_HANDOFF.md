@@ -3957,3 +3957,40 @@ done.
 - Open: the fund-books run of 06:32Z failed with exit 134 (out of memory). It started before the scheduler restart of
   09:10Z that loaded the 12 GB heap, so the next scheduled run uses it; the desk banner shows the failure until then.
 - Gates: `npm run check` clean, 371 files / 2,223 tests passed, build complete, `git diff --check` clean.
+
+## 444. Claude: fund leaders back to 2013 in the Flows hall (2026-12-06)
+
+- The hall's figures follow each filer's leader. The research started at July 2020, but the books reach back to Q2
+  2013, so 87 filers (82 firms) stood as mannequins before 2020. `research/engine/fund-leaders.json` now covers them
+  from each firm's first books quarter.
+  - 46 earlier leader entries were added, and 82 recorded starts moved back from the 2020-07 placeholder.
+  - `src/desk/flows/hall/leaders-data.ts` was regenerated with `scripts/build-fund-leaders.mts`.
+- Method:
+  - Six research passes, then two follow-ups for the open points.
+  - Every start, end and gender sentence was checked word for word against the live page: 389 of 418 quotes were
+    found, and only those are used.
+  - Quotes from pages that refuse scripts (403) are not used. Web archives were not used.
+  - A leader in office before the books' first quarter is dated from that quarter, 2013-04 for most firms.
+  - A year without a month counts only the months it certainly covers: in office by that December, gone after the
+    December before.
+  - With co-leaders, the one who started later stands.
+  - Each earlier leader carries `startQuote`/`startSource` and `endQuote`/`endSource`.
+- Coverage of the 95 filers' quarters:
+  - before July 2020: 2,103 of 2,403 name a leader, and 2,090 of those have a sourced gender;
+  - since July 2020: 2,122 of 2,171.
+- Firm-by-firm decisions:
+  - Amundi: before July 2017 the book was Pioneer's (Pierri, then Lombardo).
+  - Janus Henderson: Henderson Group's Formica to August 2018, co-CEO with Weil from May 2017.
+  - Nuveen: Amboian, then Leary, then Advani, with year-only months.
+  - Standard Life Aberdeen: Skeoch and Gilbert as co-CEOs from the merger that formed the filer.
+- Gaps left as mannequins:
+  - Sumitomo Mitsui Trust before 2020 (only Japanese pages, no quotable month);
+  - Fidelity International before December 2018;
+  - Capital Group before July 2015;
+  - RhumbLine and Boston Partners;
+  - Van Eck, whose leadership page loops for scripts;
+  - Dodge & Cox in 2013 before December;
+  - Jennison from April to September 2016;
+  - Nuveen from January to November 2017.
+- Scratch work, not committed: the quote checker and the merge are in the session scratchpad.
+- Gates: `npm run check` clean, 371 files / 2,223 tests passed, build complete, `git diff --check` clean.

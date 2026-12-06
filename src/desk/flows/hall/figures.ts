@@ -9,9 +9,10 @@ import type { BodyKind } from "./people";
 export interface Leader { name: string; gender: "f" | "m" | null }
 
 /**
- * The leader of a filer's firm at a quarter end, or null when the firm is not in the leaders table or the quarter
- * precedes every recorded start. The research covers July 2020 on (a leader already in office then is recorded from
- * 2020-07), so the books' earlier quarters, back to 2013, show no leader rather than a later one.
+ * The leader of a filer's firm at a quarter end, or null when the firm is not in the leaders table or no recorded
+ * leader covers the quarter. The research covers the books' first quarter on (a leader already in office then is
+ * recorded from 2013-04); where the sources leave months between two leaders, those quarters show no leader rather
+ * than a guess. With co-leaders the one who started later stands.
  */
 export function leaderAt(cik: number, quarter: string): Leader | null {
   const entry = FUND_LEADERS[cik];

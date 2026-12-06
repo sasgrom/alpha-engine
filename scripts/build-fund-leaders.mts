@@ -1,8 +1,10 @@
 /**
  * Builds the leaders table of the fund-flow hall (src/desk/flows/hall/leaders-data.ts) from the reviewed research
- * file research/engine/fund-leaders.json: who led each of the largest 13F filers between Q3 2020 and today, and
- * whether a public source refers to that person as a man or a woman. The figure that stands for a fund follows the
- * leader of the quarter; a firm without a confirmed leader is drawn as a mannequin.
+ * file research/engine/fund-leaders.json: who led each of the largest 13F filers from the books' first quarter (Q2 2013)
+ * to today, and whether a public source refers to that person as a man or a woman. The figure that stands for a fund
+ * follows the leader of the quarter; a quarter without a sourced leader, or a leader without a sourced gender, is drawn
+ * as a mannequin. Leaders before July 2020 carry the sentences that date them (startQuote, endQuote: each found
+ * verbatim on its page, 2026-12-06).
  *
  *   npx tsx scripts/build-fund-leaders.mts                      rebuild the table from the research file
  *   npx tsx scripts/build-fund-leaders.mts --merge <leaders.json> <leaders-verified.json>
@@ -11,7 +13,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
-interface Leader { name: string; title: string; from: string; to: string | null; gender: "female" | "male" | null; quote: string | null; source: string | null }
+interface Leader { name: string; title: string; from: string; to: string | null; gender: "female" | "male" | null; quote: string | null; source: string | null; startQuote?: string | null; startSource?: string | null; endQuote?: string | null; endSource?: string | null }
 interface Entity { cik: number; entity: string; firm: string; face: string; leaders: Leader[]; note: string | null }
 
 const RESEARCH = path.resolve("research/engine/fund-leaders.json");
