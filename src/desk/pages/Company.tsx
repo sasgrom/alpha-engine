@@ -10,6 +10,7 @@ import { allCompanies, findCompany, impliedMoveFor, isRussellOther, nextReportDa
 import { DevNotes } from "../DevNotes";
 import { daysBetween, fmtCap, fmtClock, fmtCompact, fmtDate, fmtNum, fmtPct, fmtPrice, localToday, relativeDay } from "../format";
 import { useDeskIntraday } from "../intraday";
+import { FROM_SCHWAB, ownEps, pe, schwabEps, schwabPe } from "../per-share";
 import { rememberTicker } from "../preferences";
 import { CompanyActions } from "./company/Actions";
 import { CompanyFilings } from "./company/Filings";
@@ -97,6 +98,7 @@ export default function CompanyPage() {
   const intraday = useDeskIntraday(company?.ticker ?? "", range === "5D" ? 5 : 1, isIntraday && cik > 0);
   // the chart's earnings markers: the company's earnings releases in its filings list (the same query the Filings card makes)
   const filings = trpc.desk.companyFilings.useQuery({ cik }, { enabled: cik > 0, staleTime: 30 * 60_000 });
+  const screen = trpc.desk.companyScreen.useQuery({ cik }, { enabled: cik > 0, staleTime: 30 * 60_000 });
   const shortInterest = trpc.company.shortInterest.useQuery({ cik }, { enabled: cik > 0, staleTime: 10 * 60_000 });
   // what the options priced for the reports, against what the stock did (option data: owner and NDA reviewers)
   const moves = trpc.desk.companyEarningsMoves.useQuery({ cik }, { enabled: cik > 0 && isPresentation, staleTime: 30 * 60_000 });
@@ -156,6 +158,24 @@ export default function CompanyPage() {
   const nextPriced = moves.data?.upcoming && moves.data.upcoming.report === company.nextEarnings ? moves.data.upcoming : null;
   const atm30 = company.options?.buckets.find((bucket) => bucket.bucket === "8-30D") ?? null;
   const short = shortInterest.data?.current ?? null;
+  // earnings per share and P/E as the Screener shows them: the filings' four quarters, else Schwab's figure in grey
+  const perShare = (() => {
+    const row = { close: company.close, pe: company.pe, epsTtm: company.epsTtm, screen: screen.data ?? null };
+    const own = ownEps(row);
+    const grey = (value: string) => <span className="desk-muted">{value}</span>;
+    const dollars = (value: number) => `${value < 0 ? "−" : ""}$${fmtNum(Math.abs(value), 2)}`;
+    // no stand-in flashes up while the filings' figure is on its way
+    if (screen.isPending) return { eps: grey("…"), epsTitle: undefined, pe: grey("…"), peTitle: undefined };
+    if (own !== null) {
+      const span = `Diluted, the four quarters to ${fmtDate(row.screen!.periodEnd, "medium")}, on today's share basis`;
+      return { eps: dollars(own), epsTitle: span, pe: own > 0 ? fmtNum(pe(row), 1) : "—", peTitle: own > 0 ? span : "A loss over the last four quarters" };
+    }
+    const schwabE = schwabEps(row), schwabP = schwabPe(row);
+    return {
+      eps: schwabE === null ? "—" : grey(dollars(schwabE)), epsTitle: schwabE === null ? undefined : FROM_SCHWAB,
+      pe: schwabP === null ? "—" : grey(fmtNum(schwabP, 1)), peTitle: schwabP === null ? undefined : FROM_SCHWAB,
+    };
+  })();
 
   const downloadCsv = () => {
     const lines = [isIntraday ? "time,price" : "date,close", ...points.map((point) => `${point.date},${point.close}`)];
@@ -268,11 +288,11 @@ export default function CompanyPage() {
             <RangeBar low={company.low52} high={company.high52} value={company.close} />
           </div>
           <div className="desk-stats" style={{ gridTemplateColumns: "1fr" }}>
-            <Stat label="Market value" value={fmtCap(company.marketCap)} />
-            <Stat label="P/E ratio" value={fmtNum(company.pe, 1)} />
-            <Stat label="Earnings per share (TTM)" value={company.epsTtm === null ? "—" : fmtPrice(company.epsTtm)} />
-            <Stat label="Dividend yield" value={company.dividendYield ? fmtPct(company.dividendYield, 2, false) : "—"} />
-            <Stat label="Beta" value={fmtNum(company.beta, 2)} />
+            <Stat label="Market value" value={fmtCap(company.marketCap)} title="Schwab's figure" />
+            <Stat label="P/E ratio" value={perShare.pe} title={perShare.peTitle} />
+            <Stat label="Earnings per share (last four quarters)" value={perShare.eps} title={perShare.epsTitle} />
+            <Stat label="Dividend yield (last 12 months)" value={company.dividendYield ? fmtPct(company.dividendYield, 2, false) : "—"} title="Cash dividends a share with ex-dates in the last twelve months, over the last close" />
+            <Stat label="Beta (one year, daily, against SPY)" value={fmtNum(company.beta, 2)} title="Slope of the daily returns on SPY's over the last year" />
             <Stat label="Volatility (20 days, annualized)" value={fmtPct(company.vol20, 1, false)} />
             <Stat label="50-day / 200-day average" value={`${fmtPrice(company.ma50)} / ${fmtPrice(company.ma200)}`} />
           </div>

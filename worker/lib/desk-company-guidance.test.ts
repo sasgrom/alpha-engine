@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildDeskCompanyActions, buildDeskCompanyGuidance, fiscalYearEpsFromFacts, isGuidanceRow, mergeAdjustedActuals, type GuidanceStatementRow, type StandardCompanyDoc } from "./desk-company";
+import { buildDeskCompanyActions, buildDeskCompanyGuidance, fiscalYearEpsFromFacts, lastYearDividends, isGuidanceRow, mergeAdjustedActuals, type GuidanceStatementRow, type StandardCompanyDoc } from "./desk-company";
 
 const quarter = (end: string, start: string, fy: number, fq: number, filed: string, form = "10-Q") => ({ end, start, fy, fq, filed, form });
 const doc: StandardCompanyDoc = {
@@ -300,6 +300,35 @@ describe("desk company splits and dividends", () => {
     expect(out.splits).toEqual([{ date: "2021-08-02", ratio: 0.125 }, { date: "2014-06-09", ratio: 7 }]);
     expect(out.distributions).toEqual([{ date: "2024-04-02", factor: 1.253 }]);
     expect(out.dividends.map((dividend) => dividend.date)).toEqual(["2026-11-12", "2026-08-10", "2026-05-11", "2026-02-09", "2025-11-10"]);
+  });
+
+  it("adds up the last year's dividends on today's share basis across a split", () => {
+    // $0.50 a quarter, then a 2-for-1 split, then $0.26 a quarter: four quarters of today's share pay 0.25 + 0.25 + 0.26 + 0.26
+    const out = buildDeskCompanyActions({
+      cik: 7, ticker: "GUID", builtAt: "",
+      rows: [price("2025-12-01", "200", "0.5"), price("2026-03-02", "210", "0.5"), price("2026-04-01", "105", "", "2"), price("2026-06-01", "110", "0.26"), price("2026-09-01", "115", "0.26"), price("2026-11-20", "120")],
+    })!;
+    expect(out.dividendsLastYear).toBe(1.02);
+    expect(out.dividends.map((dividend) => dividend.amount)).toEqual([0.26, 0.26, 0.5, 0.5]);
+    expect(out).not.toHaveProperty("largeDividendsLastYear");
+    expect(lastYearDividends([{ date: "2026-01-01", amount: 1, previousClose: 50 }], [{ date: "2026-02-01", ratio: 0.5 }])).toEqual({ dividendsLastYear: 2 });
+  });
+
+  it("divides the earlier dividends by a later spin-off's factor, and keeps special and liquidating payments apart", () => {
+    // $0.18 a quarter; a spin-off left the price at 1/6.665 of what it was (Corteva, October 2026)
+    const spin = buildDeskCompanyActions({
+      cik: 7, ticker: "GUID", builtAt: "",
+      rows: [price("2025-11-28", "430", "0.18"), price("2026-03-02", "440", "0.18"), price("2026-06-01", "450", "0.18"), price("2026-10-01", "67", "", "", "6.665"), price("2026-11-16", "66", "0.18"), price("2026-11-20", "68")],
+    })!;
+    expect(spin.dividendsLastYear).toBe(0.26102);
+    // a $13.60 special at a price of 240 stays a dividend; $3 at a close of 0.95 and $1 at 1.10 are liquidating payments
+    const out = buildDeskCompanyActions({
+      cik: 7, ticker: "GUID", builtAt: "",
+      rows: [price("2025-12-30", "240"), price("2026-01-02", "236", "13.6"), price("2026-06-01", "0.95"), price("2026-06-02", "0.6", "3"), price("2026-09-01", "1.10"), price("2026-09-02", "0.7", "1"), price("2026-11-20", "0.7")],
+    })!;
+    expect(out).toMatchObject({ dividendsLastYear: 13.6, largeDividendsLastYear: 4 });
+    // a dividend on the first row has no close before it and counts as a dividend
+    expect(lastYearDividends([{ date: "2026-01-02", amount: 5, previousClose: 0 }], [])).toEqual({ dividendsLastYear: 5 });
   });
 
   it("keeps ten years of dividends and returns nothing without prices", () => {

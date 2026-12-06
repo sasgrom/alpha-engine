@@ -6,6 +6,8 @@ import {
   buildDeskSnapshot,
   closeOnOrBefore,
   computeSectors,
+  dailyBeta,
+  dividendYield,
   earningsDrift,
   earningsReaction,
   insiderSummary,
@@ -237,10 +239,10 @@ describe("after the report, momentum, short interest and insiders", () => {
 });
 
 describe("Schwab inputs", () => {
-  it("reads market cap, ratios and the last earnings date; yield becomes a fraction", () => {
+  it("reads market cap, P/E, earnings per share and the last earnings date; not Schwab's beta or yield", () => {
     const instrument = { instruments: [{ fundamental: { marketCap: 5.2e11, peRatio: 50.6, beta: 0.19, dividendYield: 2.4821, epsTTM: 5.81 } }] };
     const quote = { "BRK/B": { fundamental: { lastEarningsDate: "2026-11-02T00:00:00Z", divYield: 0 } } };
-    expect(schwabFundamentals(instrument, quote)).toEqual({ marketCap: 5.2e11, pe: 50.6, beta: 0.19, dividendYield: 0.024821, epsTtm: 5.81, lastEarnings: "2026-11-02" });
+    expect(schwabFundamentals(instrument, quote)).toEqual({ marketCap: 5.2e11, pe: 50.6, epsTtm: 5.81, lastEarnings: "2026-11-02" });
     expect(schwabFundamentals({ instruments: [{ fundamental: { marketCap: 0, peRatio: -3 } }] }, null)).toMatchObject({ marketCap: null, pe: null, lastEarnings: null });
     expect(normalizeTicker("BRK/B")).toBe(normalizeTicker("BRK-B"));
   });
@@ -272,7 +274,8 @@ describe("aggregates and assembly", () => {
       ],
       closes: new Map([[1, up], [2, down], [3, behind]]),
       benchmark: { ticker: "SPY", closes: up },
-      fundamentals: new Map([["UP", { marketCap: 2e9, pe: 20, beta: 1, dividendYield: 0, epsTtm: 1, lastEarnings: "2026-10-29" }], ["DN", { marketCap: 1e9, pe: null, beta: null, dividendYield: null, epsTtm: null, lastEarnings: null }]]),
+      fundamentals: new Map([["UP", { marketCap: 2e9, pe: 20, epsTtm: 1, lastEarnings: "2026-10-29" }], ["DN", { marketCap: 1e9, pe: null, epsTtm: null, lastEarnings: null }]]),
+      dividends: new Map([[1, 0.5], [2, 0]]),
       options: new Map(),
       events: new Map([[1, ["2025-10-30", "2026-01-29", "2026-04-30", "2026-07-30"]]]),
       inputs: { priceRows: 0, schwabQuoteDates: [], fundamentals: 2, quotes: 2, optionTickers: 0, optionsGeneratedAt: null, earningsEvents: 4 },
@@ -294,6 +297,26 @@ describe("aggregates and assembly", () => {
     expect(snapshot.breadth).toMatchObject({ measured: 2, advancers: 1, decliners: 1, newHighs: 1, newLows: 1 });
     expect(snapshot.benchmark?.returns.d1).toBeGreaterThan(0);
     expect(snapshot.live).toBeNull();
+    // the desk's own beta and yield: UP is the benchmark itself; a company without dividends figures has no yield
+    expect(up1.beta).toBe(1);
+    expect(up1.dividendYield).toBeCloseTo(0.5 / up1.close, 6);
+    expect(snapshot.companies[1].dividendYield).toBe(0);
+    expect(snapshot.companies[2].dividendYield).toBeNull();
+  });
+
+  it("measures beta on a year of daily returns paired by date, and none for a short history", () => {
+    const market = weekdays("2025-06-02", "2026-11-10", (index) => 100 * (1 + 0.01 * Math.sin(index)) * (1 + index * 0.001));
+    // a stock that moves one and a half times the market each day
+    const levered: Close[] = [{ date: market[0].date, close: 50 }];
+    for (let index = 1; index < market.length; index++) levered.push({ date: market[index].date, close: levered[index - 1].close * (1 + 1.5 * (market[index].close / market[index - 1].close - 1)) });
+    expect(dailyBeta(levered, market, "2026-11-10")).toBe(1.5);
+    // days the stock did not trade drop out of the pairs, they do not join two days into one return
+    const gapped = levered.filter((_, index) => index % 10 !== 3);
+    expect(dailyBeta(gapped, market, "2026-11-10")).toBe(1.5);
+    expect(dailyBeta(levered.slice(-100), market, "2026-11-10")).toBeNull();
+    expect(dividendYield(2, 100)).toBe(0.02);
+    expect(dividendYield(undefined, 100)).toBeNull();
+    expect(dividendYield(1, 0)).toBeNull();
   });
 
   it("adds the session's live price after the last stored close, never over a stored close", () => {

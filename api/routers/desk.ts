@@ -82,6 +82,8 @@ export const deskRouter = createRouter({
   watchInsiderBuys: authedQuery.input(z.object({ ciks: z.array(z.number().int().positive()).max(500) })).query(({ input }) => recentInsiderPurchases(input.ciks)),
   // the Screener's fundamentals for all companies (figures from public filings and prices)
   screen: authedQuery.query(() => readDeskScreen()),
+  // one company's row of it, for the company page's key statistics
+  companyScreen: authedQuery.input(entity).query(({ input }) => readDeskScreen()?.companies.find((row) => row.cik === input.cik) ?? null),
   companyFilings: authedQuery.input(entity).query(({ input }) => readDeskCompanyFile<DeskCompanyFilings>(`filings/${input.cik}.json`)),
   // the text of a cached earnings-release exhibit; the service opens only a file the company's filings list names
   companyDocument: authedQuery

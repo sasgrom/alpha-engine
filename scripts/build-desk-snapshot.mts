@@ -3,8 +3,12 @@
  * page (contracts/desk-snapshot.ts). Read-only on every input:
  *   - local MySQL: companies (S&P 500 classification plus the research companies), stored daily closes of the
  *     last ~14 months (Stooq history, Schwab bars after the last Stooq date), stored 8-K earnings events;
- *   - the Schwab archives on D: — instruments (fundamentals) and the latest quotes folder of the S&P 500 root and
- *     of the research root (never the token file);
+ *   - the Schwab archives on D: — instruments (fundamentals: market value, and P/E and earnings per share where the
+ *     filings data has none) and the latest quotes folder of the S&P 500 root and of the research root (never the
+ *     token file); beta is measured on the stored closes against SPY's (worker/lib/desk-snapshot.ts dailyBeta);
+ *   - the desk's company files' screen.json (worker/.runs/desk-company and desk-company-r1000): the last twelve
+ *     months' dividends a share, for the dividend yield; for a Russell company without desk files, its chart in the
+ *     newest Yahoo actions archive (D:/research/alpha-engine/prices/yahoo, job yahoo-actions-r1000-weekly);
  *   - public/reports/schwab-features.json (option features of the research companies), when present;
  *   - each company's newest Yahoo look-up of the last four days (D:/research/alpha-engine/estimates/yahoo/lookups, job
  *     yahoo-estimates-daily): the analysts' consensus, the latest report's surprise and the announced next report date;
@@ -37,6 +41,9 @@ import type { LivePrices } from "../worker/lib/schwab-intraday";
 import { readRussellSectors } from "../worker/lib/russell-sectors";
 import { YAHOO_ESTIMATES_ROOT } from "../worker/lib/yahoo-estimates";
 import { readYahooConsensus, type YahooReading } from "../worker/lib/yahoo-consensus";
+import type { DeskScreen } from "../contracts/desk-company";
+import { buildDeskCompanyActionsFromYahoo, type YahooChartActions } from "../worker/lib/desk-company";
+import { newestYahooActions } from "../worker/lib/yahoo-r1000-actions";
 import type { DeskLive, DeskOptions, DeskSectorSource } from "../contracts/desk-snapshot";
 
 const SCHWAB_ROOTS = ["D:/research/alpha-engine/schwab-sp500", "D:/research/alpha-engine/schwab"];
@@ -267,6 +274,34 @@ if (existsSync(LIVE_FILE)) {
 const events = new Map<number, string[]>();
 for (const row of eventRows) events.set(Number(row.cik), [...(events.get(Number(row.cik)) ?? []), row.date]);
 
+// --- the dividend yield: the last twelve months' dividends a share from the desk's company files (the Screener's file) -
+const dividends = new Map<number, number>();
+let dividendFiles = 0;
+for (const dir of deskCompanyDirs) {
+  const file = path.join(dir, "screen.json");
+  if (!existsSync(file)) continue;
+  dividendFiles++;
+  for (const row of (JSON.parse(readFileSync(file, "utf8")) as DeskScreen).companies) {
+    if (typeof row.dividendsLastYear === "number" && !dividends.has(row.cik)) dividends.set(row.cik, row.dividendsLastYear);
+  }
+}
+if (!dividends.size) console.warn(`[desk-snapshot] no dividends in the desk's screen files (${dividendFiles} read): this snapshot has no dividend yields`);
+// a Russell company without desk files (no standard fundamentals: foreign filers, Bank OZK) takes the same twelve months
+// from its chart in the newest Yahoo actions archive; the split check needs filed share counts, but the twelve months'
+// sum does not (a split and a distribution divide the earlier dividends alike)
+const yahooActionsDir = newestYahooActions();
+let dividendsFromYahoo = 0;
+if (yahooActionsDir) {
+  const fetched = new Set((readJson(path.join(yahooActionsDir, "manifest.json")) as { results: Array<{ ticker: string; status: string }> }).results.filter((row) => row.status === "ok" || row.status === "resumed").map((row) => row.ticker));
+  for (const row of russellRows) {
+    if (dividends.has(row.cik)) continue;
+    const ticker = [fetchedTicker.get(row.cik)?.ticker, row.ticker].find((name) => name && fetched.has(name));
+    if (!ticker) continue;
+    const actions = buildDeskCompanyActionsFromYahoo({ cik: row.cik, ticker, chart: readJson(path.join(yahooActionsDir, `${ticker}.json`)) as YahooChartActions, builtAt: "" });
+    if (actions) { dividends.set(row.cik, actions.dividendsLastYear); dividendsFromYahoo++; }
+  }
+}
+
 // --- analysts' consensus and announced report dates: each company's newest Yahoo look-up of the last four days ----------
 const YAHOO_LOOKUPS = path.join(YAHOO_ESTIMATES_ROOT, "lookups");
 const yahoo = new Map<string, YahooReading>();
@@ -310,6 +345,7 @@ const snapshot = buildDeskSnapshot({
   insiderRows,
   yahoo,
   dollarVolumes,
+  dividends,
   inputs: {
     registryIssues,
     priceRows: priceRows.length,
@@ -352,6 +388,7 @@ const russellBuild = russellPriced.length
       insiderRows,
       yahoo,
       dollarVolumes,
+      dividends,
       inputs: snapshot.inputs,
     })
   : null;
@@ -369,7 +406,7 @@ const covered = snapshot.companies.filter((company) => company.marketCap !== nul
 const sectorSources = Object.entries(output.others.reduce<Record<string, number>>((counts, company) => ({ ...counts, [company.sectorSource ?? "none"]: (counts[company.sectorSource ?? "none"] ?? 0) + 1 }), {}))
   .map(([source, count]) => `${count} ${source}`).join(", ");
 if (registryIssues.length) console.warn(`[desk-snapshot] registry: ${registryIssues.length} rows disagree with the GICS snapshot, e.g. ${registryIssues.slice(0, 3).join("; ")} — run scripts/remediate-registry-tickers.mts`);
-const summary = `[desk-snapshot] session ${snapshot.session} (previous ${snapshot.previousSession})${snapshot.live ? ` · live prices as of ${snapshot.live.asOf} for ${snapshot.live.quotes} series` : " · official closes"} · ${snapshot.companies.length} companies, ${covered} with market cap, ${snapshot.companies.filter((company) => company.options).length} with option features, ${snapshot.companies.filter((company) => company.consensus).length} with consensus, ${snapshot.companies.filter((company) => company.nextEarningsBasis === "announced").length} announced report dates · breadth ${snapshot.breadth.advancers} up / ${snapshot.breadth.decliners} down · ${snapshot.inputs.companiesWithoutPrices.length} without prices · ${output.others.length} of ${russellRows.length} Russell companies outside the S&P (sectors: ${sectorSources || "none"}) · code ${codeVersion}${intradayMarket ? ` · intraday ${intradayMarket.coverage.measured}/${intradayMarket.coverage.expected}` : ""}`;
+const summary = `[desk-snapshot] session ${snapshot.session} (previous ${snapshot.previousSession})${snapshot.live ? ` · live prices as of ${snapshot.live.asOf} for ${snapshot.live.quotes} series` : " · official closes"} · ${snapshot.companies.length} companies, ${covered} with market cap, ${snapshot.companies.filter((company) => company.options).length} with option features, ${snapshot.companies.filter((company) => company.consensus).length} with consensus, ${snapshot.companies.filter((company) => company.nextEarningsBasis === "announced").length} announced report dates · breadth ${snapshot.breadth.advancers} up / ${snapshot.breadth.decliners} down · ${snapshot.inputs.companiesWithoutPrices.length} without prices · ${output.others.length} of ${russellRows.length} Russell companies outside the S&P (sectors: ${sectorSources || "none"}) · dividends for ${dividends.size} (${dividendsFromYahoo} from Yahoo's actions alone) · code ${codeVersion}${intradayMarket ? ` · intraday ${intradayMarket.coverage.measured}/${intradayMarket.coverage.expected}` : ""}`;
 if (dryRun) {
   console.log(`${summary} · dry run, nothing written`);
 } else {

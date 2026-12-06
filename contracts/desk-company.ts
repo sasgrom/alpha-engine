@@ -574,8 +574,16 @@ export interface DeskCompanyActions {
   distributions: Array<{ date: string; factor: number }>;
   /** Cash dividends by ex-date, in dollars per share as paid then. Newest first. */
   dividends: Array<{ date: string; amount: number }>;
-  /** Cash dividends of the 365 days up to `pricesAsOf`. */
+  /**
+   * Cash dividends of the 365 days up to `pricesAsOf`, a share of today: one paid before a later split or distribution
+   * divided by its ratio (as paid in a file built before 2026-12-06). Without the payments in `largeDividendsLastYear`.
+   */
   dividendsLastYear: number;
+  /**
+   * Payments of the same 365 days larger than a tenth of the close before their ex-date (special or liquidating
+   * distributions), a share of today; absent when there were none. Since 2026-12-06.
+   */
+  largeDividendsLastYear?: number;
   builtAt: string;
   /**
    * Absent: the standard prices. "yahoo": Yahoo's corporate actions, for a company without standard prices (the Russell
@@ -820,6 +828,13 @@ export interface DeskScreenCompany {
   epsHow: "year" | "last_shares" | null;
   /** Mean of close x volume over the last 63 sessions of the standard prices (about three months), in dollars a day. */
   dollarVolume: number | null;
+  /**
+   * Cash dividends a share with ex-dates in the twelve months to `dividendsAsOf` (the last session of the company's
+   * actions: standard prices, or Yahoo's actions for the Russell companies outside the S&P 500), on today's share basis;
+   * null for a company without an actions file. Absent in a file built before 2026-12-06.
+   */
+  dividendsLastYear?: number | null;
+  dividendsAsOf?: string | null;
 }
 
 /** The Screener's fundamentals for all companies. */

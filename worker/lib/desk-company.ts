@@ -808,7 +808,7 @@ export interface StandardPriceRow { date: string; close: string; dividend: strin
  * latest filed figures (a screen asks what the company earns now, not what was known on a past day), with per-share
  * figures on today's share basis; and the mean dollar volume of the last 63 sessions.
  */
-export function buildDeskScreenCompany(params: { statements: DeskCompanyStatements; prices: StandardPriceRow[] | null }): DeskScreenCompany | null {
+export function buildDeskScreenCompany(params: { statements: DeskCompanyStatements; prices: StandardPriceRow[] | null; actions?: DeskCompanyActions | null }): DeskScreenCompany | null {
   const { statements } = params;
   let at = statements.quarters.length - 1;
   while (at >= 0 && !statements.quarters[at].filed) at--;
@@ -841,6 +841,8 @@ export function buildDeskScreenCompany(params: { statements: DeskCompanyStatemen
     epsDiluted: round(epsDiluted, 4), epsHow,
     // fewer than a month of sessions is no three-month average
     dollarVolume: sessions.length >= 21 ? Math.round(sessions.reduce((sum, row) => sum + Number(row.close) * Number(row.volume), 0) / sessions.length) : null,
+    dividendsLastYear: params.actions ? params.actions.dividendsLastYear : null,
+    dividendsAsOf: params.actions ? params.actions.pricesAsOf : null,
   };
 }
 
@@ -854,21 +856,50 @@ export function buildDeskCompanyActions(params: { cik: number; ticker: string; r
   const splits: DeskCompanyActions["splits"] = [];
   const distributions: DeskCompanyActions["distributions"] = [];
   const dividends: DeskCompanyActions["dividends"] = [];
-  let dividendsLastYear = 0;
+  const lastYear: PaidDividend[] = [];
+  let previousClose = 0;
   for (const row of rows) {
     const split = amount(row.splitRatio), factor = amount(row.distribution), dividend = amount(row.dividend);
     if (split > 0 && split !== 1) splits.push({ date: row.date, ratio: split });
     if (factor > 0 && factor !== 1) distributions.push({ date: row.date, factor });
     if (dividend > 0) {
       if (row.date >= since) dividends.push({ date: row.date, amount: dividend });
-      if (row.date > yearAgo) dividendsLastYear += dividend;
+      if (row.date > yearAgo) lastYear.push({ date: row.date, amount: dividend, previousClose });
     }
+    previousClose = Number(row.close);
   }
+  const events = [...splits.map(({ date, ratio }) => ({ date, ratio })), ...distributions.map(({ date, factor }) => ({ date, ratio: factor }))];
   return {
     schemaVersion: DESK_COMPANY_SCHEMA_VERSION, cik: params.cik, ticker: params.ticker, pricesAsOf: last.date, lastClose: Number(last.close),
     splits: splits.reverse(), distributions: distributions.reverse(), dividends: dividends.reverse(),
-    dividendsLastYear: Math.round(dividendsLastYear * 1e6) / 1e6, builtAt: params.builtAt,
+    ...lastYearDividends(lastYear, events), builtAt: params.builtAt,
   };
+}
+
+/** A payment above this share of the close before its ex-date is a special or liquidating distribution, not income. */
+export const LARGE_DIVIDEND_SHARE = 0.1;
+
+/** A dividend as paid, and the as-traded close of the session before its ex-date (0 when unknown). */
+export interface PaidDividend { date: string; amount: number; previousClose: number }
+
+/**
+ * The last year's dividends, added up on today's share basis: one paid before a later split or spin-off counts divided
+ * by its ratio, as the price history is (a $1.00 dividend before a 2-for-1 split is $0.50 a share of today). A payment
+ * above LARGE_DIVIDEND_SHARE of the close before its ex-date is added up apart. On 6 December 2026, of the last year's
+ * 3,000 payments at 1,175 companies, 16 were above it (13.7% to 84% of the close before: the liquidating distributions
+ * of SITC, NLOP, VISN and AIV, which gave yields of 100% to 700% of today's price, and the specials of AD and STNE);
+ * the next was 7.4% (JBS), and specials such as Progressive's yearly one (6.0%) stay dividends.
+ */
+export function lastYearDividends(paid: PaidDividend[], events: Array<{ date: string; ratio: number }>): Pick<DeskCompanyActions, "dividendsLastYear" | "largeDividendsLastYear"> {
+  const later = (date: string) => events.reduce((factor, event) => (event.date > date ? factor * event.ratio : factor), 1);
+  let regular = 0, large = 0;
+  for (const dividend of paid) {
+    const today = dividend.amount / later(dividend.date);
+    if (dividend.previousClose > 0 && dividend.amount > LARGE_DIVIDEND_SHARE * dividend.previousClose) large += today;
+    else regular += today;
+  }
+  const round = (value: number) => Math.round(value * 1e6) / 1e6;
+  return { dividendsLastYear: round(regular), ...(large > 0 ? { largeDividendsLastYear: round(large) } : {}) };
 }
 
 /** A Yahoo chart answer with its events (worker/yahoo-r1000-actions.mts); only the parts read here. */
@@ -896,7 +927,9 @@ export function yahooEventIsSplit(numerator: number, denominator: number): boole
   return whole(numerator) && whole(denominator) && numerator !== denominator;
 }
 
-const newYorkDay = (seconds: number) => new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(seconds * 1000));
+// one formatter for every call: building one per call took the Russell build from 92 to 914 seconds once it dated every session
+const NEW_YORK_DAY = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit" });
+const newYorkDay = (seconds: number) => NEW_YORK_DAY.format(new Date(seconds * 1000));
 
 /**
  * The splits and dividends of a company without standard prices (the Russell companies outside the S&P 500), from
@@ -925,13 +958,20 @@ export function buildDeskCompanyActionsFromYahoo(params: { cik: number; ticker: 
   const yearAgo = new Date(Date.parse(pricesAsOf) - 365 * DAY).toISOString().slice(0, 10);
   const round = (value: number) => Math.round(value * 1e6) / 1e6;
   const dividends: DeskCompanyActions["dividends"] = [];
-  let dividendsLastYear = 0;
+  const lastYear: PaidDividend[] = [];
+  // Yahoo's closes are on today's basis as its dividends are, so a dividend's share of the close before it reads alike
+  const sessions = result.timestamp.map((at, index) => ({ day: newYorkDay(at), close: closes[index] })).filter((row): row is { day: string; close: number } => typeof row.close === "number" && row.close > 0);
+  const closeBefore = (date: string) => {
+    let low = 0, high = sessions.length;
+    while (low < high) { const middle = (low + high) >> 1; if (sessions[middle].day < date) low = middle + 1; else high = middle; }
+    return low > 0 ? sessions[low - 1].close : 0;
+  };
   for (const dividend of Object.values(result.events?.dividends ?? {}).sort((a, b) => a.date - b.date)) {
     const date = newYorkDay(dividend.date);
     if (!(dividend.amount > 0) || date > pricesAsOf) continue;
-    const amount = round(dividend.amount * later(date));
+    const factor = later(date), amount = round(dividend.amount * factor);
     if (date >= since) dividends.push({ date, amount });
-    if (date > yearAgo) dividendsLastYear += amount;
+    if (date > yearAgo) lastYear.push({ date, amount, previousClose: closeBefore(date) * factor });
   }
   // the standard prices begin in 2000; so does this list
   const kept = events.filter((event) => event.date >= "2000-01-01");
@@ -939,7 +979,7 @@ export function buildDeskCompanyActionsFromYahoo(params: { cik: number; ticker: 
     schemaVersion: DESK_COMPANY_SCHEMA_VERSION, cik: params.cik, ticker: params.ticker, pricesAsOf, lastClose: Math.round(closes[lastAt]! * 1e4) / 1e4,
     splits: kept.filter((event) => event.split).map(({ date, ratio }) => ({ date, ratio: round(ratio) })).reverse(),
     distributions: kept.filter((event) => !event.split).map(({ date, ratio }) => ({ date, factor: round(ratio) })).reverse(),
-    dividends: dividends.reverse(), dividendsLastYear: round(dividendsLastYear), builtAt: params.builtAt, source: "yahoo",
+    dividends: dividends.reverse(), ...lastYearDividends(lastYear, events), builtAt: params.builtAt, source: "yahoo",
   };
 }
 
@@ -1001,6 +1041,7 @@ export function splitsAgainstShareCounts(splits: Array<{ date: string; ratio: nu
 export function withContradictedSplitsAsDistributions(actions: DeskCompanyActions, checks: SplitCheck[]): DeskCompanyActions {
   const wrong = new Set(checks.filter((check) => check.verdict === "contradicted").map((check) => check.date));
   if (!wrong.size) return actions;
+  // the last year's dividends stay as they are: a distribution divides the earlier ones by its factor as a split does
   return {
     ...actions,
     splits: actions.splits.filter((split) => !wrong.has(split.date)),

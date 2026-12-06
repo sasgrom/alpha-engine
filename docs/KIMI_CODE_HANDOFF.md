@@ -3922,3 +3922,38 @@ done.
   Each gender comes from a verbatim gendered sentence on the fetched page.
 - Flows page note: 95 filers with a leader.
 - Gates: `npm run check` clean, 370 files / 2,216 tests passed, build complete, `git diff --check` clean.
+
+## 443. Claude: the desk's own beta and dividend yield; P/E and EPS from the filings on the company page (2026-12-06)
+
+- Beta and the dividend yield on the Screener and the company page are the desk's own, no longer Schwab's:
+  - **Beta** (`worker/lib/desk-snapshot.ts` `dailyBeta`): the slope of the stored daily returns on SPY's over the last
+    year; null under 120 pairs. Now 1,197 of 1,202 companies; VYLR, MBGL, DPC, JMKE and MFP are too new. Schwab's
+    beta on 4 December was 0 for 35 companies, and 131 other values were each shared by two to four companies.
+  - **Dividend yield** (`dividendYield`): the last twelve months' cash dividends a share of today, over the last close.
+    The source is the desk company files' `screen.json` (`dividendsLastYear`). The 27 Russell companies without desk
+    files (foreign filers, Bank OZK) take theirs from the newest Yahoo actions archive in
+    `scripts/build-desk-snapshot.mts`. All 1,202 now have a yield.
+  - The twelve months' sum (`lastYearDividends` in `worker/lib/desk-company.ts`) divides a payment before a later
+    split or distribution by its ratio. Corteva fell from 8.81% to 1.32%.
+  - A payment above a tenth of the close before its ex-date (`LARGE_DIVIDEND_SHARE`) goes to `largeDividendsLastYear`.
+    The company page shows it on its own line in the Actions card. Of the last year's 3,000 payments, 16 were above
+    it (13.7% to 84%): liquidations at SITC, NLOP, VISN and AIV, which had shown yields of 100% to 714%, and specials at
+    AD and STNE. The next payment was 7.4% (JBS). Progressive's yearly special (6.0%) stays a dividend.
+  - Against Schwab's yields of the snapshot before: 1,127 of 1,201 agree within a quarter point or 15%. The rest are
+    mostly specials (PGR, COST $30), payers Schwab gave no yield (UWMC, XRX) and quarters missing in both the standard
+    prices and Yahoo's list (ACN, EXC).
+- Market value stays Schwab's: filed share counts lag a merger by up to a quarter, and a multi-class company needs
+  every class's count. Schwab's P/E and EPS still stand in, grey, where the filings give no per-share figure.
+- Company page key statistics: P/E and EPS from the filings, as on the Screener.
+  - The shared helpers moved to `src/desk/per-share.ts`.
+  - New tRPC route `desk.companyScreen` (one row of `screen.json`).
+  - A loss shows no P/E.
+  - Test `src/desk/CompanyKeyStats.test.tsx`.
+- Fix: `newYorkDay` built a new `Intl.DateTimeFormat` on every call. Once every Yahoo session was dated, the Russell desk
+  build took 914 s instead of 92 s. It now uses one shared formatter (93 s).
+- Rebuilt the S&P and Russell desk company files and the snapshot; server restarted (pid 11436). Signed-in browse of
+  PGR, NLOP and the Screener: no page errors.
+- Screener page note and both manuals' Screener rows updated.
+- Open: the fund-books run of 06:32Z failed with exit 134 (out of memory). It started before the scheduler restart of
+  09:10Z that loaded the 12 GB heap, so the next scheduled run uses it; the desk banner shows the failure until then.
+- Gates: `npm run check` clean, 371 files / 2,223 tests passed, build complete, `git diff --check` clean.

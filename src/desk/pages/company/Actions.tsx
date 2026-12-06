@@ -21,6 +21,12 @@ export function ActionsBody({ data }: { data: DeskCompanyActions }) {
           <span>Dividends, last 12 months</span>
           <strong>{data.dividendsLastYear > 0 ? `$${fmtNum(data.dividendsLastYear, 2)} a share · ${fmtPct(data.dividendsLastYear / data.lastClose, 2)} of the last close` : "None"}</strong>
         </div>
+        {(data.largeDividendsLastYear ?? 0) > 0 && (
+          <div className="desk-stat" title="Each larger than a tenth of the close before its ex-date: left out of the dividends and the yield above">
+            <span>Special or liquidating payments, last 12 months</span>
+            <strong>${fmtNum(data.largeDividendsLastYear ?? 0, 2)} a share</strong>
+          </div>
+        )}
         <div className="desk-stat">
           <span>Last dividend</span>
           <strong>{lastDividend ? `$${fmtNum(lastDividend.amount, lastDividend.amount < 0.1 ? 4 : 2)} · ex-date ${fmtDate(lastDividend.date, "medium")}` : "None in ten years"}</strong>
@@ -54,6 +60,7 @@ export function ActionsBody({ data }: { data: DeskCompanyActions }) {
         {data.source === "yahoo"
           ? `Amounts are per share as paid on the day, before any later split or spin-off (Yahoo states them on today's basis; they are multiplied back). Yahoo's corporate actions to ${fmtDate(data.pricesAsOf, "medium")}: this company has no standard prices yet.`
           : `Amounts are per share as paid on the day, before any later split. Standard prices to ${fmtDate(data.pricesAsOf, "medium")}.`}
+        {" "}The twelve months' totals are a share of today, after the later splits and spin-offs.
       </p>
     </>
   );

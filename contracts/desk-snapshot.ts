@@ -123,10 +123,18 @@ export interface DeskCompany {
    * outside the S&P 500). Absent in a snapshot built before 2026-12-05.
    */
   dollarVolume?: number | null;
-  /** From the Schwab fundamentals captured with the latest quotes (USD; yield as a fraction). */
+  /** From the Schwab fundamentals captured with the latest quotes (USD). The pages prefer the filings' earnings per share. */
   marketCap: number | null;
   pe: number | null;
+  /**
+   * Since 2026-12-06 the desk's own (worker/lib/desk-snapshot.ts dailyBeta): the slope of the daily returns on SPY's
+   * over the year to the session, from the stored closes; null with fewer than 120 paired returns.
+   */
   beta: number | null;
+  /**
+   * Since 2026-12-06 the desk's own, as a fraction: the cash dividends a share with ex-dates in the last twelve months
+   * (on today's share basis, from the company's actions file) over the close; null for a company without one.
+   */
   dividendYield: number | null;
   epsTtm: number | null;
   /** Latest earnings report date: stored 8-K events for research companies, else Schwab's last earnings date. */

@@ -38,15 +38,16 @@ describe("the Screener's fundamentals", () => {
         cashflow: { freeCashFlow: eight(sum(66)) },
       }),
       prices: prices(80),
+      actions: { schemaVersion: 2 as never, cik: 5, ticker: "SCRN", pricesAsOf: "2026-11-20", lastClose: 50, splits: [], distributions: [], dividends: [], dividendsLastYear: 1.04, builtAt: "" },
     })!;
-    expect(out).toEqual({ cik: 5, ticker: "SCRN", periodEnd: "2026-09-30", filed: "filed-2026-09-30", revenue: 440, revenueYearAgo: 400, netIncome: 88, freeCashFlow: 66, epsDiluted: 4.4, epsHow: "year", dollarVolume: 100_000_000 });
+    expect(out).toEqual({ cik: 5, ticker: "SCRN", periodEnd: "2026-09-30", filed: "filed-2026-09-30", revenue: 440, revenueYearAgo: 400, netIncome: 88, freeCashFlow: 66, epsDiluted: 4.4, epsHow: "year", dollarVolume: 100_000_000, dividendsLastYear: 1.04, dividendsAsOf: "2026-11-20" });
   });
 
   it("falls back to the last quarter's diluted shares where the year has no per-share figure, and says so", () => {
     const shares = eight(cell(1_000, { factor: 10 }));
     const out = buildDeskScreenCompany({ statements: statements({ quarterly: { revenue: steady, shareswaDil: shares }, years: { revenue: eight(sum(440)), netinc: eight(sum(50_000)) } }), prices: null })!;
     // net income / (1,000 shares as filed x 10 for the split since)
-    expect(out).toMatchObject({ netIncome: 50_000, epsDiluted: 5, epsHow: "last_shares", dollarVolume: null, revenueYearAgo: null });
+    expect(out).toMatchObject({ netIncome: 50_000, epsDiluted: 5, epsHow: "last_shares", dollarVolume: null, revenueYearAgo: null, dividendsLastYear: null, dividendsAsOf: null });
     // a share count marked out of scale gives no figure
     const marked = buildDeskScreenCompany({ statements: statements({ quarterly: { shareswaDil: eight(cell(1_000, { suspect: true })) }, years: { netinc: eight(sum(50_000)) } }), prices: null })!;
     expect(marked).toMatchObject({ epsDiluted: null, epsHow: null });

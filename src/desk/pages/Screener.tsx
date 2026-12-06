@@ -10,6 +10,7 @@ import { useDocumentTitle } from "../context";
 import { nextReportBasis, nextReportDate, useDeskSnapshot } from "../data";
 import { DevNotes } from "../DevNotes";
 import { fmtCap, fmtDate, fmtNum, fmtPct, fmtPrice } from "../format";
+import { eps, FROM_SCHWAB, ownEps, pe, schwabEps, schwabPe } from "../per-share";
 import { canonicalSearch, filterParam, formatBound, parseBound, parseFilters, passes, readSavedScreens, SAVED_SCREENS_KEY, saveScreen, type FilterUnit, type SavedScreen, type ScreenFilter } from "../screen-filters";
 
 type View = "performance" | "fundamentals";
@@ -45,20 +46,6 @@ const ret = (key: keyof DeskCompany["returns"], label: string, digits = 1): Colu
   csv: (company) => (company.returns[key] === null ? "" : String(company.returns[key])),
 });
 
-// Per-share figures come from the standard fundamentals; where they have none for a company (several share classes,
-// a changed registrant), Schwab's figure stands in and is shown grey.
-const FROM_SCHWAB = "Schwab's figure: the filings data has no per-share figure for this company";
-const ownEps = (row: Row): number | null => row.screen?.epsDiluted ?? null;
-// Schwab divides the traded class's price by another class's earnings for a few companies (Berkshire's B share over
-// the A share's earnings: a "P/E" of 0.01). A P/E below 1 is no P/E, and neither figure stands in then.
-const schwabEps = (row: Row): number | null => (row.pe !== null && row.pe < 1 ? null : row.epsTtm);
-const schwabPe = (row: Row): number | null => (row.pe !== null && row.pe < 1 ? null : row.pe);
-const eps = (row: Row): number | null => ownEps(row) ?? schwabEps(row);
-const pe = (row: Row): number | null => {
-  const own = ownEps(row);
-  if (own !== null) return own > 0 && row.close > 0 ? row.close / own : null;
-  return schwabPe(row);
-};
 const ratio = (part: number | null | undefined, whole: number | null | undefined): number | null => (part === null || part === undefined || !whole || whole <= 0 ? null : part / whole);
 const growth = (row: Row): number | null => { const now = ratio(row.screen?.revenue, row.screen?.revenueYearAgo); return now === null ? null : now - 1; };
 const netMargin = (row: Row): number | null => ratio(row.screen?.netIncome, row.screen?.revenue);
@@ -99,10 +86,10 @@ const COLUMNS: Column[] = [
   { key: "revenueGrowth", label: "Growth", hint: "Revenue of the last four quarters against the four before them", views: ["fundamentals"], numeric: true, value: growth, render: (c) => <Delta value={growth(c)} digits={1} />, csv: (c) => plain(growth(c)) },
   { key: "netMargin", label: "Net margin", hint: "Net income to common stockholders / revenue, last four quarters", views: ["fundamentals"], numeric: true, value: netMargin, render: (c) => share(netMargin(c)), csv: (c) => plain(netMargin(c)) },
   { key: "fcfMargin", label: "FCF margin", hint: "Free cash flow (cash from operations less capital spending) / revenue, last four quarters", views: ["fundamentals"], numeric: true, value: fcfMargin, render: (c) => share(fcfMargin(c)), csv: (c) => plain(fcfMargin(c)) },
-  { key: "dividendYield", label: "Yield", views: ["fundamentals"], numeric: true, value: (c) => c.dividendYield, render: (c) => (c.dividendYield ? fmtPct(c.dividendYield, 2, false) : "—"), csv: (c) => String(c.dividendYield ?? "") },
+  { key: "dividendYield", label: "Yield", hint: "Cash dividends a share with ex-dates in the last twelve months, over the last close", views: ["fundamentals"], numeric: true, value: (c) => c.dividendYield, render: (c) => (c.dividendYield ? fmtPct(c.dividendYield, 2, false) : "—"), csv: (c) => String(c.dividendYield ?? "") },
   // the standard prices' figure (as traded), else the snapshot's from the stored closes (the Russell companies outside the S&P 500)
   { key: "dollarVolume", label: "Volume", hint: "Mean dollars traded a day over the last three months", views: ["fundamentals"], numeric: true, value: (c) => c.screen?.dollarVolume ?? c.dollarVolume ?? null, render: (c) => fmtCap(c.screen?.dollarVolume ?? c.dollarVolume), csv: (c) => plain(c.screen?.dollarVolume ?? c.dollarVolume ?? null) },
-  { key: "beta", label: "Beta", views: ["performance"], numeric: true, value: (c) => c.beta, render: (c) => fmtNum(c.beta, 2), csv: (c) => String(c.beta ?? "") },
+  { key: "beta", label: "Beta", hint: "Slope of the daily returns on SPY's over the last year", views: ["performance"], numeric: true, value: (c) => c.beta, render: (c) => fmtNum(c.beta, 2), csv: (c) => String(c.beta ?? "") },
   { key: "vol20", label: "Volatility", hint: "Annualized spread of the last 20 daily returns", views: ["performance"], numeric: true, value: (c) => c.vol20, render: (c) => fmtPct(c.vol20, 0, false), csv: (c) => String(c.vol20 ?? "") },
   {
     key: "pos52",
@@ -438,8 +425,10 @@ export default function Screener() {
       </Card>
       <p className="desk-muted" style={{ fontSize: 12.5, marginTop: 10 }}>
         Prices are daily closes adjusted for splits and dividends; volatility is the annualized spread of the last 20
-        daily returns; report dates are projected from each company's own calendar. Market value, yield and beta are
-        Schwab's figures.
+        daily returns; report dates are projected from each company's own calendar. Beta is the slope of the daily
+        returns on SPY's over the last year; the yield is the cash dividends a share with ex-dates in the last twelve
+        months (standard prices, or Yahoo's actions for the Russell companies outside the S&P 500) over the last close.
+        Market value is Schwab's figure.
         {" "}A range filter keeps the companies whose figure lies within it, both ends included; a company without the figure is left out (a loss has no P/E). Saved screens are kept in this browser.
         {places ? " Under each figure, its place in the company's sector: 0 is the sector's lowest, 100 its highest (the share of the sector's companies below it); a ranked column then sorts by that place, so each sector's highest come first together." : ""}
       </p>

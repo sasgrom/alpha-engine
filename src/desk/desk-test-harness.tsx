@@ -578,6 +578,7 @@ function answer(procedure: string, role: string, input?: unknown): unknown {
     case "desk.insiderMarket": return DESK_DATA.empty ? null : INSIDER_MARKET;
     case "desk.watchInsiderBuys": return DESK_DATA.empty ? [] : WATCH_BUYS.filter((row) => ((input as { ciks?: number[] } | undefined)?.ciks ?? []).includes(row.cik));
     case "desk.screen": return DESK_DATA.empty ? null : SCREEN;
+    case "desk.companyScreen": return DESK_DATA.empty ? null : SCREEN.companies.find((row) => row.cik === (input as { cik?: number } | undefined)?.cik) ?? null;
     case "desk.companyOptionChain": return DESK_DATA.empty || !owner ? null : optionChain((input as { expiration?: string } | undefined)?.expiration, (input as { capture?: string } | undefined)?.capture);
     case "desk.guidanceMarket": return DESK_DATA.empty || !owner ? null : DESK_DATA.guidanceKinds ? GUIDANCE_MARKET_KINDS : GUIDANCE_MARKET;
     case "desk.guidanceRecent": return DESK_DATA.empty || !owner ? null : { asOf: GUIDANCE_MARKET.asOf, changes: GUIDANCE_MARKET.changes.filter((row) => row.issued >= "2026-10-27") };

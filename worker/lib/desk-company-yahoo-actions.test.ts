@@ -45,6 +45,31 @@ describe("Yahoo's corporate actions for the companies without standard prices", 
     expect(out.dividendsLastYear).toBe(0.51);
   });
 
+  it("adds up the last year's dividends on today's share basis, also when a split turns out to be none", () => {
+    const out = buildDeskCompanyActionsFromYahoo({
+      cik: 9, ticker: "YHOO", builtAt: "",
+      chart: chart({ days: ["2026-01-02", "2026-11-27"], closes: [20, 10], splits: [["2026-06-01", 2, 1]], dividends: [["2026-02-20", 0.25], ["2026-08-20", 0.26]] }),
+    })!;
+    // paid $0.50 before the split and $0.26 after it: $0.51 a share of today
+    expect(out.dividends.map((dividend) => dividend.amount)).toEqual([0.26, 0.5]);
+    expect(out.dividendsLastYear).toBe(0.51);
+    // the filed share counts contradict the split (a spin-off Yahoo lists as one): a distribution divides the earlier
+    // dividends by its factor as a split does, so the sum stays
+    const checked = withContradictedSplitsAsDistributions(out, [{ date: "2026-06-01", ratio: 2, verdict: "contradicted", counted: [] }]);
+    expect(checked.splits).toEqual([]);
+    expect(checked.distributions).toEqual([{ date: "2026-06-01", factor: 2 }]);
+    expect(checked.dividendsLastYear).toBe(0.51);
+  });
+
+  it("keeps a payment larger than a tenth of the close before it out of the last year's dividends", () => {
+    // Yahoo's closes and dividends both on today's basis: $3 against a close of 0.95 the session before
+    const out = buildDeskCompanyActionsFromYahoo({
+      cik: 9, ticker: "YHOO", builtAt: "",
+      chart: chart({ days: ["2026-01-02", "2026-06-01", "2026-06-02", "2026-11-27"], closes: [2, 0.95, 0.6, 0.7], dividends: [["2026-01-02", 0.05], ["2026-06-02", 3]] }),
+    })!;
+    expect(out).toMatchObject({ dividendsLastYear: 0.05, largeDividendsLastYear: 3 });
+  });
+
   it("takes the last session with a close and returns nothing without one", () => {
     const out = buildDeskCompanyActionsFromYahoo({ cik: 9, ticker: "YHOO", builtAt: "", chart: chart({ days: ["2026-11-25", "2026-11-26"], closes: [12, null] }) })!;
     expect(out).toMatchObject({ pricesAsOf: "2026-11-25", lastClose: 12, splits: [], dividends: [], dividendsLastYear: 0 });

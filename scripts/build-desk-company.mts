@@ -20,7 +20,8 @@
  *   guidance-market.json   guidance across companies: the changes of the last year with the releases' own words,
  *                          and each company's record against its own guidance
  *   screen.json            the Screener's fundamentals for all companies: the last four quarters' revenue, net
- *                          income, free cash flow and diluted earnings per share, and the three-month dollar volume
+ *                          income, free cash flow and diluted earnings per share, the three-month dollar volume and
+ *                          the last twelve months' dividends a share (the desk snapshot's dividend yield)
  *   filings-latest.json    the last 90 days' filings across all companies, newest first (the Today page's feed)
  *   filings/<cik>.json     five years of 10-K, 10-Q and 8-K filings with the cached exhibits of the earnings releases,
  *                          from the release calendar (D:\research\alpha-engine\engine\events, --calendar) and, for the
@@ -372,7 +373,7 @@ for (const name of files) {
   // without standard prices or Yahoo's actions the splits are unknown: no share basis, so no fiscal-year or trailing-year per-share figures
   const statementsWith = (splits: Array<{ date: string; ratio: number }> | null) => buildDeskCompanyStatements({ doc, fields: index.fields, standard, standardGeneratedAt: index.generatedAt, builtAt, quarters, splits });
   const statements = statementsWith(actions ? actions.splits : null);
-  const screened = buildDeskScreenCompany({ statements, prices });
+  const screened = buildDeskScreenCompany({ statements, prices, actions });
   if (screened) screen.push(screened);
   const guidance = buildDeskCompanyGuidance({ doc, rows: guidanceRows.get(doc.cik) ?? [], guidanceVersion: guidanceBuild.guidanceVersion, standard, builtAt, adjusted: mergeAdjustedActuals(adjustedActuals.get(doc.cik), haikuActuals.get(doc.cik)), adjustedVersion, haikuVersion, fiscalYearEps: fiscalYearEps(doc.cik) });
   if (guidance.periods.length) guided.push({ guidance });
