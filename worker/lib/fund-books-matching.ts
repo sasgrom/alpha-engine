@@ -10,6 +10,8 @@ export interface SecurityHistory {
 export interface CompanyHistory extends SecurityHistory {
   company: number;
   factors: number[];
+  /** The predecessor security's own filed price per quarter, from the funds that still filed it (null where none did). */
+  predecessorPrices?: (number | null)[];
 }
 
 export interface QuarterPriceBasis {
@@ -124,10 +126,17 @@ function successorAt(security: SecurityHistory, company: CompanyHistory, t0: num
   const overlap = shared / security.holders[t0].size, predecessorOverlap = shared / before;
   if (overlap < 0.6 || predecessorOverlap < 0.8) return null;
   const close = company.prices[t0], price = security.prices[t0];
-  if (close === null || price === null || close <= 0 || price <= 0) return null;
-  const priceRatio = price / close;
-  const candidatesAfter = [...new Set(company.factors.slice(t0))];
-  if (!nearestSplitProduct(priceRatio, candidatesAfter, Math.log(1.02))) return null;
+  if (price === null || price <= 0) return null;
+  // the predecessor's own price in the same quarter, from the funds that still filed it: the same share under a new
+  // CUSIP (Qiagen's at each synthetic share repurchase), whatever basis the company's closes stand on
+  const own = company.predecessorPrices?.[t0] ?? null;
+  const sameShare = own !== null && own > 0 && Math.abs(Math.log(price / own)) <= Math.log(1.02);
+  if (!sameShare) {
+    if (close === null || close <= 0) return null;
+    const candidatesAfter = [...new Set(company.factors.slice(t0))];
+    if (!nearestSplitProduct(price / close, candidatesAfter, Math.log(1.02))) return null;
+  }
+  const priceRatio = close !== null && close > 0 ? price / close : price / own!;
   return { company: company.company, predecessor: company.cusip, overlap, predecessorOverlap, priceRatio, factors: [...company.factors] };
 }
 

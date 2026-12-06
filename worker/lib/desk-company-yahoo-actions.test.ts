@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildDeskCompanyActionsFromYahoo, checkedYahooActions, splitsAgainstShareCounts, withContradictedSplitsAsDistributions, yahooEventIsSplit, type YahooChartActions } from "./desk-company";
+import { buildDeskCompanyActionsFromYahoo, checkedYahooActions, roundSplitRatio, splitsAgainstShareCounts, splitsInDistributions, withContradictedSplitsAsDistributions, yahooEventIsSplit, type YahooChartActions } from "./desk-company";
 
 // a session's open in New York, as Yahoo times its events (14:30 UTC in winter, 13:30 UTC in summer)
 const at = (day: string) => Date.parse(`${day}T14:30:00Z`) / 1000;
@@ -117,6 +117,22 @@ describe("Yahoo's splits against the filed share counts", () => {
     expect(out.checks).toEqual([{ date: "2014-08-04", ratio: 2, counted: [1], verdict: "contradicted" }]);
     expect(out.actions.splits).toEqual([]);
     expect(out.actions.distributions).toEqual([{ date: "2014-08-04", factor: 2 }]);
+  });
+
+  it("finds a whole-number split inside a distribution whose day the counts were restated by that ratio", () => {
+    // Colfax: a 1-for-3 reverse split on the day it spun off ESAB, which Yahoo lists as one factor of 0.581
+    const lines = [[count("2021-10-01", "2021-11-04", 154.8e6), count("2021-12-31", "2022-02-22", 156_249_234, { shares: 52_083_078, filed: "2022-05-10" }), count("2022-04-01", "2022-05-10", 54e6)]];
+    const actions = { schemaVersion: 1 as never, cik: 1420800, ticker: "ENOV", pricesAsOf: "2026-11-27", lastClose: 40, splits: [], distributions: [{ date: "2022-04-05", factor: 0.581 }, { date: "2008-05-01", factor: 0.9 }], dividends: [], dividendsLastYear: 0, builtAt: "", source: "yahoo" as const };
+    const out = splitsInDistributions(actions, lines);
+    expect(out.actions.splits).toEqual([{ date: "2022-04-05", ratio: 0.333333 }]);
+    expect(out.actions.distributions).toEqual([{ date: "2022-04-05", factor: 1.743 }, { date: "2008-05-01", factor: 0.9 }]);
+    expect(out.checks).toEqual([{ date: "2022-04-05", ratio: 0.333333, counted: [0.3333], verdict: "agrees" }]);
+    // a rest within 2% of none is no distribution; restatements that disagree, or none, leave the distribution as it is
+    expect(splitsInDistributions({ ...actions, distributions: [{ date: "2022-04-05", factor: 0.3355 }] }, lines).actions.distributions).toEqual([]);
+    const twoRatios = [[...lines[0]], [count("2021-12-31", "2022-02-24", 160e6, { shares: 80e6, filed: "2022-05-10" })]];
+    expect(splitsInDistributions(actions, twoRatios).actions).toBe(actions);
+    expect(splitsInDistributions(actions, [[count("2021-12-31", "2022-02-24", 160e6), count("2022-04-01", "2022-05-10", 54e6)]]).actions).toBe(actions);
+    expect([3, 0.3333, 0.335, 1.5, 1, 60, 1 / 2.05, 0.495].map(roundSplitRatio)).toEqual([3, 1 / 3, 1 / 3, null, null, null, null, 0.5]);
   });
 
   it("names moves that are neither, and leaves a split without bracketing counts unchecked", () => {

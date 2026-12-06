@@ -4046,3 +4046,72 @@ done.
   - The listed-class share for companies with a large unlisted class (Nike, UPS, from FSDS per-class balance-sheet
     counts).
   - Qiagen's CUSIP chain, Enovis 2022, HEICO 2013–14.
+
+## 446. Claude: 13F k16.14 on the desk: the listed classes' count, Qiagen's CUSIP chain, Enovis's split (2026-12-06)
+
+- **Listed classes' count** (lab `d8861a5`, `f31d7f5`; docs/engine/STANDARD_13F.md section 16).
+  - Two new lab inputs on D:, both read only:
+    - `class-counts.mts` takes balance-sheet counts by class from the FSDS extracts.
+      `fund-books/class-counts/class-counts-20261206.json`: 24,393 filings of 873 companies.
+    - `class-titles.py` takes the title of class per equity CUSIP from the 16 13F data sets.
+      `class-titles-20261206.json`: 64,191 issues.
+  - A balance sheet counts when all of these hold: every member is a class, every class the books hold is present,
+    and all classes add up to the weighted-average basic shares within 3%. The 3% check drops issued counts that
+    include treasury shares, and Up-Cs.
+  - When it counts, the listed classes' count is used:
+    - first, when an unlisted class exists;
+    - as a stand-in, when nothing else is usable.
+  - It is not used when a later valid cover count is not within 10% of every class. A first build without this
+    condition is kept as `std-k16.14-attempt1`: Optimum 2026-09 read 34.2%, now 59.7%.
+- **Books** (`scripts/build-fund-books.mts`, `worker/lib/fund-books-matching.ts`).
+  - Successors pass a second gate: the filed price is within 2% of the predecessor's own filed price in the quarter.
+  - The predecessor is now the company's most-held matched security when no main security was held. It is never a
+    fixed-ratio class.
+  - A chained second pass (3b) runs after the listed classes.
+  - New: Qiagen N72482149, N72482206 and N72482156, and IAC's 44891N109 for People Inc. That gives 1,435 matched
+    securities.
+  - Books rebuilt (`books-successor-chain-20261206.log`, previous manifest in `before-successor-chain-20261206/`).
+    Flows rebuilt: 385 funds, 1,194 companies.
+  - New unmatched-listed scan: `unmatched-listed-20261206-k1614.json`. Qiagen is gone from it.
+- **Enovis** (`worker/lib/desk-company.ts` `roundSplitRatio`, `splitsInDistributions`, called in `checkedYahooActions`).
+  - A Yahoo distribution whose day every restated share count moved across by the same whole ratio holds that
+    split.
+  - Three companies changed:
+    - ENOV 2022-04-05: 1-for-3 plus 1.743;
+    - ITT 2011-11-01: 1-for-2 plus 6.031;
+    - Liberty Media FWONA 2014-07-24: 3-for-1 plus 0.955, for the two Series C shares issued per share.
+  - The other 672 Russell action files are unchanged. Russell split checks: 111 agree (108 before).
+  - The lab reads this rule for the Russell share basis: ENOV 2022-03 is now 64.0% (191.9% before).
+- **Standard k16.14** (`fund-books/std-k16.14`, 13:33Z, every gate passed).
+  - 9,365,086 positions and 108,523 company quarters (1,171 more: 1,169 plus_10 rows of 2026-09 and PPLI's two
+    2021-03 rows from IAC's CUSIP).
+  - 498 rows above 100%; 6,500 rows `listed_classes_used`.
+  - Deadline rows: 52,165 with a share (51,866). 306 gained a share, 27 went above 100%.
+  - 2026-09 examples: NKE 57.1 to 70.4, UPS 54.5 to 62.0, META 59.7 to 69.1, GOOGL 57.5 to 62.0, ABNB 56.3 to 78.9,
+    EL 57.1 to 83.8.
+  - HEICO 2013-06 to 2014-12 now has 31.5% to 40.7%.
+  - Shares dropped where the old count was from before an IPO: HOOD 2022-03 55.6 to 17.4, CHYM 2025-09 86.3 to 16.9.
+- **Desk** (`scripts/build-desk-company.mts` default now `std-k16.14`).
+  - `holdersShareNote` has a listed-classes branch (`LISTED_CLASSES_SOURCE_PREFIX`). It names the classes held and
+    the unlisted ones, and gives a reason when the share is above 100% (including SPAC balance sheets).
+  - `ThirteenFDenominatorExclusion.listedClasses` was added.
+  - S&P and Russell desk files and the snapshot were rebuilt. Latest quarter: 493/499 S&P and 643/669 Russell
+    companies have a share.
+  - Server restarted (pid 22228, HTTP 200).
+- **Notes:**
+  - Company notes: a new holders note; the Russell note now covers k16.14, Enovis, ITT and FWONA.
+  - The Company "better" item now names Tyson, STZ, COKE and WBD (issued per-class counts only).
+  - Flows note: Qiagen and IAC.
+  - Both manuals and LLM_CONTEXT: k16.14.
+- **Tests:**
+  - Main repo: Qiagen same-share successor; listed-classes notes; the ENOV split test.
+  - Lab: 34 tests, including Optimum's newer cover count.
+  - Gates: `npm run check` clean, 372 files / 2,236 tests passed, build complete, `git diff --check` clean.
+- **Left:**
+  - Tyson and the three others: no per-class outstanding count.
+  - A listed count up to 400 days old (Molson Coors, June 2024 for quarters through June 2025).
+  - SPAC quarters above 100%.
+  - Old IAC 44919P508 stays matched to PPLI by price levels with factor 5 (pre-2020 rows of a company whose own
+    filings start in 2020).
+  - The scheduled `fund-books` run tonight uses the 12 GB heap: the scheduler was started 01:10, after the registry
+    change.

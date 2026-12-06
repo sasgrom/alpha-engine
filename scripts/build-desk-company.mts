@@ -46,13 +46,14 @@
  * replace the S&P insiders-market.json. Guidance comes from g3 when it is published (both lists); holders come from
  * the 13F standard for both lists (k16.10 adds the Russell companies, k16.11 the 52 large filers not tracked before,
  * k16.12 the weighted-average basic shares where a company files no usable total share count, k16.13 the other listed
- * classes and older CUSIPs the fund books count).
+ * classes and older CUSIPs the fund books count, k16.14 the balance sheet's count of the listed classes where a company
+ * has an unlisted class, as Nike's class A).
  *
  * Defaults: D:\research\alpha-engine\fundamentals\standard\v3.2 (share counts and per-share figures back on their scale,
  * docs/engine/STANDARD_FUNDAMENTALS.md section 10), D:\research\alpha-engine\guidance\std\20261123T033803Z (g1.2 final),
- * D:\research\alpha-engine\prices\std\daily, D:\research\alpha-engine\fund-books\std-k16.13 (k16.13: the history from
+ * D:\research\alpha-engine\prices\std\daily, D:\research\alpha-engine\fund-books\std-k16.14 (k16.14: the history from
  * 2013, 416 filers with their successor links, the Russell companies, the S&P counts of fundamentals v3.3, the
- * weighted-average basic shares standing in, and the books' other listed classes, older CUSIPs and Russell successors; files only, the research database keeps the final k16.5), D:\research\alpha-engine\insiders\std\20261116T223552Z
+ * weighted-average basic shares standing in, the books' other listed classes, older CUSIPs and Russell successors, and the listed classes' count; files only, the research database keeps the final k16.5), D:\research\alpha-engine\insiders\std\20261116T223552Z
  * (i1.1 final), D:\research\alpha-engine\engine\events, worker/cache/edgar, D:\research\alpha-engine\engine\adjusted-eps\a8 and
  * the figures standard f1 its pointer names (D:\research\alpha-engine\engine\release-read\figures-merged\current.json).
  * Output: worker/.runs/desk-company, written atomically, with index.json. A missing or unreadable source stops the build and leaves the previous files in place (AGENTS.md
@@ -85,7 +86,7 @@ const G3_POINTER = "D:/research/alpha-engine/guidance/g3/current.json";
 const guidanceDir = path.resolve(arg("--guidance") ?? (existsSync(G3_POINTER) ? publishedStandardDir(G3_POINTER, "")
   : publishedStandardDir("D:/research/alpha-engine/guidance/std/current.json", "D:/research/alpha-engine/guidance/std/20261123T033803Z")));
 const pricesDir = path.resolve(arg("--prices") ?? "D:/research/alpha-engine/prices/std/daily");
-const holdersDir = path.resolve(arg("--holders") ?? "D:/research/alpha-engine/fund-books/std-k16.13");
+const holdersDir = path.resolve(arg("--holders") ?? "D:/research/alpha-engine/fund-books/std-k16.14");
 // the insider standard is refreshed on a schedule (lab std-insiders-refresh.mts); its pointer names the published build
 const insiderArgs = deskCompanyInsiderArgs(process.argv);
 if (insiderArgs.pointer && !existsSync(insiderArgs.pointer)) throw new Error(`${insiderArgs.pointer} is not there (is the D: drive away?); nothing was changed`);

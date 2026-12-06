@@ -1251,18 +1251,71 @@ export function withContradictedSplitsAsDistributions(actions: DeskCompanyAction
   };
 }
 
+/** A whole-number split or reverse split (2-for-1 .. 50-for-1, 1-for-2 .. 1-for-50) within 2% of `ratio`, else null. */
+export function roundSplitRatio(ratio: number): number | null {
+  if (!(ratio > 0) || !Number.isFinite(ratio)) return null;
+  const whole = Math.round(ratio >= 1 ? ratio : 1 / ratio);
+  if (whole < 2 || whole > 50) return null;
+  const round = ratio >= 1 ? whole : 1 / whole;
+  return Math.abs(Math.log(ratio / round)) <= Math.log(1.02) ? round : null;
+}
+
+/**
+ * A distribution of Yahoo's (a factor that is no whole-number split) that is a split and a distribution on one day: the
+ * share counts filed before it were restated after it by a whole-number ratio (SEC SAB Topic 4C), as Colfax's at its
+ * 1-for-3 reverse split on 2022-04-05, the day it spun off ESAB, which Yahoo lists as one factor of 0.581. The split
+ * takes the restated ratio and the distribution keeps the rest (0.581 x 3 = 1.743); a rest within 2% of none drops it.
+ * Every restatement across the day must agree on the ratio. Since 2010, as the splits are checked.
+ */
+export function splitsInDistributions(actions: DeskCompanyActions, lines: FiledShareCount[][], from = "2010-01-01"): { actions: DeskCompanyActions; checks: SplitCheck[] } {
+  const found: Array<{ date: string; ratio: number; rest: number; restated: number[] }> = [];
+  for (const distribution of actions.distributions) {
+    if (distribution.date < from || !(distribution.factor > 0)) continue;
+    const others = actions.splits.map((split) => split.date).concat(actions.distributions.filter((other) => other.date !== distribution.date).map((other) => other.date));
+    const restated = lines.flat().flatMap((count) => {
+      if (!count.restated || count.filed >= distribution.date || count.restated.filed < distribution.date) return [];
+      // another event between the first filing and the restatement could have moved the count too
+      if (others.some((date) => date > count.filed && date <= count.restated!.filed)) return [];
+      const ratio = count.restated.shares / count.shares;
+      return Math.abs(Math.log(ratio)) > Math.log(1.25) ? [Math.round(ratio * 1e4) / 1e4] : [];
+    });
+    const ratios = new Set(restated.map(roundSplitRatio));
+    const ratio = ratios.size === 1 ? [...ratios][0] : null;
+    if (ratio === null) continue;
+    found.push({ date: distribution.date, ratio, rest: distribution.factor / ratio, restated });
+  }
+  if (!found.length) return { actions, checks: [] };
+  const at = new Map(found.map((row) => [row.date, row]));
+  const round = (value: number) => Math.round(value * 1e6) / 1e6;
+  return {
+    actions: {
+      ...actions,
+      splits: [...actions.splits, ...found.map((row) => ({ date: row.date, ratio: round(row.ratio) }))].sort((a, b) => b.date.localeCompare(a.date)),
+      distributions: actions.distributions.flatMap((distribution) => {
+        const split = at.get(distribution.date);
+        if (!split) return [distribution];
+        return Math.abs(Math.log(split.rest)) <= Math.log(1.02) ? [] : [{ date: distribution.date, factor: round(split.rest) }];
+      }),
+    },
+    checks: found.map((row) => ({ date: row.date, ratio: round(row.ratio), counted: row.restated, verdict: "agrees" as const })),
+  };
+}
+
 /**
  * Yahoo's actions for a company without standard prices, each split since 2010 checked against every filed share count
  * of the company's standard fundamentals document (read with no split applied: a split's restatements are the
- * evidence), a contradicted split moved to the distributions. One rule for the desk files and the 13F standard (lab,
- * k16.10).
+ * evidence), a contradicted split moved to the distributions, and a distribution whose day the counts were restated by a
+ * whole-number ratio split into that split and the rest (splitsInDistributions). One rule for the desk files and the 13F
+ * standard (lab, k16.10; the split inside a distribution since k16.14).
  */
 export function checkedYahooActions(params: { doc: StandardCompanyDoc; fields: StandardField[]; chart: YahooChartActions; ticker: string; builtAt: string }): { actions: DeskCompanyActions; checks: SplitCheck[] } | null {
   const actions = buildDeskCompanyActionsFromYahoo({ cik: params.doc.cik, ticker: params.ticker, chart: params.chart, builtAt: params.builtAt });
   if (!actions) return null;
   const statements = buildDeskCompanyStatements({ doc: params.doc, fields: params.fields, standard: "", standardGeneratedAt: params.builtAt, builtAt: params.builtAt, quarters: params.doc.quarters.length, splits: null });
-  const checks = splitsAgainstShareCounts(actions.splits, shareCountLines(statements));
-  return { actions: withContradictedSplitsAsDistributions(actions, checks), checks };
+  const lines = shareCountLines(statements);
+  const checks = splitsAgainstShareCounts(actions.splits, lines);
+  const inside = splitsInDistributions(withContradictedSplitsAsDistributions(actions, checks), lines);
+  return { actions: inside.actions, checks: [...checks, ...inside.checks].sort((a, b) => a.date.localeCompare(b.date)) };
 }
 
 // --- holders: the 13F standard --------------------------------------------------------------------------------------------
@@ -1313,10 +1366,21 @@ export interface ThirteenFDenominatorExclusion {
   coverState?: "valid" | "stale" | "small" | "none";
   weightedAverage?: { quarterEnd: string; rawValue: number; percent: number | null; overlap: { quarterEnd: string; cover: number; weighted: number; ratio: number } | null } | null;
   unmatchedListed?: { cusip: string; title: string; issuer: string; share: number; scanPeriod: string } | null;
+  /**
+   * k16.14: the balance sheet's count by class. `listed` are the classes the funds' books hold, `unlisted` the classes
+   * the balance sheet counts besides ("" names a company's unlettered common stock), `all` every class together; the
+   * count is the listed classes'. "used" when an unlisted class is left out or no other count was usable.
+   */
+  listedClasses?: { rawValue: number; quarterEnd: string; listed: string[]; unlisted: string[]; all: number; percent: number; outcome: "used" | "above_150" | "not_needed" } | null;
 }
 
 /** The source prefix the 13F standard (k16.12) gives a weighted-average basic count that stands in for the cover count. */
 export const WEIGHTED_AVERAGE_SOURCE_PREFIX = "weighted-average basic shares";
+/** The source prefix the 13F standard (k16.14) gives the balance sheet's count of the listed classes. */
+export const LISTED_CLASSES_SOURCE_PREFIX = "listed classes";
+
+const className = (key: string) => (key ? `class ${key}` : "the common stock");
+const classList = (keys: string[]) => keys.map(className).join(" and ");
 
 /**
  * Why a company quarter has no share of the stock, in the desk's words, from the standard's own evidence: a share
@@ -1326,6 +1390,15 @@ export const WEIGHTED_AVERAGE_SOURCE_PREFIX = "weighted-average basic shares";
 export function holdersShareNote(row: ThirteenFCompanyQuarter, exclusion: ThirteenFDenominatorExclusion | undefined, maxAgeDays: number | null): string | null {
   const weighted = row.sharesOutstandingSource?.startsWith(WEIGHTED_AVERAGE_SOURCE_PREFIX) ?? false;
   const of = weighted ? `the weighted-average basic shares of the quarter to ${row.sharesOutstandingQuarterEnd}` : "the count filed";
+  const classes = row.sharesOutstandingSource?.startsWith(LISTED_CLASSES_SOURCE_PREFIX) ? exclusion?.listedClasses ?? null : null;
+  if (classes && row.percentOfSharesOutstanding !== null) {
+    // k16.14: the balance sheet's count of the classes the funds hold (Nike's class B, not its unlisted class A)
+    const count = `the shares of ${classList(classes.listed)} on the balance sheet of the quarter to ${classes.quarterEnd} (${classes.rawValue.toLocaleString("en-US")})`;
+    if (row.percentAbove100) return `The funds' shares come to ${Math.round(row.percentOfSharesOutstanding).toLocaleString("en-US")}% of ${count}: the count is below the funds' shares (shares issued after the balance sheet date, a fund counted twice, or a SPAC's balance sheet, which leaves out the shares subject to redemption).`;
+    return classes.unlisted.length
+      ? `Of ${count}: the funds can hold only the listed shares, and ${classList(classes.unlisted)}, not listed, ${classes.unlisted.length > 1 ? "are" : "is"} left out (every class: ${classes.all.toLocaleString("en-US")}).`
+      : `Of every class's shares on the balance sheet of the quarter to ${classes.quarterEnd} (${classes.rawValue.toLocaleString("en-US")}): the company files no usable total share count on its report covers.`;
+  }
   if (row.percentOfSharesOutstanding !== null && !row.percentAbove100) {
     if (!weighted) return null;
     // k16.13: a valid cover count of one class gives way when the funds' books count the company's other listed class

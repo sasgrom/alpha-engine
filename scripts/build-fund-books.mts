@@ -37,7 +37,7 @@ import path from "node:path";
 import { getDb } from "../api/queries/connection";
 import { FUND_BOOKS_SCHEMA_VERSION, type FundBookEntry, type FundBooksManifest, type FundBooksQuarter } from "../contracts/fund-books";
 import type { YahooChartActions } from "../worker/lib/desk-company";
-import { equityIssueNumber, filedTitles, findSuccessors, isShareClassTitle, issuerFormerName, listedClassRecord, positionBasis, standardPriceHistory, yahooSplitOnlyCloses } from "../worker/lib/fund-books-matching";
+import { equityIssueNumber, filedTitles, findSuccessors, isShareClassTitle, issuerFormerName, listedClassRecord, positionBasis, standardPriceHistory, yahooSplitOnlyCloses, type CompanyHistory } from "../worker/lib/fund-books-matching";
 import { writeJsonAtomic } from "../worker/lib/json-file";
 import { newestYahooActions } from "../worker/lib/yahoo-r1000-actions";
 import {
@@ -644,27 +644,54 @@ for (const id of unmatched.filter(id => !matches.has(id))) {
 // prices' as-traded closes and split factors for a standard company; for the others the closes its securities were
 // matched on, which stand on today's split basis, so a new CUSIP is one of today's shares (Gates's CUSIP of September
 // 2026; Service Properties' after its 1-for-5, where the old CUSIP's factor is a fifth)
-const companyHistories = (t0: number) => [...mains.entries()].flatMap(([company, main]) => {
+// The predecessor is the main security of the quarter before; when no main security was held then (Qiagen's 2024 CUSIP
+// is matched as another listed class, its 2025 CUSIP as a successor), the company's matched security with the most
+// filers in that quarter, so that a chain of short CUSIPs links up (the second pass below, after 2c)
+// (one share for one share: a class at a fixed ratio to the main, Berkshire's class A, is never a predecessor). The
+// histories are kept per quarter within a pass, in which the matches do not change.
+let passHistories = new Map<number, CompanyHistory[]>();
+let matchedOf = new Map<number, number[]>();
+const companyHistories = (t0: number): CompanyHistory[] => passHistories.get(t0) ?? passHistories.set(t0, [...mains.entries()].flatMap(([company, main]) => {
   const history = standardHistories.get(company);
   const closes = history ? history.map(row => row.close) : yahooLevels.get(company) ?? levelCloses.get(company);
   if (!closes) return [];
-  const cusip = main.cusip[t0 - 1] ?? main.cusip.find(value => value !== null) ?? "";
-  return [{ cusip, company, holders: fundHolders.get(cusipIds.get(cusip)!) ?? [], prices: closes, factors: history ? history.map((row, index) => row.periodFactor ?? main.factor[index]) : main.factor.map((factor, index) => (index < t0 ? factor : 1)) }];
-});
+  let cusip = main.cusip[t0 - 1] ?? "";
+  if ((fundHolders.get(cusipIds.get(cusip)!)?.[t0 - 1]?.size ?? 0) < MIN_FILERS) {
+    let most = 0;
+    for (const id of matchedOf.get(company) ?? []) {
+      const held = fundHolders.get(id)?.[t0 - 1]?.size ?? 0;
+      if (held > most) { most = held; cusip = cusips[id]; }
+    }
+    if (!most) cusip = main.cusip[t0 - 1] ?? main.cusip.find(value => value !== null) ?? "";
+  }
+  const predecessor = cusipIds.get(cusip);
+  return [{ cusip, company, holders: fundHolders.get(predecessor!) ?? [], prices: closes, predecessorPrices: periods.map((_, period) => predecessor === undefined ? null : implied.get(key(period, predecessor))?.price ?? null), factors: history ? history.map((row, index) => row.periodFactor ?? main.factor[index]) : main.factor.map((factor, index) => (index < t0 ? factor : 1)) }];
+})).get(t0)!;
 const successors: ReturnType<typeof findSuccessors> = { matches: [], ambiguous: [] };
-for (const id of unmatched.filter(id => !matches.has(id))) {
-  if ((principalSecurities.has(id) && !shareSecurities.has(id)) || runOf(id, MIN_FILERS).filter(price => price !== null).length >= MATCH_PERIODS) continue;
-  const holders = fundHolders.get(id) ?? [];
-  const result = findSuccessors([{ cusip: cusips[id], holders, prices: periods.map((_, period) => implied.get(key(period, id))?.price ?? null) }], companyHistories);
-  successors.matches.push(...result.matches);
-  successors.ambiguous.push(...result.ambiguous);
-}
-for (const successor of successors.matches) {
-  const id = cusipIds.get(successor.cusip)!;
-  matches.set(id, { id, company: successor.company, how: `successor of ${successor.predecessor}`, periods: 1, pairs: 0, consistent: 1, factors: successor.factors, splits: [], value: 0 });
-  const mapped = proposed.get(id);
-  if (mapped !== undefined && mapped !== successor.company) corrected.push({ cusip: cusips[id], mapped: tickerOf(mapped), matched: tickerOf(successor.company) });
-}
+/** One pass over the short unmatched securities; returns the successors it matched. */
+const successorPass = (): ReturnType<typeof findSuccessors>["matches"] => {
+  const found: ReturnType<typeof findSuccessors> = { matches: [], ambiguous: [] };
+  passHistories = new Map();
+  matchedOf = new Map();
+  for (const match of matches.values()) if (match.how !== "share class of the main security") (matchedOf.get(match.company) ?? matchedOf.set(match.company, []).get(match.company)!).push(match.id);
+  for (const id of unmatched.filter(id => !matches.has(id))) {
+    if ((principalSecurities.has(id) && !shareSecurities.has(id)) || runOf(id, MIN_FILERS).filter(price => price !== null).length >= MATCH_PERIODS) continue;
+    const holders = fundHolders.get(id) ?? [];
+    const result = findSuccessors([{ cusip: cusips[id], holders, prices: periods.map((_, period) => implied.get(key(period, id))?.price ?? null) }], companyHistories);
+    found.matches.push(...result.matches);
+    found.ambiguous.push(...result.ambiguous);
+  }
+  for (const successor of found.matches) {
+    const id = cusipIds.get(successor.cusip)!;
+    matches.set(id, { id, company: successor.company, how: `successor of ${successor.predecessor}`, periods: 1, pairs: 0, consistent: 1, factors: successor.factors, splits: [], value: 0 });
+    const mapped = proposed.get(id);
+    if (mapped !== undefined && mapped !== successor.company) corrected.push({ cusip: cusips[id], mapped: tickerOf(mapped), matched: tickerOf(successor.company) });
+  }
+  successors.matches.push(...found.matches);
+  for (const row of found.ambiguous) if (!successors.ambiguous.some(seen => seen.cusip === row.cusip)) successors.ambiguous.push(row);
+  return found.matches;
+};
+successorPass();
 
 // 2c. another listed class of the same issuer (HEICO's and Brown-Forman's class A, U-Haul's non-voting Series N, News
 // Corp's class B): an equity issue under the main security's 6-character issuer prefix, filed under a share-class title,
@@ -700,6 +727,17 @@ const listedClasses: { cusip: string; ticker: string; title: string; periods: nu
     listedClasses.push({ cusip: cusips[id], ticker: tickerOf(company), title, ...record });
   }
   console.log(`[fund-books] other listed classes of the same issuer: ${listedClasses.length} of ${candidates.size} candidates (${listedClasses.map((row) => `${row.ticker} ${row.title} ${row.cusip}`).join("; ") || "none"})`);
+}
+// 3b. successors again, now that the listed classes are matched: a chain of short CUSIPs whose first link was matched
+// as another listed class or as a successor (Qiagen's CUSIP of each synthetic share repurchase, 2024, 2025 and 2026)
+{
+  const later: string[] = [];
+  for (let pass = 0; pass < 5; pass++) {
+    const found = successorPass();
+    if (!found.length) break;
+    later.push(...found.map((row) => `${tickerOf(row.company)} ${row.cusip} after ${row.predecessor} (${periods[row.t0]})`));
+  }
+  console.log(`[fund-books] successors after the listed classes: ${later.length} (${later.join("; ") || "none"})`);
 }
 const classFactors = new Map<number, number[]>();
 for (const match of matches.values()) {

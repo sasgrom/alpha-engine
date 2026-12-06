@@ -52,6 +52,19 @@ describe("successor CUSIPs", () => {
     expect(result.matches[0]).toMatchObject({ firstQualifiedQuarter: 1, t0: 2, overlap: 1, predecessorOverlap: 1, priceRatio: 1 });
   });
 
+  it("matches the same share under a new CUSIP by the predecessor's own filed price when the closes stand on another basis", () => {
+    // Qiagen's synthetic share repurchase: the closes are on a later basis (x0.949), the funds still filing the old CUSIP
+    // price it like the new one
+    const qiagen = { ...company("N72482123", 1015820, ids(8), ids(2, 9), 41.0), predecessorPrices: [43.2, 43.2] };
+    const result = findSuccessors([security("N72482206", ids(8), 43.2)], [qiagen]);
+    expect(result.matches).toHaveLength(1);
+    expect(result.matches[0]).toMatchObject({ cusip: "N72482206", predecessor: "N72482123", company: 1015820, factors: [1, 1] });
+    // without the predecessor's own price the closes' basis does not fit
+    expect(findSuccessors([security("N72482206", ids(8), 43.2)], [company("N72482123", 1015820, ids(8), ids(2, 9), 41.0)]).matches).toEqual([]);
+    // and a predecessor price 5% away does not count as the same share
+    expect(findSuccessors([security("N72482206", ids(8), 43.2)], [{ ...qiagen, predecessorPrices: [41.1, 41.1] }]).matches).toEqual([]);
+  });
+
   it("rejects incidental holders of an unrelated security at the same price", () => {
     const predecessor = { cusip: "143658300", company: 815097, holders: [ids(100), new Set([101])], prices: [25.88, 28.57], factors: [1, 1] };
     const result = findSuccessors([security("23306X795", ids(3), 28.57)], [predecessor]);

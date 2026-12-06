@@ -6,9 +6,9 @@ The research tables are provisional until Claude accepts them. Nothing here chan
 
 - **Code:** `C:\dev\alpha-engine-lab\src\thirteenf\` in the lab repository.
 - **Inputs:** `D:\research\alpha-engine\fund-books\`, the standard price build loaded in the research database (p1.1 for k16.5, p1.20261122 for k16.6, p1.20261129 for k16.9), and final standard fundamentals v3.1.
-- **Artifacts:** `D:\research\alpha-engine\fund-books\std\` (build `k16.5`, loaded and final) and `D:\research\alpha-engine\fund-books\std-k16.6\` (build `k16.6` with the September 2026 quarter, files only; section 10) and `D:\research\alpha-engine\fund-books\std-k16.9\` (build `k16.9`: the fetched history from mid-2020 and fund families, files only; section 11) and `D:\research\alpha-engine\fund-books\std-k16.10\` to `std-k16.13\` (files only, sections 12 to 15; the desk reads `std-k16.13` since 2026-12-06).
+- **Artifacts:** `D:\research\alpha-engine\fund-books\std\` (build `k16.5`, loaded and final) and `D:\research\alpha-engine\fund-books\std-k16.6\` (build `k16.6` with the September 2026 quarter, files only; section 10) and `D:\research\alpha-engine\fund-books\std-k16.9\` (build `k16.9`: the fetched history from mid-2020 and fund families, files only; section 11) and `D:\research\alpha-engine\fund-books\std-k16.10\` to `std-k16.14\` (files only, sections 12 to 16; the desk reads `std-k16.14` since 2026-12-06).
 - **Tables:** `alpha_research.std_13f_filings`, `std_13f_positions`, `std_13f_company_quarters`, `std_13f_builds` (k16.5).
-- **Unit tests:** twenty-three deterministic `node:test` cases in `src/thirteenf/model.test.mts` and five on the build's inputs in `src/thirteenf/build-inputs.test.mts`, plus eleven fund-book matching and standard-price-basis regressions in `worker/lib/fund-books-matching.test.ts`.
+- **Unit tests:** thirty-four deterministic `node:test` cases in `src/thirteenf/model.test.mts` and five on the build's inputs in `src/thirteenf/build-inputs.test.mts`, plus eighteen fund-book matching and standard-price-basis regressions in `worker/lib/fund-books-matching.test.ts`.
 
 ## 1. One filing reader and one set of book decisions
 
@@ -1011,3 +1011,165 @@ passed:
   is of one class).
 
 All three show no share on the desk, with the reason.
+
+## 16. k16.14: the listed classes' count, Qiagen's chain of CUSIPs and Enovis's split (2026-12-06)
+
+**Why.** Until k16.13, the share of the stock divided the funds' shares by a count of every class whenever one was
+filed. At a company with an unlisted class, the funds can hold only the listed shares, so a count of every class makes
+their share read too low: Nike's class A, held by the Knight family and Swoosh LLC, is not listed; Nike showed 57.1% in
+2026-09. Two smaller items from the k16.13 list were also done here: Qiagen's CUSIPs of 2025 and 2026, and Enovis's
+reverse split of April 2022.
+
+**The count by class** (lab `src/thirteenf/class-counts.mts`, read only). From every 10-K and 10-Q in the S&P 500 and
+Russell 1000 extracts of the SEC financial statement data sets (142 quarter extracts, 64,749 filings), the counts at
+the filing's own balance sheet date:
+- `CommonStockSharesOutstanding` and `CommonStockSharesIssued` with one `ClassOfStock` member, alone or with the
+  `EquityComponents` member `CommonStock` or `CommonStockIncludingAdditionalPaidInCapital`. A filing with none of
+  these falls back to rows whose only member is an `EquityComponents` member (Nike's 2013 10-K);
+- the weighted-average basic shares of the quarter and of the year ending that day, without a member and per
+  `ClassOfStock` member.
+
+24,393 filings of 873 companies give a count by class:
+`fund-books/class-counts/class-counts-20261206.json` (SHA256 `d7d6143eee8dd73bc80210fa20872912749ad52181fc491453776dca7ad5c652`).
+
+**The class each held security is** (lab `src/thirteenf/class-titles.py`). Its source is the title of class the filers
+give each equity CUSIP in the 16 SEC Form 13F data sets (64,191 issues, shares only):
+`fund-books/class-counts/class-titles-20261206.json` (SHA256 `2a842f9f0f43d884a285ba385672d5060336920821e81399121916ddc4404106`).
+`classLetter` (lab `model.mts`) reads the titles:
+- A letter is read from "CL A", "CLASS B" or "CAP STK CL C". A security gets that letter when at least a quarter of its
+  rows carry a lettered title and 95% of those name the same letter.
+- A security is the company's unlettered common stock when at most 2% of its rows carry a lettered title.
+- Otherwise its class is unsettled, and the company's quarter gets no count by class.
+
+Of the 1,401 matched securities, 230 are lettered, 1,146 are unlettered common stock and 25 are unsettled.
+
+**The rule** (lab `listedClassVersions`, `chooseShareDenominator`; lab `d8861a5`, `f31d7f5`). A balance sheet's
+members are read as classes:
+- `CommonClassA`, `CommonStockClassA`, `ClassACommonStock` and the capital-stock forms read as a letter;
+- `CommonStock`, `CommonStockNoClass` and the like read as the unlettered common stock;
+- any other member (`NonvotingCommonStock`, `SeriesA…`) leaves the filing unused.
+
+A filing counts for a quarter when all of these hold:
+- every member has a class, and no class appears twice;
+- every class the funds' books hold in the quarter is among them;
+- all the classes together are within 3% of the weighted-average basic shares. The average is taken in this order:
+  the quarter's; the sum of the classes' own averages; the standard's count of the quarter filed by then; the year's.
+
+The 3% check rules out:
+- issued counts that include treasury shares (Ford, Hershey, Regeneron);
+- an Up-C's class B, which has no share of the earnings;
+- a class missing from the balance sheet.
+
+Outstanding counts come first; issued counts count only when they pass the same check.
+
+The listed classes' count is the sum of the classes the books hold. It is selected like the other counts: the latest
+known by the row's date, on today's share basis, at most 400 days old and at least 1,000,000. It is used:
+- **first,** when the balance sheet counts a class the books do not hold (Nike's class A; Alphabet's class B; UPS's
+  class A; Estée Lauder's, Ralph Lauren's, Airbnb's and Meta's class B);
+- **as a stand-in,** when every class is held and no other count is usable (HEICO's common stock and class A in
+  2013–14, before its cover counts are usable);
+- **not at all,** when a valid cover count is of a later quarter and is not within 10% of that balance sheet's count of
+  every class. Such a cover count is the listed class's own count, or the classes have changed since. Optimum's class A
+  was 287 million in December 2025 and 164.5 million on its September 2026 cover, after about 200 million shares were
+  retired. A first build without this condition is kept as `std-k16.14-attempt1`; it gave Optimum 34.2% instead of 59.7%.
+
+The rule is also not applied when the funds' shares exceed 150% of the count (another unit). Its reason row in
+`denominator-exclusions.json` is kind `listed_classes_used`, with the classes listed and unlisted, the count of every
+class and the outcome. The source of the count used begins with `listed classes (balance sheet count by class)`.
+
+**Qiagen** (main repository: `scripts/build-fund-books.mts`, `worker/lib/fund-books-matching.ts`). Qiagen's synthetic
+share repurchases give its share a new CUSIP each time:
+- N72482123 to 2024;
+- N72482149 from 2024-03;
+- N72482206 from 2025-03;
+- N72482156 from 2026-03.
+
+The successor stage could not link them, for two reasons:
+- **Price gate.** The company's closes stand about 5% off the funds' filed prices before 2026, which failed the 2% gate.
+  A successor now also passes when its filed price is within 2% of the predecessor's own filed price in the same
+  quarter, from the funds that still filed the old CUSIP: the same share under a new number.
+- **No chain.** The predecessor had to be the quarter's main security. When none was held, it is now the company's
+  matched security with the most filers in the quarter before (never a class at a fixed ratio, such as Berkshire's
+  class A). A second successor pass runs after the listed classes (stage 3b), up to five rounds, until no new link is
+  found.
+
+New matches:
+- N72482149, now a successor (it was matched as another listed class);
+- N72482206 and N72482156;
+- IAC's CUSIP of 2020–21 (44891N109), linked to People Inc. (IAC Holdings, CIK 1800227). The funds' filed names say
+  it is IAC's.
+
+The books match 1,435 securities, with 22 other listed classes and 12 successors. The flows have 385 funds and 1,194
+companies.
+
+A drop of about 5% in the funds' shares remains at each Qiagen change: the repurchase consolidates the shares. Funds
+show it as selling (2025-03: 95 sellers against 48 buyers). Qiagen is outside the standard's companies, so it has no
+company-quarter rows.
+
+**Scan.** `unmatched-classes.py` over these books:
+`fund-books/sec-13f-datasets/unmatched-listed-20261206-k1614.json` (SHA256 `884b2e119ef3a80ef62c7660221da5d78f136ebd3660929b09f623f2691524ee`).
+Qiagen's CUSIPs are gone from it. Three companies remain at 5% or more in a period: Liberty Media, Liberty Live and
+Citigroup.
+
+**Enovis** (main repository `worker/lib/desk-company.ts` `splitsInDistributions`, read by the lab's Russell share
+basis). Yahoo lists Colfax's 1-for-3 reverse split and the ESAB spin-off of April 2022 as one factor, 0.581. A
+distribution of Yahoo's now holds a whole-number split when both of these are true:
+- every share count filed before its day and restated after it (with no other event between) moved by more than 25%;
+- all those moves round, within 2%, to the same split.
+
+Colfax's December 2021 basic shares were filed as 156,249,234 and restated as 52,083,078. That is a 1-for-3, leaving
+a distribution of 1.743 for ESAB. Enovis's 2022-03 share is 64.0% (192% in k16.13).
+
+**Build.** `fund-books/std-k16.14` (`std-k16.14-build-20261206.log`, 2026-12-06 13:33Z, lab `f31d7f5`). The inputs
+were refreshed since k16.13: prices p1.20261206, S&P fundamentals `v3.3-20261206T113109Z`, Russell
+`r1-v3.3-20261206T094454Z`. Every gate passed:
+- 9,365,086 positions (9,364,544 for k16.13) and 108,523 company quarters (107,352). The rows added are the September
+  2026 quarter's plus_10 rows (1,169; their date, 2 December, is now inside the books) and People Inc.'s two rows of
+  2021-03 (IAC's CUSIP of 2020–21);
+- price coverage 98.41%;
+- the latest tie-out holds 1,169 companies with no difference;
+- check 5: 498 above-100% rows (448) and 11,008 exclusion rows (9,595), 6,500 of them `listed_classes_used`.
+
+`build.json` `f983f226…`, `company-quarters.jsonl` `45172359…`, `gates.json` `3e193401…`,
+`denominator-exclusions.json` `cb75dfca…`.
+
+**Result, deadline rows against k16.13:**
+- 53,954 rows (53,953); 52,165 have a share of the stock (51,866).
+- 3,230 rows of 128 companies divide by the listed classes' count, 90 of them in 2026-09.
+- 306 rows gained a share, most of them where no count was usable before: Erie 42, Vicor 42, RingCentral 41, Charter
+  37, EchoStar 20, ADT 19, Boston Beer 18, Lyft 18, QuantumScape 15, Affirm 11, Tyson 8, HEICO 7 (2013-06 to 2014-12,
+  31.5% to 40.7%), Enovis 1.
+- 2,434 rows moved by more than one point, at 124 companies. For 2026-09:
+
+  | Company | k16.13 | k16.14 |
+  |---|---|---|
+  | Nike | 57.1% | 70.4% |
+  | UPS | 54.5% | 62.0% |
+  | Meta | 59.7% | 69.1% |
+  | Alphabet | 57.5% | 62.0% |
+  | Airbnb | 56.3% | 78.9% |
+  | Estée Lauder | 57.1% | 83.8% |
+  | Ralph Lauren | 56.0% | 89.1% |
+  | Dolby | 58.7% | 92.3% |
+
+- The median share of the latest quarter is 77.1% (76.5%), and 1,136 of 1,169 companies have a share (1,128).
+- Lower shares, where the old count was from before an IPO: Robinhood 2022-03 (55.6% to 17.4%, a count of June 2021),
+  QuantumScape 2022, Chime 2025-09 (86.3% to 16.9%), CrowdStrike 2020-03, Pinterest 2019-09, Duolingo 2022.
+- 27 rows now stand above 100%, against a count of the listed class that is older or narrower than the funds' shares:
+  - Hyatt 2025: 104% to 108% of its class A;
+  - Dropbox 2026: 107% to 115%;
+  - SPAC quarters of Virgin Galactic (2018–19) and AST SpaceMobile (2021), whose balance sheets leave out the class A
+    shares subject to redemption;
+  - AMC 2017-03, against a class A count from before the Carmike merger and the February 2017 offering;
+  - single quarters of RingCentral, PBF, Workday, Twilio, CrowdStrike, Snowflake and UL Solutions.
+
+  The desk shows no share for these rows, with the reason.
+
+**Left as they are:**
+- **Tyson, Constellation Brands, Coca-Cola Consolidated and Warner Bros. Discovery.** They file per-class issued
+  counts only, with the treasury shares in them, so the 3% check rejects them (Tyson's class A: 378 million issued,
+  282 million on average). Tyson has a share only in 2015–16, when its issued count passed.
+- **A listed class's count carried for up to 400 days** when the later balance sheets give no class counts (Molson
+  Coors 2024-12 to 2025-06, from June 2024). Falling back to the newer count of every class would lower Estée Lauder,
+  Universal Health and Workday by 20 to 40 points in their quarters between annual reports. That is a larger error.
+- **Beyond Meat 2025-12 (160%)**, as in k16.13.
