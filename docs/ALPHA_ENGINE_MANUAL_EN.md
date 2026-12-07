@@ -234,6 +234,17 @@ stock's price and the days to expiry of that moment.
 - The option standard o1 was built before the rule and is final: its sessions 2026-10-30, 11-03, 11-04 and 11-10
   (research 50) and 2026-11-11 (all companies) come from later captures.
 
+**A live price counts only when its last trade is of the session** (since 2026-12-07). A share that has left the
+market keeps answering with its last price: AES and Bio-Techne (mergers closed 2026-12-02) and DoubleVerify (last
+trade 2026-11-27) were shown during sessions under the session's date.
+- A quote whose last regular-session trade is of another New York day adds no close. The company keeps its last
+  close and its date, gets no returns and is left out of breadth, like any series behind the session.
+- Before the open every quote still holds the close of the session before, so the desk stays on the last session
+  until shares trade.
+- A company whose shares have not traded for seven sessions has left trading: its company page says "No trade
+  since" with the date, no next report is projected, and the Outlook makes no forecast for it
+  (`docs/desk/COMPANY_OUTLOOK.md` section 25).
+
 ### 4.3 Standards
 
 | Standard | Version | Where | Refresh |

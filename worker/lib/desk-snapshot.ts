@@ -41,6 +41,18 @@ const DAY_MS = 86_400_000;
 const SPARK_LENGTH = 63;
 /** A look-back base further than this from its anchor date is treated as missing, not as a long-gone close. */
 const MAX_BASE_GAP_DAYS = 10;
+/**
+ * A company whose shares have not traded for this many sessions has left trading: a closed merger, a delisting (rule
+ * of 2026-12-07). Seven and not fewer: a halt of a few sessions is not a departure.
+ */
+export const LEFT_TRADING_SESSIONS = 7;
+
+/** How many of the calendar's sessions lie after `lastDate`, up to and including `session`. */
+export function sessionsBehind(calendar: string[], lastDate: string, session: string): number {
+  let count = 0;
+  for (const date of calendar) if (date > lastDate && date <= session) count++;
+  return count;
+}
 
 // ---------------------------------------------------------------------------
 // dates
@@ -78,9 +90,14 @@ export function addMonths(date: string, months: number): string {
 /**
  * The session's provisional close from the intraday prices, after the series' last stored close. A series that already
  * has a close on or after the session keeps it (an official close always wins), and a missing price changes nothing.
+ * `tradedOn` is the New York day of the quote's last regular-session trade, where the quote tells it: a price last
+ * traded on another day is no close of this session. A share that has left the market keeps answering with its last
+ * price (AES and Bio-Techne after their mergers closed on 2026-12-02), and before the open every quote still holds
+ * the close of the session before.
  */
-export function withLiveClose(series: Close[], session: string, last: number | null | undefined): Close[] {
+export function withLiveClose(series: Close[], session: string, last: number | null | undefined, tradedOn?: string | null): Close[] {
   if (!series.length || typeof last !== "number" || !Number.isFinite(last) || last <= 0) return series;
+  if (tradedOn && tradedOn !== session) return series;
   if (series.at(-1)!.date >= session) return series;
   return [...series, { date: session, close: last }];
 }
@@ -627,7 +644,9 @@ export function buildDeskSnapshot(input: DeskBuildInput): DeskSnapshot {
     const yahooSession = yahoo?.latestReport && yahoo.latestReport.date === lastEarnings ? yahoo.latestReport.session : null;
     const lastSession = lastEarnings ? reportSession(input.releaseTimes?.get(company.cik)?.get(lastEarnings) ?? null, yahooSession) : null;
     const reaction = lastEarnings ? earningsReaction(series, lastEarnings, lastSession) : null;
-    const next = nextReport(projectNextEarnings(history, lastEarnings, session), yahoo, lastEarnings, session);
+    // a company that has left trading keeps its last close and its history; no report is expected of it
+    const left = sessionsBehind(calendar, metrics.lastDate, session) >= LEFT_TRADING_SESSIONS;
+    const next = left ? null : nextReport(projectNextEarnings(history, lastEarnings, session), yahoo, lastEarnings, session);
     const drift = lastEarnings && metrics.lastDate === session ? earningsDrift(series, lastEarnings, reaction?.end ?? null) : null;
     companies.push({
       ticker: company.ticker,
@@ -640,6 +659,7 @@ export function buildDeskSnapshot(input: DeskBuildInput): DeskSnapshot {
       research: company.research,
       close: metrics.close,
       lastDate: metrics.lastDate,
+      ...(left ? { leftTrading: true } : {}),
       returns: metrics.returns,
       high52: metrics.high52,
       low52: metrics.low52,

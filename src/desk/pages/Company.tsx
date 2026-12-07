@@ -201,6 +201,7 @@ export default function CompanyPage() {
               {company.industry && <><span>·</span><span>{company.industry}</span></>}
               {company.research && <span className="desk-badge accent">Research company</span>}
               {russellOther && <span className="desk-badge" title={`A Russell 1000 company outside the S&P 500: prices, statements and filings; not in the S&P views. ${SECTOR_SOURCE_NOTE[company.sectorSource ?? "none"]}`}>Russell 1000</span>}
+              {company.leftTrading && <span className="desk-badge" title="The shares have not traded for seven sessions or more: a closed merger or a delisting. The page keeps the last close and the history; no next report is expected.">No trade since {fmtDate(company.lastDate, "short")}</span>}
             </div>
           </div>
         </div>

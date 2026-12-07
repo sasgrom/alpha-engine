@@ -109,6 +109,12 @@ export interface DeskCompany {
   /** Latest stored close and its date (equals the snapshot session unless the series is behind). */
   close: number;
   lastDate: string;
+  /**
+   * True when the shares have not traded for seven sessions or more: the company has left trading (a closed merger, a
+   * delisting). It keeps its last close, that close's date and its history; no next report is projected. Absent
+   * otherwise.
+   */
+  leftTrading?: boolean;
   returns: DeskReturns;
   /** 52-week closing range of the stored series. */
   high52: number | null;

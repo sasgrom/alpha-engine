@@ -4886,3 +4886,43 @@ done.
   snapshot, option history) and `desk-outlook-universe` at 02:30Z, the first forward line built with c5; from 455:
   the four unread Russell filings, the nightly SEC cache's 20 KB rule, the local GPU reader and the viewer pages, a
   decision or a dated rule for AES and TECH, the rerun of c1 and nb1 about 2026-12-15.
+## 457. Claude: a share that no longer trades; chains fetched in the session against the evening's (2026-12-07)
+
+- **A dated rule for AES and Bio-Techne, general** (`docs/desk/COMPANY_OUTLOOK.md` section 25; open since 452).
+  - Found: the vendor's quote of a share that has left the market keeps answering with its last price. The desk's
+    live snapshot took it as the session's provisional close, so during sessions AES and Bio-Techne (mergers closed
+    2026-12-02) and DoubleVerify (last trade 2026-11-27) stood under the session's date, with their returns over a
+    week, a month and a year measured to it. They and Kenvue (last price 2026-10-30) kept a projected next report.
+  - **Rule 1:** a live price is a session's close only when its last regular-session trade is of that New York day
+    (`worker/lib/desk-snapshot.ts` `withLiveClose`, `tradedOn`; `scripts/build-desk-snapshot.mts`). Before the open
+    every quote still holds the close before, so the desk stays on the last session until shares trade.
+  - **Rule 2:** no trade for seven sessions of the market = the company has left trading. Desk snapshot:
+    `leftTrading`, no projected next report, "No trade since" on the company page (`LEFT_TRADING_SESSIONS`,
+    `sessionsBehind`, `contracts/desk-snapshot.ts`, `src/desk/pages/Company.tsx`). Lab `3c3981b`:
+    `forecast.left_trading` (the sessions of SPY's standard prices), no forecast, a note in the file.
+  - Seven and not fewer: a halt of a few sessions is not a departure; in the lab a company's newer bars wait for the
+    weekly build of the standard prices after a split, up to five sessions. In the lab's prices today 496 of the 499
+    companies stand at the market's last session, AES and Bio-Techne 3 behind, Kenvue 24.
+  - **The forward record** is unchanged (rule f1; a dated note in its document). AES and Bio-Techne each hold one
+    line on record, of the price session 2026-12-01; their later lines repeat it. Such a line stays open.
+  - **Live, in the session of 2026-12-07** (the live job builds from the working tree): the snapshot of 20:00Z takes
+    live prices for 1,197 series (1,200 before); AES and Bio-Techne stand at 2026-12-01 and DoubleVerify at
+    2026-11-27, each without returns. The snapshot of 20:09Z marks Kenvue (`leftTrading`, no next report); its
+    page shows "No trade since Oct 30". AES, Bio-Techne and DoubleVerify are 4 to 6 sessions behind and keep their
+    projected report until the seventh.
+  - Lab trial of three companies (`D:/research/alpha-engine/outlook/trial-20261207-left`): Kenvue's file carries the
+    note; Bio-Techne and Microchip are the live files' to the digit. AES and Bio-Techne reach seven sessions on
+    2026-12-10; until then they keep their last forecast.
+- **Chains fetched in the session against the evening captures** (lab `docs/option-session-capture-2026-12-07.md`,
+  written and committed before the second and third captures; the first look is section 456).
+  Two more captures of the same 62 companies at 15:15 and 15:50 New York time are being fetched into trial
+  archives (`D:/research/alpha-engine/schwab-trial-session-1515` and `-1550`); the measures and what it would take
+  are in that document. Results with the evening files of the same session: next section.
+- **Processes:** the web server was restarted after the build (one listener on port 3000). Pages opened as the desk
+  account with no problems: Kenvue, AES and AMD, Today, Research > Earnings.
+- **Gates:** `npm run check` clean; `npx vitest run --maxWorkers=4` 381 files / 2,307 tests passed; `npm run build`
+  complete; `git diff --check` clean. Lab: 239 outlook tests passed.
+- **Left:** tonight's evening chain and `desk-outlook-universe` at 02:30Z (the first forward line built with c5 and
+  with the rule above); the evening files of the sampled companies against the session captures; from 455: the four
+  unread Russell filings (TOL 2005, KTOS 2010 and 2015, one of 2016 the SEC no longer serves), the nightly SEC
+  cache's 20 KB rule, the local GPU reader and the viewer pages, the rerun of c1 and nb1 about 2026-12-15.

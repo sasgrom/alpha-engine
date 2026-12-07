@@ -112,6 +112,11 @@ ETF share counts, DoltHub options 2019–2026.
   the last close's quotes valued again by the vendor (8–30D at-the-money volatility 3.4 points off at the median).
   Never read "the latest capture". Desk option features: one file for every company
   (`scripts/build-option-features-sp500.mts`, both archives); the desk's RV20 comes from its own closes.
+- A live price is a session's close only when its last regular-session trade is of that New York day
+  (`withLiveClose`'s `tradedOn`, since 2026-12-07): a share that left the market keeps answering with its last
+  price (AES, TECH, DV). Before the open the desk stays on the last session. No trade for seven sessions = the
+  company has left trading: `leftTrading` in the snapshot and no projected report; no Outlook forecast (lab
+  `forecast.left_trading`); `docs/desk/COMPANY_OUTLOOK.md` section 25.
 - Close conflict in daily bars = exit 1 by design; settle with a second source:
   `npx tsx worker/schwab-daily-bars.mts --accept-close TICKER:DATE:PRICE`, then queue the job.
 - Schwab refresh token expires → every Schwab job stops; check their last runs early; only the owner signs in.

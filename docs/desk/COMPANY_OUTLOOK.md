@@ -1599,3 +1599,40 @@ move; M2 takes no side in the forecast.
 - The own part is off where the nearer days are priced unlike the days between the two expiries; where two
   expiries are held, 4.6% of the history's reports get none.
 - The option standard o1 is not rebuilt (`docs/engine/STANDARD_OPTIONS.md` section 13).
+
+## 25. A company that has left trading (2026-12-07)
+
+**What was wrong.**
+- AES and Bio-Techne closed their mergers on 2026-12-02 (each an 8-K with items 2.01, 3.01, 3.03 and 5.01; trading
+  was suspended before that day's open). DoubleVerify last traded on 2026-11-27, Kenvue on 2026-10-30.
+- The vendor's quote of such a share keeps answering with its last price. During sessions the desk's live snapshot
+  took that price as the session's provisional close, so AES, Bio-Techne and DoubleVerify stood under the session's
+  date, with their returns over a week, a month and a year measured to it.
+- All four kept a projected next report (AES 2027-02-02, Bio-Techne 2027-02-03, DoubleVerify 2027-01-29, Kenvue
+  2027-02-16), and AES and Bio-Techne a forecast for it.
+
+**Rule.**
+1. **A live price is a session's close only when its last regular-session trade is of that New York day**
+   (`worker/lib/desk-snapshot.ts` `withLiveClose`, `tradedOn`). Otherwise the company keeps its last close and that
+   close's date and gets no returns, like any series behind the session. Before the open every quote still holds
+   the close before, so the desk stays on the last session until shares trade.
+2. **A company whose shares have not traded for seven sessions of the market has left trading.**
+   - The desk snapshot marks it (`leftTrading`, `LEFT_TRADING_SESSIONS`): it keeps its last close and its history,
+     no next report is projected, and its company page says "No trade since" with the date.
+   - The Outlook makes no forecast for it (lab `forecast.left_trading`, the sessions of SPY's standard prices); its
+     file carries a note with the last day traded.
+   - Seven and not fewer: a halt of a few sessions is not a departure, and in the lab a company's newer bars wait
+     for the weekly build of the standard prices after a split, up to five sessions.
+3. **The forward record** is unchanged (rule f1). A company without a forecast writes no line. AES and Bio-Techne
+   each hold one line on record, of the price session 2026-12-01, built on the evening of 2026-12-02; their later
+   lines repeat that session. A line whose company never reports again stays open and is counted as open.
+
+**Checks.**
+- The live snapshot of 20:00Z in the session of 2026-12-07: live prices for 1,197 series (1,200 before). AES and
+  Bio-Techne stand at 2026-12-01, DoubleVerify at 2026-11-27, each without returns.
+LEFT_CHECK
+- Lab trial of three companies (`D:/research/alpha-engine/outlook/trial-20261207-left`): Kenvue's file carries the
+  note (it had no forecast before either); Bio-Techne and Microchip are the live files' to the digit (0.8233 and
+  0.4818). AES and Bio-Techne reach seven sessions on 2026-12-10.
+- Tests: the desk snapshot (a live price last traded on another day; a company seven sessions behind against one
+  six behind), the lab's outlook tests (239 passed).

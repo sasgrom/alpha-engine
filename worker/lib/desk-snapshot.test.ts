@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  withLiveClose, withOwnRealized,
+  withLiveClose, withOwnRealized, sessionsBehind,
   addDays,
   addMonths,
   buildDeskSnapshot,
@@ -356,6 +356,15 @@ describe("aggregates and assembly", () => {
     expect(withLiveClose([], "2026-11-13", 103)).toEqual([]);
   });
 
+  it("takes a live price only when its last trade is of the session", () => {
+    const series = [{ date: "2026-11-11", close: 100 }, { date: "2026-11-12", close: 101 }];
+    // a share that left the market answers with its last price, traded days ago
+    expect(withLiveClose(series, "2026-11-13", 101, "2026-11-12")).toBe(series);
+    expect(withLiveClose(series, "2026-11-13", 103, "2026-11-13")).toEqual([...series, { date: "2026-11-13", close: 103 }]);
+    // a quote that does not tell its trade's day is taken as before
+    expect(withLiveClose(series, "2026-11-13", 103, null)).toEqual([...series, { date: "2026-11-13", close: 103 }]);
+  });
+
   it("measures the live session against the previous close and says it is live", () => {
     const up = weekdays("2025-06-02", "2026-11-12", (index) => 10 + index * 0.01);
     const down = weekdays("2025-06-02", "2026-11-12", (index) => 500 - index * 0.1);
@@ -381,5 +390,33 @@ describe("aggregates and assembly", () => {
     expect(snapshot.companies.find((row) => row.ticker === "DN")!.returns.d1).toBeCloseTo(-0.01, 10);
     expect(snapshot.benchmark?.returns.d1).toBeCloseTo(0.01, 10);
     expect(snapshot.breadth).toMatchObject({ advancers: 1, decliners: 1 });
+  });
+
+  it("marks a company that has not traded for seven sessions as having left trading and projects no report for it", () => {
+    const market = weekdays("2025-06-02", "2026-11-13", (index) => 10 + index * 0.01);
+    const sessions = market.map((point) => point.date);
+    const company = (cik: number, ticker: string) => ({ cik, ticker, registryTicker: ticker, name: ticker, sector: "Tech", industry: null, research: false });
+    const reports = ["2025-08-05", "2025-11-04", "2026-02-03", "2026-05-05", "2026-08-04", "2026-11-03"];
+    const snapshot = buildDeskSnapshot({
+      generatedAt: "2026-11-13T22:00:00.000Z",
+      codeVersion: "test",
+      companies: [company(1, "LIVE"), company(2, "LIVE2"), company(3, "GONE"), company(4, "HALT")],
+      // GONE's last close is seven sessions before the market's last, HALT's six
+      closes: new Map([[1, market], [2, market], [3, market.slice(0, -7)], [4, market.slice(0, -6)]]),
+      benchmark: { ticker: "SPY", closes: market },
+      fundamentals: new Map(),
+      options: new Map(),
+      // each reported on 2026-11-03, while all three still traded
+      events: new Map([[1, reports], [3, reports], [4, reports]]),
+      inputs: { priceRows: 0, schwabQuoteDates: [], fundamentals: 0, quotes: 0, optionTickers: 0, optionsGeneratedAt: null, earningsEvents: 0 },
+    });
+    const row = (ticker: string) => snapshot.companies.find((item) => item.ticker === ticker)!;
+    expect(sessionsBehind(sessions, sessions.at(-8)!, sessions.at(-1)!)).toBe(7);
+    expect(row("GONE")).toMatchObject({ leftTrading: true, lastDate: sessions.at(-8), nextEarnings: null, nextEarningsBasis: null });
+    expect(row("GONE").returns.d1).toBeNull();
+    expect(row("HALT").leftTrading).toBeUndefined();
+    expect(row("HALT").nextEarnings).not.toBeNull();
+    expect(row("LIVE").leftTrading).toBeUndefined();
+    expect(row("LIVE").nextEarnings).not.toBeNull();
   });
 });

@@ -34,7 +34,7 @@ import { fileURLToPath } from "node:url";
 import { getDb } from "../api/queries/connection";
 import { registryCorrections } from "../api/services/canonical-ticker";
 import { buildDeskSnapshot, deskOptions, meanDollarVolume, normalizeTicker, schwabFundamentals, shortInterestSummary, spliceCloses, withLiveClose, type DeskFundamentals, type InsiderTradeRow, type ShortInterestRow, type StoredCloseRow } from "../worker/lib/desk-snapshot";
-import { buildIntradayMarket } from "../worker/lib/intraday-views";
+import { buildIntradayMarket, easternDay } from "../worker/lib/intraday-views";
 import { defaultIntradayRoot, listIntradaySessions, readStoredIntradaySession } from "../worker/lib/intraday-storage";
 import type { DeskShortInterestFile } from "../worker/lib/finra-short-interest";
 import { writeJsonAtomic } from "../worker/lib/json-file";
@@ -254,17 +254,18 @@ if (existsSync(LIVE_FILE)) {
   const file = readJson(LIVE_FILE) as LivePrices;
   const lastStored = benchmarkCloses?.at(-1)?.date ?? [...closes.values()].reduce((latest, series) => (series.at(-1)!.date > latest ? series.at(-1)!.date : latest), "");
   if (file?.schemaVersion === 1 && typeof file.session === "string" && file.session > lastStored) {
-    const quotes = new Map(Object.entries(file.quotes ?? {}).map(([symbol, quote]) => [normalizeTicker(symbol), quote.last] as const));
+    // a quote counts for the session only when its last trade is of that New York day (worker/lib/desk-snapshot.ts withLiveClose)
+    const quotes = new Map(Object.entries(file.quotes ?? {}).map(([symbol, quote]) => [normalizeTicker(symbol), { last: quote.last, tradedOn: typeof quote.tradeTime === "number" ? easternDay(new Date(quote.tradeTime)) : null }] as const));
     let applied = 0;
     // the Russell companies outside the S&P 500 get their live price too (schwab-intraday asks their listed tickers)
     for (const row of [...companyRows, ...russellRows]) {
       const cik = Number(row.cik), series = closes.get(cik);
       if (!series) continue;
-      const last = quotes.get(normalizeTicker(fetchedTicker.get(cik)?.ticker ?? row.ticker)) ?? quotes.get(normalizeTicker(row.ticker));
-      const updated = withLiveClose(series, file.session, last);
+      const quote = quotes.get(normalizeTicker(fetchedTicker.get(cik)?.ticker ?? row.ticker)) ?? quotes.get(normalizeTicker(row.ticker));
+      const updated = withLiveClose(series, file.session, quote?.last, quote?.tradedOn);
       if (updated !== series) { closes.set(cik, updated); applied++; }
     }
-    if (benchmarkCloses) benchmarkCloses = withLiveClose(benchmarkCloses, file.session, quotes.get("SPY"));
+    if (benchmarkCloses) benchmarkCloses = withLiveClose(benchmarkCloses, file.session, quotes.get("SPY")?.last, quotes.get("SPY")?.tradedOn);
     live = { session: file.session, asOf: file.asOf, capturedAt: file.capturedAt, quotes: applied };
   }
 }
