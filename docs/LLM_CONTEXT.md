@@ -102,7 +102,8 @@ ETF share counts, DoltHub options 2019–2026.
   overrides `worker/.runs/operations-config.json`. State `worker/.runs/operations-state.json`; logs
   `worker/.runs/<runId>-<jobId>.log`. `docs/OPERATIONS.md` is generated (`npx tsx scripts/build-operations-doc.mts`).
 - One lane, FIFO, `dependsOn`; registry loaded at start (restart after adding a command); a config row's cron
-  overrides the registry's.
+  overrides the registry's. A child starts when every parent finished since its own last run and no parent is
+  itself about to run (`dependenciesReady`, `aboutToRun`).
 - Evening market run: 16:10 Schwab S&P → 16:35 Russell → 16:45 research 50 (chains) → option features and daily
   bars (after both fetches) → desk snapshot. Live prices weekdays 06:40–13:20 every 5 min. Night chain 23:30–06:40
   (section 5.2 of the manual).

@@ -227,13 +227,37 @@ export function releaseSchedulerLock(file = OPERATIONS_LOCK_FILE, pid = process.
   try { if (Number(JSON.parse(readFileSync(file, "utf8")).pid) === pid) rmSync(file, { force: true }); } catch { /* already gone */ }
 }
 
-export function dependenciesReady(job: OperationJob, state: OperationsState, now: number): boolean {
+const endedMs = (run: OperationRun | undefined): number => run?.endedAt ? Date.parse(run.endedAt) : 0;
+const freshParent = (run: OperationRun | undefined, now: number): run is OperationRun => succeededLocally(run) && !!run?.endedAt && now - Date.parse(run.endedAt) <= DEPENDENCY_FRESH_MS;
+
+/**
+ * A job that is about to run in this round: each of its parents has finished since the job's own last run, or is
+ * itself about to run. Such a job is queued already or will be once those parents finish.
+ */
+export function aboutToRun(job: OperationJob | undefined, state: OperationsState, now: number, enabled: (id: string) => boolean = () => true, depth = 0): boolean {
+  if (!job || !job.dependsOn.length || !enabled(job.id) || depth > 32) return false;
+  const previous = endedMs(state.lastRuns[job.id]);
+  return job.dependsOn.every((id) => {
+    const run = state.lastRuns[id];
+    return (freshParent(run, now) && endedMs(run) > previous) || aboutToRun(OPERATION_JOB_MAP[id], state, now, enabled, depth + 1);
+  });
+}
+
+/**
+ * A child runs when every parent has succeeded, is fresh and has finished since the child's own last run, and no
+ * parent is itself about to run in this round. Without the last condition a child of several parents starts as soon
+ * as the quick ones finish, on yesterday's output of a slower one whose own parents have only just run: macro
+ * scenarios were built before the day's Macro Transmission Atlas every day from 2026-12-05 to 2026-12-07, because
+ * yesterday's atlas had finished after yesterday's scenarios.
+ */
+export function dependenciesReady(job: OperationJob, state: OperationsState, now: number, enabled: (id: string) => boolean = () => true): boolean {
   if (!job.dependsOn.length) return false;
   const parents = job.dependsOn.map((id) => state.lastRuns[id]);
-  if (parents.some((run) => !succeededLocally(run) || !run.endedAt || now - Date.parse(run.endedAt) > DEPENDENCY_FRESH_MS)) return false;
+  if (parents.some((run) => !freshParent(run, now))) return false;
   const oldestParent = Math.min(...parents.map((run) => Date.parse(run.endedAt!)));
   const previous = state.lastRuns[job.id];
-  return !previous?.endedAt || Date.parse(previous.endedAt) < oldestParent;
+  if (previous?.endedAt && Date.parse(previous.endedAt) >= oldestParent) return false;
+  return !job.dependsOn.some((id) => aboutToRun(OPERATION_JOB_MAP[id], state, now, enabled));
 }
 
 async function preflight(job: OperationJob, state: OperationsState): Promise<void> {
@@ -426,7 +450,7 @@ export class OperationsScheduler {
           const now = Date.now();
           for (const candidate of OPERATION_JOBS) {
             if (!this.config[candidate.id].enabled || !candidate.dependsOn.includes(job.id)) continue;
-            if (dependenciesReady(candidate, this.state, now)) this.enqueue(candidate.id, "dependency");
+            if (dependenciesReady(candidate, this.state, now, (id) => this.config[id]?.enabled === true)) this.enqueue(candidate.id, "dependency");
           }
         } catch (error) { console.error(`[operations] dependents of ${job.id} not queued: ${String(error).slice(0, 300)}`); }
         this.save();

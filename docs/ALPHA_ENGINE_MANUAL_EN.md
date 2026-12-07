@@ -318,6 +318,9 @@ Known limits worth remembering:
 ### 5.1 The scheduler
 
 - One execution lane; it ticks every 15 seconds. Jobs run one at a time, FIFO, with dependencies (`dependsOn`).
+  - A child starts when every parent has succeeded and has finished since the child's own last run (and within 48
+    hours), and no parent is itself about to run. A child of several parents therefore waits for the slowest
+    one's run of the day: macro scenarios start after the day's Macro Transmission Atlas.
 - **The registry** is `contracts/operations.ts`: 112 jobs (78 scheduled, 24 manual, 2 paused, 7 blocked, 1 frozen).
   The enabled state and cron overrides are in `worker/.runs/operations-config.json`. The scheduler reads the
   registry at start, so a new command needs a restart. A cron in the config row overrides the registry's; edit one

@@ -5101,3 +5101,43 @@ done.
     (another step, not done);
   - unchanged: c1/nb1 rerun about 2026-12-15; the four unread Russell filings; for the owner, the Sunday and
     Monday morning fetches write chain files no reader takes.
+## 460. Claude: a child job waits for a parent that is itself about to run; macro scenarios after the atlas (2026-12-07)
+
+- **Found in the operations report** of 21:18Z: status critical, check `macro-scenario-lineage`: "Derived inputs
+  changed or are unavailable: report:macro-transmission-atlas".
+  - The scenarios have the atlas as a parent since `bb6f89b` (2026-12-04 evening), and still ran before it on each
+    day since (run history `worker/.runs/operations-runs`, start times): 2026-12-05 scenarios 16:05Z, atlas
+    16:58Z; 2026-12-06 19:41Z and 19:56Z; 2026-12-07 16:09Z and 16:17Z. Each day the report called the scenarios
+    stale from the atlas's run until the next day's chain.
+  - Why: a child started when every parent had succeeded and finished since the child's own last run. Yesterday's
+    atlas had finished after yesterday's scenarios, so it counted as new. The scenarios started as soon as the
+    quick parents had run (QA, the two evidence reports), on yesterday's atlas, and the atlas ran after them
+    again: the wrong order kept itself going.
+- **Fix** (`worker/lib/operations-scheduler.ts`: `dependenciesReady`, new `aboutToRun`). A child also waits while one
+  of its parents is itself about to run in this round: each of that parent's parents has finished since the
+  parent's last run, or is itself about to run. A switched-off parent, a parent whose own parent failed and a
+  parent older than the 48-hour window are not waited for. The held child is looked at again when that parent ends.
+  - Tests: two new in `worker/lib/operations-scheduler.test.ts` (the recorded order of 2026-12-06 and 12-07 step by
+    step; a failed grandparent and the 48-hour window); the file's 25 pass.
+  - A replay of the run history since 2026-12-05 in one lane (scratch script; cron and manual runs as recorded,
+    child runs by the rule, each with its usual duration, so times are approximate): 440 child runs by the old
+    rule, 439 by the new. The new rule holds a child twice: `macro-scenarios` for the atlas and
+    `desk-company-r1000` for `r1000-insiders-refresh`; each ran right after that parent. Nothing stays held.
+  - Six jobs have several parents of which one is a child itself: `macro-scenarios`, `macro-transmission-atlas`,
+    `ui-production-build`, `data-health`, `desk-company-r1000`, `schwab-fundamental-gap-map` (off).
+- **Today's scenarios rebuilt by hand** at 21:40Z on today's atlas (`scripts/build-macro-scenarios.mts`; the
+  scheduler was idle with an empty queue). Of 13,862 values none differs from the 16:09Z build but the time: the
+  responses the scenarios read did not move with the day's atlas. The lineage is current.
+  - Operations report at 21:40Z: degraded, 89 ok, 1 warning, 0 errors (the warning is the atlas's "partial", as
+    before).
+- **Documents:** both manuals (5.1, the rule for a child job) and `LLM_CONTEXT.md`; the manuals' content regenerated.
+- **Processes at 21:45Z:** the operations scheduler restarted idle at 21:43:44Z (lock pid 5540, 122 registered
+  jobs, one process chain); one web server, restarted at 21:44Z on the new build (one listener on port 3000). Pages
+  opened as the desk account with no problems: `/desk/research/macro`, `/desk/operations`.
+- **Gates:** `npm run check` clean; `npx vitest run --maxWorkers=4` 381 files, 2,314 tests passed; `npm run build`
+  complete; `git diff --check` clean.
+- **Left:**
+  - tomorrow, after the macro chain (about 16:00Z): the run history shows the atlas before the scenarios, and the
+    report's `macro-scenario-lineage` is ok;
+  - the list of 459 is unchanged (tonight's evening chains and the session captures' verdict; the universe build
+    at 02:30Z; P's release of 2026-11-18 tomorrow).

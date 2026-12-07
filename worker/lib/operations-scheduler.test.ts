@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { OPERATION_JOBS, OPERATION_JOB_MAP } from "../../contracts/operations";
 import {
   OPERATIONS_ROOT,
+  aboutToRun,
   acquireSchedulerLock,
   appendOperationCommand,
   cronParts,
@@ -124,6 +125,66 @@ describe("operations config and dependency state", () => {
     expect(dependenciesReady(job, state, now)).toBe(false);
     state.lastRuns[job.dependsOn[0]].status = "error";
     expect(dependenciesReady(job, state, now)).toBe(false);
+  });
+
+  it("holds a child while one of its parents is itself about to run in this round", () => {
+    const scenarios = OPERATION_JOB_MAP["macro-scenarios"];
+    const atlas = OPERATION_JOB_MAP["macro-transmission-atlas"];
+    const run = (jobId: string, endedAt: string, status: "done" | "error" = "done") => ({ runId: jobId, jobId, status, trigger: "cron" as const, startedAt: endedAt, endedAt, exitCode: status === "done" ? 0 : 1, logFile: "", error: null });
+    const state = { lastRuns: {} } as OperationsState;
+    const ran = (jobId: string, endedAt: string, status: "done" | "error" = "done") => { state.lastRuns[jobId] = run(jobId, endedAt, status); };
+    // the recorded order of 2026-12-06: the scenarios ran before the day's atlas
+    ran("research-series", "2026-12-06T12:26:00Z");
+    ran("company-exposure-evidence", "2026-12-06T16:42:00Z");
+    ran("macro-manifest-qa", "2026-12-06T18:22:00Z");
+    ran("pilot-exposure-evidence", "2026-12-06T18:43:00Z");
+    ran("macro-event-study", "2026-12-06T19:41:00Z");
+    ran("macro-scenarios", "2026-12-06T19:41:30Z");
+    ran("macro-transmission-atlas", "2026-12-06T19:59:00Z");
+    // the next day the quick parents have finished; the atlas waits for the event study, which follows the QA
+    ran("research-series", "2026-12-07T12:55:00Z");
+    ran("company-exposure-evidence", "2026-12-07T13:53:00Z");
+    ran("macro-manifest-qa", "2026-12-07T15:34:00Z");
+    ran("pilot-exposure-evidence", "2026-12-07T15:34:40Z");
+    let now = Date.parse("2026-12-07T15:35:00Z");
+    expect(aboutToRun(atlas, state, now)).toBe(true);
+    expect(aboutToRun(OPERATION_JOB_MAP["company-exposure-evidence"], state, now)).toBe(false);
+    // yesterday's atlas finished after yesterday's scenarios: before 2026-12-07 that alone let the scenarios start here
+    expect(dependenciesReady(scenarios, state, now)).toBe(false);
+    // a parent that is switched off will not run, so nobody waits for it
+    expect(dependenciesReady(scenarios, state, now, (id) => id !== "macro-transmission-atlas")).toBe(true);
+    ran("macro-event-study", "2026-12-07T16:09:00Z");
+    now = Date.parse("2026-12-07T16:09:05Z");
+    expect(dependenciesReady(atlas, state, now)).toBe(true);
+    expect(dependenciesReady(scenarios, state, now)).toBe(false);
+    ran("macro-transmission-atlas", "2026-12-07T16:19:00Z");
+    now = Date.parse("2026-12-07T16:19:05Z");
+    expect(aboutToRun(atlas, state, now)).toBe(false);
+    expect(dependenciesReady(scenarios, state, now)).toBe(true);
+    // once the scenarios have run after the atlas, the next day they wait for it by the first rule alone
+    ran("macro-scenarios", "2026-12-07T16:20:00Z");
+    ran("macro-manifest-qa", "2026-12-08T15:34:00Z");
+    ran("pilot-exposure-evidence", "2026-12-08T15:34:40Z");
+    ran("company-exposure-evidence", "2026-12-08T13:53:00Z");
+    expect(dependenciesReady(scenarios, state, Date.parse("2026-12-08T15:35:00Z"))).toBe(false);
+  });
+
+  it("does not wait for a parent whose own parent failed: that parent will not run", () => {
+    const atlas = OPERATION_JOB_MAP["macro-transmission-atlas"];
+    const run = (jobId: string, endedAt: string, status: "done" | "error" = "done") => ({ runId: jobId, jobId, status, trigger: "cron" as const, startedAt: endedAt, endedAt, exitCode: status === "done" ? 0 : 1, logFile: "", error: null });
+    const state = { lastRuns: {
+      "macro-event-study": run("macro-event-study", "2026-12-07T15:36:00Z", "error"),
+      "macro-manifest-qa": run("macro-manifest-qa", "2026-12-07T15:34:00Z"),
+      "research-series": run("research-series", "2026-12-07T12:55:00Z"),
+      "macro-transmission-atlas": run("macro-transmission-atlas", "2026-12-06T19:59:00Z"),
+    } } as unknown as OperationsState;
+    const now = Date.parse("2026-12-07T15:37:00Z");
+    expect(aboutToRun(atlas, state, now)).toBe(false);
+    // and a parent older than the freshness window starts nothing
+    state.lastRuns["macro-event-study"] = run("macro-event-study", "2026-12-07T15:36:00Z");
+    state.lastRuns["research-series"] = run("research-series", "2026-12-05T12:00:00Z");
+    state.lastRuns["macro-transmission-atlas"] = run("macro-transmission-atlas", "2026-12-04T19:59:00Z");
+    expect(aboutToRun(atlas, state, now)).toBe(false);
   });
 
   it("persists the command offset so offline UI requests run once, not again after restart", () => {
