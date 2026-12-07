@@ -121,6 +121,11 @@ export interface OutlookReport {
   /** The move the options priced for the report (straddle over the close), and the move made against it. */
   impliedMove?: number | null;
   moveRatio?: number | null;
+  /** A published report whose 10-Q or 10-K the standard fundamentals do not hold yet (it comes from the release
+   * calendar's nightly addendum). Its row has no figure of its own but the revenue its release printed
+   * (`revenueFrom` "release"); the theses that read the statements have no reading until the report is filed. */
+  unfiled?: boolean;
+  revenueFrom?: "release";
 }
 
 /** How a set of the engine's forecasts did (lab engine_note.score). The miss is the mean squared gap between the

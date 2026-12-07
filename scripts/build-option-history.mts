@@ -12,7 +12,7 @@
  *   - local MySQL (read only): the stored daily closes (identity check and the 21-day realized volatility) and SPY's
  *     sessions;
  *   - the desk snapshot: the companies and their tickers.
- * Each chain's reading is kept in D:/research/alpha-engine/option-desk/readings.r3.jsonl, so a night reads only new
+ * Each chain's reading is kept in D:/research/alpha-engine/option-desk/readings.r4.jsonl, so a night reads only new
  * captures. For a session the earliest capture after its close is used (the closing quotes). Writes
  * option-history/<cik>.json and option-market.json beside the desk company files. A missing D: archive stops the
  * build and the previous files stay.
@@ -38,8 +38,9 @@ const desk = path.resolve(arg("--desk") ?? "worker/.runs/desk-company");
 const ROOTS = [{ name: "sp500", root: "D:/research/alpha-engine/schwab-sp500" }, { name: "research", root: "D:/research/alpha-engine/schwab" }];
 const CACHE_DIR = "D:/research/alpha-engine/option-desk";
 // the reading's version: r2 (2026-12-05) left adjusted contracts (nonStandard, roots like FOXA1) out of the chains;
-// r3 (2026-12-05) takes a contract's implied volatility only with a two-sided quote (worker/lib/option-reading.ts)
-const CACHE = path.join(CACHE_DIR, "readings.r3.jsonl");
+// r3 (2026-12-05) takes a contract's implied volatility only with a two-sided quote (worker/lib/option-reading.ts);
+// r4 (2026-12-06) reads the 25-delta skew only from quotes that pin the volatility within two points
+const CACHE = path.join(CACHE_DIR, "readings.r4.jsonl");
 const SNAPSHOT = path.resolve("public/reports/desk-snapshot.json");
 /** The year a reading is ranked in, and the fewest readings that make a rank. */
 const RANK_DAYS = 365;

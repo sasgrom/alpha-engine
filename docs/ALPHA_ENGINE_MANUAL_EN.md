@@ -149,11 +149,12 @@ search also finds this manual's sections.
 | Research (ledger) | `/desk/research` | all | every signal family, its question, its status and the measured figures (section 6.2) |
 | Earnings | `/desk/research/earnings` | all; consensus for owner and NDA | reports with the reaction (timed by the release since 2026-12-04; ² marks an untimed two-session window), the drift after, EPS against consensus, for owner and NDA the move the options priced on the eve (at-the-money straddle to the first expiry after the reaction; since 2026-11-11), reports coming up with their priced move; seasons by sector (every S&P 500 and Russell 1000 release since December 2021 by the quarter it reports on: median reaction, usual move against the sector's own, move to the next report beyond the market) |
 | Guidance | `/desk/research/guidance` | owner and NDA | changes of guidance (raised, cut, first figures) with the release's words, S&P 500 and the other Russell 1000 companies as a filter: revenue and EPS by default, and margins, operating income and expenses, net income, EBITDA, the tax rate, cash flows, capital spending and revenue growth (a margin's, rate's or growth's change in points); a change of more than 25% (5 points) counts when the release names its earlier figures itself and is marked "check" when it does not; per-share figures from before a split are shown on the shares after it; each company's record of reported revenue and EPS against its guided midpoint, for all periods or quarters and fiscal years apart; guidance g3 as of its last nightly build |
-| Volatility | `/desk/research/volatility` | owner and NDA | every S&P 500 company's 30-day implied volatility from the evening chain against 21-session realized, its rank in the year, the term and the skew, by sector; position sizing |
-| Macro | `/desk/research/macro` | all | the macro readings as on Today; the measured share reaction of every S&P 500 and Russell 1000 company the Russell panel prices (1,181) to the 10-year yield, oil, the dollar and the high-yield spread: the slope of its daily return on the day's change of the series beyond the market's own move, over the last three years, stated for a round move (+50 bp, +10%, +2.5%, +50 bp), with the count beyond two errors against chance and the reading of the three years before; a description of the past, not a forecast (weekly, job `macro-reactions-weekly` after the Russell panel); exposure evidence (rates, debt that reprices, the dollar) and scenarios for the 50 research companies, where every figure is an upper bound |
+| Volatility | `/desk/research/volatility` | owner and NDA | every S&P 500 company's 30-day implied volatility from the evening chain against 21-session realized, its rank in the year, the term and the skew, by sector; position sizing. The skew is shown only where the closing quotes pin the volatility of each contract within two points (half the spread over the vega; since 2026-12-06): 68 of 498 companies on 2026-12-04 |
+| Macro | `/desk/research/macro` | all | the macro readings as on Today; the measured share reaction of every S&P 500 and Russell 1000 company the Russell panel prices (1,181) to the 10-year yield, oil, the dollar and the high-yield spread: the slope of its daily return on the day's change of the series beyond the market's own move, over the last three years, stated for a round move (+50 bp, +10%, +2.5%, +50 bp), with the count beyond two errors against chance and the reading of the three years before; a description of the past, not a forecast (weekly, job `macro-reactions-weekly` after the Russell panel); exposure evidence (rates, debt that reprices, the dollar) and scenarios for the 50 research companies, where every filing figure is an upper bound and the share reaction beside it is the same measured reaction scaled to the chosen move |
 | Ownership | `/desk/research/ownership` | all | insider trades from the insider standard, institutional holdings by sector; short interest of every S&P 500 and Russell 1000 company from FINRA's last 24 settlements (share of shares split-corrected, days to cover, change over two weeks and three months, the year as a sparkline) and the median company's share against the most shorted tenth's, settlement by settlement; institutional accumulation: every covered company ranked by the change in the funds' shares over a quarter or four (index-like books apart from the active funds, buyers and sellers, positions opened and closed, the return since the filings), from the fund books behind Flows |
 | Library | `/desk/research/library` | all | the volatility handbook and the factor definitions; beside each definition, for the owner and NDA reviewers, what the research record measured (the lab's two factor tests: monthly rank correlation with the next month's return across S&P 500 members as they were, and with each member ranked inside its sector, all 22 entries; of 73 measures two reach a t of 2 across members and none inside sectors; `scripts/build-factor-evidence.mts` writes `src/desk/factor-evidence.ts`) |
 | Release reading | `/desk/research/release-reading` | owner | every earnings release's figures against the 10-Q/10-K (and the merged figures f1), guidance g3 by the reader that found each row, the reading's cost, one line per company; every company page ends with the same view release by release |
+| Forward record | `/desk/research/forward-record` | owner | the Company Outlook's forecast scored forward (section 6.4): each evening's forecast of every S&P 500 company resolved as its report lands, by a rule written before any forecast was scored; the record in three units of a company's report (its first forecast, a forecast a week as the headline, the eve's) with the miss against a coin and the company's own base rate and against shuffles of the forecasts among companies, an account that follows the forecast against holding, the forecasts by size, the reports due and landed, what is kept out and why, and the four reading dates of 2027 |
 | Flows | `/desk/flows` | all | the money map (13F holdings by company and sector, quarter by quarter from Q3 2020; the S&P 500 and the other Russell 1000 members the funds hold; rebuilt nightly after new reports), the 3D hall of fund flows, people (leaders of the largest filers), how it trades (dollar volume against the usual day), net buying estimated from intraday bars, politicians (House and Senate reports), insiders, activists (Schedule 13D) |
 | Engine | `/desk/engine` | owner | version 1 of the engine traced step by step: build, validate, restart; sealed outcomes are withheld |
 | Watchlist | `/desk/watchlist` | all | one list per user: S&P 500, Russell 1000 and research companies; Alerts for the followed companies: reports of the next 14 days and the last 7, the last session's moves of three times the usual daily move or more (three months of closes) and 52-week extremes, insider purchases outside trading plans filed in the last 30 days, guidance changes outside a report (owner and NDA reviewers); Today's watchlist card counts them |
@@ -199,7 +200,7 @@ page looks stale, check the file's own date first (section 5.5).
 | Schwab Market Data | quotes of all series every 5 minutes in the session; daily bars; option chains (S&P 500 and funds, research 50); 1- and 5-minute history saved weekly | weekdays | `D:\research\alpha-engine\schwab*` |
 | Tiingo (owner's old dump) | as-traded daily prices, splits and dividends 2000-01 to 2024-04 | historical | `D:\research\alpha-engine\prices\tiingo-2021\` |
 | Stooq | adjusted daily history (total-return reference) | historical | `D:\stooq data 111126\` |
-| Yahoo | corporate actions, the split calendar, sector profiles, analysts' consensus (EPS and revenue, 90-day trend) and announced report dates | nightly or weekly | D: |
+| Yahoo | corporate actions, the split calendar, sector profiles, analysts' consensus (EPS and revenue for the quarter, the next quarter and two fiscal years, with the EPS estimate as it stood 7, 30, 60 and 90 days earlier and the counts of analysts raising and cutting it) and announced report dates | nightly or weekly | D: |
 | Alpha Vantage | final EPS consensus per quarter back to 1996 (research only) | daily | D: |
 | FINRA | short interest (twice a month) and daily short-sale volume | daily | D: and `worker/.runs/` |
 | FRED and ALFRED | macro series with vintages (22 core and 35 sector-template series); DTB3 bills | daily | `D:\research\alpha-engine\macro\` |
@@ -229,7 +230,7 @@ last runs early; only the owner can sign in again.
 | 13F holdings | k16.5 tables; k16.14 (history from mid-2013, 416 filers holding about 86% of all 13F value, fund families counted once, the S&P 500 and the other Russell 1000 companies, another listed class of a company counted share for share with its main one, older CUSIPs before a reverse split or a name change, the balance sheet's count of the listed classes where a company has an unlisted class, the weighted-average basic shares where a company files no usable total count or one of one class, to September 2026) as files, read by the company page | D:, `std_13f_*` | by hand |
 | Fund books (Flows) | the quarter-end books of the 358 tracked funds from their filed 13F tables, and the flows between quarters | `...\fund-books\`, `worker\.runs\desk-flows\` | nightly 21:30: new reports, books, flows |
 | Release calendar | p1: earnings releases with exact acceptance times, to 2026-11-12; pinned, never rerun | `D:\research\alpha-engine\engine\events\` | after it, the nightly SEC cache and the calendar addendum |
-| Russell 1000 price panel | current `20261129T162438Z`, 1990 to 2026-11-27, total-return closes | `...\engine\r1000-panel\current.json` | weekly, Sunday 06:30 |
+| Russell 1000 price panel | the pointer's panel (on 2026-12-06: `20261207T015204Z`, 9,299 sessions from 1990-01-02 to 2026-12-04, 1,234 companies priced), total-return closes | `...\engine\r1000-panel\current.json` | weekly, Sunday 06:30 |
 | S&P 500 membership as it was | from N-PORT holdings of the Vanguard 500 fund, 2019-09 to 2026-06; the fable1 test bed extends it to 2005 with former members | `...\engine\fable1\data\` | by hand |
 | Options | o1.20261114 (final): per company and session the 30-, 60- and 91-day at-the-money implied volatility, 25-delta skew, term slope and 21-session realized volatility, 2019-02 to 2026-11-13 (DoltHub, then Schwab) | `alpha_research.std_option_daily` | by hand; the desk carries it forward each evening from the Schwab chains (`option-history`, the same reading) |
 | Consensus pairing | rule `consensus_pair`: the consensus is taken from a source whose own reported figure equals the release's (Yahoo first) | lab | nightly Yahoo look-up kept on D: |
@@ -318,7 +319,7 @@ Known limits worth remembering:
 | 16:15 | prediction markets |
 | 16:35 | Schwab Russell prices |
 | 16:45 | Schwab research-50 fetch (chains) → snapshot → Feature Lab; then daily bars (after both fetches) → desk snapshot → earnings moves, earnings history and option history, "how it trades", UI rebuild |
-| 18:30 | S&P 500 outlook files |
+| 18:30 | S&P 500 outlook files → the day's forward record → its score (Forward record page) |
 | 21:30 | new 13F reports of the tracked funds → fund books → fund flows (Flows pages) |
 | all day | news wires every 5 minutes, the model reads every 10, company feeds six times a day, ETF share counts and Stocktwits hourly |
 
@@ -438,8 +439,46 @@ v1 stays fully alive (owner); v1.1 and v2 are built beside it, not instead of it
   vote only from the first report after they were written.
 - **Report ahead** (rule r2) and **expected fundamentals** (rule x1) are shown as bells and grids of stated
   assumptions; they do not vote.
-- The records are in-sample: the theses were written before their tests but on the company's whole history. The
-  forward record starts with the next report.
+- The records on the page are in-sample: the theses were written before their tests but on the company's whole
+  history.
+- **The report calendar** the Outlook reads is the pinned one with its nightly addendum (since 2026-12-06; before
+  that a report whose 10-Q or 10-K was filed after the pin's last day, 2026-11-05 or 11-10, was unknown to it, and 55
+  of 498 files stood a report behind). A report that is published while its 10-Q or 10-K is not filed yet keeps its
+  row with the revenue the release printed; the theses that read the statements wait for the filing, and the page
+  says so.
+  - The calendar dates a report by the quarter's first 8-K with item 2.02. Where a company publishes a notice weeks
+    before its report (Tesla's deliveries, AbbVie's and Regeneron's research charges, the oil companies' price
+    notes), the Outlook's last report, its reaction and its surprise stand on the notice's day: 223 of 7,386 S&P 500
+    quarters since 2023 (94 companies), and the last report of twelve companies on 2026-12-07. Not corrected yet;
+    a rule for the report's own day is the next step.
+- **Option readings** come from the option history to 2026-10-28 and after it from Schwab's archived evening chains:
+  the research 50's from 2026-10-31, the rest of the S&P 500's from 2026-11-11 (read since 2026-12-06; until then
+  the 448 companies outside the research 50 had no option reading after October). A chain is read by rule c4:
+  - a contract nobody bids for is not a quote;
+  - the skew is the put nearest a delta of -0.25 less the call nearest +0.25 of the same expiry, each within ten
+    delta points of its quarter and each with a quote that pins its volatility within two points (half the spread
+    over the vega). Where the closing quotes are too wide there is no skew: on 2026-12-04, 147 of 466 S&P 500
+    companies had one;
+  - the at-the-money volatility (the bell's width) comes from strikes within 5% of the price;
+  - the option history itself (to October 2026) took the skew's two contracts anywhere in a bucket of expiries, with
+    no condition on their quotes, and was not rebuilt.
+- **The forward record** (page Research > Forward record). Each evening's forecast is kept as made since 2026-12-02
+  (`D:\research\alpha-engine\outlook\forward\<day>.jsonl`, never rewritten) and scored by rule f1, written on
+  2026-12-06 before any forecast was scored (lab `docs/forward-score-f1-2026-12-06.md`):
+  - a forecast is resolved at the close of the report's reaction session, on the forecast's own definition (the
+    close higher than the close of the forecast's day);
+  - kept out and counted: forecasts built a report behind, reports that landed by 2026-12-04 (on the desk when the
+    rule was written) and weekend repeats;
+  - the headline unit is a forecast a week, each company's report counting once; beside it the first forecast and
+    the eve's;
+  - the miss is set against a coin (0.25), the company's own base rate and 2,000 shuffles of the forecasts among
+    companies; an account follows the forecast from 2026-12-07 (stock above one half, Treasury bills below, 2 basis
+    points a side) against holding the same companies;
+  - the figures fill in every evening and are read as a verdict only on 2027-03-01, 06-01, 09-01 and 12-01: under
+    200 reports "too few to read"; "ahead forward" needs a miss below the base's and a coin's, at most 5% of the
+    shuffles as good, and the account above holding. Each reading is frozen and logged as one try.
+  - First score, 2026-12-06: 2,335 forecasts of 467 companies over five days; 937 repeats, 150 a report behind, 9
+    before the rule; 1,239 on record, none resolved yet.
 
 ### 6.5 Where the research code lives (lab)
 
@@ -486,11 +525,23 @@ Test beds: fable1 (`D:\research\alpha-engine\engine\fable1\data`: prices, member
   estimates archive.
 - **Waiting for the owner:** the Zacks history files (owner: "no yet"); paper trading (deferred until an edge is
   proven).
-- **Not built:** Russell standard prices (K39), 13F k16.7 (K40), the a8 incremental job (K43). Option features are
-  built for the research 50 only, though chains for the S&P 500 are captured daily since 2026-11-11.
+- **Not built:** as-traded standard prices for the Russell companies outside the S&P 500 (K39; their prices come
+  from the weekly corrected panel and Schwab's daily bars); a nightly job for the table reader a8 (K43; run by hand,
+  and the release reading f1 fills the quarters it has not read).
 - **Data gaps:** news, Stocktwits, analysts' items and the buy/sell split of trading have no history before
-  November 2026 (trading: March 2026); Yahoo keeps four quarters of consensus, saved nightly since 2026-12-02.
-- **Pruning:** the Kimi mailbox and bridge are idle since Kimi ended on 2026-11-30; their pruning is due.
+  November 2026 (trading: March 2026). Analysts' estimates: Yahoo keeps four quarters of consensus and each night's
+  answer is saved whole (S&P 500 since 2026-12-02, the Russell 1000 since 2026-12-05; 1,184 of 1,198 companies carry
+  an EPS consensus). Each saved answer holds the EPS estimate as it stood 7, 30, 60 and 90 days earlier and the counts
+  of analysts raising and cutting it, so a test of revisions needs no other source; it needs a season of reports after the
+  archive's start, the first being January and February 2027. Its set-up is to be written then, before its run.
+- **Outlook inputs:** the Outlook's guidance still reads the g1.2 standard and the g2 candidate, not g3. Its option
+  readings before November 2026 come from the option history's bucket features: the skew there was taken from any
+  expiry of a bucket with no condition on the quotes, and the move the options priced for a report ends with that
+  history (October 2026). The next step is to read the option standard o1 (one series per expiry from 2019 to today,
+  the desk's own) in their place; it changes the measure of the option theses, so it is written down first.
+- **Pruned on 2026-12-06:** the Kimi bridge (its MCP server, command protocol, live executor and paused job; AGENTS.md
+  section 8). The file mailbox `worker\.runs\bridge\` stays on disk as a record. Every server procedure is called by a
+  page (checked the same day; `ping` is kept for health checks).
 
 ---
 

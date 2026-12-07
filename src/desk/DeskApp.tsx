@@ -16,6 +16,7 @@ const Signals = lazy(() => import("./pages/research/Signals"));
 const Earnings = lazy(() => import("./pages/research/Earnings"));
 const Guidance = lazy(() => import("./pages/research/Guidance"));
 const ReleaseReading = lazy(() => import("./pages/research/Candidates"));
+const ForwardRecord = lazy(() => import("./pages/research/ForwardRecord"));
 const Volatility = lazy(() => import("./pages/research/Volatility"));
 const Macro = lazy(() => import("./pages/research/Macro"));
 const Ownership = lazy(() => import("./pages/research/Ownership"));
@@ -53,6 +54,7 @@ export default function DeskApp() {
           <Route path="research/earnings" element={<Earnings />} />
           <Route path="research/guidance" element={<Guidance />} />
           <Route path="research/release-reading" element={<ReleaseReading />} />
+          <Route path="research/forward-record" element={<ForwardRecord />} />
           <Route path="research/candidates" element={<Navigate to="/desk/research/release-reading" replace />} />
           <Route path="research/volatility" element={<Volatility />} />
           <Route path="research/macro" element={<Macro />} />

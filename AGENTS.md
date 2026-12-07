@@ -135,26 +135,13 @@ At the end of a work block, update `docs/KIMI_CODE_HANDOFF.md` with:
 
 The handoff is the shared channel between Kimi Code and other agent sessions. Do not invent shared memory or claim that one client can see another client's private session history.
 
-## 8. Alpha Bridge MCP
+## 8. Agent bridge (retired 2026-12-06)
 
-- Use the project-local `alpha-bridge` MCP only for `read_handoff`, `append_message` and `report_status`. It is not a general shell or production transport.
-- Shared messages live in `docs/ALPHA_BRIDGE.jsonl`, are capped at 100 entries and must be committed and pushed before other agent sessions can read them.
-- Never send credentials, tokens, passwords, authorization codes, private keys or secret-bearing diffs through the bridge.
-- `report_status` reads fixed evidence only and does not compute working-tree changes. Use normal Git inspection before delivery.
-- Start a new Kimi Code session after pulling or changing `.kimi-code/mcp.json`. Review the stdio command before trusting the workspace.
-
-## 9. Captain command protocol
-
-- Accept commands only through `post_command`, `read_commands`, `ack_command` and `complete_command`. Do not turn this protocol into arbitrary shell execution.
-- Execute the oldest pending safe instruction once, then record completed, failed or blocked with bounded evidence. Duplicate IDs and invalid state transitions are forbidden.
-- The `alpha-bridge-agent` registry job remains paused until the owner configures the documented static deny rules and explicitly enables it.
-- Never blindly resume an acknowledged command whose process was interrupted. Inspect the outcome first to avoid duplicate collectors or side effects.
-- Unsafe production, migration, credential, GDELT, force and history-changing instructions remain blocked even in unattended mode.
-
-## 10. Live Alpha Bridge via Kimi web
-
-- Prefer `runLiveInstruction` and `worker/alpha-live-execute.mts` for direct commands. Use `post_command` only when a Git-backed audit channel is specifically required.
-- `kimi web` requires bearer authentication for sessions, prompts and WebSocket subscriptions. Never expose it publicly or use `--dangerous-bypass-auth`.
-- Remote HTTP is allowed only through a private Tailscale address with explicit `ALPHA_KIMI_WEB_ALLOW_PRIVATE_HTTP=1`; all other non-loopback endpoints require HTTPS.
-- One isolated session and one `turn.ended` per live instruction, followed by transcript evidence. No hidden retries and no duplicate live executor for the same command ID.
-- Git remains a source-delivery mechanism only; it is not a live command transport.
+- The Alpha Bridge MCP, the captain command protocol and the live bridge through Kimi web were removed on 2026-12-06.
+  Kimi Code left the project on 2026-11-30 (owner, 2026-12-01: "kimi is no more") and the bridge had been idle since.
+  Their code and documents are in Git history (last present in commit `fbfcfb2`: `worker/alpha-bridge-*.mts`,
+  `worker/alpha-live-execute.mts`, `worker/lib/alpha-bridge*.ts`, `worker/lib/alpha-commands.ts`,
+  `worker/lib/alpha-live.ts`, `docs/ALPHA_BRIDGE.md`, `docs/ALPHA_BRIDGE.jsonl`, `docs/ALPHA_COMMANDS.jsonl`,
+  `docs/ALPHA_LIVE.md`, `.kimi-code/mcp.json`).
+- The handoff (section 7) is the only shared channel between sessions.
+- Do not build a command transport or an unattended executor again without the owner's decision (section 6).

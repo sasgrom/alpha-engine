@@ -974,3 +974,217 @@ when out, 2 basis points per side):
 - **AMD's result reads as AMD's.** Its theses and rule were written with its history in view; on two companies whose
   theses were written before their first build, the forecast followed earns less than holding. The forward record
   decides AMD; the template, as it stands, is not a money rule.
+
+## 20. The report calendar's addendum, a report not yet filed, and the forward record (2026-12-06)
+
+**What was wrong.** The build read the pinned release calendar only (`engine/events/quarters-*.jsonl`). The pin
+holds a quarter once its 10-Q or 10-K was filed by the pin's last day: 2026-11-05 for the research 50, 2026-11-10 for
+the rest of the S&P 500. A report whose filing came later was unknown to the outlook. On 2026-12-06, 55 of the 498
+files stood a report behind (reports first published between 2026-10-02 and 2026-12-03, NVIDIA's of 2026-11-17 among
+them): their forecast still spoke of a report that had landed, and the theses that read other companies' reports
+(AMD's customers) did not see those reports.
+
+**The correction (lab 1153d3b).**
+- `outlook_lib.calendar` reads the pinned calendar and its nightly addendum
+  (`engine/events/addendum/quarters-new.jsonl`, rebuilt at 05:15 inside the guidance refresh). A pinned quarter is
+  never replaced; an addendum row within ten days of a held quarter is skipped; a missing addendum stops the build
+  (the D: protocol), it is not read as empty.
+- The figures a release printed come from the published figures build
+  (`engine/release-read/figures-merged/current.json`).
+- **A report published and not yet filed** (no 10-Q or 10-K in the standard fundamentals) keeps its row, marked
+  `unfiled`, with the revenue its release printed (`revenueFrom: "release"`) and no statement figures. The page moves
+  to the next quarter at once; the theses that read the statements have no reading until the filing, and the page
+  says so under "Last report".
+- A report published before the open reaches the calendar the next morning, so the evening file of its reaction day
+  still stands on the report before.
+
+**Checked before the rebuild** on 14 companies built into a trial folder
+(`D:/research/alpha-engine/outlook/trial-20261206/`):
+- Chevron, JPMorgan and Microsoft came out equal to the digit (forecast and record).
+- AMD's forecast moved from 0.5154 to 0.5242: the two customer theses now read NVIDIA's report of 2026-11-17, and
+  one news thesis read later news. Nothing else changed.
+- The nine companies that stood a report behind now show the next quarter, its guidance and its consensus: NVIDIA
+  0.5843 to 0.3504 (not filed yet: revenue $115.844bn as the release printed it; 17 voters instead of 21), Applied
+  Materials 0.2119 to 0.2754, Keysight 0.3597 to 0.3509, Ross Stores 0.4193 to 0.339, Hormel 0.554 to 0.4039,
+  Salesforce 0.4111 to 0.4521, Analog Devices 0.6125 to 0.5482, Air Products 0.5356 to 0.5655, Freeport-McMoRan
+  0.2862 to 0.4937.
+- All 14 files pass the desk's checks. The whole universe was rebuilt the same night, together with the option
+  readings of section 21; its result is given there.
+
+**The forward record.** Since 2026-12-02 the evening build writes one line per company to
+`D:/research/alpha-engine/outlook/forward/<day>.jsonl`: the forecast as made, never rewritten. From 2026-12-07 a line
+also carries the report it stood on (`lastReport`), the open quarter's end, the company's base rate (`base`: the
+share of its training cases that rose) and the lab commit that built it (`code`).
+
+**Scoring rule f1** (lab `docs/forward-score-f1-2026-12-06.md`, committed before any line was scored;
+`src/outlook/forward_score.py`):
+- A line is resolved at the close of the reaction session of the first report published after the close of the
+  line's price session: rose when that close is above the price session's, as in the forecast's own test.
+- Kept out and counted in their own rows: lines built a report behind; reports whose reaction session was 2026-12-04
+  or earlier (on the desk when the rule was written); repeats of a price session (weekend builds).
+- Units of a company's report: its first line, a line a week (the headline; each report counts once) and the line
+  of the eve.
+- Measures: the share that rose, the share that went the forecast's way, the mean squared miss beside a coin's
+  (0.25) and the base's, the leans of ten points or more, the two bands, the forecasts by size.
+- Controls: each price session's forecasts shuffled among that session's companies 2,000 times (does the forecast
+  tell companies apart); the mean forecast beside the share that rose by month, with no verdict.
+- The followed account, from lines built on 2026-12-07 or later: a sleeve per company, in the stock when the
+  forecast is above one half and in 3-month Treasury bills when below, 2 basis points a side, against holding the
+  same companies from the same closes; 500 shuffles.
+- **Read as a verdict only on 2027-03-01, 2027-06-01, 2027-09-01 and 2027-12-01.** Under 200 reports: too few to
+  read. "Ahead forward" needs all three: a miss below the base's and below a coin's, at most 5% of the shuffles as
+  good, and the followed account above holding. Anything else: no edge shown forward. Each reading is frozen
+  (`forward/score/f1/readings/<date>.json`) and logged as one try (family `forward-f1`).
+
+**First score, 2026-12-06** (after the rule's commit): 2,335 lines over five days, 467 companies; 937 repeats, 150 a
+report behind, 9 before the rule (7 reports: 5 went the forecast's way; miss 0.2362 against the base's 0.2219);
+1,239 on record, all open; no report has landed. The first are due on 2026-12-08 (AutoZone), 12-09 (Casey's,
+Lululemon, Synopsys), 12-10 (Adobe, Broadcom, Ciena) and 12-11 (Costco).
+
+**Where it runs.** The evening job `desk-outlook-universe` (18:30): the universe build with `--record`, the copy of
+the outlook files, then `python -I src/outlook/forward_score.py` in the lab
+(`D:/research/alpha-engine/outlook/forward/score/f1/current.json`) and `scripts/build-desk-outlook-forward.mts`,
+which checks the score (the counts add up, each unit counts a report once, shares are shares) and writes
+`worker/.runs/desk-outlook/forward-score.json` for `desk.outlookForward` and the page Research > Forward record
+(owner). A score that fails leaves the outlook files copied and the desk's earlier score in place, and ends the job
+in error.
+
+## 21. Option readings from both chain archives, read by rule c4 (2026-12-06)
+
+**What was wrong.** The outlook read the option history (to 2026-10-28) and the research 50's archived Schwab chains
+(from 2026-10-31). The chains of the rest of the S&P 500, archived every evening since 2026-11-11
+(`D:/research/alpha-engine/schwab-sp500/chains/`), were not read: for the 448 outlook companies outside the research
+50 the skew thesis had no reading for the open quarter and the bell's width fell back on the stock's own volatility.
+Checking the readings showed three defects in how a chain was read, for the research 50 as well:
+- a contract nobody bids for was read as a quote;
+- the skew's put and call were taken from different expiries;
+- a closing quote too wide to hold a volatility was read as one.
+
+**The correction (lab `8aa351a`, `6649999`, `2d6ac01`).** `outlook_lib.option_features` lays both archives over
+the history (a session the history holds is not replaced; where both archives hold a session the research lane's
+capture stands). A chain is read once: the reading is kept per company in
+`D:/research/alpha-engine/outlook/cache/chain-buckets/` by the file's size and time and by the rule's name.
+
+**Rule c4, how a chain is read.** A contract counts when it is a standard one, has a bid above zero with an ask not
+below it, and an implied volatility above zero. Schwab fills the volatility and the delta of a contract nobody bids
+for with figures that are not quotes.
+- **Skew** per bucket of days to expiry: the put nearest a delta of -0.25 less the call nearest +0.25, each within ten
+  delta points of its quarter.
+  - Both come from one expiry: the nearest expiry of the bucket that offers the two.
+  - A contract is read only when its quote pins its volatility within two points: half the spread over the
+    contract's vega. A closing quote of 1.70 / 3.30 on a vega of 0.21 leaves the volatility open by almost four
+    points either way, more than the skew it is to measure.
+  - Where no expiry of the bucket offers the two, there is no reading.
+- **At the money** (the bell's width): the call and the put nearest the price among strikes within 5% of it and
+  quotes no wider than their own middle (the desk's rule for these chains).
+- A contract that expired before the session forms no bucket.
+
+**Measured before each step** on 858 chains of 33 S&P 500 companies (2026-11-11 to 2026-12-06) and all 1,595 chains
+of the research 50:
+- **A contract nobody bids for.** Read as before, 26 of 829 S&P 500 skews one to three months out lay beyond 30 points
+  (General Mills -0.98 where the rule reads -0.04) and 42 of 732 at 8 to 30 days (General Mills -1.97 where the rule
+  reads -0.02). Without such contracts: 1 of 785 and 7 of 643.
+- **One expiry.** Taken anywhere in the bucket, the put and the call came from two expiries in 670 of the research
+  50's 1,047 sessions with a reading one to three months out and in 735 of 1,033 at 8 to 30 days (S&P 500 sample: 189
+  of 513 and 146 of 427). The reading then lay more than a point of volatility from one expiry's own in 525 and 637
+  sessions (186 and 149). Microsoft on 2026-12-04 read -0.5 points where each of its expiries reads +2 to +3.
+- **A quote that pins its volatility.** Outside the most liquid names the closing quotes at a quarter delta are wide:
+  Ross Stores on 2026-12-04 read between -5.3 and +6.6 points across its eight expiries from 12 to 103 days out.
+  The measure is how far the reading moves from one evening to the next, one to three months out:
+
+  | Rule | S&P 500 sample: readings | median / 9 in 10 within | Research 50: readings | median / 9 in 10 within |
+  |---|---|---|---|---|
+  | Any expiry, a bid (c2) | 513 | 2.1 / 8.4 points | 1,047 | 1.6 / 6.0 points |
+  | One expiry (c3) | 513 | 1.9 / 7.7 | 1,047 | 1.3 / 4.6 |
+  | One expiry, pinned within 2 points (c4) | 156 | 1.0 / 2.9 | 934 | 1.1 / 3.2 |
+  | Pinned within 1.5 points | 86 | 1.1 / 3.3 | 823 | 1.0 / 3.0 |
+  | Pinned within 1 point | 33 | 1.6 / 5.3 | 662 | 1.0 / 2.9 |
+
+  - The bar was set before the figures: the loosest condition at which the sampled S&P 500 companies' reading moves
+    no more than the research 50's does under one expiry (1.3 points), with a reading at a third of the companies or
+    more. Two points meets it: 23 of the 33 sampled companies keep a reading on some evenings, and none of the 11
+    with six readings or more moves by more than three points at the median (7 of 31 did).
+  - On one evening (2026-12-04, all 466 chains) 147 companies have a skew one to three months out where 435 had one
+    without the condition; at 8 to 30 days 73 where 386 had. The rest have no reading: their quotes do not hold one.
+- **Not taken:** the condition that a quote be no wider than its own middle, for the skew. It left 9 of 31 sampled
+  companies with a median change above three points where 10 of 32 stood.
+
+**Checked on 12 companies** built into trial folders, each against the same company built without the change:
+- **The research 50** (their chains were read before, by the earlier reading):
+  - Forecast unchanged at AMD, Chevron and NVIDIA. The skew reads 6.5 points where it read 5.0 (AMD), -0.5 where
+    +1.5 (Chevron), +2.5 where -0.1 (NVIDIA).
+  - Microsoft's skew reads +3.0 points where it read -0.5, JPMorgan's 3.7 where 4.7. Both now stand in the middle
+    of the company's own range and cast no vote: Microsoft 0.6003 to 0.6103, JPMorgan 0.3917 to 0.3991.
+- **Outside the research 50** the bell's width now comes from the options (volatility a year; by the stock's own
+  before): Keysight 0.59 to 0.45, Analog Devices 0.68 to 0.47, Hormel 0.37 to 0.25, Ross Stores 0.31 to 0.29, Air
+  Products 0.21 to 0.22, Prudential 0.24 to 0.26, General Mills 0.36 to 0.44 (its report is two weeks out).
+  - A skew reading for the open quarter, and so one more vote: Keysight 0.3509 to 0.3035, Analog Devices 0.5482 to
+    0.5162, Ross Stores 0.339 to 0.3523, Air Products 0.5655 to 0.5662.
+  - Hormel has no skew its quotes can hold: no vote, the forecast stays at 0.4039.
+  - General Mills and Prudential already had a reading from October's history; their forecast is unchanged.
+- The in-sample records change only in the weeks since November that now have an option reading (at Keysight two
+  more weeks take the bell's width from the options: 125 to 127).
+
+**The universe rebuilt** (2026-12-07 06:45Z to 08:07Z, lab `2d6ac01`, eight at a time, no forward line written).
+- **Built:** 496 of the 498 template companies. Okta and Everpure (P) have no company file in the standard
+  fundamentals and were on the evening's to-do list too; Vylor (VYLR), the third on it, now has its first file.
+  AMD, Chevron and JPMorgan were built with the same code and no daily copy (their copies of the day for version
+  two stay as written that morning). 499 files, all readable, all from this run.
+- **Served:** 498. AES is refused by the desk's check (today's bands collapse) and keeps the evening's copy. AES and
+  Bio-Techne have no price after 2026-12-01 and closed within cents of one price for weeks before; PTC still does.
+  Their options price a volatility of 0.03%, 5.5% and 6.0% a year. That is how a stock under a cash offer trades
+  (not checked against the news). The readings are what the chains say; nothing was changed for them.
+- **The calendar:** 55 files take their last report from the addendum; 11 of those reports are published and not
+  yet filed.
+- **The bell's width** comes from the options at 466 of the 467 files with a forecast (32 files have none).
+- **The skew thesis (M15):** 201 companies have a reading from a chain of 2026-11-28 or later, 92 from a chain of
+  2026-11-11 to 11-27 (no quotes that hold a skew since), 81 still stand on the option history's last reading of
+  October, 125 have none.
+- **Against the evening's forward line of 2026-12-06** (467 companies, the same price session, built before either
+  correction): 240 forecasts are equal to the digit and 60 moved by more than 0.05.
+  - The 53 companies with a report from the addendum: none equal, the median move 0.093, 37 above 0.05. The largest:
+    Tyson 0.339 to 0.6975, Moderna 0.3974 to 0.6764, NVIDIA 0.5843 to 0.3504.
+  - The other 414: 240 equal, 23 above 0.05. The largest: PPG 0.4598 to 0.2899, Netflix 0.4972 to 0.3469, Oracle
+    0.4167 to 0.552.
+- **The three largest outside the addendum,** each built at the three lab commits (before, calendar only, both;
+  `D:/research/alpha-engine/outlook/trial-20261206-explain/`). The files built before reproduce the evening's line
+  to the digit, so nothing else moved between the two builds.
+  - PPG: the whole change is the skew thesis. It stood on the history's last reading (6.7 points) and now reads 0.1
+    points on 2026-12-04; its push on the forecast went from +0.41 to -0.33.
+  - Netflix (research 50): the skew read 7.3 points with a put and a call from two expiries and reads 0.8 by rule
+    c4 on the same evening; the push went from +0.27 to -0.36.
+  - Oracle: 0.4167 to 0.472 by the calendar (a peers thesis reads a later report and casts no vote), to 0.552 by
+    the options: the skew reads +5.2 points on 2026-12-04 where the thesis stood on -7.3 of October's history.
+- **Where today's skews stand.** Of the 190 chain readings with a place among the company's own earlier quarters,
+  156 lie below the 40th percentile and 86 below the 10th (median 0.13); the thesis votes for a better reaction at
+  151 companies and for a weaker one at 14. Most of it is the market's level, not the rule:
+  - by the option standard o1 (one expiry at a time, 453 companies) the median company's skew was 3.1 points before
+    August 2026 and 1.0 from August to October; the Schwab chains of November and December read 1.4 by the desk's
+    reading without the quote condition;
+  - the quote condition does not move the level: on the 1,309 captures the desk reads both ways the median is 1.9
+    points with it and 1.9 without;
+  - rule c4 reads a little lower than the desk's reading on the same companies (116 with both: 0.8 against 1.2
+    points; the desk's is brought to 30 days, c4 takes the nearest expiry of one to three months).
+
+**Not changed.**
+- The option history itself (2019 to October 2026, `options-iv-features`, built by `worker/lib/option-features.ts`)
+  took the skew's two contracts anywhere in a bucket, with no condition on their quotes, and was not rebuilt. A
+  thesis's place among its own earlier quarters compares a reading by rule c4 with that history; for a thinly traded
+  option name the history is noise (Hormel: over its last 60 readings the median change from one to the next is 34
+  points; Keysight 1.6, General Mills 1.7, Microsoft 0.6).
+- The move the options priced for a past report (`implied_move`) still reads the option history, which ends in
+  October 2026.
+- The desk's own skew (Implied volatility, Volatility) is read per expiry by `worker/lib/option-reading.ts` and was
+  never read across expiries. The option standard o1 it continues holds one per-expiry series from 2019 to today;
+  reading it in the outlook in place of the bucket features is the next step, and a change of the option theses'
+  measure, so it is written down before it is built.
+- **The day a report is dated by** (found while checking the rebuild; the pinned calendar's rule, not corrected
+  here). The calendar dates a quarter by its first 8-K with item 2.02. For some companies that filing is a notice
+  published weeks before the report: Tesla's deliveries, AbbVie's and Regeneron's research charges, the oil
+  companies' price notes. In the S&P 500 sets, 223 of the 7,386 quarters ending 2023 or later have two such filings
+  two weeks or more apart (94 companies; Tesla and AbbVie 15 quarters each, Diamondback 14, Occidental 13,
+  Regeneron 11, Apollo 9), and the calendar takes the first in all 223. On 2026-12-07 twelve files date their last
+  report more than 20 days before the desk's report day (Freeport-McMoRan 2026-10-02 against 10-27; AbbVie,
+  Regeneron, Diamondback, Apollo, APA, Emerson, EOG, Kimberly-Clark, Occidental, Marvell, Veeva). For those
+  quarters the reaction, the surprise and the forward record's day of resolution are taken on the earlier day.
+  A rule for the report's own day is the next step, written down before it is built and before the January reports.

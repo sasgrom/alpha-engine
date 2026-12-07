@@ -11,6 +11,11 @@
  * - a contract's IV counts only with a two-sided quote (bid above zero): the evening chains of thin companies carry
  *   zero bids whose model volatility runs to 100% and more, and such a contract out of delta order once turned a 25-delta
  *   skew into −56 points (FITB, 4 December 2026). The standard's own rows did not apply this (desk reading r3);
+ * - a contract is read for the 25-delta skew only when its quote pins its volatility within two points: half the
+ *   spread over the contract's vega (desk reading r4, 2026-12-06). A closing quote of 1.70 / 3.30 on a vega of 0.21
+ *   leaves the volatility open by almost four points either way, more than the skew it is to measure: under r3 the
+ *   reading of 76 of 459 companies moved by more than three points from one evening to the next at the median
+ *   (Hormel 6.4, reading −11.3). Where the quotes do not hold a skew there is none;
  * - 30, 60 and 91 days interpolated in total variance σ²T between the bracketing expirations, else the nearest within
  *   ten days. (The lab code compares years with 10 there, so o1's DoltHub iv60/iv91 run flat from expirations up to
  *   six weeks out; here the limit is ten days, as the standard's document says. Schwab chains bracket all three.)
@@ -43,7 +48,10 @@ export interface ChainReading {
   putCallOiRatio: number | null;
 }
 
-interface Contract { expiration: string; strike: number; right: "call" | "put"; bid: number | null; ask: number | null; iv: number | null; delta: number | null }
+interface Contract { expiration: string; strike: number; right: "call" | "put"; bid: number | null; ask: number | null; iv: number | null; delta: number | null; vega: number | null }
+
+/** A skew contract's quote pins its volatility within this many points: half the spread over the vega (Schwab's vega is per point). */
+export const SKEW_PINNED = 2;
 
 const DAY = 86_400_000;
 const daysBetween = (from: string, to: string) => (Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / DAY;
@@ -55,6 +63,11 @@ function mid(contract: Contract): number | null {
 /** A contract's implied volatility, when its quote is two-sided: Schwab's evening chains price thin contracts off a zero bid. */
 function sideIv(contract: Contract): number | null {
   return contract.iv !== null && contract.iv > 0 && contract.iv < 5 && contract.bid !== null && contract.bid > 0 && contract.ask !== null && contract.ask >= contract.bid ? contract.iv : null;
+}
+
+/** The quote holds the contract's volatility within SKEW_PINNED points either way. */
+function pinned(contract: Contract): boolean {
+  return contract.bid !== null && contract.ask !== null && contract.vega !== null && contract.vega > 0 && (contract.ask - contract.bid) / 2 / contract.vega <= SKEW_PINNED;
 }
 
 function forward(contracts: Contract[]): { forward: number; straddle: number } | null {
@@ -99,7 +112,7 @@ function interpolate(points: { t: number; value: number | null }[], target: numb
 
 function delta25(contracts: Contract[], right: "call" | "put"): number | null {
   const target = right === "call" ? 0.25 : -0.25;
-  const { lower, upper } = bracket(contracts.filter((contract) => contract.right === right && contract.delta !== null && sideIv(contract) !== null).map((contract) => ({ value: contract, score: contract.delta! })), target);
+  const { lower, upper } = bracket(contracts.filter((contract) => contract.right === right && contract.delta !== null && sideIv(contract) !== null && pinned(contract)).map((contract) => ({ value: contract, score: contract.delta! })), target);
   if (!lower || !upper) return null;
   if (lower.score === upper.score) return sideIv(lower.value);
   const first = sideIv(lower.value), second = sideIv(upper.value);
@@ -136,7 +149,7 @@ export function constantMaturity(readings: ExpirationReading[]): Pick<ChainReadi
  * identity check against the session's close is `samePrice`, kept apart so a cached reading can be checked again.
  */
 export function chainReading(rows: SchwabOptionRow[], capturedAt: string, quoteSession: string): ChainReading | null {
-  const contracts: Contract[] = rows.map((row) => ({ expiration: row.expiration, strike: row.strike, right: row.putCall === "CALL" ? "call" : "put", bid: row.bid, ask: row.ask, iv: row.iv, delta: row.delta }));
+  const contracts: Contract[] = rows.map((row) => ({ expiration: row.expiration, strike: row.strike, right: row.putCall === "CALL" ? "call" : "put", bid: row.bid, ask: row.ask, iv: row.iv, delta: row.delta, vega: row.vega }));
   const tradeDate = capturedAt.slice(0, 10);
   const parity = impliedSpot(contracts.map((contract) => ({
     date: tradeDate, act_symbol: "", expiration: contract.expiration, strike: String(contract.strike), call_put: contract.right,

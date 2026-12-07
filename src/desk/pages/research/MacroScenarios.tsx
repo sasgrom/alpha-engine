@@ -3,20 +3,26 @@
  * company's own filings say it would cost, with the evidence behind every figure. The figures are recomputed here by
  * the same engine that builds the scenario report (api/services/macro-scenarios), so a custom shock and the built
  * report can never disagree. Upper bounds and gross exposures, not forecasts.
+ *
+ * Beside the filing figure stands how the share has moved with the series: the measured reaction of the backdrop view
+ * (desk.macroReactions, lab set-up m1), scaled in a straight line to the chosen move. One measure on both views.
  */
 import { useMemo, useState } from "react";
 import { Download } from "lucide-react";
 import { buildMacroScenarioReport, type CompanyScenarioImpact, type MacroScenarioReport, type ScenarioChannel, type ScenarioStatus } from "../../../../api/services/macro-scenarios";
 import type { CompanyExposureReport } from "../../../../api/services/company-exposure";
 import type { PilotEvidenceReport } from "../../../../api/services/pilot-exposure-evidence";
-import type { AtlasRecord } from "../../../../api/services/scenario-rate-atlas";
 import type { ShockCalibrationReport } from "../../../../api/services/shock-calibration";
 import type { ExposureFiling } from "../../../../worker/lib/exposure-aggregation";
 import type { NormalizedMacroPoint } from "../../../../worker/lib/fred";
+import { macroReactionFor } from "../../../../worker/lib/macro-reactions";
+import type { DeskMacroReactionRow, DeskMacroReactions } from "@contracts/desk-company";
+import { trpc } from "@/providers/trpc";
 import { Card, CompanyLink, Kpi, Segmented, Shimmer } from "../../components";
 import { findCompany, useDeskSnapshot, useReport } from "../../data";
 import { DeskDialog } from "../../DeskDialog";
-import { fmtCap, fmtDate, fmtNum, fmtPct } from "../../format";
+import { fmtCap, fmtDate, fmtNum, fmtPct, tone } from "../../format";
+import { beyondTwo, signedT } from "../../macro-reaction";
 
 const CHANNELS: ScenarioChannel[] = ["rates", "oil", "usd", "credit"];
 const CHANNEL_LABEL: Record<ScenarioChannel, string> = { rates: "Rates", oil: "Oil", usd: "Dollar", credit: "Credit spreads" };
@@ -55,11 +61,14 @@ interface Bundle {
   exposure: CompanyExposureReport;
   calibration: ShockCalibrationReport | null;
   history: ExposureFiling[] | undefined;
-  atlas: { asOf: string; records: AtlasRecord[] } | null;
 }
 
-function Evidence({ impact, channel, shock, onClose }: { impact: CompanyScenarioImpact; channel: ScenarioChannel; shock: number; onClose: () => void }) {
-  const measured = impact.measuredResponse;
+/** A company's measured reactions with the windows they were read over; null where the measurement has no row for it. */
+type Measured = { row: DeskMacroReactionRow; file: DeskMacroReactions } | null;
+
+function Evidence({ impact, channel, shock, measured, measurementBuilt, onClose }: { impact: CompanyScenarioImpact; channel: ScenarioChannel; shock: number; measured: Measured; measurementBuilt: boolean; onClose: () => void }) {
+  const reaction = measured?.row[channel] ?? null;
+  const before = channel !== "credit" ? measured?.row.earlier?.[channel] ?? null : null;
   return (
     <DeskDialog title={`${impact.ticker}: ${CHANNEL_LABEL[channel].toLowerCase()} ${shockText(channel, shock)}`} onClose={onClose} wide>
       <div className="desk-scenario-evidence">
@@ -77,22 +86,22 @@ function Evidence({ impact, channel, shock, onClose }: { impact: CompanyScenario
             </dl>
           </section>
         ))}
-        {measured && (
-          <section>
-            <h3>How the share has reacted to such moves</h3>
-            {measured.status === "available" ? (
-              <>
-                <p className="desk-ink-2" style={{ fontSize: 13, margin: "4px 0 8px" }}>
-                  Median reaction per unit of the move, scaled in a straight line to this move: <strong>{fmtPct((measured.median ?? 0) * shock, 2)}</strong>, over {measured.count} past observations at horizons of {measured.horizons?.join(", ")} sessions
-                  {measured.interval ? `; nine in ten fell between ${fmtPct(measured.interval[0] * shock, 1)} and ${fmtPct(measured.interval[1] * shock, 1)}` : ""}.
-                </p>
-                <p className="desk-muted" style={{ fontSize: 12.5, margin: 0 }}>{measured.disagreement ? `Against the filing figure: ${sentence(measured.disagreement).toLowerCase()}. ` : ""}{measured.note}</p>
-              </>
-            ) : (
-              <p className="desk-muted" style={{ fontSize: 12.5, margin: "4px 0 0" }}>Not measured: {sentence(measured.reason ?? "no reason given").toLowerCase()}.</p>
-            )}
-          </section>
-        )}
+        <section data-scenario-measured>
+          <h3>How the share has moved with the series</h3>
+          {measured && reaction ? (
+            <>
+              <p className="desk-ink-2" style={{ fontSize: 13, margin: "4px 0 8px" }}>
+                Scaled in a straight line to this move: <strong>{fmtPct(macroReactionFor(channel, reaction.b, shock), 2)}</strong> beyond the market's own move, from the share's daily returns over {fmtNum(measured.row.n, 0)} sessions, {fmtDate(measured.file.window.from, "medium")} to {fmtDate(measured.file.window.to, "medium")} (t {signedT(reaction.t)}: {beyondTwo(reaction) ? "beyond two errors" : "inside two errors, so its sign is not told from zero"}).
+                {before && measured.row.earlier ? ` In the three years before: ${fmtPct(macroReactionFor(channel, before.b, shock), 2)} (t ${signedT(before.t)}).` : channel === "credit" ? " The spread's archive does not reach the three years before." : ""}
+              </p>
+              <p className="desk-muted" style={{ fontSize: 12.5, margin: 0 }}>
+                The same measure as the Macro page's reaction table: the slope of the share's daily return on the day's change of the series, with the market and the other three series in the same regression. Daily moves were far smaller than a round shock. It describes the past and forecasts nothing; nothing the company's filings say is in it.
+              </p>
+            </>
+          ) : (
+            <p className="desk-muted" style={{ fontSize: 12.5, margin: "4px 0 0" }}>{measurementBuilt ? "Not measured: the price panel behind the measurement does not hold this company." : "The measured reactions have not been built."}</p>
+          )}
+        </section>
         {(impact.exposureEvidence ?? []).map((filing) => (
           <section key={filing.accessionNo}>
             <h3>{filing.form} filed {fmtDate(filing.filingDate, "medium")}</h3>
@@ -124,21 +133,27 @@ export default function MacroScenarios() {
   const exposure = useReport<CompanyExposureReport>("company-exposures.json");
   const calibrationReport = useReport<ShockCalibrationReport>("shock-calibration.json");
   const history = useReport<{ companies: ExposureFiling[]; latestMeasures?: ExposureFiling[] }>("exposure-latest.json");
-  const atlas = useReport<{ asOf: string; records: AtlasRecord[] }>("macro-transmission-atlas.json");
+  const reactions = trpc.desk.macroReactions.useQuery(undefined, { staleTime: 30 * 60_000, refetchOnWindowFocus: false });
   const [channel, setChannel] = useState<ScenarioChannel>("rates");
   const [custom, setCustom] = useState<Partial<Record<ScenarioChannel, number>>>({});
   const [status, setStatus] = useState<"all" | ScenarioStatus>("all");
   const [open, setOpen] = useState<string | null>(null);
 
-  const loading = [scenarios, pilot, exposure, calibrationReport, history, atlas].some((query) => query.isLoading);
+  const loading = [scenarios, pilot, exposure, calibrationReport, history, reactions, snapshot].some((query) => query.isLoading);
   const failed = [scenarios, pilot, exposure].find((query) => query.error)?.error as Error | undefined;
   const bundle = useMemo<Bundle | null>(() => {
     if (loading || !scenarios.data || !pilot.data || !exposure.data) return null;
     return {
       report: scenarios.data, pilot: pilot.data, exposure: exposure.data, calibration: calibrationReport.data ?? null,
-      history: history.data ? [...history.data.companies, ...(history.data.latestMeasures ?? [])] : undefined, atlas: atlas.data ?? null,
+      history: history.data ? [...history.data.companies, ...(history.data.latestMeasures ?? [])] : undefined,
     };
-  }, [loading, scenarios.data, pilot.data, exposure.data, calibrationReport.data, history.data, atlas.data]);
+  }, [loading, scenarios.data, pilot.data, exposure.data, calibrationReport.data, history.data]);
+  const measurement = reactions.data ?? null;
+  const reactionRows = useMemo(() => new Map((measurement?.companies ?? []).map((row) => [row.cik, row])), [measurement]);
+  const measuredOf = (ticker: string): Measured => {
+    const row = reactionRows.get(findCompany(snapshot.data, ticker)?.cik ?? -1);
+    return row && measurement ? { row, file: measurement } : null;
+  };
   // every channel starts at the shock of the built report; a custom shock replaces it for its channel
   const shocks = useMemo(() => Object.fromEntries(CHANNELS.map((item) => [item, custom[item] ?? bundle?.report.scenarios.find((scenario) => scenario.channel === item)?.shock ?? ROUND[item][1]])) as Record<ScenarioChannel, number>, [custom, bundle]);
   const report = useMemo<MacroScenarioReport | null>(() => {
@@ -147,7 +162,7 @@ export default function MacroScenarios() {
     for (const scenario of bundle.report.scenarios) if (scenario.baseline) macroSeries[scenario.baseline.seriesId] = [{ ...scenario.baseline, availablePrecision: "day" }];
     return buildMacroScenarioReport({
       dataMode: bundle.report.dataMode, asOf: bundle.report.asOf, definitions: CHANNELS.map((item) => ({ channel: item, shock: shocks[item] })), macroSeries,
-      pilot: bundle.pilot.companies, exposures: bundle.exposure.companies, exposureHistory: bundle.history, atlasRecords: bundle.atlas?.records, atlasAsOf: bundle.atlas?.asOf,
+      pilot: bundle.pilot.companies, exposures: bundle.exposure.companies, exposureHistory: bundle.history,
     });
   }, [bundle, shocks]);
 
@@ -171,8 +186,21 @@ export default function MacroScenarios() {
     ] : []),
   ];
   const opened = open ? all.find((impact) => impact.ticker === open) ?? null : null;
+  const measuredRows = all.map((impact) => measuredOf(impact.ticker)?.row[channel] ?? null).filter((reaction) => reaction !== null);
   const download = () => {
-    const url = URL.createObjectURL(new Blob([JSON.stringify(report, null, 2)], { type: "application/json" }));
+    // the export carries the measure the page shows: the filing figures, and each share's measured reaction scaled to the move
+    const exported = {
+      ...report,
+      measuredReactions: measurement ? { setup: measurement.setup, measuredAt: measurement.measuredAt, window: measurement.window, earlier: measurement.earlier } : null,
+      scenarios: report.scenarios.map((item) => ({
+        ...item,
+        impacts: item.impacts.map(({ measuredResponse: _atlas, ...impact }) => {
+          const row = measuredOf(impact.ticker)?.row ?? null;
+          return { ...impact, measuredReaction: row ? { slope: row[item.channel].b, t: row[item.channel].t, sessions: row.n, scaledToMove: macroReactionFor(item.channel, row[item.channel].b, item.shock) } : null };
+        }),
+      })),
+    };
+    const url = URL.createObjectURL(new Blob([JSON.stringify(exported, null, 2)], { type: "application/json" }));
     const anchor = document.createElement("a");
     anchor.href = url;
     anchor.download = `macro-scenario-${channel}-${shockText(channel, shock).replace(/[ %]/g, "").replace("−", "minus").replace("+", "plus")}.json`;
@@ -208,7 +236,7 @@ export default function MacroScenarios() {
         <Kpi label="Computed from current filings" value={`${count("computable")} of ${all.length}`} note={`${CHANNEL_LABEL[channel]} ${shockText(channel, shock)}`} />
         <Kpi label="Old evidence only" value={String(count("historical_only"))} note="the filing behind the figure is older than a year and a half" />
         <Kpi label="No figure" value={String(count("not_computable") + count("not_applicable"))} note={`${count("not_applicable")} where the channel does not apply (interest is the business)`} />
-        <Kpi label="With a past share reaction" value={String(all.filter((impact) => impact.measuredResponse?.status === "available").length)} note="companies with past moves to compare with" />
+        <Kpi label="Measured share reaction" value={`${measuredRows.filter((reaction) => beyondTwo(reaction)).length} of ${measuredRows.length}`} note="beyond two errors, of the companies measured" />
       </div>
 
       <Card className="desk-span-12" flush title="By company" subtitle="What the company's own filings give for this move: an upper bound or a gross exposure, never a profit forecast. Select a row for the evidence."
@@ -225,14 +253,15 @@ export default function MacroScenarios() {
           <div className="desk-table-wrap scroll" style={{ maxHeight: 640 }}>
             <table className="desk-table" style={{ fontSize: 12.5 }} data-scenario-impacts>
               <thead>
-                <tr><th>Company</th><th>Status</th><th>What is measured</th><th className="num">Effect of the move</th><th className="num">Share</th><th>Figures to</th><th className="num" title="The share's median reaction to past moves of this series, per unit of the move, scaled in a straight line to the chosen size">Past share reaction, scaled</th></tr>
+                <tr><th>Company</th><th>Status</th><th>What is measured</th><th className="num">Effect of the move</th><th className="num">Share</th><th>Figures to</th><th className="num" title="How the share moved with this series beyond the market's own move over the last three years (the Macro page's measured reaction), scaled in a straight line to the chosen size; muted inside two errors">Measured share reaction</th></tr>
               </thead>
               <tbody>
                 {rows.map((impact) => {
                   const amount = impact.metrics.find((metric) => metric.unit !== "ratio") ?? null;
                   const share = impact.metrics.find((metric) => metric.unit === "ratio") ?? null;
                   const first = amount ?? share;
-                  const measured = impact.measuredResponse?.status === "available" ? impact.measuredResponse : null;
+                  const reaction = measuredOf(impact.ticker)?.row[channel] ?? null;
+                  const scaled = reaction ? macroReactionFor(channel, reaction.b, shock) : null;
                   const listed = findCompany(snapshot.data, impact.ticker);
                   return (
                     <tr key={impact.ticker} onClick={() => setOpen(impact.ticker)} tabIndex={0} onKeyDown={(event) => { if (event.key === "Enter") setOpen(impact.ticker); }}>
@@ -242,7 +271,9 @@ export default function MacroScenarios() {
                       <td className="num">{amount ? metricValue(amount) : "—"}</td>
                       <td className="num desk-ink-2" title={share && share.name.includes("upper_bound") ? "As a share of operating income" : share ? "As a share of revenue" : undefined}>{share ? metricValue(share) : "—"}</td>
                       <td className="desk-ink-2">{first?.periodEnd ? fmtDate(first.periodEnd, "medium") : "—"}{first?.stale ? " · old" : ""}</td>
-                      <td className="num" title={measured ? `Median of ${measured.count} past observations, per unit of the move, times this move. Past moves were far smaller than a round shock, so this is a straight-line scaling: a description, not a forecast.` : undefined}>{measured ? fmtPct((measured.median ?? 0) * shock, 2) : <span className="desk-muted">—</span>}</td>
+                      <td className="num" title={reaction ? `${beyondTwo(reaction) ? "Beyond" : "Inside"} two errors: t ${signedT(reaction.t)}. Daily moves were far smaller than a round shock, so this is a straight-line scaling: a description, not a forecast.` : undefined}>
+                        {reaction && scaled !== null ? <span className={beyondTwo(reaction) ? `desk-num desk-${tone(scaled)}` : "desk-num desk-muted"}>{fmtPct(scaled, 1)}</span> : <span className="desk-muted">—</span>}
+                      </td>
                     </tr>
                   );
                 })}
@@ -256,9 +287,9 @@ export default function MacroScenarios() {
       <p className="desk-span-12 desk-muted" style={{ fontSize: 12.5, margin: 0 }}>
         The {bundle.pilot.companies.length} research companies, from the debt maturities, cash, fuel costs and foreign revenue tagged in their own filings and the series' latest value known on {fmtDate(report.asOf.slice(0, 10), "medium")}.
         A negative interest figure is a gain: the cash earns more than the maturing debt costs. Hedges, fixed-rate shares and pass-through are unknown, which is why these are bounds and gross exposures.
-        The past share reaction is the median over past moves of the series, which were far smaller than a round shock; scaled to the chosen size it describes, it does not forecast.
+        The measured share reaction is the one of the backdrop view's table{measurement ? `, read over the three years to ${fmtDate(measurement.window.to, "medium")}` : ""}: the share's daily move with the series beyond the market's own, scaled in a straight line to the chosen size and muted inside two errors. Daily moves were far smaller than a round shock: it describes, it does not forecast.
       </p>
-      {opened && <Evidence impact={opened} channel={channel} shock={shock} onClose={() => setOpen(null)} />}
+      {opened && <Evidence impact={opened} channel={channel} shock={shock} measured={measuredOf(opened.ticker)} measurementBuilt={measurement !== null} onClose={() => setOpen(null)} />}
     </>
   );
 }

@@ -13,7 +13,8 @@ acting. Earlier editions (ALPHA-BAYES-MOE stages, iteration logs, sandbox report
   `alpha_research`) → desk files → web desk `/desk` → pre-registered tests in the lab.
 - Result to date: no public input beats holding the index after costs. Open problem: an input the market lacks on
   the decision day.
-- Kimi Code ended 2026-11-30. Claude does all work. Mailbox/bridge (AGENTS.md 8–10) idle; pruning due.
+- Kimi Code ended 2026-11-30. Claude does all work. The Kimi bridge was removed 2026-12-06 (AGENTS.md 8); the file
+  mailbox `worker/.runs/bridge/` is a record only.
 
 ## 2. Hard rules (short form; AGENTS.md wins)
 
@@ -149,6 +150,18 @@ ETF share counts, DoltHub options 2019–2026.
 - Company Outlook v1, rule n5 (lab `src/outlook/`, `topics.py`): every thesis votes in the owner's e+/e− form; AMD
   65% up, 106 of 182 weekly ahead of a coin (within chance); n3 new theses are candidates; bar 5% information only;
   AMD/CVX/JPM hand-written, rest S&P from 36 sector templates, nightly. Owner only.
+  Inputs since 2026-12-06: the pinned release calendar plus its nightly addendum (a published, unfiled report keeps
+  its row: `unfiled`, `revenueFrom: "release"`); option readings from the option history to 2026-10-28, then both
+  Schwab chain archives by rule c4 (`outlook_lib.schwab_chain_buckets`: skew inside one expiry, quotes that pin the
+  volatility within two points, else no reading; cache `outlook/cache/chain-buckets/` on D:).
+  OPEN DEFECT (found 2026-12-07): the calendar dates a report by the quarter's first 8-K with item 2.02; for a
+  company that files a notice weeks before its report (TSLA deliveries, ABBV, REGN, FANG, OXY, APO) the reaction,
+  surprise and forward-record resolution stand on the notice's day (223 of 7,386 S&P quarters since 2023). Next
+  step: a rule for the report's own day, written down first (`docs/desk/COMPANY_OUTLOOK.md` section 21).
+- Forward record of v1 (rule f1: lab `docs/forward-score-f1-2026-12-06.md`, `src/outlook/forward_score.py`): the
+  evening job `desk-outlook-universe` writes the day's forecasts, scores them and copies the score; page Research >
+  Forward record (owner). Verdict readings ONLY on 2027-03-01, 06-01, 09-01, 12-01; under 200 reports "too few to
+  read"; never change f1: a change is f2, written and committed before its first build.
 - v1.1 (`src/outlook/v11`, `docs/desk/COMPANY_OUTLOOK_V1_1.md`): forecast figures → map to price; the report day is
   the whole answer. Forecaster of "fails to beat" on the eve measured 2026-12-06 (s1 AMD; nb1 295 S&P companies,
   lab `src/engine2/consensus/nonbeat_forecast.py`): tells the outcome (AUC 0.667), priced (flagged react +0.25%

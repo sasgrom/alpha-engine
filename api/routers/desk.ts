@@ -41,7 +41,7 @@ import { readEngineFlowFile } from "../services/engine-flow-files";
 import { readFundFlowsFile } from "../services/fund-flows-files";
 import { shortInterestMarket } from "../services/desk-short-interest-market";
 import { guidanceMarket, recentGuidanceChanges } from "../services/desk-guidance-market";
-import { deskOutlookCompanies, readDeskOutlook } from "../services/desk-outlook-files";
+import { deskOutlookCompanies, readDeskOutlook, readOutlookForward } from "../services/desk-outlook-files";
 import { readCandidatesCompany, readCandidatesSummary } from "../services/desk-candidates";
 
 const entity = z.object({ cik: z.number().int().positive() });
@@ -148,6 +148,8 @@ export const deskRouter = createRouter({
   // the company outlook (every thesis with its reading and its test at this company) is research in progress: the owner only
   companyOutlook: adminQuery.input(entity).query(({ input }) => readDeskOutlook(input.cik)),
   outlookCompanies: adminQuery.query(() => deskOutlookCompanies()),
+  // the forward record of the outlook's forecast, scored by a rule written before any line was scored: the owner only
+  outlookForward: adminQuery.query(() => readOutlookForward()),
   // the release reading behind guidance g3 and figures f1: the owner only
   candidatesSummary: adminQuery.query(() => readCandidatesSummary()),
   companyCandidates: adminQuery.input(entity).query(({ input }) => readCandidatesCompany(input.cik)),

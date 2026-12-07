@@ -13,8 +13,9 @@ const TABS = [
   { label: "Ownership", path: "/desk/research/ownership" },
   { label: "Library", path: "/desk/research/library" },
 ];
-/** The owner's tab only: the release reading behind guidance g3 and figures f1. */
-const OWNER_TABS = [{ label: "Release reading", path: "/desk/research/release-reading" }];
+/** The owner's tabs only: the release reading behind guidance g3 and figures f1, and the forward record of the
+ * Company Outlook's forecast. */
+const OWNER_TABS = [{ label: "Release reading", path: "/desk/research/release-reading" }, { label: "Forward record", path: "/desk/research/forward-record" }];
 
 const ICON: Record<EvidenceStatus, typeof FlaskConical> = {
   candidate: FlaskConical,

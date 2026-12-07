@@ -37,10 +37,15 @@ export const DEV_NOTES = {
   },
   outlook: {
     missing: [
-      "AMD, CVX and JPM have hand-written thesis files; the other S&P 500 companies are built from 36 sector templates (since 2 December 2026). Not built: OKTA and P (no standard fundamentals) and VYLR (no reports yet). The figures quoted below are AMD's.",
+      "AMD, CVX and JPM have hand-written thesis files; the other S&P 500 companies are built from 36 sector templates (since 2 December 2026). Not built: OKTA and P (no standard fundamentals). VYLR has its first report and no forecast yet. The figures quoted below are AMD's.",
       "Drivers without data are listed on the page under “Not held yet”, each with what has to be done.",
       "News, analyst items, rumors, Stocktwits and the buy and sell split of trading have no history before November 2026 (trading: March 2026), so their theses show a reading but no record yet.",
-      "The records are in-sample: the theses were written before their tests, but on the company's whole history. The forward record starts with the next report.",
+      "The records are in-sample: the theses were written before their tests, but on the company's whole history. The forward record is kept since 2 December 2026 and scored on Research, Forward record.",
+      "A report the company has published but not filed yet (no 10-Q or 10-K in the standard fundamentals) moves the page to the next quarter at once, with the revenue its release printed; the theses that read the statements have no reading until the filing. A report published before the open reaches the page the next morning.",
+      "A report is dated by the quarter's first 8-K with item 2.02. Where a company publishes a notice weeks before its report (Tesla's deliveries, AbbVie's and Regeneron's research charges, the oil companies' price notes), the last report, its reaction and its surprise stand on the notice's day: 223 of 7,386 S&P 500 quarters since 2023, and the last report of twelve companies on 7 December 2026. Not corrected yet.",
+      "Option readings after 28 October 2026 come from the evening Schwab chains: the 50 research companies' since 31 October, the rest of the S&P 500's since 11 November (read since 7 December; until then those companies had no option reading after October). The bell's width comes from the options wherever a contract near the price has a usable quote.",
+      "The skew is read inside one expiry and only where both closing quotes pin the volatility within two points (half the spread over the vega). Outside the most liquid names the quotes are too wide, and there is no skew that evening: on 4 December 147 of 466 companies had one.",
+      "The option history before that (2019 to October 2026) took the skew's put and call anywhere in a bucket of expiries, with no condition on their quotes: for a thinly traded option name (Hormel) its skew is noise.",
       "Fed, CPI and jobs days on the road ahead are the closing days of the prediction markets we collect; a day no market covers is not shown.",
       "Segment lines are read from the releases from mid-2022 on (the segments before that were different ones).",
       "The forecast (rule n5) is a candidate. Every signal votes; over its test quarters at AMD it is ahead of a coin by less than time shifts of the votes can give by chance. The figures are on the card, and the record grows with every report.",
@@ -65,6 +70,21 @@ export const DEV_NOTES = {
       ["A reading of every thesis for every session, not every fifth", "a daily build of the running readings"],
       ["Segment figures (Data Center, Client, Gaming, Embedded) as series under the chain", "reading the segment lines from the SEC data sets or each release"],
       ["Weights instead of plain counts", "enough forward reports to tell which theses earn one"],
+    ],
+  },
+  forwardRecord: {
+    missing: [
+      "No verdict before 1 March 2027: the rule's first reading date. Until then the figures are shown with their counts and nothing is concluded from them.",
+      "The level is not judged: whether the mean forecast was right about the whole market cannot be told from one season.",
+      "The lines of 2 to 6 December 2026 were built on a report calendar that ended in mid-November: 150 of them stood a report behind and are kept out of the record.",
+      "A report published before the open is known to the forecast only the next morning, so the evening forecast of its reaction day is always kept out.",
+      "The account holds a company that stops trading at its last value; no cash is moved to the others.",
+      "The record is of forecast rule n5. A change of that rule starts a new record; a change of the code under it is listed under Readings.",
+    ],
+    better: [
+      ["The report day's forecast knowing a report of that morning", "a look at the SEC's filings of the day before the evening build"],
+      ["A record by sector and by the family of signals that pushed", "enough landed reports to split (a few hundred)"],
+      ["The same record for the three hand-written companies' version 2 analysts", "their forward notebooks scored by the same rule"],
     ],
   },
   news: {
@@ -113,7 +133,7 @@ export const DEV_NOTES = {
       "Trading strip under the price chart: the last 60 sessions' dollar volume against the usual day; it has no direction (buying and selling are not split).",
       "Options card, the price chart's cone and the implied move of the next report (owner and NDA reviewers): every S&P 500 company from its latest evening chain since 5 December 2026. The at-the-money volatility is read only from a quote with a bid, a spread no wider than its mid and a strike within 5% of the price, so a thin evening chain can leave a window empty (11 companies' one-month window on 4 December).",
       "Option chain dialog (owner and NDA reviewers): every complete evening capture in the archive can be opened (the 50 research companies since 31 October 2026, the rest of the S&P 500 since 11 November); older chains were never captured, the option standard o1 holds only volatility readings.",
-      "Implied volatility (owner and NDA reviewers): the option standard o1 to 13 November 2026 (DoltHub's vendor volatility, about three readings a week before 2025), then each evening's Schwab chain read the same way. The 60- and 91-day readings start with Schwab's chains: DoltHub's chains reach about six weeks out. A thin chain (evening bids of zero) gives no 30-day reading that night.",
+      "Implied volatility (owner and NDA reviewers): the option standard o1 to 13 November 2026 (DoltHub's vendor volatility, about three readings a week before 2025), then each evening's Schwab chain read the same way. The 60- and 91-day readings start with Schwab's chains: DoltHub's chains reach about six weeks out. A thin chain (evening bids of zero) gives no 30-day reading that night. The 25-delta skew is shown only where the closing quotes pin it within two points a contract (since 7 December: 68 of 498 companies on 4 December); elsewhere there is none.",
       "News: the last 30 days of stories since collection began on 25 November 2026; “About it” needs the model's reading, the company's own SEC filing or a wire's ticker tag, so a story not yet read shows only under “Every mention” when its company feed returned it. A followed company's News card opens with its brief (owner and NDA reviewers): the morning brief since the previous close and the day's updates, shown for three days.",
     ],
     better: [
@@ -148,6 +168,7 @@ export const DEV_NOTES = {
       "Since 5 December the evening chains are read without adjusted contracts (after mergers and spin-offs: FOXA1, DD2 and 23 other chains on 4 December) and a contract's volatility counts only with a two-sided quote. The option standard o1's own Schwab rows (30 October to 13 November) were read without these rules: against the same captures their 30-day readings are identical (560 of 560), their 91-day readings differ in 37 (BA, COF, COP, CVX; up to 1.3 points) and their skew in 21 of 559, where a zero-bid contract fell between the deltas (AT&T −93 points against −2, Rivian).",
       "The option standard o1's DoltHub 60- and 91-day readings are flat extrapolations of expirations up to six weeks out (the lab code's ten-day limit compares years with days; 539,694 of 539,843 rows carry the flag): the desk shows the 91-day history from Schwab's chains only.",
       "Earnings moves against the priced move per company are on the company page and the Earnings page; a company has at most one season of them (chains since 11 November 2026).",
+      "The 25-delta skew is shown only where the closing quotes pin the volatility of every contract it is read from within two points (half the spread over the vega; since 7 December 2026): 68 of 498 companies on 4 December. For the others the quotes are too wide to hold a skew, and none is shown. Read from any quote with a bid, as before, the reading of 76 of 459 companies usually moved by more than three points from one evening to the next (Hormel by six, where it read 11 points below zero). The skew before 14 November is the option standard's, read without this condition.",
     ],
     better: [
       ["Term-structure readings with their own evidence (the skew and the call-put spread were tested away from reports on 5 December 2026 and carry no direction: Signals, “Option readings and direction”)", "60- and 91-day history: DoltHub's are flat extrapolations, so the term slope's own record starts with Schwab's chains in October 2026"],
@@ -162,12 +183,13 @@ export const DEV_NOTES = {
       "No measured reaction for 6 S&P 500 companies (Seagate, TE Connectivity and two new listings are not priced in the Russell panel; two more have fewer than 250 sessions) and for 19 of the other Russell companies (listed too recently, or too few priced sessions in the window), as of 6 December 2026.",
       "Oil exposure: a handful of companies tag fuel cost or oil revenue; the dollar's figure is revenue translation only, not profit or hedges.",
       "Scenarios cover the 50 research companies: the exposure evidence is not built for the rest of the index.",
+      "Scenario view, the share's reaction (since 6 December 2026): beside each filing figure stands this page's measured reaction, scaled in a straight line to the chosen move and muted inside two errors; a row's evidence gives its sessions, its t and the three years before. The Macro Transmission Atlas's median it showed before (46 companies, the share's whole move on past moves of the series at several horizons) is no longer on the desk.",
       "Exposure as known on past dates (needed for any test).",
       "Fixed against floating debt and hedges: every figure here is an upper bound.",
     ],
     better: [
       ["The measured reaction set against what the filings say: whether a company's repricing debt, fuel cost or foreign revenue goes with the sign and size of its share's reaction", "the exposure evidence for every company: its fuel-cost and foreign-revenue parts come from 10-K/10-Q documents cached only for the research 50"],
-      ["One measured reaction on both views: the scenario view shows the Macro Transmission Atlas's median of the share's whole move on past moves of the series (46 companies), this view the move beyond the market's (1,181)", "the scenario view reading this measurement, with the market's own reaction to the series shown beside it"],
+      ["The market's own reaction to each series beside the share's: both views show only the share's move beyond the market's", "the index fund's slope on the four series, measured over the same sessions"],
     ],
   },
   guidance: {

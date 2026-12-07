@@ -25,8 +25,9 @@ read `docs/LLM_CONTEXT.md` first.
 - **Research code** lives in `C:\dev\alpha-engine-lab`. The scheduled refreshes run lab code and refuse an
   uncommitted lab, so commit lab code before the night's runs.
 - **Kimi ended on 2026-11-30.** Claude does all work now.
-  - The mailbox and bridge are idle: AGENTS.md sections 8–10, `worker/.runs/bridge`, `docs/ALPHA_BRIDGE.jsonl`.
-  - Their pruning is due.
+  - The bridge (MCP server, command protocol, live executor, its paused job and documents) was removed on
+    2026-12-06: AGENTS.md section 8 and handoff section 451.
+  - The file mailbox `worker/.runs/bridge` stays on disk as a record; nothing reads it.
 
 **Published standards.** A pointer moves only through its job's gated publish step.
 
@@ -4319,3 +4320,131 @@ done.
     (section 449) loads at its next restart, needed before Sunday's Russell panel. Restart only while idle.
 - **Gates:** `npm run check` clean, 379 files / 2,299 tests passed, build complete, `git diff --check` clean. Lab:
   the two set-ups' test files, 8 tests passed.
+
+## 451. Claude: the Outlook's forward record, calendar addendum and option chains; one Macro measure; bridge removed
+
+- **What was asked:** the owner's "go, all in your order, dont ask me" on my list of 2026-12-06: (1) a forward
+  scoreboard for the version 1 forecast, (2) whether the estimates archive keeps what a revisions test needs, (3) the
+  manuals' open items against reality, (4) one measured reaction on both Macro views, (5) the full-archive rerun on
+  its date, (6) pruning.
+- **1. The forward record.** Document: `docs/desk/COMPANY_OUTLOOK.md` sections 20 and 21.
+  - **A defect found first:** the outlook read only the pinned release calendar, which holds a quarter once its
+    10-Q or 10-K was filed by the pin's last day (2026-11-05 for the research 50, 2026-11-10 for the rest), so 55
+    of 498 files stood a report behind. Lab `1153d3b`: the calendar reads its nightly addendum; a report published
+    and not yet filed keeps its row with the release's printed revenue (`unfiled`, `revenueFrom`). Trial of 14: CVX,
+    JPM, MSFT equal to the digit; AMD 0.5154 to 0.5242 (its customer theses now read NVIDIA's report); the nine
+    companies a report behind moved to the next quarter (NVDA 0.5843 to 0.3504).
+  - **Rule f1** written and committed before any line was scored (lab `docs/forward-score-f1-2026-12-06.md`, in
+    `1153d3b`); `src/outlook/forward_score.py` (lab `1153d3b`, `a21192b`). Readings only on 2027-03-01, 06-01, 09-01
+    and 12-01.
+  - **First score:** 2,335 lines over five days, 467 companies; 937 repeats, 150 a report behind, 9 before the rule;
+    1,239 on record, none resolved. File `D:/research/alpha-engine/outlook/forward/score/f1/current.json`.
+  - **Desk:** page Research > Forward record (owner; `/desk/research/forward-record`), `desk.outlookForward`,
+    `contracts/outlook-forward.ts`, `worker/lib/outlook-forward.ts` (the score's checks),
+    `scripts/build-desk-outlook-forward.mts`. The job `desk-outlook-universe` (18:30) scores and copies after the
+    outlook files; a failed score ends the job in error and keeps the earlier score on the desk. The Outlook page
+    says when the last report is not filed yet.
+  - **Option chains (found while checking):** the outlook did not read the S&P 500 chain archive, so the 448
+    companies outside the research 50 had no option reading after 2026-10-28 (the skew thesis silent, the bell's
+    width on the stock's own volatility). Lab `8aa351a`, `6649999`, `2d6ac01`: both archives are read, each chain
+    once (cache `D:/research/alpha-engine/outlook/cache/chain-buckets/`), by rule c4. Three defects of the earlier
+    reading, each measured before its correction (858 chains of 33 S&P 500 companies, 1,595 of the research 50):
+    - a contract nobody bids for was read as a quote (26 of 829 sampled S&P 500 skews lay beyond 30 points);
+    - the skew's put and call were taken anywhere in a bucket: from two expiries in 670 of the research 50's 1,047
+      sessions, more than a point from one expiry's own reading in 525 (Microsoft -0.5 points where each of its
+      expiries reads +2 to +3). Now one expiry;
+    - a closing quote too wide to hold a volatility was read as one (Ross Stores -5.3 to +6.6 points across its
+      expiries on one evening). Now a contract counts for the skew when half its spread over its vega is two points
+      or less: the sampled S&P 500 reading then moves 1.0 points from evening to evening (1.9 before; research 50
+      1.1), and 147 of 466 companies have a skew on an evening where 435 had one. The rest have no reading.
+    - Trial of 12 companies against the files built before: forecast unchanged at AMD, CVX, NVDA, HRL, GIS, PRU;
+      JPM 0.3917 to 0.3991 and MSFT 0.6003 to 0.6103 (the skew in the middle of its range, no vote); KEYS 0.3509 to
+      0.3035, ADI 0.5482 to 0.5162, ROST 0.339 to 0.3523, APD 0.5655 to 0.5662. Outside the research 50 the bell's
+      width now comes from the options.
+  - **The universe was rebuilt** with these corrections (2026-12-07 06:45Z to 08:07Z, lab `2d6ac01`, no forward
+    line written; log `D:/research/alpha-engine/outlook/logs/universe-rebuild-20261206-c4.log`):
+    - 496 of the 498 template companies built; OKTA and P have no company file in the standard fundamentals, as on
+      the evening's list; VYLR has its first file. AMD, CVX and JPM built with the same code and
+      `OUTLOOK_NO_DAILY=1` (their copies of the day for version two untouched). 499 files, all readable.
+    - The desk serves 498 (`scripts/build-desk-outlook.mts`). AES is refused (today's bands collapse) and keeps the
+      evening's copy: AES and TECH have no price after 2026-12-01 and their options price almost no volatility.
+    - 55 files take their last report from the addendum, 11 of them not filed yet. The bell's width comes from the
+      options at 466 of the 467 files with a forecast. The skew thesis reads a chain of 2026-11-28 or later at 201
+      companies, an older chain at 92, October's history at 81, nothing at 125.
+    - Against the evening's forward line of 2026-12-06 (467 companies, same price session): 240 forecasts equal to
+      the digit, 60 moved by more than 0.05 (37 of the 53 with an addendum report, 23 of the other 414). The largest
+      outside the addendum, each rebuilt at the three lab commits
+      (`D:/research/alpha-engine/outlook/trial-20261206-explain/`): PPG 0.4598 to 0.2899 and Netflix 0.4972 to
+      0.3469 (the skew thesis alone), Oracle 0.4167 to 0.552 (a peers thesis, then the skew).
+    - Today's skews stand low in each company's own history (190 readings: 156 below the 40th percentile). By the
+      option standard the median company's skew was 3.1 points before August 2026 and 1.0 from August to October,
+      so most of it is the market's level; the quote condition does not move the level (1.9 points with and
+      without it on 1,309 captures).
+    - The forward score was run again after the rebuild: 2,335 lines, 1,239 on record, none resolved.
+  - **My mistake during the check:** I built DHI and FCX with a lab commit from before `1153d3b`, which has no
+    `OUTLOOK_OUT` and wrote the two live outlook files and two copies under `o1/daily/2026-12-06/`. Both live files
+    were rebuilt with the current code within minutes (0.3413 and 0.4702, as the rebuild had made them) and the two
+    stray copies moved to `trial-20261206-explain/before/daily-written-by-mistake/`. Before a build in a worktree
+    of an older commit: check that its `build_outlook.py` reads `OUTLOOK_OUT`.
+- **The desk's own skew (found on the way).** `worker/lib/option-reading.ts` reads each expiry on its own, so the
+  two-expiry defect is not in it, but it read any quote with a bid. Measured on the 498 option-history files since
+  2026-11-16: the usual evening-to-evening move was above three points at 76 of 459 companies (Hormel 6.4, reading
+  -11.3). Reading r4: a contract counts for the 25-delta skew when half its spread over its vega is two points or
+  less. The chains since 2026-11-14 were read again (7,001 captures, cache `option-desk/readings.r4.jsonl`) and the
+  desk's files rebuilt: 68 of 498 companies have a skew on 2026-12-04 (418 before), 95 have six readings or more and
+  3 of them move above three points; the 30-day volatility is the same at all 498. Pages Volatility and Implied
+  volatility show no skew where the quotes do not hold one; notes, manuals and the job's description say so.
+- **2. Analyst revisions.** Nothing to fix. The nightly Yahoo answers are saved whole
+  (`D:/research/alpha-engine/estimates/yahoo/lookups/<T>/<stamp>.json`): per period the EPS estimate today and 7, 30,
+  60 and 90 days ago, and the analysts raising and cutting over 7 and 30 days. 1,198 companies a night since
+  2026-12-05 (S&P 500 since 12-02), 1,184 with an EPS consensus. A revisions test needs a season of reports after the
+  archive's start: January and February 2027; its set-up is written then. Stated in both manuals, section 8.
+- **3. The manuals' open items** corrected in both editions: 13F k16.7 (K40) was built on 2026-12-05 and option
+  features for the S&P 500 run since the same day, so both lines are gone; K39 and K43 are stated as what they are;
+  the Russell panel row names the pointer's panel (`20261207T015204Z`, to 2026-12-04, 1,234 companies priced).
+- **4. Macro.** The scenario view showed the Macro Transmission Atlas's median (46 companies) beside the backdrop
+  view's measured reaction (1,181). It now shows the measured reaction, scaled in a straight line to the chosen move
+  and muted inside two errors; a row's evidence gives the sessions, the t and the three years before; the export
+  carries it. The desk no longer reads `macro-transmission-atlas.json` (its builder still runs in the evening chain).
+- **5.** Not due: the estimates collector has to reach every S&P 500 company first (about 2026-12-15).
+- **6. Pruning.**
+  - The Kimi bridge is removed: `worker/alpha-bridge-agent.mts`, `alpha-bridge-mcp.mts`, `alpha-live-execute.mts`,
+    `worker/lib/alpha-bridge*.ts`, `alpha-commands.ts`, `alpha-live.ts` and their tests, `docs/ALPHA_BRIDGE.md`,
+    `ALPHA_BRIDGE.jsonl`, `ALPHA_COMMANDS.jsonl`, `ALPHA_LIVE.md`, `.kimi-code/mcp.json`, the paused job
+    `alpha-bridge-agent` (122 jobs now). AGENTS.md sections 8 to 10 are one retired section 8. Nothing under
+    `api/kimi/` was touched. The mailbox folder `worker/.runs/bridge` stays as a record.
+  - Server procedures: all 91 are called by a page except `ping` (kept for health checks); nothing to remove.
+    Tables: untouched (the owner's decision).
+- **Owed from before:** the first scheduled fund-books run with the 12 GB heap passed: `fund-books-fetch`
+  05:40:37Z to 05:42:06Z, `fund-books` 05:43:37Z to 06:01:46Z (exit 0; 20,075 filings of 416 funds, 55 quarters),
+  `fund-flows` 06:06:24Z to 06:24:11Z (exit 0; the desk's flows files written at 06:24Z).
+- **Left:**
+  - **The day a report is dated by (found in the check, not corrected).** The pinned calendar dates a quarter by its
+    first 8-K with item 2.02. For some companies that is a notice weeks before the report (Tesla's deliveries,
+    AbbVie's and Regeneron's research charges, the oil companies' price notes): 223 of the 7,386 S&P quarters
+    ending 2023 or later have two such filings two weeks or more apart (94 companies; TSLA and ABBV 15 each, FANG
+    14, OXY 13, REGN 11, APO 9). On 2026-12-07 twelve files date their last report more than 20 days before the
+    desk's day (FCX, ABBV, REGN, FANG, APO, APA, EMR, EOG, KMB, OXY, MRVL, VEEV). The reaction, the surprise and
+    the forward record's day of resolution stand on the earlier day there. Next step: a rule for the report's own
+    day in the lab, written down before it is built and before the January reports. The first count of files a
+    report behind (63, against the desk's dates) mixed this in; the lab's rule document carries the correction
+    (`f31810c`).
+  - AES and TECH have left trading (no price after 2026-12-01) and are still in the outlook's universe.
+  - Two lab worktrees used for the check are still registered: `C:/Users/sas/AppData/Local/Temp/gd/wt-before`
+    and `wt-spine` (`git worktree remove` when done).
+  - The scheduler still holds the registry it loaded at 04:58Z (123 jobs, the bridge job paused in it); the removal
+    shows at its next restart. No restart is needed for tonight's changes: the evening job's command is unchanged.
+  - Outlook option inputs, next step: read the option standard o1 (one per-expiry series, 2019 to today, the desk's
+    own) in place of the bucket features. Until then the option history to October 2026 keeps a skew taken anywhere
+    in a bucket with no condition on the quotes (noise for a thinly traded option name: Hormel), and `implied_move`
+    ends with that history. It changes the measure of the option theses, so it is written down before it is built.
+  - The snapshot's bucket field `skew25` (`worker/lib/schwab-features.ts`) is read across expiries; no page shows
+    it. The option standard's own skew before 2026-11-14 (o1, final) is read without the quote condition.
+  - The outlook's guidance reads g1.2 and the g2 candidate, not g3.
+  - The rerun of c1 and nb1 on the full estimates archive (about 2026-12-15).
+- **Gates:** `npm run check` clean, 381 files / 2,295 tests passed, build complete, `git diff --check` clean. Lab:
+  `python -m pytest src/outlook -q` 204 passed; lab commits `1153d3b`, `a21192b`, `8aa351a`, `6649999`, `2d6ac01`,
+  `f31810c`. The web server runs this build (`dist/boot.js` of 08:19Z, process started 08:22Z, not by me); signed
+  in, Research > Forward record, the Outlook of NVDA and TSLA and Macro > Scenarios load without an error.
+  The banner names two failed jobs of the last day (Russell 1000 incremental companyfacts, Russell 1000 corrected
+  panel); not looked into in this block.

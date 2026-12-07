@@ -14,7 +14,6 @@ beforeAll(() => {
   REPORTS["macro-scenarios.json"] = fixture("macro-scenarios.json");
   REPORTS["shock-calibration.json"] = fixture("shock-calibration.json");
   REPORTS["exposure-latest.json"] = fixture("exposure-latest.json");
-  REPORTS["macro-transmission-atlas.json"] = fixture("macro-transmission-atlas.json");
   REPORTS["pilot-exposure-evidence.json"] = built("pilot-exposure-evidence.json");
   REPORTS["company-exposures.json"] = built("company-exposures.json");
 });
@@ -67,7 +66,7 @@ describe("the scenario view of the desk Macro page", () => {
     expect(text()).toContain("Rates +50 bp");
   });
 
-  it("opens the evidence of a company: the formula, the reasons, the filings and how the share has reacted", async () => {
+  it("opens the evidence of a company: the formula, the reasons and the filings", async () => {
     desk = await open();
     await waitUntil(() => !!rowOf("RCL"));
     await act(async () => { rowOf("RCL").click(); });
@@ -76,8 +75,34 @@ describe("the scenario view of the desk Macro page", () => {
     expect(dialog.textContent).toContain("An upper bound, not a forecast.");
     expect(dialog.textContent).toContain("assumes immediate full repricing of exposed debt");
     expect(dialog.textContent).toContain("Hedge share unknown upper bound");
-    expect(dialog.textContent).toContain("How the share has reacted to such moves");
-    expect(dialog.textContent).toContain("empirical event/horizon distribution, not a confidence interval or forecast");
+    // the fixture's measurement holds no row for this company
+    expect(dialog.querySelector("[data-scenario-measured]")?.textContent).toContain("Not measured: the price panel behind the measurement does not hold this company.");
+  });
+
+  it("shows the measured share reaction of the backdrop view, scaled to the chosen move", async () => {
+    desk = await open();
+    await waitUntil(() => !!rowOf("AAPL"));
+    expect([...desk.host.querySelectorAll("[data-scenario-impacts] thead th")].at(-1)?.textContent).toBe("Measured share reaction");
+    // slope -0.04 per point of yield: -4.0% for +100 bp, -2.0% for +50 bp; beyond two errors (t -3.1)
+    expect(cell("AAPL", 6)).toBe("−4.0%");
+    expect(rowOf("AAPL").querySelectorAll("td")[6].querySelector("span")?.className).toBe("desk-num desk-down");
+    // MSFT's slope is inside two errors (t -0.8): shown, muted
+    expect(cell("MSFT", 6)).toBe("−1.0%");
+    expect(rowOf("MSFT").querySelectorAll("td")[6].querySelector("span")?.className).toBe("desk-num desk-muted");
+    expect(cell("RCL", 6)).toBe("—");
+    const kpi = [...desk.host.querySelectorAll(".desk-kpi")].find((item) => item.querySelector(".desk-kpi-label")?.textContent === "Measured share reaction")!;
+    expect(kpi.querySelector(".desk-kpi-value")?.textContent).toBe("2 of 3");
+    await press("+50 bp");
+    expect(cell("AAPL", 6)).toBe("−2.0%");
+    // oil is measured on log changes: slope -0.05 for +20% is -0.05 x ln(1.2) = -0.9%
+    await press("Oil");
+    expect(cell("AAPL", 6)).toBe("−0.9%");
+    await press("Rates");
+    await act(async () => { rowOf("AAPL").click(); });
+    const measured = document.querySelector("[role=dialog] [data-scenario-measured]")!;
+    expect(measured.textContent).toContain("Scaled in a straight line to this move: −2.00% beyond the market's own move, from the share's daily returns over 728 sessions, Nov 21, 2023 to Nov 25, 2026 (t −3.1: beyond two errors).");
+    expect(measured.textContent).toContain("In the three years before: −3.00% (t −4.0).");
+    expect(measured.textContent).toContain("It describes the past and forecasts nothing");
   });
 
   it("keeps gross exposures, old evidence and missing figures apart in the other channels", async () => {

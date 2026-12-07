@@ -15,6 +15,7 @@ import { companyMacroReaction } from "../../worker/lib/macro-reactions";
 import DeskApp from "./DeskApp";
 import { ENGINE_COMPANY, ENGINE_INDEX } from "./engine/engine-fixtures";
 import { COMPANY_OUTLOOK } from "./outlook-fixture";
+import { OUTLOOK_FORWARD } from "./outlook-forward-fixture";
 import { CANDIDATES_COMPANY, CANDIDATES_SUMMARY } from "./candidates-fixture";
 import { FLOWS_ACCUMULATION, FLOWS_COMPANY, FLOWS_FUND, FLOWS_OVERVIEW, FLOWS_TRADING, FLOWS_TRADING_COMPANY } from "./flows/flows-fixtures";
 import { SHORT_INTEREST_MARKET } from "./short-interest-fixture";
@@ -177,7 +178,14 @@ export const SOURCES = [
   { id: "filings", label: "SEC filings (10-K, 10-Q, 8-K)", newest: "2026-11-23", what: "newest filing on the desk", arrives: "nightly 02:00, then the desk files", maxAgeDays: 4, run: { status: "done", endedAt: "2026-11-24T10:06:42.000Z", error: null }, detail: null, ageDays: 1, state: "current" },
 ];
 
-export const DESK_DATA = { empty: false, unread: 0, noStatements: false, russellFollowed: false, guidanceKinds: false, guidanceNamed: false, noHolders: false, holdersWithoutShare: false };
+export const DESK_DATA = { empty: false, unread: 0, noStatements: false, russellFollowed: false, guidanceKinds: false, guidanceNamed: false, noHolders: false, holdersWithoutShare: false, forwardEmpty: false, outlookUnfiled: false };
+/** The forward record as it stood on its first days: forecasts on record, no report landed, no account yet. */
+const FORWARD_EMPTY: typeof OUTLOOK_FORWARD = {
+  ...OUTLOOK_FORWARD, today: "2026-12-06", pricesTo: "2026-12-04",
+  counts: { lines: 2335, otherRule: 0, repeats: 937, noPrices: 0, noBase: 0, behind: 150, beforeRule: 9, eligible: 1239, resolved: 0, open: 1239, targetsResolved: 0, companiesOpen: 414 },
+  units: { first: { targets: 0, lines: 0, control: null }, weekly: { targets: 0, lines: 0, control: null }, eve: { targets: 0, lines: 0, control: null } },
+  level: [], account: null, resolved: [],
+};
 /** Russell 1000 companies outside the S&P 500 (snapshot "others") when DESK_DATA.russellFollowed is set; LAMR is followed. */
 const RUSSELL_OTHERS = [{ ...row("LAMR", "Lamar Advertising", 1090425, 1.2e10, -0.004), sector: "Real Estate", dollarVolume: 1.5e8 }, { ...row("FHN", "First Horizon", 36966, 1.1e10, 0.002), sector: "Financials" }];
 /** Procedures that answer with an error until removed, as the server would: { "auth.login": { code: "UNAUTHORIZED", httpStatus: 401, message: "..." } }. */
@@ -644,8 +652,11 @@ function answer(procedure: string, role: string, input?: unknown): unknown {
     case "desk.optionMarket": return DESK_DATA.empty || !owner ? null : OPTION_MARKET;
     case "desk.companyInsiders": return DESK_DATA.empty || DESK_DATA.noStatements ? null : COMPANY_INSIDERS;
     case "desk.insiderPerson": return (input as { ownerCik?: number } | undefined)?.ownerCik === 1214156 ? INSIDER_PERSON : null;
-    case "desk.companyOutlook": return owner ? COMPANY_OUTLOOK : null;
+    // DESK_DATA.outlookUnfiled: the last report is published and its 10-Q is not filed yet (revenue as the release printed it)
+    case "desk.companyOutlook": return !owner ? null : DESK_DATA.outlookUnfiled ? { ...COMPANY_OUTLOOK, reports: COMPANY_OUTLOOK.reports.map((report, index, all) => (index === all.length - 1 ? { ...report, unfiled: true, revenueFrom: "release" as const } : report)) } : COMPANY_OUTLOOK;
     case "desk.outlookCompanies": return owner ? [COMPANY_OUTLOOK.cik] : [];
+    // the score of the forward record: twelve reports landed, or (DESK_DATA.forwardEmpty) the record of its first days
+    case "desk.outlookForward": return !owner || DESK_DATA.empty ? null : DESK_DATA.forwardEmpty ? FORWARD_EMPTY : OUTLOOK_FORWARD;
     case "desk.candidatesSummary": return owner && !DESK_DATA.empty ? CANDIDATES_SUMMARY : null;
     case "desk.companyCandidates": return owner && !DESK_DATA.empty && !DESK_DATA.noStatements ? CANDIDATES_COMPANY : null;
     case "desk.engineIndex": return ENGINE_INDEX;

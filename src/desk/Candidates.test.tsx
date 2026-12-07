@@ -65,7 +65,7 @@ describe("the release reading", () => {
     desk = await mountDesk("admin", "/desk/research/release-reading", "Reported figures against the 10-Q/10-K");
     expect(desk.calls).toContain("desk.candidatesSummary");
     const tabs = [...desk.host.querySelectorAll(".desk-subnav a")].map((link) => link.textContent);
-    expect(tabs.at(-1)).toBe("Release reading");
+    expect(tabs.slice(-2)).toEqual(["Release reading", "Forward record"]);
     const figures = [...desk.host.querySelectorAll("[data-candidates-figures] tbody tr")].map(cells);
     expect(figures[0]).toEqual(["Revenue", "74,163", "60,845", "57,927 · 95.2%", "2.1%", "2.7%", "13,318"]);
     expect(figures[3]).toEqual(["Adjusted EPS", "54,495", "none filed", "—", "—", "—", "54,495"]);

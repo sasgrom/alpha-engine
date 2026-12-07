@@ -6,7 +6,7 @@ const reading = (days: number, atmIv: number | null, skew: number | null = null)
 
 describe("the option standard's reading of a chain", () => {
   it("takes the at-the-money volatility at the parity forward and the 25-delta skew between the bracketing deltas", () => {
-    const contract = (strike: number, right: "call" | "put", bid: number, ask: number, iv: number, delta: number) => ({ expiration: "2026-12-18", strike, right, bid, ask, iv, delta });
+    const contract = (strike: number, right: "call" | "put", bid: number, ask: number, iv: number, delta: number) => ({ expiration: "2026-12-18", strike, right, bid, ask, iv, delta, vega: 0.2 });
     const row = expirationReading("2026-11-18", "2026-12-18", [
       contract(90, "call", 10.9, 11.1, 0.3, 0.8), contract(90, "put", 0.9, 1.1, 0.3, -0.2),
       contract(100, "call", 3.9, 4.1, 0.25, 0.5), contract(100, "put", 3.9, 4.1, 0.25, -0.5),
@@ -23,7 +23,7 @@ describe("the option standard's reading of a chain", () => {
   });
 
   it("leaves out a contract quoted off a zero bid, even when its delta brackets 25", () => {
-    const contract = (strike: number, right: "call" | "put", bid: number, ask: number, iv: number, delta: number) => ({ expiration: "2027-01-15", strike, right, bid, ask, iv, delta });
+    const contract = (strike: number, right: "call" | "put", bid: number, ask: number, iv: number, delta: number) => ({ expiration: "2027-01-15", strike, right, bid, ask, iv, delta, vega: 0.3 });
     const row = expirationReading("2026-12-04", "2027-01-15", [
       contract(50, "call", 1.1, 2.2, 0.32, 0.45), contract(50, "put", 1.3, 1.9, 0.3, -0.55),
       contract(55, "call", 0.15, 0.3, 0.27, 0.11),
@@ -31,6 +31,31 @@ describe("the option standard's reading of a chain", () => {
       contract(80, "call", 0, 2.15, 1.12, 0.13),
     ]);
     expect(row.call25).toBeCloseTo(0.27 + (0.32 - 0.27) * ((0.25 - 0.11) / (0.45 - 0.11)), 12);
+  });
+
+  it("reads the 25-delta skew only from quotes that pin the volatility within two points", () => {
+    const contract = (strike: number, right: "call" | "put", bid: number, ask: number, iv: number, delta: number, vega = 0.2) => ({ expiration: "2027-01-15", strike, right, bid, ask, iv, delta, vega });
+    const firm = [
+      contract(100, "call", 3.9, 4.1, 0.25, 0.5), contract(100, "put", 3.9, 4.1, 0.25, -0.5),
+      contract(110, "call", 1.0, 1.2, 0.28, 0.3), contract(120, "call", 0.3, 0.4, 0.3, 0.2),
+      contract(90, "put", 1.0, 1.2, 0.33, -0.3), contract(80, "put", 0.3, 0.4, 0.36, -0.2),
+    ];
+    const row = expirationReading("2026-12-04", "2027-01-15", firm);
+    expect(row.call25).toBeCloseTo(0.29, 12);
+    expect(row.put25).toBeCloseTo(0.345, 12);
+    expect(row.skew).toBeCloseTo(0.055, 12);
+    // a call between the deltas quoted 0.50 / 1.70: half the spread over its vega leaves three points open, so it is not read
+    const wide = expirationReading("2026-12-04", "2027-01-15", [...firm, contract(115, "call", 0.5, 1.7, 0.45, 0.26)]);
+    expect(wide.call25).toBeCloseTo(0.29, 12);
+    // the same quote on a vega of 0.4 holds the volatility within a point and a half: it is the lower bracket now
+    const held = expirationReading("2026-12-04", "2027-01-15", [...firm, contract(115, "call", 0.5, 1.7, 0.45, 0.26, 0.4)]);
+    expect(held.call25).toBeCloseTo(0.3 + (0.45 - 0.3) * ((0.25 - 0.2) / (0.26 - 0.2)), 12);
+    // no vega (Schwab gives none for a contract it cannot price): nothing on that side holds a skew
+    const bare = expirationReading("2026-12-04", "2027-01-15", firm.map((item) => (item.right === "put" ? { ...item, vega: null } : item)));
+    expect(bare.put25).toBeNull();
+    expect(bare.skew).toBeNull();
+    // the at-the-money volatility does not depend on it
+    expect(bare.atmIv).toBeCloseTo(0.25, 12);
   });
 
   it("interpolates 30, 60 and 91 days in total variance, and takes the nearest expiration only within ten days", () => {

@@ -60,7 +60,11 @@ function Facts({ file, day, open }: { file: CompanyOutlook; day: string; open: {
       <div className="desk-ol-facts" aria-label="The quarter then open, and what followed">
         <Fact label="Quarter then open" value={`To ${fmtDate(past.end, "short")}`} note={`reported ${fmtDate(past.pub.slice(0, 10))}, ${daysFrom(day, past.pub)} days later`} />
         <Fact label="Guided revenue then" value={past.guidedRevenue ? fmtCap(past.guidedRevenue) : "—"} note="the company's midpoint" />
-        <Fact label="What followed: revenue" value={past.revenue ? fmtCap(past.revenue) : "—"} note={past.landing === null ? "no guidance to compare with" : `${fmtPct(past.landing, 1)} against the guided midpoint`} />
+        <Fact
+          label="What followed: revenue"
+          value={past.revenue ? fmtCap(past.revenue) : "—"}
+          note={[past.landing === null ? "no guidance to compare with" : `${fmtPct(past.landing, 1)} against the guided midpoint`, past.revenueFrom === "release" ? "as the release printed it; the report is not filed yet" : null].filter(Boolean).join(" · ")}
+        />
         <Fact label="What followed: EPS" value={past.reported === null ? "—" : `$${past.reported.toFixed(2)}`} note={past.estimate === null ? "no consensus held" : `against $${past.estimate.toFixed(2)} expected`} />
         <Fact label="What followed: the stock" value={fmtPct(past.reaction, 1)} note="report day, beyond the S&P 500" />
         {reading}
@@ -81,7 +85,11 @@ function Facts({ file, day, open }: { file: CompanyOutlook; day: string; open: {
         />
       )}
       <Fact label="EPS beat consensus" value={`${period.beats.above} of ${period.beats.of}`} note="last reports" />
-      <Fact label="Last report" value={fmtDate(period.lastReport, "short")} note={`${daysFrom(period.lastReport, file.asOf)} days ago`} />
+      <Fact
+        label="Last report"
+        value={fmtDate(period.lastReport, "short")}
+        note={`${daysFrom(period.lastReport, file.asOf)} days ago${file.reports[file.reports.length - 1]?.unfiled ? " · its 10-Q or 10-K is not filed yet: the theses that read the statements wait for it" : ""}`}
+      />
       {reading}
     </div>
   );
