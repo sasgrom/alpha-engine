@@ -216,6 +216,24 @@ Schwab access is market data only: no orders, accounts, balances or positions. *
 expires** and then every Schwab job stops silently (a whole session was lost on 2026-12-01). Check the Schwab jobs'
 last runs early; only the owner can sign in again.
 
+**Only a session's own evening capture is its option chain** (since 2026-12-07). Schwab values a chain when it is
+fetched: a contract's implied volatility and delta are worked out from the quotes the file holds against the
+stock's price and the days to expiry of that moment.
+- The fetch's morning runs (04:00 and 04:30, weekends included) write a full set of chains on any UTC date that
+  holds none: Sundays, Mondays, the morning after a missed evening. Such a file carries the last close's bids and
+  asks to the cent, valued again.
+- Measured on Monday 2026-12-07 against the Friday evening, 171 companies: the at-the-money volatility 8 to 30 days
+  out read 3.4 points off at the median (a tenth of them 6.3 and more). On the desk that morning the nearest week
+  read 10 points off at the median; AMD showed 114% for the evening's 60%.
+- Every reader (the desk's option features and volatility history, the Outlook) takes a chain only when the
+  archive's manifest lists it as a complete capture made from 16:00 New York time on and its newest quote is of
+  that same day. A session whose evening run was missed has no chain; on a Monday morning the desk keeps Friday
+  evening's figures. Of the 13,767 chains archived for the Outlook's 499 companies, 5,276 are not read.
+- The Options card's 20-session realized volatility comes from the company's own daily closes (Schwab's one-month
+  price history holds fewer than 21 closes in a month with a holiday, and then gave none for any company).
+- The option standard o1 was built before the rule and is final: its sessions 2026-10-30, 11-03, 11-04 and 11-10
+  (research 50) and 2026-11-11 (all companies) come from later captures.
+
 ### 4.3 Standards
 
 | Standard | Version | Where | Refresh |
@@ -312,14 +330,14 @@ Known limits worth remembering:
 | 02:00 | EDGAR filings → desk company files, the activists' map; Sunday: standard prices |
 | 02:20–02:50 | EX-99 cache, guidance refresh, Russell filings, Russell calendar addendum |
 | 03:00–04:12 | companyfacts snapshot → research series; fundamentals (03:12); insiders (03:35, Mon–Sat) → insiders' map; Congress reports → politicians' map; Russell insiders (04:00); insider database load (Sunday 04:10); Russell fundamentals (04:12) |
-| 04:00–04:30 | Schwab catch-up fetches if the evening run was missed |
+| 04:00–04:30 | Schwab catch-up fetches if the evening run was missed (their chains are not read as a session's: section 4.2) |
 | 04:50–06:40 | linked companies, 13F (Mon, Thu 05:00), export controls, Yahoo estimates (05:22), FRED (05:30) → macro card, sector series, OFAC, outlook files (05:40), macro QA, split calendars, FINRA (06:25), Russell panel (Sunday 06:30), Alpha Vantage (06:40) |
 | 06:40–13:20 weekdays | live prices every 5 minutes → desk snapshot with live prices |
 | 07:20 | daily operations report (Monday 07:45: weekly coverage) |
-| 16:10 | Schwab S&P 500 and funds fetch → option features of the S&P 500 chains |
+| 16:10 | Schwab S&P 500 and funds fetch |
 | 16:15 | prediction markets |
 | 16:35 | Schwab Russell prices |
-| 16:45 | Schwab research-50 fetch (chains) → snapshot → Feature Lab; then daily bars (after both fetches) → desk snapshot → earnings moves, earnings history and option history, "how it trades", UI rebuild |
+| 16:45 | Schwab research-50 fetch (chains) → snapshot → Feature Lab; then every company's option features from the evening's chains and daily bars (after both fetches) → desk snapshot → earnings moves, earnings history and option history, "how it trades", UI rebuild |
 | 18:30 | S&P 500 outlook files → the day's forward record → its score (Forward record page) |
 | 21:30 | new 13F reports of the tracked funds → fund books → fund flows (Flows pages) |
 | all day | news wires every 5 minutes, the model reads every 10, company feeds six times a day, ETF share counts and Stocktwits hourly |

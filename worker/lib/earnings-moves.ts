@@ -17,6 +17,34 @@ export function easternStamp(iso: string): string {
   return `${parts.year}-${parts.month}-${parts.day} ${parts.hour}:${parts.minute}`;
 }
 
+/**
+ * The Eastern day of a chain capture made in the evening (from 16:00 Eastern on), else null.
+ *
+ * The vendor values a chain when it is fetched: a contract's volatility and delta are worked out from the quotes the
+ * file holds against the stock's price and the days to expiry of that moment. The fetch runs each weekday evening and
+ * again every morning, weekends included; a later run writes a chain where the day's folder holds none (Sundays,
+ * Mondays, the morning after a missed evening). Such a file holds the last close's bids and asks to the cent, so a
+ * straddle read from them is that close's (captureSession), but its volatilities are valued again:
+ * - Sunday against Friday evening (2026-11-15, 11-29, 12-06): AMD 5,999 of 5,999 and Hormel 345 of 345 quoted
+ *   contracts carry the same bid and ask, none the same volatility; near the money 8 to 30 days out it differs by 3.7
+ *   and 5.5 points (AMD) and 1.0 to 1.2 (Hormel) at the median: the same prices over two days fewer;
+ * - Monday morning against Friday evening (2026-12-07, 171 S&P 500 companies): the at-the-money volatility 8 to 30 days
+ *   out differs by 3.4 points at the median, a tenth of them by 6.3 and more, with the stock 0.6% away before the open.
+ * A reader of the vendor's volatility or delta reads only a session's own evening capture: this day must be a session,
+ * and the chain's newest quote of that day (chainQuoteDay).
+ */
+export function eveningCaptureDay(capturedAt: string): string | null {
+  const stamp = easternStamp(capturedAt);
+  return stamp.slice(11) >= "16:00" ? stamp.slice(0, 10) : null;
+}
+
+/** The Eastern day of the newest quote in a raw Schwab chain (its contracts' quoteTimeInLong), null when it holds none. */
+export function chainQuoteDay(raw: string): string | null {
+  let newest = 0;
+  for (const match of raw.matchAll(/"quoteTimeInLong"\s*:\s*(\d+)/g)) { const time = Number(match[1]); if (time > newest) newest = time; }
+  return newest > 0 ? easternStamp(new Date(newest).toISOString()).slice(0, 10) : null;
+}
+
 /** The release's session by the SEC's acceptance time (Eastern, as the calendar stores it). */
 export function releaseSession(acceptedEt: string): "before" | "during" | "after" {
   const time = acceptedEt.slice(11, 16);

@@ -9,7 +9,8 @@
  *   - the desk's company files' screen.json (worker/.runs/desk-company and desk-company-r1000): the last twelve
  *     months' dividends a share, for the dividend yield; for a Russell company without desk files, its chart in the
  *     newest Yahoo actions archive (D:/research/alpha-engine/prices/yahoo, job yahoo-actions-r1000-weekly);
- *   - public/reports/schwab-features.json (option features of the research companies), when present;
+ *   - worker/.runs/desk-company/option-features-sp500.json (every company's option features, from its latest evening
+ *     chain in either Schwab archive; job option-features-sp500), when present;
  *   - each company's newest Yahoo look-up of the last four days (D:/research/alpha-engine/estimates/yahoo/lookups, job
  *     yahoo-estimates-daily): the analysts' consensus, the latest report's surprise and the announced next report date;
  *   - the Russell 1000 members outside the S&P 500 (worker/research-universe-r1000-current.json, sectors from the
@@ -57,9 +58,9 @@ const OUT = path.resolve("public/reports/desk-snapshot.json");
 const DIST_OUT = path.resolve("dist/public/reports/desk-snapshot.json");
 const INTRADAY_MARKET_OUT = path.resolve("public/reports/desk-intraday-market.json");
 const DIST_INTRADAY_MARKET_OUT = path.resolve("dist/public/reports/desk-intraday-market.json");
-const FEATURES = path.resolve("public/reports/schwab-features.json");
-// the rest of the S&P 500, from the schwab-sp500 chains (job option-features-sp500, scripts/build-option-features-sp500.mts)
-const FEATURES_SP500 = path.resolve("worker/.runs/desk-company/option-features-sp500.json");
+// every company's option features, from its latest evening chain in either archive (job option-features-sp500,
+// scripts/build-option-features-sp500.mts)
+const FEATURES_EVENING = path.resolve("worker/.runs/desk-company/option-features-sp500.json");
 const RESEARCH = path.resolve("worker/research-universe-50.json");
 const dryRun = process.argv.includes("--dry-run");
 
@@ -106,23 +107,19 @@ for (const root of [...SCHWAB_ROOTS, RUSSELL_ROOT]) {
   }
 }
 
-// --- option features (research companies, then the rest of the S&P 500) ------------------------------------------
+// --- option features: each company's latest evening chain, both archives ------------------------------------------
+// One file for every company since 2026-12-07 (scripts/build-option-features-sp500.mts). Until then the research 50
+// came from public/reports/schwab-features.json, which reads the newest capture whatever its hour: on a Monday morning
+// that is a pre-market fetch, the Friday close's quotes valued again by the vendor (AMD that morning: 114% at the
+// money four days out). A capture older than four days is not shown as current.
 const options = new Map<string, DeskOptions>();
 let optionsGeneratedAt: string | null = null;
-if (existsSync(FEATURES)) {
-  const features = readJson(FEATURES);
+if (existsSync(FEATURES_EVENING)) {
+  const features = readJson(FEATURES_EVENING);
   optionsGeneratedAt = typeof features.generatedAt === "string" ? features.generatedAt : null;
   for (const feature of features.tickers ?? []) {
-    const value = deskOptions(feature);
-    if (value) options.set(normalizeTicker(String(feature.ticker)), value);
-  }
-}
-if (existsSync(FEATURES_SP500)) {
-  const features = readJson(FEATURES_SP500);
-  for (const feature of features.tickers ?? []) {
     const key = normalizeTicker(String(feature.ticker)), value = deskOptions(feature);
-    // a research company keeps its own lane's features; a capture older than four days is not shown as current
-    if (value && !options.has(key) && Date.now() - Date.parse(value.capturedAt) < 4 * 86_400_000) options.set(key, value);
+    if (value && Date.now() - Date.parse(value.capturedAt) < 4 * 86_400_000) options.set(key, value);
   }
 }
 

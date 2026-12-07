@@ -21,7 +21,7 @@ import {
   type DeskSnapshot,
   type DeskSnapshotInputs,
 } from "../../contracts/desk-snapshot";
-import { releaseSession } from "./earnings-moves";
+import { eveningCaptureDay, releaseSession } from "./earnings-moves";
 import type { YahooReading } from "./yahoo-consensus";
 
 export interface StoredCloseRow {
@@ -480,6 +480,25 @@ export function deskOptions(feature: any): DeskOptions | null {
   };
 }
 
+/**
+ * The option features with the 20-session realized volatility of the company's own daily closes through the capture's
+ * session (21 closes, annualized, as worker/lib/schwab-features.ts rv20FromCandles). The features' own figure comes
+ * from the vendor's one-month price history, which holds fewer than 21 closes in a month with a holiday (19 on
+ * 2026-12-07) and then gives none for any company; it stays where the company's closes do not reach the session.
+ */
+export function withOwnRealized(options: DeskOptions | null, closes: Close[]): DeskOptions | null {
+  const session = options ? eveningCaptureDay(options.capturedAt) : null;
+  if (!options || !session) return options;
+  const bars = closes.filter((bar) => bar.date <= session && bar.close > 0).slice(-21);
+  if (bars.length < 21 || bars.at(-1)!.date !== session) return options;
+  const returns = bars.slice(1).map((bar, index) => Math.log(bar.close / bars[index].close));
+  const mean = returns.reduce((a, b) => a + b, 0) / returns.length;
+  const rv20 = Math.sqrt((returns.reduce((total, value) => total + (value - mean) ** 2, 0) / (returns.length - 1)) * 252);
+  const front = options.buckets.find((bucket) => bucket.atmIv !== null)?.atmIv ?? null;
+  const short = (value: number) => Math.round(value * 1e5) / 1e5;
+  return { ...options, rv20: short(rv20), ivRvSpread: front !== null ? short(front - rv20) : null };
+}
+
 // ---------------------------------------------------------------------------
 // aggregates
 // ---------------------------------------------------------------------------
@@ -647,7 +666,7 @@ export function buildDeskSnapshot(input: DeskBuildInput): DeskSnapshot {
       momentum12m1: metrics.lastDate === session ? momentum12m1(series, session) : null,
       shortInterest: input.shortInterest?.get(company.cik) ?? null,
       insiders: insiderSummary(input.insiderRows?.get(company.cik) ?? [], addDays(session, -90)),
-      options: input.options.get(normalizeTicker(company.ticker)) ?? null,
+      options: withOwnRealized(input.options.get(normalizeTicker(company.ticker)) ?? null, series),
       spark: metrics.spark,
     });
   }

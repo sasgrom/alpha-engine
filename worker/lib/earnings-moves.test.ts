@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { DeskEarningsMove } from "../../contracts/desk-company";
-import { captureSession, eventStraddle, releaseSession, summarizeMoves } from "./earnings-moves";
+import { captureSession, chainQuoteDay, eveningCaptureDay, eventStraddle, releaseSession, summarizeMoves } from "./earnings-moves";
 import type { SchwabOptionRow } from "./schwab-normalize";
 
 const option = (expiration: string, strike: number, putCall: "CALL" | "PUT", bid: number | null, ask: number | null): SchwabOptionRow => ({
@@ -30,6 +30,26 @@ describe("earnings moves against the priced move", () => {
     expect(captureSession("2026-12-01T17:00:00Z", sessions)).toBeNull();
     // Thanksgiving evening: the last session before it
     expect(captureSession("2026-11-28T00:10:00Z", sessions)).toBe("2026-11-26");
+  });
+
+  it("knows an evening capture and its day, in summer and winter time", () => {
+    expect(eveningCaptureDay("2026-12-08T00:45:00Z")).toBe("2026-12-07");    // 19:45 Eastern: the evening fetch
+    expect(eveningCaptureDay("2026-12-07T21:00:00Z")).toBe("2026-12-07");    // 16:00 Eastern
+    expect(eveningCaptureDay("2026-12-07T20:59:00Z")).toBeNull();            // during the session
+    expect(eveningCaptureDay("2026-12-07T12:00:00Z")).toBeNull();            // 07:00 Eastern: the morning fetch
+    expect(eveningCaptureDay("2026-07-06T20:00:00Z")).toBe("2026-07-06");    // 16:00 Eastern in summer
+    expect(eveningCaptureDay("2026-07-07T03:59:00Z")).toBe("2026-07-06");    // 23:59 Eastern
+    expect(eveningCaptureDay("2026-07-07T04:00:00Z")).toBeNull();            // midnight Eastern: the next day
+  });
+
+  it("reads the day of a chain's newest quote from the raw file", () => {
+    // Friday 16:15 Eastern, and one contract stamped Monday 06:30: a morning's fetch
+    const friday = Date.parse("2026-12-04T21:15:00Z"), monday = Date.parse("2026-12-07T11:30:00Z");
+    const raw = (times: number[]) => JSON.stringify({ callExpDateMap: { "2026-12-18:14": { "100.0": times.map((quoteTimeInLong) => ({ bid: 1, ask: 1.2, quoteTimeInLong })) } } });
+    expect(chainQuoteDay(raw([friday, friday - 60_000]))).toBe("2026-12-04");
+    expect(chainQuoteDay(raw([friday, monday]))).toBe("2026-12-07");
+    expect(chainQuoteDay(raw([]))).toBeNull();
+    expect(chainQuoteDay(JSON.stringify({ callExpDateMap: { "2026-12-18:14": { "100.0": [{ bid: 1, quoteTimeInLong: 0 }] } } }))).toBeNull();
   });
 
   it("prices the straddle at the options' own price, not the evening quote of the stock", () => {

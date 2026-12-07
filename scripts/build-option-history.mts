@@ -13,7 +13,8 @@
  *     sessions;
  *   - the desk snapshot: the companies and their tickers.
  * Each chain's reading is kept in D:/research/alpha-engine/option-desk/readings.r4.jsonl, so a night reads only new
- * captures. For a session the earliest capture after its close is used (the closing quotes). Writes
+ * captures. A session is read only from its own evening capture (made from 16:00 Eastern on that day): a later fetch
+ * holds the same quotes with the vendor's volatilities valued again at another price and fewer days. Writes
  * option-history/<cik>.json and option-market.json beside the desk company files. A missing D: archive stops the
  * build and the previous files stay.
  *
@@ -27,7 +28,7 @@ import { getDb } from "../api/queries/connection";
 import { DESK_COMPANY_SCHEMA_VERSION, type DeskOptionHistory, type DeskOptionLatest, type DeskOptionMarket } from "../contracts/desk-company";
 import type { DeskSnapshot } from "../contracts/desk-snapshot";
 import { spliceCloses, type Close, type StoredCloseRow } from "../worker/lib/desk-snapshot";
-import { captureSession } from "../worker/lib/earnings-moves";
+import { eveningCaptureDay } from "../worker/lib/earnings-moves";
 import { writeJsonAtomic } from "../worker/lib/json-file";
 import { chainReading, ivRank, realized21, samePrice, type ChainReading } from "../worker/lib/option-reading";
 import { normalizeSchwabChain } from "../worker/lib/schwab-normalize";
@@ -91,6 +92,7 @@ const select = async <T,>(sql: string, params: unknown[] = []): Promise<T[]> => 
 };
 const CLOSES_FROM = "2026-09-01";
 const sessions = spliceCloses(await select<StoredCloseRow>("SELECT DATE_FORMAT(date, '%Y-%m-%d') AS date, close, source FROM prices WHERE cik = 0 AND ticker = 'SPY' AND date >= ? AND source IN ('stooq', 'schwab')", [CLOSES_FROM])).map((row) => row.date);
+const sessionDays = new Set(sessions);
 const closes = new Map<number, Close[]>();
 {
   const rows = await select<StoredCloseRow & { cik: number }>("SELECT cik, DATE_FORMAT(date, '%Y-%m-%d') AS date, close, source FROM prices FORCE INDEX (uq_prices_bar) WHERE date >= ? AND source IN ('stooq', 'schwab') AND cik IN (?)", [CLOSES_FROM, companies.map((company) => company.cik)]);
@@ -113,8 +115,10 @@ for (const { name, root } of ROOTS) {
   const manifest = JSON.parse(readFileSync(path.join(root, "manifest.json"), "utf8")) as { tickers: Array<{ ticker: string; status: string; capturedAt: string; file: string; sourceHash: string }> };
   for (const entry of manifest.tickers) {
     if (entry.status !== "complete" || !cikOfTicker.has(entry.ticker)) continue;
-    const session = captureSession(entry.capturedAt, sessions);
-    if (!session || session <= through) continue;
+    // only a session's own evening capture carries volatilities valued at its close; a later fetch of the same quotes
+    // (a morning's, a weekend's) is valued again by the vendor (worker/lib/earnings-moves.ts eveningCaptureDay)
+    const session = eveningCaptureDay(entry.capturedAt);
+    if (!session || !sessionDays.has(session) || session <= through) continue;
     const id = `${entry.ticker}|${session}`;
     captures.set(id, [...(captures.get(id) ?? []), { key: `${name}|${entry.file}|${entry.sourceHash}`, root, file: entry.file, capturedAt: entry.capturedAt, sourceHash: entry.sourceHash }]);
   }
@@ -123,7 +127,7 @@ const tail = new Map<number, Map<string, ChainReading>>();
 for (const [id, list] of [...captures].sort(([a], [b]) => a.localeCompare(b))) {
   const [ticker, session] = id.split("|");
   const cik = cikOfTicker.get(ticker)!;
-  // the earliest capture after the session's close whose file is still the one recorded
+  // the session's earliest evening capture whose file is still the one recorded
   for (const capture of list.sort((a, b) => a.capturedAt.localeCompare(b.capturedAt))) {
     counts.captures++;
     let cached = cache.get(capture.key);

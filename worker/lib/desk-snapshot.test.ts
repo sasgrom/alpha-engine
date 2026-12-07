@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  withLiveClose,
+  withLiveClose, withOwnRealized,
   addDays,
   addMonths,
   buildDeskSnapshot,
@@ -245,6 +245,34 @@ describe("Schwab inputs", () => {
     expect(schwabFundamentals(instrument, quote)).toEqual({ marketCap: 5.2e11, pe: 50.6, epsTtm: 5.81, lastEarnings: "2026-11-02" });
     expect(schwabFundamentals({ instruments: [{ fundamental: { marketCap: 0, peRatio: -3 } }] }, null)).toMatchObject({ marketCap: null, pe: null, lastEarnings: null });
     expect(normalizeTicker("BRK/B")).toBe(normalizeTicker("BRK-B"));
+  });
+});
+
+describe("option features and the company's own realized volatility", () => {
+  // 30 sessions from 2026-10-26; the close alternates +2% and -1%
+  const days: string[] = [];
+  for (let day = new Date("2026-10-26T00:00:00Z"); days.length < 30; day.setUTCDate(day.getUTCDate() + 1)) if (day.getUTCDay() % 6) days.push(day.toISOString().slice(0, 10));
+  const closes = days.map((date, index) => ({ date, close: 100 * 1.02 ** Math.ceil(index / 2) * 0.99 ** Math.floor(index / 2) }));
+  const options = { capturedAt: "2026-12-05T01:21:37.831Z", rv20: null, ivRvSpread: null, buckets: [{ bucket: "1-7D", days: 4, atmIv: 0.5, expectedMovePct: 0.05, skew25: null, putCallOiRatio: null }] };
+
+  it("takes the 21 closes that end on the evening capture's session", () => {
+    expect(days.at(-1)).toBe("2026-12-04");
+    const returns = closes.slice(-21).slice(1).map((bar, index) => Math.log(bar.close / closes.slice(-21)[index].close));
+    const mean = returns.reduce((a, b) => a + b, 0) / 20;
+    const expected = Math.sqrt((returns.reduce((total, value) => total + (value - mean) ** 2, 0) / 19) * 252);
+    const read = withOwnRealized(options, closes)!;
+    expect(read.rv20).toBeCloseTo(expected, 5);
+    expect(read.ivRvSpread).toBeCloseTo(0.5 - expected, 5);
+    // a provisional close of a later session is not part of it
+    expect(withOwnRealized(options, [...closes, { date: "2026-12-07", close: 50 }])!.rv20).toBe(read.rv20);
+  });
+
+  it("keeps the features' own figure where the closes do not reach the session, or are too few", () => {
+    const held = { ...options, rv20: 0.31, ivRvSpread: 0.19 };
+    expect(withOwnRealized(held, closes.slice(0, -1))).toBe(held);
+    expect(withOwnRealized(held, closes.slice(-20))).toBe(held);
+    expect(withOwnRealized({ ...held, capturedAt: "2026-12-07T12:55:28.360Z" }, closes)!.rv20).toBe(0.31);
+    expect(withOwnRealized(null, closes)).toBeNull();
   });
 });
 

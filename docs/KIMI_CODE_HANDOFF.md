@@ -4711,3 +4711,97 @@ done.
 - **Left:** the option code and its four bars; tonight's `desk-outlook-universe` (02:30Z); from 452 and 453
   unchanged: the four unread Russell filings, the nightly SEC cache's 20 KB rule, the local GPU reader and the
   viewer pages, a decision or a dated rule for AES and TECH, the rerun of c1 and nb1 about 2026-12-15.
+## 455. Claude: only the evening's own capture is a session's option chain; the desk's readers (2026-12-07)
+
+- **Found** while checking the Outlook's rule c5 by hand: AMD's session 2026-11-02 was carried by two chain files,
+  the stock at 512.90 in one and at 471.85 in the other.
+  - The chain fetches run on weekday evenings and again every morning, weekends included (`schwab-fetch-sp500`
+    "10 16 * * 1-5; 30 4 * * *", `schwab-fetch-daily` "45 16 * * 1-5; 0 4 * * *", Pacific). A morning run writes a
+    full set of chains on any UTC date that holds none: Sundays, Mondays, the morning after a missed evening.
+  - Schwab values a chain when it is fetched. A later file holds the last close's bids and asks to the cent, with
+    each contract's volatility and delta worked out again at that hour's price and days to expiry:
+
+    | Later file against the evening file before it | same bid and ask | same volatility | near the money, 8-30 days |
+    |---|---|---|---|
+    | AMD, Sunday 2026-11-15 | 5,999 of 5,999 | 0 | 3.7 points apart (median) |
+    | AMD, Sunday 2026-11-29 | 6,132 of 6,134 | 0 | 5.5 points |
+    | HRL, Sunday 2026-11-15 | 345 of 345 | 0 | 1.2 points |
+    | HRL, Sunday 2026-12-06 | 306 of 306 | 0 | 1.0 points |
+    | AMD, Monday morning 2026-11-16 | 6,540 of 6,540 | 22 | |
+    | HRL, Monday morning 2026-11-16 | 522 of 522 | 0 | |
+
+  - 171 S&P 500 companies, the Monday morning files of 2026-12-07 against Friday evening's, read by the lab's chain
+    rule c4: at-the-money volatility 8 to 30 days out 3.4 points apart at the median (ninth tenth 6.3, largest
+    20.8), 31 to 90 days 1.2 points; the stock 0.6% away before the open (median).
+  - On the desk that Monday morning against the evening's figures: 1 to 7 days out 10.2 points at the median
+    (ninth tenth 20.5, largest 77.1), 8 to 30 days 3.7, 31 to 90 days 1.3. AMD showed 114% and an expected move of
+    12.0% for the evening's 59.6% and 6.2%.
+  - The archives: 13,767 chain files of the Outlook's 499 companies; 2,459 have their newest quote before the open
+    or hold no quote; 5,276 are not the evening capture of a session. Both manifests list every chain file once,
+    as complete, with a capture time within a minute of the file's own (`schwab` 1,657 files, `schwab-sp500`
+    12,575).
+- **Rule (every reader):** a chain is a session's only when the archive's manifest lists it as a complete capture
+  made from 16:00 New York time on, and its newest quote is of that same New York day. A session whose evening run
+  was missed has no chain. Never "the latest capture".
+- **Main repo:**
+  - `worker/lib/earnings-moves.ts`: `eveningCaptureDay(capturedAt)` and `chainQuoteDay(raw)`, with tests.
+  - `scripts/build-option-features-sp500.mts`: both archives; per ticker the newest evening capture within four
+    days of the archives' newest whose file matches the manifest's hash and whose quotes are of that day. One file
+    for every company. Job `option-features-sp500` is now "Option features · evening chains" and runs after both
+    fetches (`dependsOn` both, as `schwab-daily-bars`; it stands before it in the registry, so the evening's desk
+    snapshot reads the same evening's features).
+  - `scripts/build-desk-snapshot.mts`: every company's option features from that file. The research 50 no longer
+    come from `public/reports/schwab-features.json`, which reads the newest capture whatever its hour (that file
+    stays for the Feature Lab lane and the daily operations report; no desk page reads it).
+  - `scripts/build-option-history.mts`: a session is read only from its evening capture (it took the earliest
+    capture after the close, a morning file where the evening was missed).
+  - `worker/lib/desk-snapshot.ts` `withOwnRealized`: the Options card's 20-session realized volatility from the
+    company's own daily closes through the capture's session. Schwab's one-month price history held 19 closes on
+    2026-12-07, so the figure was missing for all 464 companies that morning (462 had it on 12-05 and 12-06).
+    By hand from the standard prices: AMD 1.20259, HRL 0.52328, AAPL 0.18737, the snapshot's to the digit.
+  - `scripts/build-earnings-moves.mts` is unchanged: it reads prices (the straddle's middles and the put-call
+    parity price), and a later file holds the same prices.
+  - `contracts/operations.ts`, `docs/OPERATIONS.md` (generated; the daily plan's paragraph in
+    `scripts/build-operations-doc.mts`), both manuals (section 4.2, the day's table in 5.2), `docs/LLM_CONTEXT.md`,
+    `api/services/manuals-content.ts`.
+- **Verified live:**
+  - The features file written by hand at 17:35Z: 514 of 516 tickers, newest evening capture 2026-12-05T01:25Z,
+    2 empty (KVUE and NVR hold no contracts), an earlier evening used for 2 (AES and TECH: no quote since
+    2026-12-02, so their captures are older than four days and the desk shows no Options card; until now their
+    stale quotes were shown as current).
+  - The desk snapshot of 17:54Z (the live job, from the working tree): 495 of 501 companies with options, every
+    capture of the evening of 2026-12-04 (2026-12-05 UTC), every one with a realized volatility. AMD 1 to 7 days
+    59.6%, expected move 6.2% (114% and 12.0% in the snapshot of 17:31Z).
+- **Not changed, known:**
+  - The option standard o1 (final) keeps the newest capture of a session (lab `src/options/option-source.mts`):
+    its sessions 2026-10-30, 11-03, 11-04 and 11-10 (research 50) and 2026-11-11 (all companies) come from later
+    captures. Not rebuilt; stated in the manuals.
+  - The morning runs still fetch a full chain set on Sundays and Mondays that no reader takes. Left as is: the
+    same runs fetch quotes and price histories, and their schedule is the owner's plan.
+- **Russell insiders (job `r1000-insiders-refresh`, failed 2026-12-07 12:35Z, fixed the same day):**
+  - The build was made for the 702 companies of the current universe, without SITE Centers (out of the universe
+    file since it left the NYSE), and the regression check refused it: 1,068 filings of the published build
+    missing. The refused build `20261207T123524Z` is left in place.
+  - Lab `2a68daa`: a build keeps its registry, and the next refresh adds the companies that have left since
+    (`formerMembers`).
+  - Run from the terminal through `worker/.runs/operations-commands.jsonl`: exit 0 at 17:08Z; pointer on
+    `D:/research/alpha-engine/insiders/r1000/20261207T170316Z`, 703 companies, no filing lost;
+    `desk-company-r1000` ran after it (17:26Z, exit 0).
+  - Open by design: the comparison refuses any change of the company count, so a company added to the Russell
+    universe needs a reviewed step.
+- **The option history under the rule (dry run, nothing written):** 6,985 captures after 2026-11-13 against 7,004,
+  6,935 sessions read against 6,936, 487 companies read on 2026-12-04 as before. The evening run writes it.
+- **Processes:** the scheduler was restarted at an idle moment for the registry change (18:12:34Z, one process
+  chain, lock pid 5924); the web server was restarted after the build (one listener on port 3000). Pages opened as
+  the desk account with no problems: AMD's company page, Research > Volatility, Operations.
+- **Gates:** `npm run check` clean; `npx vitest run --maxWorkers=4` 381 files / 2,303 tests passed (a first run,
+  started beside the Outlook's universe build, failed 17 tests in 8 files, the one looked at a page test's wait;
+  the run repeated at once passed whole, so the failures were not listed one by one);
+  `npm run build` complete; `git diff --check` clean.
+- **In progress:** the Outlook's rule c5 (lab `main` `726647c`, bars 1 to 3 passed and written in section 7 of the
+  set-up document): the universe build by hand started 18:00Z, about 80 minutes or more; then the desk copy, the
+  forward score, bar 4 and the documents (next section). `contracts/company-outlook.ts` already documents the two
+  new fields of a report row (`pricedOwn`, `ownRatio`).
+- **Left:** tonight's `desk-outlook-universe` (02:30Z); from 452 to 454 unchanged: the four unread Russell
+  filings, the nightly SEC cache's 20 KB rule, the local GPU reader and the viewer pages, a decision or a dated
+  rule for AES and TECH, the rerun of c1 and nb1 about 2026-12-15.

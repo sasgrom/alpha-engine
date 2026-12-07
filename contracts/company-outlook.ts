@@ -124,9 +124,16 @@ export interface OutlookReport {
   dcYoy?: number | null;
   /** The Client segment's revenue growth on the year, where the release prints that line. */
   clientYoy?: number | null;
-  /** The move the options priced for the report (straddle over the close), and the move made against it. */
+  /** The move the options priced for the report (the at-the-money straddle of the first expiry after it, over the
+   * close before it; from the option history, and after its end from the archived evening chains), and the move made
+   * against it. */
   impliedMove?: number | null;
   moveRatio?: number | null;
+  /** The report's own part of that straddle (rule c5, 2026-12-07): the straddle less the ordinary days to its expiry,
+   * each at the price the next expiry puts on a day; and the move made against it. Absent where no next expiry prices
+   * a day or nothing is left, and in files built before rule c5. Shown, read by no thesis. */
+  pricedOwn?: number | null;
+  ownRatio?: number | null;
   /** A published report whose 10-Q or 10-K the standard fundamentals do not hold yet (it comes from the release
    * calendar's nightly addendum). Its row has no figure of its own but the revenue its release printed
    * (`revenueFrom` "release"); the theses that read the statements have no reading until the report is filed. */

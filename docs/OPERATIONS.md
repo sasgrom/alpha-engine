@@ -168,7 +168,7 @@ npx tsx worker/operations-scheduler.mts
 
 The scheduler reads cron configuration and UI commands every 15 seconds. It runs one job at a time. Dependency children start only after the parent's own work succeeded; a parent whose own work failed blocks its children. A failed operational production push is reported as the run's error, but it does not block local children (the local data is current). A missed cron slot is caught up once after a scheduler outage or sleep; a new or changed schedule starts at its next future slot. Cron uses the home machine's local timezone; a schedule may list several cron expressions separated by `;`.
 
-Daily market plan (cron only, no manual runs): during the session, every five minutes from 06:40 to 13:20 Pacific, schwab-intraday takes live prices and desk-snapshot-live rebuilds the desk with them ("Live · prices as of …"). On weekdays at 16:10 the S&P 500 lane collects the day's closes (a session counts as complete at 16:00 Pacific), then daily bars, the desk snapshot and the price pages are rebuilt (about 16:45); at 16:45 the research-50 options lane follows (normalized snapshot, Feature Lab). The 04:00 and 04:30 runs are catch-ups: a capture of the same UTC date resumes, so they only complete what the evening run missed.
+Daily market plan (cron only, no manual runs): during the session, every five minutes from 06:40 to 13:20 Pacific, schwab-intraday takes live prices and desk-snapshot-live rebuilds the desk with them ("Live · prices as of …"). On weekdays at 16:10 the S&P 500 lane collects the day's closes (a session counts as complete at 16:00 Pacific), then daily bars, the desk snapshot and the price pages are rebuilt (about 16:45); at 16:45 the research-50 options lane follows (normalized snapshot, Feature Lab), and after both lanes the desk's option features are read from the evening's chains. The 04:00 and 04:30 runs are catch-ups: a capture of the same UTC date resumes, so they only complete what the evening run missed. On a UTC date with no evening capture (Sunday, Monday, the morning after a missed evening) they fetch every chain anew: the last close's quotes, valued again by the vendor at that hour. The readers of chains (the desk's option features and volatility history, the Outlook) therefore take only a session's own evening capture, made from 16:00 Eastern on that day.
 
 Exactly one scheduler: it holds `worker/.runs/operations-scheduler.lock` (its process id). Another start finds that process alive with a fresh heartbeat and exits at once, so the task may be started again at any time; a lock whose process is gone, or whose scheduler has been silent for ten minutes, is taken over. Unexpected errors are logged in `worker/.runs/operations-scheduler.log` and do not end the scheduler.
 
@@ -209,7 +209,7 @@ Cloud cannot spawn jobs. Every mutation requires the owner admin role and `LOCAL
 | Schwab Feature Lab materialization | scheduled | after schwab-snapshot | Local Feature Lab UI only; no production factor promotion. |
 | Schwab market context pack | scheduled | 10 * * * * | Local schwab-context.json only; no production push (off since 2026-11-13); no accounts, orders or full-universe streaming. |
 | Schwab REST daily snapshot · S&P 500 and funds | scheduled | 10 16 * * 1-5; 30 4 * * * | Local only: no operational push, no normalized UI snapshot and no production write. |
-| Option features · S&P 500 chains | scheduled | after schwab-fetch-sp500 | Local file only; no production write. |
+| Option features · evening chains | scheduled | after schwab-fetch-sp500 + schwab-fetch-daily | Local file only; no production write. |
 | Schwab daily bars into local prices | scheduled | after schwab-fetch-sp500 + schwab-fetch-daily | Local MySQL only; no production push (off since 2026-11-13). |
 | Upcoming stock splits (Yahoo calendar) | scheduled | 15 6 * * * | Local D: only; no production write. |
 | Schwab Russell 1000 daily prices | scheduled | 35 16 * * 1-5 | Local D: market-data archive only; no orders, accounts, production or existing archive write. |
@@ -558,18 +558,18 @@ npx tsx worker/schwab-context.mts
 npx tsx worker/schwab-fetch.mts --price-series --exclude research-universe-50.json --skip-preferences --root D:/research/alpha-engine/schwab-sp500
 ```
 
-### 15. Option features · S&P 500 chains
+### 15. Option features · evening chains
 
 - **ID:** `option-features-sp500`
 - **Mode:** scheduled; **enabled by default:** yes
 - **Cron:** none
-- **Dependencies:** `schwab-fetch-sp500`
-- **Purpose:** Read each S&P 500 company's latest evening chain (outside the research 50) into the same per-expiry-window figures the research companies get: at-the-money volatility, expected move, skew and put/call open interest, so every company page has its Options card, the options cone and the implied move of the next report.
-- **Input:** The schwab-sp500 chain archive on D: through its manifest (the latest complete capture of each ticker, its file hash checked) and the archive's daily price history for the 20-day realized volatility.
-- **Output:** worker/.runs/desk-company/option-features-sp500.json, read by the desk snapshot (the research companies keep their own lane's features).
+- **Dependencies:** `schwab-fetch-sp500`, `schwab-fetch-daily`
+- **Purpose:** Read every S&P 500 company's latest evening chain (both Schwab archives) into the per-expiry-window figures of the desk: at-the-money volatility, expected move, skew and put/call open interest, so every company page has its Options card, the options cone and the implied move of the next report.
+- **Input:** The schwab-sp500 and schwab chain archives on D: through their manifests (each ticker's newest complete capture made from 16:00 Eastern on whose quotes are of that same day, its file hash checked) and each archive's daily price history for the 20-day realized volatility.
+- **Output:** worker/.runs/desk-company/option-features-sp500.json, read by the desk snapshot for every company.
 - **Destination:** Local file only; no production write.
 - **Requirements:** driveD
-- **Operational note:** Added 2026-12-05. Runs after the S&P fetch, so the evening's desk snapshot reads the same evening's chains. A capture more than four days behind the archive's newest is left out; contracts that expired before the capture form no bucket; the at-the-money volatility is read only from a quote with a bid, a spread no wider than its mid and a strike within 5% of the price. Stops without writing when fewer than half the tickers give features.
+- **Operational note:** Added 2026-12-05; both archives and evening captures only since 2026-12-07. The fetch's morning and weekend runs write chains with the last close's quotes valued again by the vendor (another price, fewer days): on a Monday morning the at-the-money volatility 8 to 30 days out read 3.4 points off at the median of 171 companies. Such a capture is not read, so the desk keeps the last evening's figures until the next evening. Runs after both fetches, so the evening's desk snapshot reads the same evening's chains. A capture more than four days behind the archives' newest is left out; contracts that expired before the capture form no bucket; the at-the-money volatility is read only from a quote with a bid, a spread no wider than its mid and a strike within 5% of the price. Stops without writing when fewer than half the tickers give features.
 
 ```powershell
 npx tsx scripts/build-option-features-sp500.mts
@@ -735,7 +735,7 @@ npx tsx scripts/build-r1000-current-panel.mts --root D:/research/alpha-engine/sc
 - **Cron:** none
 - **Dependencies:** `schwab-daily-bars`
 - **Purpose:** Rebuild the one precomputed file behind the desk view (market map, screener, earnings, research tools) once the day's closes are stored.
-- **Input:** Local companies, daily closes (Stooq history, Schwab bars after it), earnings events, short interest, Form 4 rows, the Schwab fundamentals and latest quotes of both archives on D:, the option features of the research companies and of the rest of the S&P 500 (option-features-sp500), and each company's newest Yahoo estimates look-up of the last four days (consensus, last surprise, announced report date and session).
+- **Input:** Local companies, daily closes (Stooq history, Schwab bars after it), earnings events, short interest, Form 4 rows, the Schwab fundamentals and latest quotes of both archives on D:, every company's option features from its latest evening chain (option-features-sp500), and each company's newest Yahoo estimates look-up of the last four days (consensus, last surprise, announced report date and session).
 - **Output:** public/reports/desk-snapshot.json and its dist copy: one row per index company with returns, range, fundamentals, earnings dates, analysts' consensus, option features, plus breadth, sectors and the registry check.
 - **Destination:** Local static UI artifact read by desk.snapshot; no production write and no push lane.
 - **Requirements:** mysql, driveD
@@ -790,7 +790,7 @@ npx tsx scripts/build-earnings-history.mts
 - **Output:** worker/.runs/desk-company/option-history/<cik>.json per company and option-market.json; each chain's reading cached in D:/research/alpha-engine/option-desk/readings.r4.jsonl.
 - **Destination:** Local files read by desk.companyOptionHistory and desk.optionMarket (the owner and NDA reviewers); no production write.
 - **Requirements:** mysql, driveD
-- **Operational note:** Added 2026-12-05. A session takes the earliest capture after its close whose file still matches the manifest's hash; adjusted contracts (after mergers and spin-offs) are left out, a contract's implied volatility counts only with a two-sided quote, and the 25-delta skew is read only from quotes that pin the volatility within two points (half the spread over the vega; reading r4, 2026-12-06), so a company whose closing quotes are too wide has no skew that evening; a reading whose put-call parity price is more than 20% from the session's close is refused. The rank needs 100 readings in the year. The build stops without writing when fewer than half the companies have a reading on the latest session.
+- **Operational note:** Added 2026-12-05. A session is read only from its own evening capture (made from 16:00 Eastern on that day, the file still matching the manifest's hash; since 2026-12-07): a later fetch of the same quotes is valued again by the vendor at another price and fewer days, so a session whose evening run was missed has no reading. Adjusted contracts (after mergers and spin-offs) are left out, a contract's implied volatility counts only with a two-sided quote, and the 25-delta skew is read only from quotes that pin the volatility within two points (half the spread over the vega; reading r4, 2026-12-06), so a company whose closing quotes are too wide has no skew that evening; a reading whose put-call parity price is more than 20% from the session's close is refused. The rank needs 100 readings in the year. The build stops without writing when fewer than half the companies have a reading on the latest session.
 
 ```powershell
 npx tsx scripts/build-option-history.mts

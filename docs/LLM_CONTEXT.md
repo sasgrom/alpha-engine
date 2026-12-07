@@ -103,9 +103,15 @@ ETF share counts, DoltHub options 2019–2026.
   `worker/.runs/<runId>-<jobId>.log`. `docs/OPERATIONS.md` is generated (`npx tsx scripts/build-operations-doc.mts`).
 - One lane, FIFO, `dependsOn`; registry loaded at start (restart after adding a command); a config row's cron
   overrides the registry's.
-- Evening market run: 16:10 Schwab S&P → 16:35 Russell → 16:45 research 50 (chains) → daily bars (after both
-  fetches) → desk snapshot. Live prices weekdays 06:40–13:20 every 5 min. Night chain 23:30–06:40 (section 5.2 of
-  the manual).
+- Evening market run: 16:10 Schwab S&P → 16:35 Russell → 16:45 research 50 (chains) → option features and daily
+  bars (after both fetches) → desk snapshot. Live prices weekdays 06:40–13:20 every 5 min. Night chain 23:30–06:40
+  (section 5.2 of the manual).
+- A chain is a session's only as its own evening capture (manifest `capturedAt` from 16:00 New York on, newest
+  quote of that day; `worker/lib/earnings-moves.ts` `eveningCaptureDay`, `chainQuoteDay`; lab
+  `outlook_lib.evening_capture`). The 04:00/04:30 catch-ups write chains on UTC dates without one (Sunday, Monday):
+  the last close's quotes valued again by the vendor (8–30D at-the-money volatility 3.4 points off at the median).
+  Never read "the latest capture". Desk option features: one file for every company
+  (`scripts/build-option-features-sp500.mts`, both archives); the desk's RV20 comes from its own closes.
 - Close conflict in daily bars = exit 1 by design; settle with a second source:
   `npx tsx worker/schwab-daily-bars.mts --accept-close TICKER:DATE:PRICE`, then queue the job.
 - Schwab refresh token expires → every Schwab job stops; check their last runs early; only the owner signs in.
