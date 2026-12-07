@@ -130,7 +130,8 @@ ETF share counts, DoltHub options 2019–2026.
 - **Reference:** foresight ceiling (real next quarter: top 20 27.6%/yr vs index 15.6%; rank corr +0.12, +0.15 for
   surprise vs expectation).
 - **Candidates (weak):** low daily short-sale share (+1.25%/yr inside sectors, t 1.7); discretionary insider selling
-  before a report (reaction only, −0.029, t −5.1, not since 2021). Both parked as engine inputs (`docs/TODO.md`).
+  before a report (reaction only, −0.029, t −5.1, not since 2021). Both measured as engine inputs 2026-12-06 and not
+  carried (`docs/TODO.md`, kept there until the full-archive rerun).
 - **Risk, not direction:** implied vs realized volatility (size); volatility-managed exposure (halves worst fall, no
   alpha: t 1.12); overheating guard and exits (cut falls, cost return).
 - **None:** release reaction; guidance; consensus surprise (priced on the day); reported figures; value/quality;
@@ -149,7 +150,9 @@ ETF share counts, DoltHub options 2019–2026.
   65% up, 106 of 182 weekly ahead of a coin (within chance); n3 new theses are candidates; bar 5% information only;
   AMD/CVX/JPM hand-written, rest S&P from 36 sector templates, nightly. Owner only.
 - v1.1 (`src/outlook/v11`, `docs/desk/COMPANY_OUTLOOK_V1_1.md`): forecast figures → map to price; the report day is
-  the whole answer; next = forecaster of "fails to beat" on the eve (awaiting owner).
+  the whole answer. Forecaster of "fails to beat" on the eve measured 2026-12-06 (s1 AMD; nb1 295 S&P companies,
+  lab `src/engine2/consensus/nonbeat_forecast.py`): tells the outcome (AUC 0.667), priced (flagged react +0.25%
+  better); insider selling and short share not carried. Rerun on the full estimates archive (~2026-12-15).
 - v2 analysts (`src/outlook/v2`, `docs/desk/COMPANY_OUTLOOK_V2.md`): headless Opus 5.5 on AMD; every analyst lost to
   simple bars.
 

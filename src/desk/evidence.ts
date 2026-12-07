@@ -7,7 +7,7 @@
  */
 export type EvidenceStatus = "candidate" | "risk" | "none" | "invalid" | "untested" | "reference";
 
-export const LEDGER_REVIEWED = "2026-12-04";
+export const LEDGER_REVIEWED = "2026-12-06";
 
 export const EVIDENCE_LABEL: Record<EvidenceStatus, string> = {
   candidate: "Candidate, not yet confirmed",
@@ -47,9 +47,9 @@ export const SIGNAL_FAMILIES: SignalFamily[] = [
     question: "Do stocks with a smaller share of short sales in their trading do better next month?",
     status: "candidate",
     finding:
-      "The only public reading that held inside sectors, and weakly: the less-shorted half of each sector, at index weights, made 1.25% a year more than its sector (t 1.7; rank correlation inside sectors +2.1 per 100, t 2.8). An index tilted that way turned $1M into $2.89M against $2.68M untilted, ahead in each full year 2020 to 2025 and behind in 2026. Short interest itself, the stock of shorts, does not confirm it.",
-    testedOn: "S&P 500 members as they were, late 2019 to 2026; FINRA daily short-sale volume",
-    next: "A paper portfolio followed forward; no decision to trade it.",
+      "The only public reading that held inside sectors, and weakly: the less-shorted half of each sector, at index weights, made 1.25% a year more than its sector (t 1.7; rank correlation inside sectors +2.1 per 100, t 2.8). An index tilted that way turned $1M into $2.89M against $2.68M untilted, ahead in each full year 2020 to 2025 and behind in 2026. Short interest itself, the stock of shorts, does not confirm it. Before an earnings report (set-up nb1, 2026-12-06): a higher share than other companies over the 60 sessions before goes with more reports that fail to beat the consensus (rank correlation +0.066, t 3.7) and a slightly lower reaction (−0.036, t −2.7), but added to a forecaster of the report it does not make the flagged reports fall more than the rest (+0.12%, t 1.26, the wrong way).",
+    testedOn: "S&P 500 members as they were, late 2019 to 2026; FINRA daily short-sale volume; before reports: 8,982 releases of 295 S&P 500 companies, late 2018 to 2026",
+    next: "A paper portfolio followed forward; no decision to trade it. As an engine input it was measured and not carried; the same test repeats on every S&P 500 company once the estimates are collected.",
   },
   {
     id: "reaction",
@@ -79,9 +79,9 @@ export const SIGNAL_FAMILIES: SignalFamily[] = [
     question: "Does a report that beats or misses what analysts expected keep moving, and can the surprise be told in advance?",
     status: "none",
     finding:
-      "The price moves on it the day it is published and not after. The first reaction's rank correlation with the surprise against consensus is 0.28 (t 25), twice that of the naive year-on-year surprise (0.13); misses fell 1.95% on the day and beats rose 1.06%. Over the following 60 sessions there is no drift (t 1.3), and the owner's quarterly rule lost on it (−0.3% and −1.4% a year). The surprise is partly predictable from the company's own habit (0.30, mostly its last four surprises), but that part moves no price (−0.02): the market expects the consensus plus the habit. Knowing the next surprise for certain would have been worth +1.3 to +1.5% a year.",
-    testedOn: "Study c1 (fixed in advance, 2026-11-30): 10,143 releases of 148 S&P 500 companies (tickers A to E, today's members), 2006 to 2026; Alpha Vantage estimates, dated by our own release calendar",
-    next: "A rerun on the whole index once the estimates are collected for it. Peers' earlier reports (study p1) do not predict the surprise either: the price and the consensus take them at once.",
+      "The price moves on it the day it is published and not after. The first reaction's rank correlation with the surprise against consensus is 0.28 (t 25), twice that of the naive year-on-year surprise (0.13); misses fell 1.95% on the day and beats rose 1.06%. Over the following 60 sessions there is no drift (t 1.3), and the owner's quarterly rule lost on it (−0.3% and −1.4% a year). The surprise is partly predictable from the company's own habit (0.30, mostly its last four surprises), but that part moves no price (−0.02): the market expects the consensus plus the habit. Knowing the next surprise for certain would have been worth +1.3 to +1.5% a year. A forecaster of the report that fails to beat, made on the eve from the habit and the price (set-up nb1, fixed in advance, 2026-12-06): the fifth of reports it flags each quarter fails to beat 43.6% of the time against 22.4% for the rest, and reacts no worse: +0.41% against +0.17% (the gap +0.25%, t 2.3, where the rule asked for −0.25%). Where a miss is expected it costs half as much (−1.08% against −2.16%) and a beat pays twice as much (+1.57% against +0.81%). At AMD alone (set-up s1) the same forecast with seven voters was right on 28 of 45 reports where \"it will always beat\" is right on 32.",
+    testedOn: "Study c1 (fixed in advance, 2026-11-30): 10,143 releases of 148 S&P 500 companies (tickers A to E, today's members), 2006 to 2026; Alpha Vantage estimates, dated by our own release calendar. Set-up nb1: 20,394 releases of 295 companies (tickers A to M), 15,769 of them forecast, 2012 to 2026",
+    next: "A rerun of both on the whole index once the estimates are collected for it. Peers' earlier reports (study p1) do not predict the surprise either: the price and the consensus take them at once.",
     tool: { label: "Earnings", path: "/desk/research/earnings" },
   },
   {
@@ -153,9 +153,9 @@ export const SIGNAL_FAMILIES: SignalFamily[] = [
     question: "Do open-market trades by insiders precede better or worse returns?",
     status: "none",
     finding:
-      "Not reliably. Index members with at least one insider buyer in 90 days made 0.13 to 0.22% a month more than the others (t 0.7 to 1.3) in each of three periods; heavy insider selling leaned the other way (−4.7% a year at index weights, t −1.3). Neither passes. The earlier dry run on the 50 (545 purchase windows) had no interval and no controls. Around the reports (study i1, 2026-11-30, 32,418 releases): selling outside pre-set trading plans between two reports goes with a slightly worse reaction to the next one (rank correlation −0.029, t −5.1; about 0.2% a report between none and three or more sellers), and pre-set sales do not, so it is information. It held in every year from 2007 to 2020 and not since 2021, and it says nothing reliable about the surprise itself. Purchases by insiders who do not buy in the same month every year (Cohen, Malloy and Pomorski's opportunistic buyers; survey test A, 2026-12-04), held alone under the owner's rule: 12.49% a year against 15.24% for the index (t −0.46; 48 of 200 random lists at or above). Routine buyers were never five companies in a month, too few to hold.",
-    testedOn: "Form 4 filings of S&P 500 members, officers and directors, three periods to 2026",
-    next: "A weak candidate for the reaction only, like the short-sale share: one input of an engine, not tradable alone. Shown as a description of who traded.",
+      "Not reliably. Index members with at least one insider buyer in 90 days made 0.13 to 0.22% a month more than the others (t 0.7 to 1.3) in each of three periods; heavy insider selling leaned the other way (−4.7% a year at index weights, t −1.3). Neither passes. The earlier dry run on the 50 (545 purchase windows) had no interval and no controls. Around the reports (study i1, 2026-11-30, 32,418 releases): selling outside pre-set trading plans between two reports goes with a slightly worse reaction to the next one (rank correlation −0.029, t −5.1; about 0.2% a report between none and three or more sellers), and pre-set sales do not, so it is information. It held in every year from 2007 to 2020 and not since 2021, and it says nothing reliable about the surprise itself. Purchases by insiders who do not buy in the same month every year (Cohen, Malloy and Pomorski's opportunistic buyers; survey test A, 2026-12-04), held alone under the owner's rule: 12.49% a year against 15.24% for the index (t −0.46; 48 of 200 random lists at or above). Routine buyers were never five companies in a month, too few to hold. As an input of a forecaster of the report that fails to beat (set-up nb1, 2026-12-06, 15,769 releases): selling outside plans adds nothing (+0.008% to the flagged reports' reaction, t 0.37); it goes with fewer misses, not more (rank correlation −0.030, t −3.7), and still with the slightly lower reaction (−0.026, t −3.3).",
+    testedOn: "Form 4 filings of S&P 500 members, officers and directors, three periods to 2026; before reports: 18,929 releases of 295 S&P 500 companies, 2007 to 2026",
+    next: "Measured as an engine input and not carried: the small relation with the reaction stands, and it is no forecast of the report. The same test repeats on every S&P 500 company once the estimates are collected. Shown as a description of who traded.",
     tool: { label: "Ownership", path: "/desk/research/ownership" },
   },
   {

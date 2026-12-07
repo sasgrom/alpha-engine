@@ -4270,3 +4270,52 @@ done.
   - The scenario view still shows the Macro Transmission Atlas's median of the whole move (46 companies).
   - Each weekly run keeps its stamped folder (under 1 MB); retention is the owner's.
   - Seen, not acted on: the panel prices Array Digital Infrastructure (cik 821130) with no total-return close.
+
+## 450. Claude: the forecaster of the report that does not beat, with the two parked inputs: it fails (2026-12-06)
+
+- **What was asked:** item 6 of the owner's list of 2026-12-06 (his go: "go on to the rest: 4, 5, 6 - i agree to
+  your best recommendations"): the forecaster of "the report fails to beat" from the v1.1 design, and the two
+  inputs parked in `docs/TODO.md` (the short-sale share, insider selling outside plans before the report).
+- **Record:** lab `docs/findings-nonbeat-2026-12-06.md` (set-ups written and committed before their runs: s1 in lab
+  `736e327`, nb1 in `433a29a`; results in `2d923aa`). Main repo: `docs/desk/COMPANY_OUTLOOK_V1_1.md` section 7.
+- **AMD alone, set-up s1** (`src/outlook/v11/surprise_forecast.py`; prices to 2026-12-04, insiders i1.1.20261206).
+  - Rule n5 as in m2: 25 reports train, 45 are forecast, 13 did not beat; "always beat" is right on 32.
+  - Five voters (m2, reproduced): right 30, account 71.4% a year since 2015 against 65.1% holding, random report
+    sessions as good 14.8%.
+  - With insider sales 29 (24.3%), with the short share 29 (12.9%), all seven 28 (26.5%).
+  - Pass rule (more than 32 right and at most 5% of random draws as good): fails both parts.
+  - Output `D:/research/alpha-engine/outlook/v11/AMD/surprise-forecast-s1.json`.
+- **The companies together, set-up nb1** (`src/engine2/consensus/nonbeat_forecast.py`).
+  - Data rebuilt in its own folder `D:/research/alpha-engine/engine/consensus/nb1` (study c1's folder untouched):
+    297 Alpha Vantage files, 20,394 releases of 295 companies (tickers A to MDLZ), 28.2% not a beat.
+  - A logistic regression refitted each year on the releases before it; each quarter the fifth of releases with
+    the highest chance of not beating is flagged; the measure is their mean reaction less the rest's.
+  - Habit and price, 15,769 releases 2012 to 2026: area under the curve 0.667; the flagged did not beat 43.6% of
+    the time against 22.4%; reaction +0.41% against +0.17%, gap +0.25% (t 2.29).
+  - With insider sales: gap +0.25% (t 2.38); the input adds +0.008% (t 0.37).
+  - 2021 to 2026, 6,665 releases: gap +0.10% (t 0.61); with the short share +0.22% (t 1.21); it adds +0.12%
+    (t 1.26).
+  - Pass rules (gap of -0.25% or lower with t of -2.5 or lower; an input's addition with t of -2.0 or lower): all
+    three fail. The gap has the opposite sign; one of five tries, not a finding.
+  - Split by the outcome: flagged -1.08% on a miss and +1.57% on a beat; the rest -2.16% and +0.81%.
+  - Each input alone, rank correlation inside quarters: selling groups -0.026 with the reaction (t -3.3) and
+    -0.030 with "not a beat" (t -3.7); short share -0.036 (t -2.7) and +0.066 (t 3.7).
+  - Checked: an independent recount of the first model (pandas, from `releases.json`) gives the same 15,769
+    releases and +0.246% (t 2.29); AMD's 45 reports carry the same outcome, selling groups and short share in
+    both programs.
+  - Trial log: 105 rows (three of family `v11-s1`, five of `nonbeat-nb1`).
+- **Decisions taken (owner's go for my recommendations):**
+  - Neither parked input is carried into the engine. Both stay in `docs/TODO.md` with the result until the same
+    code has run on the full estimates archive (about 2026-12-15, one more try); then the owner keeps or drops.
+  - No portfolio-harness run for the two inputs: the forecaster yields no list to hold; the short share has its
+    harness figures (findings of 2026-11-30), and 0.2% a report for insider selling is below what a quarterly
+    portfolio against random lists can show.
+- **Docs:** research record (`src/desk/evidence.ts`: consensus, insiders, short-sale share; reviewed 2026-12-06),
+  both manuals (the v1.1 row, the parked items, "waiting for the owner"), `LLM_CONTEXT.md`, `docs/TODO.md`,
+  `api/services/manuals-content.ts` regenerated.
+- **Left:**
+  - nb1 and study c1 again when the Alpha Vantage collector has every S&P 500 company (it stood at MDLZ).
+  - The scheduler still runs the registry of 122 jobs it loaded on 2026-12-06 09:10Z; `macro-reactions-weekly`
+    (section 449) loads at its next restart, needed before Sunday's Russell panel. Restart only while idle.
+- **Gates:** `npm run check` clean, 379 files / 2,299 tests passed, build complete, `git diff --check` clean. Lab:
+  the two set-ups' test files, 8 tests passed.

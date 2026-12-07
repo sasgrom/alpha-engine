@@ -421,7 +421,7 @@ direction), **none** (nothing beyond noise).
 | Per-company engine | one model per company over its own history | AMD's factor page looked good (8 of 11), but 440 S&P companies 51.7% against control 51.3%, 467 Russell 50.3% against 51.0%; never steps out of a stock (= holding) |
 | Pooled engine | one model over all companies | pays only when fed the real next quarter ($1.528M against $1.453M for holding, on $1M over about 2.5 years); the surprise against expectation is the better target (ceiling 0.153 against 0.121) |
 | Company Outlook v1 (rule n5) | every thesis of one company votes, in the owner's e+/e− form, into one probability and a two-sided bell for the next report | AMD: 65% up for the next report; ahead of a coin in 106 of 182 weekly forecasts, within what time shifts of the votes give by chance; the template on Chevron and JPMorgan, followed, lost to holding (+8.9 against +10.0 and +16.0 against +26.8% a year) |
-| Company Outlook v1.1 | signals forecast the figures, a same-period map takes figures to the price, the engine only merges | AMD: the surprise is taken in on the report day only; knowing the quarter's 10-Q figures at its end gives nothing in any week; knowing beat-or-not would give +3.8% a quarter against +0.7% holding. Next: a forecaster of "the report fails to beat", made on the eve (waiting for the owner) |
+| Company Outlook v1.1 | signals forecast the figures, a same-period map takes figures to the price, the engine only merges | AMD: the surprise is taken in on the report day only; knowing the quarter's 10-Q figures at its end gives nothing in any week; knowing beat-or-not would give +3.8% a quarter against +0.7% holding. The forecaster of "the report fails to beat", made on the eve, was measured on 2026-12-06 (AMD, then 295 S&P 500 companies) and fails: it tells the outcome (the reports it flags miss 43.6% of the time against 22.4%) and the price already has it (they react 0.25% better than the rest, not worse); insider selling and the short-sale share add nothing to it. The same test repeats on the full estimates archive |
 | Outlook v2 analysts | headless Opus 5.5 analysts reading AMD's own timeline (news register, reaction library, Stocktwits, Fed odds), point in time and sealed | storytellers and the living analyst called the quarters wrong; path analyst G's end side 2 of 6; touch analysts H, I and J lost to the implied-volatility bar; J's committed calls were its own rate stated louder |
 
 v1 stays fully alive (owner); v1.1 and v2 are built beside it, not instead of it.
@@ -482,9 +482,10 @@ Test beds: fable1 (`D:\research\alpha-engine\engine\fable1\data`: prices, member
 ## 8. Open items
 
 - **Owner's parked items** (`docs/TODO.md`): the low short-sale share and discretionary insider selling as engine
-  inputs.
-- **Waiting for the owner:** the v1.1 forecaster of "the report fails to beat"; the Zacks history files (owner: "no
-  yet"); paper trading (deferred until an edge is proven).
+  inputs. Both were measured on 2026-12-06 and not carried; they stay listed until the test has run on the full
+  estimates archive.
+- **Waiting for the owner:** the Zacks history files (owner: "no yet"); paper trading (deferred until an edge is
+  proven).
 - **Not built:** Russell standard prices (K39), 13F k16.7 (K40), the a8 incremental job (K43). Option features are
   built for the research 50 only, though chains for the S&P 500 are captured daily since 2026-11-11.
 - **Data gaps:** news, Stocktwits, analysts' items and the buy/sell split of trading have no history before

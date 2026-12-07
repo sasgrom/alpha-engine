@@ -3,7 +3,8 @@
 Version 1 of the outlook (`docs/desk/COMPANY_OUTLOOK.md`: the forecast, the report ahead, the expected fundamentals)
 stays as it is and keeps running. Owner, 2026-12-02: "do not delete this version of forecasting, let it stay fully
 alive. we create v1.1 with changes we are designing." **Status: design; two measurements made on AMD
-(sections 2 and 5); nothing of v1.1 is on the page.**
+(sections 2 and 5) and the forecaster of the report that does not beat measured at AMD and on 295 companies
+(section 7: it fails); nothing of v1.1 is on the page.**
 
 ## 1. What v1.1 is to be
 
@@ -328,4 +329,85 @@ account, bills when out, 2 basis points per side, close to close; every decision
   everything we will ever know (section 3), loses nothing against one made at the quarter's end.
 - **A nowcast of the figures is an input, not a target.** Knowing the whole 10-Q early told the engine nothing
   about the price. The figures matter through one comparison only: the reported figure against what was expected.
-- **Not built:** the forecaster of the surprise, the map from the surprise to the price, the chain into one voice.
+- **Not built:** the map from the surprise to the price, the chain into one voice. The forecaster of the surprise
+  was built and measured on 2026-12-06 (section 7): it tells the outcome and the price already has it.
+
+## 7. The forecaster of the report that does not beat (set-ups s1 and nb1, 2026-12-06)
+
+The owner's go of 2026-12-06 ("go on to the rest: 4, 5, 6 - i agree to your best recommendations"). The company
+first, then the companies together; both set-ups were written and committed in the lab before their first run
+(`docs/findings-nonbeat-2026-12-06.md`; code `src/outlook/v11/surprise_forecast.py` and
+`src/engine2/consensus/nonbeat_forecast.py`). The two inputs parked in `docs/TODO.md` were measured in both.
+
+### 7.1 AMD (set-up s1)
+
+- **The forecast:** at the close before the reaction session, the report will or will not beat the consensus. Rule
+  n5 as in set-up m2: the first 25 reports train, 45 are forecast, 13 of them did not beat.
+- **Voters:** m2's five (the last report's outcome, the habit, the last margin, the run-up, the company's own
+  guidance) and two new ones.
+  - Insider sales: owner groups that sold in the open market outside a 10b5-1 plan, on Form 4 lines public after
+    the previous report's publication day and at least a day before this one's.
+  - Short share: FINRA's daily short volume over total volume in the 60 sessions before the eve, set against the
+    middle of the same figure at the company's earlier reports.
+- **Pass, said before the run:** right more often than "it will always beat" (32 of 45), and at most 5% of random
+  report sessions doing as well as stepping out where it says "not".
+
+| Forecaster | Right of 45 | Said "not" / right | Since 2015 a year (sessions out) | Random sessions as good |
+|---|---|---|---|---|
+| Holding | | | 65.1% | |
+| Five voters (m2, reproduced) | 30 | 20 / 9 | 71.4% (20) | 14.8% |
+| Five and insider sales | 29 | 19 / 8 | 69.3% (19) | 24.3% |
+| Five and the short share | 29 | 17 / 7 | 71.9% (17) | 12.9% |
+| All seven (s1) | 28 | 18 / 7 | 68.8% (18) | 26.5% |
+
+- **It fails both parts.** Each new voter costs the five-voter forecast one report.
+- The voters alone: insiders sold before 29 of the 45 reports, and 9 of those did not beat (4 of the 16 without
+  sales); a high short share came before 6 misses of 19, a low one before 1 of 10.
+
+### 7.2 The S&P 500 companies collected so far (set-up nb1)
+
+- **Data:** 20,394 releases of 295 companies (tickers A to MDLZ), 2005 to 2026, Alpha Vantage's estimate and
+  reported figure, dated by our release calendar; 28.2% did not beat.
+- **Forecaster:** a logistic regression refitted each calendar year on the releases before it. Inputs: the habit and
+  the price (share of the last eight that did not beat, the last outcome, the last four surprises, the 60-session
+  return against SPY, the previous reaction), then the selling groups, then the short share against the middle of
+  all companies that day.
+- **Measures:** whether the outcome can be told (area under the curve); whether the price has it (each quarter the
+  fifth of releases with the highest numbers is flagged; their mean reaction less the rest's).
+- **Pass, said before the run:** the flagged reports react 0.25% worse than the rest or more, t of -2.5 or lower;
+  an input is carried when it moves that gap down with a t of -2.0 or lower.
+
+| Forecaster | Releases | Area under the curve | Did not beat: flagged / rest | Reaction: flagged / rest | Gap (t) |
+|---|---|---|---|---|---|
+| Habit and price, 2012 to 2026 | 15,769 | 0.667 | 43.6% / 22.4% | +0.41% / +0.17% | +0.25% (2.29) |
+| With insider sales | 15,769 | 0.667 | 43.5% / 22.4% | +0.42% / +0.16% | +0.25% (2.38) |
+| Habit and price, 2021 to 2026 | 6,665 | 0.685 | 39.5% / 17.6% | +0.20% / +0.10% | +0.10% (0.61) |
+| With the short share | 6,665 | 0.689 | 39.6% / 17.5% | +0.29% / +0.07% | +0.22% (1.21) |
+| With both | 6,665 | 0.688 | 39.4% / 17.6% | +0.26% / +0.08% | +0.18% (1.07) |
+
+- **It fails.** The outcome can be told: the flagged fifth fails to beat twice as often as the rest. The price has
+  it: the flagged reports did not react worse, they reacted 0.25% better.
+- **Why:** where a miss is expected it costs half as much, and a beat pays twice as much.
+
+  | | Did not beat | Beat |
+  |---|---|---|
+  | Flagged fifth | -1.08% | +1.57% |
+  | The rest | -2.16% | +0.81% |
+
+- **The inputs:** insider sales add +0.008% to the gap (t 0.37), the short share +0.12% (t 1.26), both the wrong
+  way. Insider selling goes with fewer misses (rank correlation -0.030) and still a slightly lower reaction
+  (-0.026, as in test i1); the short share goes with more misses (+0.066) and a lower reaction (-0.036).
+- **Checked:** an independent recount of the first row from the stored releases gives the same 15,769 releases
+  and +0.246% (t 2.29); AMD's 45 reports carry the same outcome, selling groups and short share in both programs.
+- **Limits:** today's members, 295 of about 500; the same code on the full archive (about 2026-12-15) is the
+  confirmation and one more try. The better reaction of the flagged reports is the opposite of the rule written
+  down, one of five tries here: not a finding.
+
+### 7.3 What follows for the design
+
+- **The first link does not pay as drawn.** "Will it beat the consensus" can be forecast from public data and is
+  already in the price. What moves the price on the report day is the report against the consensus and the
+  company's habit together.
+- **Neither parked input is carried.** Each keeps its small direct relation with the reaction; neither improves a
+  forecast of the report. No portfolio run follows: the forecaster yields no list to hold.
+- **Still open:** the confirmation on the full archive; version 1's own forward record from 2026-12-02 (section 5).
