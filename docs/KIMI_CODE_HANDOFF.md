@@ -4174,3 +4174,47 @@ done.
     (item 4).
   - Tonight's `fund-books-fetch` and `fund-books` are the first runs with the 12 GB heap; check their rows in
     `worker/.runs/operations-runs/2026-12.jsonl`.
+
+## 448. Claude: factor wiki test w1: the eight entries never measured, and every measure inside sectors (2026-12-06)
+
+- **Set-up** (lab `src/research/fable1/factor_wiki_test.py`, commits `e905638` and `181eca1`, both before the first
+  run; the header is the pre-registration).
+  - Month ends of the fable1 month panel; S&P 500 members as they were from 2019-09-30, former members included.
+    The measure known at the month end against the next month's return; monthly rank correlation, mean and t, as
+    `factor_test.py` counts its 65 measures. Verdict era: 84 month ends, October 2019 to September 2026.
+  - The eight by the registry's own formulas (`api/services/factor-meta.ts`, `valuation.ts`), from the standard
+    fundamentals `v3.3-20261206T113109Z` read point in time through `normalize_lib.py`, and the as-traded close.
+    Banks and insurers have no F-score, Altman, Beneish, implied growth or net debt to EBITDA.
+  - Inside sectors: measure and return both ranked among the sector's members that month (at least 5), one
+    correlation a month. All 65 earlier measures and the 8 new ones.
+  - Signs written down first: fScore +, altmanZ +, beneishM -, sue +, impliedGrowth -, vpRatio +, peZ -,
+    netDebtToEbitda -.
+- **Result** (`D:/research/alpha-engine/engine/fable1/out/factor_wiki_test.json`, values in
+  `data/month_wiki.parquet`, log `logs/factor-wiki-w1-20261206.log`). Rank correlation x100 (t), members a month:
+  - Across members: fScore -1.2 (-1.1), 233; altmanZ +1.2 (+0.6), 312; beneishM -1.4 (-1.3), 188; sue +0.4
+    (+0.4), 430; impliedGrowth +0.5 (+0.2), 299; vpRatio +1.4 (+0.7), 398; peZ -0.1 (-0.1), 397; netDebtToEbitda
+    -1.0 (-0.6), 284.
+  - Inside sectors: fScore -0.6 (-0.6); altmanZ +0.8 (+0.5); beneishM -1.7 (-1.7); sue +0.0 (+0.0); impliedGrowth
+    +0.5 (+0.3); vpRatio +0.9 (+0.6); peZ +0.9 (+0.7); netDebtToEbitda +0.6 (+0.5).
+  - Of 73 measures, |t| of 2 or more: across members 2 (f_buybackYield +2.2, f_netIssuance -2.1; chance 3.7),
+    inside sectors 0 (the same two: +1.5 and -1.2; the largest is predR -1.9).
+  - The run reproduces the earlier test's own figures for f_ep, mom12_1 and VAL from the same panel (asserted).
+  - Checked by hand: AMD's Altman Z of 2026-09-30 (35.9) from its inputs; distributions (F-score 0 to 9, median 6;
+    Beneish median -2.58; net debt to EBITDA median 1.98). The value-to-price formula runs away where book equity
+    is near zero (300 company-months, 0.8%: Clorox, Colgate, Delta in 2021).
+  - Trial log: 81 rows of family `factor-wiki-w1` (8 across members, 73 inside sectors); the log has 97 rows.
+- **Desk** (`worker/lib/factor-evidence.ts`, `scripts/build-factor-evidence.mts`, generated
+  `src/desk/factor-evidence.ts`, `src/desk/pages/research/Factors.tsx`).
+  - All 22 wiki entries now carry a measurement; each shows the reading across members and inside sectors. The
+    eight show how many members have a value and the sign expected beforehand.
+  - The page's note: 73 measures, 2 at a t of 2 (chance 3.7), none inside sectors.
+  - Research record, "Reported figures": one sentence with the result.
+- **Notes and docs:** factor wiki page notes (what is measured, coverage, limits; next: the Russell companies),
+  both manuals' Library row.
+- **Tests:** `factor-evidence.test.ts` (3), `LibraryDocuments.test.tsx`.
+  Gates: `npm run check` clean, 374 files / 2,285 tests passed, build complete, `git diff --check` clean.
+- **Left:**
+  - The earlier 65 measures rest on the normalized fundamentals n1 (v3.1); the eight on v3.3.
+  - Inside sectors uses today's sector label; former members without one (4.9% of member-months) are left out.
+  - The app's own F-score (`api/services/factors.ts`) passes at most six of nine checks; only the old probability
+    service reads it, no desk page does.

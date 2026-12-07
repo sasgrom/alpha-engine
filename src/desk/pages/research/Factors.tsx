@@ -16,6 +16,8 @@ const ERA_NAME: Record<string, string> = {
   "2019Q4-2022": "October 2019 to 2022",
   "2023-2026": "2023 to 2026",
 };
+/** The local (Pacific) day a lab file was written: its time stamp is UTC, and an evening run carries the next day's date. */
+const wikiDay = (iso: string) => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Los_Angeles" }).format(new Date(iso));
 const signed = (value: number, digits: number) => `${value > 0 ? "+" : value < 0 ? "−" : ""}${Math.abs(value).toFixed(digits)}`;
 const familyTitle = new Map(SIGNAL_FAMILIES.map((family) => [family.id, family.title]));
 
@@ -24,6 +26,7 @@ function Measured({ factorKey, evidence }: { factorKey: string; evidence: Factor
   const families = (FACTOR_FAMILIES[factorKey] ?? []).filter((id) => familyTitle.has(id));
   const main = evidence?.eras.find((era) => era.label === POINT_IN_TIME_ERA);
   const others = evidence?.eras.filter((era) => era.label !== POINT_IN_TIME_ERA) ?? [];
+  const inside = evidence?.insideSectors?.find((era) => era.label === POINT_IN_TIME_ERA);
   return (
     <div className="desk-factor-measured" data-measured={factorKey}>
       <h3>Measured</h3>
@@ -32,12 +35,21 @@ function Measured({ factorKey, evidence }: { factorKey: string; evidence: Factor
           <p>
             Rank correlation with the next month's return across the S&amp;P 500 members as they were, {main.months} month ends from {fmtDate(FACTOR_EVIDENCE.firstMonth, "medium")} to {fmtDate(FACTOR_EVIDENCE.lastMonth, "medium")}:{" "}
             <strong>{signed(main.ic, 3)}</strong> (t {signed(main.t, 2)}).
+            {evidence.names ? ` About ${evidence.names} members a month have a value.` : ""}
           </p>
+          {inside && (
+            <p data-inside-sectors>
+              Inside sectors, each member ranked among its own sector's members on the measure and on the return: <strong>{signed(inside.ic, 3)}</strong> (t {signed(inside.t, 2)}).
+            </p>
+          )}
           <p className="desk-muted">
             {others.filter((era) => era.pointInTime).map((era) => `${ERA_NAME[era.label] ?? era.label} ${signed(era.ic, 3)} (t ${signed(era.t, 2)})`).join(" · ")}
             {others.some((era) => !era.pointInTime) ? ` · today's members only: ${others.filter((era) => !era.pointInTime).map((era) => `${ERA_NAME[era.label] ?? era.label} ${signed(era.ic, 3)} (t ${signed(era.t, 2)})`).join(", ")}` : ""}
           </p>
-          <p className="desk-muted">Measured as {evidence.measure}.</p>
+          <p className="desk-muted">
+            Measured as {evidence.measure}.
+            {evidence.expected ? ` The literature expects a ${evidence.expected > 0 ? "positive" : "negative"} relation; the sign was written down before the measurement ran.` : ""}
+          </p>
         </>
       ) : (
         <p className="desk-muted">Not measured on its own.</p>
@@ -75,8 +87,9 @@ export default function Factors() {
           <p className="desk-lede">The logic, exact formula, data lineage and academic source behind every factor. These are reference readings, never orders.</p>
           {isPresentation && (
             <p className="desk-muted" style={{ fontSize: 12.5, maxWidth: 900 }} data-measured-note>
-              Measured beside each definition: the research record's factor test ({fmtDate(FACTOR_EVIDENCE.sourceModified.slice(0, 10), "medium")}) ranked the members by {FACTOR_EVIDENCE.measures} public measures each month.{" "}
+              Measured beside each definition: the research record's factor {FACTOR_EVIDENCE.wiki ? `tests (${fmtDate(FACTOR_EVIDENCE.sourceModified.slice(0, 10), "medium")} and ${fmtDate(wikiDay(FACTOR_EVIDENCE.wiki.sourceModified), "medium")})` : `test (${fmtDate(FACTOR_EVIDENCE.sourceModified.slice(0, 10), "medium")})`} ranked the members by {FACTOR_EVIDENCE.measures} public measures each month.{" "}
               {FACTOR_EVIDENCE.passing} reached a t of 2 in size from October 2019, where chance alone gives about {FACTOR_EVIDENCE.chance}.
+              {FACTOR_EVIDENCE.wiki ? ` Ranked inside sectors, ${FACTOR_EVIDENCE.wiki.insideSectors.passing || "none"} of the ${FACTOR_EVIDENCE.wiki.insideSectors.measures} did.` : ""}
             </p>
           )}
         </div>

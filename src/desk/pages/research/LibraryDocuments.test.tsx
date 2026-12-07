@@ -30,14 +30,26 @@ describe("desk Library documents", () => {
     expect(desk.host.querySelectorAll(".desk-factor-entry")).toHaveLength(FACTOR_META.length);
     expect(desk.host.querySelector('a[href="#accruals"]')).not.toBeNull();
     expect(desk.host.querySelector('a[href="/desk/research"]')).not.toBeNull();
-    // the research record's measurement beside a definition, and a definition never measured on its own
+    // the research record's measurement beside a definition: across members and inside sectors
     const measured = desk.host.querySelector('[data-measured="earningsYield"]')!.textContent;
     expect(measured).toContain("84 month ends from Oct 31, 2019 to Sep 30, 2026: +0.016 (t +0.96)");
+    expect(measured).toContain("Inside sectors, each member ranked among its own sector's members on the measure and on the return: +0.007 (t +0.53).");
     expect(measured).toContain("Measured as net income TTM / market cap.");
+    expect(measured).not.toContain("members a month have a value");
+    expect(measured).not.toContain("The literature expects");
     expect(desk.host.querySelector('[data-measured="peRatio"]')!.textContent).toContain("Measured as earnings yield");
-    expect(desk.host.querySelector('[data-measured="fScore"]')!.textContent).toContain("Not measured on its own.");
+    // an entry of the second test: its coverage, and the sign fixed before the run
+    const piotroski = desk.host.querySelector('[data-measured="fScore"]')!.textContent;
+    expect(piotroski).toContain("84 month ends from Oct 31, 2019 to Sep 30, 2026: −0.012 (t −1.12). About 233 members a month have a value.");
+    expect(piotroski).toContain("on the measure and on the return: −0.006 (t −0.58).");
+    expect(piotroski).toContain("The literature expects a positive relation; the sign was written down before the measurement ran.");
+    expect(desk.host.querySelector('[data-measured="netDebtToEbitda"]')!.textContent).toContain("The literature expects a negative relation");
+    expect(desk.host.querySelectorAll("[data-inside-sectors]")).toHaveLength(FACTOR_META.length);
+    expect(desk.host.textContent).not.toContain("Not measured on its own.");
     expect(desk.host.querySelector('[data-measured="grossProfitability"] a[href="/desk/research#quality"]')).not.toBeNull();
-    expect(desk.host.querySelector("[data-measured-note]")!.textContent).toContain("2 reached a t of 2 in size from October 2019, where chance alone gives about 3.3.");
+    const note = desk.host.querySelector("[data-measured-note]")!.textContent;
+    expect(note).toContain("factor tests (Nov 16, 2026 and Dec 6, 2026) ranked the members by 73 public measures each month.");
+    expect(note).toContain("2 reached a t of 2 in size from October 2019, where chance alone gives about 3.7. Ranked inside sectors, none of the 73 did.");
 
     const input = desk.host.querySelector<HTMLInputElement>('input[type="search"]')!;
     const setValue = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
