@@ -4672,3 +4672,42 @@ done.
   subscription revenue, Marriott's fee revenue, Corning's core sales, Truist's taxable-equivalent revenue) now
   shows no guided revenue for its open quarter, and the guidance view does not list that guide. Next: show it
   under its own name.
+## 454. Claude: a narrower guided measure shown under its own name; the option set-up c5 written (2026-12-07)
+
+- **What:** the item left open in 453. Display only: no reader of the engine takes these statements.
+  - Lab `outlook_lib.narrower_guidance` keeps the forward statements filed as revenue or revenue growth whose name
+    is not whole revenue; `measure_name` is the reader's own name of the measure.
+  - The open quarter: `period.guidedOther` (name and value), only where the quarter has no whole-revenue guide. The
+    page's header reads "Guided subscription revenues" (`src/desk/outlook-logic.ts` `guidedFact`).
+  - The guidance view "What the company guided with its last report": a row for each name and period after the
+    company's own metrics of that period; a growth figure is left out where the level of the same measure and
+    period is listed; at most three such rows, beside the six rows of the company's own metrics.
+  - Corrected on the same view: a figure in percent of a metric guided as an amount (revenue, earnings per share,
+    operating expenses, capital spending) is its growth. Corning's row read "Earnings per share 36%" from "grow
+    core EPS approximately 36% year over year to a range of $0.96 to $1.00"; now the amount stands before its
+    growth, and a growth given alone is labelled as growth.
+- **Measured:** across the 499 files 82 open quarters hold a whole-revenue guide and five a narrower one only:
+  WDAY subscription revenues 2.6 billion, NOW subscription revenues 4.25 billion, MAR gross fee revenues 1,608
+  million, GLW core sales 5.25 billion, TFC Revenue-TE 5.35 billion.
+- **Check:** WDAY, NOW, MAR, GLW, TFC and AMD built before (lab `e476e67`) and after on the same inputs: the only
+  differing leaves are `period.guidedOther` and the guidance view's rows; the six forecasts are equal to the digit.
+  The five live files were rebuilt by hand 16:21Z to 16:28Z (no forward line written) and copied to the desk
+  (498 served, AES refused as before). Every other file takes the two view corrections at its next build.
+- **Lab commits:** `f7fed95`, `5d3cc57`, `c5598bf` (set-up document section 9); `python -m pytest src/outlook -q`
+  231 passed.
+- **Main repo:** `contracts/company-outlook.ts` (`guidedOther`), `src/desk/outlook-logic.ts` (`guidedFact`) with
+  its test, `src/desk/pages/company/Outlook.tsx`; both manuals (section 6.4 Guidance), `docs/LLM_CONTEXT.md`,
+  `docs/desk/COMPANY_OUTLOOK.md` section 23 (the paragraph at its end), `api/services/manuals-content.ts`.
+- **The option set-up is written and committed before its code:** lab `docs/outlook-options-c5-2026-12-07.md`
+  (`9f0424a`), rule c5:
+  - the skew by rule c4 from the option history's raw rows as from the chains;
+  - the thesis reads the newest snapshot that holds a skew among those at most 7 days old;
+  - the bell's width unchanged;
+  - the priced move as the report's own part of the straddle (the ordinary days to the expiry taken out at the
+    stock's 21-session volatility), from the history and from the Schwab chains.
+  - Its code is in progress on the lab branch `options-c5` (worktree `C:\dev\alpha-engine-lab-wt-c5`); lab `main`
+    stays clean and passing for tonight's `desk-outlook-universe`. Nothing of it is built or merged yet.
+- **Gates:** `npm run check` clean, 381 files / 2,299 tests passed, build complete, `git diff --check` clean.
+- **Left:** the option code and its four bars; tonight's `desk-outlook-universe` (02:30Z); from 452 and 453
+  unchanged: the four unread Russell filings, the nightly SEC cache's 20 KB rule, the local GPU reader and the
+  viewer pages, a decision or a dated rule for AES and TECH, the rerun of c1 and nb1 about 2026-12-15.

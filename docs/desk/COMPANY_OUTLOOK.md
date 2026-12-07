@@ -1449,3 +1449,21 @@ its code; `src/outlook/growth_guide.py`, `outlook_lib.usable_guidance`, `guided_
   holds no level statement of that release (AMD 2018-09-29: "$1.7 billion ... 7 percent year-over-year"; the row
   reads 1,758 million on the year before).
 - The option readings are unchanged; they are the next step (the manual's open items).
+
+**A narrower measure on the page (the same day, display only; lab `f7fed95`, `5d3cc57`, `c5598bf`).** After the
+switch five companies that guide only a narrower measure for the open quarter showed no guide at all, and the
+guidance view listed none of those guides. They are shown under the reader's own name of the measure and read by
+nothing:
+- the header's guided figure (`period.guidedOther`, only where the quarter has no whole-revenue guide): Workday
+  "Guided subscription revenues" 2.6 billion, ServiceNow the same 4.25 billion, Marriott "gross fee revenues" 1,608
+  million, Corning "core sales" 5.25 billion, Truist "Revenue-TE" 5.35 billion. Across the 499 files 82 open
+  quarters hold a whole-revenue guide and these five a narrower one only;
+- the guidance view's "What the company guided with its last report": a row for each name and period after the
+  company's own metrics of that period; a growth figure is left out where the level of the same measure and period
+  is listed; at most three such rows, beside the six of the company's own metrics.
+- Corrected on the same view: a figure in percent of a metric guided as an amount is its growth. Corning's release
+  reads "grow core EPS approximately 36% year over year to a range of $0.96 to $1.00", and the row read "Earnings
+  per share 36%"; now the amount stands before its growth, and a growth given alone is labelled as growth.
+- Check: the six companies built before and after on the same inputs differ only in `period.guidedOther` and the
+  guidance view's rows; their forecasts are equal to the digit. The five files were rebuilt by hand; the other
+  files take the two view corrections at their next build.

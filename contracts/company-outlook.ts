@@ -382,6 +382,9 @@ export interface CompanyOutlook {
     lastReport: string;
     guidedRevenue: number | null;
     guidedMargin: number | null;
+    /** The quarter's guide of a narrower measure, where the company guides one in place of its whole revenue
+     * (subscription revenue, fee revenue), under the release reading's own name of it. Shown; nothing reads it. */
+    guidedOther?: { name: string; value: number } | null;
     /** The consensus EPS for the quarter ahead, and everything the look-up holds beside it. */
     consensusEps: number | null;
     consensus?: OutlookConsensus | null;

@@ -41,6 +41,19 @@ export function guidedNote(basis: "level" | "year" | "quarter" | null | undefine
   return "the company's midpoint";
 }
 
+/** The open quarter's guide as the header shows it: whole revenue where the company guides it; else the narrower
+ * measure it guides, under its own name (an acronym keeps its capitals); else none. */
+export function guidedFact(period: { guidedRevenue: number | null; guidedMargin: number | null; guidedOther?: { name: string; value: number } | null }): { label: string; value: number | null; note: string } {
+  const margin = period.guidedMargin ? `gross margin about ${period.guidedMargin.toFixed(0)}%` : null;
+  if (period.guidedRevenue) return { label: "Guided revenue", value: period.guidedRevenue, note: margin ?? "the company's midpoint" };
+  const other = period.guidedOther;
+  if (other && other.name) {
+    const name = /^[A-Z][a-z]/.test(other.name) ? other.name[0].toLowerCase() + other.name.slice(1) : other.name;
+    return { label: `Guided ${name}`, value: other.value, note: "the measure the company guides, not its whole revenue" };
+  }
+  return { label: "Guided revenue", value: null, note: margin ?? "none held for this quarter" };
+}
+
 /** The bar that draws the report forecast's bell: it runs a little past the 8-in-10 band and past what is expected,
  * and every mark is a place on it in percent. Null where the bell is not held in the figure's units. */
 export function reportBar(now: OutlookReportFigure["now"]): { outer: [number, number]; inner: [number, number]; middle: number; base: number | null } | null {

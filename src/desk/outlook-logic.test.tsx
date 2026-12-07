@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { COMPANY_OUTLOOK } from "./outlook-fixture";
 import { momentText, unitText } from "./pages/company/TopicViews";
-import { addDays, asOfFloor, bandWords, barTally, barWords, bellAt, bellFromLevels, bellOf, daysFrom, expectedWords, forecastOn, forecastOutcome, forecastQuarterOn, figureText, guidedNote, landingWords, leanOf, reportBar, normalQuantile, oddsFactor, pastCalls, pct0, pushWords, quarterOpenOn, quarterRange, readingOn, runs, stageCounts, topicRows, strongestVerdict, voterStanding, zoomRange } from "./outlook-logic";
+import { addDays, asOfFloor, bandWords, barTally, barWords, bellAt, bellFromLevels, bellOf, daysFrom, expectedWords, forecastOn, forecastOutcome, forecastQuarterOn, figureText, guidedFact, guidedNote, landingWords, leanOf, reportBar, normalQuantile, oddsFactor, pastCalls, pct0, pushWords, quarterOpenOn, quarterRange, readingOn, runs, stageCounts, topicRows, strongestVerdict, voterStanding, zoomRange } from "./outlook-logic";
 
 const thesis = (id: string) => COMPANY_OUTLOOK.theses.find((row) => row.id === id)!;
 
@@ -225,6 +225,13 @@ describe("company outlook logic", () => {
     expect(guidedNote("quarter")).toBe("the company's growth guide, on the quarter before");
     expect(guidedNote("year")).toBe("the company's growth guide, on the year before");
     expect(guidedNote(undefined)).toBe("the company's midpoint");
+    // the open quarter's guide: whole revenue, else the narrower measure under its own name, else none
+    expect(guidedFact({ guidedRevenue: 13e9, guidedMargin: 54.6, guidedOther: null })).toEqual({ label: "Guided revenue", value: 13e9, note: "gross margin about 55%" });
+    expect(guidedFact({ guidedRevenue: 13e9, guidedMargin: null })).toEqual({ label: "Guided revenue", value: 13e9, note: "the company's midpoint" });
+    expect(guidedFact({ guidedRevenue: null, guidedMargin: null, guidedOther: { name: "Subscription revenue", value: 2.6e9 } }))
+      .toEqual({ label: "Guided subscription revenue", value: 2.6e9, note: "the measure the company guides, not its whole revenue" });
+    expect(guidedFact({ guidedRevenue: null, guidedMargin: null, guidedOther: { name: "ARR", value: 2e9 } }).label).toBe("Guided ARR");
+    expect(guidedFact({ guidedRevenue: null, guidedMargin: null, guidedOther: null })).toEqual({ label: "Guided revenue", value: null, note: "none held for this quarter" });
     const now = COMPANY_OUTLOOK.reportForecast!.figures[0].now;
     const bar = reportBar(now)!;
     // the marks keep their order on the bar, and the guided midpoint lies below the 8-in-10 band's lower end

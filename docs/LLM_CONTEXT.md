@@ -168,6 +168,8 @@ ETF share counts, DoltHub options 2019–2026.
   company's own name (subscription, fee, comparable, organic are other measures); a growth guide becomes a guided
   revenue only without a level guide, on the base its words name (`guidedBasis` `quarter` / `year`, also when no
   base is named; another period or two bases: not read). Never turn a growth guide into revenue on a fixed base.
+  A narrower measure guided alone is display only (`outlook_lib.narrower_guidance`, `period.guidedOther`, the
+  guidance view's rows under `measure_name`); no reader may take it.
 - Forward record of v1 (rule f1: lab `docs/forward-score-f1-2026-12-06.md`, `src/outlook/forward_score.py`): the
   evening job `desk-outlook-universe` writes the day's forecasts, scores them and copies the score; page Research >
   Forward record (owner). Verdict readings ONLY on 2027-03-01, 06-01, 09-01, 12-01; under 200 reports "too few to

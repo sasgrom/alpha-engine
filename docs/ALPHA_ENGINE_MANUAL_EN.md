@@ -471,6 +471,9 @@ v1 stays fully alive (owner); v1.1 and v2 are built beside it, not instead of it
     base its words name: the quarter before ("sequentially") or the same quarter a year earlier (also when no base
     is named). A guide against another period, or against two bases, is not read. The page says which base a
     guided revenue stands on.
+  - A company that guides only a narrower measure for the open quarter (Workday and ServiceNow subscription
+    revenues, Marriott gross fee revenues, Corning core sales, Truist taxable-equivalent revenue) shows that guide
+    under its own name in the page's header and in the guidance view. Nothing reads it: it is not a revenue guide.
 - **Option readings** come from the option history to 2026-10-28 and after it from Schwab's archived evening chains:
   the research 50's from 2026-10-31, the rest of the S&P 500's from 2026-11-11 (read since 2026-12-06; until then
   the 448 companies outside the research 50 had no option reading after October). A chain is read by rule c4:
