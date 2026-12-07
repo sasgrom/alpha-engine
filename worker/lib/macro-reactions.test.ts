@@ -10,6 +10,7 @@ function lab(over: Partial<LabMacroReactions> = {}): LabMacroReactions {
       cik, ticker: `T${cik}`, n: 728, market: 1.05, r2: 0.4,
       rates: { b: -0.04, t: -3.1 }, oil: { b: 0.02, t: 0.7 }, usd: { b: -0.3, t: -1.2, leadT: 0.4 }, credit: { b: -0.02, t: -2.4 },
       earlier: index % 2 ? { n: 724, market: 1, r2: 0.3, rates: { b: -0.05, t: -2.2 }, oil: { b: 0.01, t: 0.2 }, usd: { b: 0.1, t: 0.3 } } : null,
+      whole: { rates: { b: -0.078, t: -4.4 }, oil: { b: -0.004, t: -0.1 }, usd: { b: -0.73, t: -2.6 }, credit: { b: -0.12, t: -9.8 } },
     };
   });
   return {
@@ -21,6 +22,11 @@ function lab(over: Partial<LabMacroReactions> = {}): LabMacroReactions {
       earlier: { rates: { ...count, bothBeyond2: 217, sameSign: 151 }, oil: { ...count, bothBeyond2: 97, sameSign: 91 }, usd: { ...count, bothBeyond2: 34, sameSign: 31 } },
     } as LabMacroReactions["counts"],
     checks: { failures: [] },
+    marketOwn: {
+      n: 728, r2: 0.4621, rates: { b: -0.035979, t: -5.13 }, oil: { b: -0.022634, t: -1.6 }, usd: { b: -0.409358, t: -2.11, leadT: -2.79 } as { b: number; t: number }, credit: { b: -0.094679, t: -12.96 },
+      withoutCredit: { n: 738, rates: { b: 0.009331, t: 0.98 }, oil: { b: -0.033885, t: -1.67 }, usd: { b: -1.256538, t: -4.35 } },
+      earlier: { n: 724, rates: { b: 0.003719, t: 0.51 }, oil: { b: 0.029068, t: 1.48 }, usd: { b: -1.780186, t: -9.27 } },
+    },
     companies,
     ...over,
   };
@@ -40,8 +46,15 @@ describe("the desk's file of measured share reactions", () => {
     expect(file.companies[0]).toEqual({
       cik: 1001, n: 728, market: 1.05, r2: 0.4, rates: { b: -0.04, t: -3.1 }, oil: { b: 0.02, t: 0.7 }, usd: { b: -0.3, t: -1.2 }, credit: { b: -0.02, t: -2.4 },
       earlier: { n: 724, rates: { b: -0.05, t: -2.2 }, oil: { b: 0.01, t: 0.2 }, usd: { b: 0.1, t: 0.3 } },
+      whole: { rates: { b: -0.078, t: -4.4 }, oil: { b: -0.004, t: -0.1 }, usd: { b: -0.73, t: -2.6 }, credit: { b: -0.12, t: -9.8 } },
     });
     expect(file.companies[1].earlier).toBeNull();
+    // the market itself: SPY on the four series alone, the same window without the spread, and the three years before
+    expect(file.market).toEqual({
+      n: 728, r2: 0.4621, rates: { b: -0.035979, t: -5.13 }, oil: { b: -0.022634, t: -1.6 }, usd: { b: -0.409358, t: -2.11 }, credit: { b: -0.094679, t: -12.96 },
+      withoutCredit: { n: 738, rates: { b: 0.009331, t: 0.98 }, oil: { b: -0.033885, t: -1.67 }, usd: { b: -1.256538, t: -4.35 } },
+      earlier: { n: 724, rates: { b: 0.003719, t: 0.51 }, oil: { b: 0.029068, t: 1.48 }, usd: { b: -1.780186, t: -9.27 } },
+    });
     expect(file.counts.rates).toEqual({ fitted: 1000, beyond2: 400, chance: 50 });
     expect(file.stability).toEqual({ rates: { bothBeyond2: 217, sameSign: 151 }, oil: { bothBeyond2: 97, sameSign: 91 }, usd: { bothBeyond2: 34, sameSign: 31 } });
     expect(file.series.usd).toEqual({ id: "DTWEXBGS", last: "2026-11-27" });
@@ -75,6 +88,18 @@ describe("the desk's file of measured share reactions", () => {
     expect(() => build({ ...file, window: { from: "2026-11-25", to: "2023-11-21", sessions: 728 } })).toThrow(/the window is not a window/);
     expect(() => build({ ...file, earlier: { from: "2020-11-18", to: "2023-11-20", sessions: 0 } })).toThrow(/the earlier window is not a window/);
   });
+
+  it("refuses a file measured by the older code: no reading of the market itself, or a company without its whole move", () => {
+    expect(() => build(lab({ marketOwn: undefined }))).toThrow(/no reading of the market itself/);
+    const market = lab().marketOwn!;
+    expect(() => build(lab({ marketOwn: { ...market, withoutCredit: { ...market.withoutCredit, n: 0 } } }))).toThrow(/the market without the spread has no regression/);
+    expect(() => build(lab({ marketOwn: { ...market, credit: { b: Number.NaN, t: 1 } } }))).toThrow(/the market credit is not a figure/);
+    // the three years before may hold too few sessions for the market as for a company
+    expect(build(lab({ marketOwn: { ...market, earlier: null } })).market.earlier).toBeNull();
+    const bare = lab();
+    bare.companies[2] = { ...bare.companies[2], whole: undefined };
+    expect(() => build(bare)).toThrow(/company 1998 whole rates is not a figure/);
+  });
 });
 
 describe("one company's reading", () => {
@@ -84,6 +109,8 @@ describe("one company's reading", () => {
     expect(found.row.cik).toBe(1500);
     expect(found.row.rates).toEqual({ b: -0.04, t: -3.1 });
     expect(found).toMatchObject({ measuredAt: "2026-12-07T02:37:51Z", window: { to: "2026-11-25", sessions: 728 }, earlier: { from: "2020-11-18" } });
+    expect(found.row.whole.credit).toEqual({ b: -0.12, t: -9.8 });
+    expect(found.market.rates).toEqual({ b: -0.035979, t: -5.13 });
     expect(companyMacroReaction(file, 999)).toBeNull();
     expect(companyMacroReaction(null, 1500)).toBeNull();
   });

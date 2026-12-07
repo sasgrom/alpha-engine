@@ -1630,7 +1630,9 @@ move; M2 takes no side in the forecast.
 **Checks.**
 - The live snapshot of 20:00Z in the session of 2026-12-07: live prices for 1,197 series (1,200 before). AES and
   Bio-Techne stand at 2026-12-01, DoubleVerify at 2026-11-27, each without returns.
-LEFT_CHECK
+- The live snapshot of 20:09Z marks Kenvue (`leftTrading`, no next report); its company page shows "No trade since
+  Oct 30". AES, Bio-Techne and DoubleVerify are 4 to 6 sessions behind and keep their projected report until the
+  seventh.
 - Lab trial of three companies (`D:/research/alpha-engine/outlook/trial-20261207-left`): Kenvue's file carries the
   note (it had no forecast before either); Bio-Techne and Microchip are the live files' to the digit (0.8233 and
   0.4818). AES and Bio-Techne reach seven sessions on 2026-12-10.

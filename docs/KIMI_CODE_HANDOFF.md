@@ -4926,3 +4926,102 @@ done.
   with the rule above); the evening files of the sampled companies against the session captures; from 455: the four
   unread Russell filings (TOL 2005, KTOS 2010 and 2015, one of 2016 the SEC no longer serves), the nightly SEC
   cache's 20 KB rule, the local GPU reader and the viewer pages, the rerun of c1 and nb1 about 2026-12-15.
+## 458. Claude: the market's own reaction on the Macro views; page notes; three session captures (2026-12-07)
+
+- **Macro, the market's own reaction and each share's whole move** (the Macro page's own "could be better" note).
+  - Lab `25b67ff` and `5524a8f`: an addendum to set-up m1 in `src/research/macro/macro_reaction.py`, written and
+    committed before its run; the companies' figures are unchanged and the set-up stays m1. The file gains
+    `marketOwn` (SPY's daily return on the four series alone, the same sessions and errors; the same window without
+    the spread term; the three years before) and per company `whole` (the company's regression without the market
+    term, on the same rows).
+  - A stopping check: for a company with every session the whole move equals its reaction plus its market slope
+    times the market's own reaction. Checked on 1,103 companies, largest gap 0.00002.
+  - Measured 2026-12-07 20:24Z (`D:/research/alpha-engine/macro/reactions/20261207T202418Z`, 1,181 companies, 728
+    sessions to 2026-11-25; the trial runs before it are in `macro/trial-20261207-market`):
+
+    | series, round move | the market itself | read without the spread | the three years before |
+    |---|---|---|---|
+    | 10-year yield +50 bp | -1.8% (t -5.1) | +0.5% (t 1.0) | +0.2% (t 0.5) |
+    | oil +10% | -0.2% (t -1.6) | -0.3% (t -1.7) | +0.3% (t 1.5) |
+    | dollar +2.5% | -1.0% (t -2.1) | -3.1% (t -4.4) | -4.4% (t -9.3) |
+    | high-yield spread +50 bp | -4.7% (t -13.0) | | |
+
+  - Every figure holds the other three series fixed, and the spread moves with the market: the yield's figure is a
+    fall only with the spread held fixed. The three years before have no spread, so the two windows compare only
+    on the middle column. That column was added after the first trial run and is marked so in the set-up.
+  - A share's whole move is beyond two errors for 883 companies on the yield (582 beyond the market), 1,061 on the
+    spread (421), 297 on oil (241) and 182 on the dollar (103). A high market slope turns the reading round:
+    Nvidia +4.3% beyond the market on the yield (t 3.9), whole move -0.1% (market slope 2.43); JPMorgan +1.5%
+    (t 2.4) and +0.2%.
+  - Desk: `contracts/desk-company.ts` (`DeskMacroMarket`, `whole`), `worker/lib/macro-reactions.ts` (a lab file
+    without the two readings is refused, the desk keeps its file), the Macro card (a strip "The market itself"
+    with the reading without the spread under each figure; a switch "Beyond the market / With the market" for the
+    counts, the ranking and the columns), the company Risk card (a line under each figure) and the scenario view
+    (a sentence in a row's evidence, the market's move in the foot note, both in the export).
+- **Page notes brought up to today's rules.** Outlook: the skew by rule c5 over the history and the chains (169 of
+  495 chains on 2026-12-04 in the two windows the thesis reads; the note still said 147 of 466 and described the
+  history's skew as unconditioned), an old skew can stand and vote (52 of 310 votes), only the evening capture is a
+  chain, the report's own part of the priced move, a company that has left trading. Company: "No trade since" and
+  the live price's trade day. Macro: the note above replaces its "could be better" entry.
+- **Correction of section 457's text:** `docs/desk/COMPANY_OUTLOOK.md` section 25 held a stray line `LEFT_CHECK`
+  where the check of the 20:09Z snapshot belongs (Kenvue marked, its page "No trade since Oct 30"; AES, Bio-Techne
+  and DoubleVerify 4 to 6 sessions behind). The sentence stands there now.
+- **Option chains inside the session, three captures measured** (lab `3fc1114`,
+  `docs/option-session-capture-2026-12-07.md` section 6; set-up `c9299cf` written before the fetches). The same 62
+  companies fetched with the collector's `--root` into trial archives on D: (`schwab-trial-session`, `-1515`,
+  `-1550`); the live archives and their manifests are not touched. All three fetches completed 62 of 62.
+
+  | capture, New York time | chains | a skew in the thesis's buckets | in some bucket | quote width, points |
+  |---|---|---|---|---|
+  | 14:45 | 62 | 40 | 49 | 2.54 |
+  | 15:15 | 62 | 38 | 48 | 2.37 |
+  | 15:50 | 62 | 29 | 39 | 3.25 |
+
+  - Half an hour apart the skew of one company differs by 0.61 points at the median (37 companies) and by 0.58
+    (28 companies): inside the evening-to-evening distance of 1.0.
+  - The last ten minutes are not the session: wider quotes and eleven fewer companies with a skew.
+  - No verdict yet. It needs the same session's evening captures (coverage, level, at the money): section 4 of the
+    document names the three conditions.
+- **Okta and P, the two S&P 500 companies with no outlook: the cause and a rule, not delivered yet.**
+  - Cause: both joined the index after the registry of the hand-built S&P standards was fixed. The builder finds
+    no file of theirs in any of the five S&P sources (calendar, fundamentals, prices, insiders, expected figures).
+    The Russell standards hold all five for both.
+  - Rule j1, written before its code (lab `9e8de5c`, `docs/outlook-joiners-j1-2026-12-07.md`): such a company is
+    read from the Russell standard of the same kind, source by source. Prices only where the share basis never
+    changed. A company the S&P standards hold is never read from a Russell source; peers are never read by j1.
+  - An addendum before P's first file (branch `j1`, `3a429b5`): P's panel prices have a hole of five sessions
+    (2026-04-17 to 2026-04-23, no bar in Schwab's history; Stooq holds them). The panel numbers a chain anew at
+    every unpriced session, so "one chain" refused P. The rule now reads the chain numbers: a step equal to the
+    count of unpriced sessions is a hole, a larger one a change of basis or identity. The hole stays unpriced.
+  - State: the code is uncommitted in the worktree `C:\dev\alpha-engine-lab-j1` (branch `j1`); the lab's main
+    tree is clean at `3fc1114`, so tonight's universe build is not touched by it. Trial builds into
+    `D:/research/alpha-engine/outlook/trial-20261207-joiners/j1/`: Okta 39 reports, P 44 reports, 30 theses each.
+    Nothing is served.
+  - Checked so far: the panel's closes of both equal the app's Schwab bars on every session (2,802 and 2,429);
+    the app's Stooq bars equal Schwab's to half a cent on 2,797 of 2,797 sessions for P and 2,412 of 2,424 for
+    Okta.
+  - **Open, found in P's trial file:** its calendar is one report behind. P reported on 2026-11-18 (8-K
+    `0001474432-26-000110`, the desk shows it). The pinned Russell calendar of 2026-11-24 holds that 8-K as a
+    filing but no quarter for it (no 10-Q in the SEC cache yet), and the addendum takes only filings newer than
+    the pinned calendar. The trial file therefore calls the quarter to 2026-11-01 open. P is not served until this
+    is settled; no forward line may be written for a quarter already reported.
+- **Operations seen today.** `schwab-intraday` failed once at 20:21Z with HTTP 503 from the vendor and succeeded on
+  its next run. The desk banner about the Russell panel is the job's failed run of 2026-12-06 18:52Z; the panel
+  current since is `20261207T015204Z`. `facts-fetch-r1000` carries "Scheduler restarted while this job was
+  running" from 08:24Z.
+- **Processes at 20:54Z:** one web server (one listener on port 3000, restarted after the build), one operations
+  scheduler. No collector or builder of mine is running; the three trial fetches have ended.
+- **Gates:** `npm run check` clean; `npx vitest run --maxWorkers=4` 381 files, 2,310 tests passed; `npm run build`
+  complete; `git diff --check` clean. Pages opened as the desk account with no problems: `/desk/research/macro`,
+  `/desk/company/NVDA`, `/desk/company/KVUE/outlook`, `/desk/company/AMD/outlook`.
+- **Not committed, as before:** `public/reports/*`, the two `research/engine/*.summary.json`, `quarantine.json`,
+  `.verify/`, `.vscode/`. The lab has no remote.
+- **Left:**
+  - tonight: the evening chains (S&P fetch 00:10Z, research fetch 00:45Z), then the session captures against
+    them and the verdict; `desk-outlook-universe` at 02:30Z, the first forward line built with rule c5 and the
+    left-trading rule (check the line's `code`, the desk copy's `skipped`, Kenvue's note);
+  - rule j1: P's calendar, the set-up's checks (ten S&P-standard companies unchanged, the price reader against
+    the standard prices, the two companies by hand), tests, then the merge into the lab's main tree, the desk
+    note "Not built: OKTA and P" and the documents;
+  - unchanged: c1/nb1 rerun about 2026-12-15; the four unread Russell filings; for the owner, the Sunday and
+    Monday morning fetches write chain files no reader takes.

@@ -4,7 +4,7 @@
  * trusted: a file of another set-up, with failed checks, too few companies or a figure that is not a number is refused,
  * so the desk keeps the file it has.
  */
-import { DESK_COMPANY_SCHEMA_VERSION, DESK_MACRO_CHANNELS, type DeskCompanyMacroReaction, type DeskMacroChannel, type DeskMacroReaction, type DeskMacroReactionRow, type DeskMacroReactions } from "../../contracts/desk-company";
+import { DESK_COMPANY_SCHEMA_VERSION, DESK_MACRO_CHANNELS, type DeskCompanyMacroReaction, type DeskMacroChannel, type DeskMacroMarket, type DeskMacroReaction, type DeskMacroReactionRow, type DeskMacroReactions, type DeskMacroThree } from "../../contracts/desk-company";
 
 export const MACRO_REACTIONS_SETUP = "m1";
 /** Fewer fitted companies than this is a broken measurement (the panel prices about 1,200). */
@@ -13,6 +13,7 @@ export const MACRO_REACTIONS_MIN_COMPANIES = 1000;
 type LabReaction = { b: number; t: number | null };
 type LabWindow = { from: string; to: string; sessions: number };
 type LabCount = { fitted: number; beyond2: number; chance: number };
+type LabThree = { n: number; rates: LabReaction; oil: LabReaction; usd: LabReaction };
 
 export interface LabMacroReactions {
   schemaVersion: number;
@@ -23,10 +24,14 @@ export interface LabMacroReactions {
   series: Record<string, { id: string; last: string }>;
   counts: Record<string, LabCount> & { earlier: Record<string, LabCount & { bothBeyond2: number; sameSign: number }> };
   checks: { failures: string[] };
+  /** SPY on the four series alone (the lab's addendum of 2026-12-07); a file without it is of the older code. */
+  marketOwn?: LabThree & { r2: number; credit: LabReaction; withoutCredit: LabThree; earlier: LabThree | null };
   companies: Array<{
     cik: number; n: number; market: number; r2: number;
     rates: LabReaction; oil: LabReaction; usd: LabReaction & { leadT?: number }; credit: LabReaction;
-    earlier: { n: number; rates: LabReaction; oil: LabReaction; usd: LabReaction } | null;
+    earlier: LabThree | null;
+    /** The regression without the market term, on the same sessions. */
+    whole?: { rates: LabReaction; oil: LabReaction; usd: LabReaction; credit: LabReaction };
   }>;
 }
 
@@ -40,6 +45,20 @@ function reaction(value: LabReaction | undefined, where: string): DeskMacroReact
 function span(value: LabWindow | undefined, where: string): LabWindow {
   if (!value || !DAY.test(value.from) || !DAY.test(value.to) || value.from > value.to || !Number.isInteger(value.sessions) || value.sessions <= 0) throw new Error(`Macro reactions: ${where} is not a window`);
   return { from: value.from, to: value.to, sessions: value.sessions };
+}
+
+function three(value: LabThree | null | undefined, where: string): DeskMacroThree {
+  if (!value || !Number.isInteger(value.n) || value.n <= 0) throw new Error(`Macro reactions: ${where} has no regression`);
+  return { n: value.n, rates: reaction(value.rates, `${where} rates`), oil: reaction(value.oil, `${where} oil`), usd: reaction(value.usd, `${where} dollar`) };
+}
+
+function marketOwn(value: LabMacroReactions["marketOwn"]): DeskMacroMarket {
+  if (!value) throw new Error("Macro reactions: the file holds no reading of the market itself (measured by older code)");
+  if (!Number.isFinite(value.r2)) throw new Error("Macro reactions: the market itself has no regression");
+  return {
+    ...three(value, "the market"), r2: value.r2, credit: reaction(value.credit, "the market credit"),
+    withoutCredit: three(value.withoutCredit, "the market without the spread"), earlier: value.earlier ? three(value.earlier, "the market earlier") : null,
+  };
 }
 
 /** The desk file from the lab's measurement; throws on any defect. `source` is the lab folder, kept for the record. */
@@ -59,6 +78,10 @@ export function deskMacroReactions(lab: LabMacroReactions, source: string, built
       earlier: row.earlier
         ? { n: row.earlier.n, rates: reaction(row.earlier.rates, `${where} earlier rates`), oil: reaction(row.earlier.oil, `${where} earlier oil`), usd: reaction(row.earlier.usd, `${where} earlier dollar`) }
         : null,
+      whole: {
+        rates: reaction(row.whole?.rates, `${where} whole rates`), oil: reaction(row.whole?.oil, `${where} whole oil`),
+        usd: reaction(row.whole?.usd, `${where} whole dollar`), credit: reaction(row.whole?.credit, `${where} whole credit`),
+      },
     };
   });
   const each = <T,>(pick: (channel: DeskMacroChannel) => T) => Object.fromEntries(DESK_MACRO_CHANNELS.map((channel) => [channel, pick(channel)])) as Record<DeskMacroChannel, T>;
@@ -81,6 +104,7 @@ export function deskMacroReactions(lab: LabMacroReactions, source: string, built
     schemaVersion: DESK_COMPANY_SCHEMA_VERSION, builtAt, measuredAt: lab.builtAt, setup: lab.setup, source,
     window: span(lab.window, "the window"), earlier: span(lab.earlier, "the earlier window"),
     series: each(series), counts: each(count), stability: { rates: held("rates"), oil: held("oil"), usd: held("usd") },
+    market: marketOwn(lab.marketOwn),
     companies: companies.sort((a, b) => a.cik - b.cik),
   };
 }
@@ -88,7 +112,7 @@ export function deskMacroReactions(lab: LabMacroReactions, source: string, built
 /** One company's row of the desk file with the windows it was read over; null when the company has no reading. */
 export function companyMacroReaction(file: DeskMacroReactions | null, cik: number): DeskCompanyMacroReaction | null {
   const row = file?.companies.find((item) => item.cik === cik);
-  return file && row ? { measuredAt: file.measuredAt, window: file.window, earlier: file.earlier, row } : null;
+  return file && row ? { measuredAt: file.measuredAt, window: file.window, earlier: file.earlier, row, market: file.market } : null;
 }
 
 /** The moves the Macro page states the reactions for: the scenario view's smallest round shocks. */

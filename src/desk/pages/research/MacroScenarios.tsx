@@ -69,6 +69,8 @@ type Measured = { row: DeskMacroReactionRow; file: DeskMacroReactions } | null;
 function Evidence({ impact, channel, shock, measured, measurementBuilt, onClose }: { impact: CompanyScenarioImpact; channel: ScenarioChannel; shock: number; measured: Measured; measurementBuilt: boolean; onClose: () => void }) {
   const reaction = measured?.row[channel] ?? null;
   const before = channel !== "credit" ? measured?.row.earlier?.[channel] ?? null : null;
+  const whole = measured?.row.whole[channel] ?? null;
+  const market = measured?.file.market[channel] ?? null;
   return (
     <DeskDialog title={`${impact.ticker}: ${CHANNEL_LABEL[channel].toLowerCase()} ${shockText(channel, shock)}`} onClose={onClose} wide>
       <div className="desk-scenario-evidence">
@@ -94,6 +96,11 @@ function Evidence({ impact, channel, shock, measured, measurementBuilt, onClose 
                 Scaled in a straight line to this move: <strong>{fmtPct(macroReactionFor(channel, reaction.b, shock), 2)}</strong> beyond the market's own move, from the share's daily returns over {fmtNum(measured.row.n, 0)} sessions, {fmtDate(measured.file.window.from, "medium")} to {fmtDate(measured.file.window.to, "medium")} (t {signedT(reaction.t)}: {beyondTwo(reaction) ? "beyond two errors" : "inside two errors, so its sign is not told from zero"}).
                 {before && measured.row.earlier ? ` In the three years before: ${fmtPct(macroReactionFor(channel, before.b, shock), 2)} (t ${signedT(before.t)}).` : channel === "credit" ? " The spread's archive does not reach the three years before." : ""}
               </p>
+              {whole && market && (
+                <p className="desk-ink-2" style={{ fontSize: 13, margin: "0 0 8px" }} data-scenario-whole>
+                  With the market's own move on such a day the share moved <strong>{fmtPct(macroReactionFor(channel, whole.b, shock), 2)}</strong> (t {signedT(whole.t)}{beyondTwo(whole) ? "" : ": inside two errors"}); the market itself, SPY on the four series alone, {fmtPct(macroReactionFor(channel, market.b, shock), 2)} (t {signedT(market.t)}{beyondTwo(market) ? "" : ": inside two errors"}).
+                </p>
+              )}
               <p className="desk-muted" style={{ fontSize: 12.5, margin: 0 }}>
                 The same measure as the Macro page's reaction table: the slope of the share's daily return on the day's change of the series, with the market and the other three series in the same regression. Daily moves were far smaller than a round shock. It describes the past and forecasts nothing; nothing the company's filings say is in it.
               </p>
@@ -191,12 +198,12 @@ export default function MacroScenarios() {
     // the export carries the measure the page shows: the filing figures, and each share's measured reaction scaled to the move
     const exported = {
       ...report,
-      measuredReactions: measurement ? { setup: measurement.setup, measuredAt: measurement.measuredAt, window: measurement.window, earlier: measurement.earlier } : null,
+      measuredReactions: measurement ? { setup: measurement.setup, measuredAt: measurement.measuredAt, window: measurement.window, earlier: measurement.earlier, market: measurement.market } : null,
       scenarios: report.scenarios.map((item) => ({
         ...item,
         impacts: item.impacts.map(({ measuredResponse: _atlas, ...impact }) => {
           const row = measuredOf(impact.ticker)?.row ?? null;
-          return { ...impact, measuredReaction: row ? { slope: row[item.channel].b, t: row[item.channel].t, sessions: row.n, scaledToMove: macroReactionFor(item.channel, row[item.channel].b, item.shock) } : null };
+          return { ...impact, measuredReaction: row ? { slope: row[item.channel].b, t: row[item.channel].t, sessions: row.n, scaledToMove: macroReactionFor(item.channel, row[item.channel].b, item.shock), wholeMove: { slope: row.whole[item.channel].b, t: row.whole[item.channel].t, scaledToMove: macroReactionFor(item.channel, row.whole[item.channel].b, item.shock) } } : null };
         }),
       })),
     };
@@ -288,6 +295,7 @@ export default function MacroScenarios() {
         The {bundle.pilot.companies.length} research companies, from the debt maturities, cash, fuel costs and foreign revenue tagged in their own filings and the series' latest value known on {fmtDate(report.asOf.slice(0, 10), "medium")}.
         A negative interest figure is a gain: the cash earns more than the maturing debt costs. Hedges, fixed-rate shares and pass-through are unknown, which is why these are bounds and gross exposures.
         The measured share reaction is the one of the backdrop view's table{measurement ? `, read over the three years to ${fmtDate(measurement.window.to, "medium")}` : ""}: the share's daily move with the series beyond the market's own, scaled in a straight line to the chosen size and muted inside two errors. Daily moves were far smaller than a round shock: it describes, it does not forecast.
+        {measurement ? ` The market itself (SPY on the four series alone, the other three held fixed) moved ${fmtPct(macroReactionFor(channel, measurement.market[channel].b, shock), 1)} for this move (t ${signedT(measurement.market[channel].t)}${beyondTwo(measurement.market[channel]) ? "" : ", inside two errors"}); a row's evidence gives the share's whole move with it.` : ""}
       </p>
       {opened && <Evidence impact={opened} channel={channel} shock={shock} measured={measuredOf(opened.ticker)} measurementBuilt={measurement !== null} onClose={() => setOpen(null)} />}
     </>

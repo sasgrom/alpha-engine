@@ -405,7 +405,9 @@ const COMPANY_EARNINGS_HISTORY = {
  */
 const macroRow = (cik: number, rates: [number, number], oil: [number, number], usd: [number, number], credit: [number, number], earlierRates: [number, number] | null) => {
   const pair = ([b, t]: [number, number]) => ({ b, t });
-  return { cik, n: 728, market: 1.1, r2: 0.42, rates: pair(rates), oil: pair(oil), usd: pair(usd), credit: pair(credit), earlier: earlierRates ? { n: 724, rates: pair(earlierRates), oil: pair([0.01, 0.4]), usd: pair([-0.2, -1.1]) } : null };
+  // the whole move: the reaction plus the market slope (1.1) times the market's own reaction (MACRO_REACTIONS.market)
+  const whole = { rates: pair([rates[0] + 1.1 * -0.036, rates[1] - 2]), oil: pair([oil[0] + 1.1 * -0.023, oil[1] - 0.5]), usd: pair([usd[0] + 1.1 * -0.41, usd[1] - 1]), credit: pair([credit[0] + 1.1 * -0.094, credit[1] - 6]) };
+  return { cik, n: 728, market: 1.1, r2: 0.42, rates: pair(rates), oil: pair(oil), usd: pair(usd), credit: pair(credit), earlier: earlierRates ? { n: 724, rates: pair(earlierRates), oil: pair([0.01, 0.4]), usd: pair([-0.2, -1.1]) } : null, whole };
 };
 export const MACRO_REACTIONS: DeskMacroReactions = {
   schemaVersion: 2, builtAt: "2026-12-07T03:00:00.000Z", measuredAt: "2026-12-07T02:37:51.000Z", setup: "m1", source: "D:/research/alpha-engine/macro/reactions/20261207T023751Z",
@@ -413,6 +415,11 @@ export const MACRO_REACTIONS: DeskMacroReactions = {
   series: { rates: { id: "DGS10", last: "2026-11-27" }, oil: { id: "DCOILWTICO", last: "2026-11-30" }, usd: { id: "DTWEXBGS", last: "2026-11-27" }, credit: { id: "BAMLH0A0HYM2", last: "2026-11-30" } },
   counts: { rates: { fitted: 1181, beyond2: 582, chance: 59.1 }, oil: { fitted: 1181, beyond2: 241, chance: 59.1 }, usd: { fitted: 1181, beyond2: 103, chance: 59.1 }, credit: { fitted: 1181, beyond2: 421, chance: 59.1 } },
   stability: { rates: { bothBeyond2: 217, sameSign: 151 }, oil: { bothBeyond2: 97, sameSign: 91 }, usd: { bothBeyond2: 34, sameSign: 31 } },
+  market: {
+    n: 728, r2: 0.46, rates: { b: -0.036, t: -5.1 }, oil: { b: -0.023, t: -1.6 }, usd: { b: -0.41, t: -2.1 }, credit: { b: -0.094, t: -13 },
+    withoutCredit: { n: 738, rates: { b: 0.0093, t: 1 }, oil: { b: -0.034, t: -1.7 }, usd: { b: -1.26, t: -4.4 } },
+    earlier: { n: 724, rates: { b: 0.0037, t: 0.5 }, oil: { b: 0.029, t: 1.5 }, usd: { b: -1.78, t: -9.3 } },
+  },
   companies: [
     macroRow(36966, [0.05, 3.2], [0.03, 1.1], [-0.4, -2.2], [-0.02, -1.5], null),
     macroRow(320193, [-0.04, -3.1], [-0.05, -2.4], [0.1, 0.5], [-0.03, -2.6], [-0.06, -4]),

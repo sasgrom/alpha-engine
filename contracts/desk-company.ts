@@ -973,6 +973,32 @@ export interface DeskMacroReactionRow {
   credit: DeskMacroReaction;
   /** The same reading over the three years before (no credit term: the spread's archive starts later); null under 250 sessions. */
   earlier: { n: number; rates: DeskMacroReaction; oil: DeskMacroReaction; usd: DeskMacroReaction } | null;
+  /**
+   * The share's whole move with each series: the same regression without the market term, on the same sessions, so
+   * the market's own part is in it (for a company with every session it is the reaction plus the market slope times
+   * the market's own reaction).
+   */
+  whole: Record<DeskMacroChannel, DeskMacroReaction>;
+}
+
+/** Three series read without the spread term. */
+export interface DeskMacroThree {
+  n: number;
+  rates: DeskMacroReaction;
+  oil: DeskMacroReaction;
+  usd: DeskMacroReaction;
+}
+
+/**
+ * The market's own reaction: SPY's daily total return on the four series alone, over the sessions the shares are read
+ * on. `withoutCredit` is the same window read without the spread term and `earlier` the three years before, which have
+ * no spread: the two compare on the same three series.
+ */
+export interface DeskMacroMarket extends Record<DeskMacroChannel, DeskMacroReaction> {
+  n: number;
+  r2: number;
+  withoutCredit: DeskMacroThree;
+  earlier: DeskMacroThree | null;
 }
 
 /**
@@ -996,6 +1022,7 @@ export interface DeskMacroReactions {
   counts: Record<DeskMacroChannel, { fitted: number; beyond2: number; chance: number }>;
   /** Companies beyond two errors in both windows, and how many of them kept the sign. */
   stability: Record<Exclude<DeskMacroChannel, "credit">, { bothBeyond2: number; sameSign: number }>;
+  market: DeskMacroMarket;
   companies: DeskMacroReactionRow[];
 }
 
@@ -1005,4 +1032,5 @@ export interface DeskCompanyMacroReaction {
   window: { from: string; to: string; sessions: number };
   earlier: { from: string; to: string; sessions: number };
   row: DeskMacroReactionRow;
+  market: DeskMacroMarket;
 }

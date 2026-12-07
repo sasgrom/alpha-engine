@@ -102,6 +102,9 @@ describe("the scenario view of the desk Macro page", () => {
     const measured = document.querySelector("[role=dialog] [data-scenario-measured]")!;
     expect(measured.textContent).toContain("Scaled in a straight line to this move: −2.00% beyond the market's own move, from the share's daily returns over 728 sessions, Nov 21, 2023 to Nov 25, 2026 (t −3.1: beyond two errors).");
     expect(measured.textContent).toContain("In the three years before: −3.00% (t −4.0).");
+    // the whole move: -0.04 + 1.1 x -0.036 = -0.0796 a point of yield; the market itself -0.036 a point
+    expect(document.querySelector("[role=dialog] [data-scenario-whole]")!.textContent).toBe("With the market's own move on such a day the share moved −3.98% (t −5.1); the market itself, SPY on the four series alone, −1.80% (t −5.1).");
+    expect(desk.host.textContent).toContain("The market itself (SPY on the four series alone, the other three held fixed) moved −1.8% for this move (t −5.1); a row's evidence gives the share's whole move with it.");
     expect(measured.textContent).toContain("It describes the past and forecasts nothing");
   });
 
