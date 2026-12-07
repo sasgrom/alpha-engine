@@ -58,6 +58,35 @@ describe("the desk's option chain", () => {
     expect(readDeskOptionChain({ ticker: "AAPL", capture: "2026-11-24T21:45:00.000Z" }, root)!.capturedAt).toBe("2026-11-23T21:45:00.000Z");
   });
 
+  it("neither opens nor lists a morning or weekend fetch: the vendor values a chain when it is fetched", () => {
+    const root = archive([
+      { ticker: "AAPL", capturedAt: "2026-11-21T00:46:10.000Z", text: raw() },                              // Friday 19:46 in New York
+      { ticker: "AAPL", capturedAt: "2026-11-22T12:00:00.000Z", text: raw({ underlyingPrice: 1 }) },        // Sunday 07:00
+      { ticker: "AAPL", capturedAt: "2026-11-23T12:00:00.000Z", text: raw({ underlyingPrice: 2 }) },        // Monday 07:00, before the open
+    ]);
+    const chain = readDeskOptionChain({ ticker: "AAPL" }, root)!;
+    expect(chain).toMatchObject({ capturedAt: "2026-11-21T00:46:10.000Z", underlyingPrice: 344.9 });
+    expect(chain.captures).toEqual(["2026-11-21T00:46:10.000Z"]);
+    expect(readDeskOptionChain({ ticker: "AAPL", capture: "2026-11-23T12:00:00.000Z" }, root)!.capturedAt).toBe("2026-11-21T00:46:10.000Z");
+    expect(readDeskOptionChain({ ticker: "MMM" }, archive([{ ticker: "MMM", capturedAt: "2026-11-23T12:00:00.000Z", text: raw() }]))).toBeNull();
+  });
+
+  it("opens the latest evening whose quotes are of that day: a holiday evening holds the session before's", () => {
+    const quoted = (iso: string, price: number) => raw({ underlyingPrice: price, callExpDateMap: { "2026-12-18:25": { "345.0": [contract(345, { quoteTimeInLong: Date.parse(iso) })] } } });
+    const root = archive([
+      { ticker: "AAPL", capturedAt: "2026-11-26T00:45:00.000Z", text: quoted("2026-11-25T21:00:00Z", 340) },  // Wednesday evening, Wednesday's quotes
+      { ticker: "AAPL", capturedAt: "2026-11-27T00:45:00.000Z", text: quoted("2026-11-25T21:00:00Z", 341) },  // Thanksgiving evening, still Wednesday's
+    ]);
+    expect(readDeskOptionChain({ ticker: "AAPL" }, root)).toMatchObject({ capturedAt: "2026-11-26T00:45:00.000Z", underlyingPrice: 340 });
+    // asked for by its time it is shown; and a share with no quote of its own day on any recent evening shows the latest
+    expect(readDeskOptionChain({ ticker: "AAPL", capture: "2026-11-27T00:45:00.000Z" }, root)).toMatchObject({ capturedAt: "2026-11-27T00:45:00.000Z", underlyingPrice: 341 });
+    const stale = archive([
+      { ticker: "AES", capturedAt: "2026-12-04T00:11:00.000Z", text: quoted("2026-12-02T14:03:00Z", 15) },
+      { ticker: "AES", capturedAt: "2026-12-05T00:11:00.000Z", text: quoted("2026-12-02T14:03:00Z", 15.1) },
+    ]);
+    expect(readDeskOptionChain({ ticker: "AES" }, stale)).toMatchObject({ capturedAt: "2026-12-05T00:11:00.000Z", underlyingPrice: 15.1 });
+  });
+
   it("asks the research archive first, then the rest of the S&P 500's", () => {
     const research = archive([{ ticker: "AAPL", capturedAt: "2026-11-23T21:45:00.000Z", text: raw() }]);
     const sp500 = archive([

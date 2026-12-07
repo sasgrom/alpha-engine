@@ -4805,3 +4805,84 @@ done.
 - **Left:** tonight's `desk-outlook-universe` (02:30Z); from 452 to 454 unchanged: the four unread Russell
   filings, the nightly SEC cache's 20 KB rule, the local GPU reader and the viewer pages, a decision or a dated
   rule for AES and TECH, the rerun of c1 and nb1 about 2026-12-15.
+## 456. Claude: the Outlook's option readings by rule c5, the universe rebuilt; the chain view (2026-12-07)
+
+- **Rule c5** (lab `main` `8ea745f`; set-up, amendments and results in lab `docs/outlook-options-c5-2026-12-07.md`;
+  `docs/desk/COMPANY_OUTLOOK.md` section 24). One rule over the option history and the archived chains:
+  1. The skew by rule c4 from the history's raw rows as from the chains (one function for both).
+  2. The skew theses read the newest snapshot that holds a skew among those at most seven days old.
+  3. The bell's width is unchanged.
+  4. The move priced for a report stays the at-the-money straddle (`impliedMove`, `moveRatio`; thesis M2 as
+     before), after the history's end from the chain of the last evening before the report. Beside it the report's
+     own part (`pricedOwn`, `ownRatio`): the straddle less the ordinary days to its expiry at the price the next
+     expiry puts on a day. Shown on the page, read by no thesis.
+  5. Only a session's own evening capture is a chain (section 455).
+- **Why the own part is not read:** on 12,202 reports it follows the move made better than the straddle (rank
+  correlation inside a company 0.097 against 0.057). As the bottom of M2's ratio it leaned M2's record the stated
+  way in all nine companies of the trial that have one (by 0.19 on average; Chevron's verdict became "held" for no
+  other reason). The ratio stayed on the straddle.
+- **Bars 1 to 3:** 238 lab outlook tests pass; ten companies built before and after on the same inputs differ
+  only where an option reader writes (one news count apart at Apple and JPMorgan, the feed's); AMD by hand from
+  the raw rows, five priced moves and three skews, each the file's to the digit.
+- **Bar 4, the universe** (built by hand 18:00Z to 19:29Z, 496 of 498, OKTA and P fail as in every run; AMD,
+  Chevron and JPMorgan by their own builders; no forward line written):
+  - 499 files before and after, every one rebuilt. The files before are the morning's build, kept in
+    `D:/research/alpha-engine/outlook/trial-20261207-options/o1-before`.
+  - Priced moves: 12,417 rows before, 12,457 after; 12,404 keep their straddle, none lost; 40 gained (reports of
+    2026-11-12 to 2026-12-04, from chains; 38 with an own part); 9 now from the chain of the last evening before
+    the report; 4 older rows changed where the close lay exactly half way between two strikes (the rule takes the
+    lower). 11,857 rows hold an own part, 0.73 of the straddle at the median.
+  - The skew thesis: 92,629 readings before, 76,609 after; 1,205 of the 1,499 records of the three option theses
+    keep their verdict. The reading that stands today is 0 to 3 days old in 296 companies (163 before), 25 days
+    or older in 7 (107 before), none in 130 (127).
+  - Forecasts, 467: the same in 107; moved by more than 0.02 in 121, by more than 0.05 in 30 (largest Quanta,
+    0.4911 to 0.3278). The 30 with M15's vote and push on both sides: lab document, section 7.5.
+  - **The two builds were not on the same inputs.** The day's Alpha Vantage batch gave 24 companies a consensus
+    history between them, and 8 of the 30 are among those (MLM, MOS, MU, MSFT, MTD, MRNA, MPC, MSI). Where only
+    the option voters' own readings differ (423 companies), 21 moved by more than 0.05.
+  - A voter's `push` carries a factor that depends on the other voters, so every push shifts a little when one
+    voter changes. Judge a voter by its own fields (`vote`, `ePlus`, `eMinus`, `fell`, `rose`, `skill`, `tested`).
+- **Live:** the desk copy (`scripts/build-desk-outlook.mts`) 498 served; AES skipped as before this step (its last
+  close is of 2026-12-01, the bands of its forecast collapse). Forward score: 2,335 lines, 1,239 eligible, none
+  resolved; the forward document carries a dated note that c5 is a change of the code under rule n5.
+- **Main repo:**
+  - `api/services/desk-option-chain.ts`: the company page's chain view opens and lists only evening captures. When
+    the newest evening's quotes are not of its day (a holiday evening), the evening before is opened, up to four
+    back; a share that no longer trades shows its latest evening as it is. Two tests.
+  - `docs/engine/STANDARD_OPTIONS.md` section 13: the standard o1's sessions read from a later capture
+    (2026-10-30, 11-03, 11-04, 11-10 of the research 50; 2026-11-11 of all). The standard is final and not rebuilt.
+  - Both manuals (6.4 and the open items), `docs/LLM_CONTEXT.md`, `api/services/manuals-content.ts`.
+  - The manuals' count of chains that hold a skew, measured again under the evening rule: on the evening of
+    2026-12-04, 264 of 495 in some bucket, 169 in the two buckets the skew thesis reads (it read "147 of 466").
+- **Known limits (written in section 24):**
+  - An old skew can stand and vote: a thesis's reading today is the last checkpoint of the open quarter that holds
+    one. 52 of M15's 310 votes stand on a reading older than ten days (118 of 305 before). Microchip: one of 17
+    evening chains holds a skew (2026-11-17, 11.6 points), it votes with a push of 0.499 and the forecast went from
+    0.3588 to 0.4818. How long a reading stands is rule n5's for every thesis; a change is a new rule.
+  - M2's straddle steps at the seam: the chains' nearer expiries read 0.87 of the history's on nine reports.
+- **Measured, nothing changed: a chain fetched during the session holds a skew far more often than the evening's.**
+  - A sample of 62 of the 499 companies (every eighth), fetched once at 14:43 to 14:47 New York time on 2026-12-07
+    with the collector's `--root` into a trial archive (`D:/research/alpha-engine/schwab-trial-session`; the live
+    archives and manifests untouched), read by rule c4 (lab `tools/outlook-options-c5/opt_session_capture.py`).
+  - A skew in the two buckets the thesis reads: 40 of 62, against 111 of the same companies' 310 evening chains of
+    the five sessions before (65% and 36%). In some bucket: 49 of 62 against 159 of 310.
+  - The quotes near a quarter delta, 31 to 90 days out, pin the volatility within 2.5 points in the session and
+    within 5.1 points on the evening of 2026-12-04 (median by company; narrower in the session at 54 of 59). The
+    evening file holds the closing quotes (stamped 16:00 to 16:15 New York time), and those are wide.
+  - Where both hold a skew (28 companies, the evening's up to five sessions older) the two are 1.1 points apart at
+    the median, the size of an evening-to-evening move. Microchip in the session: 3.6 points.
+  - Next: two more moments of the same session and tonight's evening files of the same companies, then a set-up
+    for a session capture of the skew. No reader takes these files.
+- **For the owner, nothing changed:** the morning fetches still write a full chain set on Sundays, Mondays and after
+  a missed evening that no reader takes: 4,951 of 14,697 chain files, 6.5 GB of 19.3 GB. The same runs fetch
+  quotes and price histories; dropping only their chains is a change of the collector's plan.
+- **Processes:** the web server was restarted after the build (one listener on port 3000). Pages opened as the desk
+  account with no problems: the Outlook of AMD, Hormel and Microchip, AMD's company page, Research > Forward
+  record, Research > Volatility. AMD's served file carries the row "Of it, for the report itself" and M2's
+  sentence on the own part.
+- **Gates:** `npm run check` clean; `npx vitest run --maxWorkers=4` 381 files / 2,305 tests passed; `npm run build`
+  complete; `git diff --check` clean. Lab: 238 outlook tests passed.
+- **Left:** tonight's evening chain (S&P fetch 00:10Z, research fetch 00:45Z, option features, daily bars, desk
+  snapshot, option history) and `desk-outlook-universe` at 02:30Z, the first forward line built with c5; from 455:
+  the four unread Russell filings, the nightly SEC cache's 20 KB rule, the local GPU reader and the viewer pages, a
+  decision or a dated rule for AES and TECH, the rerun of c1 and nb1 about 2026-12-15.

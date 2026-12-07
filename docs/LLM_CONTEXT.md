@@ -158,8 +158,12 @@ ETF share counts, DoltHub options 2019–2026.
   AMD/CVX/JPM hand-written, rest S&P from 36 sector templates, nightly. Owner only.
   Inputs since 2026-12-06: the pinned release calendar plus its nightly addendum (a published, unfiled report keeps
   its row: `unfiled`, `revenueFrom: "release"`); option readings from the option history to 2026-10-28, then both
-  Schwab chain archives by rule c4 (`outlook_lib.schwab_chain_buckets`: skew inside one expiry, quotes that pin the
-  volatility within two points, else no reading; cache `outlook/cache/chain-buckets/` on D:).
+  Schwab chain archives, by rule c5 since 2026-12-07 (lab `docs/outlook-options-c5-2026-12-07.md`): skew by rule c4
+  from the history's raw rows as from the chains (inside one expiry, quotes that pin the volatility within two
+  points, else no reading); the skew theses read the newest snapshot that holds one (7 days back); a report row's
+  `impliedMove`/`moveRatio` = the straddle of the first expiry after the report (from a chain after the history's
+  end), `pricedOwn`/`ownRatio` = its own part by the next expiry, shown, read by no thesis (M2's ratio artefact);
+  chains only as evening captures (cache `outlook/cache/chain-buckets/` on D:, rule name c5).
   Report day = rule d1 since 2026-12-07 (lab `docs/report-day-d1-2026-12-07.md`, `src/outlook/report_day.py`, read
   by `outlook_lib.calendar`; `docs/desk/COMPANY_OUTLOOK.md` section 22): of a quarter's item 2.02 filings, the
   first that prints its diluted EPS or net income in the release reading (per-filing figures), else the first

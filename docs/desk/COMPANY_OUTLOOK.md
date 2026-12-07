@@ -1467,3 +1467,135 @@ nothing:
 - Check: the six companies built before and after on the same inputs differ only in `period.guidedOther` and the
   guidance view's rows; their forecasts are equal to the digit. The five files were rebuilt by hand; the other
   files take the two view corrections at their next build.
+
+## 24. Option readings by one rule over the history and the chains: rule c5 (2026-12-07)
+
+**What was wrong.**
+- Rule c4 (section 21) read the archived chains only. Before November 2026 the outlook read the option history's
+  stored bucket features, whose skew took its two contracts from any expiry of a bucket with no condition on their
+  quotes. The skew theses (M15, M16) therefore set two different measures side by side across 2026-10-28.
+- The skew thesis read the newest snapshot also when it held no skew, although one a day or two older held one.
+- The move the options priced for a report ended with the history: 51 reports after 2026-10-28 had none.
+- A chain's session was the New York day of its newest quote, and of several files of one session the last stood.
+  A Sunday file stood for Friday and a pre-market file for its morning's session, each with the vendor's
+  volatilities worked out again at that hour (manual section 4.2; handoff 455).
+
+**Set-up first.** Lab `docs/outlook-options-c5-2026-12-07.md`, committed before its code (`9f0424a`), with three
+dated amendments made before any universe build (its sections 6.1 to 6.9) and the results in its section 7.
+
+**Rule c5.**
+1. **The skew** is read by rule c4 from the option history's raw rows as from the chains
+   (`outlook_lib.history_skews`, one function `quarter_delta_skew` for both): the put nearest a delta of -0.25 less
+   the call nearest +0.25 of one expiry, each within ten delta points of its quarter and each with a quote that
+   pins its volatility within two points.
+   - Measured on the history's 610,034 snapshots of 510 companies: the stored feature moves 1.4 points from one
+     snapshot to the next and 3.1% of its readings lie beyond 30 points; rule c4 on the raw rows moves 0.8 points,
+     leaves 0.4% beyond 30 points, stands at the same level and holds a reading on 64% of the snapshots. The
+     option standard o1's 30-day skew is no steadier than the stored one (1.5 points, 3.1%).
+2. **The skew theses** read the newest snapshot that holds a skew among those at most seven days old.
+3. **The bell's width** is unchanged: the at-the-money volatility from strikes within 5% of the price.
+4. **The move priced for a report** (`impliedMove`, `moveRatio`) stays the at-the-money straddle of the first
+   expiry on or after the reaction session, over the close of its snapshot: the newest snapshot at most ten days
+   before the report, from the history's raw rows and after the history's end from the chain of that session.
+   Thesis M2 reads it as before.
+   - **The report's own part** is carried beside it (`pricedOwn`, `ownRatio`) and shown, read by no thesis. The
+     straddle also holds the ordinary days to its expiry; they are taken out at the price the next expiry puts on
+     a day. With `s1`, `s2` the two straddles and `d1`, `d2` the days from the snapshot to their expiries:
+     `total = (s1 / 0.8)^2`, `later = (s2 / 0.8)^2`, `daily = (later - total) / (d2 - d1)`,
+     own part `= 0.8 * sqrt(total - daily * (d1 - 1))`.
+   - No own part where no next expiry holds a straddle, where it prices no more variance than the first, or where
+     nothing is left. Nothing stands in for it.
+   - On the page: the row "Of it, for the report itself" of the view "The move options priced for each report, and
+     the move the stock made", and a sentence of M2's facts.
+5. **Only a session's own evening capture is a chain:** the archive's manifest lists it as a complete capture made
+   from 16:00 New York time on, and its newest quote is of that same day (`outlook_lib.evening_capture`; the
+   cache of chain readings takes the rule name c5). Of the 13,767 archived chains of the 499 companies, 5,276 are
+   not read.
+
+**Why the own part is shown and not read.**
+- As a measure of the report's move it is the better one. On the 12,202 reports with a priced move (2019-06 to
+  2026-10), by the days from the reaction session to the straddle's expiry (0 to 2, 3 to 7, 8 to 14, 15 or more):
+
+  | | reports read | move made over the move priced (median) | rank correlation with the move made | the same inside a company |
+  |---|---|---|---|---|
+  | the bare straddle | 12,202 | 0.64, 0.67, 0.54, 0.46 | 0.300 | 0.057 |
+  | ordinary days at the stock's 21-session volatility | 11,375 | 0.70, 0.80, 0.71, 0.67 | 0.307 | 0.063 |
+  | ordinary days at the price of the next expiry (the rule) | 11,615 | 0.72, 0.81, 0.74, 0.71 | 0.325 | 0.097 |
+
+  The history holds about four expiries a snapshot, so the first expiry lies eight days or more after the report
+  in 93% of the reports. The stock's own volatility was the first choice and failed at AMD: after the fall of
+  April 2025 the ordinary days alone came out above the straddle, and after the jump of 2025-10-06 the own part
+  was under a third of it. By the next expiry the two reports read 0.0814 and 0.0850.
+- As the bottom of M2's ratio it is not fit. M2 says a larger priced move than usual is followed by a smaller move
+  against the priced one: its reading has the priced move on top, its record has it at the bottom, so whatever
+  noise the priced move carries leans the record the stated way. The own part is the difference of two variances
+  and carries more noise. In the ten-company trial on the own part, the record moved the stated way in all nine
+  companies that have one (Chevron -0.072 to -0.406, verdict "held"; Apple 0.230 to 0.011; JPMorgan 0.182 to
+  -0.214), by 0.19 on average. So `impliedMove` and `moveRatio` stayed the straddle's.
+
+**The seam.** Reports from 2026-10-01 (480): the history reads a straddle for 427 and an own part for 404 (own
+part over the straddle 0.73 at the median, first expiry 17 days out); the chains for 50 and 48 (0.93, four days
+out, since they hold weekly expiries). On the nine reports both sources read, the chain's straddle is 0.87 of the
+history's and its own part 1.12. M2's readings after October 2026 therefore run lower against the same usual
+move; M2 takes no side in the forecast.
+
+**Checks.**
+- The lab's outlook tests: 238 passed.
+- Ten companies built before and after on the same inputs (AMD, CVX, JPM, AAPL, ROST, AOS, XYL, WDAY, HRL, DE):
+  every differing leaf lies in the option theses, the options views, the report rows' priced fields, the forecast,
+  the report forecast or the expected figures' run of the forecast's voters. Outside them one leaf differs at
+  Apple and at JPMorgan, a count of news items that follows the feed between the two builds.
+  - 257 report rows held a priced move before; 255 keep the same straddle, and the November 2026 reports of AMD
+    and Apple are now read from the chain of the last evening before the report (AMD 0.0911 for the history's
+    0.1047 six days earlier). Four more rows gain a priced move after the history's end; 247 of the 261 rows hold
+    an own part.
+  - M15's readings: between 82 and 215 a company after, 94 to 217 before; the thinly quoted lose the most (A. O.
+    Smith 196 to 150, Xylem 171 to 132, Hormel 193 to 171), and of the shared readings 63% to 100% keep their
+    sign.
+  - Forecasts: unchanged at AOS, HRL, JPM and WDAY; the others move by at most 0.024 (ROST 0.3107 to 0.3346).
+- By hand from the raw rows, without lab code: AMD's skew on three snapshots and the priced move of five reports,
+  four from the history and the November 2026 report from the chain captured on the evening of 2026-11-02
+  (straddle 0.091145, next expiry 0.103247, own part 0.084445): each the file's to the digit.
+
+**The universe (built by hand 2026-12-07 18:00Z to 19:29Z, lab `main` `726647c`; no forward line written).**
+- 499 files before and after, every one rebuilt (496 of 498 by the universe build, OKTA and P fail as in every
+  run; AMD, Chevron and JPMorgan by their own builders). The files before are the morning's build of the same
+  day, kept in `D:/research/alpha-engine/outlook/trial-20261207-options/o1-before`.
+- The two builds are not on the same inputs: between them the day's Alpha Vantage batch gave 24 companies a
+  consensus history, and their analyst voters changed with it. They are counted apart.
+- **Priced moves.** 12,417 report rows before, 12,457 after; 12,404 keep their straddle and none is lost.
+  - 40 rows in 40 companies gain one, every one a report answered from 2026-11-12 to 2026-12-04 and read from a
+    chain; 38 hold an own part.
+  - 9 are now read from the chain of the last evening before the report, before from the history's last
+    snapshot of 2026-10-28.
+  - 4 older rows changed because the close lay exactly half way between two strikes (CTSH, DOW, FANG, FIS): the
+    earlier reader took whichever came first, the rule takes the lower.
+  - 11,857 rows hold an own part, 0.73 of the straddle at the median.
+- **The skew thesis.** 92,629 readings before, 76,609 after. Of the 1,499 records of the three option theses
+  1,205 keep their verdict; 292 of M15's changed, most between "not beyond the control" and its neighbours.
+  - The reading that stands today is 0 to 3 days old in 296 companies (163 before) and 25 days or older in 7
+    (107 before); 130 hold none (127).
+- **Forecasts.** Of 467: the same in 107, moved by more than 0.02 in 121 and by more than 0.05 in 30 (median
+  0.0078, largest 0.1633, Quanta 0.4911 to 0.3278).
+  - Where only the option voters' own readings differ (423 companies): more than 0.05 in 21.
+  - Where the consensus changed (24): more than 0.05 in 8.
+  - The 30 are listed with M15's vote and push on both sides in the lab document's section 7.5.
+- **The desk copy:** 498 served. AES is skipped as before this step (its last close is of 2026-12-01 and the
+  bands of its forecast collapse into one another).
+
+**Known limits.**
+- **An old skew can stand and vote.** A thesis's reading today is the last checkpoint of the open quarter that
+  holds one, and rule c5 looks seven days back at each checkpoint. A company whose chains seldom hold a skew keeps
+  an earlier checkpoint's: 52 of M15's 310 votes stand on a reading older than ten days (118 of 305 before).
+  - Microchip is the largest. Of its 17 evening chains since 2026-11-11 one holds a skew 31 to 90 days out
+    (2026-11-17: the put at 50, delta -0.171, volatility 69.2; the call at 65, delta 0.316, volatility 57.6; 11.6
+    points, higher than in every earlier quarter). It stands from the checkpoint of 2026-11-20 and votes with
+    the largest push of the universe (0.499); the forecast went from 0.3588 to 0.4818.
+  - Left as it is: how long a reading stands is the forecast's rule (n5) for every thesis. A change of it is a new
+    rule with its own set-up.
+- **Two universe builds hours apart do not isolate a code change:** the consensus batch, the news feed and the
+  crowd's messages move between them. A trial folder with both sides built one after the other does (the ten
+  companies above).
+- The own part is off where the nearer days are priced unlike the days between the two expiries; where two
+  expiries are held, 4.6% of the history's reports get none.
+- The option standard o1 is not rebuilt (`docs/engine/STANDARD_OPTIONS.md` section 13).

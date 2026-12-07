@@ -492,17 +492,25 @@ v1 stays fully alive (owner); v1.1 and v2 are built beside it, not instead of it
   - A company that guides only a narrower measure for the open quarter (Workday and ServiceNow subscription
     revenues, Marriott gross fee revenues, Corning core sales, Truist taxable-equivalent revenue) shows that guide
     under its own name in the page's header and in the guidance view. Nothing reads it: it is not a revenue guide.
-- **Option readings** come from the option history to 2026-10-28 and after it from Schwab's archived evening chains:
-  the research 50's from 2026-10-31, the rest of the S&P 500's from 2026-11-11 (read since 2026-12-06; until then
-  the 448 companies outside the research 50 had no option reading after October). A chain is read by rule c4:
+- **Option readings** come from the option history to 2026-10-28 and after it from Schwab's archived evening chains
+  (the research 50's from 2026-10-31, the rest of the S&P 500's from 2026-11-11), by one rule, c5, since 2026-12-07
+  (lab `docs/outlook-options-c5-2026-12-07.md`; `docs/desk/COMPANY_OUTLOOK.md` section 24):
   - a contract nobody bids for is not a quote;
   - the skew is the put nearest a delta of -0.25 less the call nearest +0.25 of the same expiry, each within ten
     delta points of its quarter and each with a quote that pins its volatility within two points (half the spread
-    over the vega). Where the closing quotes are too wide there is no skew: on 2026-12-04, 147 of 466 S&P 500
-    companies had one;
+    over the vega). It is read this way from the history's raw quotes as from the chains; where the quotes are too
+    wide there is no skew (64% of the history's 610,034 snapshots hold one in some bucket; on the evening of
+    2026-12-04, 264 of the 495 chains did, 169 of them in the two buckets the skew thesis reads). The skew theses
+    read the newest snapshot that holds one among those at most seven days old;
   - the at-the-money volatility (the bell's width) comes from strikes within 5% of the price;
-  - the option history itself (to October 2026) took the skew's two contracts anywhere in a bucket of expiries, with
-    no condition on their quotes, and was not rebuilt.
+  - the move priced for a report is the at-the-money straddle of the first expiry after it, over the close of the
+    last snapshot before it; after the history's end it comes from the chain of that evening;
+  - beside it the page shows the report's own part of that straddle: the straddle less the ordinary days to its
+    expiry, each at the price the next expiry puts on a day. On 12,202 reports it follows the move made better
+    than the straddle (rank correlation inside a company 0.097 against 0.057). No thesis reads it: the thesis on
+    the priced move sets a reading with the priced move on top against a record with it at the bottom, and the
+    own part's noise leaned that record the stated way in all nine companies of the trial;
+  - only a session's own evening capture is a chain (section 4.2).
 - **The forward record** (page Research > Forward record). Each evening's forecast is kept as made since 2026-12-02
   (`D:\research\alpha-engine\outlook\forward\<day>.jsonl`, never rewritten) and scored by rule f1, written on
   2026-12-06 before any forecast was scored (lab `docs/forward-score-f1-2026-12-06.md`):
@@ -575,15 +583,10 @@ Test beds: fable1 (`D:\research\alpha-engine\engine\fable1\data`: prices, member
   an EPS consensus). Each saved answer holds the EPS estimate as it stood 7, 30, 60 and 90 days earlier and the counts
   of analysts raising and cutting it, so a test of revisions needs no other source; it needs a season of reports after the
   archive's start, the first being January and February 2027. Its set-up is to be written then, before its run.
-- **Outlook inputs:** the Outlook's option readings before November 2026 come from the option history's bucket
-  features: the skew there was taken from any expiry of a bucket with no condition on the quotes, and the move the
-  options priced for a report ends with that history (October 2026; 51 reports since then have none).
-  - Measured on 2026-12-07 over 610,034 snapshots of 510 companies: the option standard o1's 30-day skew is no
-    steadier than the stored one (it moves 1.5 points from one snapshot to the next against 1.4; 3% of the readings
-    of each lie beyond 30 points). The chain rule c4 applied to the history's raw quotes moves 0.8 points, leaves
-    0.4% beyond 30 points and holds a reading on 64% of the snapshots, at the same level.
-  - The next step is therefore rule c4 over the whole history, and the priced move continued from the Schwab chains.
-    It changes the measure of the option theses, so it is written down first.
+- **Outlook inputs:** the thesis on the move options price for a report (M2) reads a straddle that steps at the
+  end of the option history: the chains hold weekly expiries, and on the nine reports both sources read their
+  straddle is 0.87 of the history's. M2 takes no side in the forecast; its record after October 2026 is to be read
+  with that step until a season of reports stands on the chains alone.
 - **Pruned on 2026-12-06:** the Kimi bridge (its MCP server, command protocol, live executor and paused job; AGENTS.md
   section 8). The file mailbox `worker\.runs\bridge\` stays on disk as a record. Every server procedure is called by a
   page (checked the same day; `ping` is kept for health checks).

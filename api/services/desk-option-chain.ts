@@ -1,25 +1,34 @@
 /**
- * A company's option chain for the desk, read from the raw Schwab archive on request: the newest complete capture the
- * collector's manifest names for the ticker, or an earlier one asked for by its time, normalized by the collector's own reader and checked
- * against the manifest's hash. Read only: the manifest and the chain file, nothing else of that folder.
+ * A company's option chain for the desk, read from the raw Schwab archive on request: the newest evening capture the
+ * collector's manifest names for the ticker, or an earlier evening asked for by its time, normalized by the
+ * collector's own reader and checked against the manifest's hash. Read only: the manifest and the chain file, nothing
+ * else of that folder.
+ *
+ * Only a session's own evening capture is a chain (worker/lib/earnings-moves.ts eveningCaptureDay): the vendor values
+ * a chain when it is fetched, so a morning or weekend fetch shows the last close's bids and asks beside volatilities
+ * and deltas worked out again at that hour's price. Such a capture is neither opened nor listed.
  *
  * The archive is on the external drive. When it cannot be read the page is told so; an unreadable archive is never
- * an empty chain. The last few chains stay in memory while their capture is the manifest's newest.
+ * an empty chain. The last few chains stay in memory.
  */
 import { existsSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import type { DeskOptionChain, DeskOptionQuote, DeskOptionStrike } from "@contracts/desk-option-chain";
 import { schwabTokenDirectory } from "../../worker/lib/schwab";
 import type { SchwabManifest, SchwabManifestEntry } from "../../worker/lib/schwab-market-data";
+import { chainQuoteDay, eveningCaptureDay } from "../../worker/lib/earnings-moves";
 import { normalizeSchwabChain, type SchwabOptionRow } from "../../worker/lib/schwab-normalize";
 
-const MAX_CACHED = 4;
+const MAX_CACHED = 6;
+/** How many evenings back the newest capture is looked for when an evening's file holds an earlier day's quotes. */
+const EVENINGS_BACK = 4;
 /** The rest of the S&P 500's chains (since 11 November 2026), read when the research archive has no chain for a ticker. */
 export const SP500_CHAIN_ROOT = "D:/research/alpha-engine/schwab-sp500";
-const chains = new Map<string, { rows: SchwabOptionRow[]; delayed: boolean }>();
+interface HeldChain { rows: SchwabOptionRow[]; delayed: boolean; quoteDay: string | null }
+const chains = new Map<string, HeldChain>();
 const manifests = new Map<string, { mtimeMs: number; size: number; captures: Map<string, SchwabManifestEntry[]> }>();
 
-/** Each ticker's complete captures in the archive's manifest, newest first. */
+/** Each ticker's complete evening captures in the archive's manifest, newest first. */
 function completeCaptures(root: string): Map<string, SchwabManifestEntry[]> {
   const file = path.join(root, "manifest.json");
   if (!existsSync(file)) throw new Error("The option archive cannot be read (its manifest is not there). Is the data drive connected?");
@@ -29,7 +38,7 @@ function completeCaptures(root: string): Map<string, SchwabManifestEntry[]> {
   const manifest = JSON.parse(readFileSync(file, "utf8")) as SchwabManifest;
   const captures = new Map<string, SchwabManifestEntry[]>();
   for (const entry of manifest.tickers) {
-    if (entry.status !== "complete") continue;
+    if (entry.status !== "complete" || !eveningCaptureDay(entry.capturedAt)) continue;
     captures.set(entry.ticker, [...(captures.get(entry.ticker) ?? []), entry]);
   }
   for (const list of captures.values()) list.sort((a, b) => b.capturedAt.localeCompare(a.capturedAt));
@@ -42,19 +51,8 @@ const quote = (row: SchwabOptionRow): DeskOptionQuote => ({
   iv: row.iv !== null && row.iv > 0 && row.iv <= 5 ? row.iv : null, delta: row.delta,
 });
 
-/**
- * `roots` are the collectors' archive folders, asked in order (the research companies', then the rest of the S&P 500);
- * null when no manifest names a complete capture for the ticker. `capture` picks an earlier capture by its time; one
- * the archive does not hold falls back to the newest.
- */
-export function readDeskOptionChain(params: { ticker: string; expiration?: string; capture?: string }, roots: string | string[] = [schwabTokenDirectory(), SP500_CHAIN_ROOT]): DeskOptionChain | null {
-  let root = "", list: SchwabManifestEntry[] = [];
-  for (const candidate of Array.isArray(roots) ? roots : [roots]) {
-    list = completeCaptures(candidate).get(params.ticker) ?? [];
-    if (list.length) { root = candidate; break; }
-  }
-  const entry = (params.capture ? list.find((item) => item.capturedAt === params.capture) : undefined) ?? list[0];
-  if (!entry) return null;
+/** One capture's chain, checked against the manifest's hash; kept in memory with the day of its newest quote. */
+function loadChain(root: string, entry: SchwabManifestEntry): HeldChain {
   // the manifest's file is a relative path inside the archive: never followed outside it
   const file = path.resolve(root, entry.file);
   if (!file.startsWith(path.resolve(root) + path.sep)) throw new Error("The manifest names a file outside the option archive");
@@ -63,13 +61,41 @@ export function readDeskOptionChain(params: { ticker: string; expiration?: strin
   if (chain) chains.delete(key);
   else {
     if (!existsSync(file)) throw new Error("The option archive cannot be read (the chain file is not there). Is the data drive connected?");
-    const normalized = normalizeSchwabChain(readFileSync(file, "utf8"), entry.capturedAt);
+    const raw = readFileSync(file, "utf8");
+    const normalized = normalizeSchwabChain(raw, entry.capturedAt);
     if (normalized.sourceHash !== entry.sourceHash) throw new Error("The chain file does not match the hash the collector recorded");
     if (normalized.sourceStatus !== "SUCCESS" || normalized.chainTruncated) throw new Error("The provider marked this chain as incomplete");
-    chain = { rows: normalized.rows, delayed: normalized.delayed };
+    chain = { rows: normalized.rows, delayed: normalized.delayed, quoteDay: chainQuoteDay(raw) };
   }
   chains.set(key, chain);
   while (chains.size > MAX_CACHED) chains.delete(chains.keys().next().value as string);
+  return chain;
+}
+
+/**
+ * `roots` are the collectors' archive folders, asked in order (the research companies', then the rest of the S&P 500);
+ * null when no manifest names a complete evening capture for the ticker. `capture` picks an earlier evening by its
+ * time; one the archive does not hold falls back to the newest. The newest is the latest evening whose quotes are of
+ * that day: a holiday evening's fetch holds the session before's quotes, valued a day later. Where none of the last
+ * few evenings holds its own day's quotes (a share that no longer trades) the latest evening is shown as it is.
+ */
+export function readDeskOptionChain(params: { ticker: string; expiration?: string; capture?: string }, roots: string | string[] = [schwabTokenDirectory(), SP500_CHAIN_ROOT]): DeskOptionChain | null {
+  let root = "", list: SchwabManifestEntry[] = [];
+  for (const candidate of Array.isArray(roots) ? roots : [roots]) {
+    list = completeCaptures(candidate).get(params.ticker) ?? [];
+    if (list.length) { root = candidate; break; }
+  }
+  const asked = params.capture ? list.find((item) => item.capturedAt === params.capture) : undefined;
+  let entry = asked ?? list[0];
+  if (!entry) return null;
+  let chain = loadChain(root, entry);
+  if (!asked && chain.quoteDay !== eveningCaptureDay(entry.capturedAt)) {
+    for (const earlier of list.slice(1, 1 + EVENINGS_BACK)) {
+      let held: HeldChain;
+      try { held = loadChain(root, earlier); } catch { continue; }
+      if (held.quoteDay === eveningCaptureDay(earlier.capturedAt)) { entry = earlier; chain = held; break; }
+    }
+  }
 
   const counts = new Map<string, { dte: number; contracts: number }>();
   for (const row of chain.rows) {
