@@ -5244,3 +5244,46 @@ done.
     the atlas before the scenarios about 16:00Z;
   - seen, not changed: a period end the standard counts on can stand a day off the calendar's (Coinbase's fourth
     quarter as 2026-12-30); Coinbase's guidance view lists an amortization sentence as yearly operating expenses.
+## 462. Claude: THE COMPUTER IS ON BATTERY since 22:48Z; uncommitted reader and schedule changes (2026-12-07)
+
+- **FOR THE OWNER, first: the computer runs on its battery since 2026-12-07 22:48:22Z (14:48 Pacific).**
+  - Windows system log, the same second as the graphics driver's error of section 461: Kernel-Power 105 "Power
+    source change". The graphics card's dock, which also powers the computer, lost its power or its cable.
+  - Battery at 23:44Z: 35.9 Wh left, drawing 26 to 45 W: about an hour. Network and the D: drive work.
+  - A phone notification was tried at 23:41Z and was not delivered (Remote Control is off).
+  - Needed: power back to the dock. Then check that the card answers (`nvidia-smi`), that Ollama loads a model
+    (one `news-extract` run reads stories again), and, if the computer went down, the D: checks of AGENTS.md 3.1.
+- **The scheduler was down from 23:38:25Z to 23:41:05Z, by my restart.** I restarted it to load a registry change
+  (below). Its Windows task is set to "no start on batteries", so the task stayed "Queued" and nothing started.
+  Found at 23:39Z; started at 23:41:05Z with the task's own launcher (`wscript worker\operations-scheduler-hidden.vbs`),
+  one scheduler, pid 8128, the queue kept. The task is still "Queued": when power returns Windows runs the launcher
+  again, and that start finds the lock and leaves. Lesson kept in my notes: check the battery before any restart.
+- **The one lane is held by `stocktwits-hourly` since 23:41:20Z and will be until about 01:23Z.** With the model
+  absent each company's crowd read waits out its two minutes, 50 companies in a row, and the rows are posted only at
+  the end. Everything else waits behind it: the news feeds, the desk news, the evening captures. I asked the
+  scheduler to stop that run (the Operations page's Kill command); the session's permission check refused it, so the
+  run was left alone.
+- **Monday's evening Schwab captures are run directly**, from 00:00:05Z (the capture folder is the UTC date), with
+  the registry's own three commands one after another: the research 50, then the S&P 500, then the Russell lane
+  (scratch script; AGENTS.md 4.5). A lane is not started while the scheduler runs a Schwab job, and mine stops as
+  soon as the scheduler starts one. Its record: `worker/.runs/manual-20261208-evening-captures.log` and one log a
+  lane beside it. The scheduler's own runs of 00:10Z, 00:35Z and 00:45Z stay queued and resume what is complete.
+  The battery may end before the Russell lane does; its per-ticker checkpoints resume.
+- **Code in the working tree, NOT committed** (type check clean; the reader's and the scheduler's tests, 34, pass;
+  the full suite and the build were not run: on battery they would take the power the captures need):
+  - `worker/lib/news-extract.ts` `settledItems`, `worker/news-extract.mts`: after a call with no answer the model
+    is asked a one-word probe. Answered: the item is the cause and the call is one of its two tries. Not answered:
+    the row says `modelAnswering: false`, the run ends with an error, the item is asked again later. Until now such
+    a run ended as done with one item failed every ten minutes, and two of them left an item unread for good.
+    Measured over the reader's 164,257 rows since 2026-11-25: 4 calls with no answer (2 on 11-26, 2 tonight), no
+    unusable answer; one item of 11-26 was left unread by two timeouts.
+  - `contracts/operations.ts`: `desk-news` runs on its own schedule (minute 8 of every ten, behind the reading run
+    of minute 4) and no longer as a child of `news-extract`: a child runs only after a parent that succeeded, so
+    the desk's news stood still whenever the model was not there (also after every restart of the computer until
+    Ollama is started). `docs/OPERATIONS.md` regenerated. The running scheduler has this registry loaded.
+  - `worker/stocktwits.mts`: the first failed crowd read ends the crowd reads of the run (deterministic rows only),
+    so a run without the model costs two minutes, not 100. In force from the next run.
+- **Next safe action** (after power is back): `npm run check`, `npx vitest run --maxWorkers=4`, `npm run build`,
+  `git diff --check`, then commit these files; read `worker/.runs/manual-20261208-evening-captures.log`; the
+  evening comparison of section 461's list (`opt_session_moments.py`) once the evening chains are there; the
+  universe build of 02:30Z needs the scheduler and power.
