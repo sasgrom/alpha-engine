@@ -1278,7 +1278,9 @@ hold. The cause was the cached file a filing had been read from, in three forms:
   before the calendar's file of the six companies added later: Welltower 100 earnings filings, Target 98,
   Tapestry 92, Hasbro 91, Parker-Hannifin 91, T. Rowe Price 35 (507, from 2005 on). Since lab `d70b176` the
   nightly queue also takes every filing of the pinned S&P calendar that no run holds.
-  They are queued for the reading of the night of 2026-12-07.
+  Read on 2026-12-07 (one batch of 510 filings, $0.78; the night's build `20261207T140553Z`): 508 releases of the six
+  are in g3 with 2,574 statements, 2,513 of them about a period ahead (Parker-Hannifin 926, Welltower 665, Tapestry
+  557, Target 200, Hasbro 142, T. Rowe Price 84); the reported figures hold 87,591 quarters.
 
 **The amendment: a late filer's window** (found by the desk's own check of the rebuilt files; written into the rule
 document in lab `73b2a5e` before its code, `c996f8b`). A 10-Q or 10-K filed months late leaves the pairing window
@@ -1343,3 +1345,107 @@ that one release, and the desk refused the file (an observation dated after its 
   "99"; the reading's own fetch step asks for it the same night.
 - The local GPU reader (guidance g1.2, g3's second reader) reads every cached exhibit file of a filing, the viewer
   pages cached before 2026-12-07 among them.
+
+## 23. The Outlook reads guidance g3: whole revenue by name, a growth guide on its named base (2026-12-07)
+
+**What was wrong.** The Outlook still read the reading's candidate of 2026-12-01 and, for a release it lacks, the
+g1.2 standard; the desk has read g3 since 2026-12-05 (section 22). The switch uncovered two faults in how the
+Outlook turns statements into a quarter's guided revenue:
+- A growth guide was read on the same quarter a year earlier whatever it said. AMD guided against the quarter
+  before from 2010 to 2017: for the quarter ending 2012-09-29 the release says "decrease 1 percent, plus or minus 3
+  percent, sequentially" on 1,413 million dollars, about 1,399 million, and the row said 1,673 million. g3 holds
+  more than twice the growth statements, so the first build with the switch alone made it worse and was taken back.
+- A figure filed as revenue is often a narrower measure. AMD's row for 2013-09-28 took 1,300 million from "break
+  even at an operating income level of $1.3 billion of quarterly revenue"; Marriott's rows held fee revenue,
+  ServiceNow's and Workday's subscription revenue, Crown Castle's site rental revenue.
+
+**The rules** (lab `docs/outlook-guidance-g3-2026-12-07.md`, each written with its measurement and committed before
+its code; `src/outlook/growth_guide.py`, `outlook_lib.usable_guidance`, `guided_growth`, `guided_revenue`; lab
+`df734d0`, `b9b093c`).
+1. The Outlook reads the published g3 alone. A missing pointer stops the build. Rows only the local reader holds
+   (`local_only`) are not used.
+2. A statement filed as revenue or revenue growth is read only when its measure is the company's whole revenue by
+   name: every word of the reader's name of it is in a fixed list of plain words (revenue, sales, net, total,
+   consolidated, reported, the words of direction, size, period and of a guide) or in the company's own name. The
+   check stands where the statements are read, so every reader follows: the report rows, the guide given with a
+   report, the open quarter's guide, the report ahead, the expected fundamentals and the guidance view.
+3. A growth guide becomes a guided revenue only where the quarter has no revenue level guided, on the base its
+   words name: the quarter before ("sequentially", "quarter over quarter", a named quarter that is the one
+   before) or the same quarter a year earlier ("year over year", "last year", a named quarter or year a year
+   before; also when no base is named). A guide against another period (2019, in 2021 and 2022) or against two
+   bases is not read. The earliest readable statement is taken; the base's revenue must be positive.
+4. A report row keeps how it was guided (`guidedBasis`: `level`, `year`, `quarter`), and the page's "Guided
+   revenue then" says so.
+
+**Measured** on the live files and g3 before the code (set-up document, sections 7.1 and 7.5).
+
+| Rows guided by a revenue level, by the name of the measure | rows | within 5% | within 10% | beyond 25% |
+|---|---|---|---|---|
+| whole revenue | 4,242 | 80% | 94% | 46 |
+| another measure (40 companies) | 311 | 19% | 32% | 139 |
+
+| A growth statement turned into revenue | rows | on the year before: within 5% / 10% | on the quarter before |
+|---|---|---|---|
+| names the year before | 348 | 82% / 92% | 27% / 53% |
+| names no base | 260 | 75% / 91% | 44% / 67% |
+| names the quarter before | 88 | 21% / 42% | 71% / 91% |
+| is of another measure (store, comparable, organic, currency) | 603 | 65% / 89% | 42% / 65% |
+| names another period, or two bases | 15 | not read | not read |
+
+**The build's four bars.**
+1. The lab's outlook tests: 228 pass.
+2. Ten companies built before and after on one g3 build (AMD, CVX, JPM, INTC, BKNG, CSGP, RF, VEEV, WDAY, MAR): of
+   687 report rows the guided revenue differs in 165. Each was rebuilt from the statement files under both readings;
+   both reproduce the files in every row and every difference has its cause. AMD 38 rows (its sequential guides),
+   Booking 26 (growth guides only g3 holds; landing rows 1 to 26), Intel 14, Marriott 55 (fee revenue, none now),
+   Workday 24 (subscription revenue, none now; its landings beyond 10% from 16 to 0). Chevron and JPMorgan are
+   identical but for the new field.
+3. The universe rebuilt 14:20Z to 15:40Z on the night's g3 (`20261207T140553Z`), against the files of the morning
+   on the same price session:
+   - 499 files; the desk serves 498 (AES refused as before). Okta and Everpure have no standard fundamentals file,
+     as before.
+   - Of 32,307 report rows the guided revenue differs in 1,586, in 163 companies, each traced: a level only g3
+     holds 326; a growth guide only g3 holds 281 (62 on the quarter before); the old level was of another measure
+     245; the old growth guide is not read now 225 (another measure 214); the old level was the local reader's
+     alone 157; the old level is no usable statement of g3 211; another value or release 108; another growth
+     statement or base 33. One row could not be rebuilt and was read by hand: Truist 2025-06-30, where the old
+     conversion multiplied a year-ago revenue the standard holds as negative.
+   - Rows guided now: by a level 4,277, by a growth guide on the year before 641, on the quarter before 89.
+   - Rows with a landing: 4,576 before (within 5% of the guide in 77%, within 10% in 92%), 4,978 after (80%, 94%).
+     After, by basis: level 80% and 94%, the year before 79% and 92%, the quarter before 72% and 91%.
+   - The open quarter's guide: gained at CoStar (986 million); lost at Corning (core sales), Marriott (fee
+     revenue), ServiceNow and Workday (subscription revenue) and Truist (taxable-equivalent revenue).
+   - Of 467 forecasts 454 are equal to the digit and 13 changed, none by more than 0.05.
+     - Guidance moved one: AMD, 0.4736 to 0.4286. Its guidance family's push fell from 0.067 to 0.002: the margin
+       thesis B2 now has 38 quarters of record where it had 23, and the landing habit R1 61 where it had 23 (its
+       rank correlation 0.57 to 0.40); the inventory thesis B3 and the customer thesis W9 read guides too.
+     - Three report days moved by rule d1, because the six companies of section 22 are now read: Parker-Hannifin
+       2013-06-30 (2013-08-13 to 08-06), Hasbro 2013-09-29 (10-31 to 10-21), Tapestry 2017-12-30 (the same day,
+       17:04 to 06:45); their forecasts moved by 0.009, 0.001 and 0.002.
+     - Nine companies have one of them as a peer: Stanley Black & Decker +0.015, Xylem -0.013 (0.5083 to 0.4954),
+       Illinois Tool Works -0.008, IDEX -0.006, Lululemon +0.004, Nike -0.003, Grainger +0.003, Pentair -0.001, 3M
+       -0.0004.
+     - No thesis of the 498 template files observes a guided figure: there the landing is a second target of two
+       theses' records and takes no part in the forecast. The switch changes what those pages show (the guided
+       revenue of each report, the report ahead, the expected fundamentals, the guidance view), not their forecast.
+   - The forward score is unchanged (2,335 lines, 1,239 on record, none resolved). Lines built from this evening on
+     carry the lab commit that built them, as rule f1 provides for a change of the code under the same rule.
+4. AMD by hand against the releases' sentences: 2011-10-01 "increase 10 percent ... sequentially" on 1,574 million,
+   1,731.4 million; 2012-09-29 as above, 1,398.9 million (it landed 9.3% under: the company warned on 2012-10-11);
+   2014-12-27 "decrease 13 percent ... sequentially" on 1,429 million, 1,243.2 million; 2016-06-25 "increase 15
+   percent ... sequentially" on 832 million, 956.8 million; 2013-09-28 "increase 22 percent ... sequentially" on
+   1,161 million, 1,416.4 million.
+
+**Not changed, and known limits.**
+- After a spin-off, a merger or a change to continuing operations a growth guide refers to the year before as
+  restated, and the standard fundamentals hold it as reported (Baxter 2015, Emerson 2023, Illinois Tool Works
+  2013-2014, DuPont 2018). The landing's own guard removes only the extreme rows.
+- A statement of another measure is not turned into a revenue even where it is the quarter's only guide (a retailer
+  guiding comparable sales). A measure within a per cent of whole revenue under another name is not read either:
+  Truist's taxable-equivalent revenue, Corning's core sales (within 10% in all 23 of its rows).
+- The word list is fixed; a new way of naming whole revenue is not read until the list holds it.
+- The guide given with a report (the next quarter's, `guidedGrowth`) reads revenue levels only.
+- 110 whole-revenue growth statements of 45 companies print a dollar level in the same sentence while the standard
+  holds no level statement of that release (AMD 2018-09-29: "$1.7 billion ... 7 percent year-over-year"; the row
+  reads 1,758 million on the year before).
+- The option readings are unchanged; they are the next step (the manual's open items).

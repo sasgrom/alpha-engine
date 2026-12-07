@@ -95,6 +95,12 @@ export interface OutlookReport {
   revYoy: number | null;
   gm: number | null;
   guidedRevenue: number | null;
+  /**
+   * How the guided revenue was given: the level the company printed, or its growth guide read on the revenue of
+   * the same quarter a year earlier or of the quarter before (lab growth_guide.py). Absent in files built before
+   * 2026-12-07.
+   */
+  guidedBasis?: "level" | "year" | "quarter" | null;
   /** Revenue against the guided midpoint. */
   landing: number | null;
   /** The next quarter's guided revenue against this quarter's. */

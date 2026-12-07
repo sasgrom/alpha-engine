@@ -20,7 +20,7 @@ import { useDesk, useDocumentTitle } from "../../context";
 import { findCompany, useDeskSnapshot } from "../../data";
 import { DevNotes } from "../../DevNotes";
 import { fmtCap, fmtDate, fmtPct, fmtPrice } from "../../format";
-import { LEAN_WORDS, STAGE_WORDS, ZOOM_PRESETS, addDays, asOfFloor, bandWords, barTally, barWords, bellOf, daysFrom, expectedWords, figureText, forecastOn, forecastOutcome, forecastQuarterOn, landingWords, leanOf, reportBar, pastCalls, pct0, pushWords, quarterOpenOn, quarterRange, readingOn, runs, stageCounts, strongestVerdict, topicRows, voterStanding, zoomRange, type BellSource, type Lean, type ZoomPreset } from "../../outlook-logic";
+import { LEAN_WORDS, STAGE_WORDS, ZOOM_PRESETS, addDays, asOfFloor, bandWords, barTally, barWords, bellOf, daysFrom, expectedWords, figureText, forecastOn, forecastOutcome, forecastQuarterOn, guidedNote, landingWords, leanOf, reportBar, pastCalls, pct0, pushWords, quarterOpenOn, quarterRange, readingOn, runs, stageCounts, strongestVerdict, topicRows, voterStanding, zoomRange, type BellSource, type Lean, type ZoomPreset } from "../../outlook-logic";
 import { TopicViews } from "./TopicViews";
 import { CompanyViews } from "./ViewSwitch";
 import "./Outlook.css";
@@ -59,7 +59,7 @@ function Facts({ file, day, open }: { file: CompanyOutlook; day: string; open: {
     return (
       <div className="desk-ol-facts" aria-label="The quarter then open, and what followed">
         <Fact label="Quarter then open" value={`To ${fmtDate(past.end, "short")}`} note={`reported ${fmtDate(past.pub.slice(0, 10))}, ${daysFrom(day, past.pub)} days later`} />
-        <Fact label="Guided revenue then" value={past.guidedRevenue ? fmtCap(past.guidedRevenue) : "—"} note="the company's midpoint" />
+        <Fact label="Guided revenue then" value={past.guidedRevenue ? fmtCap(past.guidedRevenue) : "—"} note={guidedNote(past.guidedBasis)} />
         <Fact
           label="What followed: revenue"
           value={past.revenue ? fmtCap(past.revenue) : "—"}

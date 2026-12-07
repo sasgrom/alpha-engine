@@ -33,6 +33,14 @@ export function landingWords(key: "revenue" | "eps", base: number | null, figure
   return cents === 0 ? "in line with" : `${Math.abs(cents)} cent${Math.abs(cents) === 1 ? "" : "s"} ${cents > 0 ? "above" : "below"}`;
 }
 
+/** How a quarter's guided revenue was given: the midpoint the company printed, or its growth guide read on the
+ * revenue of the year before or of the quarter before. A file built before the basis was kept says only "midpoint". */
+export function guidedNote(basis: "level" | "year" | "quarter" | null | undefined): string {
+  if (basis === "year") return "the company's growth guide, on the year before";
+  if (basis === "quarter") return "the company's growth guide, on the quarter before";
+  return "the company's midpoint";
+}
+
 /** The bar that draws the report forecast's bell: it runs a little past the 8-in-10 band and past what is expected,
  * and every mark is a place on it in percent. Null where the bell is not held in the figure's units. */
 export function reportBar(now: OutlookReportFigure["now"]): { outer: [number, number]; inner: [number, number]; middle: number; base: number | null } | null {

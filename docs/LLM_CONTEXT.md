@@ -82,8 +82,8 @@ notes: `src/desk/devnotes-data.ts`. Manuals bundled by `npx tsx scripts/gen-manu
 | Fundamentals Russell ex-S&P | r1-v3.3 | `fundamentals/standard-r1000/current.json` | 04:12 |
 | Normalized fundamentals | n1, PIT TTM, 39 codes, month ends 2009-01..2026-10, today's 500 | `fundamentals/normalized/n1/panel.parquet` | by hand |
 | Insiders | i1.1, Forms 3/4/5 since 2006 | `insiders/std/current.json`, `insiders/r1000/current.json`, `std_insider_*` | S&P Mon–Sat 03:35, Russell 04:00, DB load Sun 04:10 |
-| Guidance | g3 (owner 2026-12-05: one set, index = filter): Haiku `full-1`+`live` base joined with the local GPU reading; rows carry `readers`; confirmed 108,144, Haiku-only 121,694 (kept), local-only 69,886 (flag `local_only`, out of view), 528,809 statements of 87,469 releases; desk reads it (company scope) and compares two releases on one share basis and by the earlier figures the release itself names (`worker/lib/guidance-earlier.ts`, since 2026-12-07); per-share figures written in cents are divided by 100 in the standard (flag `cents`); g1.2 (`guidance/std`, 02:25) still runs as the local reader's feed | `guidance/g3/current.json` | submit 03:20, build 05:15 |
-| Reported figures | f1: per company-quarter release figure (+acceptance) and 10-Q/10-K first/latest + PIT `known`; 87,432 quarters, 1,380 companies; rev 95.3% / EPS 98.1% / NI 96.6% confirmed | `engine/release-read/figures-merged/current.json` | with g3 |
+| Guidance | g3 (owner 2026-12-05: one set, index = filter): Haiku `full-1`+`live` base joined with the local GPU reading; rows carry `readers`; confirmed 108,183, Haiku-only 122,599 (kept), local-only 69,895 (flag `local_only`, out of view), 532,684 statements of 87,976 releases (build `20261207T140553Z`; the nightly queue takes every filing of the pinned S&P calendar no run holds, a filing read again replaces its statements in the build's regression: `docs/desk/COMPANY_OUTLOOK.md` section 22); desk reads it (company scope) and compares two releases on one share basis and by the earlier figures the release itself names (`worker/lib/guidance-earlier.ts`, since 2026-12-07); per-share figures written in cents are divided by 100 in the standard (flag `cents`); g1.2 (`guidance/std`, 02:25) still runs as the local reader's feed | `guidance/g3/current.json` | submit 03:20, build 05:15 |
+| Reported figures | f1: per company-quarter release figure (+acceptance) and 10-Q/10-K first/latest + PIT `known`; 87,591 quarters, 1,380 companies; rev 95.3% / EPS 98.0% / NI 96.5% confirmed (build `20261207T141249Z`) | `engine/release-read/figures-merged/current.json` | with g3 |
 | 13F | k16.5 tables (`std_13f_*`); k16.14 files to Sept 2026, history from mid-2013, 416 filers (~86% of 13F value), fund families, S&P and Russell companies with share of stock (other listed classes and older CUSIPs counted; the listed classes' balance-sheet count where a class is unlisted; weighted-average basic shares where no usable or a one-class cover count; desk) | D: | by hand |
 | Release calendar | p1, PINNED (never rerun; leave `worker/lib/edgar.ts` alone, new listing code in `edgar-listing.ts`) | `engine/events/filings-*.jsonl` | addendum nightly 02:50 |
 | Russell panel | `20261207T015204Z` (2026-12-06), 1990..2026-12-04, TRC/TRO/close/volume/chain | `engine/r1000-panel/current.json` | Sun 06:30 |
@@ -162,6 +162,12 @@ ETF share counts, DoltHub options 2019–2026.
   notice for TSLA, ABBV, REGN, FANG, OXY, APO); never read `firstPublicationEt` as the report's day. An unfiled
   quarter enters once a filing prints EPS or net income of any period; until then it is in `outlook_lib.awaited`
   and the page names the filing. `python -I src/outlook/report_day.py measure` reprints the agreement table.
+  Guidance = g3 alone since 2026-12-07 (lab `docs/outlook-guidance-g3-2026-12-07.md`, `outlook_lib.usable_guidance`,
+  `src/outlook/growth_guide.py`; `docs/desk/COMPANY_OUTLOOK.md` section 23): no `local_only` rows; a `revenue` or
+  `revenue_growth` statement is read only when every word of its `metricText` is a plain revenue word or of the
+  company's own name (subscription, fee, comparable, organic are other measures); a growth guide becomes a guided
+  revenue only without a level guide, on the base its words name (`guidedBasis` `quarter` / `year`, also when no
+  base is named; another period or two bases: not read). Never turn a growth guide into revenue on a fixed base.
 - Forward record of v1 (rule f1: lab `docs/forward-score-f1-2026-12-06.md`, `src/outlook/forward_score.py`): the
   evening job `desk-outlook-universe` writes the day's forecasts, scores them and copies the score; page Research >
   Forward record (owner). Verdict readings ONLY on 2027-03-01, 06-01, 09-01, 12-01; under 200 reports "too few to

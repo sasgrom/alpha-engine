@@ -225,8 +225,8 @@ last runs early; only the owner can sign in again.
 | Fundamentals, Russell outside the S&P | r1-v3.3 | `...\fundamentals\standard-r1000\current.json` | nightly 04:12 |
 | Normalized fundamentals | n1: point-in-time trailing-twelve-month panel, 39 codes, month ends 2009-01 to 2026-10 | `...\fundamentals\normalized\n1\` | by hand |
 | Insiders, S&P and Russell | i1.1: Forms 3/4/5 from 2006, owner groups, amendments, persons | `...\insiders\std\current.json`, `...\insiders\r1000\current.json`, `std_insider_*` | nightly (S&P Mon–Sat 03:35, Russell 04:00); database load Sunday 04:10 |
-| Guidance | g3: both readers of every earnings release joined, S&P 500 and Russell 1000 as one set (87,469 releases, 528,809 statements, 438,231 in the guidance view) | `...\guidance\g3\current.json` | nightly: submit 03:20, build 05:15 |
-| Reported figures | f1: per company-quarter, the release's figure and the 10-Q/10-K's, each with the day it became public (87,432 quarters, 1,380 companies) | `...\engine\release-read\figures-merged\current.json` | nightly with g3 |
+| Guidance | g3: both readers of every earnings release joined, S&P 500 and Russell 1000 as one set (87,976 releases, 532,684 statements, 441,936 in the guidance view) | `...\guidance\g3\current.json` | nightly: submit 03:20, build 05:15 |
+| Reported figures | f1: per company-quarter, the release's figure and the 10-Q/10-K's, each with the day it became public (87,591 quarters, 1,380 companies) | `...\engine\release-read\figures-merged\current.json` | nightly with g3 |
 | 13F holdings | k16.5 tables; k16.14 (history from mid-2013, 416 filers holding about 86% of all 13F value, fund families counted once, the S&P 500 and the other Russell 1000 companies, another listed class of a company counted share for share with its main one, older CUSIPs before a reverse split or a name change, the balance sheet's count of the listed classes where a company has an unlisted class, the weighted-average basic shares where a company files no usable total count or one of one class, to September 2026) as files, read by the company page | D:, `std_13f_*` | by hand |
 | Fund books (Flows) | the quarter-end books of the 358 tracked funds from their filed 13F tables, and the flows between quarters | `...\fund-books\`, `worker\.runs\desk-flows\` | nightly 21:30: new reports, books, flows |
 | Release calendar | p1: earnings releases with exact acceptance times, to 2026-11-12; pinned, never rerun | `D:\research\alpha-engine\engine\events\` | after it, the nightly SEC cache and the calendar addendum |
@@ -237,15 +237,16 @@ last runs early; only the owner can sign in again.
 
 **Guidance g3 and reported figures f1** (owner, 2026-12-05: one standardized set for every company we follow; the
 S&P 500 and the Russell 1000 are a filter column, not separate standards):
-- **Two readers.** Claude Haiku 5.5 read every earnings release, 2003 to today (S&P 39,260, Russell 48,207;
-  $145.93 in all). The local GPU reader read the S&P 500 releases to 2026-11 (the g1.2 reading). Filings without
+- **Two readers.** Claude Haiku 5.5 read every earnings release, 2003 to today (S&P 39,768, Russell 48,208;
+  $147.31 in all). The local GPU reader read the S&P 500 releases to 2026-11 (the g1.2 reading). Filings without
   cached text were fetched from the SEC first (`worker/edgar-release-exhibits.mts`).
 - **g3 joins them per release.** Claude Haiku's rows are the base. A local row confirms a base row when it has the
   same signature, the same period, values and unit with overlapping words, or the same values for the same measure
-  and period. A row both found is confirmed (108,144); a row only Claude Haiku found stays (121,694; by hand 23 to 24
+  and period. A row both found is confirmed (108,183); a row only Claude Haiku found stays (122,599; by hand 23 to 24
   of 25 right); a row only the local reader found is kept with flag `local_only` and left out of the guidance view
-  (69,886; by hand about half wrong: another unit or period, results, sensitivities, assumptions). 229,033 rows come
-  from releases only Claude Haiku read (the Russell companies). Every row lists its `readers`.
+  (69,895; by hand about half wrong: another unit or period, results, sensitivities, assumptions). 232,007 rows come
+  from releases only Claude Haiku read (the Russell companies, and six S&P 500 companies first read on 2026-12-07:
+  Welltower, Target, Tapestry, Hasbro, Parker-Hannifin, T. Rowe Price). Every row lists its `readers`.
 - **The desk** reads g3 since 2026-12-05: the company's own revenue and EPS (scope company), 344 S&P and 471 Russell
   companies with guidance. Companies g1.2 had and g3 lacks were g1.2's misreads (copper pounds and gold ounces as
   revenue, currency sensitivities as EPS, net income as revenue).
@@ -259,8 +260,8 @@ S&P 500 and the Russell 1000 are a filter column, not separate standards):
   the change is measured from the release's own. In the standard itself, a per-share figure written in cents and
   read as dollars is divided by 100 (flag `cents`, 245 statements of 50 companies).
 - **f1** joins the figures each release printed (revenue, GAAP diluted EPS, net income, adjusted EPS) with the
-  10-Q/10-K figures of the standard fundamentals: against the filing, revenue 95.3%, GAAP EPS 98.1% and net income
-  96.6% confirmed. Per figure: the release value with its acceptance time, the first and latest filed values, and
+  10-Q/10-K figures of the standard fundamentals: against the filing, revenue 95.3%, GAAP EPS 98.0% and net income
+  96.5% confirmed. Per figure: the release value with its acceptance time, the first and latest filed values, and
   the point-in-time history `known`. Its adjusted EPS fills the guidance record's quarters the table reader a8 did not
   read (since 2026-12-05: 679 S&P and 1,817 Russell periods; where both read a quarter they agree to the cent in 98.3%
   of 12,635).
@@ -460,6 +461,16 @@ v1 stays fully alive (owner); v1.1 and v2 are built beside it, not instead of it
     published under another item of the 8-K is dated by its 10-Q or 10-K.
   - A report not filed yet enters the calendar once the reading holds its diluted EPS or net income (of any
     period). Until then the page stays on the earlier quarter and names the filing it is waiting on.
+- **Guidance** the Outlook reads is the standard g3 alone (since 2026-12-07; lab
+  `docs/outlook-guidance-g3-2026-12-07.md`). Rows only the local reader holds are not used.
+  - A statement counts as revenue guidance only when its measure is the company's whole revenue by name: plain
+    words (revenue, sales, net, total) and the company's own name. Subscription, fee, site-rental, comparable-store
+    and organic figures are other measures. On 4,553 guided quarters, revenue landed within 10% of a guide named as
+    whole revenue in 94%, and of a guide named otherwise in 32%.
+  - A growth guide becomes a guided revenue only where no revenue figure was guided for the quarter, and on the
+    base its words name: the quarter before ("sequentially") or the same quarter a year earlier (also when no base
+    is named). A guide against another period, or against two bases, is not read. The page says which base a
+    guided revenue stands on.
 - **Option readings** come from the option history to 2026-10-28 and after it from Schwab's archived evening chains:
   the research 50's from 2026-10-31, the rest of the S&P 500's from 2026-11-11 (read since 2026-12-06; until then
   the 448 companies outside the research 50 had no option reading after October). A chain is read by rule c4:
@@ -543,11 +554,15 @@ Test beds: fable1 (`D:\research\alpha-engine\engine\fable1\data`: prices, member
   an EPS consensus). Each saved answer holds the EPS estimate as it stood 7, 30, 60 and 90 days earlier and the counts
   of analysts raising and cutting it, so a test of revisions needs no other source; it needs a season of reports after the
   archive's start, the first being January and February 2027. Its set-up is to be written then, before its run.
-- **Outlook inputs:** the Outlook's guidance still reads the g1.2 standard and the g2 candidate, not g3. Its option
-  readings before November 2026 come from the option history's bucket features: the skew there was taken from any
-  expiry of a bucket with no condition on the quotes, and the move the options priced for a report ends with that
-  history (October 2026). The next step is to read the option standard o1 (one series per expiry from 2019 to today,
-  the desk's own) in their place; it changes the measure of the option theses, so it is written down first.
+- **Outlook inputs:** the Outlook's option readings before November 2026 come from the option history's bucket
+  features: the skew there was taken from any expiry of a bucket with no condition on the quotes, and the move the
+  options priced for a report ends with that history (October 2026; 51 reports since then have none).
+  - Measured on 2026-12-07 over 610,034 snapshots of 510 companies: the option standard o1's 30-day skew is no
+    steadier than the stored one (it moves 1.5 points from one snapshot to the next against 1.4; 3% of the readings
+    of each lie beyond 30 points). The chain rule c4 applied to the history's raw quotes moves 0.8 points, leaves
+    0.4% beyond 30 points and holds a reading on 64% of the snapshots, at the same level.
+  - The next step is therefore rule c4 over the whole history, and the priced move continued from the Schwab chains.
+    It changes the measure of the option theses, so it is written down first.
 - **Pruned on 2026-12-06:** the Kimi bridge (its MCP server, command protocol, live executor and paused job; AGENTS.md
   section 8). The file mailbox `worker\.runs\bridge\` stays on disk as a record. Every server procedure is called by a
   page (checked the same day; `ping` is kept for health checks).

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { COMPANY_OUTLOOK } from "./outlook-fixture";
 import { momentText, unitText } from "./pages/company/TopicViews";
-import { addDays, asOfFloor, bandWords, barTally, barWords, bellAt, bellFromLevels, bellOf, daysFrom, expectedWords, forecastOn, forecastOutcome, forecastQuarterOn, figureText, landingWords, leanOf, reportBar, normalQuantile, oddsFactor, pastCalls, pct0, pushWords, quarterOpenOn, quarterRange, readingOn, runs, stageCounts, topicRows, strongestVerdict, voterStanding, zoomRange } from "./outlook-logic";
+import { addDays, asOfFloor, bandWords, barTally, barWords, bellAt, bellFromLevels, bellOf, daysFrom, expectedWords, forecastOn, forecastOutcome, forecastQuarterOn, figureText, guidedNote, landingWords, leanOf, reportBar, normalQuantile, oddsFactor, pastCalls, pct0, pushWords, quarterOpenOn, quarterRange, readingOn, runs, stageCounts, topicRows, strongestVerdict, voterStanding, zoomRange } from "./outlook-logic";
 
 const thesis = (id: string) => COMPANY_OUTLOOK.theses.find((row) => row.id === id)!;
 
@@ -220,6 +220,11 @@ describe("company outlook logic", () => {
     expect(landingWords("eps", 2.93, 2.92)).toBe("1 cent below");
     expect(landingWords("eps", 2.93, 2.932)).toBe("in line with");
     expect(landingWords("eps", null, 3)).toBeNull();
+    // how the guided revenue was given: a printed level, or a growth guide on the base it names
+    expect(guidedNote("level")).toBe("the company's midpoint");
+    expect(guidedNote("quarter")).toBe("the company's growth guide, on the quarter before");
+    expect(guidedNote("year")).toBe("the company's growth guide, on the year before");
+    expect(guidedNote(undefined)).toBe("the company's midpoint");
     const now = COMPANY_OUTLOOK.reportForecast!.figures[0].now;
     const bar = reportBar(now)!;
     // the marks keep their order on the bar, and the guided midpoint lies below the 8-in-10 band's lower end

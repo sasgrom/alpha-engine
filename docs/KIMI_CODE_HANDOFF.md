@@ -4577,3 +4577,98 @@ done.
   `d70b176`, `73b2a5e`, `c996f8b`, `5d9f3d9`, `62bd69f` (the lab has no remote; its tree is clean).
   The web server was restarted on this build at 12:20Z (one on port 3000); signed in, the Outlook of TSLA, AMD,
   SMCI and KR, Research > Forward record, Research > Release reading and Operations load without an error.
+
+## 453. Claude: the Outlook reads guidance g3; whole revenue by name, a growth guide on its named base (2026-12-07)
+
+- **What was asked:** the next item of the list under the owner's "go, all in your order, dont ask me": the
+  Outlook's guidance from g3. Documents: lab `docs/outlook-guidance-g3-2026-12-07.md` (set-up, two amendments, each
+  written before its code, and the results), `docs/desk/COMPANY_OUTLOOK.md` section 23 (the whole account).
+- **The night's jobs named in 452, verified:**
+  - `std-guidance-g3-refresh` ran 14:04:13Z to 14:17:49Z, exit 0 (the scheduler's night was backed up): batch
+    `msgbatch_01VNsxZnsn64ibaCUsU3gzrt` collected, 510 filings, 0 errors, 0.7762 USD.
+  - g3 `guidance/g3/20261207T140553Z`: 87,976 releases, 532,684 statements, 441,936 in the view; confirmed
+    108,183, Haiku-only 122,599, local-only 69,895, from releases only Haiku read 232,007; gates pass; the
+    regression's read-again lists: `full-1` 0, `live` 3.
+  - Reported figures `figures-merged/20261207T141249Z`: 87,591 quarters of 1,380 companies; confirmed revenue
+    95.28%, GAAP EPS 98.03%, net income 96.54%.
+  - The six companies are in g3: 508 releases, 2,574 statements, 2,513 about a period ahead (PH 91 releases and 926
+    statements, WELL 100 and 665, TPR 92 and 557, TGT 99 and 200, HAS 91 and 142, TROW 35 and 84).
+  - Ledgers: `full-1` 146.3803 USD, `live` 0.9343 USD, 147.31 USD in all; filings read: S&P 39,768, Russell 48,208.
+  - `desk-outlook-refresh` (AMD, CVX, JPM) ran 15:23:01Z to 15:30:34Z, exit 0, on lab `b9b093c`.
+- **The switch, and the two faults it uncovered.**
+  - First build (lab `4da8338`): the outlook reads g3 alone. Bar 2 failed on AMD and the commit was taken back
+    (`96a99c2`): a growth guide was always read on the same quarter a year earlier, AMD guided against the quarter
+    before in 2010-2017, and g3 holds more than twice the growth statements (2012-09-29: 1,673 million where the
+    release says about 1,399 million).
+  - Amendment 7 (document `e033042`, then code `df734d0`): a growth guide's base, read from its words.
+  - The second trial showed a level of another measure (AMD 2013-09-28: 1,300 million from "break even at an
+    operating income level of $1.3 billion of quarterly revenue"). Amendment 7.5 (document `4c45fa3`, then code
+    `b9b093c`): whole revenue by name.
+- **The rules** (`src/outlook/growth_guide.py`; `outlook_lib.usable_guidance`, `guided_growth`, `guided_revenue`).
+  - Guidance is read from the published g3 only; a missing pointer stops the build; `local_only` rows are not used.
+  - A `revenue` or `revenue_growth` statement is read only when every word of its `metricText` is in a fixed list
+    of plain words or in the company's own name (from its thesis file). Measured on 4,553 rows guided by a level:
+    named as whole revenue 4,242 rows, within 10% of the guide in 94%; named otherwise 311 rows in 40 companies, 32%.
+  - A growth guide becomes a guided revenue only without a level guide, on the base its words name: the quarter
+    before, or the year before (also when no base is named); another period or two bases: not read; the base's
+    revenue must be positive. Measured on 1,314 rows: read on its named base, revenue lands within 10% in 91%;
+    every statement on the year before, as the rows stood, 86%.
+  - A report row keeps `guidedBasis` (`level`, `year`, `quarter`).
+- **The four bars.**
+  - 1: lab `python -m pytest src/outlook -q` 228 passed.
+  - 2: ten companies (AMD, CVX, JPM, INTC, BKNG, CSGP, RF, VEEV, WDAY, MAR) before and after on one g3 build: 687
+    report rows, 165 differ in guided revenue, each rebuilt from the statement files under both readings, none
+    unexplained. CVX and JPM identical but for the new field.
+  - 4: AMD by hand against the releases' sentences, five quarters (section 23, point 4).
+  - 3: the universe rebuilt by me 14:20:17Z to 15:39:56Z (8 workers, no forward line written) on g3
+    `20261207T140553Z`, against the morning's files on the same price session:
+    - 499 files; OKTA and P on the to-do list as before (no standard fundamentals file); the desk serves 498, AES
+      refused as before.
+    - Guided revenue differs in 1,586 of 32,307 report rows, in 163 companies; all classed by cause (section 23);
+      one read by hand (TFC 2025-06-30: the old conversion multiplied a negative year-ago revenue).
+    - Rows with a landing 4,576 to 4,978; within 5% of the guide 77% to 80%, within 10% 92% to 94%.
+    - 467 forecasts: 454 equal to the digit, 13 changed, none by more than 0.05. Guidance moved one: AMD 0.4736 to
+      0.4286. The other twelve: PH, HAS and TPR each have one report day moved by rule d1 now that their filings
+      are read (2013-06-30, 2013-09-29, 2017-12-30), and SWK, XYL, ITW, IEX, GWW, PNR, MMM, NKE, LULU have one of
+      them as a peer. No thesis of the 498 template files observes a guided figure.
+    - Forward score rerun and copied to the desk: 2,335 lines, 1,239 on record, none resolved (unchanged).
+- **Main repo:** `contracts/company-outlook.ts` (`guidedBasis`), `src/desk/outlook-logic.ts` (`guidedNote`) with
+  its test, `src/desk/pages/company/Outlook.tsx` ("Guided revenue then" names the base); both manuals (section 6.4
+  Guidance, the counts of g3 and of the reported figures, the open item on option inputs),
+  `docs/LLM_CONTEXT.md`, `docs/desk/COMPANY_OUTLOOK.md` sections 22 (the six companies read) and 23,
+  `api/services/manuals-content.ts` regenerated.
+- **Kept on D:** `D:/research/alpha-engine/outlook/trial-20261207-g3/` (the three trials' files, the morning's 499
+  files in `o1-before`, 625 MB, the desk's earlier copies, the two snapshots, `trace-universe.json`, the build
+  log). Nothing was deleted.
+- **The next item, measured before any set-up (read only; nothing built).** The manual named the option standard
+  o1 as the outlook's next option source. On 610,034 snapshots of 510 companies (2019 to 2026-10-28):
+  - the stored bucket skew the outlook reads holds a reading on every snapshot, moves 1.36 points to the next
+    snapshot (median by company), 18,624 readings beyond 30 points;
+  - o1's `skew30`: 87.9% of snapshots, 1.49 points, 16,686 beyond 30 points; no better;
+  - the chain rule c4 on the history's raw rows (one expiry, quotes that pin the volatility within two points):
+    64.2% of snapshots (company median 70%, lowest quarter 44%), 0.81 points, 1,436 beyond 30 points; where both
+    hold a reading the company's median skew is the same (0.0323 against 0.0315);
+  - the at-the-money volatility of the buckets agrees with o1's (rank correlation inside a company 0.98);
+  - the priced move: 51 of the 266 reports after 2026-10-28 have none; the Schwab chains give one for 41 of them by
+    the same straddle rule. In the history the first expiry lies 8 days or more after the report in 93% of 12,202
+    reports, and the move made over the move priced is 0.65 for an expiry within two days against 0.46 for one 15
+    days or more away; with the ordinary days taken out by the stock's own 21-session volatility it is 0.70
+    against 0.69, and the rank correlation with the move made is the same (0.295 and 0.291).
+  - So the set-up to write is rule c4 over the whole history and a priced move continued from the chains on one
+    scale; scripts in `C:\Users\sas\AppData\Local\Temp\gd\` (`opt_overlap.py`, `opt_skew_rules.py`,
+    `opt_move_chain.py`, `opt_move_expiry.py`), the saved skew series in
+    `D:/research/alpha-engine/outlook/trial-20261207-options/skew_series.json`.
+- **Left:**
+  - Tonight's `desk-outlook-universe` (02:30Z, 18:30 local): the first forward line built with d1 and with g3.
+  - The option set-up above, written and committed before its code.
+  - From 452, unchanged: the four unread Russell filings; the nightly SEC cache's 20 KB rule; the local GPU reader
+    and the viewer pages; a decision or a dated rule for AES and TECH; the rerun of c1 and nb1 about 2026-12-15.
+- **Gates:** `npm run check` clean, 381 files / 2,299 tests passed, build complete, `git diff --check` clean. Lab:
+  `python -m pytest src/outlook -q` 228 passed; lab commits `6bc532f`, `4da8338`, `96a99c2`, `e033042`, `df734d0`,
+  `4c45fa3`, `b9b093c`, `e476e67` (no remote; the tree is clean).
+  The web server was restarted on this build at 15:55Z (one on port 3000); signed in, the Outlook of AMD, WDAY,
+  BKNG and XYL, Research > Forward record and Research > Guidance load without an error.
+- **Seen on the page, not done:** a company that guides a narrower measure only (Workday's and ServiceNow's
+  subscription revenue, Marriott's fee revenue, Corning's core sales, Truist's taxable-equivalent revenue) now
+  shows no guided revenue for its open quarter, and the guidance view does not list that guide. Next: show it
+  under its own name.
