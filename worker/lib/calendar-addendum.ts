@@ -6,7 +6,9 @@
  *   paired     a new 10-Q or 10-K and the earnings releases accepted between its period end and its own acceptance:
  *              the calendar's own rule (buildQuarters), nothing inferred
  *   inferred   an earnings release whose 10-Q or 10-K is not filed yet: its quarter ends one quarter after the
- *              company's last known period end (nextPeriodEnd); replaced by the paired row once the report is filed
+ *              company's last known period end (nextPeriodEnd); replaced by the paired row once the report is filed.
+ *              Also a release the calendar itself lists without a quarter, when the calendar was pinned between the
+ *              release and its report: no later night brings that release again
  * The pinned files are never changed.
  */
 import { buildQuarters, earningsFlag, newYorkToUtc, type CalendarFiling, type CalendarQuarter } from "./event-calendar";
@@ -84,7 +86,11 @@ export interface CompanyAddendum {
 /**
  * One company's addendum. `pinned` are the calendar's own rows and quarter ends; `cached` the nightly cache's
  * manifest. A cached filing is new when the calendar does not list its accession and it was filed on or after the
- * calendar file's last day (before that day the calendar is complete and is the only source).
+ * calendar file's last day (before that day the calendar is complete and is the only source). A release the calendar
+ * lists but no quarter holds is placed like a new one when its report could still be outstanding on the calendar's
+ * last day: the release falls in the window after the next period end, and that period end is no further before the
+ * calendar's last day than the window is long. An older stray release is left alone, as the calendar left it (the
+ * last release of a company that was bought before it filed a report is one of those).
  */
 export function buildCompanyAddendum(params: {
   company: { cik: number; ticker: string };
@@ -104,24 +110,32 @@ export function buildCompanyAddendum(params: {
     listed.add(entry.accessionNo);
     filings.push(row);
   }
-  if (!filings.length) return { filings, quarters: [], unplaced: [] };
   const lastPinned = [...params.pinnedQuarterEnds].sort().at(-1) ?? "";
   const all = buildQuarters([...params.pinnedFilings, ...filings], []);
-  const quarters: AddendumQuarter[] = all.filter((quarter) => quarter.fiscalPeriodEnd > lastPinned);
+  const quarters: AddendumQuarter[] = filings.length ? all.filter((quarter) => quarter.fiscalPeriodEnd > lastPinned) : [];
   const paired = new Set(all.flatMap((quarter) => quarter.earningsFilings.map((filing) => filing.accessionNo)));
   const unplaced: CompanyAddendum["unplaced"] = [];
-  const waiting = filings.filter((row) => row.isEarningsRelease === true && !paired.has(row.accessionNo)).sort((a, b) => (a.acceptedEt ?? "").localeCompare(b.acceptedEt ?? ""));
   const lastKnown = all.map((quarter) => quarter.fiscalPeriodEnd).sort().at(-1) ?? "";
-  const inferred: typeof waiting = [];
   const end = lastKnown ? nextPeriodEnd(lastKnown) : "";
+  const maxDays = params.maxDaysAfterPeriod ?? 120;
+  const daysAfterEnd = (acceptedEt: string) => (Date.parse(`${acceptedEt.slice(0, 10)}T00:00:00Z`) - Date.parse(`${end}T00:00:00Z`)) / DAY;
+  const byAcceptance = (a: CalendarFiling, b: CalendarFiling) => (a.acceptedEt ?? "").localeCompare(b.acceptedEt ?? "");
+  // the calendar's own releases that no quarter holds, of the quarter after its last one, pinned before the report
+  const reportOutstanding = !!end && (Date.parse(`${params.calendarAsOf}T00:00:00Z`) - Date.parse(`${end}T00:00:00Z`)) / DAY <= maxDays;
+  const pinnedWaiting = end > lastPinned && reportOutstanding
+    ? params.pinnedFilings.filter((row) => row.isEarningsRelease === true && !paired.has(row.accessionNo) && !!row.acceptedEt && daysAfterEnd(row.acceptedEt) > 0 && daysAfterEnd(row.acceptedEt) <= maxDays)
+    : [];
+  const waiting = filings.filter((row) => row.isEarningsRelease === true && !paired.has(row.accessionNo)).sort(byAcceptance);
+  const inferred: typeof waiting = [...pinnedWaiting];
   for (const release of waiting) {
     if (!release.acceptedEt) { unplaced.push({ accessionNo: release.accessionNo, acceptedEt: null, reason: "no acceptance time" }); continue; }
     if (!end) { unplaced.push({ accessionNo: release.accessionNo, acceptedEt: release.acceptedEt, reason: "no period end is known for the company" }); continue; }
-    const days = (Date.parse(`${release.acceptedEt.slice(0, 10)}T00:00:00Z`) - Date.parse(`${end}T00:00:00Z`)) / DAY;
+    const days = daysAfterEnd(release.acceptedEt);
     if (days <= 0) { unplaced.push({ accessionNo: release.accessionNo, acceptedEt: release.acceptedEt, reason: `accepted before the next period end ${end}` }); continue; }
-    if (days > (params.maxDaysAfterPeriod ?? 120)) { unplaced.push({ accessionNo: release.accessionNo, acceptedEt: release.acceptedEt, reason: `${Math.round(days)} days after the next period end ${end}` }); continue; }
+    if (days > maxDays) { unplaced.push({ accessionNo: release.accessionNo, acceptedEt: release.acceptedEt, reason: `${Math.round(days)} days after the next period end ${end}` }); continue; }
     inferred.push(release);
   }
+  inferred.sort(byAcceptance);
   if (inferred.length) {
     quarters.push({
       cik: params.company.cik, ticker: params.company.ticker, fiscalPeriodEnd: end, periodicForm: null, periodicAccession: null, periodicAcceptedEt: null,

@@ -37,7 +37,7 @@ export const DEV_NOTES = {
   },
   outlook: {
     missing: [
-      "AMD, CVX and JPM have hand-written thesis files; the other S&P 500 companies are built from 36 sector templates (since 2 December 2026). Not built: OKTA and P (no standard fundamentals). VYLR has its first report and no forecast yet. The figures quoted below are AMD's.",
+      "AMD, CVX and JPM have hand-written thesis files; the other S&P 500 companies are built from 36 sector templates (since 2 December 2026). Okta and P joined the index after our S&P standards were made and are read from the Russell 1000 standards instead (rule j1, since 7 December 2026); a later joiner that has split or pays a dividend is not built yet. VYLR has its first report and no forecast yet. The figures quoted below are AMD's.",
       "Drivers without data are listed on the page under “Not held yet”, each with what has to be done.",
       "News, analyst items, rumors, Stocktwits and the buy and sell split of trading have no history before November 2026 (trading: March 2026), so their theses show a reading but no record yet.",
       "The records are in-sample: the theses were written before their tests, but on the company's whole history. The forward record is kept since 2 December 2026 and scored on Research, Forward record.",

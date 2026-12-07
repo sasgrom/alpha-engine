@@ -76,6 +76,29 @@ describe("a company's addendum", () => {
     expect(noTime.quarters).toEqual([]);
   });
 
+  it("places a release the calendar lists without its report: the calendar was pinned between the two", () => {
+    const listed = [...pinnedFilings, pinned("0000000001-26-000005", "8-K", "2026-10-29", "2026-10-29", "2026-10-29T16:05:00", "2.02,9.01")];
+    // no night brings this release again: the cache lists it, the calendar lists it, and no quarter holds it
+    const waiting = buildCompanyAddendum({ company, pinnedFilings: listed, pinnedQuarterEnds: ["2026-06-30"], cached: [cache("0000000001-26-000005", "8-K", "2026-10-29", "2026-10-29T16:05:00", "2.02,9.01")], calendarAsOf: "2026-11-01" });
+    expect(waiting.filings).toEqual([]);
+    expect(waiting.quarters).toEqual([expect.objectContaining({ fiscalPeriodEnd: "2026-09-30", pairingBasis: "earnings_8k_inferred", periodicAccession: null, earningsAccession: "0000000001-26-000005", firstPublicationEt: "2026-10-29T16:05:00" })]);
+    expect(waiting.unplaced).toEqual([]);
+    // once the report is filed the calendar's own rule pairs the two and nothing is inferred
+    const filed = buildCompanyAddendum({ company, pinnedFilings: listed, pinnedQuarterEnds: ["2026-06-30"], cached: [cache("0000000001-26-000021", "10-Q", "2026-11-05", "2026-11-05T08:00:00", undefined, "2026-09-30")], calendarAsOf: "2026-11-01" });
+    expect(filed.quarters).toEqual([expect.objectContaining({ fiscalPeriodEnd: "2026-09-30", pairingBasis: "earnings_8k", periodicAccession: "0000000001-26-000021", earningsAccession: "0000000001-26-000005" })]);
+  });
+
+  it("leaves an older stray release of the calendar alone, and one whose quarter the calendar holds", () => {
+    // accepted before the next period end: the calendar left it without a quarter and so does the addendum, silently
+    const stray = [...pinnedFilings, pinned("0000000001-26-000006", "8-K", "2026-08-20", "2026-08-20", "2026-08-20T16:05:00", "2.02,9.01")];
+    expect(buildCompanyAddendum({ company, pinnedFilings: stray, pinnedQuarterEnds: ["2026-06-30"], cached: [], calendarAsOf: "2026-11-01" })).toEqual({ filings: [], quarters: [], unplaced: [] });
+    // the calendar's quarter file already holds the next period end (built from more than these filings): nothing is added
+    const listed = [...pinnedFilings, pinned("0000000001-26-000005", "8-K", "2026-10-29", "2026-10-29", "2026-10-29T16:05:00", "2.02,9.01")];
+    expect(buildCompanyAddendum({ company, pinnedFilings: listed, pinnedQuarterEnds: ["2026-06-30", "2026-09-30"], cached: [], calendarAsOf: "2026-11-01" }).quarters).toEqual([]);
+    // the calendar was pinned long after the release and still no report: the company left before filing one
+    expect(buildCompanyAddendum({ company, pinnedFilings: listed, pinnedQuarterEnds: ["2026-06-30"], cached: [], calendarAsOf: "2027-06-01" }).quarters).toEqual([]);
+  });
+
   it("does not take a filing the calendar already lists or one filed before the calendar's last day", () => {
     const cached = [cache("0000000001-26-000001", "8-K", "2026-07-30", "2026-07-30T16:05:00", "2.02,9.01"), cache("0000000001-26-000003", "8-K", "2026-07-15", "2026-07-15T16:05:00", "2.02")];
     expect(buildCompanyAddendum({ company, pinnedFilings, pinnedQuarterEnds: ["2026-06-30"], cached, calendarAsOf: "2026-08-01" }).filings).toEqual([]);

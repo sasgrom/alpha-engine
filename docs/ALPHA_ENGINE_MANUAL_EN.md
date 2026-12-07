@@ -461,6 +461,11 @@ v1 stays fully alive (owner); v1.1 and v2 are built beside it, not instead of it
 
 - **Who:** the owner only. **Coverage:** AMD, Chevron and JPMorgan have hand-written thesis files; the other S&P 500
   companies are built from 36 sector templates (since 2026-12-02), nightly.
+  - **A company that joined the index after the S&P standards were made** (Okta, P) has no file in them. Since
+    2026-12-07 it is read from the Russell 1000 standards, source by source (rule j1, lab
+    `docs/outlook-joiners-j1-2026-12-07.md`), and its page says so in a note. Its prices come from the Russell panel
+    only where that close is the close as traded: no split, no cash payment. A later joiner that has split or pays a
+    dividend is not built yet and stands in the run's to-do with the reason.
 - **Forecast rule n5:** every signal votes; the bar (5%) is shown for information only. With only the signals over
   the bar voting, AMD's record got worse (rule n4, withdrawn).
 - **The bell** has two sides, each as wide as the company's own rises and falls against its volatility. In AMD's
@@ -476,6 +481,10 @@ v1 stays fully alive (owner); v1.1 and v2 are built beside it, not instead of it
   of 498 files stood a report behind). A report that is published while its 10-Q or 10-K is not filed yet keeps its
   row with the revenue the release printed; the theses that read the statements wait for the filing, and the page
   says so.
+  - **A release the pinned calendar lists without a quarter.** A calendar pinned between a release and its 10-Q or
+    10-K lists the release as a filing and holds no quarter for it, and no later night brings that release again.
+    Since 2026-12-07 the addendum places it like a new release (`worker/lib/calendar-addendum.ts`). The Russell
+    calendar, pinned 2026-11-24, had three: P, Driven Brands and Core & Main. The S&P calendar had none.
   - **The report's day** (rule d1, since 2026-12-07; lab `docs/report-day-d1-2026-12-07.md`). The calendar files
     date a quarter by its first 8-K with item 2.02, which for some companies is a notice weeks before the report
     (Tesla's deliveries, AbbVie's and Regeneron's research charges, the oil companies' price notes). The Outlook

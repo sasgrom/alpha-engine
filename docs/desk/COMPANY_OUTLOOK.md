@@ -1638,3 +1638,94 @@ move; M2 takes no side in the forecast.
   0.4818). AES and Bio-Techne reach seven sessions on 2026-12-10.
 - Tests: the desk snapshot (a live price last traded on another day; a company seven sessions behind against one
   six behind), the lab's outlook tests (239 passed).
+
+## 26. A company that joined the index after the S&P standards were made: rule j1 (2026-12-07)
+
+**What was wrong.**
+- The universe build failed for two of the 498 template companies in every run: Okta (CIK 1660134) and P, Everpure,
+  the former Pure Storage (CIK 1474432). Both joined the S&P 500 after the list of companies in the hand-built S&P
+  standards was set, so the builder found no file of theirs in any of its five sources: the report calendar, the
+  standard fundamentals, the standard prices, the insider standard and the fundamentals engine's own registry.
+- The Russell 1000 standards, built by the same rules for the members outside that list, hold all five for both.
+
+**Rule j1** (lab `docs/outlook-joiners-j1-2026-12-07.md`, written before its code; two addenda the same day, each
+before the build it governs).
+1. A company for which an S&P standard holds no file is read from the Russell standard of the same kind, source by
+   source, decided by the missing file alone (`outlook_lib.joiner`, the readers' `joiner=`).
+   - Calendar: `quarters-r1000.jsonl` and its nightly addendum, through the same code as the S&P calendar (rule d1,
+     the addendum's pairing, an awaited quarter).
+   - Fundamentals and insider forms: the company file of the published Russell standard.
+   - Expected figures: the fundamentals engine on the same Russell fundamentals.
+2. **Prices come from the Russell panel only where its close is the close as traded** (`outlook_lib.panel_rows`).
+   The reader refuses a company with:
+   - a split (a split index other than 1 on any day of the Russell insider price input);
+   - a chain start of its own in the panel (a split day, an identity break, an excluded bar). The panel numbers a
+     chain anew at every unpriced session too, so a step equal to the count of unpriced sessions is only a hole:
+     the hole stays unpriced and the file names it;
+   - a cash payment (a session whose total return is not its close's). The panel's close of a company that pays
+     can stand moved by a payment on the sessions before it: measured on Kenvue (0.21 on 847 days), Costco (30.00
+     on 9 days before its special dividend of 2026-11-24) and AES (0.064 on 13 days).
+3. A company the S&P standards hold is never read from a Russell source, and a peer or a customer is never read by
+   j1: only the company itself.
+4. A refused company goes to the run's to-do with the reader's own sentence as the reason
+   (`sectors/build_universe.py`, `reason`).
+5. The file says in a note which sources it was read from, and names a hole in its prices.
+
+**The report calendar's addendum: a release pinned without its quarter** (`worker/lib/calendar-addendum.ts`).
+- P's first trial file stood a report behind. P reported the quarter to 2026-11-01 on 2026-11-18. The Russell
+  calendar was pinned on 2026-11-24, after that release and before its 10-Q, so the release is listed as a filing and
+  no quarter holds it. The addendum took only filings newer than the pin: no later night brought the release again,
+  and the quarter stayed unknown until its 10-Q.
+- The addendum now places such a release like a new one (a quarter with an inferred period end, replaced by the
+  paired row once the report is filed), when its report could still be outstanding on the calendar's last day: the
+  release falls in the 120 days after the next period end, and that period end lies no more than 120 days before
+  the calendar's last day.
+- Result: the Russell addendum holds 32 quarters (29 before): P, Driven Brands (the quarter to 2026-09-26, its
+  release of 2026-11-03) and Core & Main (to 2026-11-01, an item 2.02 filing of 2026-11-10). The S&P addendum is
+  unchanged (55 quarters, every row equal).
+- Left alone on purpose: the last release of a company that filed no report after it. The Russell calendar lists
+  eight, filed from October 2020 to January 2026 (Comerica, TreeHouse Foods, Splunk, WeWork, American Campus
+  Communities, Alexion, Eaton Vance, Livongo). Without the bound the rule would have added them as quarters whose
+  report is awaited forever.
+
+**Checks** (lab `docs/outlook-joiners-j1-2026-12-07.md`, section 8).
+- **Nothing else moved.** Ten companies of the S&P standards (AMD, AAPL, XOM, KO, UNH, BA, NEE, AMT, HRL, NTAP)
+  built before and after the change: 609,315 values, every one equal but the build time.
+- **The price reader against the standard prices** (`tools/outlook-joiners-j1/price_reader_check.py`, panel
+  `20261207T015204Z`).
+  - 496 companies are in both sources. The reader refuses 227 for a split and 219 for a cash payment and reads 50.
+  - On 90,946 shared sessions since 2019 the close differs by more than half a cent on 4 days in 2 companies:
+    Rivian on 3 days by one cent, ON Semiconductor on 2026-12-04 (66.39 against the standard's 66.364, its newest
+    bar). The day-to-day total return differs by more than a basis point on 11 days in the same two. No session
+    is in one source only.
+  - Before the cash-payment condition the reader read 269 companies: 873 days in 5 companies differed, 869 of them
+    by a cash payment.
+- **The two companies against the app's daily bars.** The panel's close equals Schwab's on every session of both
+  (2,802 for P, 2,429 for Okta; the panel is built from that history, so this shows the reading, not a second
+  source). Stooq's close, a second source, equals Schwab's to half a cent on 2,797 of 2,797 sessions for P and on
+  2,412 of 2,424 for Okta; the twelve differ by one to four cents (2017, 2018, 2025, 2026).
+- **The two companies by hand.**
+  - Okta: 39 reports, each with its reaction. The last one, the quarter to 2026-10-31: published
+    2026-12-01T16:02:42, the acceptance time of its 8-K `0001660134-26-000086`; revenue 834,000,000, and the release
+    says "Total revenue was $834 million". Close of 2026-12-04: 228.41, the app's Schwab bar.
+  - P: 44 reports, each with its reaction. The last one the file holds, the quarter to 2026-08-02: published
+    2026-08-26T16:06:26 (8-K `0001474432-26-000084`); revenue 1,185,898,000, and the release's statement prints
+    1,185,898 thousand. Close of 2026-12-04: 112.41, the app's Schwab bar.
+  - P's price history has one hole of five sessions (2026-04-17 to 2026-04-23): Schwab's daily history holds no
+    bar for them. They stay unpriced and the file says so.
+- **P's file is a report behind, and says so.** With the addendum's fix the Russell addendum holds the quarter to
+  2026-11-01 as a release whose report is awaited, and P's file carries the note "The item 2.02 filing of
+  2026-11-18 prints no result of the quarter ending about 2026-11-01 in our reading: that quarter's report is
+  awaited". The nightly release reader takes that release next; until its figures are held, P's lines of the forward
+  record are lines "a report behind" by rule f1 and are kept apart.
+- **Live** (2026-12-07 21:26Z): both built by the nightly builder's own command (`build_universe.py --only OKTA,P`,
+  2 of 2, nothing to do). Okta: 76% that it closes higher after its next report (target 2027-03-04); P: 53%
+  (target 2027-02-25); both equal to the trial files. The desk serves 500 files (498 before; AES is skipped as
+  before, its bands collapse). The pages `/desk/company/OKTA/outlook` and `/desk/company/P/outlook` open signed in
+  with no page or API error.
+- **Tests.** Lab: 255 outlook tests pass, fifteen new for the readers (`test_joiners.py`) and one for the to-do's
+  reason. Main repository: two new for the addendum (`worker/lib/calendar-addendum.test.ts`, 12 pass).
+
+**Not built by j1.** A later joiner that has split or pays a dividend: most do. It goes to the run's to-do with the
+reader's sentence, and needs its closes as traded checked first (another step, not done; the Outlook page's note
+says so).

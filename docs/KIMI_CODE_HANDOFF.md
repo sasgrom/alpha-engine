@@ -5025,3 +5025,79 @@ done.
     note "Not built: OKTA and P" and the documents;
   - unchanged: c1/nb1 rerun about 2026-12-15; the four unread Russell filings; for the owner, the Sunday and
     Monday morning fetches write chain files no reader takes.
+## 459. Claude: Okta and P on the desk by rule j1; a release the calendar pinned without its quarter (2026-12-07)
+
+- **Rule j1 is delivered: Okta and P have an outlook** (`docs/desk/COMPANY_OUTLOOK.md` section 26; lab
+  `docs/outlook-joiners-j1-2026-12-07.md`, sections 6 to 8 added today; lab main `b4f182b`).
+  - An S&P 500 company the hand-built S&P standards hold no file of is read from the Russell standard of the same
+    kind, source by source: report calendar with its addendum, fundamentals, prices, insider forms, expected
+    figures. Decided by the missing file alone, and only for the company itself: a company the S&P standards hold
+    and a peer are never read from a Russell source.
+  - Prices only where the Russell panel's close is the close as traded (`outlook_lib.panel_rows`). The reader
+    refuses a split, a chain start of its own and a cash payment; a hole of unpriced sessions stays unpriced and
+    the file names it. A refused company goes to the run's to-do with the reader's sentence as `reason`.
+  - The cash-payment condition is a second addendum (`906e913`), written before any file was served. Check 2
+    showed the panel's close standing moved by a payment: Kenvue 0.21 on 847 days, Costco 30.00 on 9 days before
+    its special dividend of 2026-11-24, AES 0.064 on 13 days.
+  - Lab commits: set-up `9e8de5c`, addenda `3a429b5` and `906e913`, code `4b9549c`, results `c18a2f5`, merge
+    `b4f182b`. The worktree `C:\dev\alpha-engine-lab-j1` and its branch are removed; the lab's tree is clean.
+- **Checks of j1.**
+  - Ten companies of the S&P standards built before and after (AMD, AAPL, XOM, KO, UNH, BA, NEE, AMT, HRL, NTAP):
+    609,315 values, every one equal but the build time.
+  - The price reader against the standard prices: 496 companies in both sources; 227 refused for a split, 219 for
+    a cash payment, 50 read. On 90,946 shared sessions since 2019 the close differs by more than half a cent on 4
+    days in 2 companies (Rivian 3 days by a cent; ON Semiconductor on 2026-12-04, 66.39 against 66.364). Before
+    the cash-payment condition: 269 read, 873 days in 5 companies apart, 869 of them by a payment.
+  - By hand. Okta: 39 reports; the quarter to 2026-10-31 published 2026-12-01T16:02:42 (8-K
+    `0001660134-26-000086`), revenue 834,000,000 as the release prints; close of 2026-12-04 228.41. P: 44 reports;
+    the quarter to 2026-08-02 published 2026-08-26T16:06:26 (8-K `0001474432-26-000084`), revenue 1,185,898,000;
+    close 112.41; one hole of five sessions (2026-04-17 to 2026-04-23, no bar in Schwab's history).
+  - Lab outlook tests: 255 passed (fifteen new in `test_joiners.py`, one for the to-do's reason).
+- **The release calendar's addendum places a release the pinned calendar lists without a quarter**
+  (`worker/lib/calendar-addendum.ts`, two new tests).
+  - Found in P's trial file: it stood a report behind. P reported the quarter to 2026-11-01 on 2026-11-18 (8-K
+    `0001474432-26-000110`). The Russell calendar was pinned on 2026-11-24, after that release and before its
+    10-Q: the release is a filing no quarter holds, and the addendum took only filings newer than the pin.
+  - Now such a release gets a quarter with an inferred period end (replaced by the paired row once the report is
+    filed) when its report could still be outstanding on the calendar's last day: the release falls in the 120
+    days after the next period end, and that period end is no more than 120 days before the calendar's last day.
+  - Trial builds of both sets: Russell 32 quarters (29 before: P, Driven Brands to 2026-09-26, Core & Main to
+    2026-11-01); S&P unchanged (55 quarters, every row equal).
+  - Left alone on purpose: the last release of a company that filed no report after it. The Russell calendar
+    lists eight, filed from October 2020 to January 2026 (Comerica, TreeHouse Foods, Splunk, WeWork, American
+    Campus Communities, Alexion, Eaton Vance, Livongo); without the bound they would be awaited forever.
+  - Live: the Russell addendum rebuilt at 21:00Z with the job's own command (`scripts/build-calendar-addendum.mts
+    --sets r1000`): 880 companies, 172 filings, 32 quarters (26 paired, 6 inferred), 1 unplaced;
+    `quarters-new.jsonl` sha256 `68575de8` before, `efe7df89` after. The pinned calendar is untouched.
+- **Live on the desk (21:26Z).**
+  - Both built with the nightly builder's own command (`build_universe.py --workers 2 --only OKTA,P`): 2 of 2,
+    nothing to do; log `outlook/logs/universe/20261207T212531Z`. Okta: 76% that it closes higher after its next
+    report (target 2027-03-04). P: 53% (target 2027-02-25). Both equal to the trial files.
+  - P's file says it is a report behind: "The item 2.02 filing of 2026-11-18 prints no result of the quarter
+    ending about 2026-11-01 in our reading: that quarter's report is awaited". The nightly release reader takes the
+    release next (submit 11:20Z, refresh 13:15Z). Until then P's forward lines are "a report behind" by rule f1.
+  - Desk copy (`scripts/build-desk-outlook.mts`): 500 served (498 before), AES skipped as before (its bands
+    collapse). `o1` holds 501 files.
+  - Pages opened as the desk account with no page or API error: `/desk/company/OKTA/outlook`,
+    `/desk/company/P/outlook`, `/desk/company/OKTA`, `/desk/company/P`.
+- **Documents:** `COMPANY_OUTLOOK.md` section 26; both manuals (6.4: rule j1, the pinned release) and
+  `LLM_CONTEXT.md`, the manuals' content regenerated; the Outlook page's note ("Okta and P ... a later joiner that
+  has split or pays a dividend is not built yet").
+- **Processes at 21:32Z:** one web server (one listener on port 3000, restarted at 21:28Z on the new build), one
+  operations scheduler (it runs the addendum's script fresh each night, no restart needed). No collector or
+  builder of mine is running.
+- **Gates:** `npm run check` clean; `npx vitest run --maxWorkers=4` 381 files, 2,312 tests passed; `npm run build`
+  complete; `git diff --check` clean.
+- **Not committed, as before:** `public/reports/*`, the two `research/engine/*.summary.json`, `quarantine.json`,
+  `.verify/`, `.vscode/`. The lab has no remote.
+- **Left:**
+  - tonight: the evening chains (S&P fetch 00:10Z, research fetch 00:45Z), then the three session captures
+    against them and the verdict; `desk-outlook-universe` at 02:30Z: 498 of 498 expected, the forward lines of
+    2026-12-07 with `code` `b4f182b` (the first with rule c5, the left-trading rule and j1), the desk copy's
+    `skipped`, Kenvue's note;
+  - tomorrow: P's release of 2026-11-18 read by the release reader, its quarter in the calendar, its file no
+    longer a report behind;
+  - a later joiner that has split or pays a dividend is refused by j1: its closes as traded need a check first
+    (another step, not done);
+  - unchanged: c1/nb1 rerun about 2026-12-15; the four unread Russell filings; for the owner, the Sunday and
+    Monday morning fetches write chain files no reader takes.
