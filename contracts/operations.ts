@@ -426,6 +426,12 @@ export const OPERATION_JOBS: OperationJob[] = [
     destination: "Local file read by dashboard.macro; no production write and no database write.", requirements: ["driveD"], notes: "Runs after every FRED refresh. A series that is not complete in the manifest, or whose newest value in force is not for the manifest's last observation, stops the build and leaves the previous file in place. --dry-run measures without writing.",
   }),
   job({
+    id: "macro-reactions-weekly", name: "Measured share reactions to rates, oil, the dollar and credit", group: "research", mode: "scheduled", cron: null, defaultEnabled: true, dependsOn: ["r1000-panel-weekly"],
+    ...npx("scripts/build-macro-reactions.mts"), purpose: "Measure how each share the current Russell 1000 panel prices moved on the day with the 10-year yield, oil, the dollar and the high-yield spread, beyond the market's own move, over the last three years (lab set-up m1), and write the Macro page's file of the reactions.",
+    input: "On D:, the current Russell 1000 panel's total returns (px.npz), SPY's total return in the standard prices and the FRED archive's latest vintage of DGS10, DCOILWTICO, DTWEXBGS and BAMLH0A0HYM2; the committed lab code src/research/macro/macro_reaction.py.", output: "A new stamped folder under D:/research/alpha-engine/macro/reactions (reactions.json), its pointer current.json, and worker/.runs/desk-company/macro-reactions.json.",
+    destination: "Local file read by desk.macroReactions; no production write and no database write.", requirements: ["driveD"], notes: "Runs after every accepted weekly panel. Refuses uncommitted lab macro code. The lab moves its pointer only when its own checks pass (at least 1,000 companies; Exxon, Chevron and ConocoPhillips rise with oil beyond two errors); the desk file is replaced only when the pointed file matches the pointer's hash and every figure is a number, so a failure leaves the page on the last good measurement. --no-measure rebuilds the desk file from the pointer as it stands.",
+  }),
+  job({
     id: "macro-events-daily", name: "OFAC daily event refresh", group: "research", mode: "scheduled", cron: "40 5 * * *", defaultEnabled: true, dependsOn: [],
     ...npx("worker/macro-events-fetch.mts", ["--pages", "1"]), purpose: "Merge the latest official OFAC Recent Actions page into forward-only event history.",
     input: "OFAC Recent Actions HTML and the existing normalized event archive.", output: "manifest-events.json and idempotent ofac-events.json with publication-day availability.",

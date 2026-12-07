@@ -144,7 +144,7 @@ export const SIGNAL_FAMILIES: SignalFamily[] = [
     finding:
       "No. 15 FRED readings as known on each day found nothing beyond chance for the market over 20 years, nor for the 11 sector funds. The per-company route, debt that reprices within two years times the move in the ten-year rate, has no link either (rank correlation −0.014 to +0.011 over 25,635 decisions). Fed decisions and inflation releases showed exposure and risk, and no edge in timing.",
     testedOn: "Market and sector funds, 20 years; 25,635 company decisions; prediction markets for Fed and CPI",
-    next: "Exposure is shown as a description. The oil and dollar parts cannot be built for all companies from the stored filings.",
+    next: "Exposure is shown as a description: each share's measured same-day reaction to rates, oil, the dollar and credit spreads beyond the market's own move (1,181 companies, three years of days), and what the filings say for the 50 research companies. The oil and dollar parts of the filings cannot be built for all companies from the stored documents.",
     tool: { label: "Macro", path: "/desk/research/macro" },
   },
   {

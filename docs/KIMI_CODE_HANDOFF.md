@@ -4218,3 +4218,55 @@ done.
   - Inside sectors uses today's sector label; former members without one (4.9% of member-months) are left out.
   - The app's own F-score (`api/services/factors.ts`) passes at most six of nine checks; only the old probability
     service reads it, no desk page does.
+
+## 449. Claude: measured share reaction to rates, oil, the dollar and credit for 1,181 companies (2026-12-06)
+
+- **Set-up m1** (lab `src/research/macro/macro_reaction.py`, commit `0a6f0d0`, written before the first run; a
+  description of the past, no trading test, so no row in the trial log).
+  - One regression a company, ordinary least squares with Newey-West errors (2 lags): the share's daily total
+    return on SPY's return and the day's change of the 10-year yield (DGS10, points), WTI (DCOILWTICO, log), the
+    broad dollar (DTWEXBGS, log, the day's and the next session's: a noon rate, the two slopes added with the
+    error of the sum) and the high-yield spread (BAMLH0A0HYM2, points).
+  - Shares: the current Russell 1000 panel's total-return close (one chain). SPY: the standard prices. Series: the
+    FRED archive's latest vintage; a session counts only with each series' own figure on it and the session before.
+  - Window: the last 756 sessions that end where every series has its figures; a company needs 250. A second
+    reading over the 756 sessions before, without the spread (its FRED history starts 2023-12-05).
+  - Checks that stop the pointer: fewer than 1,000 companies; Exxon, Chevron or ConocoPhillips without a positive
+    oil reaction of t 2 or more.
+- **Result** (`D:/research/alpha-engine/macro/reactions/20261207T024937Z`, pointer `current.json`; the first run
+  `20261207T023751Z` gave the same figures; log `macro/reactions-m1-20261206.log`).
+  - 1,181 companies; 728 usable sessions, 2023-11-21 to 2026-11-25 (the dollar's last figure is 2026-11-27).
+  - Beyond two errors: yield 582, spread 421, oil 241, dollar 103; chance alone gives 59.
+  - Earlier window (724 sessions, 2020-11-18 to 2023-11-20, 1,105 companies): yield 443, oil 275, dollar 340.
+    Beyond two errors in both windows, and of those the same sign: yield 151 of 217, oil 91 of 97, dollar 31 of 34.
+  - Checks: Exxon 0.317 (t 10.8), Chevron 0.283 (10.2), ConocoPhillips 0.392 (10.2) a log point of oil.
+  - Read by hand: D. R. Horton -0.179 a point of yield (t -10.6), American Tower -0.103, NextEra -0.082, LPL
+    +0.090; United Airlines -0.278 on oil; Newmont -3.54 on the dollar (t -7.4).
+  - The dollar's noon rate: SPY's return against the next session's dollar change correlates -0.14 to -0.23 in
+    three periods, against the session before about zero. Company by company the next-session term alone is
+    beyond two errors for 46, fewer than chance gives. Both stand in the page notes; m1 is kept as registered.
+- **Desk.**
+  - `scripts/build-macro-reactions.mts` (job `macro-reactions-weekly`, after `r1000-panel-weekly`, default on):
+    refuses uncommitted lab macro code, measures, checks the pointed file against its hash and every figure
+    (`worker/lib/macro-reactions.ts`), writes `worker/.runs/desk-company/macro-reactions.json` atomically. A
+    missing D: pointer is a stop. `--no-measure` rebuilds the desk file from the pointer.
+  - `desk.macroReactions` and `desk.companyMacroReaction` (every signed-in user; contract in
+    `contracts/desk-company.ts`).
+  - Macro page, card "Measured share reaction" (`src/desk/pages/research/MacroReactions.tsx`): the count beyond
+    two errors per series for the chosen list (S&P 500: yield 256 of 495, oil 111, dollar 31, spread 144), a
+    ranking by series (falls most or rises most, only reactions beyond two errors), ticker search, every company
+    on request, the reading of the three years before, the market slope. Stated for +50 bp, +10%, +2.5%, +50 bp.
+  - Company page, Risk and returns card (`src/desk/pages/company/MacroReaction.tsx`): the company's four
+    reactions with their t and the three years before; nothing for a company without a reading.
+  - No reading: 6 S&P 500 companies (Seagate, TE Connectivity and two new listings are not in the Russell panel;
+    two more have fewer than 250 sessions) and 19 other Russell companies.
+- **Notes and docs:** Macro page notes (what is measured, the stability, the dollar's lag, the companies without a
+  reading; better: set against the filings, one measure on both views), research record's macro line, both
+  manuals (Macro and Company rows), `LLM_CONTEXT.md` (data row, 123 jobs, the panel's stamp), `OPERATIONS.md`.
+- **Tests:** `macro-reactions.test.ts` (6), `MacroReactions.test.tsx` (5), `.russell` (1), `.empty` (1),
+  `CompanyMacroReaction.test.tsx` (1).
+  Gates: `npm run check` clean, 379 files / 2,299 tests passed, build complete, `git diff --check` clean.
+- **Left:**
+  - The scenario view still shows the Macro Transmission Atlas's median of the whole move (46 companies).
+  - Each weekly run keeps its stamped folder (under 1 MB); retention is the owner's.
+  - Seen, not acted on: the panel prices Array Digital Infrastructure (cik 821130) with no total-return close.

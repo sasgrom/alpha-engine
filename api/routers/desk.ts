@@ -23,13 +23,14 @@
  */
 import { z } from "zod";
 import { readDeskOptionChain } from "../services/desk-option-chain";
-import type { DeskCompanyActions, DeskCompanyEarningsHistory, DeskCompanyEarningsMoves, DeskCompanyFilings, DeskCompanyGuidance, DeskCompanyHolders, DeskCompanyInsiders, DeskCompanyStatements, DeskEarningsMovesMarket, DeskEarningsSeasons, DeskInsiderMarket, DeskOptionHistory, DeskOptionMarket } from "@contracts/desk-company";
+import type { DeskCompanyActions, DeskCompanyEarningsHistory, DeskCompanyEarningsMoves, DeskCompanyFilings, DeskCompanyGuidance, DeskCompanyHolders, DeskCompanyInsiders, DeskCompanyStatements, DeskEarningsMovesMarket, DeskEarningsSeasons, DeskInsiderMarket, DeskMacroReactions, DeskOptionHistory, DeskOptionMarket } from "@contracts/desk-company";
 import type { EngineFlowCompany, EngineFlowIndex } from "@contracts/engine-flow";
 import type { FlowActivistsFile, FlowInsidersFile, FlowPoliticiansFile, FlowTradingCompany, FlowTradingFile, FundAccumulationFile, FundFlowsCompany, FundFlowsFund, FundFlowsOverview } from "@contracts/fund-flows";
 import { operationsHealth } from "../../worker/lib/operations-health";
 import { readSourceFreshness } from "../services/source-freshness";
 import { readSecuritySummary } from "../services/security-events";
 import { loadOperationsState } from "../../worker/lib/operations-scheduler";
+import { companyMacroReaction } from "../../worker/lib/macro-reactions";
 import { adminQuery, createRouter, authedQuery } from "../middleware";
 import { earningsHistoryFor, readDeskCompanyFile, readDeskScreen, readInsiderPerson, recentInsiderPurchases } from "../services/desk-company-files";
 import { readDeskDocumentText } from "../services/desk-documents";
@@ -120,6 +121,10 @@ export const deskRouter = createRouter({
   companyEarningsHistory: authedQuery.input(entity).query(({ ctx, input }) =>
     earningsHistoryFor(readDeskCompanyFile<DeskCompanyEarningsHistory>(`earnings-history/${input.cik}.json`), ctx.user.role === "admin" || Boolean(ctx.reviewerAccess?.acceptedAt))),
   earningsSeasons: authedQuery.query(() => readDeskCompanyFile<DeskEarningsSeasons>("earnings-seasons.json")),
+  // how each share moved with the 10-year yield, oil, the dollar and the high-yield spread beyond the market's own
+  // move (scripts/build-macro-reactions.mts): stored prices and FRED series, for every signed-in user like the seasons
+  macroReactions: authedQuery.query(() => readDeskCompanyFile<DeskMacroReactions>("macro-reactions.json")),
+  companyMacroReaction: authedQuery.input(entity).query(({ input }) => companyMacroReaction(readDeskCompanyFile<DeskMacroReactions>("macro-reactions.json"), input.cik)),
   // the news: headlines, outlets and the companies tied to them for every signed-in user; the local model's readings
   // (event, direction, novelty, the one-line fact) are our own research product, for the owner and NDA reviewers only
   news: authedQuery

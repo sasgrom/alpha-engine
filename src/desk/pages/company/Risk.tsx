@@ -4,6 +4,7 @@ import { PeriodBars } from "../../charts/PeriodBars";
 import { Card, Delta } from "../../components";
 import { useDesk } from "../../context";
 import { fmtDate, fmtPct } from "../../format";
+import { CompanyMacroReaction } from "./MacroReaction";
 import { priceRisk, type ClosePoint, type ReturnBin } from "./price-risk";
 
 function Stat({ label, value, detail }: { label: string; value: React.ReactNode; detail?: string }) {
@@ -29,9 +30,10 @@ export function binTitle(bin: ReturnBin): string {
 
 /**
  * The run of closes shown on the price chart, read for risk: the period's figures, how far the price sat below its
- * high, and how the daily moves were spread. It follows the range chosen on the price chart.
+ * high, and how the daily moves were spread. It follows the range chosen on the price chart. Below it, the share's
+ * measured reactions to rates, oil, the dollar and credit spreads, which have their own three-year window.
  */
-export function CompanyRisk({ points, rangeLabel, intraday }: { points: ClosePoint[]; rangeLabel: string; intraday: boolean }) {
+export function CompanyRisk({ points, rangeLabel, intraday, cik }: { points: ClosePoint[]; rangeLabel: string; intraday: boolean; cik: number }) {
   const { palette } = useDesk();
   const risk = useMemo(() => (intraday ? null : priceRisk(points)), [points, intraday]);
   return (
@@ -77,6 +79,7 @@ export function CompanyRisk({ points, rangeLabel, intraday }: { points: ClosePoi
           </div>
         </div>
       )}
+      <CompanyMacroReaction cik={cik} />
     </Card>
   );
 }

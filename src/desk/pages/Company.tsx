@@ -298,7 +298,7 @@ export default function CompanyPage() {
           </div>
         </Card>
 
-        <CompanyRisk points={dailyPoints} rangeLabel={RANGES.find((item) => item.value === range)?.label ?? range} intraday={isIntraday} />
+        <CompanyRisk points={dailyPoints} rangeLabel={RANGES.find((item) => item.value === range)?.label ?? range} intraday={isIntraday} cik={company.cik} />
 
         <Card className="desk-span-4" title="Earnings" subtitle="Report dates and how the stock reacted">
           <div className="desk-stats" style={{ gridTemplateColumns: "1fr" }}>

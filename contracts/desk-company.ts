@@ -944,3 +944,65 @@ export interface DeskDocumentText {
   /** True when the document was longer than the page shows. */
   truncated: boolean;
 }
+
+/** The four series of the Macro page's measured share reactions, in the scenario view's order. */
+export const DESK_MACRO_CHANNELS = ["rates", "oil", "usd", "credit"] as const;
+export type DeskMacroChannel = (typeof DESK_MACRO_CHANNELS)[number];
+
+/**
+ * One series' measured reaction of a share: the slope of its daily total return on the day's change of the series,
+ * with SPY's return and the other series in the same regression. Rates and credit: return per percentage point of the
+ * 10-year yield or the high-yield spread. Oil and the dollar: return per unit of the log change (an elasticity).
+ */
+export interface DeskMacroReaction {
+  b: number;
+  /** The slope over its Newey-West error; null when the error is zero. */
+  t: number | null;
+}
+
+export interface DeskMacroReactionRow {
+  cik: number;
+  /** Sessions in the regression. */
+  n: number;
+  /** The slope on SPY's return in the same regression, and the regression's R squared. */
+  market: number;
+  r2: number;
+  rates: DeskMacroReaction;
+  oil: DeskMacroReaction;
+  usd: DeskMacroReaction;
+  credit: DeskMacroReaction;
+  /** The same reading over the three years before (no credit term: the spread's archive starts later); null under 250 sessions. */
+  earlier: { n: number; rates: DeskMacroReaction; oil: DeskMacroReaction; usd: DeskMacroReaction } | null;
+}
+
+/**
+ * Measured share reactions to rates, oil, the dollar and credit spreads (scripts/build-macro-reactions.mts from the
+ * lab's set-up m1, src/research/macro/macro_reaction.py): a description of how each share moved with the series beyond
+ * the market's own move, not a forecast.
+ */
+export interface DeskMacroReactions {
+  schemaVersion: typeof DESK_COMPANY_SCHEMA_VERSION;
+  builtAt: string;
+  /** When the lab measured, its set-up and the folder of its file. */
+  measuredAt: string;
+  setup: string;
+  source: string;
+  /** The sessions the regressions read (those with every series' own figure), and the three years before. */
+  window: { from: string; to: string; sessions: number };
+  earlier: { from: string; to: string; sessions: number };
+  /** Each series' FRED id and its last observation day. */
+  series: Record<DeskMacroChannel, { id: string; last: string }>;
+  /** Per series: companies fitted, how many reactions lie beyond two errors, and the 5% that chance gives. */
+  counts: Record<DeskMacroChannel, { fitted: number; beyond2: number; chance: number }>;
+  /** Companies beyond two errors in both windows, and how many of them kept the sign. */
+  stability: Record<Exclude<DeskMacroChannel, "credit">, { bothBeyond2: number; sameSign: number }>;
+  companies: DeskMacroReactionRow[];
+}
+
+/** One company's measured reactions with the windows they were read over (desk.companyMacroReaction). */
+export interface DeskCompanyMacroReaction {
+  measuredAt: string;
+  window: { from: string; to: string; sessions: number };
+  earlier: { from: string; to: string; sessions: number };
+  row: DeskMacroReactionRow;
+}

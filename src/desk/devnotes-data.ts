@@ -156,13 +156,18 @@ export const DEV_NOTES = {
   },
   macro: {
     missing: [
+      "Measured share reaction (since 6 December 2026): the slope of each share's daily total return on the day's change of the 10-year yield, WTI oil, the broad dollar index and the high-yield spread, with SPY's return and the other three series in the same regression (errors allow two days of carry-over), over the last three years of sessions that carry every series' own figure: 728 sessions to 25 November 2026 on the first run, 1,181 companies the Russell 1000 panel prices, 250 sessions needed. It is the move beyond the market's own on such a day; what the whole market does is not in it, and nothing from the filings is. Beyond two errors: yield 582 companies, spread 421, oil 241, dollar 103, where chance alone gives about 59. The same figures stand in the company page's Risk card.",
+      "The measured reaction describes three years; it is scaled in a straight line from daily moves far smaller than the round move shown, and it has not been tested as a forecast. Of the companies beyond two errors both in this window and in the three years before, the sign held for 151 of 217 on the yield, 91 of 97 on oil and 31 of 34 on the dollar; the dollar was beyond two errors for 340 companies then and for 103 now, only 34 of them in both. The spread has no earlier window: FRED's history of it starts on 5 December 2023.",
+      "The dollar index is a noon rate, so the next session's change is read with the day's and the two slopes are added. For the market as a whole the lag shows (SPY's return against the next session's dollar change: correlation between -0.14 and -0.23 in three periods, against the session before about zero); company by company the next-session term alone is beyond two errors for 46, fewer than the 59 chance gives.",
+      "No measured reaction for 6 S&P 500 companies (Seagate, TE Connectivity and two new listings are not priced in the Russell panel; two more have fewer than 250 sessions) and for 19 of the other Russell companies (listed too recently, or too few priced sessions in the window), as of 6 December 2026.",
       "Oil exposure: a handful of companies tag fuel cost or oil revenue; the dollar's figure is revenue translation only, not profit or hedges.",
       "Scenarios cover the 50 research companies: the exposure evidence is not built for the rest of the index.",
       "Exposure as known on past dates (needed for any test).",
       "Fixed against floating debt and hedges: every figure here is an upper bound.",
     ],
     better: [
-      ["The measured share reaction to rates, oil and the dollar for the whole index, not only the 46 companies the Macro Transmission Atlas covers", "an exposure history for every company: its fuel-cost and foreign-revenue parts come from 10-K/10-Q documents cached only for the research 50"],
+      ["The measured reaction set against what the filings say: whether a company's repricing debt, fuel cost or foreign revenue goes with the sign and size of its share's reaction", "the exposure evidence for every company: its fuel-cost and foreign-revenue parts come from 10-K/10-Q documents cached only for the research 50"],
+      ["One measured reaction on both views: the scenario view shows the Macro Transmission Atlas's median of the share's whole move on past moves of the series (46 companies), this view the move beyond the market's (1,181)", "the scenario view reading this measurement, with the market's own reaction to the series shown beside it"],
     ],
   },
   guidance: {

@@ -9,6 +9,7 @@ import { fmtCap, fmtDate, fmtNum, fmtPct } from "../../format";
 import { EvidenceNote, ResearchFrame } from "../../ResearchParts";
 import MarketExpectationsCard from "../../components/MarketExpectationsCard";
 import { MacroBackdropRows } from "../../MacroBackdrop";
+import MacroReactions from "./MacroReactions";
 
 interface Evidence {
   value: number | null;
@@ -93,7 +94,7 @@ export default function Macro() {
         <div>
           <span className="desk-eyebrow">Research · rates, credit, oil and the dollar against company balance sheets</span>
           <h1>Macro</h1>
-          <p className="desk-lede">The latest macro readings, and what a move in rates, oil, the dollar or credit spreads would cost each company at most, taken from its own filings.</p>
+          <p className="desk-lede">The latest macro readings, how each share has moved with rates, oil, the dollar and credit spreads, and what such a move would cost each company at most, taken from its own filings.</p>
         </div>
         <Segmented<View> label="Macro view" options={[{ value: "backdrop", label: "Backdrop and rates" }, { value: "scenarios", label: "Scenarios" }]} value={view} onChange={setView} />
       </div>
@@ -138,6 +139,8 @@ export default function Macro() {
             Oil exposure is tagged by few companies, so rates, credit and the dollar cover most of the list. Every company's figure with its evidence, for a move of your own size, is under <button type="button" className="desk-link" style={{ border: "none", background: "transparent", padding: 0, font: "inherit", cursor: "pointer" }} onClick={() => setView("scenarios")}>Scenarios</button>.
           </p>
         </Card>
+
+        <MacroReactions />
 
         <Card
           className="desk-span-12"

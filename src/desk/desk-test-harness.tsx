@@ -7,9 +7,11 @@ import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { TRPCProvider } from "@/providers/trpc";
+import type { DeskMacroReactions } from "@contracts/desk-company";
 import type { DeskCompany, DeskSnapshot } from "@contracts/desk-snapshot";
 import type { DeskIntradayMarket, DeskIntradayResponse, DeskIntradaySeries } from "@contracts/intraday";
 import { SECTOR_NAME_BY_FUND } from "@contracts/intraday";
+import { companyMacroReaction } from "../../worker/lib/macro-reactions";
 import DeskApp from "./DeskApp";
 import { ENGINE_COMPANY, ENGINE_INDEX } from "./engine/engine-fixtures";
 import { COMPANY_OUTLOOK } from "./outlook-fixture";
@@ -389,6 +391,29 @@ const COMPANY_EARNINGS_HISTORY = {
     { ...AAPL_REACTION, accession: "0000320193-26-000040", date: "2026-04-30", session: null, timed: false, start: "2026-04-29", end: "2026-05-01", reaction: 0.0324, market: 0.0028, driftEnd: "2026-07-30", drift: 0.19, driftMarket: 0.04, driftSessions: 61, driftComplete: true, season: "2026-03-31" },
   ],
 };
+/**
+ * desk.macroReactions: the three S&P 500 companies, the two Russell ones (DESK_DATA.russellFollowed) and one company no
+ * list names. Slopes are per percentage point of yield or spread and per log change of oil or the dollar.
+ */
+const macroRow = (cik: number, rates: [number, number], oil: [number, number], usd: [number, number], credit: [number, number], earlierRates: [number, number] | null) => {
+  const pair = ([b, t]: [number, number]) => ({ b, t });
+  return { cik, n: 728, market: 1.1, r2: 0.42, rates: pair(rates), oil: pair(oil), usd: pair(usd), credit: pair(credit), earlier: earlierRates ? { n: 724, rates: pair(earlierRates), oil: pair([0.01, 0.4]), usd: pair([-0.2, -1.1]) } : null };
+};
+export const MACRO_REACTIONS: DeskMacroReactions = {
+  schemaVersion: 2, builtAt: "2026-12-07T03:00:00.000Z", measuredAt: "2026-12-07T02:37:51.000Z", setup: "m1", source: "D:/research/alpha-engine/macro/reactions/20261207T023751Z",
+  window: { from: "2023-11-21", to: "2026-11-25", sessions: 728 }, earlier: { from: "2020-11-18", to: "2023-11-20", sessions: 724 },
+  series: { rates: { id: "DGS10", last: "2026-11-27" }, oil: { id: "DCOILWTICO", last: "2026-11-30" }, usd: { id: "DTWEXBGS", last: "2026-11-27" }, credit: { id: "BAMLH0A0HYM2", last: "2026-11-30" } },
+  counts: { rates: { fitted: 1181, beyond2: 582, chance: 59.1 }, oil: { fitted: 1181, beyond2: 241, chance: 59.1 }, usd: { fitted: 1181, beyond2: 103, chance: 59.1 }, credit: { fitted: 1181, beyond2: 421, chance: 59.1 } },
+  stability: { rates: { bothBeyond2: 217, sameSign: 151 }, oil: { bothBeyond2: 97, sameSign: 91 }, usd: { bothBeyond2: 34, sameSign: 31 } },
+  companies: [
+    macroRow(36966, [0.05, 3.2], [0.03, 1.1], [-0.4, -2.2], [-0.02, -1.5], null),
+    macroRow(320193, [-0.04, -3.1], [-0.05, -2.4], [0.1, 0.5], [-0.03, -2.6], [-0.06, -4]),
+    macroRow(789019, [-0.01, -0.8], [-0.1, -4], [-0.8, -3], [0.01, 0.9], [-0.02, -1.2]),
+    macroRow(999999, [-0.3, -9], [0.4, 9], [-2, -9], [-0.2, -9], null),
+    macroRow(1045810, [0.06, 2.5], [0.02, 0.6], [0.6, 2.1], [-0.08, -5], [0.03, 2.2]),
+    macroRow(1090425, [-0.1, -6], [0.01, 0.3], [0.05, 0.2], [-0.01, -0.4], [-0.12, -5]),
+  ],
+};
 const seasonRow = (sector: string, reports: number, medianAbs: number, drifts = 0) => ({ sector, reports, medianReaction: 0.004, medianAbs, rose: Math.round(reports * 0.55), medianExcess: 0.002, drifts, medianDriftExcess: drifts ? 0.011 : null });
 const EARNINGS_SEASONS = {
   schemaVersion: 2, builtAt: "2026-11-11T02:00:00.000Z", latestClose: "2026-11-10", companies: { sp500: 499, others: 671 },
@@ -613,6 +638,8 @@ function answer(procedure: string, role: string, input?: unknown): unknown {
     case "desk.companyEarningsHistory": return DESK_DATA.empty || DESK_DATA.noStatements || (input as { cik?: number })?.cik !== 320193 ? null
       : owner ? COMPANY_EARNINGS_HISTORY : { ...COMPANY_EARNINGS_HISTORY, summary: { ...COMPANY_EARNINGS_HISTORY.summary, consensus: null }, reactions: COMPANY_EARNINGS_HISTORY.reactions.map((reaction) => ({ ...reaction, consensus: null })) };
     case "desk.earningsSeasons": return DESK_DATA.empty ? null : EARNINGS_SEASONS;
+    case "desk.macroReactions": return DESK_DATA.empty ? null : MACRO_REACTIONS;
+    case "desk.companyMacroReaction": return DESK_DATA.empty || DESK_DATA.noStatements ? null : companyMacroReaction(MACRO_REACTIONS, (input as { cik?: number })?.cik ?? 0);
     case "desk.companyOptionHistory": return DESK_DATA.empty || !owner || (input as { cik?: number })?.cik !== 320193 ? null : COMPANY_OPTION_HISTORY;
     case "desk.optionMarket": return DESK_DATA.empty || !owner ? null : OPTION_MARKET;
     case "desk.companyInsiders": return DESK_DATA.empty || DESK_DATA.noStatements ? null : COMPANY_INSIDERS;

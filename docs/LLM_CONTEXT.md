@@ -85,7 +85,8 @@ notes: `src/desk/devnotes-data.ts`. Manuals bundled by `npx tsx scripts/gen-manu
 | Reported figures | f1: per company-quarter release figure (+acceptance) and 10-Q/10-K first/latest + PIT `known`; 87,432 quarters, 1,380 companies; rev 95.3% / EPS 98.1% / NI 96.6% confirmed | `engine/release-read/figures-merged/current.json` | with g3 |
 | 13F | k16.5 tables (`std_13f_*`); k16.14 files to Sept 2026, history from mid-2013, 416 filers (~86% of 13F value), fund families, S&P and Russell companies with share of stock (other listed classes and older CUSIPs counted; the listed classes' balance-sheet count where a class is unlisted; weighted-average basic shares where no usable or a one-class cover count; desk) | D: | by hand |
 | Release calendar | p1, PINNED (never rerun; leave `worker/lib/edgar.ts` alone, new listing code in `edgar-listing.ts`) | `engine/events/filings-*.jsonl` | addendum nightly 02:50 |
-| Russell panel | `20261129T162438Z`, 1990..2026-11-27, TRC/TRO/close/volume/chain | `engine/r1000-panel/current.json` | Sun 06:30 |
+| Russell panel | `20261207T015204Z` (2026-12-06), 1990..2026-12-04, TRC/TRO/close/volume/chain | `engine/r1000-panel/current.json` | Sun 06:30 |
+| Share reactions to rates, oil, dollar, credit | m1, a description and not a signal: per company OLS of the daily total return on SPY and the day's change of DGS10, DCOILWTICO, DTWEXBGS (with the next session's: noon rate) and BAMLH0A0HYM2, Newey-West 2 lags, last 756 sessions; 1,181 companies; lab `src/research/macro/macro_reaction.py` | `macro/reactions/current.json`; desk file `worker/.runs/desk-company/macro-reactions.json` (Macro page, company Risk card) | after the Sunday panel (`macro-reactions-weekly`) |
 | S&P membership PIT | N-PORT (Vanguard 500) 2019-09..2026-06; fable1 test bed 2005-02..2026-11 with 113 former members | `engine/fable1/data/` | by hand |
 
 All paths above are under `D:\research\alpha-engine\`. Sources: SEC EDGAR (filings, companyfacts, Forms 3/4/5, 13F,
@@ -96,7 +97,7 @@ ETF share counts, DoltHub options 2019–2026.
 
 ## 7. Jobs
 
-- Registry `contracts/operations.ts`: 112 jobs (78 scheduled, 24 manual, 2 paused, 7 blocked, 1 frozen). Config
+- Registry `contracts/operations.ts`: 123 jobs (89 scheduled, 24 manual, 2 paused, 7 blocked, 1 frozen). Config
   overrides `worker/.runs/operations-config.json`. State `worker/.runs/operations-state.json`; logs
   `worker/.runs/<runId>-<jobId>.log`. `docs/OPERATIONS.md` is generated (`npx tsx scripts/build-operations-doc.mts`).
 - One lane, FIFO, `dependsOn`; registry loaded at start (restart after adding a command); a config row's cron
