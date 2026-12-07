@@ -154,10 +154,14 @@ ETF share counts, DoltHub options 2019–2026.
   its row: `unfiled`, `revenueFrom: "release"`); option readings from the option history to 2026-10-28, then both
   Schwab chain archives by rule c4 (`outlook_lib.schwab_chain_buckets`: skew inside one expiry, quotes that pin the
   volatility within two points, else no reading; cache `outlook/cache/chain-buckets/` on D:).
-  OPEN DEFECT (found 2026-12-07): the calendar dates a report by the quarter's first 8-K with item 2.02; for a
-  company that files a notice weeks before its report (TSLA deliveries, ABBV, REGN, FANG, OXY, APO) the reaction,
-  surprise and forward-record resolution stand on the notice's day (223 of 7,386 S&P quarters since 2023). Next
-  step: a rule for the report's own day, written down first (`docs/desk/COMPANY_OUTLOOK.md` section 21).
+  Report day = rule d1 since 2026-12-07 (lab `docs/report-day-d1-2026-12-07.md`, `src/outlook/report_day.py`, read
+  by `outlook_lib.calendar`; `docs/desk/COMPANY_OUTLOOK.md` section 22): of a quarter's item 2.02 filings, the
+  first that prints its diluted EPS or net income in the release reading (per-filing figures), else the first
+  printing any figure of the quarter, else the last; a filing accepted after the next quarter's period end is a
+  later quarter's release (a late filer) and is left out. The pinned calendar files still hold the first filing (a
+  notice for TSLA, ABBV, REGN, FANG, OXY, APO); never read `firstPublicationEt` as the report's day. An unfiled
+  quarter enters once a filing prints EPS or net income of any period; until then it is in `outlook_lib.awaited`
+  and the page names the filing. `python -I src/outlook/report_day.py measure` reprints the agreement table.
 - Forward record of v1 (rule f1: lab `docs/forward-score-f1-2026-12-06.md`, `src/outlook/forward_score.py`): the
   evening job `desk-outlook-universe` writes the day's forecasts, scores them and copies the score; page Research >
   Forward record (owner). Verdict readings ONLY on 2027-03-01, 06-01, 09-01, 12-01; under 200 reports "too few to

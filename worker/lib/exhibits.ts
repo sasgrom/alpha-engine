@@ -1,8 +1,14 @@
 import type { FilingDocItem } from "./edgar";
 import type { ExpectationResponse } from "./expectations";
 
+/**
+ * A page of the SEC's XBRL viewer (R1.htm, R2.htm, ...): the filing's cover data as a table, never an exhibit.
+ * In McCormick's and ONEOK's 8-Ks it is larger than the press release, whose file name has no "99".
+ */
+export const isXbrlViewerPage = (name: string): boolean => /^R\d+\.htm$/i.test(name);
+
 export function selectSubstantiveExhibits(docs: FilingDocItem[], primaryDoc: string | null): FilingDocItem[] {
-  const textual = docs.filter((doc) => /\.(?:htm|txt)$/i.test(doc.name) && !/^index/i.test(doc.name) && doc.name !== primaryDoc && doc.size > 2000);
+  const textual = docs.filter((doc) => /\.(?:htm|txt)$/i.test(doc.name) && !/^index/i.test(doc.name) && !isXbrlViewerPage(doc.name) && doc.name !== primaryDoc && doc.size > 2000);
   const ex99 = textual.filter((doc) => /ex(?:hibit)?[-_a-z0-9]*99/i.test(doc.name));
   if (ex99.length) return ex99.sort((a, b) => b.size - a.size);
   const largest = textual.sort((a, b) => b.size - a.size)[0];

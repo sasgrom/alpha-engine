@@ -4448,3 +4448,132 @@ done.
   in, Research > Forward record, the Outlook of NVDA and TSLA and Macro > Scenarios load without an error.
   The banner names two failed jobs of the last day (Russell 1000 incremental companyfacts, Russell 1000 corrected
   panel); not looked into in this block.
+
+## 452. Claude: the report's own day (rule d1), and the release reading repaired on the way (2026-12-07)
+
+- **What was asked:** the next step named at the end of 451, under the owner's "go, all in your order, dont ask
+  me": a rule for the day a report is dated by, written down before it is built. Documents: lab
+  `docs/report-day-d1-2026-12-07.md` (rule, measurements, bars, amendment), `docs/desk/COMPANY_OUTLOOK.md`
+  section 22 (the whole account with its tables).
+- **The reboot of 2026-12-07 08:21Z (00:21 local).** The owner wrote "i want you stop immediately all work!" and
+  restarted the machine; later "go on".
+  - The web server came back at 08:22Z on the build of 08:19Z, the scheduler with 122 jobs ("scheduler lock taken
+    over from a stopped scheduler (previous pid 680)").
+  - Killed by it: `facts-fetch-r1000` (started 07:59Z; logged "Scheduler restarted while this job was running").
+  - D: checked before anything was started: 260.9 GB free, `worker/cache` resolves to `D:\alpha-engine\worker\cache`,
+    the archive roots present, the calendar addendum's hash as before, 499 outlook files readable.
+  - Queued again through the scheduler's command file at 08:28Z: `sp500-facts-daily` 08:30:59Z to 09:38:19Z and
+    `facts-fetch-r1000` 09:38:30Z to 10:02:29Z, both exit 0 (the SEC was slow that night).
+  - The three lab worktrees of the checks are removed (`wt-before`, `wt-spine`, `alpha-engine-lab-wt-d1` with its
+    branch `report-day-d1`); the lab has one worktree, `main`.
+- **Rule d1** (lab `02edc44` the document, before `646cc0b` the code; `4c3e52f`). The outlook's calendar
+  (`outlook_lib.calendar`, `src/outlook/report_day.py`) dates a quarter by:
+  - its one earnings filing; of two or more, the first that prints the quarter's diluted EPS or net income in the
+    release reading, else the first that prints any figure of the quarter, else the last;
+  - the 10-Q or 10-K where there is no earnings filing, as before;
+  - an unfiled quarter (the addendum's inferred period end) enters once a filing prints EPS or net income of any
+    period; until then it is in `outlook_lib.awaited` and the page names the filing under "Not held yet".
+  - The pinned calendar files and the addendum are unchanged; `firstPublicationEt` is still the first filing.
+  - Measured against Alpha Vantage's report dates (15,949 quarters ending 2012 or later, within one day; all /
+    two or more filings, 957 / two weeks or more apart, 498): the calendar's first filing 94.4% / 29.5% / 4.8%;
+    d1 98.1% / 91.5% / 91.2%; "the filing with the most figures" 98.4% / 95.9% / 95.6% (not taken: it can move a
+    quarter's day when a later filing arrives). `python -I src/outlook/report_day.py measure` reprints it.
+  - The day differs from the calendar's in 1,028 of 27,216 quarters (261 companies), by 14 days or more in 749.
+- **Amendment the same day: a late filer's window** (lab `73b2a5e` the document, before `c996f8b` the code).
+  - Found by the desk's own check, which refused Super Micro's rebuilt file: its quarters ending 2018-09-30 to
+    2019-06-30 are each paired with every release up to 2019-11-14 (10-Qs of 2019-12-19), and "the last" dated four
+    quarters by one filing.
+  - A filing accepted after the next quarter's period end is a later quarter's release and is left out, unless
+    every filing of the quarter is that late. 49 of 39,015 pinned quarters have such a filing; the day of 15
+    changes (6 in the outlook's files: Super Micro's five, Kraft Heinz 2019-03-30). The agreement table is unchanged.
+  - My decision, flagged: the rule keeps its name d1 and the forward record stays f1 with dated notes, because no
+    forward line had been built by the new code and none had resolved.
+- **The release reading, repaired on the way.** d1's waits at the edge were reports whose bottom line the reading
+  did not hold. Cause: the cached file a filing was read from.
+  - 636 filings (238 S&P, 398 Russell) were read from a page of the XBRL viewer (`R1.htm`), cached as the exhibit
+    because it is larger than the release; 102 (S&P) from a short release beside a larger document with the
+    figures; 191 (181 S&P, 10 Russell) from the 8-K's cover page, the release never fetched.
+  - Main repo: `worker/lib/exhibits.ts` (`isXbrlViewerPage`), `worker/edgar-fetch.mts`,
+    `worker/edgar-release-exhibits.mts` (`isCachedViewerPage`, `missingParts`, `releaseExhibits`), with tests.
+  - Lab `fbc4d8c`, `e57cddf`, `68a3511` (`src/engine/release_read/read.py`): which file is read; `read.py reread
+    --run <run> [--apply]` lists or queues the readings made from other files than the reader takes now; the
+    earlier reading stands until the second arrives. Both runs now list nothing to read again.
+  - Fetched: `full-1/fetch/20261207T092015Z` (639 listed, 648 files of 477 filings) and `...T093133Z` (504 listed,
+    298 files of 191 filings; its README tells of the two parts). Its three failures (HTTP 504 or 502 on the
+    filing's index: HIG 2006, ZION 2007, TRGP 2011) were asked again at 10:57Z in `...T105744Z`: the SEC answered,
+    nothing to add.
+  - I stopped the second fetch by hand during a stretch of HTTP 504 answers and killed its two node processes; it
+    had not stalled. Resumed from its 101st filing into the same folder; the counts are from the folder's own
+    files.
+  - Read again: 929 filings of `full-1` for $0.59 (ledger $146.38), batches `msgbatch_01RTYkNwS7G8Vg24otK6ha2o`,
+    `msgbatch_01RhQh7EvZ461cH6Yvcc1GxS`, `msgbatch_01GoPsCm2jas6ZQQPfXmtHhx`, `msgbatch_01CzLoBy61fKTcLgsWpou5y2`,
+    `msgbatch_01CHJVnR2RFT54QbdxZaE5d3`, `msgbatch_01FoVq8WAM938iLkpwbdjk8k`. Earlier in the block 7 cover-page
+    readings of run `live` ($0.0127, `msgbatch_017hLDPuuGudHRNPQpvJizrR`).
+  - Result: 294 now print diluted EPS or net income (209 S&P, 85 Russell), 60 another figure, 91 statements only,
+    461 still empty (notices, filings without a release), 23 unchanged in shape.
+  - Not read in `full-1`: TOL 2005-12-08 (the answer ran past the length), KTOS 2010-04-12 and 2015-03-12 (no
+    exhibit text), one Russell filing of 2016-05-05 (SEC 404). In `live`, FCX 2026-10-02, SMCI 2026-10-20 and VEEV
+    2026-11-05 are queued again for the night's job.
+- **The guidance regression** (lab `7f8a5be`). Statement ids are positional, so a second reading with one statement
+  fewer (LHX 2019-07-01, NRG 2020-07-30, FANG 2024-02-12) would have refused every later build. The statements of
+  a filing read again since the published build (`read.py read-again`) are replaced and counted; any other missing
+  statement still fails.
+  - I queued `std-guidance-g3-refresh` by hand through the scheduler's command file (09:58:57Z; it ran 10:29:46Z
+    to 10:44:15Z, exit 0): regression pass, 1,305 statements added, 41 replaced, 0 lost; g3
+    `guidance/g3/20261207T103040Z` 87,469 releases, 530,114 statements, 439,453 in the view; reported figures
+    `figures-merged/20261207T103611Z` 87,508 quarters; the desk's company files rebuilt.
+- **Six S&P 500 companies had never been read** (lab `d70b176`). The bulk reading's S&P list came from guidance
+  g1.2, built before the calendar's `quarters-six.jsonl`: WELL 100 earnings filings, TGT 98, TPR 92, HAS 91, PH 91,
+  TROW 35 (507, 2005 on; g3 held 4 statements for TGT and none for the others). `read.py queue-add` now also takes
+  the pinned S&P calendar's filings no run holds. The night's `std-guidance-g3-submit` queues them (about one
+  dollar, under its 3 USD cap); the registry text says so.
+- **The universe rebuilt with d1** (10:39Z to 11:53Z on lab `d70b176`, AMD, CVX and JPM at 11:56Z to 11:58Z; SMCI,
+  KHC and the seven that read Kraft Heinz's reports again at 12:07Z on `c996f8b`; no forward line written), against
+  the files of the night before on the same price session (compact copies and the desk's earlier files in
+  `D:/research/alpha-engine/outlook/trial-20261207-d1/`):
+  - 499 files, OKTA and P on the to-do list as before; the desk serves 498, AES refused as before.
+  - The last report's day changed at 19 companies (FCX, ABBV, REGN, FANG, APO, APA, EMR, EOG, KMB, OXY, MRVL, VEEV,
+    COR, EBAY, EQT, JKHY, PRU, SMCI, TSLA); 1,244 of 32,307 report rows carry another day, in 290 companies; 332
+    files carry the note; no report is awaited.
+  - 467 forecasts: 70 equal to the digit; 278 changed in a company with a moved row of its own (median 0.015), 119
+    without one (median 0.0027); 33 by more than 0.05, all with a moved row of their own; 17 crossed one half.
+    Largest: TSLA 0.4654 to 0.7103, REGN 0.5955 to 0.7443, SMCI 0.5818 to 0.4414, HPE 0.5127 to 0.6395, HRL 0.4039
+    to 0.5224.
+  - AMD 0.5242 to 0.4736 (three quarters moved from the warning's day to the report's: 2012-10-11 to 10-18,
+    2015-07-06 to 07-16, 2022-10-06 to 11-01). CVX 0.5901 to 0.6041 (28 quarters moved). JPM 0.3991 to 0.4009.
+  - The newest report day against the desk's own: 494 of 499 within a day; BRK-B, VMRK, ATO, EXPD and UDR are each
+    explained in section 22.
+  - Forward score at 12:10Z: 2,335 lines, 937 repeats, 148 a report behind (150 before), 11 set apart as resolved
+    before the rule (9), 1,239 on record, none resolved; copied to the desk.
+- **Main repo, other changes:** the registry's text for `std-guidance-g3-submit` and `std-guidance-g3-refresh`
+  (`contracts/operations.ts`, `docs/OPERATIONS.md`; commands unchanged, no scheduler restart needed); the Outlook
+  page's notes (`src/desk/devnotes-data.ts`); both manuals section 6.4 and `docs/LLM_CONTEXT.md` (the open defect
+  replaced by the rule); `api/services/manuals-content.ts` regenerated.
+- **AES and TECH have left the market for good.** Both filed an 8-K on 2026-12-02 with items 2.01, 3.01, 3.03 and
+  5.01: the merger closed and trading was suspended before the open that day (AES `0001140361-26-046489`; Bio-Techne
+  `0001140361-26-046493`, merged into a subsidiary of Merck KGaA, Darmstadt). They are still in the outlook's
+  universe and the desk's snapshot; the forward record's rule says nothing about a company that never reports
+  again.
+- **Left:**
+  - The night's jobs to verify: `std-guidance-g3-submit` (the 507 filings), `std-guidance-g3-refresh` 05:15 local
+    (their statements; the counts in `docs/LLM_CONTEXT.md` rows Guidance and Reported figures and in the manuals
+    still name the build of 2026-12-05), `desk-outlook-refresh` 05:40, `desk-outlook-universe` 18:30 (the first
+    forward line built with d1).
+  - The four unread Russell filings above; the 461 second readings still empty were not looked at one by one.
+  - `worker/edgar-fetch.mts` (the nightly SEC cache) still passes over a release under 20 KB whose name has no
+    "99"; the reading's own fetch step asks for it the same night.
+  - The local GPU reader reads every cached exhibit file, the viewer pages cached before 2026-12-07 among them.
+  - A decision for the owner or a dated rule: what the outlook and the forward record do with AES and TECH.
+  - The banner's "Russell 1000 corrected panel" is the run of 2026-12-06 18:52Z (section 447, corrected; the
+    pointer's panel is `20261207T015204Z`); it leaves the banner with the next weekly run.
+  - From 451, unchanged: the outlook's option inputs (standard o1), the outlook's guidance still reads g1.2 and the
+    g2 candidate, the rerun of c1 and nb1 about 2026-12-15 (it will read the calendar by d1).
+- **The night's submit ran while this was written:** `std-guidance-g3-submit` 12:17:47Z: 507 filings queued (all
+  S&P 500), 6 files fetched for 8 filings, one batch `msgbatch_01VNsxZnsn64ibaCUsU3gzrt` of 510 filings (the 507 and
+  the three of run `live` read again), about 0.79 USD; the run's ledger 0.95 USD spent or promised.
+- **Gates:** `npm run check` clean, 381 files / 2,299 tests passed, build complete, `git diff --check` clean. Lab:
+  `python -m pytest src/outlook -q` 215 passed, `src/engine/release_read` 11 passed, the guidance regression's
+  vitest file 9 passed; lab commits `fbc4d8c`, `02edc44`, `646cc0b`, `e57cddf`, `68a3511`, `4c3e52f`, `7f8a5be`,
+  `d70b176`, `73b2a5e`, `c996f8b`, `5d9f3d9`, `62bd69f` (the lab has no remote; its tree is clean).
+  The web server was restarted on this build at 12:20Z (one on port 3000); signed in, the Outlook of TSLA, AMD,
+  SMCI and KR, Research > Forward record, Research > Release reading and Operations load without an error.

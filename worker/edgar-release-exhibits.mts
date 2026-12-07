@@ -18,7 +18,7 @@ import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renam
 import { createHash } from "node:crypto";
 import path from "node:path";
 import { fetchDoc, listFilingDocs, realCacheRoot } from "./lib/edgar";
-import { exhibitCacheName, selectSubstantiveExhibits } from "./lib/exhibits";
+import { exhibitCacheName, isXbrlViewerPage, selectSubstantiveExhibits } from "./lib/exhibits";
 
 const arg = (name: string) => { const i = process.argv.indexOf(name); return i > -1 ? process.argv[i + 1] : null; };
 const ATTEMPTS = 3;
@@ -41,32 +41,50 @@ function assertCache() {
   if (stats.bavail * stats.bsize < MIN_FREE_BYTES) throw new Error("Free disk space below 15 GiB");
 }
 
-/** What a filing needs: its exhibits unless some are cached, its own document unless cached. */
-export function missingParts(names: Set<string>, accessionNo: string) {
+/**
+ * A cached document that is a page of the XBRL viewer, by the header the SEC puts before every document of a filing
+ * (<FILENAME>R1.htm). The cache holds such pages as exhibits of filings whose release is smaller than the page.
+ */
+export const isCachedViewerPage = (head: string): boolean => /<FILENAME>R\d+\.htm/i.test(head.slice(0, 400));
+
+/**
+ * What a filing needs: its exhibits unless some are cached, its own document unless cached. A cached page of the XBRL
+ * viewer is no exhibit: by its name among the named exhibits, and for the single legacy exhibit <accession>.ex.htm by
+ * its content, which the caller reads (legacyIsViewerPage).
+ */
+export function missingParts(names: Set<string>, accessionNo: string, legacyIsViewerPage = false) {
   const base = accessionNo.replace(/-/g, "");
-  const exhibits = [...names].some((name) => name.startsWith(`${base}.ex-`) || name === `${base}.ex.htm`);
+  const exhibits = [...names].some((name) => (name.startsWith(`${base}.ex-`) && !isXbrlViewerPage(name.slice(base.length + 4)))
+    || (name === `${base}.ex.htm` && !legacyIsViewerPage));
   return { exhibits: !exhibits, body: !names.has(`${base}.htm`) };
 }
 
 /**
  * The release's documents: EX-99s or the largest document (selectSubstantiveExhibits); else, when the primary document
  * is known, every other text document of the filing (Integra's release of 2019-01-08 is pressreleasefiledjan82019.htm,
- * 15 KB, neither named EX-99 nor over the 20 KB fallback). Never the complete submission file <accession>.txt.
+ * 15 KB, neither named EX-99 nor over the 20 KB fallback). Never the complete submission file <accession>.txt and
+ * never a page of the XBRL viewer.
+ * With the primary document known, the largest other document is taken too when it is larger than every selected
+ * one: the figures can sit in a document whose name has no "99" (L3Harris, 2023-04-27: a 7 KB release named
+ * exhibit991..., and a 68 KB investor letter named l3harrisq12023investorle.htm).
  */
 export function releaseExhibits(docs: { name: string; size: number }[], filing: Filing) {
   const primary = filing.primaryDoc ?? null;
   const own = docs.filter((doc) => doc.name !== `${filing.accessionNo}.txt`);
   const selected = selectSubstantiveExhibits(own, primary);
-  if (selected.length || !primary) return selected;
-  return own.filter((doc) => /\.(?:htm|txt)$/i.test(doc.name) && !/^index/i.test(doc.name) && doc.name !== primary && doc.size > 2000)
-    .sort((a, b) => b.size - a.size);
+  if (!primary) return selected;
+  const others = own.filter((doc) => /\.(?:htm|txt)$/i.test(doc.name) && !/^index/i.test(doc.name) && !isXbrlViewerPage(doc.name) && doc.name !== primary
+    && doc.size > 2000 && !selected.includes(doc)).sort((a, b) => b.size - a.size);
+  if (!selected.length) return others;
+  return others.length && selected.every((doc) => doc.size < others[0].size) ? [...selected, others[0]] : selected;
 }
 
 async function cacheFiling(filing: Filing) {
   const dir = cacheDir(filing.cik);
   mkdirSync(dir, { recursive: true });
   const names = new Set(readdirSync(dir));
-  const need = missingParts(names, filing.accessionNo);
+  const legacy = `${filing.accessionNo.replace(/-/g, "")}.ex.htm`;
+  const need = missingParts(names, filing.accessionNo, names.has(legacy) && isCachedViewerPage(readFileSync(path.join(dir, legacy), "utf8")));
   const written: { file: string; doc: string; bytes: number; sha256: string }[] = [];
   if (!need.exhibits && !need.body) return written;
   const docs = await listFilingDocs(filing.cik, filing.accessionNo);

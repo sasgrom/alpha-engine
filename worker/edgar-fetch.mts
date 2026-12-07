@@ -52,6 +52,7 @@ import {
 } from "./lib/edgar";
 import { fillFilingDetails, listFilingsDetailed } from "./lib/edgar-listing";
 import { edgarFetchForms, edgarFetchLimit } from "./lib/edgar-fetch-controls";
+import { isXbrlViewerPage } from "./lib/exhibits";
 import { startProgress } from "./lib/progress";
 import { writeJsonAtomic } from "./lib/json-file";
 
@@ -239,6 +240,7 @@ for (const co of universe) {
           d =>
             /\.(htm|txt)$/i.test(d.name) &&
             !/^index/i.test(d.name) &&
+            !isXbrlViewerPage(d.name) && // R1.htm is the viewer's cover table, larger than some press releases
             d.name !== entry.docName
         );
         const largest = textual.sort((a, b) => b.size - a.size)[0];

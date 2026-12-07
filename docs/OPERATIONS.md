@@ -1245,11 +1245,11 @@ npx tsx ../alpha-engine-lab/src/research/guidance/std-guidance-refresh.mts
 - **Cron:** 20 3 * * *
 - **Dependencies:** none
 - **Purpose:** Send the earnings releases of every followed company (S&P 500 and Russell 1000) that the release reading has not read to Claude Haiku 5.5 through the Batch API, after fetching from the SEC any whose text is not cached.
-- **Input:** Both nightly calendar addenda (S&P and Russell), the release-reading runs full-1 and live on D:, the EDGAR cache and its per-company manifests (primary documents).
+- **Input:** Both nightly calendar addenda (S&P and Russell), the pinned S&P calendar (a filing of it that no run holds is queued), the release-reading runs full-1 and live on D:, the EDGAR cache and its per-company manifests (primary documents).
 - **Output:** New filings in D:/research/alpha-engine/engine/release-read/full/live/queue.jsonl, fetched exhibits in the EDGAR cache (list and log under full/live/fetch/<run id>), submitted batches in full/live/batches.jsonl and worker/.runs/local-generated/std-guidance-g3-submit.json.
 - **Destination:** Local D: artifacts and the Anthropic Batch API (research key from .env, read by the lab reader only); no production write and no database write.
 - **Requirements:** network, driveD
-- **Operational note:** Owner, 2026-12-05: one guidance standard for all companies, fetch what is missing. Spending is capped at 3 USD a night by the run's own ledger (a typical night is a few cents). Runs after both calendar addenda (02:25 S&P inside std-guidance-refresh, 02:50 Russell). The answers are collected by std-guidance-g3-refresh, so the scheduler's single lane is not held while the batch runs.
+- **Operational note:** Owner, 2026-12-05: one guidance standard for all companies, fetch what is missing. Spending is capped at 3 USD a night by the run's own ledger (a typical night is a few cents). Runs after both calendar addenda (02:25 S&P inside std-guidance-refresh, 02:50 Russell). The answers are collected by std-guidance-g3-refresh, so the scheduler's single lane is not held while the batch runs. A filing is read from its cached exhibits; one without any waits until the fetch step has asked the SEC for them (until then its own cached document may be the 8-K's cover page) and is read from its own document when the SEC holds none. A cached page of the XBRL viewer (R1.htm) is not an exhibit. Readings made from other files than the reader takes now are queued again by the lab's read.py reread --run <run> --apply (the earlier reading stays in results.jsonl).
 
 ```powershell
 npx tsx ../alpha-engine-lab/src/research/guidance/std-guidance-g3-refresh.mts --submit-only
@@ -1266,7 +1266,7 @@ npx tsx ../alpha-engine-lab/src/research/guidance/std-guidance-g3-refresh.mts --
 - **Output:** D:/research/alpha-engine/guidance/g2-input and g3-input folders, one build under D:/research/alpha-engine/guidance/g3 with its pointer current.json, a figures build and D:/research/alpha-engine/engine/release-read/figures-merged/<stamp> with its pointer current.json, rebuilt desk company files and worker/.runs/local-generated/std-guidance-g3-refresh.json.
 - **Destination:** Local D: artifacts only; no production write and no database write.
 - **Requirements:** network, mysql, driveD
-- **Operational note:** Owner, 2026-12-05: S&P 500 and Russell 1000 are a filter, not separate standards; g3 replaces g1.2 on the desk once published (scripts/build-desk-company.mts prefers the g3 pointer). A night whose readings, sessions and code equal the published build's ends unchanged. A batch still running is collected the next night. About 0.6 GB per changed night on D:; nothing is pruned (retention is the owner's).
+- **Operational note:** Owner, 2026-12-05: S&P 500 and Russell 1000 are a filter, not separate standards; g3 replaces g1.2 on the desk once published (scripts/build-desk-company.mts prefers the g3 pointer). A night whose readings, sessions and code equal the published build's ends unchanged. A batch still running is collected the next night. The regression keeps every statement of the published build, except those of a filing the release reading read again since that build (read.py read-again): they are replaced and counted. About 0.6 GB per changed night on D:; nothing is pruned (retention is the owner's).
 
 ```powershell
 npx tsx ../alpha-engine-lab/src/research/guidance/std-guidance-g3-refresh.mts

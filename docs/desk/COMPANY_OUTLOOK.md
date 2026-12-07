@@ -1187,4 +1187,159 @@ of the research 50:
   report more than 20 days before the desk's report day (Freeport-McMoRan 2026-10-02 against 10-27; AbbVie,
   Regeneron, Diamondback, Apollo, APA, Emerson, EOG, Kimberly-Clark, Occidental, Marvell, Veeva). For those
   quarters the reaction, the surprise and the forward record's day of resolution are taken on the earlier day.
-  A rule for the report's own day is the next step, written down before it is built and before the January reports.
+  Corrected on 2026-12-07 by rule d1: section 22.
+
+## 22. The day a report is dated by: rule d1, and the release reading it stands on (2026-12-07)
+
+**What was wrong.** The release calendar pairs a quarter with every 8-K of item 2.02 accepted between the quarter's
+end and its 10-Q or 10-K, and dates the quarter by the first of them. For some companies the first is a notice
+published weeks before the report (section 21, last point): 223 of the 7,386 S&P 500 quarters ending 2023 or later,
+and the last report of twelve companies on 2026-12-07. In those quarters the reaction, the surprise, the stretch
+before the report, the guidance given with it and the forward record's day of resolution stood on the notice's day.
+
+**The rule** (lab `docs/report-day-d1-2026-12-07.md`, written with its measurements and committed in lab `02edc44`
+before it was built; code `src/outlook/report_day.py`; read by `outlook_lib.calendar` since lab `646cc0b`). A filing
+*prints* a measure when the release reading holds an accepted figure of it from that filing; the *bottom line* is
+diluted EPS or net income.
+- One earnings filing in the quarter: its acceptance time.
+- Two or more: the first that prints the quarter's bottom line; without one, the first that prints any figure of
+  the quarter; without one, the last.
+- No earnings filing: the time of the 10-Q or 10-K, as before.
+- A filing accepted after the next quarter's period end is a later quarter's release and does not date the quarter
+  (the amendment below).
+- A quarter the addendum holds with an inferred period end (its 10-Q or 10-K is not filed) enters the calendar once
+  one of its filings prints diluted EPS or net income of any period. Until then the company's report is awaited:
+  the file stays on the earlier quarter, and its notes name the filing held back (shown under "Not held yet").
+- The release figures of a quarter (the printed revenue, the adjusted EPS) are the chosen filing's own.
+- The pinned calendar files and the addendum are not changed: the outlook picks the day when it reads them.
+
+**Measured** against Alpha Vantage's report dates (a third party's copy, used as a check and nowhere else): the
+pinned quarters ending 2012 or later that have such a date, 15,949 of 294 companies. A rule agrees when its day is
+within one day of that date. The table is `python -I src/outlook/report_day.py measure` on the figures as they
+stand after the repair of the reading below (`figures/20261207T103513Z`).
+
+| Rule | all 15,949 | two or more filings, 957 | two weeks or more apart, 498 |
+|---|---|---|---|
+| The calendar: the first filing | 94.4% | 29.5% | 4.8% |
+| The last filing | 98.0% | 88.8% | 93.2% |
+| The first filing the reading calls an earnings release | 96.5% | 64.2% | 52.0% |
+| The first filing printing revenue or diluted EPS | 97.5% | 81.7% | 75.5% |
+| The filing with the most figures | 98.4% | 95.9% | 95.6% |
+| **d1** | 98.1% | 91.5% | 91.2% |
+
+- The rule document's own table was measured before the build, on the figures of the night before the repair: d1
+  98.1%, 91.7%, 91.4%; the reading's own label 96.9%, 71.4%, 60.8%. After the second reading the label agrees less,
+  which is why the rule reads what a filing prints and not what the reading calls it.
+- "The most figures" agrees more than d1 and was not taken. It follows the formal release after a pre-announcement,
+  and it can move a quarter's day when a later filing arrives. d1 states one fact of the data: the day the
+  quarter's bottom line was first public.
+- Of d1's 44 misses among the 498, 39 are filings before the formal release that print the quarter's EPS or net
+  income (Hartford, Entergy, Air Products, Honeywell, Ecolab, American Express): the result was public that day.
+  In 5 the rule's day is after Alpha Vantage's.
+- Over all 27,216 pinned quarters ending 2012 or later: one earnings filing 24,651, none 1,019, the bottom line
+  decides 1,508, another figure 4, nothing printed 34. The day differs from the calendar's in 1,028 quarters of 261
+  companies, by 14 days or more in 749; 280 of them among the 7,386 ending 2023 or later.
+- The edge, replayed on those 7,386 quarters as if each were not filed yet: 3,391 need no test (the 10-Q or 10-K
+  came the same day), 3,814 enter on d1's day, 3 enter on an earlier day and move later, 178 wait for the 10-Q or
+  10-K (97 of them fourteen days or more). Before the repair 204 waited.
+
+**What the check uncovered in the release reading.** The waits were reports whose bottom line the reading did not
+hold. The cause was the cached file a filing had been read from, in three forms:
+
+| What had been read | filings | S&P 500 | Russell |
+|---|---|---|---|
+| A page of the XBRL viewer (`R1.htm`), cached as the exhibit because it is larger than the release | 636 | 238 | 398 |
+| The short release, where a larger document of the filing holds the figures (an investor letter) | 102 | 102 | 0 |
+| The 8-K's cover page: the release was never fetched | 191 | 181 | 10 |
+
+- **The fetchers** (main repo): `worker/lib/exhibits.ts` knows a viewer page by its name and never selects one;
+  `worker/edgar-fetch.mts` leaves it out of the largest-document pick; `worker/edgar-release-exhibits.mts` asks
+  again for a filing whose only cached exhibit is a viewer page, and adds the filing's largest other document when
+  it is larger than every selected one.
+- **The reader** (lab `src/engine/release_read/read.py`, `e57cddf`, `68a3511`): a viewer page is not an exhibit,
+  by its name or, for the older single exhibit file, by the SEC's header at its head; that older file is read
+  beside the named exhibits only when it is larger than each of them. A filing without an exhibit is read from its
+  own document only after the fetch step has asked the SEC for exhibits.
+- **Read again.** `read.py reread --run <run> --apply` finds the readings made from other files than the reader
+  takes now and queues them; the earlier reading stands until the second arrives. 929 filings of run `full-1` were
+  read again by Haiku 5.5 through the Batch API for $0.59 (ledger $146.38), after 648 + 298 files were fetched from
+  the SEC (`full-1/fetch/20261207T092015Z`, `...T093133Z`).
+  - 294 now print diluted EPS or net income (209 S&P 500, 85 Russell), 60 another figure, 91 statements only; 461
+    are still empty (notices, and filings without a release); 23 keep their shape. The reader calls 599 of the 929
+    earnings releases, 125 before.
+  - Not read: Toll Brothers 2005-12-08 (the answer ran past the reader's length), Kratos 2010-04-12 and 2015-03-12
+    (no exhibit text), one Russell filing of 2016-05-05 the SEC answers 404 for.
+- **The guidance regression** compared statements by their place in a filing, so a second reading with one
+  statement fewer (L3Harris 2019-07-01, NRG 2020-07-30, Diamondback 2024-02-12) would have refused every later
+  build. Since lab `7f8a5be` the statements of a filing read again since the published build are replaced and
+  counted; any other missing statement still fails the build. The build of 10:30Z: 41 replaced, 0 lost; g3
+  528,809 to 530,114 statements, the reported figures 87,432 to 87,508 quarters.
+- **Six S&P 500 companies had never been read.** The bulk reading took its S&P list from guidance g1.2, built
+  before the calendar's file of the six companies added later: Welltower 100 earnings filings, Target 98,
+  Tapestry 92, Hasbro 91, Parker-Hannifin 91, T. Rowe Price 35 (507, from 2005 on). Since lab `d70b176` the
+  nightly queue also takes every filing of the pinned S&P calendar that no run holds.
+  They are queued for the reading of the night of 2026-12-07.
+
+**The amendment: a late filer's window** (found by the desk's own check of the rebuilt files; written into the rule
+document in lab `73b2a5e` before its code, `c996f8b`). A 10-Q or 10-K filed months late leaves the pairing window
+open, and later quarters' releases fall into it: Super Micro's quarters ending 2018-09-30 to 2019-06-30 are each
+paired with every release up to 2019-11-14. With no figure read, the rule's "last filing" dated four quarters by
+that one release, and the desk refused the file (an observation dated after its quarter's report).
+- The quarter's earnings filings are those accepted by the next quarter's period end; a later one is a later
+  quarter's release. When every filing of the quarter is that late, all are kept.
+- Of the 39,015 pinned quarters, 49 have such a later filing; the day of 15 changes. Alpha Vantage holds a date for
+  5 of them: the rule agreed in none, the amended rule in 3. The table above is unchanged.
+- In the outlook's files six rows change: Super Micro's five (2018-09-30 to 2019-06-30, and 2024-09-30) back to
+  their own releases, Kraft Heinz 2019-03-30 from 2019-08-08 to 2019-06-07.
+- A report published after the next quarter's period end is dated by an earlier filing of its quarter (AES's fourth
+  quarter of 2006): a known miss.
+
+**The build's five bars** (rule document, sections 5 and 8).
+1. The lab's outlook tests: 215 pass.
+2. Tesla, AbbVie, Freeport-McMoRan, Occidental, Regeneron, Apollo: the last report within a day of the desk's.
+3. 23 companies without a moved quarter: every difference from the night before traced to a moved quarter of a
+   company they read, to a release figure taken from the report's own filing, or to the night's newer inputs.
+4. The night's addendum: 11 unfiled quarters, each in the calendar with a filing that prints its bottom line; none
+   held back. The newest report day against the desk's own (`lastEarnings`): 494 of 499 within a day. The five:
+   - Berkshire Hathaway: the 10-Q was accepted Monday 2026-11-09 for a Saturday release; no item 2.02 filing.
+   - Vivmark Residential: no item 2.02 filing (its 8-K of 2026-11-05 carries items 2.01 and 9.01); dated by the
+     10-Q of 11-09.
+   - Atmos Energy and Expeditors: our 8-K of 2026-11-04 and 11-03 prints the result; the desk's later day (11-16,
+     11-18) is Schwab's.
+   - UDR: the filing of 2026-10-21 prints the quarter's EPS and net income before the full report of 11-02; the
+     rule's known miss.
+5. The universe rebuilt (2026-12-07 10:39Z to 12:08Z; AMD, CVX and JPM with the same code), against the files of
+   the night before on the same price session:
+   - 499 files, all readable; the desk serves 498 (AES is refused as before: no price since 2026-12-01, its
+     merger closed 2026-12-02).
+   - The last report's day changed at 19 companies: the twelve above and COR, EBAY, EQT, JKHY, PRU, SMCI, TSLA
+     (Tesla 2026-10-02 to 10-21, Freeport 10-02 to 10-27, Marvell 11-02 to 12-01, Veeva 11-05 to 12-03).
+   - 1,244 of 32,307 report rows carry another day, in 290 companies; 332 files say so in their notes. No report
+     is awaited.
+   - Of 467 forecasts, 70 are equal to the digit (none in a company with a moved row). 278 changed in a company
+     with a moved row of its own (median change 0.015), 119 in a company without one (median 0.0027). 33 moved by
+     more than 0.05, every one in a company with a moved row of its own; 17 crossed one half.
+   - The largest: Tesla 0.4654 to 0.7103, Regeneron 0.5955 to 0.7443, Super Micro 0.5818 to 0.4414, HPE 0.5127 to
+     0.6395, Hormel 0.4039 to 0.5224.
+   - AMD 0.5242 to 0.4736: its quarters ending 2012-09-29, 2015-06-27 and 2022-09-24 moved from the warning's day
+     (2012-10-11, 2015-07-06, 2022-10-06) to the report's (10-18, 07-16, 11-01); the macro, fundamentals and
+     guidance families lost weight. Chevron 0.5901 to 0.6041 (28 quarters moved from an earlier item 2.02 filing
+     to the report: 26 from 2008 to 2014, 2023-12-31 and 2026-03-31). JPMorgan 0.3991 to 0.4009 (no quarter
+     moved).
+   - The forward score: 2,335 lines, 937 repeats, 148 a report behind (150 before), 11 set apart as resolved before
+     the rule (9 before), 1,239 on record, none resolved. Rule f1 is unchanged and carries a dated note; no line
+     had been written by the new code when the day changed.
+
+**Not changed, and known misses.**
+- The pinned calendar files, the addendum builder, the desk's own report dates, the Russell 1000 calendar.
+- Version two's notebooks read the pinned files' own days for peers' reports.
+- The consensus studies c1 and nb1: their rerun on the full estimates archive will read the calendar by d1.
+- A pre-announcement that prints the quarter's EPS or net income is the report's day (39 of 498 above). AMD's
+  three warnings print neither in our reading, so those quarters are dated by the report.
+- A quarter with one earnings filing keeps it, even when that filing is a notice and the report came under
+  another item or only with the 10-Q.
+- A report the reading holds no bottom line from waits for its 10-Q or 10-K at the edge.
+- The nightly SEC cache (`worker/edgar-fetch.mts`) still passes over a release smaller than 20 KB whose name has no
+  "99"; the reading's own fetch step asks for it the same night.
+- The local GPU reader (guidance g1.2, g3's second reader) reads every cached exhibit file of a filing, the viewer
+  pages cached before 2026-12-07 among them.

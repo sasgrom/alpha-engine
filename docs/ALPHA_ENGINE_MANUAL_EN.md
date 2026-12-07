@@ -446,11 +446,20 @@ v1 stays fully alive (owner); v1.1 and v2 are built beside it, not instead of it
   of 498 files stood a report behind). A report that is published while its 10-Q or 10-K is not filed yet keeps its
   row with the revenue the release printed; the theses that read the statements wait for the filing, and the page
   says so.
-  - The calendar dates a report by the quarter's first 8-K with item 2.02. Where a company publishes a notice weeks
-    before its report (Tesla's deliveries, AbbVie's and Regeneron's research charges, the oil companies' price
-    notes), the Outlook's last report, its reaction and its surprise stand on the notice's day: 223 of 7,386 S&P 500
-    quarters since 2023 (94 companies), and the last report of twelve companies on 2026-12-07. Not corrected yet;
-    a rule for the report's own day is the next step.
+  - **The report's day** (rule d1, since 2026-12-07; lab `docs/report-day-d1-2026-12-07.md`). The calendar files
+    date a quarter by its first 8-K with item 2.02, which for some companies is a notice weeks before the report
+    (Tesla's deliveries, AbbVie's and Regeneron's research charges, the oil companies' price notes). The Outlook
+    takes the first of the quarter's item 2.02 filings that prints its diluted EPS or net income in the release
+    reading; without one, the first that prints any figure of the quarter; without one, the last. A filing
+    accepted after the next quarter's period end is a later quarter's release (a company that files its 10-Q
+    months late) and does not date the quarter.
+  - Against Alpha Vantage's report dates (15,949 quarters ending 2012 or later) the rule's day is within a day in
+    98.1%, and in 91.2% of the 498 quarters whose filings lie two weeks or more apart, where the first filing
+    agrees in 4.8%.
+  - A pre-announcement that prints the quarter's EPS or net income is the report's day by this rule. A report
+    published under another item of the 8-K is dated by its 10-Q or 10-K.
+  - A report not filed yet enters the calendar once the reading holds its diluted EPS or net income (of any
+    period). Until then the page stays on the earlier quarter and names the filing it is waiting on.
 - **Option readings** come from the option history to 2026-10-28 and after it from Schwab's archived evening chains:
   the research 50's from 2026-10-31, the rest of the S&P 500's from 2026-11-11 (read since 2026-12-06; until then
   the 448 companies outside the research 50 had no option reading after October). A chain is read by rule c4:
