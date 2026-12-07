@@ -42,6 +42,10 @@ registry, SEC companyfacts (fiscal labels) and the EDGAR filing index (transitio
   guidance; the model sometimes listed results too.
 - **Checks on the measure:** `metric_conflict` (the quote names another measure), `metric_unconfirmed`,
   `unit_mismatch`, `ffo_as_eps`, `low_above_high`, `reported_range` (a range for the quarter just ended).
+- **Per-share figures written in cents** (`guidance_units.py`, since g3.20261207): a per-share statement whose every
+  figure stands right before the word "cents" without a dollar sign, and whose reader kept the cents ("80 to 83 cents
+  per share" read as 80 to 83), is divided by 100 and flagged `cents`: 245 statements of 50 companies (Microchip 33,
+  Amcor 28, ONEOK 21, Southwest 16). A figure in dollars beside the word ("$0.25, or 25 cents") is left alone.
 - **Duplicates** inside a release carry `duplicateOf`.
 - **The rerun's rows** are added only when the first pass does not have them (the union rule); `runs_disagree` marks a
   slot for which the two extractions share no value.
@@ -94,6 +98,12 @@ every row is read back and compared with the files; the builds row is written la
   one release to the next. Treat revenue as one series; the basis matters for earnings per share only.
 - **A quote can be right and the measure another:** segment revenue, a non-comparable definition. Consumers compare
   with the reported figure and treat a difference of more than half as another measure.
+- **Per-share figures stand on the shares of their day.** A statement made before a split is on the old shares; the
+  standard does not restate it. The desk does (`buildDeskCompanyGuidance`, handoff 447): every update of a period is
+  put on the shares of the reported figure, or of the period's latest release until it is reported.
+- **Not the change.** The standard holds what each release said; whether two releases' figures are the same guidance
+  is the consumer's reading. The desk reads the earlier figures a release itself names (`worker/lib/guidance-earlier.ts`)
+  and measures a change from them where they are not the ones it last read.
 - **No analyst estimates.** This is the company's own guidance, not the market's expectation.
 
 ## 6. A new build

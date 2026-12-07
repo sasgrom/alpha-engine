@@ -107,4 +107,40 @@ describe("guidance across companies", () => {
     expect(market.records).toEqual([]);
     expect(market.habit.revenue.compared).toBe(0);
   });
+
+  it("says where the release itself names the earlier figures, and measures from them where they are not the ones held", () => {
+    const eps = { metric: "eps" as const, basis: "non_gaap" as const };
+    const market = buildDeskGuidanceMarket({
+      standard: "v-test", builtAt: "",
+      companies: [{
+        guidance: guidance(5, "NAMD", [
+          // the release's earlier figures are the ones held
+          period({ ...eps, periodEnd: "2026-12-31", updates: [update("2026-07-30", 1.21, 1.25, 1.23), { ...update("2026-10-30", 1.26, 1.3, 1.28), earlier: { low: 1.21, high: 1.25, mid: 1.23, read: true } }] }),
+          // they are others: a release in between was not read
+          period({ ...eps, periodEnd: "2026-09-30", kind: "Q", updates: [update("2026-07-30", 2.1, 2.3, 2.2), { ...update("2026-10-30", 0.6, 0.65, 0.625), earlier: { low: 0.82, high: 0.88, mid: 0.85, read: false } }] }),
+          // nothing named
+          period({ periodEnd: "2026-12-31", updates: [update("2026-07-30", 400, 410, 405), update("2026-10-30", 410, 420, 415)] }),
+        ]),
+      }],
+    })!;
+    const later = market.changes.filter((change) => change.issued === "2026-10-30");
+    expect(later.map((change) => [change.metric, change.kind, change.named ?? null, change.before?.mid, change.change, change.held ?? null])).toEqual([
+      ["eps", "FY", "same", 1.23, 0.0407, null],
+      ["revenue", "FY", null, 405, 0.0247, null],
+      ["eps", "Q", "other", 0.85, -0.2647, { low: 2.1, high: 2.3, mid: 2.2 }],
+    ]);
+  });
+
+  it("carries the split the earlier figures were restated for", () => {
+    const market = buildDeskGuidanceMarket({
+      standard: "v-test", builtAt: "",
+      companies: [{
+        guidance: guidance(5, "SPLT", [period({
+          metric: "eps", basis: "non_gaap",
+          updates: [{ ...update("2026-06-04", 1.22, 1.24, 1.23), asStated: { low: 4.88, high: 4.96, mid: 4.92 }, splitRatio: 4 }, update("2026-08-28", 1.25, 1.26, 1.255)],
+        })]),
+      }],
+    })!;
+    expect(market.changes.map((change) => [change.issued, change.what, change.change, change.splitRatio ?? null])).toEqual([["2026-08-28", "raised", 0.0203, 4], ["2026-06-04", "first", null, null]]);
+  });
 });

@@ -10,7 +10,7 @@ import { DevNotes } from "../../DevNotes";
 import { fmtDate, fmtPct, tone } from "../../format";
 import { EvidenceNote, ResearchFrame } from "../../ResearchParts";
 import { releaseReaderPath } from "../company/Filings";
-import { guidanceChangeText, guidanceMeasure, guidancePeriodLabel, guidedText } from "../company/Guidance";
+import { asStatedText, guidanceChangeText, guidanceMeasure, guidancePeriodLabel, guidedText } from "../company/Guidance";
 
 type Days = "30" | "90" | "365";
 type What = "revised" | "first" | "all";
@@ -26,12 +26,28 @@ export type GuidanceUniverse = "sp500" | "others" | "all";
 /**
  * A revision of more than a quarter of the figure (five points of a margin, a rate or growth) is more often a misread
  * figure or another measure than a real revision (a segment's revenue for the company's, a quarter's earnings for the
- * year's); a few are real (an acquisition, a charge). Such rows are marked and left out of the counts; the release's
- * words show which it is.
+ * year's); many are real (a gain, a charge, an acquisition). Where the release names its earlier figures itself ("up
+ * from $1.21 to $1.25"), the change is the company's own account and counts like any other. The other large rows are
+ * marked and left out of the counts; the release's words show which they are.
  */
 const LARGE = 0.25;
 const LARGE_POINTS = 0.05;
 export const isLarge = (row: DeskGuidanceChange) => row.change !== null && Math.abs(row.change) > (DESK_GUIDANCE_METRICS[row.metric].unit === "share" ? LARGE_POINTS : LARGE);
+/** A large change whose earlier figures the release does not name: marked, and left out of the counts. */
+export const isDoubtful = (row: DeskGuidanceChange) => isLarge(row) && !row.named;
+
+/** What the earlier figures of a change are, for the hover of its "Before" cell; null where there is nothing to add. */
+export function beforeNote(row: DeskGuidanceChange): string | null {
+  if (!row.before) return null;
+  const lines: string[] = [];
+  if (row.named === "same") lines.push("The release names these earlier figures itself.");
+  if (row.named === "other") lines.push(`The release's own earlier figures. ${row.held ? `The release listed before it gave ${guidedText(row.held, row.metric)}: a release between the two was not read, or the measure was defined otherwise.` : "No earlier release with figures for the period was read."}`);
+  if (row.splitRatio) {
+    const stated = (value: number | null) => (value === null ? null : Math.round(value * row.splitRatio! * 1e4) / 1e4);
+    lines.push(`On the shares after the split: ${asStatedText({ low: stated(row.before.low), high: stated(row.before.high), mid: stated(row.before.mid)! }, row.splitRatio, row.metric)}.`);
+  }
+  return lines.length ? lines.join(" ") : null;
+}
 const SHOWN = 40;
 const WHAT: Record<DeskGuidanceChange["what"], string> = { first: "First figures", raised: "Raised", cut: "Cut", range: "Range moved" };
 const UNIVERSES = [{ value: "sp500" as const, label: "S&P 500" }, { value: "others" as const, label: "Other Russell 1000" }, { value: "all" as const, label: "Both" }];
@@ -66,9 +82,8 @@ export function habitFor(data: DeskGuidanceMarket, metric: "revenue" | "eps", ci
 /** A change: by its own size, or in points for a margin, a rate or growth, coloured by its direction. */
 function ChangeCell({ row }: { row: DeskGuidanceChange }) {
   if (row.change === null || row.what === "range") return <span className="desk-muted">—</span>;
-  const large = isLarge(row);
-  const text = large && DESK_GUIDANCE_METRICS[row.metric].unit !== "share" ? fmtPct(row.change, 0) : guidanceChangeText(row.change, row.metric);
-  return large ? <span className="desk-muted">{text}</span> : <span className={`desk-num desk-${tone(row.change)}`}>{text}</span>;
+  const text = isLarge(row) && DESK_GUIDANCE_METRICS[row.metric].unit !== "share" ? fmtPct(row.change, 0) : guidanceChangeText(row.change, row.metric);
+  return isDoubtful(row) ? <span className="desk-muted">{text}</span> : <span className={`desk-num desk-${tone(row.change)}`}>{text}</span>;
 }
 
 export default function Guidance() {
@@ -101,11 +116,11 @@ export default function Guidance() {
   }, [inWindow]);
   const measured = useMemo(() => inWindow.filter((row) => inMeasure(row.metric, measure)), [inWindow, measure]);
   const counts = useMemo(() => ({
-    raised: measured.filter((row) => row.what === "raised" && !isLarge(row)).length,
-    cut: measured.filter((row) => row.what === "cut" && !isLarge(row)).length,
+    raised: measured.filter((row) => row.what === "raised" && !isDoubtful(row)).length,
+    cut: measured.filter((row) => row.what === "cut" && !isDoubtful(row)).length,
     first: measured.filter((row) => row.what === "first").length,
-    large: measured.filter(isLarge).length,
-    companies: new Set(measured.filter((row) => row.what !== "first" && !isLarge(row)).map((row) => row.cik)).size,
+    large: measured.filter(isDoubtful).length,
+    companies: new Set(measured.filter((row) => row.what !== "first" && !isDoubtful(row)).map((row) => row.cik)).size,
   }), [measured]);
   const needle = find.trim().toUpperCase();
   const rows = useMemo(() => measured.filter((row) =>
@@ -169,7 +184,7 @@ export default function Guidance() {
           </div>
           <div className="desk-kpis four">
             <Kpi label={`Raised, last ${days} days`} value={String(counts.raised)} note={`${measureName(measure)} · ${counts.companies} companies changed a figure · ${counts.first} first figures for a period`} />
-            <Kpi label={`Cut, last ${days} days`} value={String(counts.cut)} note={counts.large ? `${counts.large} larger than ${LARGE * 100}% (5 points of a margin, a rate or growth) are marked and not counted` : "none larger than 25% (5 points)"} />
+            <Kpi label={`Cut, last ${days} days`} value={String(counts.cut)} note={counts.large ? `${counts.large} larger than ${LARGE * 100}% (5 points of a margin, a rate or growth) whose earlier figures the release does not name are marked and not counted` : "none larger than 25% (5 points) without the release naming the earlier figures"} />
             <Kpi label="Revenue reported above the midpoint" value={habit("revenue").value} note={habit("revenue").note} />
             <Kpi label="EPS reported above the midpoint" value={habit("eps").value} note={habit("eps").note} />
           </div>
@@ -197,9 +212,13 @@ export default function Guidance() {
                           <td className="desk-ink-2" title={`Period to ${fmtDate(row.periodEnd, "medium")}`}>{guidancePeriodLabel(row)}</td>
                           <td>
                             {WHAT[row.what]}
-                            {isLarge(row) && <span className="desk-badge" style={{ marginLeft: 6, height: 18 }} title="A change this large is more often a misread figure or another measure than a real revision. Read the release's words.">check</span>}
+                            {isDoubtful(row) && <span className="desk-badge" style={{ marginLeft: 6, height: 18 }} title="A change this large, with the earlier figures not named in the release, is more often a misread figure or another measure than a real revision. Read the release's words.">check</span>}
                           </td>
-                          <td className="num desk-ink-2">{row.before ? guidedText(row.before, row.metric) : "—"}</td>
+                          <td className="num desk-ink-2" title={beforeNote(row) ?? undefined}>
+                            {row.before ? guidedText(row.before, row.metric) : "—"}
+                            {row.before && row.named && <sup className="desk-muted" aria-label={row.named === "same" ? "named in the release" : "the release's own earlier figures"}> {row.named === "same" ? "n" : "o"}</sup>}
+                            {row.before && row.splitRatio && <sup className="desk-muted" aria-label="restated for a split"> s</sup>}
+                          </td>
                           <td className="num">{guidedText(row.now, row.metric)}</td>
                           <td className="num"><ChangeCell row={row} /></td>
                           <td className="desk-muted" style={{ whiteSpace: "normal", minWidth: 260, maxWidth: 460 }}>{row.quote ?? "—"}</td>
@@ -262,6 +281,8 @@ export default function Guidance() {
             Read from the companies' earnings releases (guidance standard {data.guidanceVersion}), for quarters and fiscal years; the company's own figures, not a segment's. Amounts are read in millions or billions, margins,
             the tax rate and growth in percent (a change stated in basis points is not a level and is left out). Revenue and earnings per share are compared with the figure first filed (standard fundamentals {data.standard}), or for
             adjusted earnings per share the figure the release itself printed; where neither can be verified the period is not compared. The other measures are shown as guided. Each company's full history is on its page.
+            {" "}Hover an earlier figure for where it is from: <sup>n</sup> the release names it itself, so the change is the company's own account; <sup>o</sup> the release names other earlier figures than the
+            release listed before it gave, and the change is measured from the release's own; <sup>s</sup> per-share figures from before a split, shown on the shares after it.
           </p>
         </>
       )}

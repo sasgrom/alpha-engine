@@ -5,6 +5,7 @@ import { trpc } from "@/providers/trpc";
 import { DESK_GUIDANCE_METRICS, type DeskCompanyGuidance, type DeskGuidanceMetric, type DeskGuidancePeriod, type DeskGuidanceUpdate } from "@contracts/desk-company";
 import { Card, Delta, Segmented, Shimmer } from "../../components";
 import { fmtCompact, fmtDate, fmtNum, fmtPct, tone } from "../../format";
+import { splitText } from "./Actions";
 
 type View = "revenue" | "eps" | "other";
 const VIEWS: { value: View; label: string }[] = [
@@ -107,8 +108,13 @@ const offScaleText = (count: number, metric: DeskGuidancePeriod["metric"]) => {
     : `${figures}: below a third of the company's revenue over its last four reported quarters, so a quarter's figure, a segment or a target, not the year's revenue`;
 };
 
+/** "$4.88 to $4.96 as stated, before the 4-for-1 split": the figures of a release from before a split, as it wrote them. */
+export function asStatedText(stated: Pick<DeskGuidanceUpdate, "low" | "high" | "mid">, ratio: number, metric: DeskGuidanceMetric): string {
+  return `${guidedText(stated, metric)} as stated, before the ${splitText(ratio)} split`;
+}
+
 function updatesTitle(period: DeskGuidancePeriod): string {
-  const lines = period.updates.map((update) => `${fmtDate(update.issued, "medium")}: ${guidedText(update, period.metric)}`);
+  const lines = period.updates.map((update) => `${fmtDate(update.issued, "medium")}: ${guidedText(update, period.metric)}${update.asStated && update.splitRatio ? ` (${asStatedText(update.asStated, update.splitRatio, period.metric)})` : ""}`);
   if (period.reaffirmed) lines.push(`Repeated unchanged in ${period.reaffirmed} later release${period.reaffirmed === 1 ? "" : "s"}`);
   if (period.offScale) lines.push(offScaleText(period.offScale, period.metric));
   return lines.join(" · ");
@@ -187,6 +193,8 @@ export function GuidanceTable({ data, metric, limit }: { data: DeskCompanyGuidan
                             <span className="desk-ink-2">{update.accession ? <Link className="desk-link" to={{ search: `?read=${encodeURIComponent(update.accession)}` }} title="Read the release">{fmtDate(update.issued, "medium")}</Link> : fmtDate(update.issued, "medium")}</span>
                             <span>
                               <strong>{guidedText(update, metric)}</strong>
+                              {update.asStated && update.splitRatio && <span className="desk-muted" title="Per-share guidance from before a split is shown on the shares of the reported figure (or of the latest release, until the period is reported)"> · {asStatedText(update.asStated, update.splitRatio, metric)}</span>}
+                              {update.earlier && !update.earlier.read && <span className="desk-muted" title="The release names other earlier figures than the release listed before it gave: a release between the two was not read, or the measure was defined otherwise"> · from {guidedText(update.earlier, metric)} by the release's own words</span>}
                               {update.readers && <span className="desk-muted" title={READERS_TITLE}> · {update.readers.length > 1 ? "both readers" : update.readers[0] === "haiku" ? "Claude Haiku" : "local reader"}</span>}
                             </span>
                             <span className="desk-muted">{update.quote ? `“${update.quote}”` : "The release's words are not kept for this figure."}</span>

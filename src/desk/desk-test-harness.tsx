@@ -175,7 +175,7 @@ export const SOURCES = [
   { id: "filings", label: "SEC filings (10-K, 10-Q, 8-K)", newest: "2026-11-23", what: "newest filing on the desk", arrives: "nightly 02:00, then the desk files", maxAgeDays: 4, run: { status: "done", endedAt: "2026-11-24T10:06:42.000Z", error: null }, detail: null, ageDays: 1, state: "current" },
 ];
 
-export const DESK_DATA = { empty: false, unread: 0, noStatements: false, russellFollowed: false, guidanceKinds: false, noHolders: false, holdersWithoutShare: false };
+export const DESK_DATA = { empty: false, unread: 0, noStatements: false, russellFollowed: false, guidanceKinds: false, guidanceNamed: false, noHolders: false, holdersWithoutShare: false };
 /** Russell 1000 companies outside the S&P 500 (snapshot "others") when DESK_DATA.russellFollowed is set; LAMR is followed. */
 const RUSSELL_OTHERS = [{ ...row("LAMR", "Lamar Advertising", 1090425, 1.2e10, -0.004), sector: "Real Estate", dollarVolume: 1.5e8 }, { ...row("FHN", "First Horizon", 36966, 1.1e10, 0.002), sector: "Financials" }];
 /** Procedures that answer with an error until removed, as the server would: { "auth.login": { code: "UNAUTHORIZED", httpStatus: 401, message: "..." } }. */
@@ -260,6 +260,8 @@ const COMPANY_GUIDANCE = {
     { metric: "revenue", basis: "unclear", kind: "FY", periodEnd: "2025-09-27", fy: 2025, fq: null, updates: [{ issued: "2025-01-30", low: null, high: null, mid: 400e9 }, { issued: "2025-07-31", low: null, high: null, mid: 410e9, accession: "0000320193-25-000070", quote: "We now expect revenue of about $410 billion for the year" }], reaffirmed: 1, actual: { value: 405e9, filed: "2025-10-31", how: "four_quarters" }, note: null, offScale: 1 },
     { metric: "eps", basis: "non_gaap", kind: "Q", periodEnd: "2026-09-26", fy: 2026, fq: 4, updates: [{ issued: "2026-07-31", low: 1.7, high: 1.8, mid: 1.75 }], reaffirmed: 0, actual: null, note: "adjusted_basis" },
     { metric: "eps", basis: "non_gaap", kind: "Q", periodEnd: "2026-06-27", fy: 2026, fq: 3, updates: [{ issued: "2026-05-01", low: 1.45, high: 1.55, mid: 1.5 }], reaffirmed: 0, actual: { value: 1.62, filed: "2026-07-31", how: "release", reader: "haiku" }, note: null },
+    // a year guided before a 4-for-1 split, then by a release that names other earlier figures than the first gave
+    { metric: "eps", basis: "non_gaap", kind: "FY", periodEnd: "2025-09-27", fy: 2025, fq: null, updates: [{ issued: "2024-10-31", low: 1.22, high: 1.24, mid: 1.23, asStated: { low: 4.88, high: 4.96, mid: 4.92 }, splitRatio: 4 }, { issued: "2025-01-30", low: 1.25, high: 1.26, mid: 1.255, earlier: { low: 1.2, high: 1.22, mid: 1.21, read: false } }], reaffirmed: 0, actual: null, note: "adjusted_basis" },
     // other measures: a GAAP margin against the filed figure (in points), a measure of unclear basis as guided
     { metric: "gross_margin", basis: "gaap", kind: "Q", periodEnd: "2026-12-26", fy: null, fq: null, updates: [{ issued: "2026-10-30", low: 0.47, high: 0.48, mid: 0.475, quote: "gross margin to be between 47 and 48 percent" }], reaffirmed: 0, actual: null, note: "not_reported_yet" },
     { metric: "gross_margin", basis: "gaap", kind: "Q", periodEnd: "2026-09-26", fy: 2026, fq: 4, updates: [{ issued: "2026-07-31", low: 0.46, high: 0.47, mid: 0.465 }], reaffirmed: 0, actual: { value: 0.4723, filed: "2026-11-03", how: "quarter" }, note: null },
@@ -337,6 +339,24 @@ const GUIDANCE_MARKET_KINDS = {
     revenue: [[320193, 0.02, "Q"], [320193, 0.03, "Q"], [320193, -0.01, "FY"], [1045810, 0.04, "Q"], [789019, -0.02, "FY"]],
     eps: [[320193, 0.05, "Q"], [1045810, -0.01, "Q"], [789019, 0.02, "FY"]],
   },
+};
+/**
+ * The same file as built from 6 December 2026 (DESK_DATA.guidanceNamed): changes whose earlier figures the release
+ * names itself (the ones held, or others), and per-share figures from before a split.
+ */
+const GUIDANCE_NAMED_EPS = { ...GUIDANCE_CHANGE, metric: "eps", basis: "non_gaap", accession: null };
+const GUIDANCE_MARKET_NAMED = {
+  ...GUIDANCE_MARKET,
+  changes: [
+    // a large raise the release accounts for itself
+    { ...GUIDANCE_NAMED_EPS, issued: "2026-11-06", before: { low: 1.6, high: 1.7, mid: 1.65 }, now: { low: 3, high: 3.1, mid: 3.05 }, change: 0.8485, named: "same", quote: "adjusted EPS of $3.00 to $3.10 versus prior guidance of $1.60 to $1.70" },
+    // the release names other earlier figures than the release before it gave
+    { ...GUIDANCE_NAMED_EPS, cik: 1045810, ticker: "NVDA", issued: "2026-11-05", what: "cut", before: { low: 0.82, high: 0.88, mid: 0.85 }, now: { low: 0.6, high: 0.65, mid: 0.625 }, change: -0.2647, named: "other", held: { low: 2.1, high: 2.3, mid: 2.2 }, quote: "between $0.60 and $0.65, down from between $0.82 and $0.88" },
+    // guidance from before a 4-for-1 split
+    { ...GUIDANCE_NAMED_EPS, cik: 789019, ticker: "MSFT", issued: "2026-11-04", before: { low: 1.22, high: 1.24, mid: 1.23 }, now: { low: 1.25, high: 1.26, mid: 1.255 }, change: 0.0203, splitRatio: 4, quote: "non-GAAP net income per share of $1.25 to $1.26" },
+    // a large change the release does not account for
+    { ...GUIDANCE_NAMED_EPS, cik: 789019, ticker: "MSFT", basis: "gaap", issued: "2026-11-04", before: { low: 1, high: 1.1, mid: 1.05 }, now: { low: 2, high: 2.2, mid: 2.1 }, change: 1, quote: "diluted EPS of $2.00 to $2.20" },
+  ],
 };
 
 /** AAPL's report of Nov 5 against the straddle of the Nov 4 close; NVDA's coming report of Nov 19 priced from the Nov 10 chain. */
@@ -580,7 +600,7 @@ function answer(procedure: string, role: string, input?: unknown): unknown {
     case "desk.screen": return DESK_DATA.empty ? null : SCREEN;
     case "desk.companyScreen": return DESK_DATA.empty ? null : SCREEN.companies.find((row) => row.cik === (input as { cik?: number } | undefined)?.cik) ?? null;
     case "desk.companyOptionChain": return DESK_DATA.empty || !owner ? null : optionChain((input as { expiration?: string } | undefined)?.expiration, (input as { capture?: string } | undefined)?.capture);
-    case "desk.guidanceMarket": return DESK_DATA.empty || !owner ? null : DESK_DATA.guidanceKinds ? GUIDANCE_MARKET_KINDS : GUIDANCE_MARKET;
+    case "desk.guidanceMarket": return DESK_DATA.empty || !owner ? null : DESK_DATA.guidanceNamed ? GUIDANCE_MARKET_NAMED : DESK_DATA.guidanceKinds ? GUIDANCE_MARKET_KINDS : GUIDANCE_MARKET;
     case "desk.guidanceRecent": return DESK_DATA.empty || !owner ? null : { asOf: GUIDANCE_MARKET.asOf, changes: GUIDANCE_MARKET.changes.filter((row) => row.issued >= "2026-10-27") };
     case "desk.earningsMoves": return DESK_DATA.empty || !owner ? null : EARNINGS_MOVES;
     case "desk.companyEarningsMoves": {

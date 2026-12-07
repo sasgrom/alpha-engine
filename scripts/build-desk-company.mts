@@ -377,7 +377,7 @@ for (const name of files) {
   const statements = statementsWith(actions ? actions.splits : null);
   const screened = buildDeskScreenCompany({ statements, prices, actions });
   if (screened) screen.push(screened);
-  const guidance = buildDeskCompanyGuidance({ doc, rows: guidanceRows.get(doc.cik) ?? [], guidanceVersion: guidanceBuild.guidanceVersion, standard, builtAt, adjusted: mergeAdjustedActuals(adjustedActuals.get(doc.cik), haikuActuals.get(doc.cik)), adjustedVersion, haikuVersion, fiscalYearEps: fiscalYearEps(doc.cik) });
+  const guidance = buildDeskCompanyGuidance({ doc, rows: guidanceRows.get(doc.cik) ?? [], guidanceVersion: guidanceBuild.guidanceVersion, standard, builtAt, adjusted: mergeAdjustedActuals(adjustedActuals.get(doc.cik), haikuActuals.get(doc.cik)), adjustedVersion, haikuVersion, fiscalYearEps: fiscalYearEps(doc.cik), splits: actions?.splits });
   if (guidance.periods.length) guided.push({ guidance });
   const holders = buildDeskCompanyHolders({ cik: doc.cik, ticker: doc.ticker, rows: (holderRows.get(doc.cik) ?? []).filter((row) => holdersPeriods.has(row.period)), builtAt, exclusions: holdersExclusions.get(doc.cik), maxAgeDays: holdersMaxAgeDays });
   const filings = await insiderFilings(doc.cik);

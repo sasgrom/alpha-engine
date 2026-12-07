@@ -20,6 +20,7 @@ import {
   type DeskStatementCell, type DeskStatementKind, type DeskStatementName, type DeskStatementQuarter, type DeskStatementRow, type DeskStatementSum,
   type DeskStatementSumRow, type DeskStatementYear,
 } from "../../contracts/desk-company";
+import { namedEarlierRange, repeatsRange, sameFigure } from "./guidance-earlier";
 
 export interface StandardField { code: string; statement: string; kind: string; meaning: string; unit?: string }
 export interface StandardQuarter { end: string; start?: string; fy?: number | null; fq?: number | null; filed?: string | null; form?: string | null }
@@ -734,6 +735,12 @@ export function buildDeskCompanyGuidance(params: {
   haikuVersion?: string;
   /** The fiscal years' GAAP diluted earnings per share as first filed (fiscalYearEpsFromFacts). */
   fiscalYearEps?: FiscalYearEps[];
+  /**
+   * The company's splits (first session on the new share basis; new shares for an old one). Per-share guidance given
+   * before a split is put on the share basis of the figure it is compared with: the reported figure's, or the period's
+   * latest statement's while it is not reported.
+   */
+  splits?: ReadonlyArray<{ date: string; ratio: number }>;
   /** Periods ending more than this many years before the company's latest quarter are left out. */
   years?: number;
 }): DeskCompanyGuidance {
@@ -772,6 +779,9 @@ export function buildDeskCompanyGuidance(params: {
     const sum = four.reduce((total, item) => total + item.value!, 0);
     return days > 350 && days < 380 && sum > 0 ? sum : null;
   };
+  // every split up to a day after another: new shares for one old share (a whole-number ratio where the stored one is within 2% of it)
+  const splits = [...(params.splits ?? [])].filter((split) => split.ratio > 0 && split.ratio !== 1);
+  const splitRatioBetween = (after: string, upTo: string) => splits.filter((split) => split.date > after && split.date <= upTo).reduce((product, split) => product * (roundSplitRatio(split.ratio) ?? split.ratio), 1);
   const groups = new Map<string, { metric: DeskGuidanceMetric; basis: DeskGuidancePeriod["basis"]; kind: "Q" | "FY"; periodEnd: string; byRelease: Map<string, GuidanceStatementRow[]> }>();
   for (const statement of params.rows) {
     if (!isGuidanceRow(statement) || !statement.periodEnd || !statement.availableFrom || !(statement.unit in GUIDANCE_SCALE)) continue;
@@ -803,6 +813,9 @@ export function buildDeskCompanyGuidance(params: {
   const periods: DeskGuidancePeriod[] = [];
   for (const group of groups.values()) {
     const updates: DeskGuidanceUpdate[] = [];
+    // the words and the unit behind each update, for the earlier figures a release itself names
+    const behind = new Map<DeskGuidanceUpdate, { quotes: string[]; scale: number }>();
+    const perShare = DESK_GUIDANCE_METRICS[group.metric].unit === "usd_per_share";
     let reaffirmed = 0, offScale = 0;
     for (const [release, rows] of [...group.byRelease].sort((a, b) => a[0].localeCompare(b[0]))) {
       const mids = rows.map((row) => row.mid * GUIDANCE_SCALE[row.unit]);
@@ -841,8 +854,13 @@ export function buildDeskCompanyGuidance(params: {
       const readers = [...new Set(ranged.flatMap((row) => row.readers ?? []))].sort();
       const update: DeskGuidanceUpdate = { issued: release.slice(0, 10), low: lows.length ? Math.min(...lows) : null, high: highs.length ? Math.max(...highs) : null, mid, ...(words ? { quote: words.slice(0, 180) } : {}), ...(accession ? { accession } : {}), ...(readers.length ? { readers } : {}) };
       const previous = updates.at(-1);
-      if (previous && previous.mid === update.mid && previous.low === update.low && previous.high === update.high) reaffirmed++;
-      else updates.push(update);
+      // the same per-share figures on either side of a split are not the same guidance
+      const split = perShare && previous ? splitRatioBetween(previous.issued, update.issued) !== 1 : false;
+      if (previous && !split && previous.mid === update.mid && previous.low === update.low && previous.high === update.high) reaffirmed++;
+      else {
+        updates.push(update);
+        behind.set(update, { quotes: spoken.map((row) => (row.quote ?? "").replace(/\s+/g, " ").trim()).filter(Boolean), scale: GUIDANCE_SCALE[(ranged[0] ?? rows[0]).unit] });
+      }
     }
     if (!updates.length) continue;
     const quarter = quarterAt(group.periodEnd);
@@ -904,6 +922,54 @@ export function buildDeskCompanyGuidance(params: {
       if (year) actual = { value: year.value, filed: year.filed, how: "annual_report" };
       else note = "not_in_standard";
     } else note = "not_in_standard";
+    // Per-share figures on one share basis: a statement made before a split is divided by the split's ratio, up to
+    // the day the reported figure was filed (its basis), or the period's latest statement while it is not reported.
+    // CrowdStrike's fiscal 2027 adjusted EPS of $4.88 to $4.96 (June 2026) and $1.25 to $1.26 (August, after the
+    // 4-for-1 split of 2 July) is $1.22 to $1.24 raised, not a 74% cut; Amcor's and DuPont's reverse splits alike.
+    if (perShare && splits.length) {
+      const basisDay = actual?.filed ?? updates.at(-1)!.issued;
+      const restated = (value: number, ratio: number) => Math.round((value / ratio) * 1e4) / 1e4;
+      for (const update of updates) {
+        const ratio = splitRatioBetween(update.issued, basisDay);
+        if (ratio === 1) continue;
+        update.asStated = { low: update.low, high: update.high, mid: update.mid };
+        update.splitRatio = ratio;
+        update.low = update.low === null ? null : restated(update.low, ratio);
+        update.high = update.high === null ? null : restated(update.high, ratio);
+        update.mid = restated(update.mid, ratio);
+      }
+      // a release that gave the earlier figures on the new share basis reaffirmed them
+      for (let index = updates.length - 1; index > 0; index--) {
+        const earlier = updates[index - 1], later = updates[index];
+        if (earlier.mid !== later.mid || earlier.low !== later.low || earlier.high !== later.high) continue;
+        updates.splice(index, 1);
+        reaffirmed++;
+      }
+    }
+    // The earlier figures a release itself names (guidance-earlier.ts): the figures of the update before it, as that
+    // release wrote them or on this release's share basis, or other figures than the desk last read.
+    const percent = DESK_GUIDANCE_METRICS[group.metric].unit === "share";
+    updates.forEach((update, index) => {
+      const words = behind.get(update);
+      if (!words) return;
+      const written = (figures: { low: number | null; high: number | null }, ratio = 1) => ({ low: figures.low === null ? null : figures.low / words.scale / ratio, high: figures.high === null ? null : figures.high / words.scale / ratio });
+      const own = written(update.asStated ?? update);
+      const held = index ? updates[index - 1] : null;
+      const between = held && perShare ? splitRatioBetween(held.issued, update.issued) : 1;
+      const heldWritten = held ? [written(held.asStated ?? held), ...(between !== 1 ? [written(held.asStated ?? held, between)] : [])] : [];
+      const named = words.quotes.map((quote) => namedEarlierRange(quote, own, percent)).find((range) => range !== null) ?? null;
+      const isHeld = (range: { low: number; high: number }) => heldWritten.some((figures) => figures.low !== null && figures.high !== null && sameFigure(figures.low, range.low) && sameFigure(figures.high, range.high));
+      // the figures held stand in the release's words: named as the earlier ones, or written beside its own (a table's
+      // earlier column, or the second of two measures that share one "versus prior guidance of")
+      if (held && ((named && isHeld(named)) || words.quotes.some((quote) => heldWritten.some((figures) => repeatsRange(quote, figures, own, percent))))) {
+        update.earlier = { low: held.low, high: held.high, mid: held.mid, read: true };
+      } else if (named) {
+        const ratio = update.splitRatio ?? 1;
+        const here = (value: number) => (perShare ? Math.round(((value * words.scale) / ratio) * 1e4) / 1e4 : value * words.scale);
+        const low = here(named.low), high = here(named.high);
+        update.earlier = { low, high, mid: perShare ? Math.round(((low + high) / 2) * 1e4) / 1e4 : (low + high) / 2, read: false };
+      }
+    });
     const mid = updates.at(-1)!.mid;
     if (actual && (DESK_GUIDANCE_METRICS[group.metric].unit === "share" ? Math.abs(actual.value - mid) > OTHER_MEANING_POINTS : Math.abs(actual.value / mid - 1) > OTHER_MEANING)) {
       actual = null;
@@ -964,13 +1030,22 @@ export function buildDeskGuidanceMarket(params: {
       const share = DESK_GUIDANCE_METRICS[period.metric].unit === "share";
       period.updates.forEach((now, index) => {
         if (now.issued <= since) return;
-        const before = index ? period.updates[index - 1] : null;
+        const held = index ? period.updates[index - 1] : null;
+        // the earlier figures the release itself names stand before the ones the desk last read
+        const named = now.earlier ?? null;
+        const before = named && !named.read ? named : held;
         const change = !before ? null : share ? now.mid - before.mid : before.mid !== 0 ? (now.mid - before.mid) / Math.abs(before.mid) : null;
+        const figures = (update: { low: number | null; high: number | null; mid: number }) => ({ low: update.low, high: update.high, mid: update.mid });
+        // the split the held figures were restated for, between the two releases
+        const split = before === held && held?.splitRatio ? held.splitRatio / (now.splitRatio ?? 1) : 1;
         changes.push({
           cik: guidance.cik, ticker: guidance.ticker, metric: period.metric, basis: period.basis, kind: period.kind, periodEnd: period.periodEnd, fy: period.fy, fq: period.fq,
           issued: now.issued, what: !before ? "first" : now.mid > before.mid ? "raised" : now.mid < before.mid ? "cut" : "range",
-          before: before ? { low: before.low, high: before.high, mid: before.mid } : null, now: { low: now.low, high: now.high, mid: now.mid },
+          before: before ? figures(before) : null, now: figures(now),
           change: change === null ? null : rounded(change), quote: now.quote ?? null, accession: now.accession ?? null,
+          ...(named ? { named: named.read ? "same" as const : "other" as const } : {}),
+          ...(named && !named.read ? { held: held ? figures(held) : null } : {}),
+          ...(Math.abs(split - 1) > 1e-9 ? { splitRatio: split } : {}),
         });
       });
     }

@@ -320,6 +320,133 @@ describe("desk company guidance", () => {
     // g1.2's rows carry no readers, and the figure none
     expect(build([row({})]).periods[0].updates[0]).not.toHaveProperty("readers");
   });
+
+  describe("per-share guidance across a split", () => {
+    const year = { metric: "eps", unit: "usd_per_share", basis: "non_gaap", periodKind: "FY", periodEnd: "2026-12-31" } as const;
+    const june = { availableFrom: "2026-06-04", acceptedEt: "2026-06-03T16:05:00" }, august = { availableFrom: "2026-08-28", acceptedEt: "2026-08-27T16:05:00" };
+    const withSplits = (rows: GuidanceStatementRow[], splits: Array<{ date: string; ratio: number }>) =>
+      buildDeskCompanyGuidance({ doc, rows, guidanceVersion: "g-test", standard: "v-test", builtAt: "2026-11-22T00:00:00Z", splits });
+
+    it("puts the figures given before a split on the share basis of the latest release, and keeps them as stated", () => {
+      const [period] = withSplits([
+        row({ ...year, ...june, low: 4.88, high: 4.96, mid: 4.92 }),
+        row({ ...year, ...august, low: 1.25, high: 1.26, mid: 1.255 }),
+      ], [{ date: "2026-07-02", ratio: 4 }]).periods;
+      expect(period.updates).toEqual([
+        { issued: "2026-06-04", low: 1.22, high: 1.24, mid: 1.23, asStated: { low: 4.88, high: 4.96, mid: 4.92 }, splitRatio: 4 },
+        { issued: "2026-08-28", low: 1.25, high: 1.26, mid: 1.255 },
+      ]);
+      expect(period.reaffirmed).toBe(0);
+    });
+
+    it("reads a reverse split the same way, from a ratio stored to six places", () => {
+      const [period] = withSplits([
+        row({ ...year, ...june, low: 1.4, high: 1.5, mid: 1.45 }),
+        row({ ...year, ...august, low: 4.35, high: 4.65, mid: 4.5 }),
+      ], [{ date: "2026-06-24", ratio: 0.333333 }]).periods;
+      expect(period.updates.map((update) => [update.low, update.high, update.mid, update.splitRatio ?? null])).toEqual([[4.2, 4.5, 4.35, 1 / 3], [4.35, 4.65, 4.5, null]]);
+    });
+
+    it("counts the same guidance given again on the new share basis as reaffirmed, not as a change", () => {
+      const [period] = withSplits([
+        row({ ...year, ...june, low: 0.8, high: 0.83, mid: 0.815 }),
+        row({ ...year, ...august, low: 4, high: 4.15, mid: 4.075 }),
+      ], [{ date: "2026-07-15", ratio: 0.2 }]).periods;
+      expect(period.updates).toEqual([{ issued: "2026-06-04", low: 4, high: 4.15, mid: 4.075, asStated: { low: 0.8, high: 0.83, mid: 0.815 }, splitRatio: 0.2 }]);
+      expect(period.reaffirmed).toBe(1);
+      // without the split between them, equal figures were a repeat already; with it, unequal figures as stated are the repeat
+      const [same] = withSplits([
+        row({ ...year, ...june, low: 4, high: 4.15, mid: 4.075 }),
+        row({ ...year, ...august, low: 4, high: 4.15, mid: 4.075 }),
+      ], [{ date: "2026-07-15", ratio: 0.2 }]).periods;
+      expect(same.updates.map((update) => update.mid)).toEqual([20.375, 4.075]);
+    });
+
+    it("stops at the share basis of the reported figure: a split after the report changes nothing", () => {
+      const quarterly = { metric: "eps", unit: "usd_per_share", basis: "gaap" } as const;
+      const [period] = withSplits([row({ ...quarterly, low: 1, high: 1.2, mid: 1.1 })], [{ date: "2026-06-01", ratio: 2 }]).periods;
+      expect(period.actual).toEqual({ value: 1.1, filed: "2026-05-01", how: "quarter" });
+      expect(period.updates).toEqual([{ issued: "2026-02-11", low: 1, high: 1.2, mid: 1.1 }]);
+      // a split before the report: the guidance of February stands on the old shares
+      const [before] = withSplits([row({ ...quarterly, low: 2, high: 2.4, mid: 2.2 })], [{ date: "2026-04-01", ratio: 2 }]).periods;
+      expect(before.updates[0]).toMatchObject({ low: 1, high: 1.2, mid: 1.1, asStated: { low: 2, high: 2.4, mid: 2.2 }, splitRatio: 2 });
+      expect(before.actual).toEqual({ value: 1.1, filed: "2026-05-01", how: "quarter" });
+    });
+
+    it("leaves the other measures and a company without splits alone", () => {
+      const revenue = withSplits([row({ periodKind: "FY", periodEnd: "2026-12-31", ...june, low: 500, high: 520, mid: 510 })], [{ date: "2026-07-02", ratio: 4 }]).periods[0];
+      expect(revenue.updates[0]).toEqual({ issued: "2026-06-04", low: 500e6, high: 520e6, mid: 510e6 });
+      expect(build([row({ ...year, ...june, low: 4.88, high: 4.96, mid: 4.92 })]).periods[0].updates[0]).not.toHaveProperty("asStated");
+    });
+  });
+
+  describe("the earlier figures a release names", () => {
+    const year = { metric: "eps", unit: "usd_per_share", basis: "non_gaap", periodKind: "FY", periodEnd: "2026-12-31" } as const;
+    const first = { availableFrom: "2026-02-11", acceptedEt: "2026-02-10T16:05:00" }, second = { availableFrom: "2026-05-02", acceptedEt: "2026-05-01T16:05:00" };
+
+    it("marks a change the release's own words confirm: the earlier figures are the ones the desk held", () => {
+      const [period] = build([
+        row({ ...year, ...first, low: 1.21, high: 1.25, mid: 1.23 }),
+        row({ ...year, ...second, low: 1.26, high: 1.3, mid: 1.28, quote: "Adjusted Earnings Per Share – between $1.26 and $1.30 up from between $1.21 and $1.25." }),
+      ]).periods;
+      expect(period.updates[0]).not.toHaveProperty("earlier");
+      expect(period.updates[1].earlier).toEqual({ low: 1.21, high: 1.25, mid: 1.23, read: true });
+    });
+
+    it("keeps the release's own earlier figures where they are not the ones the desk held", () => {
+      const [period] = build([
+        row({ ...year, ...first, low: 2.1, high: 2.3, mid: 2.2 }),
+        row({ ...year, ...second, low: 0.6, high: 0.65, mid: 0.625, quote: "Diluted Earnings per share – between $0.60 and $0.65, down from between $0.82 and $0.88." }),
+      ]).periods;
+      expect(period.updates[1].earlier).toEqual({ low: 0.82, high: 0.88, mid: 0.85, read: false });
+      // the first figures for a period can name earlier ones too (a release the desk did not read)
+      const [alone] = build([row({ ...year, ...second, low: 0.6, high: 0.65, mid: 0.625, quote: "Diluted Earnings per share – between $0.60 and $0.65, down from between $0.82 and $0.88." })]).periods;
+      expect(alone.updates[0].earlier).toEqual({ low: 0.82, high: 0.88, mid: 0.85, read: false });
+    });
+
+    it("reads amounts in the statement's unit and a table row holding both ranges", () => {
+      const revenue = { periodKind: "FY", periodEnd: "2026-12-31" } as const;
+      const [amount] = build([
+        row({ ...revenue, ...first, low: 410, high: 420, mid: 415 }),
+        row({ ...revenue, ...second, low: 440, high: 450, mid: 445, quote: "For 2026, the company now expects revenue of $440-$450 million, up from $410-$420 million," }),
+      ]).periods;
+      expect(amount.updates[1].earlier).toEqual({ low: 410e6, high: 420e6, mid: 415e6, read: true });
+      const [table] = build([
+        row({ ...year, ...first, low: 3.05, high: 3.35, mid: 3.2 }),
+        row({ ...year, ...second, low: 5.35, high: 5.85, mid: 5.6, quote: "Adjusted EPS estimate | $3.05 – $3.35 | $5.35 – $5.85" }),
+      ]).periods;
+      expect(table.updates[1].earlier).toEqual({ low: 3.05, high: 3.35, mid: 3.2, read: true });
+    });
+
+    it("takes the figures held where the words hold them, whatever range a shared cue stands before", () => {
+      const quote = "The company now expects full-year 2026 EPS of $4.54 to $4.57 on a GAAP basis and adjusted EPS of $5.36 to $5.39, versus prior guidance of $4.29 to $4.39 on a GAAP basis and adjusted EPS of $5.00 to $5.10.";
+      const periods = build([
+        row({ ...year, ...first, low: 5, high: 5.1, mid: 5.05 }),
+        row({ ...year, ...second, low: 5.36, high: 5.39, mid: 5.375, quote }),
+        row({ ...year, basis: "gaap", ...first, low: 4.29, high: 4.39, mid: 4.34 }),
+        row({ ...year, basis: "gaap", ...second, low: 4.54, high: 4.57, mid: 4.555, quote }),
+      ]).periods;
+      expect(periods.map((period) => [period.basis, period.updates[1].earlier])).toEqual([
+        ["gaap", { low: 4.29, high: 4.39, mid: 4.34, read: true }],
+        ["non_gaap", { low: 5, high: 5.1, mid: 5.05, read: true }],
+      ]);
+      // without the earlier release the words do not say which range is whose: nothing is named
+      const [alone] = build([row({ ...year, ...second, low: 5.36, high: 5.39, mid: 5.375, quote })]).periods;
+      expect(alone.updates[0]).not.toHaveProperty("earlier");
+    });
+
+    it("finds the held figures across a split, as the earlier release wrote them or on the new share basis", () => {
+      const splits = [{ date: "2026-03-16", ratio: 2 }];
+      const quote = (earlier: string) => `Adjusted EPS of $1.30 to $1.40, up from ${earlier}.`;
+      for (const earlier of ["$2.40 to $2.60", "$1.20 to $1.30"]) {
+        const [period] = buildDeskCompanyGuidance({
+          doc, guidanceVersion: "g-test", standard: "v-test", builtAt: "2026-11-22T00:00:00Z", splits,
+          rows: [row({ ...year, ...first, low: 2.4, high: 2.6, mid: 2.5 }), row({ ...year, ...second, low: 1.3, high: 1.4, mid: 1.35, quote: quote(earlier) })],
+        }).periods;
+        expect(period.updates[1].earlier).toEqual({ low: 1.2, high: 1.3, mid: 1.25, read: true });
+      }
+    });
+  });
 });
 
 describe("desk company splits and dividends", () => {

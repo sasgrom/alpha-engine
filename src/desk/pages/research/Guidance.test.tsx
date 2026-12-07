@@ -36,7 +36,7 @@ describe("the desk Guidance page, for the owner", () => {
     // one raise and one cut; the change of 26,544% is marked and stays out of the counts
     expect(text()).toContain("Raised, last 90 days1");
     expect(text()).toContain("Cut, last 90 days1");
-    expect(text()).toContain("1 larger than 25% (5 points of a margin, a rate or growth) are marked and not counted");
+    expect(text()).toContain("1 larger than 25% (5 points of a margin, a rate or growth) whose earlier figures the release does not name are marked and not counted");
     expect(text()).toContain("Revenue reported above the midpoint85%");
     expect(text()).toContain("903 of 1,064 periods of three years · median +1.5% against the midpoint");
     expect(changes()).toEqual([

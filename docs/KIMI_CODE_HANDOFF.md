@@ -4115,3 +4115,62 @@ done.
     filings start in 2020).
   - The scheduled `fund-books` run tonight uses the 12 GB heap: the scheduler was started 01:10, after the registry
     change.
+
+## 447. Claude: the failed weekly Russell panel, and guidance compared across splits and by the release's own words (2026-12-06)
+
+- **Russell 1000 panel** (owner: "fix 1").
+  - The weekly job of 2026-12-06 failed and left the pointer on the old panel: SITE Centers (SITC) left the NYSE
+    (8-K item 3.01 of 2026-10-15, Form 25, OTC from 2026-12-04), the security-type evidence dropped it, and the
+    count gate `specialDistributions` failed.
+  - Data: a dated review `history-review-<stamp>.json` with `preserve-listed-through` for SITC (hashed SEC and
+    Schwab evidence) in `D:/research/alpha-engine/index-membership/russell1000/security-types/review/`, a fresh
+    Yahoo actions file for the one company, then the build alone. Pointer: `20261207T015204Z`, required gates
+    pass (`splits` and `schwabInvalidBars` fail as documented).
+  - Code: `r1000PanelGateFailures` and `r1000PanelLostPrices` (`worker/lib/r1000-current-panel.ts`); a failed
+    build now names the failed gates and the companies priced in the accepted panel and not in the build
+    (`scripts/build-r1000-current-panel.mts`). Two tests.
+  - The weekly universe job rewrote `worker/research-universe-r1000-current.json` (SITC out: 702 companies, 715
+    tickers), committed separately. `worker/lib/schwab-price-series.test.ts` no longer pins the count.
+- **Guidance standard g3.20261207** (`D:/research/alpha-engine/guidance/g3/20261207T020044Z`, lab `51908d4`).
+  - Cents rule (`guidance_units.py`): a per-share statement whose every figure stands before the word "cents"
+    without a dollar sign, read with the cents kept, is divided by 100 and flagged `cents`: 245 statements of 50
+    companies (MCHP 33, AMCR 28, OKE 21, LUV 16). Read by hand: all right.
+  - 87,469 releases, 528,809 statements, 438,231 in the guidance view. Built with
+    `std-guidance-g3-refresh.mts --no-read --no-desk` (417 s); desk candidates and both desk builds by hand.
+- **Desk comparison** (`buildDeskCompanyGuidance`, `buildDeskGuidanceMarket`, new `worker/lib/guidance-earlier.ts`).
+  - Per-share updates from before a split are divided by its ratio, up to the day the reported figure was filed, or
+    to the period's latest update. Fields `asStated`, `splitRatio`. Equal neighbours after that merge as reaffirmed.
+  - The earlier figures a release names are read from the statement's quote: `namedEarlierRange` ("down from",
+    "previously", "from a range of A to a range of B", "versus prior guidance of") and `repeatsRange` (a table's
+    earlier column). `update.earlier` carries `{low, high, mid, read}`; the market rows carry `named: "same" |
+    "other"`, `held`, `splitRatio`.
+  - Not read as named: one earlier figure, losses written as positive figures, two measures sharing one cue
+    (nVent, first read wrongly as the GAAP range for the adjusted figure), a range more than ten times away
+    (Shift4's revenue row beside "(Prior $5.15 to $5.35)"). The figures the desk held are looked for in the words
+    first.
+- **Measured** (before-files in `D:/research/alpha-engine/verify/guidance-earlier-20261206/before/`).
+  - S&P: 5,389 changes; 412 named (408 same, 4 other: LII, ABBV, GEV twice); 3 changes restated for a split (CRWD
+    2026-08 +2.0% instead of -74%, DD +1.7% instead of +205%, AMCR). Above 25%: 109, of them 24 named (read by
+    hand, right) and 85 marked "check" (112 before; EPS 41 to 30).
+  - Russell: 6,470 changes; 547 named (533 same, 14 other, every one read by hand); above 25%: 214, of them 52
+    named and 162 marked (213 before; EPS 74 to 51).
+  - Company files: 65 updates restated in 47 periods of 24 S&P companies, 12 in 6 periods of 5 Russell companies
+    (HPP 1-for-7, SVC 1-for-5, PEGA 2-for-1). EPS periods with a comparison in the three-year habit 2,112 to 2,124.
+    "Another measure" EPS periods: S&P 313 GAAP and 100 adjusted (323, 109), Russell 415 and 266 (416, 267).
+- **Pages:** Research > Guidance marks "check" only where the release does not name the earlier figures; the
+  Before cell carries n (named), o (the release's own other figures) or s (restated for a split) with the reason
+  on hover. The company page's Guidance tab shows the figure as stated and the release's own earlier figures.
+  The report-day card follows the same rule.
+- **Docs:** `docs/engine/STANDARD_GUIDANCE.md` sections 2 and 5, both manuals, LLM_CONTEXT, Guidance and Company
+  page notes.
+- **Tests:** `guidance-earlier.test.ts` (30 cases, the releases' own sentences), `desk-company-guidance.test.ts`
+  (splits, named figures), the market test, `GuidanceNamed.test.tsx`, `CompanyGuidance.test.tsx`.
+  Gates: `npm run check` clean, 374 files / 2,284 tests passed, build complete, `git diff --check` clean.
+- **Left:**
+  - 85 S&P and 162 Russell changes above 25% that the release does not name: most are real (HUM, HON, ROP, SRE),
+    the rest misread columns or segments. The reason is in the release outside the statement.
+  - The app's own F-score (`api/services/factors.ts`) can never pass three of its nine checks (previous-year
+    accruals, gross margin and turnover are null). Not touched: `api/` services are being measured in the lab first
+    (item 4).
+  - Tonight's `fund-books-fetch` and `fund-books` are the first runs with the 12 GB heap; check their rows in
+    `worker/.runs/operations-runs/2026-12.jsonl`.

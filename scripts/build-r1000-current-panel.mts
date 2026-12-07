@@ -2,7 +2,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { writeJsonAtomic } from "../worker/lib/json-file";
-import { r1000PanelGatesPass, r1000PriorEntitiesSnapshot, r1000TsxInvocation } from "../worker/lib/r1000-current-panel";
+import { r1000PanelGateFailures, r1000PanelLostPrices, r1000PriorEntitiesSnapshot, r1000TsxInvocation } from "../worker/lib/r1000-current-panel";
 
 const labRoot = path.resolve("../alpha-engine-lab");
 const arg = (name: string) => { const index = process.argv.indexOf(name); return index > -1 ? process.argv[index + 1] : null; };
@@ -85,7 +85,13 @@ const summary = JSON.parse(result.stdout.trim());
 const panel = summary.output as string;
 const manifest = JSON.parse(readFileSync(path.join(panel, "manifest.json"), "utf8"));
 const gates = JSON.parse(readFileSync(path.join(panel, "gates.json"), "utf8"));
-if (!r1000PanelGatesPass(gates, true)) throw new Error(`K35 panel gates failed; pointer not moved: ${panel}`);
+const failedGates = r1000PanelGateFailures(gates, true);
+if (failedGates.length) {
+  const entityRows = (file: string) => { const body = JSON.parse(readFileSync(file, "utf8")); return Array.isArray(body) ? body : body.entities ?? []; };
+  const lost = priorEntities ? r1000PanelLostPrices(entityRows(priorEntities), entityRows(path.join(panel, "entities.json"))) : [];
+  const lostText = lost.length ? `; priced in the accepted panel and not in this build: ${lost.map(row => `${row.ticker ?? row.cik} (last ${row.last})`).join(", ")}` : "";
+  throw new Error(`K35 panel gates failed (${failedGates.join(", ")}); pointer not moved: ${panel}${lostText}`);
+}
 const pointer = path.join(panel, "..", "current.json");
 writeJsonAtomic(pointer, { schemaVersion: 1, updatedAt: new Date().toISOString(), panel, counts: manifest.counts,
   gates: { overlap: gates.overlap.pass, membership: gates.membership.pass, stooqContradictions: gates.stooqContradictions.pass,

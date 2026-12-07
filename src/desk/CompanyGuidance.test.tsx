@@ -71,6 +71,23 @@ describe("desk company guidance, splits and dividends", () => {
     expect(read[3].textContent).toBe("+8.0% · above the range");
   });
 
+  it("shows per-share guidance from before a split on the later shares, as stated beside it, and the earlier figures a release names", async () => {
+    desk = await mountDesk("admin", "/desk/company/AAPL", "Guidance and what was reported");
+    await waitUntil(() => desk!.host.textContent?.includes("guidance standard g1.2.20261122") ?? false);
+    click(desk, "Earnings per share");
+    await waitUntil(() => desk!.host.textContent?.includes("adjusted") ?? false);
+    const table = tableWith(desk, "First given");
+    const cells = [...rowOf(table, "FY 2025").querySelectorAll("td")];
+    expect(cells[0].textContent).toBe("$1.25 to $1.26 · changed once");
+    expect(cells[0].getAttribute("title")).toBe("Oct 31, 2024: $1.22 to $1.24 ($4.88 to $4.96 as stated, before the 4-for-1 split) · Jan 30, 2025: $1.25 to $1.26");
+    act(() => (cells[0].querySelector("button") as HTMLButtonElement).click());
+    const history = [...table.querySelectorAll(".desk-guidance-history li")].map(item => item.children[1].textContent);
+    expect(history).toEqual([
+      "$1.25 to $1.26 · from $1.20 to $1.22 by the release's own words",
+      "$1.22 to $1.24 · $4.88 to $4.96 as stated, before the 4-for-1 split",
+    ]);
+  });
+
   it("shows the other measures one at a time, a GAAP margin against the filed figure in points", async () => {
     desk = await mountDesk("admin", "/desk/company/AAPL", "Guidance and what was reported");
     await waitUntil(() => desk!.host.textContent?.includes("guidance standard g1.2.20261122") ?? false);

@@ -11,7 +11,10 @@ import { daysBetween, fmtDate } from "./format";
 import { releaseReaderPath } from "./pages/company/Filings";
 import { guidanceChangeText, guidanceMeasure, guidancePeriodLabel, guidedText } from "./pages/company/Guidance";
 
-/** A revision of more than a quarter of the figure is more often a misread figure or another measure (the Guidance page's rule). */
+/**
+ * A revision of more than a quarter of the figure whose earlier figures the release does not name itself is more often
+ * a misread figure or another measure (the Guidance page's rule).
+ */
 export const LARGE_REVISION = 0.25;
 const BASIS_ORDER: Record<DeskGuidanceChange["basis"], number> = { non_gaap: 0, gaap: 1, unclear: 2 };
 
@@ -43,13 +46,13 @@ export function GuidanceCell({ rows, ticker, readTo, reported, compact = false }
     <span title={rows.map(changeLine).join("\n")} style={compact ? { display: "inline-flex", gap: 10, whiteSpace: "nowrap" } : undefined} data-guidance={compact ? ticker : undefined}>
       {lines.map((row) => {
         const label = compact ? `Guided ${row.metric === "revenue" ? "rev." : "EPS"}` : `${row.metric === "revenue" ? "Rev." : "EPS"} ${guidancePeriodLabel(row)}`;
-        const large = row.change !== null && Math.abs(row.change) > LARGE_REVISION;
+        const large = row.change !== null && Math.abs(row.change) > LARGE_REVISION && !row.named;
         return (
           <span key={`${row.metric}|${row.kind}|${row.periodEnd}|${row.basis}`} style={compact ? undefined : { display: "block", whiteSpace: "nowrap" }}>
             {!compact && row.accession ? <Link className="desk-link" to={releaseReaderPath(ticker, row.accession)}>{label}</Link> : <span className="desk-ink-2">{label}</span>}{" "}
             {row.what === "first" ? <span className="desk-muted">first figures</span>
               : row.what === "range" ? <span className="desk-muted">range moved</span>
-              : large ? <span className="desk-muted" title="A change this large is more often a misread figure or another measure">revised?</span>
+              : large ? <span className="desk-muted" title="A change this large, with the earlier figures not named in the release, is more often a misread figure or another measure">revised?</span>
               : <Delta value={row.change} digits={1} />}
           </span>
         );

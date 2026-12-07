@@ -174,6 +174,22 @@ export interface DeskGuidanceUpdate {
   accession?: string;
   /** Guidance g3: the readers of the release that found the figure (Claude Haiku "haiku", the local GPU reader "local"). */
   readers?: string[];
+  /**
+   * Per-share figures given before a split: the figures as the release stated them, and the split's ratio (new shares
+   * for an old one, the product of every split up to the period's later figures: 4 for a 4-for-1 split, 0.2 for a
+   * 1-for-5 reverse split). `low`, `high` and `mid` are then those figures divided by the ratio: on the share basis of
+   * the reported figure, or of the period's latest statement while it is not reported. Since 2026-12-06.
+   */
+  asStated?: { low: number | null; high: number | null; mid: number };
+  splitRatio?: number;
+  /**
+   * The earlier figures this release itself names for the same guidance ("up from between $1.21 and $1.25",
+   * "previously $6.75 to $7.15", or a table row that repeats the earlier range), on the same basis as `low`/`high`.
+   * `read` is true when they are the figures of the update before this one (the change is then the company's own
+   * statement), false when the release names other figures than the desk last read: a changed definition, or a
+   * release in between that was not read. Since 2026-12-06.
+   */
+  earlier?: { low: number | null; high: number | null; mid: number; read: boolean };
 }
 
 /** not_compared: a measure other than revenue and earnings per share, shown as guided. */
@@ -252,6 +268,15 @@ export interface DeskGuidanceChange {
   quote: string | null;
   /** The SEC accession of the filing that carried the release, where the guidance file has it. */
   accession?: string | null;
+  /**
+   * The release itself names the earlier figures: "same" when they are the ones the desk held (the change is the
+   * company's own statement), "other" when they are not; `before` is then the release's own and `held` what the desk
+   * last read for the period (null when it had read none). Since 2026-12-06.
+   */
+  named?: "same" | "other";
+  held?: { low: number | null; high: number | null; mid: number } | null;
+  /** The earlier per-share figures were stated before a split and are shown divided by this ratio (DeskGuidanceUpdate.splitRatio). */
+  splitRatio?: number;
 }
 
 /** How a company's reported figures fell against its own last guidance, over the periods of its guidance file. */

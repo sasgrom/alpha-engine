@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { r1000PanelGatesPass, r1000PriorEntitiesSnapshot, r1000TsxInvocation } from "./r1000-current-panel";
+import { r1000PanelGateFailures, r1000PanelGatesPass, r1000PanelLostPrices, r1000PriorEntitiesSnapshot, r1000TsxInvocation } from "./r1000-current-panel";
 
 const gates = (overrides: Record<string, any> = {}) => ({
   overlap: { pass: true }, membership: { pass: true }, stooqContradictions: { pass: true }, identity: { pass: true },
@@ -10,6 +10,20 @@ const gates = (overrides: Record<string, any> = {}) => ({
 });
 
 describe("K35 current panel gates", () => {
+  it("names the gates that stop the pointer", () => {
+    expect(r1000PanelGateFailures(gates())).toEqual([]);
+    expect(r1000PanelGateFailures(gates({ specialDistributions: { pass: false }, chain: { pass: false } }))).toEqual(["chain", "specialDistributions"]);
+    expect(r1000PanelGateFailures(gates({ standardPriceDividends: { pass: true, openCloseRatio: { pass: false } } }))).toEqual(["standardPriceDividends.openCloseRatio"]);
+    expect(r1000PanelGateFailures(gates(), true)).toEqual(["securityTypes"]);
+  });
+
+  it("lists the companies that lost their prices against the accepted panel", () => {
+    const prior = [{ cik: 894315, ticker: "SITC", priceSource: "schwab-yahoo", last: "2026-11-27" }, { cik: 2, ticker: "AA", priceSource: "fable1", last: "2026-11-27" }, { cik: 3, ticker: "CIK3", priceSource: null, last: null }];
+    const current = [{ cik: 894315, ticker: "CIK894315", priceSource: null, last: null }, { cik: 2, ticker: "AA", priceSource: "fable1", last: "2026-12-04" }, { cik: 3, ticker: "CIK3", priceSource: null, last: null }];
+    expect(r1000PanelLostPrices(prior, current)).toEqual([{ cik: 894315, ticker: "SITC", priceSource: "schwab-yahoo", last: "2026-11-27" }]);
+    expect(r1000PanelLostPrices(prior, [])).toHaveLength(2);
+  });
+
   it("accepts the documented split and invalid-ticker qualifications", () => {
     expect(r1000PanelGatesPass(gates())).toBe(true);
   });
