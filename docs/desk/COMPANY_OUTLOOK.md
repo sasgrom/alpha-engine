@@ -1729,3 +1729,68 @@ before the build it governs).
 **Not built by j1.** A later joiner that has split or pays a dividend: most do. It goes to the run's to-do with the
 reader's sentence, and needs its closes as traded checked first (another step, not done; the Outlook page's note
 says so).
+
+## 27. P's release read, period labels written compactly, and a measure named by its initials (2026-12-07)
+
+**P's file is current.**
+- The release of 2026-11-18 (`0001474432-26-000110`) was read on 2026-12-07, with the two others the addendum's fix
+  had placed (Driven Brands `0001628280-26-069090`, Core & Main `0001856525-26-000096`), by the nightly jobs' own
+  commands queued by hand: `std-guidance-g3-submit` at 21:49Z, `std-guidance-g3-refresh` from 21:58Z to 22:16Z
+  (0.0037 USD). Every one of the 48,517 earnings filings of the pinned Russell calendar is now in a reading run.
+- P's file holds 45 reports (44 before). The quarter to 2026-11-01: published 2026-11-18T16:06:52; revenue
+  1,459,791,000 (the release prints "Total revenue 1,459,791", in thousands), 51.4% above the year before (the
+  release: "Total revenue growth of 51% year-over-year"); adjusted earnings per share 0.86; reaction on 2026-11-19
+  +6.7%. Its 10-Q is not filed yet: the row says so and its revenue is the release's.
+- The note "that quarter's report is awaited" is gone. The forecast is for the report of about 2027-02-24: 33% that
+  the share closes higher after it. The 53% of section 26 was a number for a quarter already reported.
+
+**Period labels written compactly** (guidance standard; `docs/engine/STANDARD_GUIDANCE.md` section 2, lab
+`docs/guidance-period-labels-2026-12-07.md`, written before its code).
+- Found on P: the release guides "Q4FY27 | Revenue | $1.50B to $1.52B", and the open quarter showed no guided
+  revenue. The standard held the statement with no period: its parser finds a quarter and a fiscal year by word
+  boundaries, and "Q4FY27" has none between them.
+- The rule puts such labels in the parser's spelling before they are read ("Q4FY27", "FY’26" with a typographic
+  apostrophe, "FQ3'23", "1Q06E", "fiscal '18", "2H07") and reads a text with several two-digit fiscal years as
+  several periods. In g3 (build `20261207T224324Z`) 1,026 statements gained a period.
+- The Outlook, measured: the eleven companies of its universe with a revenue or revenue-growth statement whose
+  period moved were built twice with everything else equal, the guidance pinned to the build before and after.
+  - Nine (Broadridge, Hewlett Packard Enterprise, L3Harris, PTC, PayPal, Synopsys, Constellation Brands, Veeva,
+    Western Digital): no leaf of the file differs.
+  - P: seven report rows gain a guided revenue (the quarters to 2024-05-05, 2024-11-03, 2025-02-02, 2025-08-03,
+    2025-11-02, 2026-02-01 and 2026-05-03; revenue landed 1.0% to 5.3% above each), and the open quarter shows its
+    guide: 1.51 billion. The quarter's end is the standard's 2027-02-01 where the file counted 2027-01-31. The
+    forecast of the price is the same number.
+  - Coinbase: one report row gained a guided revenue that is not the company's revenue (next point).
+
+**A measure named by its initials** (lab `docs/outlook-guidance-g3-2026-12-07.md`, section 10, written before its
+code; `growth_guide.name_words`).
+- Coinbase guides "S&S Revenue | $550-$630 million": subscription and services revenue. The name check of section 23
+  reads a name word by word and holds the single letters "s" and "t" as plain words, so "S&S Revenue" passed as the
+  company's whole revenue. The open quarter showed a guided revenue of 590 million beside a consensus of 1,283
+  million, and two report rows carried such a figure (605 and 540 million against 1,220 and 1,216 reported).
+- The rule: one to three letters, an ampersand and one to three letters are one word of a name, plain only when the
+  company's own name holds it ("AT&T"). Longer words around an ampersand are read one by one, as before.
+- Of 63,189 forward statements of g3 filed as revenue or revenue growth, three change: Coinbase's three.
+- Coinbase built with the name check as before and as now, everything else equal: 14 leaves differ. The two report
+  rows lose the figure, the open quarter has no guided revenue and shows "S&S Revenue", 590 million, under its own
+  name (`period.guidedOther`, section 23), and the guidance view lists it after the company's own metrics. AT&T
+  (58,447 leaves) and AMD (77,284 leaves) built the same way: none differs but the build time.
+
+**The refresh's regression after a rule of the build changes** (`docs/engine/STANDARD_GUIDANCE.md` section 6).
+- The first g3 build with the label rule was refused: 459 statements of the published build were missing. All are
+  rows of the local reader that stood beside Claude Haiku's row of the same statement only because the two readers
+  wrote the period differently ("FY’09" and "FY'09"); with one spelling the build's own union rule keeps one row
+  and names both readers on it.
+- The regression now counts such a row as merged when the same release holds the other reader's row with the same
+  figures and measure, naming the gone row's reader. Counts may fall by the merged number only; every other missing
+  statement refuses the build as before. Published with 459 merged and none lost.
+- The local-reader standard g1.2 was tried with its own inputs before its nightly job: 4 statements gone, all 4
+  merged; without the rule that job would have refused its build from tonight on.
+
+**Live** (2026-12-07).
+- g3 build `20261207T224324Z` published at 22:47Z by the scheduler's job (queued by hand; gates and regression
+  pass); figures f1 `20261207T224810Z`, 87,592 quarters; the desk's company files rebuilt (PTC's guidance record
+  149 periods, 134 before; P's 102, 75 before).
+- P and Coinbase rebuilt by the nightly builder's own command (22:55Z and 23:05Z, each 1 of 1) and copied for the
+  desk: 500 files served, AES skipped as before.
+- Tests: lab outlook 256 passed (one new), the parser's 6, the refresh library's 12 (three new).

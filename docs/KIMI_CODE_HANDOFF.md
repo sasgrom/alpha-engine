@@ -5141,3 +5141,106 @@ done.
     report's `macro-scenario-lineage` is ok;
   - the list of 459 is unchanged (tonight's evening chains and the session captures' verdict; the universe build
     at 02:30Z; P's release of 2026-11-18 tomorrow).
+## 461. Claude: P's release read; compact period labels in guidance g3; merged rows; a measure's initials (2026-12-07)
+
+- **P's release of 2026-11-18 read tonight** (the item 459 left for the nightly job), by the jobs' own commands queued
+  by hand: `std-guidance-g3-submit` at 21:49Z took the three filings the addendum's fix had placed (P
+  `0001474432-26-000110`, Driven Brands `0001628280-26-069090`, Core & Main `0001856525-26-000096`);
+  `std-guidance-g3-refresh` 21:58Z to 22:16Z collected them (0.0037 USD): g3 build `20261207T215938Z`. Every one of
+  the 48,517 earnings filings of the pinned Russell calendar is in a reading run.
+  - P's file: 45 reports (44 before). The quarter to 2026-11-01: published 2026-11-18T16:06:52, revenue
+    1,459,791,000 (the release prints "Total revenue 1,459,791", in thousands), 51.4% above the year before,
+    adjusted EPS 0.86, reaction on 2026-11-19 +6.7%; its 10-Q is not filed yet and the row says so. The note "that
+    quarter's report is awaited" is gone. Forecast for the report of about 2027-02-24: 33% that the share closes
+    higher (the 53% of 459 was a number for a quarter already reported).
+- **Found then: no guided revenue for P's open quarter.** The release guides "Q4FY27 | Revenue | $1.50B to $1.52B";
+  g3 held the statement with period kind `unknown`. Its parser finds a quarter and a fiscal year by word boundaries
+  and "Q4FY27" has none between them. In the same build 14,094 of 532,704 statements had no period; most name none,
+  but about a thousand are compact labels (PTC's yearly guidance "FY’26" with a typographic apostrophe: 793).
+- **Rule** (lab `docs/guidance-period-labels-2026-12-07.md`, written and committed before its code: `31f14ea`, code
+  `bf7c2df`; `fiscal_calendar.spelled`; main `docs/engine/STANDARD_GUIDANCE.md` section 2). Before a period text is
+  read it is put in the parser's own spelling: typographic apostrophe, quarter glued to its fiscal year, "FQ3",
+  estimate mark ("1Q06E"), "fiscal '18", a half with a two-digit year ("2H07"). A text with several different
+  two-digit fiscal years and no four-digit one is several periods ("FY26 to FY28" stood as fiscal 2026).
+  - Every statement text parsed before and after: 1,681 change, each with one of the forms. 896 unknown to fiscal
+    year, 484 quarters whose year was inferred now read it from the text (the same year), 100 fiscal year to
+    several periods, 94 unknown to quarter, 27 unknown to half, 80 others (the table is in the lab document).
+  - By hand: P's "Q4FY27" is the fourth quarter of fiscal 2027, period end 2027-02-01, forward. PTC's release of
+    2026-05-06, column "FY’26 Guidance", row "Revenue | $2,540 to $2,805 | $2,580 to $2,820": the statement is
+    fiscal 2026, 2,580 to 2,820 million, period end 2026-09-30. Petco's "FQ1 2024 | Net Revenue | ~ $1.5 billion"
+    stood as the year's revenue and is the first quarter's.
+- **The refresh's regression refused the first build, rightly, and has one more rule** (lab `e4b87e4`,
+  `std-guidance-refresh-lib.mts`: `mergedStatements`, `standsInAnotherRow`; `STANDARD_GUIDANCE.md` section 6).
+  - 459 statements of the published build were missing. All are rows of the local reader that stood beside Claude
+    Haiku's row of the same statement only because the two readers wrote the period differently; with one spelling
+    the build's union rule keeps one row and names both readers on it. Checked row by row: 459 of 459.
+  - A missing published statement is merged, not lost, when the same release holds a row of the other reader with
+    the same figures and the same measure (or one of them "other", or revenue beside revenue growth, or one quote
+    inside the other) that names the gone row's reader. Statements and guidance view may fall by the merged number
+    only, releases never. Every other missing statement refuses the build as before. Three new tests; the
+    library's 12 pass.
+  - g1.2 (the local reader's standard, nightly about 10:25Z) tried without the GPU, with the published build's own
+    inputs into `guidance/std-trial-period-labels/20261207T224004Z`: 4 statements gone, all 4 merged (Regency
+    Centers "3Q08E", Humana "FY06E"); 65 statements' periods moved in 14 companies. As the regression stood, that
+    job would have refused its build from tonight on.
+- **Published:** `std-guidance-g3-refresh` queued in the scheduler, 22:42:47Z to 22:53:44Z, exit 0. g3 build
+  `20261207T224324Z` (pointer 22:47:19Z): gates pass, regression pass with 459 merged and none lost.
+  - Against the build before (`20261207T215938Z`): statements 532,704 to 532,252; guidance view 441,952 to
+    442,936; period kind unknown 14,094 to 13,073; confirmed by both readers 108,183 to 108,547; local reader only
+    69,895 to 69,443.
+  - Figures f1 `figures-merged/20261207T224810Z`: 87,592 quarters (one more: P's).
+  - Desk guidance records: 10 S&P files moved (PTC 134 to 149 periods, 171 to 259 updates; fiscal 2022 revenue
+    guided 1,850 to 1,975 million beside the filed 1,933 million), 6 Russell files (P 75 to 102 periods, Petco 43
+    to 50).
+- **The Outlook, measured.** Eleven companies of its universe have a revenue or revenue-growth statement whose period
+  moved. Each built twice with everything else equal, the guidance pinned to the build before and after (scratch
+  driver; the pinned earlier build gives the live files' guided figures row for row).
+  - Nine: no leaf differs (BR, HPE, LHX, PTC, PYPL, SNPS, STZ, VEEV, WDC).
+  - P: seven report rows gain a guided revenue (revenue landed 1.0% to 5.3% above each); the open quarter shows
+    1.51 billion; its end is the standard's 2027-02-01 (2027-01-31 counted before). The price forecast is the same.
+  - Coinbase: one report row gained 540 million against 1,216 million reported: not the company's revenue.
+- **A measure named by its initials** (lab `docs/outlook-guidance-g3-2026-12-07.md` section 10, set-up `4682b59`
+  before the code `e30dc2c`; `growth_guide.name_words`). Coinbase guides "S&S Revenue" (subscription and services).
+  The Outlook's name check held the single letters "s" and "t" as plain words, so it passed as whole revenue: the
+  open quarter showed a guided revenue of 590 million beside a consensus of 1,283 million.
+  - Rule: one to three letters, an ampersand, one to three letters are one word, plain only when the company's own
+    name holds it ("AT&T").
+  - Of 63,189 forward revenue and revenue-growth statements of g3, three change, all Coinbase's. Coinbase built
+    both ways: 14 leaves (two report rows and the open quarter lose the figure; "S&S Revenue 590 million" stands
+    under its own name). AT&T and AMD built both ways: no leaf differs.
+- **Live:** P (22:55Z) and Coinbase (23:05Z) rebuilt by `build_universe.py --workers 1 --only <T>`, 1 of 1 each, and
+  copied for the desk (`scripts/build-desk-outlook.mts`: 500 served, AES skipped as before). Pages loaded as the
+  desk account with no page or API error: `/desk/company/P/outlook` (shows the guide of 1.51 billion),
+  `/desk/company/COIN/outlook` (shows "S&S Revenue"), `/desk/company/PTC`, `/desk/research/release-reading`. Read
+  from the page text, not seen: no screenshot could be drawn (next point).
+- **FOR THE OWNER: the graphics card stopped answering at 22:48Z, and the local model with it.**
+  - Windows system log, 22:48:22Z and 22:48:26Z: nvlddmkm event 14, then "Display driver nvlddmkm stopped
+    responding and has successfully recovered" (4101).
+  - Since then: `nvidia-smi` gives no answer within 30 seconds (three tries); no headless browser draws even a blank
+    page (Edge and Chromium, with and without the GPU); Ollama's log from 22:52:33Z: "llama-server GPU discovery
+    watchdog timed out", every model load fails.
+  - `news-extract` read 222 stories at 22:34Z, and 1 with 1 failure at 22:53Z and at 23:04Z; it still ends with
+    exit 0, so the scheduler shows it as done. Unread news accumulates (85 left at 23:07Z); briefs get nothing new.
+  - The last good model call was 22:37:29Z; at 22:48Z no job of ours was using the card (the guidance refresh's
+    figures step and my Outlook trial builds were running, all on the processor). Memory is not short (50 of 64
+    GiB free at 23:20Z). The cause is not found.
+  - Not touched: the display driver, Ollama, the scheduler's configuration. A restart of the display driver or of
+    Windows is the owner's. After it: one `news-extract` run should read stories again; g1.2's nightly job needs
+    the model only when a release is pending.
+- **The scheduler's child rule of 460, played forward** 48 hours from the state after the restart (scratch script):
+  by the old rule the scenarios stay before the atlas each day; by the new rule the atlas runs first (about 16:02Z
+  and 16:03Z on 2026-12-08). 1,342 runs against 1,344.
+- **Documents:** `docs/engine/STANDARD_GUIDANCE.md` (sections 2 and 6), `docs/desk/COMPANY_OUTLOOK.md` section 27,
+  both manuals and `LLM_CONTEXT.md` (the counts by reader, the label rule, the regression, the name check); the
+  manuals' content regenerated before the build.
+- **Processes at 23:25Z:** one operations scheduler (unchanged since 21:43Z); one web server, restarted at 23:09Z on
+  the new build (one listener on port 3000). No builder of mine is running.
+- **Gates:** `npm run check` clean; `npx vitest run --maxWorkers=4` 381 files, 2,314 tests passed; `npm run build`
+  complete; `git diff --check` clean. Lab: outlook tests 256 passed, the parser's 6, HEAD `4a86270`.
+- **Left:**
+  - tonight: the evening chains and the session captures' verdict (after 01:20Z); the universe build at 02:30Z
+    (498 of 498 or refusals with reasons; the forward record's lines for Okta and P);
+  - tomorrow: g1.2's nightly job about 10:25Z builds with the label rule (expected: regression pass, 4 merged);
+    the atlas before the scenarios about 16:00Z;
+  - seen, not changed: a period end the standard counts on can stand a day off the calendar's (Coinbase's fourth
+    quarter as 2026-12-30); Coinbase's guidance view lists an amortization sentence as yearly operating expenses.

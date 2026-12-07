@@ -38,6 +38,18 @@ registry, SEC companyfacts (fiscal labels) and the EDGAR filing index (transitio
 - **The statement's period:** read from its words on the same labels (`periodKind`, `periodFy`, `periodPart`,
   `periodHow`), and its last day (`periodEnd`: the period end of the 10-Q/10-K with that label, or counted on in
   quarters from the nearest one). `periodEnd` is the key for joining guidance to reported figures.
+- **Period labels written compactly** (`fiscal_calendar.spelled`, since 2026-12-07; lab
+  `docs/guidance-period-labels-2026-12-07.md`): before a period text is read it is put in the parser's own spelling.
+  - A typographic apostrophe is the plain one ("FY’26", "Q2’09").
+  - A quarter glued to its fiscal year is separated ("Q4FY27"); "FQ3" is the third quarter.
+  - An estimate mark after a two-digit year is dropped ("1Q06E"); "fiscal '18" names the fiscal year; a half may carry
+    a two-digit year ("2H07").
+  - A text with several different two-digit fiscal years and no four-digit one is several periods (`multi`), like a
+    text with several four-digit years ("FY’24 – FY’26").
+  - Calendar-year labels ("CY21") stay unread: a calendar year is not the fiscal year of every company.
+  - In g3 the rule gave a period to 1,026 statements that had none (PTC's yearly guidance, written "FY’26", alone
+    793), read the year of 484 quarters from the text instead of inferring it from the release's own quarter, and
+    made 100 statements that name several fiscal years `multi`.
 - **Timing:** forward, reported, earlier or undetermined against the release's own quarter. Only forward rows are
   guidance; the model sometimes listed results too.
 - **Checks on the measure:** `metric_conflict` (the quote names another measure), `metric_unconfirmed`,
@@ -111,3 +123,14 @@ every row is read back and compared with the files; the builds row is written la
 New releases need the extraction first (GPU; the owner's go), then `python -I build_guidance_std.py` from the lab
 folder with `GUIDANCE_RERUN` set when a rerun file is to be merged. The build writes a new stamped folder; nothing is
 overwritten. Compare its `gates.json` and counts with the previous build's, then load it as a new version.
+
+The nightly refreshes (`std-guidance-refresh` for g1.2, `std-guidance-g3-refresh` for g3) compare a new build with the
+published one before the pointer moves (`std-guidance-refresh-lib.mts`, `compareGuidanceBuilds`): no published
+statement may be missing and no count may fall, except the statements of a filing read again.
+
+**Merged, not lost** (since 2026-12-07). When a rule of the build makes two readings name the same period, the union
+rule keeps one row where two stood, and the second reading's row is gone. Such a row is counted as merged when the
+new build holds, in the same release, a row of the other reading with the same figures and the same measure (or one
+of the two "other", or revenue and revenue growth, or one quote inside the other) that names the gone row's reader.
+The statements count and the guidance view may fall by the merged number only, releases never; every other missing
+statement refuses the build as before. The regression file names the count (`mergedStatements`).

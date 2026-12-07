@@ -255,7 +255,7 @@ trade 2026-11-27) were shown during sessions under the session's date.
 | Normalized fundamentals | n1: point-in-time trailing-twelve-month panel, 39 codes, month ends 2009-01 to 2026-10 | `...\fundamentals\normalized\n1\` | by hand |
 | Insiders, S&P and Russell | i1.1: Forms 3/4/5 from 2006, owner groups, amendments, persons | `...\insiders\std\current.json`, `...\insiders\r1000\current.json`, `std_insider_*` | nightly (S&P Mon–Sat 03:35, Russell 04:00); database load Sunday 04:10 |
 | Guidance | g3: both readers of every earnings release joined, S&P 500 and Russell 1000 as one set (87,976 releases, 532,684 statements, 441,936 in the guidance view) | `...\guidance\g3\current.json` | nightly: submit 03:20, build 05:15 |
-| Reported figures | f1: per company-quarter, the release's figure and the 10-Q/10-K's, each with the day it became public (87,591 quarters, 1,380 companies) | `...\engine\release-read\figures-merged\current.json` | nightly with g3 |
+| Reported figures | f1: per company-quarter, the release's figure and the 10-Q/10-K's, each with the day it became public (87,592 quarters, 1,380 companies) | `...\engine\release-read\figures-merged\current.json` | nightly with g3 |
 | 13F holdings | k16.5 tables; k16.14 (history from mid-2013, 416 filers holding about 86% of all 13F value, fund families counted once, the S&P 500 and the other Russell 1000 companies, another listed class of a company counted share for share with its main one, older CUSIPs before a reverse split or a name change, the balance sheet's count of the listed classes where a company has an unlisted class, the weighted-average basic shares where a company files no usable total count or one of one class, to September 2026) as files, read by the company page | D:, `std_13f_*` | by hand |
 | Fund books (Flows) | the quarter-end books of the 358 tracked funds from their filed 13F tables, and the flows between quarters | `...\fund-books\`, `worker\.runs\desk-flows\` | nightly 21:30: new reports, books, flows |
 | Release calendar | p1: earnings releases with exact acceptance times, to 2026-11-12; pinned, never rerun | `D:\research\alpha-engine\engine\events\` | after it, the nightly SEC cache and the calendar addendum |
@@ -271,9 +271,9 @@ S&P 500 and the Russell 1000 are a filter column, not separate standards):
   cached text were fetched from the SEC first (`worker/edgar-release-exhibits.mts`).
 - **g3 joins them per release.** Claude Haiku's rows are the base. A local row confirms a base row when it has the
   same signature, the same period, values and unit with overlapping words, or the same values for the same measure
-  and period. A row both found is confirmed (108,183); a row only Claude Haiku found stays (122,599; by hand 23 to 24
+  and period. A row both found is confirmed (108,547); a row only Claude Haiku found stays (122,235; by hand 23 to 24
   of 25 right); a row only the local reader found is kept with flag `local_only` and left out of the guidance view
-  (69,895; by hand about half wrong: another unit or period, results, sensitivities, assumptions). 232,007 rows come
+  (69,443; by hand about half wrong: another unit or period, results, sensitivities, assumptions). 232,027 rows come
   from releases only Claude Haiku read (the Russell companies, and six S&P 500 companies first read on 2026-12-07:
   Welltower, Target, Tapestry, Hasbro, Parker-Hannifin, T. Rowe Price). Every row lists its `readers`.
 - **The desk** reads g3 since 2026-12-05: the company's own revenue and EPS (scope company), 344 S&P and 471 Russell
@@ -288,6 +288,11 @@ S&P 500 and the Russell 1000 are a filter column, not separate standards):
   the change is the company's own account; if they are others (a release in between not read, another definition),
   the change is measured from the release's own. In the standard itself, a per-share figure written in cents and
   read as dollars is divided by 100 (flag `cents`, 245 statements of 50 companies).
+- **Period labels written compactly** (since 2026-12-07, `docs/engine/STANDARD_GUIDANCE.md` section 2). "Q4FY27",
+  "FY’26" with a typographic apostrophe, "FQ3'23", "1Q06E", "fiscal '18" and "2H07" are put in the parser's own
+  spelling before the period is read, and a text that names several two-digit fiscal years ("FY26 to FY28") is
+  several periods, not the first of them. 1,026 statements gained a period (PTC's yearly guidance, written "FY’26",
+  alone 793; Everpure's guidance for its open quarter, written "Q4FY27").
 - **f1** joins the figures each release printed (revenue, GAAP diluted EPS, net income, adjusted EPS) with the
   10-Q/10-K figures of the standard fundamentals: against the filing, revenue 95.3%, GAAP EPS 98.0% and net income
   96.5% confirmed. Per figure: the release value with its acceptance time, the first and latest filed values, and
@@ -297,8 +302,9 @@ S&P 500 and the Russell 1000 are a filter column, not separate standards):
 - **Nightly** (jobs `std-guidance-g3-submit` and `std-guidance-g3-refresh`, lab
   `src/research/guidance/std-guidance-g3-refresh.mts`): new earnings filings from both calendar addenda join the run
   `live`, missing texts are fetched, Claude Haiku reads them on the Batch API (at most $3 a night; about $8 a year);
-  the later job collects, builds g3 (gates, then no statement lost against the published build), moves the pointer,
-  rebuilds f1, the release-reading desk files and the desk's company files.
+  the later job collects, builds g3 (gates, then no statement lost against the published build: a local row that
+  became a reader of the same statement's other row is counted as merged, and only by that number may a count fall),
+  moves the pointer, rebuilds f1, the release-reading desk files and the desk's company files.
 
 
 Known limits worth remembering:
@@ -507,7 +513,9 @@ v1 stays fully alive (owner); v1.1 and v2 are built beside it, not instead of it
   - A statement counts as revenue guidance only when its measure is the company's whole revenue by name: plain
     words (revenue, sales, net, total) and the company's own name. Subscription, fee, site-rental, comparable-store
     and organic figures are other measures. On 4,553 guided quarters, revenue landed within 10% of a guide named as
-    whole revenue in 94%, and of a guide named otherwise in 32%.
+    whole revenue in 94%, and of a guide named otherwise in 32%. Initials joined by an ampersand are one word of a
+    name (since 2026-12-07): Coinbase's "S&S Revenue", its subscription and services revenue, is another measure,
+    and "AT&T" is the company's own name.
   - A growth guide becomes a guided revenue only where no revenue figure was guided for the quarter, and on the
     base its words name: the quarter before ("sequentially") or the same quarter a year earlier (also when no base
     is named). A guide against another period, or against two bases, is not read. The page says which base a
