@@ -47,6 +47,8 @@ const ratio = (part: number | null | undefined, whole: number | null | undefined
 const growth = (row: Row): number | null => { const now = ratio(row.screen?.revenue, row.screen?.revenueYearAgo); return now === null ? null : now - 1; };
 const netMargin = (row: Row): number | null => ratio(row.screen?.netIncome, row.screen?.revenue);
 const fcfMargin = (row: Row): number | null => ratio(row.screen?.freeCashFlow, row.screen?.revenue);
+// total debt of the last quarter over the four quarters' operating income; none without operating income above zero
+const leverage = (row: Row): number | null => (row.screen?.debt == null ? null : ratio(row.screen.debt, row.screen.operatingIncome));
 const plain = (value: number | null) => (value === null ? "" : String(Math.round(value * 1e6) / 1e6));
 const none = <span className="desk-muted">—</span>;
 const share = (value: number | null) => (value === null ? none : <span className={value < 0 ? "desk-down" : undefined}>{fmtPct(value, 1, false)}</span>);
@@ -83,6 +85,10 @@ const COLUMNS: Column[] = [
   { key: "revenueGrowth", label: "Growth", hint: "Revenue of the last four quarters against the four before them", views: ["fundamentals"], numeric: true, value: growth, render: (c) => <Delta value={growth(c)} digits={1} />, csv: (c) => plain(growth(c)) },
   { key: "netMargin", label: "Net margin", hint: "Net income to common stockholders / revenue, last four quarters", views: ["fundamentals"], numeric: true, value: netMargin, render: (c) => share(netMargin(c)), csv: (c) => plain(netMargin(c)) },
   { key: "fcfMargin", label: "FCF margin", hint: "Free cash flow (cash from operations less capital spending) / revenue, last four quarters", views: ["fundamentals"], numeric: true, value: fcfMargin, render: (c) => share(fcfMargin(c)), csv: (c) => plain(fcfMargin(c)) },
+  {
+    key: "leverage", label: "Debt / OI", hint: "Total debt of the last reported quarter / operating income of the last four quarters; blank without operating income above zero, or where the standard fundamentals miss the long-term debt", views: ["fundamentals"], numeric: true, value: leverage,
+    render: (c) => { const value = leverage(c); return value === null ? none : `${fmtNum(value, value >= 100 ? 0 : 1)}×`; }, csv: (c) => plain(leverage(c)),
+  },
   { key: "dividendYield", label: "Yield", hint: "Cash dividends a share with ex-dates in the last twelve months, over the last close", views: ["fundamentals"], numeric: true, value: (c) => c.dividendYield, render: (c) => (c.dividendYield ? fmtPct(c.dividendYield, 2, false) : "—"), csv: (c) => String(c.dividendYield ?? "") },
   // the standard prices' figure (as traded), else the snapshot's from the stored closes (the Russell companies outside the S&P 500)
   { key: "dollarVolume", label: "Volume", hint: "Mean dollars traded a day over the last three months", views: ["fundamentals"], numeric: true, value: (c) => c.screen?.dollarVolume ?? c.dollarVolume ?? null, render: (c) => fmtCap(c.screen?.dollarVolume ?? c.dollarVolume), csv: (c) => plain(c.screen?.dollarVolume ?? c.dollarVolume ?? null) },
@@ -105,7 +111,7 @@ const COLUMNS: Column[] = [
 /** The figures a range filter can bound, and how each is typed. */
 const UNITS: Record<string, FilterUnit> = {
   close: "num", d1: "pct", w1: "pct", m1: "pct", ytd: "pct", y1: "pct", momentum12m1: "pct", marketCap: "usd", pe: "num", eps: "num", revenue: "usd",
-  revenueGrowth: "pct", netMargin: "pct", fcfMargin: "pct", dividendYield: "pct", dollarVolume: "usd", beta: "num", vol20: "pct", pos52: "pct",
+  revenueGrowth: "pct", netMargin: "pct", fcfMargin: "pct", leverage: "num", dividendYield: "pct", dollarVolume: "usd", beta: "num", vol20: "pct", pos52: "pct",
 };
 const FILTERABLE = COLUMNS.filter((column) => column.numeric && UNITS[column.key]);
 const COLUMN_BY_KEY = new Map(COLUMNS.map((column) => [column.key, column]));
@@ -433,7 +439,7 @@ export default function Screener() {
         Fundamentals are read from the companies' own filings (standard fundamentals{screen.data ? ` ${screen.data.standard}` : ""}): the four quarters
         ending at the quarter named in the row, in the latest filed figures. Earnings per share are diluted and on today's
         share basis, and P/E is the price over them. A grey figure is Schwab's, where the filings data has no per-share
-        figure for the company. Volume is the mean dollars traded a day over three months{screen.data?.pricesAsOf ? `, to ${fmtDate(screen.data.pricesAsOf, "long")}` : ""}{index !== "sp500" ? "; for the Russell companies outside the S&P 500, which have no standard prices yet, from the stored daily closes and volumes (Stooq's history, then Schwab's bars)" : ""}.
+        figure for the company. Debt / OI is the last quarter's total debt over the four quarters' operating income (banks and insurers have no operating income in the standard). Volume is the mean dollars traded a day over three months{screen.data?.pricesAsOf ? `, to ${fmtDate(screen.data.pricesAsOf, "long")}` : ""}{index !== "sp500" ? "; for the Russell companies outside the S&P 500, which have no standard prices yet, from the stored daily closes and volumes (Stooq's history, then Schwab's bars)" : ""}.
         {screen.error ? " The fundamentals file could not be read, so those columns are empty." : ""}
       </p>
       <DevNotes page="screener" />

@@ -31,11 +31,11 @@ describe("the desk Screener", () => {
   it("shows the fundamentals from the filings data: earnings per share, P/E on them, growth, margins and volume", async () => {
     desk = await mountDesk("user", "/desk/screener?view=fundamentals", "3 of 3 companies");
     await waitUntil(() => (rowOf("AAPL").textContent ?? "").includes("Sep 2026"));
-    expect(headers()).toEqual(["Company", "Sector", "Price", "Market value", "P/E", "EPS", "Revenue", "Growth", "Net margin", "FCF margin", "Yield", "Volume", "Quarter"]);
+    expect(headers()).toEqual(["Company", "Sector", "Price", "Market value", "P/E", "EPS", "Revenue", "Growth", "Net margin", "FCF margin", "Debt / OI", "Yield", "Volume", "Quarter"]);
     // price 100 over 5.00 a share; 400 against 320 billion; 100 and 80 of 400 billion
-    expect(cells("AAPL")).toMatchObject({ "P/E": "20.0", EPS: "5.00", Revenue: "$400B", Growth: "+25.0%", "Net margin": "25.0%", "FCF margin": "20.0%", Volume: "$14.60B", Quarter: "Sep 2026" });
+    expect(cells("AAPL")).toMatchObject({ "P/E": "20.0", EPS: "5.00", Revenue: "$400B", Growth: "+25.0%", "Net margin": "25.0%", "FCF margin": "20.0%", "Debt / OI": "0.5×", Volume: "$14.60B", Quarter: "Sep 2026" });
     // a loss has no P/E, and nothing is computed from a figure the file does not have
-    expect(cells("NVDA")).toMatchObject({ "P/E": "—", EPS: "−2.00", Growth: "—", "Net margin": "−5.0%", "FCF margin": "—", Quarter: "Oct 2026" });
+    expect(cells("NVDA")).toMatchObject({ "P/E": "—", EPS: "−2.00", Growth: "—", "Net margin": "−5.0%", "FCF margin": "—", "Debt / OI": "—", Quarter: "Oct 2026" });
     expect(rowOf("NVDA").querySelector("[title^='Net income of the four quarters']")).toBeTruthy();
     // no row in the file: Schwab's per-share figures stand in, marked
     expect(cells("MSFT")).toMatchObject({ "P/E": "30.0", EPS: "3.00", Revenue: "—", Quarter: "—" });
