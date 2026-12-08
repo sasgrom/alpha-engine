@@ -5505,3 +5505,17 @@ done.
 - **Gates:** `npm run check` clean; `npx vitest run --maxWorkers=4` 381 files, 2,323 tests passed; `npm run build`
   complete; `git diff --check` clean. Web server restarted, one listener on port 3000; LAMR and News open signed in
   without errors.
+## 471. Claude: no Sunday or Monday morning chain fetches; scheduler restarted (2026-12-08)
+
+- **Why:** the morning catch-ups of `schwab-fetch-daily` (04:00) and `schwab-fetch-sp500` (04:30) resume a capture of
+  the same UTC date. On Sunday and Monday no evening run shares that date (Friday's evening is Saturday UTC), so they
+  fetched every chain again: the last close's quotes valued again by the vendor, which no reader takes (section
+  464). They now run Tuesday to Saturday (`0 4 * * 2-6`, `30 4 * * 2-6`), still completing whatever the evening
+  before missed. `schwab-fetch-r1000` has no catch-up and is unchanged. Main `a9b8ac6`; tests, manuals,
+  `LLM_CONTEXT.md` and `docs/OPERATIONS.md` follow.
+- **Scheduler restarted** for the registry change by its launcher at about 06:00:48Z, between jobs (mains power,
+  battery 61%): one process chain, lock pid 17224. Its next runs: `schwab-fetch-daily` 12:00Z and
+  `schwab-fetch-sp500` 12:30Z on 2026-12-08 (Tuesday catch-ups), `schwab-fetch-r1000` 00:35Z on 12-09.
+- **Seen on the desk:** Markets under the Russell 1000 filter and the option color reads "Options of 1,149
+  companies"; the Russell tiles are colored (helper `worker/.runs/local-admin/markets-color.mts <out> <color>
+  [index]` picks a color in the browser, ignored folder).
