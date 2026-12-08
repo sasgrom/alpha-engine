@@ -1,0 +1,190 @@
+/* The Portfolio page: the typed list's box, the paired sector bars, the holders of a flag, and the rules table. */
+.desk-portfolio-typed {
+  margin-bottom: 16px;
+}
+
+.desk-portfolio-typed textarea {
+  display: block;
+  width: 100%;
+  max-width: 560px;
+  min-height: 112px;
+  padding: 10px 12px;
+  border: 1px solid var(--d-border);
+  border-radius: 10px;
+  background: var(--d-page);
+  color: var(--d-ink);
+  font-family: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace;
+  font-size: 13px;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.desk-portfolio-typed textarea:focus {
+  outline: none;
+  border-color: var(--d-accent);
+  box-shadow: 0 0 0 3px var(--d-accent-wash);
+}
+
+.desk-portfolio-typed p {
+  margin: 8px 0 0;
+  font-size: 13px;
+}
+
+/* two thin bars a sector: the list in the accent, the comparison list in neutral ink; the figures stand beside them */
+.desk-table td.desk-portfolio-bars {
+  width: 34%;
+  min-width: 120px;
+  padding-top: 0;
+  padding-bottom: 0;
+  vertical-align: middle;
+}
+
+.desk-portfolio-bars span {
+  display: block;
+  height: 6px;
+  border-radius: 0 3px 3px 0;
+  background: var(--d-accent);
+}
+
+.desk-portfolio-bars span + span {
+  margin-top: 2px;
+  background: var(--d-axis);
+}
+
+.desk-table td.desk-portfolio-holders {
+  white-space: normal;
+  min-width: 260px;
+}
+
+.desk-portfolio-holders > * {
+  display: inline-block;
+  margin-right: 14px;
+  white-space: nowrap;
+}
+
+/* the sectors card keeps its own height beside the taller right column */
+.desk-portfolio-sectors {
+  align-self: start;
+}
+
+/* the right column beside the sectors: the moves with the four series, the red flags under them */
+.desk-portfolio-stack {
+  display: grid;
+  gap: 16px;
+  align-content: start;
+  min-width: 0;
+}
+
+.desk-portfolio-stack > .desk-card {
+  min-width: 0;
+}
+
+.desk-portfolio-foot {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 12px 20px 16px;
+  font-size: 13px;
+}
+
+.desk-portfolio-foot:empty {
+  display: none;
+}
+
+.desk-portfolio-foot button {
+  border: none;
+  background: transparent;
+  padding: 0;
+  font: inherit;
+  cursor: pointer;
+}
+
+.desk-table[data-holdings] tbody tr,
+.desk-table[data-sectors] tbody tr,
+.desk-table[data-stress] tbody tr,
+.desk-table[data-flags] tbody tr {
+  cursor: default;
+}
+
+.desk-portfolio-rules {
+  margin-top: 16px;
+}
+
+.desk-portfolio-rules-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.desk-portfolio-rules-table th,
+.desk-portfolio-rules-table td {
+  padding: 11px 18px 11px 0;
+  border-bottom: 1px solid var(--d-border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.desk-portfolio-rules-table tbody tr:last-child th,
+.desk-portfolio-rules-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.desk-portfolio-rules-table thead th {
+  color: var(--d-muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.desk-portfolio-rules-table tbody th {
+  width: 20%;
+  min-width: 170px;
+  color: var(--d-ink);
+  font-weight: 550;
+}
+
+.desk-portfolio-rules-table td {
+  width: 40%;
+  color: var(--d-ink-2);
+}
+
+.desk-portfolio-sources {
+  display: block;
+  margin-top: 5px;
+  font-size: 12px;
+}
+
+.desk-portfolio-sources a {
+  display: block;
+}
+
+@media (max-width: 900px) {
+  .desk-portfolio-rules-table,
+  .desk-portfolio-rules-table tbody,
+  .desk-portfolio-rules-table tr,
+  .desk-portfolio-rules-table th,
+  .desk-portfolio-rules-table td {
+    display: block;
+    width: auto;
+  }
+
+  .desk-portfolio-rules-table thead {
+    display: none;
+  }
+
+  .desk-portfolio-rules-table tbody th {
+    border-bottom: none;
+    padding-bottom: 2px;
+  }
+
+  .desk-portfolio-rules-table td {
+    padding-top: 4px;
+  }
+
+  .desk-portfolio-rules-table td:first-of-type {
+    border-bottom: none;
+  }
+}

@@ -6,7 +6,8 @@
  * Nothing here restates a card's rule. The rows, the rules and their hovers come from the modules that draw the cards
  * (company-profile.ts, economics.ts, quality.ts, rule-sets.ts, reference-screens.ts, sector-sets.ts), read over a
  * statements file that holds no figure (SKELETON): a card whose rule changes has a changed entry here, and the library
- * cannot say another rule than the card runs.
+ * cannot say another rule than the card runs. The portfolio rules are the Portfolio page's own (portfolio-rules.ts),
+ * taken whole: its sentences and its links.
  *
  * Written here and nowhere else: each group's own sentences, the links of the sources, and the entries of the card
  * "What the price assumes" (priced-in.ts keeps its definitions in its header). Every link is one the research of
@@ -20,6 +21,7 @@ import { FACTOR_META } from "../../api/services/factor-meta";
 import { FLAG_ABOUT, FLAG_LABEL, QUALITY_ABOUT, QUALITY_LABEL } from "./company-profile";
 import { economicsView } from "./economics";
 import { magicMeasures } from "./magic-formula";
+import { PORTFOLIO_RULES, PORTFOLIO_RULES_ABOUT } from "./portfolio-rules";
 import { qualityView } from "./quality";
 import { REFERENCE_SCREENS } from "./reference-screens";
 import { AAII_NOTE, ruleSetsView, type RuleSetKey } from "./rule-sets";
@@ -270,6 +272,17 @@ function build(): MethodGroup[] {
         const info = REFERENCE_SCREENS[key];
         return { key: `screen-${key}`, name: info.name, rule: `${info.rule}${info.reading ? ` ${info.reading}` : ""}`, about: info.published ?? "Our test a1 of the companies flagged by two or more statement signs: see the red flags above.", to: `/desk/screener?ref=${key}` };
       }),
+    },
+    {
+      key: "portfolio-rules",
+      title: "Portfolio rules",
+      source: "The portfolio literature as read on 2026-12-08, beside our own accounts and tests (src/desk/portfolio-rules.ts)",
+      about: `${PORTFOLIO_RULES_ABOUT} Our simulated accounts follow the owner's rule of 30 November 2026: $10M at size weights with no company above 10%, set back to them each quarter, cash at the Treasury bill rate.`,
+      record: "The research found no method with a verified record of beating size weights on return among large US shares after 2015 without a style tilt. What the sources measured is lower volatility, smaller falls, lower turnover and lower tax.",
+      links: PORTFOLIO_RULES.flatMap((rule) => rule.links),
+      shown: [{ label: "Portfolio", to: "/desk/portfolio" }],
+      columns: { name: "Rule", rule: "What the source measured", about: "Our accounts and tests" },
+      entries: PORTFOLIO_RULES.map((rule) => ({ key: `portfolio-${rule.key}`, name: rule.rule, rule: rule.evidence, about: rule.ours })),
     },
     {
       key: "factor-definitions",

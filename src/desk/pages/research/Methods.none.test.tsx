@@ -25,7 +25,7 @@ describe("the method library for a member, without the profile file", () => {
     expect(host.querySelector('tr[data-entry="flag-mscore"] [data-test]')).toBeNull();
     // the lines themselves need no file
     expect(text(host, 'tr[data-entry="flag-mscore"]')).toContain("Earnings manipulation score");
-    expect(host.querySelectorAll("[data-method]")).toHaveLength(15);
+    expect(host.querySelectorAll("[data-method]")).toHaveLength(16);
     // the owner's build notes are not a member's, and the Library lists the page for everyone
     expect(host.querySelector(".desk-devnotes")).toBeNull();
     desk.unmount();

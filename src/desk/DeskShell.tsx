@@ -167,6 +167,7 @@ export default function DeskShell({ children }: { children: ReactNode }) {
       { label: "News", path: "/desk/news", group: "Desk", keywords: "headlines press releases wires stories 8-k feeds sentiment" },
       { label: "Screener", path: "/desk/screener", group: "Desk", keywords: "table filter sort companies" },
       { label: "Watchlist", path: "/desk/watchlist", group: "Desk", keywords: "follow companies list" },
+      { label: "Portfolio", path: "/desk/portfolio", group: "Desk", keywords: "holdings weights sectors active share red flags stress rules list" },
       ...(isPresentation
         ? [
             { label: "Signals", path: "/desk/research", group: "Desk" as const, keywords: "research evidence alpha ledger" },
@@ -221,6 +222,7 @@ export default function DeskShell({ children }: { children: ReactNode }) {
     ...(isPresentation ? [{ label: "Research", path: "/desk/research" }] : []),
     ...(flowsOpen ? [{ label: "Flows", path: "/desk/flows" }] : []),
     { label: "Watchlist", path: "/desk/watchlist" },
+    { label: "Portfolio", path: "/desk/portfolio" },
     ...(isAdmin ? [{ label: "Engine", path: "/desk/engine" }] : []),
     ...(isAdmin ? [{ label: "Operations", path: "/desk/operations" }] : []),
   ];

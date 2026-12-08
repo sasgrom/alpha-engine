@@ -22,7 +22,7 @@ describe("the method library's groups", () => {
   it("holds every card and screen in the page's order, each with its source, its record and where it shows", () => {
     expect(all.map((entry) => `${entry.key}:${entry.entries.length}`)).toEqual([
       "red-flags:5", "quality-profile:5", "business-economics:21", "price-assumes:5", "buffett:8", "graham:7", "lynch:6", "greenblatt:3", "piotroski:9",
-      "fundsmith:5", "dorsey:8", "fisher:4", "sector-bank:15", "reference-screens:7", `factor-definitions:${FACTOR_META.length}`,
+      "fundsmith:5", "dorsey:8", "fisher:4", "sector-bank:15", "reference-screens:7", "portfolio-rules:9", `factor-definitions:${FACTOR_META.length}`,
     ]);
     for (const entry of all) {
       expect([entry.key, entry.title.length > 0, entry.source.length > 0, entry.about.length > 0, entry.record.length > 0, entry.shown.length > 0, entry.columns.name.length > 0])

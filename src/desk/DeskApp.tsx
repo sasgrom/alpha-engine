@@ -27,6 +27,7 @@ const Methods = lazy(() => import("./pages/research/Methods"));
 const Flows = lazy(() => import("./flows/FlowsPage"));
 const Engine = lazy(() => import("./engine/EnginePage"));
 const Watchlist = lazy(() => import("./pages/Watchlist"));
+const Portfolio = lazy(() => import("./pages/Portfolio"));
 const Operations = lazy(() => import("./pages/Operations"));
 const Messages = lazy(() => import("./pages/Messages"));
 const Admin = lazy(() => import("./pages/Admin"));
@@ -67,6 +68,7 @@ export default function DeskApp() {
           <Route path="flows" element={<Flows />} />
           <Route path="engine" element={<Engine />} />
           <Route path="watchlist" element={<Watchlist />} />
+          <Route path="portfolio" element={<Portfolio />} />
           <Route path="operations" element={<Operations />} />
           <Route path="messages" element={<Messages />} />
           <Route path="security" element={<Security />} />

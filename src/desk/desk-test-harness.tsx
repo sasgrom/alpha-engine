@@ -770,7 +770,7 @@ export const SIGNED_OUT = { code: "UNAUTHORIZED", httpStatus: 401, message: "Ple
 export async function mountDesk(role: "admin" | "user", path = "/desk", ready = "companies we hold closed higher", application = false): Promise<MountedDesk> {
   // load the lazy pages up front so the test waits on data, not on the module loader
   await Promise.all([
-    import("./pages/Today"), import("./pages/Watchlist"), import("./pages/research/Signals"), import("./pages/research/Earnings"),
+    import("./pages/Today"), import("./pages/Watchlist"), import("./pages/Portfolio"), import("./pages/research/Signals"), import("./pages/research/Earnings"),
     import("./pages/research/Volatility"), import("./pages/research/Macro"), import("./pages/research/Ownership"), import("./pages/research/Library"),
     import("./flows/FlowsPage"), import("./pages/Messages"), import("./pages/Admin"), import("./pages/Operations"),
   ]);
