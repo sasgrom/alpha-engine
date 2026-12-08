@@ -565,12 +565,12 @@ npx tsx worker/schwab-fetch.mts --price-series --exclude research-universe-50.js
 - **Mode:** scheduled; **enabled by default:** yes
 - **Cron:** none
 - **Dependencies:** `schwab-fetch-sp500`, `schwab-fetch-daily`
-- **Purpose:** Read every S&P 500 company's latest evening chain (both Schwab archives) into the per-expiry-window figures of the desk: at-the-money volatility, expected move, skew and put/call open interest, so every company page has its Options card, the options cone and the implied move of the next report.
-- **Input:** The schwab-sp500 and schwab chain archives on D: through their manifests (each ticker's newest complete capture made from 16:00 Eastern on whose quotes are of that same day, its file hash checked) and each archive's daily price history for the 20-day realized volatility.
+- **Purpose:** Read every company's latest evening chain (the three Schwab archives: S&P 500, research, Russell 1000) into the per-expiry-window figures of the desk: at-the-money volatility, expected move, skew and put/call open interest, so every company page has its Options card, the options cone and the implied move of the next report.
+- **Input:** The schwab-sp500, schwab and schwab-r1000 chain archives on D: through their manifests (each ticker's newest complete capture made from 16:00 Eastern on whose quotes are of that same day, its file hash checked) and each archive's daily price history for the 20-day realized volatility.
 - **Output:** worker/.runs/desk-company/option-features-sp500.json, read by the desk snapshot for every company.
 - **Destination:** Local file only; no production write.
 - **Requirements:** driveD
-- **Operational note:** Added 2026-12-05; both archives and evening captures only since 2026-12-07. The fetch's morning and weekend runs write chains with the last close's quotes valued again by the vendor (another price, fewer days): on a Monday morning the at-the-money volatility 8 to 30 days out read 3.4 points off at the median of 171 companies. Such a capture is not read, so the desk keeps the last evening's figures until the next evening. Runs after both fetches, so the evening's desk snapshot reads the same evening's chains. A capture more than four days behind the archives' newest is left out; contracts that expired before the capture form no bucket; the at-the-money volatility is read only from a quote with a bid, a spread no wider than its mid and a strike within 5% of the price. Stops without writing when fewer than half the tickers give features.
+- **Operational note:** Added 2026-12-05; both archives and evening captures only since 2026-12-07; the Russell archive since 2026-12-08 (its fetch at 16:35 is queued before the research fetch at 16:45, so the queue runs it first). The fetch's morning and weekend runs write chains with the last close's quotes valued again by the vendor (another price, fewer days): on a Monday morning the at-the-money volatility 8 to 30 days out read 3.4 points off at the median of 171 companies. Such a capture is not read, so the desk keeps the last evening's figures until the next evening. Runs after both fetches, so the evening's desk snapshot reads the same evening's chains. A capture more than four days behind the archives' newest is left out; contracts that expired before the capture form no bucket; the at-the-money volatility is read only from a quote with a bid, a spread no wider than its mid and a strike within 5% of the price. Stops without writing when fewer than half the tickers give features.
 
 ```powershell
 npx tsx scripts/build-option-features-sp500.mts
@@ -770,7 +770,7 @@ npx tsx scripts/build-desk-snapshot.mts
 - **Cron:** none
 - **Dependencies:** `desk-snapshot`
 - **Purpose:** Set each earnings release's first reaction against the move the options priced on its eve (the at-the-money straddle to the first expiry after the reaction), and price the coming reports from the latest evening chain.
-- **Input:** The release calendar in the desk company files, the Schwab option chains of both archives on D: (S&P 500 since 2026-11-11, the research companies since 2026-10-31), the local daily closes and sessions, and the desk snapshot's next report dates.
+- **Input:** The release calendar in the desk company files (S&P and Russell folders), the Schwab option chains of the three archives on D: (S&P 500 since 2026-11-11, the research companies since 2026-10-31, the Russell 1000 since 2026-11-28), the local daily closes and sessions, and the desk snapshot's next report dates (every company).
 - **Output:** worker/.runs/desk-company/earnings-moves.json (every measured report, each company's summary, the coming reports' priced moves) and earnings-moves/<cik>.json per company.
 - **Destination:** Local files read by desk.earningsMoves and desk.companyEarningsMoves (owner and NDA reviewers only); no production write.
 - **Requirements:** mysql, driveD
@@ -803,8 +803,8 @@ npx tsx scripts/build-earnings-history.mts
 - **Mode:** scheduled; **enabled by default:** yes
 - **Cron:** none
 - **Dependencies:** `desk-snapshot`
-- **Purpose:** Carry the option standard's implied-volatility readings past its last session with the same reading of each evening's Schwab chains, for every S&P 500 company with listed options: 30-, 60- and 91-day at-the-money implied volatility, 25-delta skew, 21-session realized volatility, and where today's 30-day reading stands in its year.
-- **Input:** The final option standard in alpha_research (std_option_builds, std_option_daily; read only), the chain archives schwab and schwab-sp500 on D: through their manifests, the local daily closes and SPY's sessions, and the desk snapshot's companies.
+- **Purpose:** Carry the option standard's implied-volatility readings past its last session with the same reading of each evening's Schwab chains, for every company we hold with listed options (the Russell companies outside the S&P 500 from their archive's first evening, 2026-11-28, without the standard's history): 30-, 60- and 91-day at-the-money implied volatility, 25-delta skew, 21-session realized volatility, and where today's 30-day reading stands in its year.
+- **Input:** The final option standard in alpha_research (std_option_builds, std_option_daily; read only), the chain archives schwab, schwab-sp500 and schwab-r1000 on D: through their manifests, the local daily closes and SPY's sessions, and the desk snapshot's companies (both lists).
 - **Output:** worker/.runs/desk-company/option-history/<cik>.json per company and option-market.json; each chain's reading cached in D:/research/alpha-engine/option-desk/readings.r4.jsonl.
 - **Destination:** Local files read by desk.companyOptionHistory and desk.optionMarket (the owner and NDA reviewers); no production write.
 - **Requirements:** mysql, driveD

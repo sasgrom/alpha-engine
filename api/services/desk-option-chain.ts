@@ -24,6 +24,8 @@ const MAX_CACHED = 6;
 const EVENINGS_BACK = 4;
 /** The rest of the S&P 500's chains (since 11 November 2026), read when the research archive has no chain for a ticker. */
 export const SP500_CHAIN_ROOT = "D:/research/alpha-engine/schwab-sp500";
+/** The other Russell 1000 companies' and former members' chains (since 28 November 2026), read last. */
+export const R1000_CHAIN_ROOT = "D:/research/alpha-engine/schwab-r1000";
 interface HeldChain { rows: SchwabOptionRow[]; delayed: boolean; quoteDay: string | null }
 const chains = new Map<string, HeldChain>();
 const manifests = new Map<string, { mtimeMs: number; size: number; captures: Map<string, SchwabManifestEntry[]> }>();
@@ -73,13 +75,13 @@ function loadChain(root: string, entry: SchwabManifestEntry): HeldChain {
 }
 
 /**
- * `roots` are the collectors' archive folders, asked in order (the research companies', then the rest of the S&P 500);
+ * `roots` are the collectors' archive folders, asked in order (the research companies', the rest of the S&P 500, the Russell);
  * null when no manifest names a complete evening capture for the ticker. `capture` picks an earlier evening by its
  * time; one the archive does not hold falls back to the newest. The newest is the latest evening whose quotes are of
  * that day: a holiday evening's fetch holds the session before's quotes, valued a day later. Where none of the last
  * few evenings holds its own day's quotes (a share that no longer trades) the latest evening is shown as it is.
  */
-export function readDeskOptionChain(params: { ticker: string; expiration?: string; capture?: string }, roots: string | string[] = [schwabTokenDirectory(), SP500_CHAIN_ROOT]): DeskOptionChain | null {
+export function readDeskOptionChain(params: { ticker: string; expiration?: string; capture?: string }, roots: string | string[] = [schwabTokenDirectory(), SP500_CHAIN_ROOT, R1000_CHAIN_ROOT]): DeskOptionChain | null {
   let root = "", list: SchwabManifestEntry[] = [];
   for (const candidate of Array.isArray(roots) ? roots : [roots]) {
     list = completeCaptures(candidate).get(params.ticker) ?? [];

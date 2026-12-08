@@ -1,6 +1,7 @@
 /**
- * Option features for every S&P 500 company, from each company's latest evening chain in the two Schwab archives
- * (schwab-sp500, and schwab for the research 50): the per-expiry-window figures of worker/lib/schwab-features.ts
+ * Option features for every company we hold with listed options, from each company's latest evening chain in the three
+ * Schwab archives (schwab-sp500; schwab for the research 50; schwab-r1000 for the other Russell 1000 companies and
+ * former members still listed, since 2026-12-08): the per-expiry-window figures of worker/lib/schwab-features.ts
  * (at-the-money volatility, expected move, skew, put/call open interest), so the desk snapshot can give every company
  * its Options card, the options cone on the price chart and the implied move of the next report.
  *
@@ -20,7 +21,7 @@ import { writeJsonAtomic } from "../worker/lib/json-file";
 import { buildSchwabFeatureReport, type SchwabPriceCandle, type SchwabTickerFeatures } from "../worker/lib/schwab-features";
 import { normalizeSchwabChain, type SchwabMarketSnapshot } from "../worker/lib/schwab-normalize";
 
-const ROOTS = ["D:/research/alpha-engine/schwab-sp500", "D:/research/alpha-engine/schwab"];
+const ROOTS = ["D:/research/alpha-engine/schwab-sp500", "D:/research/alpha-engine/schwab", "D:/research/alpha-engine/schwab-r1000"];
 /** A capture older than this behind the archives' newest evening capture is stale (a ticker the fetch has stopped finding). */
 const STALE_DAYS = 4;
 const arg = (name: string) => { const index = process.argv.indexOf(name); return index > -1 ? process.argv[index + 1] : null; };

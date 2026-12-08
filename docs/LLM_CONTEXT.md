@@ -118,7 +118,9 @@ ETF share counts, DoltHub options 2019–2026.
   `outlook_lib.evening_capture`). The 04:00/04:30 catch-ups write chains on UTC dates without one (Sunday, Monday):
   the last close's quotes valued again by the vendor (8–30D at-the-money volatility 3.4 points off at the median).
   Never read "the latest capture". Desk option features: one file for every company
-  (`scripts/build-option-features-sp500.mts`, both archives); the desk's RV20 comes from its own closes.
+  (`scripts/build-option-features-sp500.mts`); it, `build-option-history.mts`, `build-earnings-moves.mts` and the
+  chain dialog read three archives (schwab-sp500, schwab, schwab-r1000; the Russell one since 2026-12-08, evenings
+  from 2026-11-30, no o1 history so no rank yet); the desk's RV20 comes from its own closes.
 - A live price is a session's close only when its last regular-session trade is of that New York day
   (`withLiveClose`'s `tradedOn`, since 2026-12-07): a share that left the market keeps answering with its last
   price (AES, TECH, DV). Before the open the desk stays on the last session. No trade for seven sessions = the

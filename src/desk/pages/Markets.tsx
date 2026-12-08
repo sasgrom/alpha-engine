@@ -147,7 +147,7 @@ export default function Markets() {
       <div ref={frame}>
         {view === "map" ? (
           <>
-            {usesOptions && optionMarket.data && <p className="desk-muted" style={{ fontSize: 12.5, margin: "0 0 8px" }}>Options of {optionMarket.data.companies.length} companies, from the evening chains of {fmtDate(optionMarket.data.session, "medium")}; a grey tile has no reading.</p>}
+            {usesOptions && optionMarket.data && <p className="desk-muted" style={{ fontSize: 12.5, margin: "0 0 8px" }}>Options of {optionMarket.data.companies.length.toLocaleString("en-US")} companies, from the evening chains of {fmtDate(optionMarket.data.session, "medium")}; a grey tile has no reading.</p>}
             {usesOptions && optionMarket.isLoading && <p className="desk-muted" style={{ fontSize: 12.5, margin: "0 0 8px" }}>Reading the option chains…</p>}
             <MarketMap companies={companies} period={period} sizeBy={sizeBy} height={height} palette={palette} measure={colored?.measure} onOpen={(company) => navigate(`/desk/company/${encodeURIComponent(company.ticker)}`)} />
           </>

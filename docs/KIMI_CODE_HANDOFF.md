@@ -5455,3 +5455,27 @@ done.
 - **Next:** the first sliced day, 2026-12-08 from 18:30 local (02:30Z on 12-09): slices, to-dos, the record, the
   desk copy, the score; AZO reports 2026-12-08. Then the Outlook dev note's "Russell companies have none" line, and
   option readings for the Russell companies from their captured chains.
+## 468. Claude: option readings for the Russell companies outside the S&P 500 (2026-12-08)
+
+- **Why:** the Russell archive `D:/research/alpha-engine/schwab-r1000` has held evening chains since 2026-11-30 (716
+  tickers; 715 on the evening of 12-07), but the desk read only schwab-sp500 and schwab. With every company on the
+  desk (section 467), about 700 companies showed no Options card, no cone and grey option tiles.
+- **Change:** `scripts/build-option-features-sp500.mts`, `scripts/build-option-history.mts` (companies from both
+  snapshot lists), `scripts/build-earnings-moves.mts` (releases from `desk-company` and `desk-company-r1000`, coming
+  reports of every company) and the chain dialog (`api/services/desk-option-chain.ts`, `R1000_CHAIN_ROOT`) read the
+  three archives. Same rules as before: evening captures only, manifest hashes checked. The Volatility page lists
+  every company with a reading and has the index filter. Job texts in `contracts/operations.ts`, `docs/OPERATIONS.md`
+  regenerated; no command changed, so the scheduler was not restarted.
+- **Run by hand at 05:27Z to 05:30Z** (none of these builders was running; the scheduler was on news-feeds):
+  - option features: 1,212 of 1,231 tickers (16 empty chains, 3 with another day's quotes);
+  - option history: 1,160 companies, 1,149 read on 2026-12-07 (497 S&P, 652 Russell), 482 ranked in their year; the
+    Russell companies have no rank (6 readings each, from 2026-11-30; the rank needs 100) and no o1 history;
+  - desk snapshot (05:29:01Z): 690 of the 700 Russell companies carry option features;
+  - earnings moves: 46 reports measured (11 of Russell companies), 43 coming reports priced (21 Russell).
+- **Docs:** both manuals (Company, Markets, Earnings, Volatility rows), `LLM_CONTEXT.md`, the page notes (Markets,
+  Company, Earnings, Volatility). The step-4 note "the S&P 500 companies only, the other tiles stay grey" is replaced.
+- **Gates:** `npm run check` clean; `npx vitest run --maxWorkers=4` 381 files, 2,323 tests passed; `npm run build`
+  complete; `git diff --check` clean. Web server restarted, one listener on port 3000. Signed-in browse: Volatility,
+  LAMR (cone ±6.9% in 38 days), Markets and Earnings open without errors.
+- **Next:** the first sliced Outlook day from 18:30 local on 2026-12-08; the evening chain then runs all three builders
+  on its own.

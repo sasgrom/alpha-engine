@@ -64,7 +64,7 @@ function NotFound({ ticker, companies }: { ticker: string; companies: DeskCompan
   const suggestions = searchCompanies(companies, ticker, 6);
   return (
     <Notice title={`No company in the index matches “${ticker}”`}>
-      <p style={{ margin: "0 0 12px" }}>The desk covers the Russell 1000 (the S&amp;P 500 and the other Russell 1000 companies) and the research companies.</p>
+      <p style={{ margin: "0 0 12px" }}>The desk covers every company we hold: the S&amp;P 500, the Russell 1000, former Russell 1000 members still listed and the research companies.</p>
       {suggestions.length > 0 && (
         <p style={{ margin: "0 0 12px" }}>
           Did you mean{" "}

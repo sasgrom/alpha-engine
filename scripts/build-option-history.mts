@@ -1,17 +1,19 @@
 /**
- * Builds the desk's implied-volatility history: for every S&P 500 company with listed options, the option standard
- * o1's constant-maturity readings since 2019 (alpha_research.std_option_daily, read only) carried past the standard's
- * last session with the same reading of the nightly Schwab chains (worker/lib/option-reading.ts), and where today's
+ * Builds the desk's implied-volatility history: for every company we hold with listed options, the option standard
+ * o1's constant-maturity readings since 2019 (alpha_research.std_option_daily, read only; the S&P 500) carried past the
+ * standard's last session with the same reading of the nightly Schwab chains (worker/lib/option-reading.ts; a company
+ * outside the standard has the chains' readings only, from its archive's first evening), and where today's
  * 30-day implied volatility stands in its year (contracts DeskOptionHistory, DeskOptionMarket). Read-only on every
  * input:
  *   - the option standard (RESEARCH_DATABASE_URL, SELECT only): std_option_builds (the build must be final) and
  *     std_option_daily;
  *   - the Schwab chain archives on D: (schwab-sp500 since 11 November 2026, the research companies' schwab since
- *     31 October) through their manifests; a chain whose file no longer matches its recorded hash (a later capture
+ *     31 October, schwab-r1000 for the other Russell 1000 companies since 28 November) through their manifests; a
+ *     chain whose file no longer matches its recorded hash (a later capture
  *     of the same day overwrote it) is not read;
  *   - local MySQL (read only): the stored daily closes (identity check and the 21-day realized volatility) and SPY's
  *     sessions;
- *   - the desk snapshot: the companies and their tickers.
+ *   - the desk snapshot: every company we hold (`companies` and `others`) and their tickers.
  * Each chain's reading is kept in D:/research/alpha-engine/option-desk/readings.r4.jsonl, so a night reads only new
  * captures. A session is read only from its own evening capture (made from 16:00 Eastern on that day): a later fetch
  * holds the same quotes with the vendor's volatilities valued again at another price and fewer days. Writes
@@ -36,7 +38,7 @@ import { normalizeSchwabChain } from "../worker/lib/schwab-normalize";
 const arg = (name: string) => { const i = process.argv.indexOf(name); return i > -1 ? process.argv[i + 1] : null; };
 const dryRun = process.argv.includes("--dry-run");
 const desk = path.resolve(arg("--desk") ?? "worker/.runs/desk-company");
-const ROOTS = [{ name: "sp500", root: "D:/research/alpha-engine/schwab-sp500" }, { name: "research", root: "D:/research/alpha-engine/schwab" }];
+const ROOTS = [{ name: "sp500", root: "D:/research/alpha-engine/schwab-sp500" }, { name: "research", root: "D:/research/alpha-engine/schwab" }, { name: "r1000", root: "D:/research/alpha-engine/schwab-r1000" }];
 const CACHE_DIR = "D:/research/alpha-engine/option-desk";
 // the reading's version: r2 (2026-12-05) left adjusted contracts (nonStandard, roots like FOXA1) out of the chains;
 // r3 (2026-12-05) takes a contract's implied volatility only with a two-sided quote (worker/lib/option-reading.ts);
@@ -55,7 +57,7 @@ for (const { root } of ROOTS) if (!existsSync(path.join(root, "manifest.json")))
 if (!existsSync("D:/research/alpha-engine")) throw new Error("D:/research/alpha-engine is not reachable — the previous files are kept");
 if (!existsSync(SNAPSHOT)) throw new Error(`${SNAPSHOT} is missing: build the desk snapshot first; nothing was changed`);
 const snapshot = JSON.parse(readFileSync(SNAPSHOT, "utf8")) as DeskSnapshot;
-const companies = snapshot.companies.map((company) => ({ cik: company.cik, ticker: company.ticker }));
+const companies = [...snapshot.companies, ...(snapshot.others ?? [])].map((company) => ({ cik: company.cik, ticker: company.ticker }));
 const cikOfTicker = new Map(companies.map((company) => [company.ticker, company.cik]));
 
 // --- the option standard (read only) ----------------------------------------------------------------------------------

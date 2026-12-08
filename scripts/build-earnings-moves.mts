@@ -1,14 +1,14 @@
 /**
- * Builds the desk's earnings moves: for each S&P 500 earnings release since the option chains began, the stock's first
+ * Builds the desk's earnings moves: for each earnings release of a company we hold since its option chains began, the stock's first
  * reaction against the move its options priced on the eve (contracts DeskEarningsMove; worker/lib/earnings-moves.ts).
  * Read-only on every input:
- *   - the desk company files (worker/.runs/desk-company/filings/<cik>.json): the earnings releases and their SEC
- *     acceptance times;
+ *   - the desk company files (worker/.runs/desk-company/filings/<cik>.json, and desk-company-r1000 for the Russell
+ *     companies outside the S&P 500): the earnings releases and their SEC acceptance times;
  *   - the Schwab chain archives on D: (schwab-sp500 since 11 November 2026, the research companies' schwab since
- *     31 October), through each archive's manifest; a chain whose content no longer matches its recorded hash is
- *     skipped and counted;
+ *     31 October, schwab-r1000 since 28 November), through each archive's manifest; a chain whose content no longer
+ *     matches its recorded hash is skipped and counted;
  *   - local MySQL (read only): the stored daily closes (Stooq history, Schwab bars after the last Stooq date);
- *   - the desk snapshot (public/reports/desk-snapshot.json): each company's next report date and session, for the
+ *   - the desk snapshot (public/reports/desk-snapshot.json): every company's next report date and session, for the
  *     reports of the next 30 days, priced from the latest evening chain.
  * Writes earnings-moves/<cik>.json and earnings-moves.json beside the desk company files. A missing D: archive stops
  * the build and the previous files stay.
@@ -29,7 +29,9 @@ import { normalizeSchwabChain } from "../worker/lib/schwab-normalize";
 const arg = (name: string) => { const i = process.argv.indexOf(name); return i > -1 ? process.argv[i + 1] : null; };
 const dryRun = process.argv.includes("--dry-run");
 const desk = path.resolve(arg("--desk") ?? "worker/.runs/desk-company");
-const ROOTS = ["D:/research/alpha-engine/schwab-sp500", "D:/research/alpha-engine/schwab"];
+const ROOTS = ["D:/research/alpha-engine/schwab-sp500", "D:/research/alpha-engine/schwab", "D:/research/alpha-engine/schwab-r1000"];
+/** The company files of the S&P 500 and research companies, then those of the Russell companies outside the S&P 500. */
+const RUSSELL_DESK = path.resolve(arg("--russell-desk") ?? "worker/.runs/desk-company-r1000");
 const started = Date.now();
 
 // --- chain archives ----------------------------------------------------------------------------------------------
@@ -48,12 +50,16 @@ const firstCapture = [...captures.values()].flat().map((capture) => capture.capt
 if (!firstCapture) throw new Error("No complete chain in the archives");
 
 // --- releases ------------------------------------------------------------------------------------------------------
-const filingsDir = path.join(desk, "filings");
-if (!existsSync(filingsDir)) throw new Error(`No desk company filings at ${filingsDir}: build the desk company files first`);
+const filingsDirs = [path.join(desk, "filings"), path.join(RUSSELL_DESK, "filings")];
+for (const dir of filingsDirs) if (!existsSync(dir)) throw new Error(`No desk company filings at ${dir}: build the desk company files first`);
 const since = addDays(firstCapture.slice(0, 10), -5);
 const companies: Array<{ cik: number; ticker: string; releases: Array<{ accession: string; acceptedEt: string }> }> = [];
-for (const name of readdirSync(filingsDir).filter((file) => /^\d+\.json$/.test(file))) {
-  const doc = JSON.parse(readFileSync(path.join(filingsDir, name), "utf8")) as DeskCompanyFilings;
+const seen = new Set<number>();
+for (const file of filingsDirs.flatMap((dir) => readdirSync(dir).filter((name) => /^\d+\.json$/.test(name)).map((name) => path.join(dir, name)))) {
+  const doc = JSON.parse(readFileSync(file, "utf8")) as DeskCompanyFilings;
+  // a company with files in both folders is read from the first (the S&P build), as the server reads it
+  if (seen.has(doc.cik)) continue;
+  seen.add(doc.cik);
   if (!captures.has(doc.ticker)) continue;
   const releases = doc.filings.filter((filing) => filing.earnings && filing.acceptedEt && filing.acceptedEt.slice(0, 10) >= since).map((filing) => ({ accession: filing.accession, acceptedEt: filing.acceptedEt! }));
   if (releases.length) companies.push({ cik: doc.cik, ticker: doc.ticker, releases });
@@ -131,7 +137,7 @@ const upcoming: DeskEarningsPriced[] = [];
 const lastSession = sessions.at(-1) ?? null;
 if (existsSync(SNAPSHOT) && lastSession) {
   const snapshot = JSON.parse(readFileSync(SNAPSHOT, "utf8")) as DeskSnapshot;
-  for (const company of snapshot.companies) {
+  for (const company of [...snapshot.companies, ...(snapshot.others ?? [])]) {
     const report = company.nextEarnings;
     if (!report || report <= lastSession || daysBetween(lastSession, report) > 30) continue;
     const session = company.nextEarningsSession?.session ?? null;

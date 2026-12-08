@@ -21,7 +21,7 @@ describe("desk research tools and the watchlist, for the owner", () => {
     expect(rows[1].slice(2, 10)).toEqual(["26.7%", "24.0%", "23.2%", "22.8%", "−2.7%", "40%", "15%–38%", "−1.2"]);
     expect(text).toContain("Options richer than realized1 of 2");
     expect(text).toContain("Implied high for its year1 of 2");
-    expect(text).toContain("option chains of the Nov 10, 2026 close · 2 S&P 500 companies");
+    expect(text).toContain("option chains of the Nov 10, 2026 close · 2 companies we hold");
     // target 20% over NVDA's 52% forecast: 38% of the full position; one standard deviation over 30 days on $38,462
     expect(text).toContain("Share of the full position38%");
     expect(text).toContain(`±${fmtPrice(100_000 * (0.2 / 0.52) * 0.52 * Math.sqrt(30 / 365))}`);

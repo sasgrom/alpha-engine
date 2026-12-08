@@ -1,5 +1,6 @@
 /**
- * Volatility across the S&P 500: each company's 30-day at-the-money implied volatility from the latest evening chain
+ * Volatility across every company we hold with listed options (the index filter narrows it): each company's 30-day
+ * at-the-money implied volatility from the latest evening chain
  * against the volatility the stock delivered over 21 sessions, where today's reading stands in its year, the term
  * structure and the skew (option standard o1 carried forward from the nightly Schwab chains:
  * scripts/build-option-history.mts, option-market.json), with a position-sizing tool. Owner and NDA reviewers.
@@ -12,9 +13,10 @@ import { trpc } from "@/providers/trpc";
 import { ScatterChart } from "../../charts/ScatterChart";
 import { Card, CompanyLink, Delta, Kpi, Notice, Segmented, Shimmer } from "../../components";
 import { useDesk, useDocumentTitle } from "../../context";
-import { nextReportDate, useDeskSnapshot } from "../../data";
+import { deskCompanies, INDEX_COMPANIES, INDEX_FILTERS, nextReportDate, useDeskSnapshot, useIndexFilter } from "../../data";
 import { DevNotes } from "../../DevNotes";
 import { fmtDate, fmtPct, fmtPrice } from "../../format";
+import { IndexFilter } from "../../IndexFilter";
 import { EvidenceNote, ResearchFrame } from "../../ResearchParts";
 
 interface Row {
@@ -47,13 +49,14 @@ export default function Volatility() {
   const [source, setSource] = useState<"iv" | "rv">("iv");
   const [target, setTarget] = useState(20);
   const [capital, setCapital] = useState(100_000);
+  const [index, setIndex] = useIndexFilter();
   const all = useMemo(() => {
-    const byCik = new Map((snapshot.data?.companies ?? []).map((company) => [company.cik, company]));
+    const byCik = new Map(deskCompanies(snapshot.data, index).map((company) => [company.cik, company]));
     return (market.data?.companies ?? []).flatMap((entry) => {
       const company = byCik.get(entry.cik);
       return company && entry.latest ? [{ company, latest: entry.latest, spread: entry.latest.rv21 === null ? null : entry.latest.iv30 - entry.latest.rv21 }] : [];
     });
-  }, [snapshot.data, market.data]);
+  }, [snapshot.data, market.data, index]);
   const sectors = useMemo(() => [...new Set(all.map((row) => row.company.sector))].sort(), [all]);
   const rows = useMemo(() => (sector ? all.filter((row) => row.company.sector === sector) : all), [all, sector]);
   const sorted = useMemo(() => [...rows].sort((a, b) => (sortValue(b, sort) ?? -Infinity) - (sortValue(a, sort) ?? -Infinity)), [rows, sort]);
@@ -68,7 +71,8 @@ export default function Volatility() {
   if (!all.length || !market.data) {
     return (
       <ResearchFrame>
-        <Notice title="No option readings yet">The option history is built every evening after the Schwab chains of the S&amp;P 500 (job option-history); this page fills once it has run.</Notice>
+        <Notice title="No option readings yet">{market.data?.companies.length ? `No company of the ${INDEX_FILTERS.find((option) => option.value === index)?.label ?? "list"} has an option reading in this file: it was built before the Russell companies' chains were read. The nightly build adds them.` : "The option history is built every evening after the Schwab chains (job option-history); this page fills once it has run."}</Notice>
+        {snapshot.data && <div className="desk-controls"><IndexFilter snapshot={snapshot.data} value={index} onChange={setIndex} /></div>}
         <DevNotes page="volatility" />
       </ResearchFrame>
     );
@@ -87,7 +91,7 @@ export default function Volatility() {
     <ResearchFrame>
       <div className="desk-page-head">
         <div>
-          <span className="desk-eyebrow">Research · option chains of the {fmtDate(session)} close · {all.length} S&amp;P 500 companies</span>
+          <span className="desk-eyebrow">Research · option chains of the {fmtDate(session)} close · {all.length.toLocaleString("en-US")} {INDEX_COMPANIES[index]}</span>
           <h1>Volatility</h1>
           <p className="desk-lede">How much movement the options price in, against how much each stock has actually moved, and where that price stands in its year. A forecast of size for sizing positions and reading reactions — not of direction.</p>
         </div>
@@ -98,8 +102,8 @@ export default function Volatility() {
       <div className="desk-kpis four">
         <Kpi label="Forecast quality (rank IC)" value="0.80" note="implied · 0.67 for realized" />
         <Kpi label="Outcome inside the expected move" value="62.3%" note="implied · 59.5% for realized" />
-        <Kpi label="Options richer than realized" value={`${richer} of ${all.length}`} note="30-day implied above 21-session realized, today" />
-        <Kpi label="Implied high for its year" value={`${high} of ${ranked.length}`} note="above 80% of the year's readings" />
+        <Kpi label="Options richer than realized" value={`${richer.toLocaleString("en-US")} of ${all.length.toLocaleString("en-US")}`} note="30-day implied above 21-session realized, today" />
+        <Kpi label="Implied high for its year" value={`${high.toLocaleString("en-US")} of ${ranked.length.toLocaleString("en-US")}`} note="above 80% of the year's readings" />
       </div>
 
       <div className="desk-grid">
@@ -148,6 +152,7 @@ export default function Volatility() {
         <Card className="desk-span-12" flush title="All companies with option data" subtitle={`Volatilities are annualized · read from each company's evening chain of ${fmtDate(session, "medium")} the way the option standard ${market.data.standard.build} reads them · rank: where today's 30-day reading sits between the year's lowest and highest`}
           action={
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+              {snapshot.data && <IndexFilter snapshot={snapshot.data} value={index} onChange={setIndex} />}
               <select className="desk-select" aria-label="Sector" value={sector} onChange={(event) => setSector(event.target.value)}>
                 <option value="">All sectors</option>
                 {sectors.map((name) => <option key={name} value={name}>{name}</option>)}
