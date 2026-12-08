@@ -120,7 +120,7 @@ export const DEV_NOTES = {
     ],
     better: [
       ["Sorting by measured signals", "signal readings beyond the 50 research companies"],
-      ["The reference screens tested point in time, with costs, in the owner's $10M set-up", "the tests of the strategy plan's stage 4 (magic formula, quantitative value, quality with momentum), each with its set-up committed before the run"],
+      ["The reference screens tested point in time, with costs, in the owner's $10M set-up", "a test the strategy plan left out on its evidence: the published magic formula, quantitative value and quality-with-momentum funds trail the index since launch, and our filed statements start in 2009"],
     ],
   },
   company: {
@@ -168,9 +168,8 @@ export const DEV_NOTES = {
       ["The years and the growth the price needs for AMD, Exxon, Cisco and the other 63 companies whose capital spending or depreciation is not read every year, and the split for Eli Lilly, Nike and Honeywell", "the standard reading the statement's own depreciation, capital spending and operating income lines"],
       ["A cost of capital that tells a riskier business from a safer one", "a beta tested for the ten years a price stands for: the desk's beta (set-up be1) is tested one year ahead"],
       ["Piotroski's margin signal and Fundsmith's gross margin for the 386 companies whose statements give no gross profit and no cost of revenue, interest cover for the 281 without an interest expense line, and Lynch's buyback line for the 455 without a repurchase line", "the standard reading the statement's own cost, interest and repurchase lines"],
-      ["The investors' rule sets as Screener columns and as reference screens with their own records from here on", "the next stage of the strategy plan"],
       ["Greenblatt's and the books' rules read at their own pages", "the books themselves: the rules were read in reproductions and summaries, each named in the code"],
-      ["Business economics against the sector: where a company's returns, margins and days stand among its peers", "the same measures as Screener columns (the next stage of the strategy plan)"],
+      ["The working-capital days against the sector", "the days as Screener columns: the Analysis view has the returns and margins with their place in the sector, not the days"],
       ["Red flags and the quality profile for the 14 companies with statements but no prices as traded", "the as-traded prices of rule j2 for them: it holds 686 of the 712 Russell companies outside the S&P 500"],
       ["The warning signs and the quality score tested over decades, as the published studies were", "point-in-time index membership before September 2019 and filed statements before 2009: our test starts in November 2019, one long rise led by the companies the signs flag"],
     ],
