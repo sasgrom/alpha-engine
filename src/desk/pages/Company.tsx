@@ -25,6 +25,7 @@ import { CompanyViews } from "./company/ViewSwitch";
 import { OptionChainDialog } from "./company/OptionChain";
 import { CompanyRisk } from "./company/Risk";
 import { CompanyStatements } from "./company/Statements";
+import { CompanyEconomics } from "./company/Economics";
 import { CompanyQuality } from "./company/Quality";
 import { CompanyProfileCards } from "./company/Profile";
 import { CompanyPeers, TradingStrip } from "./company/Trading";
@@ -416,6 +417,7 @@ export default function CompanyPage() {
         <CompanyHoldersHistory cik={cik} />
         <CompanyStatements cik={cik} />
         <CompanyProfileCards cik={cik} />
+        <CompanyEconomics cik={cik} sector={company.sector ?? null} />
         <CompanyQuality cik={cik} sector={company.sector ?? null} />
         {isPresentation && <CompanyGuidance cik={cik} />}
         <CompanyActions cik={cik} />

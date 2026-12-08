@@ -180,7 +180,7 @@ export const SOURCES = [
   { id: "filings", label: "SEC filings (10-K, 10-Q, 8-K)", newest: "2026-11-23", what: "newest filing on the desk", arrives: "nightly 02:00, then the desk files", maxAgeDays: 4, run: { status: "done", endedAt: "2026-11-24T10:06:42.000Z", error: null }, detail: null, ageDays: 1, state: "current" },
 ];
 
-export const DESK_DATA = { empty: false, unread: 0, noStatements: false, russellFollowed: false, guidanceKinds: false, guidanceNamed: false, noHolders: false, holdersWithoutShare: false, forwardEmpty: false, outlookUnfiled: false };
+export const DESK_DATA = { empty: false, unread: 0, noStatements: false, russellFollowed: false, guidanceKinds: false, guidanceNamed: false, noHolders: false, holdersWithoutShare: false, forwardEmpty: false, outlookUnfiled: false, statements: null as object | null };
 /** The forward record as it stood on its first days: forecasts on record, no report landed, no account yet. */
 const FORWARD_EMPTY: typeof OUTLOOK_FORWARD = {
   ...OUTLOOK_FORWARD, today: "2026-12-06", pricesTo: "2026-12-04",
@@ -608,7 +608,8 @@ function answer(procedure: string, role: string, input?: unknown): unknown {
     case "desk.flowsPoliticians": return { schemaVersion: 1, builtAt: "2026-11-26T05:00:00Z", source: "trades-resolution-test.jsonl", quarters: { "2026-06-30": [{ member: "Nancy Pelosi", chamber: "house", seat: "CA-11", cik: 1045810, bought: [1000001, 5000000], sold: [0, 0], trades: 2, owners: ["spouse"], firstTrade: "2026-05-02", lastTrade: "2026-05-20", lastFiled: "2026-06-12", maxLagDays: 41 }] } };
     case "desk.flowsActivists": return { schemaVersion: 1, builtAt: "2026-11-26T04:00:00Z", quarters: { "2026-06-30": [{ filer: "Trian Fund Management, L.P.", key: "trian", cik: 93410, percent: 6.2, previous: null, shares: 1e8, kind: "new", filed: "2026-05-20", filings: 1, how: "cusip" }] } };
     case "desk.flowsInsiders": return { schemaVersion: 1, builtAt: "2026-11-26T03:00:00Z", insiderBuild: "i1.1.test", quarters: { "2026-06-30": [{ person: 1214156, name: "Huang Jen Hsun", title: "President and CEO", cik: 1045810, bought: 0, sold: 1.2e9, lines: 40 }] } };
-    case "desk.companyStatements": return DESK_DATA.empty || DESK_DATA.noStatements ? null : COMPANY_STATEMENTS;
+    // a test may put its own statements file in DESK_DATA.statements (the business economics card needs years of them)
+    case "desk.companyStatements": return DESK_DATA.empty || DESK_DATA.noStatements ? null : DESK_DATA.statements ?? COMPANY_STATEMENTS;
     case "desk.companyGuidance": return DESK_DATA.empty || DESK_DATA.noStatements || !owner ? null : COMPANY_GUIDANCE;
     case "prices.history": return DESK_DATA.empty ? null : PRICE_HISTORY;
     // a Russell company outside the S&P 500 has Yahoo's corporate actions instead of the standard prices

@@ -3680,6 +3680,22 @@ a.desk-news-chip:hover { border-color: var(--d-accent); color: var(--d-accent-in
 .desk-quality-table td.q-latest { font-weight: 620; }
 .desk-quality-note { margin: 10px 0 0; font-size: 11.5px; line-height: 1.45; }
 
+/* Business economics: a measure a row, a period a column, one body a group. */
+.desk-econ-score { font-size: 12.5px; color: var(--d-ink-2); }
+.desk-econ-table tbody tr { cursor: default; }
+.desk-econ-table th[scope="row"] { color: var(--d-ink); font-size: 13px; font-weight: 500; cursor: help; }
+.desk-econ-table tr.desk-econ-part th[scope="row"] { padding-left: 28px; color: var(--d-ink-2); font-weight: 400; }
+.desk-econ-table tr.desk-econ-part td { color: var(--d-ink-2); }
+.desk-econ-table tr.desk-econ-group th { padding-top: 16px; background: transparent; color: var(--d-muted); font-size: 11px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; }
+.desk-econ-table tbody:first-of-type tr.desk-econ-group th { padding-top: 10px; }
+.desk-econ-table tr.desk-econ-group:hover th { background: transparent; }
+.desk-econ-table td { font-variant-numeric: tabular-nums; }
+.desk-econ-table td.e-none, .desk-econ-table tr.desk-econ-part td.e-none { color: var(--d-muted); }
+.desk-econ-table td.e-loss, .desk-econ-table tr.desk-econ-part td.e-loss { color: var(--d-down); }
+.desk-econ-table .e-trailing { border-left: 1px solid var(--d-border-strong); }
+.desk-econ-note { margin: 10px 0 0; font-size: 11.5px; line-height: 1.45; }
+.desk-econ-unread { margin: 0; font-size: 12.5px; }
+
 /* red flags and quality profile (company page): a raised sign carries an icon and a word, never colour alone */
 .desk-profile-table th[scope="row"] { font-weight: 500; white-space: normal; text-wrap: balance; cursor: help; }
 .desk-profile-table td.desk-profile-test { white-space: normal; text-wrap: balance; cursor: help; font-variant-numeric: tabular-nums; }
