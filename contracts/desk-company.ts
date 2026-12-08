@@ -1057,3 +1057,126 @@ export interface DeskCompanyMacroReaction {
   row: DeskMacroReactionRow;
   market: DeskMacroMarket;
 }
+
+/** The red flags a company page reads, in the order shown (lab set-up a1; src/engine2/portfolio/measures.py). */
+export const DESK_PROFILE_FLAGS = ["mscore", "dnoa", "issuance", "assetGrowth", "vol"] as const;
+export type DeskProfileFlag = typeof DESK_PROFILE_FLAGS[number];
+/** The five readings of the quality score, in the order shown (lab set-up q1). */
+export const DESK_QUALITY_PARTS = ["cbop", "nsi", "dnoa", "ebitdaEv", "vol"] as const;
+export type DeskQualityPart = typeof DESK_QUALITY_PARTS[number];
+/** The eight indices of Beneish's score. */
+export const DESK_MSCORE_PARTS = ["dsri", "gmi", "aqi", "sgi", "depi", "sgai", "tata", "lvgi"] as const;
+export type DeskMscorePart = typeof DESK_MSCORE_PARTS[number];
+export type DeskProfileUniverse = "sp500" | "r1000";
+
+/** One flag's reading: null where the company's statements or prices do not give it. */
+export interface DeskProfileFlagReading {
+  value: number | null;
+  flagged: boolean | null;
+  /** The share of the companies read with a lower value (0 to 1); null for the score, which has a fixed level. */
+  place: number | null;
+}
+
+export interface DeskProfileQuality {
+  /** The mean of the five ranks inside the sector, 1 best. */
+  score: number;
+  /** The company's place by score among the `of` companies of its sector with all five readings (1 = best). */
+  place: number;
+  of: number;
+  parts: Record<DeskQualityPart, { value: number; rank: number }>;
+}
+
+/** A company's readings on one of the tests' quarterly days. */
+export interface DeskProfileHistoryRow {
+  day: string;
+  quarterEnd: string;
+  mscore: number | null;
+  /** The flags raised that day, and the flags that could be read. */
+  flags: DeskProfileFlag[];
+  read: DeskProfileFlag[];
+  score: number | null;
+}
+
+export interface DeskProfileRow {
+  cik: number;
+  sector: string | null;
+  /** Banks, insurers and real estate trusts: the statement flags other than issuance and the quality score do not apply. */
+  financial: boolean;
+  /** The latest quarter the readings rest on. */
+  quarterEnd: string;
+  flags: Record<DeskProfileFlag, DeskProfileFlagReading>;
+  /** The eight indices behind the score; null where none could be formed. */
+  mParts: Partial<Record<DeskMscorePart, number | null>> | null;
+  quality: DeskProfileQuality | null;
+  /** For a company without a score: the readings that could not be formed (empty when its sector has too few scored). */
+  qualityMissing: DeskQualityPart[];
+  history: DeskProfileHistoryRow[];
+}
+
+/** What leaving a flag's companies out of an index did on our data (lab set-up a1, one row per universe). */
+export interface DeskProfileFlagTest {
+  universe: DeskProfileUniverse;
+  to: string;
+  /** The account without the flagged members against its index: return per year, the difference per year and its t. */
+  cagr: number;
+  indexCagr: number;
+  excessPerYear: number;
+  t: number;
+  /** Random exclusions of the same count per sector, and the share of them that ended at or above the account. */
+  controls: number;
+  controlShare: number;
+  /** The flagged members alone against the members read. */
+  flaggedCagr: number;
+  readCagr: number;
+  flaggedExcessPerYear: number;
+  flaggedT: number;
+  meanFlagged: number;
+  meanRead: number;
+  meanWeightLeftOut: number;
+  pays: boolean;
+}
+
+/** What holding the higher-scored companies inside each sector did on our data (lab set-up q1). */
+export interface DeskProfileTiltTest {
+  universe: DeskProfileUniverse;
+  account: "band" | "half";
+  to: string;
+  cagr: number;
+  indexCagr: number;
+  excessPerYear: number;
+  t: number;
+  trackingError: number;
+  controls: number;
+  controlShare: number;
+  pays: boolean;
+}
+
+/**
+ * Red flags and quality profile of every company we hold (scripts/build-company-profile.mts from the lab's rule qf1,
+ * src/engine2/portfolio/company_profile.py): the readings of the lab tests a1 and q1 by the same code, ranked among
+ * every company of the registry. A description, not a forecast; the tests' own results ride along.
+ */
+export interface DeskCompanyProfiles {
+  schemaVersion: typeof DESK_COMPANY_SCHEMA_VERSION;
+  builtAt: string;
+  /** When the lab read, its rule and the folder of its file. */
+  measuredAt: string;
+  rule: string;
+  source: string;
+  /** The session the readings are taken at, and the earlier days of each company's history. */
+  asOf: string;
+  days: string[];
+  /** Beneish's fixed flag level. */
+  mFlag: number;
+  /** Per flag: companies read, companies flagged and the lowest flagged value (null for the score's fixed level). */
+  cuts: Record<DeskProfileFlag, { read: number; flagged: number; cut: number | null }>;
+  /** Companies with a quality score. */
+  scored: number;
+  tests: { from: string; flags: Record<DeskProfileFlag, DeskProfileFlagTest[]>; two: DeskProfileFlagTest[]; tilt: DeskProfileTiltTest[] };
+  companies: DeskProfileRow[];
+}
+
+/** One company's row with what it is read against (desk.companyProfile). */
+export interface DeskCompanyProfile extends Omit<DeskCompanyProfiles, "schemaVersion" | "builtAt" | "source" | "companies" | "days"> {
+  row: DeskProfileRow;
+}

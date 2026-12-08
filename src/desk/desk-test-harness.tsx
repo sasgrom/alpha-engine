@@ -11,7 +11,9 @@ import type { DeskMacroReactions } from "@contracts/desk-company";
 import type { DeskCompany, DeskSnapshot } from "@contracts/desk-snapshot";
 import type { DeskIntradayMarket, DeskIntradayResponse, DeskIntradaySeries } from "@contracts/intraday";
 import { SECTOR_NAME_BY_FUND } from "@contracts/intraday";
+import { companyProfile } from "../../worker/lib/company-profile";
 import { companyMacroReaction } from "../../worker/lib/macro-reactions";
+import { COMPANY_PROFILES } from "./company-profile-fixture";
 import DeskApp from "./DeskApp";
 import { ENGINE_COMPANY, ENGINE_INDEX } from "./engine/engine-fixtures";
 import { COMPANY_OUTLOOK } from "./outlook-fixture";
@@ -655,6 +657,7 @@ function answer(procedure: string, role: string, input?: unknown): unknown {
     case "desk.earningsSeasons": return DESK_DATA.empty ? null : EARNINGS_SEASONS;
     case "desk.macroReactions": return DESK_DATA.empty ? null : MACRO_REACTIONS;
     case "desk.companyMacroReaction": return DESK_DATA.empty || DESK_DATA.noStatements ? null : companyMacroReaction(MACRO_REACTIONS, (input as { cik?: number })?.cik ?? 0);
+    case "desk.companyProfile": return DESK_DATA.empty || DESK_DATA.noStatements ? null : companyProfile(COMPANY_PROFILES, (input as { cik?: number })?.cik ?? 0);
     case "desk.companyOptionHistory": return DESK_DATA.empty || !owner || (input as { cik?: number })?.cik !== 320193 ? null : COMPANY_OPTION_HISTORY;
     case "desk.optionMarket": return DESK_DATA.empty || !owner ? null : OPTION_MARKET;
     case "desk.companyInsiders": return DESK_DATA.empty || DESK_DATA.noStatements ? null : COMPANY_INSIDERS;

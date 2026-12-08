@@ -93,6 +93,7 @@ notes: `src/desk/devnotes-data.ts`. Manuals bundled by `npx tsx scripts/gen-manu
 | Release calendar | p1, PINNED (never rerun; leave `worker/lib/edgar.ts` alone, new listing code in `edgar-listing.ts`) | `engine/events/filings-*.jsonl` | addendum nightly 02:50; since 2026-12-07 it also places a release the pin lists without a quarter (Russell pin 2026-11-24: P, DRVN, CNM) |
 | Russell panel | `20261207T015204Z` (2026-12-06), 1990..2026-12-04, TRC/TRO/close/volume/chain | `engine/r1000-panel/current.json` | Sun 06:30 |
 | Share reactions to rates, oil, dollar, credit | m1, a description and not a signal: per company OLS of the daily total return on SPY and the day's change of DGS10, DCOILWTICO, DTWEXBGS (with the next session's: noon rate) and BAMLH0A0HYM2, Newey-West 2 lags, last 756 sessions; 1,181 companies; since 2026-12-07 also `marketOwn` (SPY on the four series alone, the same window without the spread, the three years before) and per company `whole` (the same regression without the market term: the share's whole move); lab `src/research/macro/macro_reaction.py` | `macro/reactions/current.json`; desk file `worker/.runs/desk-company/macro-reactions.json` (Macro page, company Risk card) | after the Sunday panel (`macro-reactions-weekly`) |
+| Red flags and quality profile | qf1, a description beside its own tests: five warning signs (Beneish M > −1.78 with all eight indices; highest tenth by growth in net operating assets, net share issuance, asset growth, 252-session volatility) and five quality readings ranked inside the sector (cash-based operating profitability, issuance, NOA growth, EBITDA/EV, volatility) with their mean; every registry company read at the panel's last session and on the tests' quarterly days since 2019-11 (1,159 read, 793 scored; financials and real estate get issuance and volatility only); lab `src/engine2/portfolio/company_profile.py` on `measures.py`; tests a1 (`avoid_filters.py`) and q1 (`quality_tilt.py`) run by hand | `engine/profile/current.json`, test files `engine/portfolio/{avoid-a1,quality-q1}*.json`; desk file `worker/.runs/desk-company/company-profile.json` (company page) | nightly after the Russell fundamentals refresh (`company-profile-daily`) |
 | S&P membership PIT | N-PORT (Vanguard 500) 2019-09..2026-06; fable1 test bed 2005-02..2026-11 with 113 former members | `engine/fable1/data/` | by hand |
 
 All paths above are under `D:\research\alpha-engine\`. Sources: SEC EDGAR (filings, companyfacts, Forms 3/4/5, 13F,
@@ -103,7 +104,7 @@ ETF share counts, DoltHub options 2019–2026.
 
 ## 7. Jobs
 
-- Registry `contracts/operations.ts`: 123 jobs (89 scheduled, 24 manual, 2 paused, 7 blocked, 1 frozen). Config
+- Registry `contracts/operations.ts`: 124 jobs (91 scheduled, 24 manual, 1 paused, 7 blocked, 1 frozen). Config
   overrides `worker/.runs/operations-config.json`. State `worker/.runs/operations-state.json` (fsynced; a lost one is
   rebuilt from the run history, handled commands not replayed); logs
   `worker/.runs/<runId>-<jobId>.log`. `docs/OPERATIONS.md` is generated (`npx tsx scripts/build-operations-doc.mts`).
@@ -159,7 +160,12 @@ ETF share counts, DoltHub options 2019–2026.
 - **None:** release reaction; guidance; consensus surprise (priced on the day); reported figures; value/quality;
   Buffett rules (tech tilt); net issuance; seasonality (at the bar, failed follow-up); announcement premium;
   momentum/industry momentum/reversal; Maker-191; opportunistic insider buys; 13F; short interest; option direction;
-  macro; prediction-market timing; filing tone; release tone (t1, wrong sign, t −1.47); GDELT tone; volume/flows; frontier-model touch calls; every engine.
+  macro; prediction-market timing; filing tone; release tone (t1, wrong sign, t −1.47); GDELT tone; volume/flows; frontier-model touch calls; every engine;
+  companies to avoid by published warning signs (a1: asset growth paid in the S&P 500 only, not confirmed; leaving
+  out the most volatile tenth cost 1.0–1.6 points a year); one combined quality tilt (q1: −1.4 to −2.0 points a year
+  in both indexes).
+- Findings of 2026-12-08: lab `docs/findings-avoid-quality-2026-12-08.md` (a1, q1). The published-strategies research
+  and its six-stage plan: `D:/research/alpha-engine/strategy-research/reports/Evidence based investing strategies.md`.
 - Findings of 2026-12-04: lab `docs/findings-survey-tests-2026-12-04.md` (touch bar, Maker-191, harness fields,
   survey tests, volatility-managed, release tone, trial log).
 

@@ -3680,6 +3680,30 @@ a.desk-news-chip:hover { border-color: var(--d-accent); color: var(--d-accent-in
 .desk-quality-table td.q-latest { font-weight: 620; }
 .desk-quality-note { margin: 10px 0 0; font-size: 11.5px; line-height: 1.45; }
 
+/* red flags and quality profile (company page): a raised sign carries an icon and a word, never colour alone */
+.desk-profile-table th[scope="row"] { font-weight: 500; white-space: normal; text-wrap: balance; cursor: help; }
+.desk-profile-table td.desk-profile-test { white-space: normal; text-wrap: balance; cursor: help; font-variant-numeric: tabular-nums; }
+.desk-profile-under { display: block; margin-top: 2px; font-size: 11.5px; font-weight: 400; color: var(--d-muted); }
+.desk-profile-table td.pf-raised { color: var(--d-critical); font-weight: 620; white-space: nowrap; }
+.desk-profile-table td.pf-raised svg { vertical-align: -2px; margin-right: 4px; }
+.desk-profile-table td.pf-clear { color: var(--d-ink-2); }
+.desk-profile-table td.pf-none { color: var(--d-muted); cursor: help; }
+.desk-profile-place { font-size: 11.5px; }
+.desk-profile-parts { margin: 10px 0 0; font-size: 12px; line-height: 1.5; color: var(--d-ink-2); }
+.desk-profile-parts strong { font-weight: 600; color: var(--d-ink); font-variant-numeric: tabular-nums; }
+.desk-profile-history { margin-top: 12px; display: grid; gap: 3px; font-size: 11.5px; }
+.desk-profile-history-row { display: grid; grid-template-columns: 210px 1fr; align-items: center; gap: 10px; }
+.desk-profile-marks { display: flex; gap: 2px; flex-wrap: nowrap; }
+.desk-profile-marks i { flex: 1 1 0; max-width: 14px; height: 10px; border-radius: 2px; box-sizing: border-box; }
+.desk-profile-marks i.h-raised { background: var(--d-critical); }
+.desk-profile-marks i.h-clear { border: 1px solid var(--d-axis); }
+.desk-profile-marks i.h-none { background: radial-gradient(circle, var(--d-axis) 1.5px, transparent 2px); }
+.desk-profile-history p { margin: 4px 0 0; }
+.desk-profile-rank { display: inline-flex; align-items: center; gap: 10px; min-width: 180px; cursor: help; }
+.desk-profile-bar { display: inline-block; width: 140px; height: 6px; border-radius: 3px; background: var(--d-grid); overflow: hidden; }
+.desk-profile-bar i { display: block; height: 100%; border-radius: 3px; background: var(--d-accent); }
+.desk-profile-trend { margin-top: 12px; display: flex; align-items: center; gap: 14px; font-size: 12px; }
+
 /* large displays (owner, 2026-12-02): stat tiles keep a tile's width instead of stretching across the page, and two
    cards that read together sit side by side (the company page's news and filings) */
 @media (min-width: 1181px) {
