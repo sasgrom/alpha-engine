@@ -6302,3 +6302,48 @@ carry one share on one chain (3821), so APA counts twice in a panel cross-sectio
 
 **Next:** stage 6 continues: base rates from our own panel beside "What the price assumes"; Yang-Zhang volatility
 against close-to-close; event tests corrected for shared dates (Kolari-Pynnönen) on an existing event result.
+
+## 488. Stage 6 done: the desk's volatility becomes Yang-Zhang; three items not needed (2026-12-08, about 14:05 PST)
+
+**Volatility.** Lab set-up vo1 (`src/research/analytics/volatility_estimators.py`, committed `1f55ac0` before its only
+run; findings `docs/findings-volatility-vo1-2026-12-08.md`, `88a86d9`): six estimators of a company's variance over the
+next 21 sessions on the standard prices' bars (put on the total-return basis by trIndex / close), 237 non-overlapping
+months 2007-02-22..2026-11-04 (SPY's standard file starts 2006-11-10), 380 to 496 companies a month, loss QLIKE.
+Against the desk's sample deviation of 20 daily closes (cc20): 60 closes -17.3%, RiskMetrics -20.7%, Parkinson -1.2%
+(reported only: no overnight move), Yang-Zhang 20 sessions -23.8% (lower in 210 of 237), Yang-Zhang 60 -24.5%. The 20
+and 60 forms tie within 2% and the set-up's order gives the tie to 20. yz60 wins most months but loses heavily when
+volatility jumps (the month from 2020-02-28). Second set (10 sessions earlier) -24.9% for yz20.
+
+- `worker/lib/volatility.ts` (pure; tests include the lab's own figure for a fixed example): overnight, open-to-close
+  and Rogers-Satchell pieces over the last 20 sessions, k = 0.34 / (1.34 + 21/19), x 252; a bar counts only when
+  high/low enclose open and close, low > 0, not flat; a broken bar in the 20 gives none; a trailing close without a
+  bar (the live price) is not a session yet, so during a session the figure stands on the 20 sessions to the last bar.
+- `worker/lib/desk-snapshot.ts`: `StoredCloseRow` and `Close` carry open/high/low; `spliceCloses` keeps the bar of the
+  row whose close it keeps; `seriesMetrics` vol20 and `withOwnRealized` (options rv20) use the new rule.
+  `scripts/build-desk-snapshot.mts` selects open, high, low. Other callers of `spliceCloses` are unchanged (no bars).
+- Pages: Screener hint and note, company page label "Volatility (20 sessions, annualized)" with `VOLATILITY_ABOUT`
+  (`src/desk/beta.ts`), the option sentence ("against the stock's own X over the last 20 sessions"), the Signals
+  caption. The Volatility page and the implied-volatility history keep the option standard o1's 21-session figure
+  from the closes (the standard is final).
+- Docs: both manuals (Options paragraph), LLM_CONTEXT (new Volatility of a share row), screener dev note,
+  manuals-content regenerated.
+
+**Verified.** The prices table's bars of the snapshot window: no missing open/high/low, no broken bar, 15 flat bars in
+357,050. Desk figure through 2026-12-04 from the prices table against the lab's on the standard prices, 494
+companies: median gap 0.00%, 90% within 0.7%, 8 above 2% (dividends going ex in Schwab's split-only bars). Snapshot
+rebuilt 13:47 PST: volatility for 1,201 of 1,201, median 39.2% (the old figure's 35.1%; new/old median 1.14, inside
+the 0.96..1.14 range of that ratio over the years), option rv20 for all 1,187 with options. Gates: check; vitest 416
+files / 2,582 tests; build complete; `git diff --check` clean. Web server restarted (listener pid 8372). Browsed
+signed in: company NVDA, Screener performance, Signals: no page problems.
+
+**Stage 6, the other three items, not built (no gain over what the desk has):**
+- Base rates beside "What the price assumes": the card already shows the Base Rate Book's (1,000 largest global
+  companies, 1950-2015). Ours would cover 2009-2026 and today's companies only (a survivor sample): worse, not better.
+- Event tests corrected for shared dates (Kolari-Pynnonen): the lab's event studies already take a mean (or a
+  correlation) within each date or quarter and the t across them (consensus c1, insiders, short volume with
+  Newey-West), which is what the correction is for.
+- Proper scores and Clark-West: the forward record's first reading is 2027-03-01 (rule f1 is fixed); nothing to
+  score before then.
+
+**The strategy plan of 2026-12-08 is complete** (stages 1-6). Waiting on the owner: a source for bank capital ratios
+(FR Y-9C on the FFIEC NIC site, a new outside source) and a holdings table for the Portfolio page (a schema change).
