@@ -6260,3 +6260,45 @@ done.
 - **Next:** stage 6, the analytics upgrades, each kept only if it beats what the desk uses on our own data: first
   the market beta (the desk's one-year betas are negative for 162 companies).
 - **Still the owner's:** a table for stored holdings; a source for bank capital ratios.
+
+## 487. Stage 6, first item: the desk's beta becomes Welch's (2026-12-08, about 13:45 PST)
+
+**What changed.** Strategy plan stage 6 (analytics kept only if they beat what the desk uses). Lab set-up be1
+(`src/research/analytics/beta_estimators.py`, committed `c7d9c30` before its only run; findings
+`docs/findings-beta-be1-2026-12-08.md`, `f0357d6`) compared seven betas as forecasts of a company's slope on SPY over
+the next 252 sessions, on 19 non-overlapping years 2007-11-20..2025-12-03 (724 to 1,159 companies a year, panel
+`20261207T015204Z`, every company listed or not). Mean squared error against the one-year slope the desk used:
+1 for every company +64.3%, three-year slope -4.2%, a third toward 1 -9.8%, Vasicek -8.6%, Welch's band -11.1%,
+Welch's band with age decay -16.6% (lower on 16 of 19 years). By the rule fixed in the set-up (at least 10% lower and
+lower on three years in four) the desk's beta is now the last one. The second set (the same days 126 sessions
+earlier) was moved by one defective panel bar: cik 719739 (SVB receipt shares) closes 0.0013 on 2024-03-11 between
+0.06 and 0.11 (+8,362%); without that day bswa is -16.3%, lower on 14 of 17.
+
+- `worker/lib/market-beta.ts` (pure, tests `market-beta.test.ts`, including the lab's own figure for a fixed
+  example): each daily return bounded to -2..+4 times SPY's (0 on a day SPY does not move), WLS with a constant over
+  the last 756 sessions, weight exp(-(2/256) x age); none with fewer than 200 returns in the newest 252.
+- `scripts/build-desk-snapshot.mts` reads `worker/.runs/desk-company/list-returns.json` (set-up lr2, job
+  list-returns-weekly) and passes `betas` to `buildDeskSnapshot`; `dailyBeta` is gone. New snapshot inputs `betaAsOf`
+  (the returns' last session; null when the file is missing, and then no company has a beta) and `betas` (count).
+  So the beta now moves weekly with the returns file, not daily.
+- Screener note and hint, company page label ("Beta (against SPY, three years, the newest weighing most)") and title
+  share `src/desk/beta.ts` `BETA_ABOUT`. The Portfolio page's "Market slope" figure (the m1 macro regression's SPY
+  slope) is replaced by "Beta" (the holdings' betas at their weights, cash 0).
+- "What the price assumes" keeps beta 1: be1 reads one year ahead, the price stands for ten years or more.
+- Docs: both manuals (Screener and Portfolio rows), LLM_CONTEXT (new Market beta row; priced-in and Portfolio rows),
+  dev notes (screener, company, portfolio), `api/services/manuals-content.ts` regenerated.
+
+**Verified.** Desk betas from the packed returns file against the lab's computation straight from the panel: 1,183
+companies in both, largest gap 0.0016 (the 1e-4 storage step). Snapshot rebuilt 13:36 PST: betas for 1,184 of 1,201
+companies (returns to 2026-12-04); none for HONA, VYLR, FDXF, KVUE, SPCX, INIO, JAN, MSGK, MBGL, DPC, JMKE, TXCP, FRVO,
+AD, XE, QNT, MFP (listed too recently, no longer priced, or AD without prices). Median 0.69; negative 75 (one-year
+slope: 162); above 2: 88 (132). Exxon -0.18 (was -0.50), Chevron -0.18 (-0.47), Coca-Cola -0.15, Verizon -0.14,
+Apple 0.61, Microsoft 0.86, Nvidia 2.19 (2.47). Gates: check; vitest 415 files / 2,577 tests; build complete;
+`git diff --check` clean. Web server restarted (listener pid 19040). Browsed signed in: company XOM, Screener
+performance, Portfolio (all companies, capped): no page problems; Portfolio beta 0.93.
+
+**Panel observations, not acted on:** cik 719739's 2024-03-11 close above; ciks 6769 (Apache) and 1841666 (APA)
+carry one share on one chain (3821), so APA counts twice in a panel cross-section.
+
+**Next:** stage 6 continues: base rates from our own panel beside "What the price assumes"; Yang-Zhang volatility
+against close-to-close; event tests corrected for shared dates (Kolari-Pynnönen) on an existing event result.
