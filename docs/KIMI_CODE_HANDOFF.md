@@ -5577,3 +5577,28 @@ done.
   `git diff --check`: all pass. Server restarted on the build; the column checked signed in (S&P and all
   companies). Manuals EN/RU follow.
 - **Next:** unchanged (section 473).
+
+## 475. Claude: a total debt that is the short-term debt alone is named, not shown (2026-12-08)
+
+- **Found while building section 473:** the standard adds `debt` from `debtCurrent` and `debtNonCurrent` and counts
+  a missing part as nothing. Where it reads no debt due after a year, the total is the debt due within a year
+  alone. Most such companies file their long-term debt under a tag the standard does not read (Air Products files
+  `LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities` $17.7B; Chevron $36.7B; T-Mobile, Baxter,
+  BXP and others under their own tags); a few have none (Teradyne, Lululemon, Deckers). The two cannot be told apart
+  from the standard.
+- **Main `ee66d2a`:** `markPartialDebt` (`worker/lib/desk-company.ts`) marks such a derived total `partial` in the
+  statements files (`contracts/desk-company.ts`); the balance sheet shows n/a with the reason on hover, the Screener's
+  Debt / OI and the Macro rate card read no debt from it (section 473's rule, now this one flag). Both desk folders
+  rebuilt by hand at about 07:58Z (S&P 81 s, Russell 95 s, exit 0): 476 quarters at 45 S&P companies, 491 at 72
+  Russell companies; the last quarter at 17 and 13 (unchanged screen counts: 435 and 516 with debt). Checked signed
+  in: Air Products and Teradyne show n/a with the reason, Apple its total.
+- **Not done (dev note "could be better"):** reading those companies' long-term debt in the standard
+  (`overrides.json` entries with filing evidence, K14 style, then a gated refresh); it is display and leverage data,
+  not a model input.
+- **Also looked at:** Array Digital Infrastructure (AD, cik 821130) is the only domestic company we hold without
+  statements: its Russell panel entity has no price source (`priceSource` null, every date unusable since 2019, the
+  2025 special distribution), and the Russell standard's universe takes priced panel companies only. Left as it is:
+  one company; fixing it means a panel price review, then a new universe and a full re-extraction.
+- **Gates:** `npm run check`, `npx vitest run --maxWorkers=4` 381 files / 2,327 tests, `npm run build`,
+  `git diff --check`: all pass. Server restarted on the build (one listener on 3000).
+- **Next:** the first sliced Outlook day from 18:30 local on 2026-12-08 (section 472).
