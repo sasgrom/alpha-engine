@@ -1,17 +1,17 @@
 /**
  * The forward record of the Company Outlook's version 1 forecast (owner only). Every evening the forecast says, for
- * each S&P 500 company, the chance that the stock closes higher after its next report than it closed that day. This
+ * each company we hold, the chance that the stock closes higher after its next report than it closed that day. This
  * page keeps the score as the reports land, by rule f1, written before any forecast was scored (lab
  * docs/forward-score-f1-2026-12-06.md; contracts/outlook-forward.ts). It fills in night by night and is read as a
  * verdict only on the rule's fixed dates.
  */
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Link } from "react-router";
-import type { OutlookForwardAccount, OutlookForwardMeasure, OutlookForwardScore } from "@contracts/outlook-forward";
+import type { OutlookForwardAccount, OutlookForwardMeasure, OutlookForwardScore, OutlookForwardSet } from "@contracts/outlook-forward";
 import { trpc } from "@/providers/trpc";
 import type { ChartPalette } from "../../charts/color";
 import { linear, niceTicks, useWidth } from "../../charts/scale";
-import { Card, Kpi, Shimmer } from "../../components";
+import { Card, Kpi, Segmented, Shimmer } from "../../components";
 import { useDesk, useDocumentTitle } from "../../context";
 import { DevNotes } from "../../DevNotes";
 import { fmtDate, fmtPct } from "../../format";
@@ -29,6 +29,17 @@ const miss = (value: number | null | undefined) => (value === null || value === 
 const money = (value: number) => `$${value.toFixed(4)}`;
 const sentence = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 const outlookPath = (ticker: string) => `/desk/company/${encodeURIComponent(ticker)}/outlook`;
+
+/** The page's figures over one set of companies: the whole record, or the first week's set (the rule's note of
+ * 2026-12-08), with the lists of reports due and landed kept to the set's companies. */
+export function scoped(data: OutlookForwardScore, part: OutlookForwardSet): OutlookForwardScore {
+  const ciks = new Set(part.ciks);
+  return {
+    ...data, record: part.record, counts: part.counts, units: part.units, second: part.second, apart: part.apart, level: part.level, account: part.account, standing: part.standing,
+    due: data.due.filter((row) => ciks.has(row.cik)), resolved: data.resolved.filter((row) => ciks.has(row.cik)),
+    readings: data.readings.map((row) => ({ ...row, verdict: row.read ? row.verdictFirstWeek : row.verdict })),
+  };
+}
 
 function of(right: number | undefined, whole: number | undefined): string {
   return right === undefined || whole === undefined || whole === 0 ? "—" : `${count(right)} of ${count(whole)}`;
@@ -319,7 +330,9 @@ export default function ForwardRecord() {
   useDocumentTitle("Forward record");
   const { isAdmin, palette } = useDesk();
   const query = trpc.desk.outlookForward.useQuery(undefined, { enabled: isAdmin, staleTime: 30 * 60_000, refetchOnWindowFocus: false });
-  const data = query.data ?? null;
+  const [set, setSet] = useState<"all" | "firstWeek">("all");
+  const whole = query.data ?? null;
+  const data = useMemo(() => (whole?.firstWeek && set === "firstWeek" ? scoped(whole, whole.firstWeek) : whole), [whole, set]);
   const kept = data ? data.counts.lines - data.counts.repeats - data.counts.otherRule : 0;
   const next = data?.readings.find((row) => !row.read);
   return (
@@ -329,8 +342,9 @@ export default function ForwardRecord() {
           <span className="desk-eyebrow">Research · forecast</span>
           <h1>Forward record</h1>
           <p className="desk-lede">
-            Every evening version 1 of the Company Outlook says, for each S&P 500 company, the chance that its stock closes higher after its next report than it closed that day.
+            Every evening version 1 of the Company Outlook says, for each company we hold, the chance that its stock closes higher after its next report than it closed that day.
             This page keeps the score as the reports land, by a rule written on December 6, 2026, before any forecast was scored. The figures fill in night by night and are read as a verdict only on fixed dates.
+            The record began with the S&P 500; since December 8, 2026 every company of the desk joins it, and the S&P 500 set of its first week is scored on its own as well.
             {data ? ` Built ${fmtDate(data.today)}; prices to ${fmtDate(data.pricesTo, "short")}.` : ""}
           </p>
         </div>
@@ -345,6 +359,12 @@ export default function ForwardRecord() {
         <div className="desk-card desk-empty">No score has been built yet: it is made after the evening outlook build (lab src/outlook/forward_score.py, then scripts/build-desk-outlook-forward.mts).</div>
       ) : (
         <>
+          {whole?.firstWeek && (
+            <div style={{ margin: "0 0 12px" }} data-forward-set>
+              <Segmented label="Companies scored" value={set} onChange={setSet}
+                options={[{ value: "all", label: `All companies · ${whole.record.companies.toLocaleString("en-US")}` }, { value: "firstWeek", label: `The first week's S&P 500 · ${whole.firstWeek.companies.toLocaleString("en-US")}` }]} />
+            </div>
+          )}
           <div className="desk-kpis" data-forward-counts>
             <Kpi label="Forecasts on record" value={kept.toLocaleString("en-US")} note={`${data.record.days} days from ${fmtDate(data.record.from, "short")} · ${data.record.companies} companies`} />
             <Kpi label="Reports landed" value={data.counts.targetsResolved.toLocaleString("en-US")} note={`${data.counts.resolved.toLocaleString("en-US")} forecasts behind them`} />

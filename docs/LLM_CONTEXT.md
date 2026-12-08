@@ -162,11 +162,16 @@ ETF share counts, DoltHub options 2019–2026.
 - Pooled (`src/engine2/walk`): pays only with the real next quarter; target = surprise vs expectation.
 - Company Outlook v1, rule n5 (lab `src/outlook/`, `topics.py`): every thesis votes in the owner's e+/e− form; AMD
   65% up, 106 of 182 weekly ahead of a coin (within chance); n3 new theses are candidates; bar 5% information only;
-  AMD/CVX/JPM hand-written, rest S&P from 36 sector templates, nightly. Owner only.
+  AMD/CVX/JPM hand-written, every other registry company (1,197 files; Russell outside the S&P since the evening of
+  2026-12-08, rule u1, lab `docs/outlook-universe-u1-2026-12-08.md`) from 36 sector templates, nightly in slices of
+  25 minutes (18:30-01:30 local, day checkpoint, one lab commit per day). Owner only.
   Rule j1 since 2026-12-07 (lab `docs/outlook-joiners-j1-2026-12-07.md`): a company the S&P standards hold no file of
-  (OKTA, P) is read from the Russell standards source by source, only as the company itself (readers take
-  `joiner=`); prices from the Russell panel only with no split, no chain start of its own and no cash payment
-  (`outlook_lib.panel_rows`, else `PanelCloseNotAsTraded` and the run's to-do).
+  is read from the Russell standards source by source (readers take `joiner=`; peers too since u1). Prices by rule j2
+  since 2026-12-08 (lab `docs/outlook-prices-j2-2026-12-08.md`, `src/prices/r1000_traded.py`, job
+  `std-prices-r1000-weekly`): Yahoo's chart as traded, checked against the Russell panel; `outlook_lib.traded_rows`,
+  a refused company raises `TradedPricesRefused` with the build's reason. Peers: five largest of the sub-industry
+  among companies a fundamentals standard holds; an unreadable peer is left out and named. The forward score reports
+  all companies and the first week's S&P set (`firstWeek`).
   Inputs since 2026-12-06: the pinned release calendar plus its nightly addendum (a published, unfiled report keeps
   its row: `unfiled`, `revenueFrom: "release"`); option readings from the option history to 2026-10-28, then both
   Schwab chain archives, by rule c5 since 2026-12-07 (lab `docs/outlook-options-c5-2026-12-07.md`): skew by rule c4

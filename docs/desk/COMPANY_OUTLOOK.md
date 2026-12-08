@@ -1728,7 +1728,7 @@ before the build it governs).
 
 **Not built by j1.** A later joiner that has split or pays a dividend: most do. It goes to the run's to-do with the
 reader's sentence, and needs its closes as traded checked first (another step, not done; the Outlook page's note
-says so).
+says so). Since 2026-12-08 such a company is priced by rule j2 (section 28), and the panel reader is gone.
 
 ## 27. P's release read, period labels written compactly, and a measure named by its initials (2026-12-07)
 
@@ -1794,3 +1794,59 @@ code; `growth_guide.name_words`).
 - P and Coinbase rebuilt by the nightly builder's own command (22:55Z and 23:05Z, each 1 of 1) and copied for the
   desk: 500 files served, AES skipped as before.
 - Tests: lab outlook 256 passed (one new), the parser's 6, the refresh library's 12 (three new).
+
+## 28. Every company we hold, with the index lists as filters: rules j2 and u1 (2026-12-08)
+
+The owner, 2026-12-08: "snp 500 is just a filter, just like russel 1000, we will be adding more companies like russel
+2000 and so on ... can we roll out all companies we have and index 500 or 1000 and the rest apply only as filter".
+Both rules were written and committed in the lab before their code (`docs/outlook-prices-j2-2026-12-08.md`,
+`docs/outlook-universe-u1-2026-12-08.md`).
+
+**Prices as traded for the companies p1 holds no file of: rule j2** (`src/prices/r1000_traded.py`).
+- Yahoo's daily chart, as traded with its split and dividend events, is checked session by session against the
+  Russell 1000 panel, on the total return and on the level, within 0.5%. A session that fails is left unpriced and
+  the company's file names it; a company with more than five failing sessions gets no file and goes to the to-do with
+  the counts.
+- Build `20261208T041148Z`: 686 files and 15 to-dos (14 whose sources disagree on more than five sessions, one with no
+  session priced by both since 2005). Weekly job `std-prices-r1000-weekly` after `r1000-panel-weekly`; the manifest
+  names the lab commit and refuses an uncommitted one.
+- The Outlook reads it through `outlook_lib.traded_rows`. A refused company raises `TradedPricesRefused`, whose text is
+  the build's reason. The j1 panel reader (`panel_rows`, `PanelCloseNotAsTraded`) is gone.
+- Okta and P built with j2 prices for 2026-12-07: Okta's chance 0.6909, equal to its line of the forward record built
+  with the panel's closes; P's 0.3263 against 0.3257. P's five unpriced sessions (2026-04-17 to 04-23) stay unpriced:
+  the panel holds no bar for them.
+
+**One universe: rule u1.**
+- `compose.py` writes a thesis file for every company of the desk's registry without a hand-written one: 1,197 files,
+  699 of them new. NIQ has none (the registry holds no sub-industry for it).
+- A company whose sub-industry came from Yahoo's profile takes the GICS sub-industry of `sectors/yahoo_gics.json`
+  (one row per Yahoo industry, written by hand before any file was composed); a GICS sub-industry with no template
+  takes the template of the nearest business in its industry group, by a row added to `templates.json`.
+- Peers: the five largest of the same sub-industry among all registry companies a fundamentals standard holds (the
+  S&P 500 only before). 316 of the 498 S&P files have a changed peer list; their next lines carry the new code stamp.
+  A peer is read by rules j1 and j2 as a company is; a peer we hold no file of is left out and named in the notes.
+- 27 composed companies have no file in either fundamentals standard (foreign filers such as Spotify, Qiagen, Nu; Bank
+  OZK, which files with the FDIC). Their builds fail with that reason in the to-do; they stay in the registry.
+- Option chains: the Russell lane (`schwab-r1000/chains`) is read under the S&P and research lanes, which stand where
+  they hold the same session.
+
+**The nightly build in slices.**
+- One company (A) takes 71 seconds alone: the engine note's control 35, the forecast's record 23, the reports 22 (the
+  parts overlap). Eight workers ran the 498 S&P companies in 90 minutes and held the scheduler's one lane; 1,197 would
+  hold it for about 3.75 hours.
+- `build_universe.py --slice-minutes 25 --record`: a run builds the day's unbuilt companies for at most 25 minutes and
+  ends; every finished company is a line of the day's checkpoint (`outlook/logs/universe/days/<day>/done.jsonl`). The
+  job runs every half hour from 18:30 to 01:30 local (15 slices, 6.25 hours), so other jobs run between slices.
+- A day begins with the first slice from 18:30 local and keeps the local date as its name after midnight. The first
+  slice stamps the lab commit; a slice that finds another stops with an error. A day that already has a forward record
+  is never built again. A day unfinished twelve hours after it began is abandoned: no record is written, and the job
+  ends in error.
+- The slice that finishes the day writes the forward record; the main repository's wrapper then copies the files for
+  the desk and scores the record, as the single run did. A partial or idle slice ends the job without error.
+
+**The forward record** (lab note of 2026-12-08 to rule f1, written before the first line of a company outside the
+S&P 500). Each measure and reading is reported over all companies and over the record's first week's set (lines of
+2026-12-02 to 2026-12-07, the S&P 500 it began with). The Forward record page switches between the two.
+
+**Trial** (lab `19764b5`, the sliced builder's own command, 18 companies from the S&P and the Russell 1000): 17 built,
+Under Armour refused by j2 (947 failing sessions on the total return), median 66 seconds a company.

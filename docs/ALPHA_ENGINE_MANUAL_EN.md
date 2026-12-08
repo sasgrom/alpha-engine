@@ -154,7 +154,7 @@ search also finds this manual's sections.
 | Ownership | `/desk/research/ownership` | all | insider trades from the insider standard, institutional holdings by sector; short interest of every S&P 500 and Russell 1000 company from FINRA's last 24 settlements (share of shares split-corrected, days to cover, change over two weeks and three months, the year as a sparkline) and the median company's share against the most shorted tenth's, settlement by settlement; institutional accumulation: every covered company ranked by the change in the funds' shares over a quarter or four (index-like books apart from the active funds, buyers and sellers, positions opened and closed, the return since the filings), from the fund books behind Flows |
 | Library | `/desk/research/library` | all | the volatility handbook and the factor definitions; beside each definition, for the owner and NDA reviewers, what the research record measured (the lab's two factor tests: monthly rank correlation with the next month's return across S&P 500 members as they were, and with each member ranked inside its sector, all 22 entries; of 73 measures two reach a t of 2 across members and none inside sectors; `scripts/build-factor-evidence.mts` writes `src/desk/factor-evidence.ts`) |
 | Release reading | `/desk/research/release-reading` | owner | every earnings release's figures against the 10-Q/10-K (and the merged figures f1), guidance g3 by the reader that found each row, the reading's cost, one line per company; every company page ends with the same view release by release |
-| Forward record | `/desk/research/forward-record` | owner | the Company Outlook's forecast scored forward (section 6.4): each evening's forecast of every S&P 500 company resolved as its report lands, by a rule written before any forecast was scored; the record in three units of a company's report (its first forecast, a forecast a week as the headline, the eve's) with the miss against a coin and the company's own base rate and against shuffles of the forecasts among companies, an account that follows the forecast against holding, the forecasts by size, the reports due and landed, what is kept out and why, and the four reading dates of 2027 |
+| Forward record | `/desk/research/forward-record` | owner | the Company Outlook's forecast scored forward (section 6.4): each evening's forecast of every company we hold resolved as its report lands (the S&P 500 set of the record's first week is also scored on its own, behind a switch), by a rule written before any forecast was scored; the record in three units of a company's report (its first forecast, a forecast a week as the headline, the eve's) with the miss against a coin and the company's own base rate and against shuffles of the forecasts among companies, an account that follows the forecast against holding, the forecasts by size, the reports due and landed, what is kept out and why, and the four reading dates of 2027 |
 | Flows | `/desk/flows` | all | the money map (13F holdings by company and sector, quarter by quarter from Q3 2020; the S&P 500 and the other Russell 1000 members the funds hold; rebuilt nightly after new reports), the 3D hall of fund flows, people (leaders of the largest filers), how it trades (dollar volume against the usual day), net buying estimated from intraday bars, politicians (House and Senate reports), insiders, activists (Schedule 13D) |
 | Engine | `/desk/engine` | owner | version 1 of the engine traced step by step: build, validate, restart; sealed outcomes are withheld |
 | Watchlist | `/desk/watchlist` | all | one list per user: S&P 500, Russell 1000 and research companies; Alerts for the followed companies: reports of the next 14 days and the last 7, the last session's moves of three times the usual daily move or more (three months of closes) and 52-week extremes, insider purchases outside trading plans filed in the last 30 days, guidance changes outside a report (owner and NDA reviewers); Today's watchlist card counts them |
@@ -361,7 +361,7 @@ Known limits worth remembering:
 | 16:15 | prediction markets |
 | 16:35 | Schwab Russell prices |
 | 16:45 | Schwab research-50 fetch (chains) → snapshot → Feature Lab; then every company's option features from the evening's chains and daily bars (after both fetches) → desk snapshot → earnings moves, earnings history and option history, "how it trades", UI rebuild |
-| 18:30 | S&P 500 outlook files → the day's forward record → its score (Forward record page) |
+| 18:30–01:30 | outlook files of every company we hold, in slices of 25 minutes every half hour → the day's forward record → its score (Forward record page) |
 | 21:30 | new 13F reports of the tracked funds → fund books → fund flows (Flows pages) |
 | all day | news wires every 5 minutes, the model reads every 10, company feeds six times a day, ETF share counts and Stocktwits hourly |
 
@@ -471,13 +471,20 @@ v1 stays fully alive (owner); v1.1 and v2 are built beside it, not instead of it
 
 ### 6.4 The Company Outlook page
 
-- **Who:** the owner only. **Coverage:** AMD, Chevron and JPMorgan have hand-written thesis files; the other S&P 500
-  companies are built from 36 sector templates (since 2026-12-02), nightly.
-  - **A company that joined the index after the S&P standards were made** (Okta, P) has no file in them. Since
-    2026-12-07 it is read from the Russell 1000 standards, source by source (rule j1, lab
-    `docs/outlook-joiners-j1-2026-12-07.md`), and its page says so in a note. Its prices come from the Russell panel
-    only where that close is the close as traded: no split, no cash payment. A later joiner that has split or pays a
-    dividend is not built yet and stands in the run's to-do with the reason.
+- **Who:** the owner only. **Coverage:** AMD, Chevron and JPMorgan have hand-written thesis files; every other
+  company we hold is built from 36 sector templates, nightly: the S&P 500 since 2026-12-02, every company of the
+  desk's registry (1,197 thesis files, the Russell 1000 companies outside the S&P 500 included) since the evening of
+  2026-12-08 (rule u1, lab `docs/outlook-universe-u1-2026-12-08.md`: an index list is a filter, never a boundary).
+  - **A company our S&P standards hold no file of** is read from the Russell 1000 standards, source by source (rule
+    j1, lab `docs/outlook-joiners-j1-2026-12-07.md`), and its page says so in a note. Its prices are the prices as
+    traded from Yahoo's daily chart, checked session by session against the Russell panel (rule j2, lab
+    `docs/outlook-prices-j2-2026-12-08.md`, weekly job `std-prices-r1000-weekly`): 686 companies have a file; 15 have
+    none (14 whose two sources disagree on more than five sessions, one the two never price on the same session since
+    2005) and stand in the build's to-do with the reason.
+  - **Peers** are the five largest companies of the same sub-industry among all the companies a fundamentals
+    standard holds; a company whose sub-industry came from Yahoo takes the GICS sub-industry of a hand-written table.
+  - **The nightly build runs in slices** of 25 minutes every half hour from 18:30 to 01:30 local, so the other jobs
+    run between them; the slice that finishes the day writes the forward record.
 - **Forecast rule n5:** every signal votes; the bar (5%) is shown for information only. With only the signals over
   the bar voting, AMD's record got worse (rule n4, withdrawn).
 - **The bell** has two sides, each as wide as the company's own rises and falls against its volatility. In AMD's

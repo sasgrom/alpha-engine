@@ -82,8 +82,29 @@ export interface OutlookForwardScore {
   due: { ticker: string; cik: number; target: string; basis: string | null; p: number; priceDay: string }[];
   /** The newest reports that landed: the first forecast, the eve's, and the change from the first forecast's close. */
   resolved: { ticker: string; cik: number; report: string; session: string; firstDay: string; firstP: number; eveP: number | null; change: number; rose: boolean; lines: number }[];
-  readings: { date: string; due: boolean; read?: boolean; verdict?: string; builtOn?: string }[];
+  /** A reading's verdict over all companies, and over the first week's set (`verdictFirstWeek`). */
+  readings: { date: string; due: boolean; read?: boolean; verdict?: string; verdictFirstWeek?: string; builtOn?: string }[];
   standing: string;
   /** Companies whose prices or calendar could not be read at this build. */
   unread: { cik: number; error: string }[];
+  /** The same score over the first week's set (absent before 2026-12-08). */
+  firstWeek?: OutlookForwardSet;
+}
+
+/** The score over the companies whose lines the record held in its first week (2026-12-02 to 2026-12-07: the S&P 500
+ * set it began with). Since 2026-12-08 every company of the desk's registry joins the record (lab rule u1, the index
+ * lists only filters); the set-up's note of that day reports each measure over all companies and over this set, so the
+ * set stays readable on its own. */
+export interface OutlookForwardSet {
+  set: string;
+  companies: number;
+  ciks: number[];
+  record: OutlookForwardScore["record"];
+  counts: OutlookForwardScore["counts"];
+  units: OutlookForwardScore["units"];
+  second: OutlookForwardScore["second"];
+  apart: OutlookForwardScore["apart"];
+  level: OutlookForwardScore["level"];
+  account: OutlookForwardAccount | null;
+  standing: string;
 }

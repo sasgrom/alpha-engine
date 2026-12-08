@@ -77,4 +77,17 @@ describe("the forward record of the outlook's forecast", () => {
     expect(rows("data-forward-readings")).toEqual([["Mar 1, 2027", "not yet"], ["Jun 1, 2027", "not yet"], ["Sep 1, 2027", "not yet"], ["Dec 1, 2027", "not yet"]]);
     expect(desk.host.querySelector("[data-forward-codes]")?.textContent).toContain("before 2026-12-07 (1,398, Dec 2 to Dec 6) · 1153d3b (4,670, Dec 7 to Dec 18)");
   });
+  it("scores the first week's S&P 500 set on its own beside all companies", async () => {
+    desk = await mountDesk("admin", "/desk/research/forward-record", "How the forecasts did");
+    await waitUntil(() => !!desk!.host.querySelector("[data-forward-set]"));
+    const buttons = [...desk.host.querySelectorAll("[data-forward-set] button")];
+    expect(buttons.map((button) => [button.textContent, button.getAttribute("aria-pressed")])).toEqual([["All companies · 467", "true"], ["The first week's S&P 500 · 2", "false"]]);
+    (buttons[1] as HTMLButtonElement).click();
+    await waitUntil(() => kpis("data-forward-counts")[0]?.includes("2 companies") ?? false);
+    expect(kpis("data-forward-counts")[0]).toBe("Forecasts on record: 30 (17 days from Dec 2 · 2 companies)");
+    expect(rows("data-forward-units")[0].slice(1, 4)).toEqual(["1", "100%", "100%"]);
+    // the lists keep to the set's companies
+    expect(rows("data-forward-due").map((row) => row[0])).toEqual(["AAPL"]);
+    expect(rows("data-forward-landed").map((row) => row[0])).toEqual(["MSFT"]);
+  });
 });

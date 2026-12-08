@@ -11,7 +11,10 @@ will populate the universe". **Status: templates written for review; nothing pop
    sales, options, trading, crowd, news, the stretch and run-up before the report, the last reaction.
 2. **The sector template, by the company's sub-industry** (GICS, as the desk registry holds it): the world theses
    (the outside drivers: macro series, customers, suppliers, peers) and the business theses that fit the business.
-3. **Peers are chosen from data** at populating: the largest S&P 500 companies of the same sub-industry. Customer
+3. **Peers are chosen from data** at populating: the five largest companies of the same sub-industry among every
+   company of the desk's registry that a fundamentals standard holds (rule u1, 2026-12-08; before it, the S&P 500
+   only). A company whose sub-industry came from Yahoo's profile takes the GICS sub-industry of the lab's
+   `src/outlook/sectors/yahoo_gics.json`. Customer
    lists that cross sub-industries are named in the template (the hyperscalers for chips, servers and data-center
    REITs; the oil producers for oil services; the airlines for aircraft; the drug makers for lab tools; the
    telecoms for network equipment).

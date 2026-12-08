@@ -5373,3 +5373,51 @@ done.
   Windows down before turning the UPS back on (it crashed four seconds after the power came back this time).
 - **Next:** the universe build at 02:30Z (498 of 498 or refusals; the forward record's lines for Okta and P); the
   desk snapshot chain queued at 01:38Z.
+## 466. Claude: every company we hold gets an Outlook (rules j2, u1); the UPS battery is dead (2026-12-08)
+
+- **The fourth power cut, and its cause.** The owner ran the UPS's front-panel self-test at 02:06:35Z with the eGPU
+  box on a battery outlet: the UPS (CyberPower CP1350PFCLCD, about ten years old) shut down at once and came back only
+  when the button was pressed (02:07:13Z). Its battery is dead or nearly so, which explains all four cuts (2026-11-18,
+  12-03, 12-07, 12-08): any short transfer to battery becomes a cut. The eGPU box runs off the wall since 02:08Z; the
+  owner restarted Windows cleanly at 02:09Z and the scheduler's state survived. The UPS is on USB with PowerPanel,
+  read only. Replacement battery or unit: the owner's decision.
+- **The S&P universe build of 2026-12-07** (02:34Z to about 04:07Z, the last single run): 498 of 498 built, median 87
+  seconds a company; the forward record `2026-12-07.jsonl` holds 469 lines, all of lab code `2cccb9c` (AES and
+  Bio-Techne write none, section 25 of `docs/desk/COMPANY_OUTLOOK.md`).
+- **The owner's request:** "can we roll out all companies we have and index 500 or 1000 and the rest apply only as
+  filter". Two rules, each written and committed in the lab before its code (lab commits `ffe1d65`, `cba2ef9`,
+  `6acb750`, `19764b5`, `41568db`; details in `docs/desk/COMPANY_OUTLOOK.md` section 28):
+  - **j2, prices as traded** for the registry companies p1 holds no file of: Yahoo's chart checked session by session
+    against the Russell panel (0.5%; more than five failing sessions = no file). Build `20261208T041148Z`: 686 files,
+    15 to-dos (14 disagreements, one with no common session since 2005). New weekly job `std-prices-r1000-weekly`
+    after `r1000-panel-weekly`, refusing an uncommitted lab `src/prices`. The Outlook reads it
+    (`outlook_lib.traded_rows`); the j1 panel reader is gone.
+  - **u1, one universe:** 1,197 template thesis files (699 new; NIQ has no sub-industry), peers from every company a
+    fundamentals standard holds (316 of 498 S&P peer lists changed), the Russell chain lane read under the S&P and
+    research lanes. 27 composed companies have no fundamentals file (foreign filers, Bank OZK): their builds will
+    fail with that reason.
+  - **The nightly build in slices:** `desk-outlook-universe` runs every half hour from 18:30 to 01:30 local
+    (`build_universe.py --record --slice-minutes 25`), each slice building the day's unbuilt companies from the day's
+    checkpoint `D:/research/alpha-engine/outlook/logs/universe/days/<day>/done.jsonl`; the slice that finishes the
+    day writes the record, then the wrapper copies the files and scores. A recorded day is never rebuilt (tonight's
+    2026-12-07 slices are idle); a day unfinished after twelve hours is abandoned and the job ends in error; a slice
+    finding another lab commit than the day's first stops with an error.
+  - **Trial** (lab `19764b5`, the builder's own command, 18 S&P and Russell companies): 17 built, Under Armour refused
+    by j2, median 66 seconds.
+- **Forward record** (lab note of 2026-12-08 to rule f1, before the first Russell line): every measure is reported
+  over all companies and over the first week's set (2026-12-02 to 12-07). Main repository: `firstWeek` in the
+  contract and the checks (`worker/lib/outlook-forward.ts`), a switch on the Forward record page. Rescored at 04:42Z
+  with lab `41568db` and served: 2,804 lines, 1,703 eligible, none resolved, the first week's set 469 companies; the
+  page opens signed in with both choices and no error.
+- **Rule of mine while a day is open:** do not commit lab `src/outlook` code from 18:30 to about 01:30 local; a slice
+  would stop with "lab commit changed". Commit before 18:30 or after the day's record is written.
+- **Docs:** both manuals, `LLM_CONTEXT.md`, `docs/desk/COMPANY_OUTLOOK.md` (sections 26 and 28),
+  `docs/desk/SECTOR_TEMPLATES.md`, the Outlook dev note, `docs/OPERATIONS.md` (generated, 123 jobs).
+- **Gates:** `npm run check` clean; `npx vitest run --maxWorkers=4` 381 files, 2,321 tests passed; `npm run build`
+  complete; `git diff --check` clean. Lab: 271 tests passed. Web server restarted at 04:43Z, one listener on port 3000.
+  Scheduler restarted for the registry change between two jobs at 04:44:51Z by its launcher (on mains power; one
+  scheduler, lock pid 2160, 123 registered jobs); the first slice is due 05:00Z and must be idle (12-07 recorded).
+- **Next:** watch the first sliced day, 2026-12-08 from 18:30 local (02:30Z on 12-09): slices, to-dos, the record, the
+  desk copy, the score. AZO's report lands 2026-12-08, the record's first resolved target. Then step 4: the desk's
+  one company list with the index as a filter (an `indexes` field in the snapshot), and the Outlook dev note's
+  "Russell companies have none" line once their files are served.

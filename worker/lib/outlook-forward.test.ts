@@ -48,4 +48,16 @@ describe("the forward score's checks", () => {
     readings.standing = "";
     expect(forwardScoreDefects(readings)).toEqual(["the reading dates are out of order", "no standing"]);
   });
+
+  it("checks the first week's set as it checks the whole record", () => {
+    const set = copy();
+    set.firstWeek = { set: "the companies with a line built in the record's first week (2026-12-02 to 2026-12-07)", companies: 2, ciks: [1, 2],
+      record: set.record, counts: structuredClone(set.counts), units: structuredClone(set.units), second: set.second, apart: set.apart, level: set.level, account: set.account, standing: set.standing };
+    expect(forwardScoreDefects(set)).toEqual([]);
+    set.firstWeek.counts.open -= 1;
+    set.firstWeek.ciks = [1];
+    set.firstWeek.standing = "";
+    expect(forwardScoreDefects(set)).toEqual(["the first week's set: the eligible lines are not the resolved and the open ones", "the first week's set: no standing",
+      "the first week's set: its companies are not listed"]);
+  });
 });

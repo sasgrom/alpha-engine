@@ -55,3 +55,17 @@ export const OUTLOOK_FORWARD: OutlookForwardScore = {
   standing: "too early to read: the first reading is on 2027-03-01",
   unread: [],
 };
+
+/** The same made-up score over the first week's set: two of the companies, one report landed. */
+OUTLOOK_FORWARD.firstWeek = {
+  set: "the companies with a line built in the record's first week (2026-12-02 to 2026-12-07)", companies: 2, ciks: [320193, 789019],
+  record: { ...OUTLOOK_FORWARD.record, companies: 2 },
+  counts: { lines: 40, otherRule: 0, repeats: 10, noPrices: 0, noBase: 0, behind: 2, beforeRule: 0, eligible: 28, resolved: 11, open: 17, targetsResolved: 1, companiesOpen: 1 },
+  units: {
+    first: { targets: 1, lines: 1, roseShare: 1, meanP: 0.6003, pointed: 1, right: 1, rightShare: 1, miss: 0.1598, missCoin: 0.25, missBase: 0.16, control: null },
+    weekly: { targets: 1, lines: 2, roseShare: 1, meanP: 0.5912, pointed: 1, right: 1, rightShare: 1, miss: 0.1671, missCoin: 0.25, missBase: 0.16, control: null },
+    eve: { targets: 1, lines: 1, roseShare: 1, meanP: 0.5821, pointed: 1, right: 1, rightShare: 1, miss: 0.1746, missCoin: 0.25, missBase: 0.16, control: null },
+  },
+  second: OUTLOOK_FORWARD.second, apart: { behind: { targets: 0, lines: 0 }, beforeRule: { targets: 0, lines: 0 } },
+  level: [{ month: "2026-12", targets: 1, meanP: 0.5912, roseShare: 1 }], account: null, standing: "too early to read: the first reading is on 2027-03-01",
+};
