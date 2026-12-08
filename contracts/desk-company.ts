@@ -491,15 +491,20 @@ export interface DeskEarningsSeasonRow {
   medianDriftExcess: number | null;
 }
 
-export type DeskEarningsGroup = "all" | "sp500" | "others";
+/**
+ * The lists the seasons are read over (since 2026-12-08 the index lists, which are filters over every company we hold:
+ * "r1000" = the Russell 1000's members, the S&P 500 ones included). A file built before then holds "others" (the
+ * Russell 1000 members outside the S&P 500) in place of "r1000".
+ */
+export type DeskEarningsGroup = "all" | "sp500" | "r1000";
 
 export interface DeskEarningsSeason {
   /** The quarter end the season reports on, and the first and last report day in it. */
   season: string;
   first: string;
   last: string;
-  /** Per list: all companies, the S&P 500, the Russell 1000 members outside it; "All sectors" first, then each sector. */
-  groups: Record<DeskEarningsGroup, DeskEarningsSeasonRow[]>;
+  /** Per list: every company, the S&P 500's members, the Russell 1000's; "All sectors" first, then each sector. */
+  groups: Record<"all" | "sp500", DeskEarningsSeasonRow[]> & Partial<Record<"r1000" | "others", DeskEarningsSeasonRow[]>>;
 }
 
 /** Every season's reactions by sector, newest season first, for the Earnings page. */
@@ -508,7 +513,8 @@ export interface DeskEarningsSeasons {
   builtAt: string;
   /** The latest close the reactions and drifts read. */
   latestClose: string;
-  companies: { sp500: number; others: number };
+  /** Companies with a measured release, per list (`all` and `r1000` since 2026-12-08; `others` before it). */
+  companies: { sp500: number; all?: number; r1000?: number; others?: number };
   seasons: DeskEarningsSeason[];
 }
 

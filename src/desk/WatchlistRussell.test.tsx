@@ -34,7 +34,8 @@ describe("the watchlist with a Russell 1000 company outside the S&P 500", () => 
 
   it("shows the followed Russell company with its price on the Today page", async () => {
     desk = await mountDesk("admin");
-    const tile = [...desk.host.querySelectorAll('a[href="/desk/company/LAMR"]')].find((node) => node.textContent?.includes("Lamar"));
+    // the watchlist's card of the company (the map and the movers show it too, every company being on Today)
+    const tile = [...desk.host.querySelectorAll('a.desk-card[href="/desk/company/LAMR"]')].find((node) => node.textContent?.includes("Lamar"));
     expect(tile?.textContent).toContain("$100.00");
     expect(tile?.textContent).not.toContain("Outside the index");
   });

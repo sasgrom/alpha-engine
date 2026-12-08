@@ -243,13 +243,13 @@ export default function MacroScenarios() {
         <Kpi label="Computed from current filings" value={`${count("computable")} of ${all.length}`} note={`${CHANNEL_LABEL[channel]} ${shockText(channel, shock)}`} />
         <Kpi label="Old evidence only" value={String(count("historical_only"))} note="the filing behind the figure is older than a year and a half" />
         <Kpi label="No figure" value={String(count("not_computable") + count("not_applicable"))} note={`${count("not_applicable")} where the channel does not apply (interest is the business)`} />
-        <Kpi label="Measured share reaction" value={`${measuredRows.filter((reaction) => beyondTwo(reaction)).length} of ${measuredRows.length}`} note="beyond two errors, of the companies measured" />
+        <Kpi label="Measured share reaction" value={`${measuredRows.filter((reaction) => beyondTwo(reaction)).length.toLocaleString("en-US")} of ${measuredRows.length.toLocaleString("en-US")}`} note="beyond two errors, of the companies measured" />
       </div>
 
       <Card className="desk-span-12" flush title="By company" subtitle="What the company's own filings give for this move: an upper bound or a gross exposure, never a profit forecast. Select a row for the evidence."
         action={(
           <select className="desk-select" aria-label="Evidence status" value={status} onChange={(event) => setStatus(event.target.value as "all" | ScenarioStatus)}>
-            <option value="all">All {all.length} companies</option>
+            <option value="all">All {all.length.toLocaleString("en-US")} companies</option>
             <option value="computable">Computed</option>
             <option value="historical_only">Old evidence only</option>
             <option value="not_applicable">Not applicable</option>

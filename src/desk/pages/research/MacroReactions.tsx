@@ -9,12 +9,11 @@ import { useMemo, useState } from "react";
 import { DESK_MACRO_CHANNELS, type DeskMacroChannel, type DeskMacroReaction, type DeskMacroReactionRow } from "@contracts/desk-company";
 import { trpc } from "@/providers/trpc";
 import { Card, CompanyLink, Kpi, Segmented, Shimmer } from "../../components";
-import { allCompanies, useDeskSnapshot } from "../../data";
+import { allCompanies, indexCiks, useDeskSnapshot, useIndexFilter } from "../../data";
+import { IndexFilter } from "../../IndexFilter";
 import { fmtDate, fmtDateTime, fmtNum, fmtPct, tone } from "../../format";
 import { beyondTwo, MACRO_REACTION_LABEL as LABEL, moveOf, scaledReaction as scaled, signedT } from "../../macro-reaction";
 
-type Universe = "sp500" | "others" | "all";
-const UNIVERSES: { value: Universe; label: string }[] = [{ value: "sp500", label: "S&P 500" }, { value: "others", label: "Other Russell 1000" }, { value: "all", label: "Both" }];
 type Order = "falls" | "rises";
 /** A share's move beyond the market's own, or its whole move on such a day. */
 type Shown = "beyond" | "whole";
@@ -36,7 +35,7 @@ function Reaction({ channel, reaction, ranked }: { channel: DeskMacroChannel; re
 export default function MacroReactions() {
   const snapshot = useDeskSnapshot();
   const query = trpc.desk.macroReactions.useQuery(undefined, { staleTime: 30 * 60_000, refetchOnWindowFocus: false });
-  const [universe, setUniverse] = useState<Universe>("sp500");
+  const [index, setIndex] = useIndexFilter();
   const [channel, setChannel] = useState<DeskMacroChannel>("rates");
   const [order, setOrder] = useState<Order>("falls");
   const [mode, setMode] = useState<Shown>("beyond");
@@ -45,7 +44,7 @@ export default function MacroReactions() {
   const file = query.data;
 
   const listed = useMemo(() => new Map(allCompanies(snapshot.data).map((company) => [company.cik, company])), [snapshot.data]);
-  const inList = useMemo(() => new Set([...(universe !== "others" ? snapshot.data?.companies ?? [] : []), ...(universe !== "sp500" ? snapshot.data?.others ?? [] : [])].map((company) => company.cik)), [snapshot.data, universe]);
+  const inList = useMemo(() => (snapshot.data ? indexCiks(snapshot.data, index) : new Set<number>()), [snapshot.data, index]);
   const rows = useMemo(() => (file?.companies ?? []).filter((row) => inList.has(row.cik) && listed.has(row.cik)), [file, inList, listed]);
   const needle = find.trim().toUpperCase();
   const shown = useMemo(() => {
@@ -77,7 +76,7 @@ export default function MacroReactions() {
       flush
       title="Measured share reaction"
       subtitle={`How each share moved on the day with the 10-year yield, oil, the dollar and the high-yield spread, ${whole ? "the market's own part included" : "beyond the market's own move"} · the ${fmtNum(file.window.sessions, 0)} sessions with every series' own figure, ${fmtDate(file.window.from, "medium")} to ${fmtDate(file.window.to, "medium")} · stated for a round move in a straight line: a description of the past, not a forecast`}
-      action={<Segmented<Universe> label="Companies" options={UNIVERSES} value={universe} onChange={(next) => { setUniverse(next); setAll(false); }} />}
+      action={snapshot.data ? <IndexFilter snapshot={snapshot.data} value={index} onChange={(next) => { setIndex(next); setAll(false); }} /> : undefined}
     >
       <div style={{ padding: "14px 20px 0" }}>
         <div className="desk-kpis four" style={{ marginBottom: 12 }} data-macro-reaction-counts>
@@ -126,7 +125,7 @@ export default function MacroReactions() {
           <Segmented<Shown> label="The share's move" options={SHOWN} value={mode} onChange={(next) => { setMode(next); setAll(false); }} />
           <input className="desk-input" type="search" placeholder="Ticker" aria-label="Find a company's measured reaction by ticker" value={find} onChange={(event) => setFind(event.target.value)} style={{ width: 120 }} />
           <span className="desk-muted" style={{ fontSize: 12.5, marginLeft: "auto" }}>
-            {needle ? `${shown.length} found` : all ? `${shown.length} companies` : `${shown.length} of ${fmtNum(beyondInList(channel), 0)} beyond two errors`}
+            {needle ? `${shown.length.toLocaleString("en-US")} found` : all ? `${shown.length.toLocaleString("en-US")} companies` : `${shown.length.toLocaleString("en-US")} of ${fmtNum(beyondInList(channel), 0)} beyond two errors`}
           </span>
         </div>
       </div>

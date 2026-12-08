@@ -3,7 +3,7 @@ import type { DeskCompany, DeskSnapshot } from "@contracts/desk-snapshot";
 import { CHART_PALETTE, divergingColor, hexToOklab, labelInk, mixOklab, oklabToHex } from "./charts/color";
 import { niceTicks } from "./charts/scale";
 import { squarify } from "./charts/squarify";
-import { earningsRadar, findCompany, impliedMoveFor, marketBrief, movers, peersOf, periodBreadth, searchCompanies } from "./data";
+import { deskCompanies, deskView, earningsRadar, findCompany, impliedMoveFor, inIndex, marketBrief, movers, peersOf, periodBreadth, searchCompanies } from "./data";
 import { entityName, fmtCap, fmtDate, fmtPct, fmtPrice, localToday, personName, readable, relativeDay, tone } from "./format";
 
 function company(ticker: string, overrides: Partial<DeskCompany> = {}): DeskCompany {
@@ -223,5 +223,31 @@ describe("desk derivations", () => {
     expect(text).toContain("Financials led (+0.52%) and Information Technology lagged (−1.41%).");
     expect(text).toContain("Among the largest companies, Nvidia fell 5.5%.");
     expect(text).toContain("29 closed at a 52-week high and 3 at a 52-week low.");
+  });
+
+  it("filters every company we hold by an index list, and reads an older snapshot's two lists as the indexes", () => {
+    const breadth = (measured: number) => ({ measured, advancers: measured, decliners: 0, unchanged: 0, medianChange: 0.01, newHighs: 0, newLows: 0, aboveMa50: 0, withMa50: 0, aboveMa200: 0, withMa200: 0 });
+    const view = (count: number) => ({ companies: count, breadth: breadth(count), sectors: [] });
+    const tagged = {
+      session: "2026-11-10",
+      breadth: breadth(1),
+      sectors: [],
+      companies: [company("SP", { marketCap: 5, indexes: ["sp500", "r1000"] }), company("ONLY", { marketCap: 1, indexes: ["sp500"] })],
+      others: [company("RU", { marketCap: 9, indexes: ["r1000"] }), company("GONE", { marketCap: 2, indexes: [] })],
+      views: { all: view(4), sp500: view(2), r1000: view(2) },
+    } as unknown as DeskSnapshot;
+    expect(deskCompanies(tagged, "all").map((row) => row.ticker)).toEqual(["RU", "SP", "GONE", "ONLY"]);
+    expect(deskCompanies(tagged, "sp500").map((row) => row.ticker)).toEqual(["SP", "ONLY"]);
+    expect(deskCompanies(tagged, "r1000").map((row) => row.ticker)).toEqual(["RU", "SP"]);
+    expect(deskView(tagged, "r1000").companies).toBe(2);
+    const brief = (filter: "all" | "r1000") => marketBrief(tagged, filter).map((sentence) => sentence.map((part) => (typeof part === "string" ? part : part.strong)).join("")).join(" ");
+    expect(brief("all")).toContain("Most stocks rose: 4 of 4 companies we hold closed higher");
+    expect(brief("r1000")).toContain("2 of 2 Russell 1000 companies closed higher");
+    // a snapshot built before the memberships: its S&P list stands for the S&P 500, its Russell list for the Russell 1000
+    const older = { session: "2026-11-10", breadth: breadth(1), sectors: [], companies: [company("A")], others: [company("B")] } as unknown as DeskSnapshot;
+    expect(inIndex(older, older.companies[0], "sp500")).toBe(true);
+    expect(inIndex(older, older.others![0], "sp500")).toBe(false);
+    expect(deskCompanies(older, "r1000").map((row) => row.ticker)).toEqual(["B"]);
+    expect(deskView(older, "r1000").breadth.measured).toBe(1);
   });
 });

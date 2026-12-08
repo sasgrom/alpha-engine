@@ -15,30 +15,34 @@ afterEach(() => {
 });
 
 const tickers = () => [...desk!.host.querySelectorAll("tbody .desk-ticker")].map((cell) => cell.textContent?.replace("Research", ""));
+// the index filter's segments carry their counts ("S&P 500 · 3"): a segment is named by its start
 const press = async (label: string) => {
-  const button = [...desk!.host.querySelectorAll("[aria-label='Companies'] button")].find((item) => item.textContent === label);
+  const button = [...desk!.host.querySelectorAll("[aria-label='Index'] button")].find((item) => item.textContent?.startsWith(`${label} ·`));
   expect(button).toBeTruthy();
   await act(async () => { (button as HTMLElement).click(); });
 };
 
-describe("the Screener across the S&P 500 and the rest of the Russell 1000", () => {
-  it("screens the S&P 500 by default, the other Russell members or both on request, with the list's own sectors", async () => {
-    desk = await mountDesk("user", "/desk/screener", "3 of 3 companies");
+describe("the Screener over every company we hold, with the index lists as filters", () => {
+  it("screens every company we hold by default and an index's members on request, with the list's own sectors", async () => {
+    desk = await mountDesk("user", "/desk/screener", "5 of 5 companies");
+    expect(desk.host.textContent).toContain("All companies · close of");
+    expect([...desk.host.querySelectorAll("[aria-label='Index'] button")].map((button) => button.textContent)).toEqual(["All companies · 5", "S&P 500 · 3", "Russell 1000 · 5"]);
+    await press("S&P 500");
+    await waitUntil(() => desk!.host.textContent?.includes("3 of 3 companies") ?? false);
+    expect(tickers()).not.toContain("LAMR");
     expect(desk.host.textContent).toContain("S&P 500 · close of");
-    await press("Other Russell 1000");
-    await waitUntil(() => desk!.host.textContent?.includes("2 of 2 companies") ?? false);
-    expect(tickers()).toEqual(["LAMR", "FHN"]);
-    expect(desk.host.textContent).toContain("Russell 1000 outside the S&P 500 · close of");
     const sectors = [...(desk.host.querySelector("select[aria-label='Sector']") as HTMLSelectElement).options].map((option) => option.value);
-    expect(sectors.slice(1).sort()).toEqual(["Financials", "Real Estate"]);
-    await press("Both");
+    expect(sectors.slice(1)).toEqual(["Information Technology"]);
+    await press("Russell 1000");
     await waitUntil(() => desk!.host.textContent?.includes("5 of 5 companies") ?? false);
-    expect(desk.host.textContent).toContain("S&P 500 and Russell 1000 · close of");
+    expect(desk.host.textContent).toContain("Russell 1000 · close of");
+    // the choice is kept for the next page
+    expect(globalThis.localStorage.getItem("alpha-desk-index")).toBe("r1000");
   });
 
   it("keeps the list in the address, and takes the Russell companies' dollar volume from the stored closes", async () => {
-    desk = await mountDesk("user", "/desk/screener?companies=others&view=fundamentals", "2 of 2 companies");
-    expect(desk.host.querySelector("[aria-label='Companies'] [aria-pressed=true]")?.textContent).toBe("Other Russell 1000");
+    desk = await mountDesk("user", "/desk/screener?index=r1000&view=fundamentals", "5 of 5 companies");
+    expect(desk.host.querySelector("[aria-label='Index'] [aria-pressed=true]")?.textContent).toBe("Russell 1000 · 5");
     expect(desk.host.textContent).toContain("from the stored daily closes and volumes");
     // LAMR has no standard prices: its volume is the snapshot's; FHN has none
     const headers = [...desk.host.querySelectorAll("thead th")].map((cell) => cell.textContent?.trim() ?? "");

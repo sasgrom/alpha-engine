@@ -24,7 +24,7 @@ const returns = (d1: number) => ({ d1, w1: d1 * 2, m1: d1 * 3, m3: d1 * 4, ytd: 
 
 function row(ticker: string, name: string, cik: number, marketCap: number, d1: number): DeskCompany {
   return {
-    ticker, registryTicker: ticker, cik, name, sector: "Information Technology", industry: null, research: true, close: 100, lastDate: "2026-11-10", returns: returns(d1),
+    ticker, registryTicker: ticker, cik, name, sector: "Information Technology", industry: null, indexes: ["sp500", "r1000"], research: true, close: 100, lastDate: "2026-11-10", returns: returns(d1),
     high52: 120, low52: 80, ma50: 99, ma200: 90, vol20: 0.3, marketCap, pe: 30, beta: 1.1, dividendYield: 0.004, epsTtm: 3, lastEarnings: "2026-11-05",
     lastEarningsReaction: 0.031, lastEarningsReactionSessions: 2, nextEarnings: "2026-11-18", nextEarningsBasis: "history", options: null, spark: [98, 99, 100],
     lastEarningsDrift: 0.012, lastEarningsDriftSessions: 3, momentum12m1: 0.4, shortInterest: null, insiders: null,
@@ -187,7 +187,7 @@ const FORWARD_EMPTY: typeof OUTLOOK_FORWARD = {
   level: [], account: null, resolved: [],
 };
 /** Russell 1000 companies outside the S&P 500 (snapshot "others") when DESK_DATA.russellFollowed is set; LAMR is followed. */
-const RUSSELL_OTHERS = [{ ...row("LAMR", "Lamar Advertising", 1090425, 1.2e10, -0.004), sector: "Real Estate", dollarVolume: 1.5e8 }, { ...row("FHN", "First Horizon", 36966, 1.1e10, 0.002), sector: "Financials" }];
+const RUSSELL_OTHERS = [{ ...row("LAMR", "Lamar Advertising", 1090425, 1.2e10, -0.004), indexes: ["r1000" as const], sector: "Real Estate", dollarVolume: 1.5e8 }, { ...row("FHN", "First Horizon", 36966, 1.1e10, 0.002), indexes: ["r1000" as const], sector: "Financials" }];
 /** Procedures that answer with an error until removed, as the server would: { "auth.login": { code: "UNAUTHORIZED", httpStatus: 401, message: "..." } }. */
 export const FAILURES: Record<string, { code: string; httpStatus: number; message: string }> = {};
 /** The local worker console as the server reports it: its switch, and the scheduler's state and job switches. */
@@ -431,17 +431,17 @@ export const MACRO_REACTIONS: DeskMacroReactions = {
 };
 const seasonRow = (sector: string, reports: number, medianAbs: number, drifts = 0) => ({ sector, reports, medianReaction: 0.004, medianAbs, rose: Math.round(reports * 0.55), medianExcess: 0.002, drifts, medianDriftExcess: drifts ? 0.011 : null });
 const EARNINGS_SEASONS = {
-  schemaVersion: 2, builtAt: "2026-11-11T02:00:00.000Z", latestClose: "2026-11-10", companies: { sp500: 499, others: 671 },
+  schemaVersion: 2, builtAt: "2026-11-11T02:00:00.000Z", latestClose: "2026-11-10", companies: { all: 1170, sp500: 499, r1000: 1004 },
   seasons: [
     { season: "2026-09-30", first: "2026-10-01", last: "2026-11-10", groups: {
       all: [seasonRow("All sectors", 900, 0.041, 50), seasonRow("Information Technology", 140, 0.068, 5)],
       sp500: [seasonRow("All sectors", 400, 0.038, 20), seasonRow("Information Technology", 60, 0.061)],
-      others: [seasonRow("All sectors", 500, 0.044, 30), seasonRow("Information Technology", 80, 0.07)],
+      r1000: [seasonRow("All sectors", 850, 0.04, 45), seasonRow("Information Technology", 130, 0.066, 5)],
     } },
     { season: "2026-06-30", first: "2026-07-01", last: "2026-09-30", groups: {
       all: [seasonRow("All sectors", 1200, 0.04, 1180), seasonRow("Information Technology", 170, 0.04, 168)],
       sp500: [seasonRow("All sectors", 500, 0.037, 495), seasonRow("Information Technology", 70, 0.048, 69)],
-      others: [seasonRow("All sectors", 700, 0.042, 685), seasonRow("Information Technology", 100, 0.052, 99)],
+      r1000: [seasonRow("All sectors", 1150, 0.039, 1130), seasonRow("Information Technology", 160, 0.05, 158)],
     } },
   ],
 };
@@ -720,7 +720,7 @@ export interface MountedDesk {
 /** A signed-out visitor: `auth.me` answers 401, as the server does without a session. */
 export const SIGNED_OUT = { code: "UNAUTHORIZED", httpStatus: 401, message: "Please login (10001)" };
 
-export async function mountDesk(role: "admin" | "user", path = "/desk", ready = "S&P 500 companies closed higher", application = false): Promise<MountedDesk> {
+export async function mountDesk(role: "admin" | "user", path = "/desk", ready = "companies we hold closed higher", application = false): Promise<MountedDesk> {
   // load the lazy pages up front so the test waits on data, not on the module loader
   await Promise.all([
     import("./pages/Today"), import("./pages/Watchlist"), import("./pages/research/Signals"), import("./pages/research/Earnings"),
@@ -728,6 +728,8 @@ export async function mountDesk(role: "admin" | "user", path = "/desk", ready = 
     import("./flows/FlowsPage"), import("./pages/Messages"), import("./pages/Admin"), import("./pages/Operations"),
   ]);
   const Application = application ? (await import("@/App")).default : null;
+  // every mount starts from every company: the desk-wide index filter is kept in the browser between pages
+  try { globalThis.localStorage?.removeItem("alpha-desk-index"); } catch { /* no store */ }
   // jsdom has neither; the palette (cmdk) needs both to mount
   Element.prototype.scrollIntoView = () => {};
   if (typeof globalThis.ResizeObserver === "undefined") {

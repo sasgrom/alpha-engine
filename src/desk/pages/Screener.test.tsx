@@ -25,7 +25,7 @@ describe("the desk Screener", () => {
   it("opens on the performance columns and keeps the fundamentals for the other view", async () => {
     desk = await mountDesk("user", "/desk/screener", "3 of 3 companies");
     expect(headers()).toEqual(["Company", "Sector", "Price", "1D", "1W", "1M", "YTD", "1Y", "12−1M", "Market value", "Beta", "Volatility", "52-week range", "3 months", "Next report"]);
-    expect(desk.host.querySelector(".desk-seg [aria-pressed=true]")?.textContent).toBe("Performance");
+    expect(desk.host.querySelector("[aria-label='Columns'] [aria-pressed=true]")?.textContent).toBe("Performance");
   });
 
   it("shows the fundamentals from the filings data: earnings per share, P/E on them, growth, margins and volume", async () => {

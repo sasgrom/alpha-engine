@@ -1,21 +1,22 @@
 /**
- * Short interest across the index (FINRA's twice-monthly settlements, about a year): how much of the median company's
+ * Short interest across the companies we hold or an index's members (FINRA's twice-monthly settlements, about a year): how much of the median company's
  * shares is sold short and how much the most shorted tenth's, settlement by settlement, and every company's latest
  * reading with its change and its year as a sparkline. Shares of shares are on each settlement's own share basis
  * (split-corrected), so a change is a change in short selling, not in the share count.
  */
 import { useMemo, useState, type PointerEvent, type ReactNode } from "react";
 import type { DeskShortInterestMarket } from "@contracts/desk-company";
-import type { DeskCompany, DeskSnapshot } from "@contracts/desk-snapshot";
+import type { DeskCompany, DeskIndexFilter, DeskSnapshot } from "@contracts/desk-snapshot";
 import { trpc } from "@/providers/trpc";
 import type { ChartPalette } from "../../charts/color";
 import { linear, niceTicks, useWidth } from "../../charts/scale";
 import { Sparkline } from "../../charts/Sparkline";
 import { Card, CompanyLink, Delta, Segmented, Shimmer } from "../../components";
 import { useDesk } from "../../context";
+import { deskCompanies, INDEX_FILTERS, useIndexFilter } from "../../data";
+import { IndexFilter } from "../../IndexFilter";
 import { fmtCompact, fmtDate, fmtNum, fmtPct } from "../../format";
 
-export type ShortUniverse = "sp500" | "others" | "all";
 export type ShortSort = "share" | "days" | "rise" | "fall";
 
 export interface ShortRow {
@@ -34,10 +35,9 @@ export interface ShortRow {
 
 const relative = (now: number | null | undefined, then: number | null | undefined) => (now != null && then != null && then > 0 ? now / then - 1 : null);
 
-export function shortRows(market: DeskShortInterestMarket, snapshot: DeskSnapshot, universe: ShortUniverse): ShortRow[] {
-  const members = new Map<number, DeskCompany>();
-  if (universe !== "others") for (const company of snapshot.companies) members.set(company.cik, company);
-  if (universe !== "sp500") for (const company of snapshot.others ?? []) if (!members.has(company.cik)) members.set(company.cik, company);
+/** Every company the index filter keeps that has a FINRA reading. */
+export function shortRows(market: DeskShortInterestMarket, snapshot: DeskSnapshot, filter: DeskIndexFilter): ShortRow[] {
+  const members = new Map<number, DeskCompany>(deskCompanies(snapshot, filter).map((company) => [company.cik, company]));
   const last = market.settlements.length - 1;
   return market.companies.flatMap((row) => {
     const company = members.get(row.cik);
@@ -155,7 +155,6 @@ function IndexChart({ readings, palette, height = 360 }: { readings: IndexReadin
   );
 }
 
-const UNIVERSES = [{ value: "sp500" as const, label: "S&P 500" }, { value: "others" as const, label: "Other Russell 1000" }, { value: "all" as const, label: "Both" }];
 const SHOWN = 25;
 
 /** The two short-interest cards of the Ownership page, the index over the year and every company, with `children` between them. */
@@ -163,23 +162,23 @@ export function ShortInterestCards({ snapshot, children }: { snapshot: DeskSnaps
   const { palette } = useDesk();
   const query = trpc.desk.shortInterestMarket.useQuery(undefined, { staleTime: 30 * 60_000, refetchOnWindowFocus: false });
   const market = query.data ?? null;
-  const [universe, setUniverse] = useState<ShortUniverse>("sp500");
+  const [index, setIndex] = useIndexFilter();
   const [sort, setSort] = useState<ShortSort>("share");
   const [sector, setSector] = useState("");
   const [all, setAll] = useState(false);
-  const rows = useMemo(() => (market && snapshot ? shortRows(market, snapshot, universe) : []), [market, snapshot, universe]);
+  const rows = useMemo(() => (market && snapshot ? shortRows(market, snapshot, index) : []), [market, snapshot, index]);
   const sectors = useMemo(() => [...new Set(rows.map((row) => row.sector))].sort(), [rows]);
   const sorted = useMemo(() => sortShortRows(rows, sort, sector), [rows, sort, sector]);
   const readings = useMemo(() => (market ? indexReadings(market, new Set(rows.filter((row) => !sector || row.sector === sector).map((row) => row.company.cik))) : []), [market, rows, sector]);
   const now = readings.at(-1) ?? null;
   const yearAgo = readings.find((row) => row.median !== null) ?? null;
   const above = rows.filter((row) => (!sector || row.sector === sector) && row.share !== null && row.share >= 0.1).length;
-  const scope = `${UNIVERSES.find((option) => option.value === universe)!.label}${sector ? ` · ${sector}` : ""}`;
+  const scope = `${INDEX_FILTERS.find((option) => option.value === index)!.label}${sector ? ` · ${sector}` : ""}`;
   const loading = query.isPending || !snapshot;
 
   return (
     <>
-      <Card className="desk-span-5" flush title="Short interest across the index" subtitle={market ? `Share of shares sold short at each FINRA settlement, ${fmtDate(market.settlements[0], "medium")} to ${fmtDate(market.asOf, "medium")}: the median company and where the most shorted tenth begins · ${scope}` : "Share of shares sold short, FINRA's twice-monthly settlements"}>
+      <Card className="desk-span-5" flush title={`Short interest across ${index === "all" ? "the companies we hold" : `the ${INDEX_FILTERS.find((option) => option.value === index)!.label}`}`} subtitle={market ? `Share of shares sold short at each FINRA settlement, ${fmtDate(market.settlements[0], "medium")} to ${fmtDate(market.asOf, "medium")}: the median company and where the most shorted tenth begins · ${scope}` : "Share of shares sold short, FINRA's twice-monthly settlements"}>
         {loading ? (
           <div style={{ padding: 20 }}><Shimmer height={200} /></div>
         ) : query.isError ? (
@@ -202,7 +201,7 @@ export function ShortInterestCards({ snapshot, children }: { snapshot: DeskSnaps
       <Card className="desk-span-12" flush title="Short interest by company" subtitle={market ? `FINRA settlement of ${fmtDate(market.asOf, "medium")}, published about seven business days later · share of shares: shares short over the share count known then, all classes, split-corrected (not the float) · changes are in that share, so a split or a buyback does not move them` : "FINRA's twice-monthly settlements"}
         action={market ? (
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center", justifyContent: "flex-end" }}>
-            <Segmented label="Companies" options={UNIVERSES} value={universe} onChange={(value) => { setUniverse(value); setSector(""); setAll(false); }} />
+            {snapshot && <IndexFilter snapshot={snapshot} value={index} onChange={(value) => { setIndex(value); setSector(""); setAll(false); }} />}
             <Segmented label="Sort by" options={[{ value: "share", label: "Share of shares" }, { value: "days", label: "Days to cover" }, { value: "rise", label: "Rose most, 3 months" }, { value: "fall", label: "Fell most, 3 months" }]} value={sort} onChange={(value) => { setSort(value); setAll(false); }} />
             <select className="desk-select" aria-label="Sector" value={sector} onChange={(event) => { setSector(event.target.value); setAll(false); }}>
               <option value="">All sectors</option>

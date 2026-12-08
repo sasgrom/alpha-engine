@@ -59,6 +59,11 @@ acting. Earlier editions (ALPHA-BAYES-MOE stages, iteration logs, sandbox report
   Python runs with `python -I`; lab scripts add their own folder to `sys.path`.
 - Desk reads files, not live queries: snapshot (`desk-snapshot`, `desk-snapshot-live`), company files
   (`scripts/build-desk-company.mts` → `worker/.runs/desk-company/`), news, outlook, flows files.
+- Index lists are filters, never boundaries (owner, 2026-12-05 and 2026-12-08). The snapshot holds every company
+  (`companies` + `others`, 1,201); each carries `indexes` (`sp500` from external_cache idx-sp500, `r1000` from the
+  newest quarter of the iShares Russell 1000 N-PORT membership on D:), with breadth and sectors per filter in
+  `views`. Pages read `deskCompanies(snapshot, filter)` / `useIndexFilter()` (`src/desk/data.ts`, URL `?index=`,
+  localStorage `alpha-desk-index`, default `all`); never test registry absence or `others` for Russell membership.
 - Access levels: `ctx.user.role === "admin"` (owner, claude) → everything; `ctx.reviewerAccess?.acceptedAt` (NDA
   reviewers) → research products (news readings, briefs, option fields, consensus); signed-in → the rest.
   `adminQuery` for Outlook, Engine, Operations, Admin.

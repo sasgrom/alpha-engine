@@ -17,21 +17,28 @@ describe("the Guidance page's list of companies", () => {
     DESK_DATA.russellFollowed = false;
   });
 
-  it("shows the Russell 1000 companies outside the S&P 500 as a filter of the same record", async () => {
+  it("reads every company we hold by default and filters the same record by the index lists", async () => {
     desk = await mountDesk("admin", "/desk/research/guidance", "Changes of guidance");
     const changes = () => [...desk!.host.querySelectorAll("[data-guidance-changes] tbody tr")].map((row) => [...row.querySelectorAll("td")].map((cell) => cell.textContent?.trim()));
     await waitUntil(() => changes().length > 0);
-    const button = [...desk.host.querySelectorAll("[aria-label='Companies'] button")].find((item) => item.textContent === "Other Russell 1000") as HTMLButtonElement;
-    await act(async () => button.click());
+    const press = async (label: string) => {
+      const button = [...desk!.host.querySelectorAll("[aria-label='Index'] button")].find((item) => item.textContent?.startsWith(`${label} ·`)) as HTMLButtonElement;
+      await act(async () => button.click());
+    };
     const select = desk.host.querySelector("select[aria-label='Measure']") as HTMLSelectElement;
-    // the measure list counts the list's changes: Lamar's capital spending only
-    expect([...select.options].find((option) => option.value === "capex")?.textContent).toBe("Capital spending · 1");
+    // the measure list counts the list's changes: Lamar's capital spending is among every company's
+    const capex = () => [...select.options].find((option) => option.value === "capex")?.textContent;
+    expect(capex()).toBe("Capital spending · 1");
+    await press("S&P 500");
+    expect(capex()).toBe("Capital spending · 0");
+    await press("Russell 1000");
+    expect(capex()).toBe("Capital spending · 1");
     await act(async () => {
       select.value = "all";
       select.dispatchEvent(new Event("change", { bubbles: true }));
     });
-    expect(changes().map((row) => [row[1], row[2], row[6], row[7]])).toEqual([["LAMR", "Capital spending", "about $1.2B", "+9.1%"]]);
-    // the counts follow the list and the measure: one raise in the last 90 days, Lamar's
-    expect(desk.host.textContent).toContain("Raised, last 90 days1");
+    expect(changes().map((row) => [row[1], row[2], row[6], row[7]])).toContainEqual(["LAMR", "Capital spending", "about $1.2B", "+9.1%"]);
+    await press("S&P 500");
+    expect(changes().map((row) => row[1])).not.toContain("LAMR");
   });
 });

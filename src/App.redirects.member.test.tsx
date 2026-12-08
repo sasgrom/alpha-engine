@@ -19,7 +19,7 @@ describe("the old addresses of the classic view, for a member", () => {
   });
 
   it("keeps a member out of the owner's pages behind the old /admin address", async () => {
-    desk = await mountDesk("user", "/admin", "S&P 500 companies closed higher", true);
+    desk = await mountDesk("user", "/admin", "companies we hold closed higher", true);
     // the desk's own guard sends a member back to Today
     expect(desk.host.querySelector("h1")?.textContent).not.toBe("Owner tools");
     expect(desk.calls).not.toContain("admin.usersList");

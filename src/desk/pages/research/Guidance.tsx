@@ -1,11 +1,11 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router";
 import { DESK_GUIDANCE_METRICS, type DeskGuidanceChange, type DeskGuidanceMarket, type DeskGuidanceMetric, type DeskGuidancePeriod, type DeskGuidanceRecord } from "@contracts/desk-company";
-import type { DeskSnapshot } from "@contracts/desk-snapshot";
 import { trpc } from "@/providers/trpc";
 import { Card, CompanyLink, Delta, Kpi, Segmented, Shimmer } from "../../components";
 import { useDesk, useDocumentTitle } from "../../context";
-import { findCompany, useDeskSnapshot } from "../../data";
+import { findCompany, indexCiks, useDeskSnapshot, useIndexFilter } from "../../data";
+import { IndexFilter } from "../../IndexFilter";
 import { DevNotes } from "../../DevNotes";
 import { fmtDate, fmtPct, tone } from "../../format";
 import { EvidenceNote, ResearchFrame } from "../../ResearchParts";
@@ -21,7 +21,6 @@ type Order = "above" | "below" | "periods";
 type Kinds = "all" | DeskGuidancePeriod["kind"];
 const KINDS = [{ value: "all" as const, label: "All periods" }, { value: "Q" as const, label: "Quarters" }, { value: "FY" as const, label: "Fiscal years" }];
 const KIND_NAME: Record<Kinds, string> = { all: "periods", Q: "quarters", FY: "fiscal years" };
-export type GuidanceUniverse = "sp500" | "others" | "all";
 
 /**
  * A revision of more than a quarter of the figure (five points of a margin, a rate or growth) is more often a misread
@@ -50,18 +49,9 @@ export function beforeNote(row: DeskGuidanceChange): string | null {
 }
 const SHOWN = 40;
 const WHAT: Record<DeskGuidanceChange["what"], string> = { first: "First figures", raised: "Raised", cut: "Cut", range: "Range moved" };
-const UNIVERSES = [{ value: "sp500" as const, label: "S&P 500" }, { value: "others" as const, label: "Other Russell 1000" }, { value: "all" as const, label: "Both" }];
 const MEASURES = Object.keys(DESK_GUIDANCE_METRICS) as DeskGuidanceMetric[];
 const inMeasure = (metric: DeskGuidanceMetric, filter: MeasureFilter) => filter === "all" || (filter === "core" ? metric === "revenue" || metric === "eps" : metric === filter);
 const measureName = (filter: MeasureFilter) => (filter === "core" ? "Revenue and EPS" : filter === "all" ? "All measures" : DESK_GUIDANCE_METRICS[filter].label);
-
-/** The companies of a list: the snapshot's S&P 500, the other Russell 1000 members, or both. */
-export function universeCiks(snapshot: DeskSnapshot, universe: GuidanceUniverse): Set<number> {
-  const ciks = new Set<number>();
-  if (universe !== "others") for (const company of snapshot.companies) ciks.add(company.cik);
-  if (universe !== "sp500") for (const company of snapshot.others ?? []) ciks.add(company.cik);
-  return ciks;
-}
 
 /** Whether the file tells quarters from fiscal years in its records and differences (files built from 5 December 2026). */
 export const tellsKinds = (data: DeskGuidanceMarket) =>
@@ -96,7 +86,7 @@ export default function Guidance() {
   const [days, setDays] = useState<Days>("90");
   const [what, setWhat] = useState<What>("revised");
   const [measure, setMeasure] = useState<MeasureFilter>("core");
-  const [universe, setUniverse] = useState<GuidanceUniverse>("sp500");
+  const [index, setIndex] = useIndexFilter();
   const [find, setFind] = useState("");
   const [all, setAll] = useState(false);
   const [recordMetric, setRecordMetric] = useState<"revenue" | "eps">("revenue");
@@ -105,7 +95,7 @@ export default function Guidance() {
   const [kinds, setKinds] = useState<Kinds>("all");
 
   // the list of companies; until the snapshot is there, every company in the file
-  const ciks = useMemo(() => (snapshot.data ? universeCiks(snapshot.data, universe) : null), [snapshot.data, universe]);
+  const ciks = useMemo(() => (snapshot.data ? indexCiks(snapshot.data, index) : null), [snapshot.data, index]);
   const since = useMemo(() => (data ? new Date(Date.parse(data.asOf) - Number(days) * 86_400_000).toISOString().slice(0, 10) : ""), [data, days]);
   const inWindow = useMemo(() => (data?.changes ?? []).filter((row) => row.issued > since && (!ciks || ciks.has(row.cik))), [data, since, ciks]);
   // how many changes each measure has in the window, for the measure list
@@ -159,7 +149,7 @@ export default function Guidance() {
           <h1>Guidance</h1>
           <p className="desk-lede">
             What companies guided to, release after release: revenue and earnings, and margins, income, cash flow, capital spending, the tax rate and growth. Who raised and who cut, in the release's own words, and how reported revenue and earnings then fell against the guidance.
-            {data ? ` Releases to ${fmtDate(data.asOf, "medium")}, ${data.companies.toLocaleString("en-US")} companies with guidance in the S&P 500 and the Russell 1000.` : ""}
+            {data ? ` Releases to ${fmtDate(data.asOf, "medium")}, ${data.companies.toLocaleString("en-US")} companies with guidance among the companies we hold.` : ""}
           </p>
         </div>
       </div>
@@ -175,7 +165,7 @@ export default function Guidance() {
       ) : (
         <>
           <div className="desk-controls" style={{ marginBottom: 12 }}>
-            <Segmented<GuidanceUniverse> label="Companies" options={UNIVERSES} value={universe} onChange={(next) => { setUniverse(next); setAll(false); setAllRecords(false); }} />
+            {snapshot.data && <IndexFilter snapshot={snapshot.data} value={index} onChange={(next) => { setIndex(next); setAll(false); setAllRecords(false); }} />}
             <select className="desk-select" aria-label="Measure" value={measure} onChange={(event) => { setMeasure(event.target.value as MeasureFilter); setAll(false); }}>
               <option value="core">Revenue and EPS</option>
               <option value="all">All measures</option>
@@ -244,7 +234,7 @@ export default function Guidance() {
                 <Segmented<"revenue" | "eps"> label="Measure of the record" options={[{ value: "revenue", label: "Revenue" }, { value: "eps", label: "EPS" }]} value={recordMetric} onChange={(next) => { setRecordMetric(next); setAllRecords(false); }} />
                 {split && <Segmented<Kinds> label="Periods of the record" options={KINDS} value={kinds} onChange={(next) => { setKinds(next); setAllRecords(false); }} />}
                 <Segmented<Order> label="Order" options={[{ value: "above", label: "Most often above" }, { value: "below", label: "Least often above" }, { value: "periods", label: "Most periods" }]} value={order} onChange={setOrder} />
-                <span className="desk-muted" style={{ marginLeft: "auto", fontSize: 13 }}>{records.length} companies</span>
+                <span className="desk-muted" style={{ marginLeft: "auto", fontSize: 13 }}>{records.length.toLocaleString("en-US")} companies</span>
               </div>
               {records.length ? (
                 <div className={allRecords ? "desk-table-wrap scroll" : "desk-table-wrap"} style={allRecords ? { maxHeight: 560 } : undefined}>

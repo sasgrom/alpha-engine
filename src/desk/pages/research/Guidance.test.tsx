@@ -32,7 +32,7 @@ describe("the desk Guidance page, for the owner", () => {
   it("counts the raises and cuts of the last 90 days and shows each with what stood before and the release's words", async () => {
     desk = await mountDesk("admin", "/desk/research/guidance", "Changes of guidance");
     await waitUntil(() => changes().length > 0);
-    expect(text()).toContain("Releases to Nov 10, 2026, 349 companies with guidance in the S&P 500 and the Russell 1000.");
+    expect(text()).toContain("Releases to Nov 10, 2026, 349 companies with guidance among the companies we hold.");
     // one raise and one cut; the change of 26,544% is marked and stays out of the counts
     expect(text()).toContain("Raised, last 90 days1");
     expect(text()).toContain("Cut, last 90 days1");

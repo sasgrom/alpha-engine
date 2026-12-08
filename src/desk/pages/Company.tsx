@@ -200,7 +200,14 @@ export default function CompanyPage() {
               <span>{company.sector}</span>
               {company.industry && <><span>·</span><span>{company.industry}</span></>}
               {company.research && <span className="desk-badge accent">Research company</span>}
-              {russellOther && <span className="desk-badge" title={`A Russell 1000 company outside the S&P 500: prices, statements and filings; not in the S&P views. ${SECTOR_SOURCE_NOTE[company.sectorSource ?? "none"]}`}>Russell 1000</span>}
+              {(company.indexes ?? (russellOther ? ["r1000" as const] : [])).map((item) => (
+                <span key={item} className="desk-badge" title={russellOther ? `Built from the Russell 1000 standards, outside our S&P 500 standards. ${SECTOR_SOURCE_NOTE[company.sectorSource ?? "none"]}` : undefined}>
+                  {item === "sp500" ? "S&P 500" : "Russell 1000"}
+                </span>
+              ))}
+              {company.indexes && !company.indexes.length && !company.research && (
+                <span className="desk-badge" title={`In neither index today: a former member still listed, kept with its history.${russellOther ? ` ${SECTOR_SOURCE_NOTE[company.sectorSource ?? "none"]}` : ""}`}>No index</span>
+              )}
               {company.leftTrading && <span className="desk-badge" title="The shares have not traded for seven sessions or more: a closed merger or a delisting. The page keeps the last close and the history; no next report is expected.">No trade since {fmtDate(company.lastDate, "short")}</span>}
             </div>
           </div>

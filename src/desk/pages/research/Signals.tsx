@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation } from "react-router";
 import { ArrowUpRight } from "lucide-react";
-import type { DeskCompany, DeskSnapshot } from "@contracts/desk-snapshot";
+import type { DeskCompany, DeskIndexFilter, DeskSnapshot } from "@contracts/desk-snapshot";
 import { CompanyLink, Notice, Segmented, Shimmer } from "../../components";
 import { useDocumentTitle } from "../../context";
-import { earningsRadar, useDeskSnapshot } from "../../data";
+import { deskCompanies, earningsRadar, useDeskSnapshot, useIndexFilter } from "../../data";
+import { IndexFilter } from "../../IndexFilter";
 import { DevNotes } from "../../DevNotes";
 import { LEDGER_REVIEWED, SIGNAL_FAMILIES, type EvidenceStatus } from "../../evidence";
 import { fmtDate, fmtNum, fmtPct } from "../../format";
@@ -35,11 +36,14 @@ function ivSpread(company: DeskCompany): number | null {
   return month?.atmIv !== null && month?.atmIv !== undefined && company.options?.rv20 !== null && company.options?.rv20 !== undefined ? month.atmIv - company.options.rv20 : null;
 }
 
-/** The strongest current readings of a family, where the snapshot holds one. Descriptive, not a forecast. */
-function liveReadings(snapshot: DeskSnapshot): Record<string, { caption: string; rows: Reading[] }> {
-  const companies = snapshot.companies;
+/**
+ * The strongest current readings of a family, where the snapshot holds one, among the companies the index filter
+ * keeps. Descriptive, not a forecast.
+ */
+function liveReadings(snapshot: DeskSnapshot, filter: DeskIndexFilter): Record<string, { caption: string; rows: Reading[] }> {
+  const companies = deskCompanies(snapshot, filter);
   const top = <T,>(rows: T[], count: number) => rows.slice(0, count);
-  const reported = earningsRadar(snapshot, 7, 0).reported.filter((company) => company.lastEarningsReaction !== null);
+  const reported = earningsRadar(snapshot, 7, 0, companies).reported.filter((company) => company.lastEarningsReaction !== null);
   const spreads = companies.map((company) => ({ company, spread: ivSpread(company) })).filter((row): row is { company: DeskCompany; spread: number } => row.spread !== null).sort((a, b) => b.spread - a.spread);
   return {
     reaction: {
@@ -69,6 +73,7 @@ export default function Signals() {
   useDocumentTitle("Signals");
   const snapshot = useDeskSnapshot();
   const [filter, setFilter] = useState<Filter>("all");
+  const [index, setIndex] = useIndexFilter();
   // a family opened by its address (the search palette's results): every family shown, the card scrolled into view
   const { hash } = useLocation();
   useEffect(() => {
@@ -76,7 +81,7 @@ export default function Signals() {
     setFilter("all");
     requestAnimationFrame(() => document.getElementById(hash.slice(1))?.scrollIntoView({ block: "start" }));
   }, [hash]);
-  const readings = useMemo(() => (snapshot.data ? liveReadings(snapshot.data) : {}), [snapshot.data]);
+  const readings = useMemo(() => (snapshot.data ? liveReadings(snapshot.data, index) : {}), [snapshot.data, index]);
   const families = SIGNAL_FAMILIES.filter((family) => matches(family.status, filter));
   const counts = {
     candidate: SIGNAL_FAMILIES.filter((family) => family.status === "candidate").length,
@@ -97,7 +102,10 @@ export default function Signals() {
             The readings under a card are today's values, not forecasts. Set against the research record on {fmtDate(LEDGER_REVIEWED)}.
           </p>
         </div>
-        <Segmented label="Evidence status" options={FILTERS} value={filter} onChange={setFilter} />
+        <div style={{ display: "flex", gap: 10, flexWrap: "wrap", justifyContent: "flex-end" }}>
+          {snapshot.data && <IndexFilter snapshot={snapshot.data} value={index} onChange={setIndex} />}
+          <Segmented label="Evidence status" options={FILTERS} value={filter} onChange={setFilter} />
+        </div>
       </div>
 
       {snapshot.isLoading ? <Shimmer height={420} /> : snapshot.error ? <Notice title="The market snapshot could not be loaded">{snapshot.error.message}</Notice> : null}

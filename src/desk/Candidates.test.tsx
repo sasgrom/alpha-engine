@@ -1,12 +1,13 @@
 // @vitest-environment jsdom
 import { act } from "react";
-import { afterEach, describe, expect, it } from "vitest";
-import { mountDesk, waitUntil, type MountedDesk } from "./desk-test-harness";
+import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
+import { DESK_DATA, mountDesk, waitUntil, type MountedDesk } from "./desk-test-harness";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 const click = (desk: MountedDesk, label: string) => {
-  const button = [...desk.host.querySelectorAll("button")].find((node) => node.textContent === label);
+  // a label ending in " ·" names a segment by its start (the index filter's labels carry their counts)
+  const button = [...desk.host.querySelectorAll("button")].find((node) => (label.endsWith(" ·") ? node.textContent?.startsWith(label) : node.textContent === label));
   if (!button) throw new Error(`no button ${label}`);
   act(() => button.dispatchEvent(new MouseEvent("click", { bubbles: true })));
 };
@@ -14,6 +15,9 @@ const cells = (row: Element) => [...row.querySelectorAll("td, th")].map((cell) =
 
 describe("the release reading", () => {
   let desk: MountedDesk | null = null;
+  // the snapshot carries the Russell companies outside the S&P 500 (LAMR) for every mount: the query cache is the file's
+  beforeAll(() => { DESK_DATA.russellFollowed = true; });
+  afterAll(() => { DESK_DATA.russellFollowed = false; });
   afterEach(() => {
     desk?.unmount();
     desk = null;
@@ -86,8 +90,13 @@ describe("the release reading", () => {
     expect(companies()[0].querySelector("a")).toBeNull();
     click(desk, "Most rows only the local reader found");
     expect(companies().map((row) => row.querySelector("td")?.textContent)).toEqual(["CVX", "AAPL", "LAMR"]);
-    click(desk, "Russell");
-    expect(companies().map(cells)).toEqual([["LAMR", "Russell", "89 · 1 no text", "172 of 173", "0", "—", "173", "0", "0", "0", "173"]]);
+    // the index filter reads the desk snapshot's memberships: CVX, not on the desk today, is in no list
+    expect(companies()[1].querySelectorAll("td")[1].textContent).toBe("S&P 500 · Russell 1000");
+    click(desk, "S&P 500 ·");
+    expect(companies().map((row) => row.querySelector("td")?.textContent)).toEqual(["AAPL"]);
+    click(desk, "Russell 1000 ·");
+    expect(companies().map((row) => row.querySelector("td")?.textContent)).toEqual(["AAPL", "LAMR"]);
+    expect(companies().map(cells)[1]).toEqual(["LAMR", "Russell 1000", "89 · 1 no text", "172 of 173", "0", "—", "173", "0", "0", "0", "173"]);
   });
 
   it("takes the old address to the page", async () => {

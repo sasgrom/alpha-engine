@@ -73,8 +73,10 @@ describe("the earnings seasons by sector", () => {
     });
     expect(rows()[0].slice(1, 2)).toEqual(["1,200"]);
     expect(rows()[0][7]).toBe("+1.1% · 1,180");
-    const others = [...desk.host.querySelectorAll("button")].find((button) => button.textContent === "Other Russell 1000")!;
-    await click(others);
-    expect(rows()[0].slice(0, 2)).toEqual(["All sectors", "700"]);
+    // the page's index filter reads the seasons of the Russell 1000's members
+    const russell = [...desk.host.querySelectorAll("button")].find((button) => button.textContent?.startsWith("Russell 1000 ·"))!;
+    await click(russell);
+    expect(rows()[0].slice(0, 2)).toEqual(["All sectors", "1,150"]);
+    expect(desk.host.textContent).toContain("Every earnings release of 1,004 Russell 1000 companies");
   }, 15_000);
 });

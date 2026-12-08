@@ -8,7 +8,8 @@ import { DivergingLegend, MarketMap, MeasureLegend, type MapMeasure } from "../c
 import { useWidth } from "../charts/scale";
 import { Card, CompanyLink, Delta, Notice, Segmented, Shimmer } from "../components";
 import { useDesk, useDocumentTitle } from "../context";
-import { periodLabel, useDeskSnapshot } from "../data";
+import { deskCompanies, deskView, INDEX_FILTERS, periodLabel, useDeskSnapshot, useIndexFilter } from "../data";
+import { IndexFilter } from "../IndexFilter";
 import { DevNotes } from "../DevNotes";
 import { fmtCap, fmtClock, fmtDate, fmtNum, fmtPct, fmtPrice } from "../format";
 
@@ -93,9 +94,10 @@ export default function Markets() {
   const [sizeBy, setSizeBy] = useState<"cap" | "equal">("cap");
   const [view, setView] = useState<"map" | "table">("map");
   const [sector, setSector] = useState("all");
+  const [index, setIndex] = useIndexFilter();
   const [frame, width] = useWidth<HTMLDivElement>();
   const data = snapshot.data;
-  const companies = useMemo(() => (data?.companies ?? []).filter((company) => sector === "all" || company.sector === sector), [data, sector]);
+  const companies = useMemo(() => deskCompanies(data, index).filter((company) => sector === "all" || company.sector === sector), [data, index, sector]);
   const tableRows = useMemo(() => {
     const value = (company: DeskCompany) => (colored ? colored.measure.value(company) : company.returns[period]);
     return [...companies].sort((a, b) => (value(b) ?? -Infinity) - (value(a) ?? -Infinity));
@@ -106,7 +108,9 @@ export default function Markets() {
   if (!data) return <Notice title="The market map is not ready yet">It is prepared after each market close. Please check back shortly.</Notice>;
 
   const height = Math.round(Math.max(420, Math.min(760, (width || 1200) * 0.56)));
-  const sectors = data.sectors.filter((row) => row.name !== "Other");
+  const indexView = deskView(data, index);
+  const sectors = indexView.sectors.filter((row) => row.name !== "Other");
+  const indexLabel = INDEX_FILTERS.find((option) => option.value === index)!.label;
 
   return (
     <div>
@@ -114,15 +118,16 @@ export default function Markets() {
         <div>
           <span className="desk-eyebrow">
             {data.live
-              ? <>S&amp;P 500 · {fmtDate(data.session, "long")} · <span className="desk-live-dot" aria-hidden="true" />Live · prices as of {fmtClock(data.live.asOf)}, refreshed every 5 minutes</>
-              : <>S&amp;P 500 · close of {fmtDate(data.session, "long")}</>}
+              ? <>{indexLabel} · {fmtDate(data.session, "long")} · <span className="desk-live-dot" aria-hidden="true" />Live · prices as of {fmtClock(data.live.asOf)}, refreshed every 5 minutes</>
+              : <>{indexLabel} · close of {fmtDate(data.session, "long")}</>}
           </span>
           <h1>Market map</h1>
-          <p className="desk-lede">Every company in the index, grouped by sector, sized by market value and colored by its return, or by its move on its last report, or by its options' volatility. Hover a tile for the details, select it to open the company.</p>
+          <p className="desk-lede">Every company we hold, or the members of the index chosen, grouped by sector, sized by market value and colored by its return, or by its move on its last report, or by its options' volatility. Hover a tile for the details, select it to open the company.</p>
         </div>
       </div>
 
       <div className="desk-controls">
+        <IndexFilter snapshot={data} value={index} onChange={setIndex} />
         <select className="desk-select" aria-label="Color by" value={colorBy} onChange={(event) => setColorBy(event.target.value as ColorBy)}>
           <option value="return">Color: return</option>
           <option value="reaction">Color: move on the last report</option>
@@ -133,7 +138,7 @@ export default function Markets() {
         <Segmented label="Tile size" options={[{ value: "cap", label: "Market value" }, { value: "equal", label: "Equal" }]} value={sizeBy} onChange={setSizeBy} />
         <select className="desk-select" aria-label="Sector" value={sector} onChange={(event) => setSector(event.target.value)}>
           <option value="all">All sectors</option>
-          {data.sectors.map((row) => <option key={row.name} value={row.name}>{row.name}</option>)}
+          {indexView.sectors.map((row) => <option key={row.name} value={row.name}>{row.name}</option>)}
         </select>
         <Segmented label="View" options={[{ value: "map", label: "Map" }, { value: "table", label: "Table" }]} value={view} onChange={setView} />
         <span style={{ marginLeft: "auto" }}>{colored ? colored.legend : <DivergingLegend period={period} palette={palette} />}</span>

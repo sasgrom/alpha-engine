@@ -10,7 +10,8 @@ import { Sparkline } from "../charts/Sparkline";
 import { IntradaySpark } from "../charts/IntradayChart";
 import { Card, CompanyLink, Delta, Kpi, Notice, Segmented, Shimmer, TickerMark } from "../components";
 import { useDesk, useDocumentTitle } from "../context";
-import { allCompanies, earningsRadar, impliedMoveFor, marketBrief, movers, nextReportBasis, nextReportDate, periodBreadth, periodLabel, useDeskSnapshot, useWatchlist } from "../data";
+import { allCompanies, deskCompanies, deskView, earningsRadar, impliedMoveFor, marketBrief, movers, nextReportBasis, nextReportDate, periodBreadth, periodLabel, useDeskSnapshot, useIndexFilter, useWatchlist } from "../data";
+import { IndexFilter } from "../IndexFilter";
 import { DevNotes } from "../DevNotes";
 import { daysBetween, fmtClock, fmtDate, fmtPct, fmtPrice, localToday, relativeDay } from "../format";
 import { useDeskIntradayMarket } from "../intraday";
@@ -111,6 +112,7 @@ export default function Today() {
   const { palette, userName, isAdmin, isPresentation, audienceReady } = useDesk();
   const snapshot = useDeskSnapshot();
   const [period, setPeriod] = useState<DeskPeriod>("d1");
+  const [index, setIndex] = useIndexFilter();
   const [moverSide, setMoverSide] = useState<"gainers" | "losers">("gainers");
   const watch = useWatchlist();
   const watchAlerts = useWatchAlerts(watch.ciks);
@@ -130,15 +132,19 @@ export default function Today() {
   const data = snapshot.data;
   const derived = useMemo(() => {
     if (!data) return null;
+    // every company we hold, or the members of the chosen index
+    const companies = deskCompanies(data, index);
     return {
-      breadth: periodBreadth(data.companies, period),
-      movers: movers(data.companies, period, 6),
-      radar: earningsRadar(data, 7, 14),
-      brief: marketBrief(data),
+      companies,
+      view: deskView(data, index),
+      breadth: periodBreadth(companies, period),
+      movers: movers(companies, period, 6),
+      radar: earningsRadar(data, 7, 14, companies),
+      brief: marketBrief(data, index),
       // a followed Russell 1000 company outside the S&P 500 is among the snapshot's others
       byCik: new Map(allCompanies(data).map((company) => [company.cik, company])),
     };
-  }, [data, period]);
+  }, [data, period, index]);
 
   if (snapshot.isLoading) {
     return (
@@ -158,14 +164,14 @@ export default function Today() {
     );
   }
 
-  const { breadth, brief, byCik } = derived;
+  const { breadth, brief, byCik, view: indexView } = derived;
   const today = localToday();
   // projections already behind the viewer's today are not "coming up" any more
   const radar = { reported: derived.radar.reported, upcoming: derived.radar.upcoming.filter((company) => company.nextEarnings! >= today) };
   const benchmark = data.benchmark;
   const watchRows = watch.rows.map((row) => ({ row, company: byCik.get(row.cik) ?? null }));
   const alertCount = watchAlerts.alerts ? watchAlerts.alerts.ahead.length + watchAlerts.alerts.recent.length : 0;
-  const ma200Share = data.breadth.withMa200 ? data.breadth.aboveMa200 / data.breadth.withMa200 : null;
+  const ma200Share = indexView.breadth.withMa200 ? indexView.breadth.aboveMa200 / indexView.breadth.withMa200 : null;
   const upShare = breadth.measured ? breadth.up / breadth.measured : 0;
   const downShare = breadth.measured ? breadth.down / breadth.measured : 0;
 
@@ -177,11 +183,14 @@ export default function Today() {
             {fmtDate(data.session, "long")} ·{" "}
             {data.live
               ? <><span className="desk-live-dot" aria-hidden="true" />Live · prices as of {fmtClock(data.live.asOf)}, refreshed every 5 minutes</>
-              : <>S&amp;P 500 close · updated {fmtClock(data.generatedAt)}</>}
+              : <>Close · updated {fmtClock(data.generatedAt)}</>}
           </span>
           <h1>{greeting(userName)}</h1>
         </div>
-        <Segmented label="Return period" options={PERIOD_OPTIONS} value={period} onChange={setPeriod} />
+        <div style={{ display: "flex", gap: 10, flexWrap: "wrap", justifyContent: "flex-end" }}>
+          <IndexFilter snapshot={data} value={index} onChange={setIndex} />
+          <Segmented label="Return period" options={PERIOD_OPTIONS} value={period} onChange={setPeriod} />
+        </div>
       </div>
 
       <p className="desk-brief" aria-label="The session in brief">
@@ -200,16 +209,16 @@ export default function Today() {
         >
           {benchmark && <Sparkline values={benchmark.spark} width={180} height={34} label={`${benchmark.ticker} closes over three months`} />}
         </Kpi>
-        <Kpi label={`Advancing · ${periodLabel(period)}`} value={fmtPct(upShare, 0, false)} note={`${breadth.up} up · ${breadth.down} down · ${breadth.flat} flat`}>
+        <Kpi label={`Advancing · ${periodLabel(period)}`} value={fmtPct(upShare, 0, false)} note={`${breadth.up.toLocaleString("en-US")} up · ${breadth.down.toLocaleString("en-US")} down · ${breadth.flat.toLocaleString("en-US")} flat`}>
           <div className="desk-segbar" style={{ height: 8 }} aria-label={`${breadth.up} up, ${breadth.flat} flat, ${breadth.down} down`}>
             <span style={{ flex: Math.max(upShare, 0.001), background: palette.pos, padding: 0 }} />
             <span style={{ flex: Math.max(1 - upShare - downShare, 0.001), background: palette.mid, padding: 0 }} />
             <span style={{ flex: Math.max(downShare, 0.001), background: palette.neg, padding: 0 }} />
           </div>
         </Kpi>
-        <Kpi label={`Median stock · ${periodLabel(period)}`} value={<Delta value={breadth.median} digits={2} />} note={`across ${breadth.measured} companies`} />
-        <Kpi label="52-week highs / lows" value={<span>{data.breadth.newHighs} <span className="desk-muted" style={{ fontWeight: 400 }}>/</span> {data.breadth.newLows}</span>} note={data.live ? "extremes at the latest live prices" : "closing extremes at the latest close"} />
-        <Kpi label="Above 200-day average" value={fmtPct(ma200Share, 0, false)} note={`${data.breadth.aboveMa200} of ${data.breadth.withMa200} companies`}>
+        <Kpi label={`Median stock · ${periodLabel(period)}`} value={<Delta value={breadth.median} digits={2} />} note={`across ${breadth.measured.toLocaleString("en-US")} companies`} />
+        <Kpi label="52-week highs / lows" value={<span>{indexView.breadth.newHighs} <span className="desk-muted" style={{ fontWeight: 400 }}>/</span> {indexView.breadth.newLows}</span>} note={data.live ? "extremes at the latest live prices" : "closing extremes at the latest close"} />
+        <Kpi label="Above 200-day average" value={fmtPct(ma200Share, 0, false)} note={`${indexView.breadth.aboveMa200.toLocaleString("en-US")} of ${indexView.breadth.withMa200.toLocaleString("en-US")} companies`}>
           <div className="desk-meter" aria-hidden="true"><span style={{ width: `${(ma200Share ?? 0) * 100}%` }} /></div>
         </Kpi>
       </div>
@@ -221,11 +230,11 @@ export default function Today() {
           subtitle="Every company, grouped by sector, sized by market value, colored by return"
           action={<div style={{ display: "flex", alignItems: "center", gap: 18 }}><DivergingLegend period={period} palette={palette} /><Link className="desk-link desk-nowrap" to="/desk/markets">Full map <ArrowUpRight size={13} style={{ verticalAlign: -2 }} /></Link></div>}
         >
-          <MarketMap companies={data.companies} period={period} sizeBy="cap" height={340} palette={palette} onOpen={(company) => navigate(`/desk/company/${encodeURIComponent(company.ticker)}`)} />
+          <MarketMap companies={derived.companies} period={period} sizeBy="cap" height={340} palette={palette} onOpen={(company) => navigate(`/desk/company/${encodeURIComponent(company.ticker)}`)} />
         </Card>
 
         <Card className="desk-span-7" title={`Sectors · ${periodLabel(period)}`} subtitle="Market-value weighted return of each sector · select one to screen it">
-          <SectorBars sectors={data.sectors.filter((sector) => sector.name !== "Other")} period={period} palette={palette} onSelect={(sector) => navigate(`/desk/screener?sector=${encodeURIComponent(sector)}`)} />
+          <SectorBars sectors={indexView.sectors.filter((sector) => sector.name !== "Other")} period={period} palette={palette} onSelect={(sector) => navigate(`/desk/screener?sector=${encodeURIComponent(sector)}`)} />
         </Card>
 
         <Card className="desk-span-5" title={`Biggest moves · ${periodLabel(period)}`}>

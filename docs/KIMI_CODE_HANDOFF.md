@@ -5421,3 +5421,37 @@ done.
   desk copy, the score. AZO's report lands 2026-12-08, the record's first resolved target. Then step 4: the desk's
   one company list with the index as a filter (an `indexes` field in the snapshot), and the Outlook dev note's
   "Russell companies have none" line once their files are served.
+## 467. Claude: the desk shows every company we hold; an index is a filter (2026-12-08)
+
+- **The owner's request, step 4:** "roll out all companies we have and index 500 or 1000 and the rest apply only as
+  filter". The desk no longer starts from the S&P 500: every page lists every company we hold, and one Index control
+  (All companies, S&P 500, Russell 1000) filters it. The choice is kept in the address (`?index=`) and in the browser
+  (localStorage `alpha-desk-index`); All companies is the default.
+- **Snapshot** (`scripts/build-desk-snapshot.mts`, `worker/lib/desk-snapshot.ts`, contract `contracts/desk-snapshot.ts`):
+  each company carries `indexes`; `views` holds breadth and sectors per filter; `indexSources` names the lists. An
+  older snapshot falls back (`companies` = S&P 500, `others` = Russell 1000). The build stops when the S&P list is
+  empty.
+  - S&P 500: external_cache `idx-sp500`, cached 2026-11-17, 500 members.
+  - Russell 1000: the newest quarter of the iShares Russell 1000 fund's N-PORT holdings on D:
+    (`index-membership/russell1000/membership.json`), 2026-09-30, accession 0001004726-26-011077, 1,011 members.
+    Three are not held: Roku (CIK 1428439), Warner Bros. Discovery (1437107), Qorvo (1604778).
+- **Rebuilt at 05:06:16Z** (the builder run directly; run-job would rerun the evening Schwab fetches): 1,201
+  companies; S&P 500 500, Russell 1000 1,008; both lists 494, Russell only 514, S&P only 6, neither 187 (former
+  Russell members still listed). Breadth on 2026-12-07: all 291 up / 896 down, S&P 130 / 364, Russell 230 / 765.
+- **Earnings history and seasons** (`scripts/build-earnings-history.mts`, contract `contracts/desk-company.ts`): groups
+  all, sp500 and r1000 by `indexes`. Rebuilt: all 1,170 companies, S&P 499, Russell 987; season 2026-09-30 holds
+  1,164 / 501 / 982 reports; 1,118 of 1,118 snapshot reactions agree.
+- **Pages:** Today, Markets, Screener, Earnings (and Seasons by sector), Guidance, Macro reactions, Ownership short
+  interest, Signals and Release reading carry the control (`src/desk/IndexFilter.tsx`, `useIndexFilter()` and
+  `deskCompanies()` in `src/desk/data.ts`). Operations shows the counts per list; the company page shows a
+  company's indexes ("No index" for neither). Counts above 999 now carry thousands separators.
+- **Not yet:** the Russell companies have no option readings on the desk (`option-market.json`: 495 companies, all
+  S&P; their evening chains are captured), so their tiles stay grey under the option colors.
+- **Docs and memory:** both manuals (section 3), `LLM_CONTEXT.md` section 4, the Markets and Today dev notes.
+- **Gates:** `npm run check` clean; `npx vitest run --maxWorkers=4` 381 files, 2,323 tests passed; `npm run build`
+  complete; `git diff --check` clean. Web server restarted at about 05:25Z, one listener on port 3000. Signed-in browse
+  of 12 pages: no page or API errors; Today shows "1,197 companies we hold", the Screener "1,201 of 1,201".
+- **The 05:00Z slice** of `desk-outlook-universe` was idle as expected (`last-slice.json`: status idle, day null).
+- **Next:** the first sliced day, 2026-12-08 from 18:30 local (02:30Z on 12-09): slices, to-dos, the record, the
+  desk copy, the score; AZO reports 2026-12-08. Then the Outlook dev note's "Russell companies have none" line, and
+  option readings for the Russell companies from their captured chains.

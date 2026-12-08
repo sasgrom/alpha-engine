@@ -6,7 +6,7 @@ import { DESK_DATA, mountDesk, waitUntil, type MountedDesk } from "../../desk-te
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
-describe("the measured share reactions of the Russell 1000 companies outside the S&P 500", () => {
+describe("the measured share reactions of every company we hold, with the index lists as filters", () => {
   let desk: MountedDesk | null = null;
   beforeEach(() => {
     DESK_DATA.russellFollowed = true;
@@ -26,22 +26,23 @@ describe("the measured share reactions of the Russell 1000 companies outside the
     await act(async () => { (button as HTMLElement).click(); });
   };
 
-  it("reads the other list alone and both lists together", async () => {
+  it("reads every company we hold by default and an index's members on request", async () => {
     desk = await mountDesk("admin", "/desk/research/macro", "Measured share reaction");
     await waitUntil(() => !!desk!.host.querySelector("[data-macro-reactions]"));
-    // the S&P 500 view does not count the Russell companies
-    expect(firstCount()).toBe("2 of 3");
-    await press("Other Russell 1000");
-    expect(firstCount()).toBe("2 of 2");
-    // Lamar -0.10 a point of yield = -5.0% for half a point; First Horizon +2.5%, with no earlier window
-    expect(tickers()).toEqual(["LAMR", "FHN"]);
-    expect(rows()[0][1]).toBe("Real Estate");
-    expect(rows()[0][2]).toBe("−5.0%");
-    expect(rows()[0][6]).toBe("−6.0%");
-    expect(rows()[1][2]).toBe("+2.5%");
-    expect(rows()[1][6]).toBe("—");
-    await press("Both");
     expect(firstCount()).toBe("4 of 5");
     expect(tickers()).toEqual(["LAMR", "AAPL", "FHN", "NVDA"]);
+    // Lamar -0.10 a point of yield = -5.0% for half a point; First Horizon +2.5%, with no earlier window
+    const row = (ticker: string) => rows()[tickers().indexOf(ticker)];
+    expect(row("LAMR")[1]).toBe("Real Estate");
+    expect(row("LAMR")[2]).toBe("−5.0%");
+    expect(row("LAMR")[6]).toBe("−6.0%");
+    expect(row("FHN")[2]).toBe("+2.5%");
+    expect(row("FHN")[6]).toBe("—");
+    // the S&P 500's members alone do not count the Russell companies outside it
+    await press("S&P 500 · 3");
+    expect(firstCount()).toBe("2 of 3");
+    expect(tickers()).toEqual(["AAPL", "NVDA"]);
+    await press("Russell 1000 · 5");
+    expect(firstCount()).toBe("4 of 5");
   });
 });

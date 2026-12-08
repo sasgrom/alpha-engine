@@ -6,10 +6,14 @@
  * used only for dates after the last Stooq date of the same series, so the two adjustments never alternate.
  */
 import {
+  DESK_INDEXES,
   DESK_SNAPSHOT_SCHEMA_VERSION,
   type DeskBreadth,
   type DeskCompany,
   type DeskConsensus,
+  type DeskIndex,
+  type DeskIndexFilter,
+  type DeskIndexView,
   type DeskReportSession,
   type DeskInsiderSummary,
   type DeskLive,
@@ -574,6 +578,24 @@ export function computeSectors(companies: DeskCompany[]): DeskSector[] {
       };
     })
     .sort((a, b) => b.marketCap - a.marketCap || a.name.localeCompare(b.name));
+}
+
+/** The index lists a company is a member of, in the order of DESK_INDEXES. */
+export function indexTags(cik: number, members: Record<DeskIndex, Set<number>>): DeskIndex[] {
+  return DESK_INDEXES.filter((index) => members[index].has(cik));
+}
+
+/**
+ * Breadth and sectors of each index filter over every company we hold (the owner's rule: a list is a filter). A
+ * company's membership is its `indexes`; `fullYear` holds the tickers whose series spans the 52-week window.
+ */
+export function deskIndexViews(companies: DeskCompany[], fullYear: Set<string>): Record<DeskIndexFilter, DeskIndexView> {
+  const view = (members: DeskCompany[]): DeskIndexView => ({ companies: members.length, breadth: computeBreadth(members, fullYear), sectors: computeSectors(members) });
+  return {
+    all: view(companies),
+    sp500: view(companies.filter((company) => company.indexes?.includes("sp500"))),
+    r1000: view(companies.filter((company) => company.indexes?.includes("r1000"))),
+  };
 }
 
 // ---------------------------------------------------------------------------

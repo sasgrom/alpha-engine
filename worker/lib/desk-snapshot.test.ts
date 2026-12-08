@@ -7,6 +7,8 @@ import {
   closeOnOrBefore,
   computeSectors,
   dailyBeta,
+  deskIndexViews,
+  indexTags,
   dividendYield,
   earningsDrift,
   earningsReaction,
@@ -285,6 +287,22 @@ describe("aggregates and assembly", () => {
     expect(sectors.map((sector) => sector.name)).toEqual(["Tech", "Energy"]);
     expect(sectors[0].returns.d1).toBeCloseTo(0.01, 12);
     expect(sectors[0]).toMatchObject({ companies: 3, marketCap: 400, advancers: 2, decliners: 1 });
+  });
+
+  it("tags each company with the index lists it is a member of, and reads breadth and sectors per list over every company", () => {
+    const members = { sp500: new Set([1, 2]), r1000: new Set([2, 3]) };
+    expect(indexTags(1, members)).toEqual(["sp500"]);
+    expect(indexTags(2, members)).toEqual(["sp500", "r1000"]);
+    expect(indexTags(4, members)).toEqual([]);
+    const tagged = (ticker: string, sector: string, marketCap: number, d1: number, cik: number) =>
+      ({ ...company(ticker, sector, marketCap, d1), cik, close: 10, high52: 10, low52: 5, ma50: null, ma200: 9, indexes: indexTags(cik, members) }) as DeskCompany;
+    const views = deskIndexViews([tagged("A", "Tech", 300, 0.02, 1), tagged("B", "Tech", 100, -0.01, 2), tagged("C", "Energy", 50, 0.03, 3), tagged("D", "Energy", 20, 0.01, 4)], new Set(["A", "C"]));
+    expect([views.all.companies, views.sp500.companies, views.r1000.companies]).toEqual([4, 2, 2]);
+    expect(views.all.breadth).toMatchObject({ measured: 4, advancers: 3, decliners: 1, newHighs: 2, aboveMa200: 4 });
+    expect(views.sp500.sectors.map((sector) => sector.name)).toEqual(["Tech"]);
+    expect(views.r1000.sectors.map((sector) => [sector.name, sector.companies])).toEqual([["Tech", 1], ["Energy", 1]]);
+    // a company in neither list (a former member still listed) counts only among every company
+    expect(views.r1000.breadth).toMatchObject({ measured: 2, advancers: 1, decliners: 1, newHighs: 1 });
   });
 
   it("builds a snapshot at the session most series reached", () => {

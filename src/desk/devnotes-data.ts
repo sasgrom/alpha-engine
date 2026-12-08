@@ -13,7 +13,7 @@ export const DEV_NOTES = {
   today: {
     missing: [
       "Official daily closes still arrive after the session; intraday prices and paths are provisional five-minute snapshots.",
-      "Report dates: a date the company has announced comes from Yahoo's calendar (255 of 501 companies on 3 December 2026); the others are projected from each company's own calendar (same quarter last year + 52 weeks, else + 13 weeks) and carry a ~.",
+      "Report dates: a date the company has announced comes from Yahoo's calendar (430 of the 1,201 companies we hold on 8 December 2026); the others are projected from each company's own calendar (same quarter last year + 52 weeks, else + 13 weeks) and carry a ~.",
       "Just reported: guidance changes are the guidance standard's (owner and NDA reviewers), built nightly, so a report of the last evening says “guidance not read yet”; the engine's reading of the report is on the company's Outlook view only.",
       "CPI inflation is shown for the newest month that has a year-earlier month: October 2025 was never published (the 2025 shutdown), so October 2026 has none and the card shows September.",
       "Macro: the next publication is FRED's release calendar (since 5 December 2026), shown only for a series whose release days gave the day of at least 95% of its last two years' first publications; a date the source has not scheduled yet (the next jobs report) says so.",
@@ -29,7 +29,7 @@ export const DEV_NOTES = {
       "Index weights: tiles are sized by market value, not by float-adjusted S&P weight.",
       "Full raw responses at every five-minute slot: compact snapshots are kept each time, raw responses only at the 20-minute marks.",
       "Replay of past sessions: the map shows the latest snapshot only.",
-      "Colors other than the return (since 5 December 2026): the move on the last report for everyone; implied against realized volatility and the implied volatility's place in its year for the owner and NDA reviewers, from the latest evening chains (487 of the 501 companies on 4 December; the rest stay grey). Guidance is not a map color: between seasons almost no company has a fresh change.",
+      "Colors other than the return (since 5 December 2026): the move on the last report for everyone; implied against realized volatility and the implied volatility's place in its year for the owner and NDA reviewers, from the latest evening chains (487 of the 501 companies on 4 December; the rest stay grey). The Russell 1000 companies outside the S&P 500 have no option readings on the desk yet, although their evening chains are captured: under every company or the Russell 1000 filter they stay grey. Guidance is not a map color: between seasons almost no company has a fresh change.",
     ],
     better: [
       ["True interval extremes and a streaming live map", "tick or streaming data; the current map and day paths are built from snapshots"],

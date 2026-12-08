@@ -3,9 +3,10 @@
  * pure derivations the pages show. Nothing here invents a value: a missing input stays null and is shown as such.
  */
 import { useMemo, useState } from "react";
+import { useSearchParams } from "react-router";
 import { useQuery } from "@tanstack/react-query";
 import { trpc } from "@/providers/trpc";
-import { DESK_PERIOD_LABELS, type DeskCompany, type DeskPeriod, type DeskReportSession, type DeskSnapshot } from "@contracts/desk-snapshot";
+import { DESK_PERIOD_LABELS, type DeskCompany, type DeskIndexFilter, type DeskIndexView, type DeskPeriod, type DeskReportSession, type DeskSnapshot } from "@contracts/desk-snapshot";
 import { daysBetween, fmtDate, fmtPct } from "./format";
 
 export function useDeskSnapshot() {
@@ -75,8 +76,83 @@ export function allCompanies(snapshot: DeskSnapshot | null | undefined): DeskCom
   return snapshot ? [...snapshot.companies, ...(snapshot.others ?? [])] : [];
 }
 
+// ---------------------------------------------------------------------------
+// index lists as filters (owner, 2026-12-05 and 2026-12-08): every company we hold, unless a list is chosen
+// ---------------------------------------------------------------------------
+export const INDEX_FILTERS: { value: DeskIndexFilter; label: string }[] = [
+  { value: "all", label: "All companies" },
+  { value: "sp500", label: "S&P 500" },
+  { value: "r1000", label: "Russell 1000" },
+];
+
+/** The filter's companies in a sentence: "of the S&P 500 companies". */
+export const INDEX_COMPANIES: Record<DeskIndexFilter, string> = { all: "companies we hold", sp500: "S&P 500 companies", r1000: "Russell 1000 companies" };
+
+const INDEX_KEY = "alpha-desk-index";
+
+function readIndexFilter(value: string | null | undefined): DeskIndexFilter | null {
+  return value === "all" || value === "sp500" || value === "r1000" ? value : null;
+}
+
 /**
- * A Russell 1000 company outside the S&P 500: on the desk by search and its own page, not in the S&P views. In the
+ * Whether the filter keeps the company. A snapshot built before 2026-12-08 carries no memberships: there the S&P list
+ * (`companies`) stands for the S&P 500 and the Russell list (`others`) for the Russell 1000.
+ */
+export function inIndex(snapshot: DeskSnapshot, company: DeskCompany, filter: DeskIndexFilter): boolean {
+  if (filter === "all") return true;
+  if (company.indexes) return company.indexes.includes(filter);
+  return filter === "sp500" ? snapshot.companies.includes(company) : Boolean(snapshot.others?.includes(company));
+}
+
+/** Every company we hold that the filter keeps, largest first. */
+export function deskCompanies(snapshot: DeskSnapshot | null | undefined, filter: DeskIndexFilter): DeskCompany[] {
+  if (!snapshot) return [];
+  return allCompanies(snapshot).filter((company) => inIndex(snapshot, company, filter)).sort((a, b) => (b.marketCap ?? -1) - (a.marketCap ?? -1));
+}
+
+/** The CIKs of the companies the filter keeps. */
+export function indexCiks(snapshot: DeskSnapshot, filter: DeskIndexFilter): Set<number> {
+  return new Set(deskCompanies(snapshot, filter).map((company) => company.cik));
+}
+
+/** Breadth and sectors of the filter's companies; a snapshot without views has only those of its S&P list. */
+export function deskView(snapshot: DeskSnapshot, filter: DeskIndexFilter): DeskIndexView {
+  return snapshot.views?.[filter] ?? { companies: snapshot.companies.length, breadth: snapshot.breadth, sectors: snapshot.sectors };
+}
+
+/**
+ * The desk-wide index filter: the page address's `index` when given, else the reader's last choice on this browser,
+ * else every company. A choice is kept for the next page.
+ */
+export function useIndexFilter(): [DeskIndexFilter, (next: DeskIndexFilter) => void] {
+  const [params, setParams] = useSearchParams();
+  const [stored, setStored] = useState<DeskIndexFilter>(() => {
+    try {
+      return readIndexFilter(globalThis.localStorage?.getItem(INDEX_KEY)) ?? "all";
+    } catch {
+      return "all";
+    }
+  });
+  const value = readIndexFilter(params.get("index")) ?? stored;
+  const choose = (next: DeskIndexFilter) => {
+    setStored(next);
+    try {
+      globalThis.localStorage?.setItem(INDEX_KEY, next);
+    } catch {
+      // a browser that keeps nothing still filters this page
+    }
+    setParams((current) => {
+      const copy = new URLSearchParams(current);
+      if (next === "all") copy.delete("index");
+      else copy.set("index", next);
+      return copy;
+    }, { replace: true });
+  };
+  return [value, choose];
+}
+
+/**
+ * A Russell 1000 company outside the S&P 500 (the snapshot's `others`): built from the Russell standards. In the
  * registry since 2026-11-30, so it can be followed.
  */
 export function isRussellOther(snapshot: DeskSnapshot | null | undefined, cik: number): boolean {
@@ -97,12 +173,15 @@ export function movers(companies: DeskCompany[], period: DeskPeriod, count = 6):
   };
 }
 
-/** Reports in the last `pastDays` calendar days up to the session, and projected reports in the next `aheadDays`. */
-export function earningsRadar(snapshot: DeskSnapshot, pastDays = 7, aheadDays = 14): { reported: DeskCompany[]; upcoming: DeskCompany[] } {
-  const reported = snapshot.companies
+/**
+ * Reports in the last `pastDays` calendar days up to the session, and projected reports in the next `aheadDays`, among
+ * the given companies (the S&P list by default).
+ */
+export function earningsRadar(snapshot: DeskSnapshot, pastDays = 7, aheadDays = 14, companies: DeskCompany[] = snapshot.companies): { reported: DeskCompany[]; upcoming: DeskCompany[] } {
+  const reported = companies
     .filter((company) => company.lastEarnings && daysBetween(company.lastEarnings, snapshot.session) >= 0 && daysBetween(company.lastEarnings, snapshot.session) <= pastDays)
     .sort((a, b) => b.lastEarnings!.localeCompare(a.lastEarnings!) || (b.marketCap ?? 0) - (a.marketCap ?? 0));
-  const upcoming = snapshot.companies
+  const upcoming = companies
     .filter((company) => company.nextEarnings && daysBetween(snapshot.session, company.nextEarnings) > 0 && daysBetween(snapshot.session, company.nextEarnings) <= aheadDays)
     .sort((a, b) => a.nextEarnings!.localeCompare(b.nextEarnings!) || (b.marketCap ?? 0) - (a.marketCap ?? 0));
   return { reported, upcoming };
@@ -156,9 +235,9 @@ export function impliedMoveFor(company: DeskCompany, daysAhead: number): { pct: 
   return bucket ? { pct: bucket.expectedMovePct!, days: bucket.days } : null;
 }
 
-/** Same industry first, then the rest of the sector, largest first. */
+/** Same industry first, then the rest of the sector, largest first, among every company we hold. */
 export function peersOf(snapshot: DeskSnapshot, company: DeskCompany, count = 6): DeskCompany[] {
-  const others = snapshot.companies.filter((other) => other.cik !== company.cik && other.sector === company.sector);
+  const others = allCompanies(snapshot).filter((other) => other.cik !== company.cik && other.sector === company.sector);
   const sameIndustry = others.filter((other) => company.industry && other.industry === company.industry);
   const rest = others.filter((other) => !sameIndustry.includes(other));
   const byCap = (a: DeskCompany, b: DeskCompany) => (b.marketCap ?? 0) - (a.marketCap ?? 0);
@@ -169,30 +248,33 @@ export type BriefPart = string | { strong: string };
 
 /**
  * The session in a few plain sentences, written from the snapshot alone (no model): breadth, the benchmark,
- * the strongest and weakest sector, the largest move among the 50 biggest companies, and 52-week extremes.
+ * the strongest and weakest sector, the largest move among the 50 biggest companies, and 52-week extremes, all over
+ * the companies the index filter keeps.
  */
-export function marketBrief(snapshot: DeskSnapshot): BriefPart[][] {
+export function marketBrief(snapshot: DeskSnapshot, filter: DeskIndexFilter = "sp500"): BriefPart[][] {
   const sentences: BriefPart[][] = [];
-  const { breadth, benchmark } = snapshot;
+  const { benchmark } = snapshot;
+  const view = deskView(snapshot, filter);
+  const breadth = view.breadth;
   if (breadth.measured) {
     const mood = breadth.advancers > breadth.decliners * 1.5 ? "Most stocks rose" : breadth.decliners > breadth.advancers * 1.5 ? "Most stocks fell" : "It was a mixed session";
     sentences.push([
       `${mood}: `,
-      { strong: `${breadth.advancers} of ${breadth.measured}` },
-      " S&P 500 companies closed higher and ",
-      { strong: String(breadth.decliners) },
+      { strong: `${breadth.advancers.toLocaleString("en-US")} of ${breadth.measured.toLocaleString("en-US")}` },
+      ` ${INDEX_COMPANIES[filter]} closed higher and `,
+      { strong: breadth.decliners.toLocaleString("en-US") },
       " lower",
       ...(benchmark?.returns.d1 !== null && benchmark?.returns.d1 !== undefined ? [", while ", { strong: `${benchmark.ticker} ${fmtPct(benchmark.returns.d1, 2)}` }] : []),
       ".",
     ]);
   }
-  const sectors = snapshot.sectors.filter((sector) => sector.returns.d1 !== null && sector.name !== "Other").sort((a, b) => b.returns.d1! - a.returns.d1!);
+  const sectors = view.sectors.filter((sector) => sector.returns.d1 !== null && sector.name !== "Other").sort((a, b) => b.returns.d1! - a.returns.d1!);
   if (sectors.length >= 2) {
     const best = sectors[0];
     const worst = sectors.at(-1)!;
     sentences.push([{ strong: best.name }, ` led (${fmtPct(best.returns.d1, 2)}) and `, { strong: worst.name }, ` lagged (${fmtPct(worst.returns.d1, 2)}).`]);
   }
-  const largest = snapshot.companies.slice(0, 50).filter((company) => company.returns.d1 !== null).sort((a, b) => Math.abs(b.returns.d1!) - Math.abs(a.returns.d1!))[0];
+  const largest = deskCompanies(snapshot, filter).slice(0, 50).filter((company) => company.returns.d1 !== null).sort((a, b) => Math.abs(b.returns.d1!) - Math.abs(a.returns.d1!))[0];
   if (largest && Math.abs(largest.returns.d1!) >= 0.015) {
     sentences.push(["Among the largest companies, ", { strong: largest.name }, ` ${largest.returns.d1! > 0 ? "rose" : "fell"} ${fmtPct(Math.abs(largest.returns.d1!), 1, false)}.`]);
   }

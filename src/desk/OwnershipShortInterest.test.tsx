@@ -26,7 +26,10 @@ describe("short interest across the index", () => {
     // Microsoft's last listing is not the latest settlement: no change is computed from it
     expect(byTicker.get("MSFT")!.change1).toBeNull();
     expect(byTicker.get("NVDA")!.series).toHaveLength(7);
-    expect(shortRows(SHORT_INTEREST_MARKET, SNAPSHOT, "others")).toHaveLength(0);
+    // the index filter keeps a list's members only
+    const sp500Only = { ...SNAPSHOT, companies: SNAPSHOT.companies.map((company) => ({ ...company, indexes: ["sp500" as const] })) };
+    expect(shortRows(SHORT_INTEREST_MARKET, sp500Only, "r1000")).toHaveLength(0);
+    expect(shortRows(SHORT_INTEREST_MARKET, sp500Only, "all")).toHaveLength(3);
   });
 
   it("sorts by the chosen figure with the companies without it last", () => {

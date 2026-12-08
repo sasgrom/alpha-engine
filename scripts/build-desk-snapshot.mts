@@ -17,7 +17,11 @@
  *     published Russell sector build — GICS from the S&P 400 list, else Yahoo's mapped to GICS, see
  *     scripts/build-russell-sectors.mts — and the accepted Russell panel's SIC-mapped sector where the build has none,
  *     Schwab fundamentals from the schwab-r1000 archive, their FINRA short interest and desk company files): built the
- *     same way into `others`, which only search and the company page read;
+ *     same way into `others`;
+ *   - the index lists, which are filters over every company we hold (owner, 2026-12-08): the S&P 500 from the cached
+ *     constituents table, the Russell 1000 from the newest quarter of
+ *     D:/research/alpha-engine/index-membership/russell1000/membership.json. Each company carries its `indexes`, and
+ *     `views` holds the breadth and sectors of each filter (all, S&P 500, Russell 1000) over both lists;
  *   - during a session, the intraday prices (D:\research\alpha-engine\schwab-intraday\live.json, every five minutes):
  *     a session newer than the stored closes gets the live price as its provisional close, and the snapshot says so
  *     (live.asOf); once the session's official closes are stored the live file is ignored. The same run also builds
@@ -33,7 +37,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { getDb } from "../api/queries/connection";
 import { registryCorrections } from "../api/services/canonical-ticker";
-import { buildDeskSnapshot, deskOptions, meanDollarVolume, normalizeTicker, schwabFundamentals, shortInterestSummary, spliceCloses, withLiveClose, type DeskFundamentals, type InsiderTradeRow, type ShortInterestRow, type StoredCloseRow } from "../worker/lib/desk-snapshot";
+import { buildDeskSnapshot, deskIndexViews, deskOptions, indexTags, meanDollarVolume, normalizeTicker, schwabFundamentals, seriesMetrics, shortInterestSummary, spliceCloses, withLiveClose, type DeskFundamentals, type InsiderTradeRow, type ShortInterestRow, type StoredCloseRow } from "../worker/lib/desk-snapshot";
 import { buildIntradayMarket, easternDay } from "../worker/lib/intraday-views";
 import { defaultIntradayRoot, listIntradaySessions, readStoredIntradaySession } from "../worker/lib/intraday-storage";
 import type { DeskShortInterestFile } from "../worker/lib/finra-short-interest";
@@ -45,7 +49,7 @@ import { readYahooConsensus, type YahooReading } from "../worker/lib/yahoo-conse
 import type { DeskScreen } from "../contracts/desk-company";
 import { buildDeskCompanyActionsFromYahoo, type YahooChartActions } from "../worker/lib/desk-company";
 import { newestYahooActions } from "../worker/lib/yahoo-r1000-actions";
-import type { DeskLive, DeskOptions, DeskSectorSource } from "../contracts/desk-snapshot";
+import type { DeskIndex, DeskLive, DeskOptions, DeskSectorSource } from "../contracts/desk-snapshot";
 
 const SCHWAB_ROOTS = ["D:/research/alpha-engine/schwab-sp500", "D:/research/alpha-engine/schwab"];
 // the Russell 1000 companies outside the S&P 500: their own Schwab archive never overrides a registry ticker's fields
@@ -53,6 +57,8 @@ const RUSSELL_ROOT = "D:/research/alpha-engine/schwab-r1000";
 const RUSSELL = path.resolve("worker/research-universe-r1000-current.json");
 const RUSSELL_PANEL = "D:/research/alpha-engine/engine/r1000-panel/current.json";
 const RUSSELL_SECTORS = "D:/research/alpha-engine/sectors/russell-sectors/current.json";
+// the Russell 1000 members: the newest quarter of the iShares Russell 1000 fund's N-PORT holdings (scripts/build-russell1000-membership.mts)
+const RUSSELL_MEMBERSHIP = "D:/research/alpha-engine/index-membership/russell1000/membership.json";
 const LIVE_FILE = "D:/research/alpha-engine/schwab-intraday/live.json";
 const OUT = path.resolve("public/reports/desk-snapshot.json");
 const DIST_OUT = path.resolve("dist/public/reports/desk-snapshot.json");
@@ -134,7 +140,7 @@ const select = async <T,>(sql: string, params: unknown[] = []): Promise<T[]> => 
 const research = new Set<number>((readJson(RESEARCH) as { cik: number }[]).map((row) => Number(row.cik)));
 // The cached S&P 500 constituents table: display names ("Bank of America" rather than "BANK OF AMERICA CORP /DE/")
 // and the GICS sector of members whose registry row has none.
-const constituentRows = await select<{ payload: string }>("SELECT payload FROM external_cache WHERE `key` = 'idx-sp500'");
+const constituentRows = await select<{ payload: string; fetchedAt: string | null }>("SELECT payload, DATE_FORMAT(fetchedAt, '%Y-%m-%d') AS fetchedAt FROM external_cache WHERE `key` = 'idx-sp500'");
 const constituents = new Map<number, { name: string; sector: string | null; industry: string | null }>();
 try {
   for (const row of JSON.parse(constituentRows[0]?.payload ?? "[]") as { cik: number; name: string; sector?: string; industry?: string }[]) {
@@ -391,7 +397,34 @@ const russellBuild = russellPriced.length
     })
   : null;
 if (russellBuild && russellBuild.session !== snapshot.session) console.warn(`[desk-snapshot] the Russell companies reach session ${russellBuild.session}, the S&P ${snapshot.session}`);
-const output = { ...snapshot, others: russellBuild?.companies ?? [] };
+
+// Index lists are filters over every company we hold (owner, 2026-12-05 and 2026-12-08): each company carries its
+// memberships, and the breadth and sectors are computed for each filter over both lists.
+const russellMembership = readJson(RUSSELL_MEMBERSHIP) as { quarters: Record<string, { source: { reportDate: string; accession: string }; members: { cik: number }[] }> };
+const newestQuarter = Object.keys(russellMembership.quarters).sort().at(-1);
+if (!newestQuarter) throw new Error(`No quarter in ${RUSSELL_MEMBERSHIP}`);
+const russellQuarter = russellMembership.quarters[newestQuarter];
+const indexMembers: Record<DeskIndex, Set<number>> = {
+  sp500: new Set(constituents.keys()),
+  r1000: new Set(russellQuarter.members.map((member) => Number(member.cik))),
+};
+if (!indexMembers.sp500.size) throw new Error("The cached S&P 500 constituents table (external_cache idx-sp500) holds no member");
+const others = russellBuild?.companies ?? [];
+for (const company of [...snapshot.companies, ...others]) company.indexes = indexTags(company.cik, indexMembers);
+const fullYear = new Set<string>();
+for (const company of [...snapshot.companies, ...others]) {
+  const series = closes.get(company.cik);
+  if (series?.length && seriesMetrics(series, snapshot.session, snapshot.previousSession)?.fullYear) fullYear.add(company.ticker);
+}
+const output = {
+  ...snapshot,
+  others,
+  views: deskIndexViews([...snapshot.companies, ...others], fullYear),
+  indexSources: {
+    sp500: { source: "external_cache idx-sp500 (the cached S&P 500 constituents table)", asOf: constituentRows[0]?.fetchedAt ?? null, members: indexMembers.sp500.size },
+    r1000: { source: `iShares Russell 1000 ETF N-PORT holdings ${russellQuarter.source.accession}`, asOf: russellQuarter.source.reportDate, members: indexMembers.r1000.size },
+  },
+};
 
 let intradayMarket: ReturnType<typeof buildIntradayMarket> | null = null;
 const intradayRoot = defaultIntradayRoot(), latestIntradaySession = listIntradaySessions(intradayRoot).at(-1);
@@ -404,7 +437,7 @@ const covered = snapshot.companies.filter((company) => company.marketCap !== nul
 const sectorSources = Object.entries(output.others.reduce<Record<string, number>>((counts, company) => ({ ...counts, [company.sectorSource ?? "none"]: (counts[company.sectorSource ?? "none"] ?? 0) + 1 }), {}))
   .map(([source, count]) => `${count} ${source}`).join(", ");
 if (registryIssues.length) console.warn(`[desk-snapshot] registry: ${registryIssues.length} rows disagree with the GICS snapshot, e.g. ${registryIssues.slice(0, 3).join("; ")} — run scripts/remediate-registry-tickers.mts`);
-const summary = `[desk-snapshot] session ${snapshot.session} (previous ${snapshot.previousSession})${snapshot.live ? ` · live prices as of ${snapshot.live.asOf} for ${snapshot.live.quotes} series` : " · official closes"} · ${snapshot.companies.length} companies, ${covered} with market cap, ${snapshot.companies.filter((company) => company.options).length} with option features, ${snapshot.companies.filter((company) => company.consensus).length} with consensus, ${snapshot.companies.filter((company) => company.nextEarningsBasis === "announced").length} announced report dates · breadth ${snapshot.breadth.advancers} up / ${snapshot.breadth.decliners} down · ${snapshot.inputs.companiesWithoutPrices.length} without prices · ${output.others.length} of ${russellRows.length} Russell companies outside the S&P (sectors: ${sectorSources || "none"}) · dividends for ${dividends.size} (${dividendsFromYahoo} from Yahoo's actions alone) · code ${codeVersion}${intradayMarket ? ` · intraday ${intradayMarket.coverage.measured}/${intradayMarket.coverage.expected}` : ""}`;
+const summary = `[desk-snapshot] session ${snapshot.session} (previous ${snapshot.previousSession})${snapshot.live ? ` · live prices as of ${snapshot.live.asOf} for ${snapshot.live.quotes} series` : " · official closes"} · ${snapshot.companies.length} companies, ${covered} with market cap, ${snapshot.companies.filter((company) => company.options).length} with option features, ${snapshot.companies.filter((company) => company.consensus).length} with consensus, ${snapshot.companies.filter((company) => company.nextEarningsBasis === "announced").length} announced report dates · breadth ${snapshot.breadth.advancers} up / ${snapshot.breadth.decliners} down · ${snapshot.inputs.companiesWithoutPrices.length} without prices · ${output.others.length} of ${russellRows.length} Russell companies outside the S&P (sectors: ${sectorSources || "none"}) · dividends for ${dividends.size} (${dividendsFromYahoo} from Yahoo's actions alone) · indexes: S&P 500 ${output.views.sp500.companies} of ${indexMembers.sp500.size} members held, Russell 1000 ${output.views.r1000.companies} of ${indexMembers.r1000.size} (${newestQuarter}), ${output.views.all.companies} companies in all · code ${codeVersion}${intradayMarket ? ` · intraday ${intradayMarket.coverage.measured}/${intradayMarket.coverage.expected}` : ""}`;
 if (dryRun) {
   console.log(`${summary} · dry run, nothing written`);
 } else {

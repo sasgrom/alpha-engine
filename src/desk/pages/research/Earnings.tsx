@@ -5,7 +5,8 @@ import type { DeskCompany } from "@contracts/desk-snapshot";
 import { trpc } from "@/providers/trpc";
 import { Card, CompanyLink, Delta, Kpi, Notice, Segmented, Shimmer } from "../../components";
 import { useDesk, useDocumentTitle } from "../../context";
-import { epsSurprise, impliedMoveFor, nextReportBasis, nextReportDate, periodBreadth, useDeskSnapshot } from "../../data";
+import { deskCompanies, deskView, epsSurprise, impliedMoveFor, INDEX_COMPANIES, nextReportBasis, nextReportDate, periodBreadth, useDeskSnapshot, useIndexFilter } from "../../data";
+import { IndexFilter } from "../../IndexFilter";
 import { DevNotes } from "../../DevNotes";
 import { daysBetween, fmtCap, fmtDate, fmtNum, fmtPct, localToday, relativeDay } from "../../format";
 import { EvidenceNote, ResearchFrame } from "../../ResearchParts";
@@ -78,7 +79,10 @@ export default function Earnings() {
   const [span, setSpan] = useState<Span>("14");
   const [sector, setSector] = useState("all");
   const [sort, setSort] = useState<SortKey>("date");
+  const [index, setIndex] = useIndexFilter();
   const data = snapshot.data;
+  // every company we hold, or the members of the chosen index
+  const companies = useMemo(() => deskCompanies(data, index), [data, index]);
   const today = localToday();
   // guidance is for the owner and reviewers who accepted the agreement: nobody else's browser asks for it
   const { isPresentation, audienceReady } = useDesk();
@@ -91,19 +95,19 @@ export default function Earnings() {
 
   const reported = useMemo(() => {
     if (!data) return [];
-    const rows = data.companies.filter(
+    const rows = companies.filter(
       (company) => company.lastEarnings && daysBetween(company.lastEarnings, data.session) >= 0 && daysBetween(company.lastEarnings, data.session) <= Number(span) && (sector === "all" || company.sector === sector),
     );
     const value = (company: DeskCompany) => (sort === "reaction" ? company.lastEarningsReaction : sort === "surprise" ? epsSurprise(company) : sort === "drift" ? company.lastEarningsDrift ?? null : sort === "cap" ? company.marketCap : null);
     return rows.sort((a, b) => (sort === "date" ? b.lastEarnings!.localeCompare(a.lastEarnings!) || (b.marketCap ?? 0) - (a.marketCap ?? 0) : (value(b) ?? -Infinity) - (value(a) ?? -Infinity)));
-  }, [data, span, sector, sort]);
+  }, [data, companies, span, sector, sort]);
 
   const upcoming = useMemo(() => {
     if (!data) return [];
-    return data.companies
+    return companies
       .filter((company) => company.nextEarnings && company.nextEarnings >= today && daysBetween(data.session, company.nextEarnings) <= 30 && (sector === "all" || company.sector === sector))
       .sort((a, b) => a.nextEarnings!.localeCompare(b.nextEarnings!) || (b.marketCap ?? 0) - (a.marketCap ?? 0));
-  }, [data, sector, today]);
+  }, [data, companies, sector, today]);
 
   if (snapshot.isLoading) return <ResearchFrame><Shimmer height={520} /></ResearchFrame>;
   if (snapshot.error) return <ResearchFrame><Notice title="The market snapshot could not be loaded">{snapshot.error.message}</Notice></ResearchFrame>;
@@ -114,7 +118,7 @@ export default function Earnings() {
   const up = reported.filter((company) => (company.lastEarningsReaction ?? 0) > 0);
   const down = reported.filter((company) => (company.lastEarningsReaction ?? 0) < 0);
   const drifts = (rows: DeskCompany[]) => rows.map((company) => company.lastEarningsDrift).filter((value): value is number => value !== null && value !== undefined);
-  const market = periodBreadth(data.companies, "w1");
+  const market = periodBreadth(companies, "w1");
   const judged = reported.filter((company) => verdict(company) !== null);
   const beat = judged.filter((company) => verdict(company) === "beat");
   const missed = judged.filter((company) => verdict(company) === "missed");
@@ -137,16 +141,17 @@ export default function Earnings() {
       </EvidenceNote>
 
       <div className="desk-controls">
+        <IndexFilter snapshot={data} value={index} onChange={setIndex} />
         <Segmented label="Reported within" options={[{ value: "7", label: "7 days" }, { value: "14", label: "14 days" }, { value: "30", label: "30 days" }]} value={span} onChange={setSpan} />
         <select className="desk-select" aria-label="Sector" value={sector} onChange={(event) => setSector(event.target.value)}>
           <option value="all">All sectors</option>
-          {data.sectors.map((row) => <option key={row.name} value={row.name}>{row.name}</option>)}
+          {deskView(data, index).sectors.map((row) => <option key={row.name} value={row.name}>{row.name}</option>)}
         </select>
         <Segmented label="Sort reported by" options={[{ value: "date", label: "Newest" }, { value: "reaction", label: "Reaction" }, { value: "surprise", label: "Surprise" }, { value: "drift", label: "Since then" }, { value: "cap", label: "Size" }]} value={sort} onChange={setSort} />
       </div>
 
       <div className="desk-kpis">
-        <Kpi label={`Reported in ${span} days`} value={String(reported.length)} note={sector === "all" ? "index companies" : sector} />
+        <Kpi label={`Reported in ${span} days`} value={String(reported.length)} note={sector === "all" ? INDEX_COMPANIES[index] : sector} />
         <Kpi
           label="Median reaction"
           value={<Delta value={median(reactions)} digits={1} />}
@@ -157,12 +162,12 @@ export default function Earnings() {
           value={judged.length ? fmtPct(beat.length / judged.length, 0, false) : "—"}
           note={judged.length ? `${beat.length} beat · ${missed.length} missed of ${judged.length} · median reaction ${fmtPct(median(reactionsOf(beat)), 1)} after a beat, ${fmtPct(median(reactionsOf(missed)), 1)} after a miss` : "no consensus for these reports"}
         />
-        <Kpi label="Since then, after a rise" value={<Delta value={median(drifts(up))} digits={1} />} note={`median of ${drifts(up).length} companies`} />
-        <Kpi label="Since then, after a fall" value={<Delta value={median(drifts(down))} digits={1} />} note={`median of ${drifts(down).length} · index median 1W ${fmtPct(market.median, 1)}`} />
+        <Kpi label="Since then, after a rise" value={<Delta value={median(drifts(up))} digits={1} />} note={`median of ${drifts(up).length.toLocaleString("en-US")} companies`} />
+        <Kpi label="Since then, after a fall" value={<Delta value={median(drifts(down))} digits={1} />} note={`median of ${drifts(down).length} · median of the list 1W ${fmtPct(market.median, 1)}`} />
         {measured.length > 0 && (
           <Kpi
             label="Moved more than the options priced"
-            value={`${measured.filter((move) => Math.abs(move.move) > move.priced).length} of ${measured.length}`}
+            value={`${measured.filter((move) => Math.abs(move.move) > move.priced).length.toLocaleString("en-US")} of ${measured.length.toLocaleString("en-US")}`}
             note={`reports with an option chain on the eve · median ${fmtNum(median(measured.map((move) => Math.abs(move.move) / move.priced)), 2)}× the priced move`}
           />
         )}
@@ -267,7 +272,7 @@ export default function Earnings() {
           {!upcoming.length && <div className="desk-empty" style={{ padding: 20 }}>No reports expected in the next 30 days.</div>}
         </Card>
 
-        <EarningsSeasons />
+        <EarningsSeasons group={index} />
       </div>
 
       <p className="desk-muted" style={{ fontSize: 12.5, marginTop: 12 }}>

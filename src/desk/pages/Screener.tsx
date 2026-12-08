@@ -7,7 +7,8 @@ import { trpc } from "@/providers/trpc";
 import { Sparkline } from "../charts/Sparkline";
 import { Card, CompanyLink, Delta, Notice, RangeBar, Segmented, Shimmer } from "../components";
 import { useDocumentTitle } from "../context";
-import { nextReportBasis, nextReportDate, useDeskSnapshot } from "../data";
+import { deskCompanies, INDEX_FILTERS, nextReportBasis, nextReportDate, useDeskSnapshot, useIndexFilter } from "../data";
+import { IndexFilter } from "../IndexFilter";
 import { DevNotes } from "../DevNotes";
 import { fmtCap, fmtDate, fmtNum, fmtPct, fmtPrice } from "../format";
 import { eps, FROM_SCHWAB, ownEps, pe, schwabEps, schwabPe } from "../per-share";
@@ -18,10 +19,6 @@ type View = "performance" | "fundamentals";
 type Figures = "values" | "sector";
 /** A company of the market snapshot with its row of the fundamentals file (null until that file is read, or without one). */
 type Row = DeskCompany & { screen: DeskScreenCompany | null };
-/** The list screened: the S&P 500 (the snapshot's companies), the other Russell 1000 members (its `others`), or both. */
-type Universe = "sp500" | "others" | "all";
-const UNIVERSES = [{ value: "sp500" as const, label: "S&P 500" }, { value: "others" as const, label: "Other Russell 1000" }, { value: "all" as const, label: "Both" }];
-const UNIVERSE_NAME: Record<Universe, string> = { sp500: "S&P 500", others: "Russell 1000 outside the S&P 500", all: "S&P 500 and Russell 1000" };
 
 interface Column {
   key: string;
@@ -166,8 +163,8 @@ export interface SectorPlace { pct: number; of: number }
 
 /**
  * Each company's place in its sector, per ranked column: 0 is the sector's lowest figure, 100 its highest, ties share
- * the middle of their places. Computed over every company of the list screened (S&P 500, the other Russell 1000
- * members, or both), whatever the other filters; a company without the figure, or alone in its sector with it, has no
+ * the middle of their places. Computed over every company of the list screened (every company we hold, or an index's
+ * members), whatever the other filters; a company without the figure, or alone in its sector with it, has no
  * place.
  */
 export function sectorPlaces(rows: Row[]): Map<string, Map<number, SectorPlace>> {
@@ -236,7 +233,8 @@ export default function Screener() {
   const researchOnly = params.get("research") === "1";
   const view: View = params.get("view") === "fundamentals" ? "fundamentals" : "performance";
   const figures: Figures = params.get("figures") === "sector" ? "sector" : "values";
-  const universe: Universe = params.get("companies") === "others" ? "others" : params.get("companies") === "all" ? "all" : "sp500";
+  // the list screened: every company we hold, or the members of an index (the desk-wide filter, in the address as `index`)
+  const [index, setIndex] = useIndexFilter();
   const columns = useMemo(() => COLUMNS.filter((column) => column.views.includes(view)), [view]);
   // a sort by a column the other view does not show falls back to the market value
   const setParam = (key: string, value: string | null) => {
@@ -266,9 +264,8 @@ export default function Screener() {
   // every company of the list with its fundamentals row, and their places in their sectors
   const all = useMemo(() => {
     const byCik = new Map((screen.data?.companies ?? []).map((entry) => [entry.cik, entry]));
-    const listed = [...(universe !== "others" ? snapshot.data?.companies ?? [] : []), ...(universe !== "sp500" ? snapshot.data?.others ?? [] : [])];
-    return listed.map((company): Row => ({ ...company, screen: byCik.get(company.cik) ?? null }));
-  }, [snapshot.data, screen.data, universe]);
+    return deskCompanies(snapshot.data, index).map((company): Row => ({ ...company, screen: byCik.get(company.cik) ?? null }));
+  }, [snapshot.data, screen.data, index]);
   // the sectors of the list, in the snapshot's order
   const sectors = useMemo(() => {
     const present = new Set(all.map((company) => company.sector));
@@ -324,13 +321,13 @@ export default function Screener() {
     <div>
       <div className="desk-page-head">
         <div>
-          <span className="desk-eyebrow">{UNIVERSE_NAME[universe]} · close of {fmtDate(data.session, "long")}</span>
+          <span className="desk-eyebrow">{INDEX_FILTERS.find((option) => option.value === index)!.label} · close of {fmtDate(data.session, "long")}</span>
           <h1>Screener</h1>
-          <p className="desk-lede">Filter and sort the S&amp;P 500 and the rest of the Russell 1000. Select a column to sort by it, a row to open the company.</p>
+          <p className="desk-lede">Filter and sort every company we hold, or the members of an index. Select a column to sort by it, a row to open the company.</p>
         </div>
       </div>
       <div className="desk-controls">
-        {data.others?.length ? <Segmented<Universe> label="Companies" options={UNIVERSES} value={universe} onChange={(next) => setParam("companies", next === "sp500" ? null : next)} /> : null}
+        <IndexFilter snapshot={data} value={index} onChange={setIndex} />
         <Segmented<View> label="Columns" options={[{ value: "performance", label: "Performance" }, { value: "fundamentals", label: "Fundamentals" }]} value={view} onChange={(next) => setParam("view", next === "performance" ? null : next)} />
         <Segmented<Figures> label="Figures" options={[{ value: "values", label: "Values" }, { value: "sector", label: "Place in sector" }]} value={figures} onChange={(next) => setParam("figures", next === "values" ? null : next)} />
         <input className="desk-input" type="search" placeholder="Filter by ticker or name" value={query} onChange={(event) => setQuery(event.target.value)} aria-label="Filter by ticker or name" style={{ width: 260 }} />
@@ -343,7 +340,7 @@ export default function Screener() {
           Research companies only
         </label>
         <span className="desk-muted" style={{ marginLeft: "auto", fontSize: 13 }}>
-          {rows.length} of {all.length} companies
+          {rows.length.toLocaleString("en-US")} of {all.length.toLocaleString("en-US")} companies
         </span>
         <button type="button" className="desk-button" onClick={() => exportCsv(rows, places)}>
           <Download size={15} aria-hidden="true" /> Export CSV
@@ -436,7 +433,7 @@ export default function Screener() {
         Fundamentals are read from the companies' own filings (standard fundamentals{screen.data ? ` ${screen.data.standard}` : ""}): the four quarters
         ending at the quarter named in the row, in the latest filed figures. Earnings per share are diluted and on today's
         share basis, and P/E is the price over them. A grey figure is Schwab's, where the filings data has no per-share
-        figure for the company. Volume is the mean dollars traded a day over three months{screen.data?.pricesAsOf ? `, to ${fmtDate(screen.data.pricesAsOf, "long")}` : ""}{universe !== "sp500" ? "; for the Russell companies outside the S&P 500, which have no standard prices yet, from the stored daily closes and volumes (Stooq's history, then Schwab's bars)" : ""}.
+        figure for the company. Volume is the mean dollars traded a day over three months{screen.data?.pricesAsOf ? `, to ${fmtDate(screen.data.pricesAsOf, "long")}` : ""}{index !== "sp500" ? "; for the Russell companies outside the S&P 500, which have no standard prices yet, from the stored daily closes and volumes (Stooq's history, then Schwab's bars)" : ""}.
         {screen.error ? " The fundamentals file could not be read, so those columns are empty." : ""}
       </p>
       <DevNotes page="screener" />

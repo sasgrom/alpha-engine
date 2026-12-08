@@ -98,7 +98,7 @@ describe("the fund-flow page, reading view", () => {
   });
 
   it("is in the main navigation for the research audience", async () => {
-    mounted = await mountDesk("admin", "/desk", "S&P 500 companies closed higher");
+    mounted = await mountDesk("admin", "/desk", "companies we hold closed higher");
     const link = [...mounted.host.querySelectorAll("nav.desk-nav a")].find((element) => element.textContent === "Flows");
     expect(link?.getAttribute("href")).toBe("/desk/flows");
   });

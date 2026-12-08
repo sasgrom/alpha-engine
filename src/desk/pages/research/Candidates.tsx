@@ -9,12 +9,12 @@ import type { CandidateMetric, CandidatesCompanyLine, CandidatesGuidanceTotals, 
 import { trpc } from "@/providers/trpc";
 import { Card, Segmented, Shimmer } from "../../components";
 import { useDesk, useDocumentTitle } from "../../context";
-import { allCompanies, useDeskSnapshot } from "../../data";
+import { allCompanies, indexCiks, useDeskSnapshot, useIndexFilter } from "../../data";
+import { IndexFilter } from "../../IndexFilter";
 import { fmtDate, fmtPct } from "../../format";
 import { ResearchFrame } from "../../ResearchParts";
 
 type Order = "differs" | "local" | "haiku" | "ticker";
-type Index = "all" | "sp500" | "r1000";
 
 const SHOWN = 40;
 const METRICS: { metric: CandidateMetric; label: string }[] = [
@@ -203,32 +203,36 @@ function ReadingCard({ data }: { data: DeskCandidatesSummary }) {
 function CompaniesCard({ data }: { data: DeskCandidatesSummary }) {
   const [find, setFind] = useState("");
   const [order, setOrder] = useState<Order>("differs");
-  const [index, setIndex] = useState<Index>("all");
+  const [index, setIndex] = useIndexFilter();
   const [all, setAll] = useState(false);
   // the desk's own ticker for each company (the release calendar names a few Russell companies only by CIK)
   const snapshot = useDeskSnapshot();
   const desk = useMemo(() => new Map(allCompanies(snapshot.data).map((company) => [company.cik, company.ticker])), [snapshot.data]);
+  // each company's index lists, as the desk snapshot holds them
+  const lists = useMemo(() => new Map(allCompanies(snapshot.data).map((company) => [company.cik, (company.indexes ?? []).map((item) => (item === "sp500" ? "S&P 500" : "Russell 1000")).join(" · ")])), [snapshot.data]);
+  // the index filter reads the companies' memberships in the desk snapshot
+  const members = useMemo(() => (snapshot.data && index !== "all" ? indexCiks(snapshot.data, index) : null), [snapshot.data, index]);
   const needle = find.trim().toUpperCase();
   const rows = useMemo(() => {
     const key: Record<Order, (row: CandidatesCompanyLine) => number> = { differs: (row) => row.differs, local: (row) => row.coreLocal, haiku: (row) => row.coreHaiku, ticker: () => 0 };
     return data.companies
-      .filter((row) => (index === "all" || row.index === index) && (!needle || row.ticker.toUpperCase().includes(needle)))
+      .filter((row) => (!members || members.has(row.cik)) && (!needle || row.ticker.toUpperCase().includes(needle)))
       .sort((a, b) => key[order](b) - key[order](a) || a.ticker.localeCompare(b.ticker));
-  }, [data, order, index, needle]);
+  }, [data, order, members, needle]);
   return (
     <Card className="desk-span-12" flush title="Companies" subtitle="One line per company; its page shows every release (section “Release reading”)">
       <div className="desk-controls" style={{ padding: "12px 20px 0" }}>
         <Segmented<Order> label="Order" options={[{ value: "differs", label: "Most figure differences" }, { value: "local", label: "Most rows only the local reader found" }, { value: "haiku", label: "Most rows only Claude Haiku found" }, { value: "ticker", label: "Ticker" }]} value={order} onChange={(next) => { setOrder(next); setAll(false); }} />
-        <Segmented<Index> label="Index" options={[{ value: "all", label: "Both" }, { value: "sp500", label: "S&P 500" }, { value: "r1000", label: "Russell" }]} value={index} onChange={(next) => { setIndex(next); setAll(false); }} />
+        {snapshot.data && <IndexFilter snapshot={snapshot.data} value={index} onChange={(next) => { setIndex(next); setAll(false); }} />}
         <input className="desk-input" type="search" placeholder="Ticker" aria-label="Filter the companies by ticker" value={find} onChange={(event) => setFind(event.target.value)} style={{ width: 120 }} />
-        <span className="desk-muted" style={{ marginLeft: "auto", fontSize: 13 }}>{rows.length} companies</span>
+        <span className="desk-muted" style={{ marginLeft: "auto", fontSize: 13 }}>{rows.length.toLocaleString("en-US")} companies</span>
       </div>
       <div className={all && rows.length > SHOWN ? "desk-table-wrap scroll" : "desk-table-wrap"} style={all && rows.length > SHOWN ? { maxHeight: 640 } : undefined}>
         <table className="desk-table" style={{ fontSize: 12.5 }} data-candidates-companies>
           <thead>
             <tr>
               <th scope="col">Company</th>
-              <th scope="col">Index</th>
+              <th scope="col">Indexes</th>
               <th scope="col" className="num">Releases read</th>
               <th scope="col" className="num">Figures confirmed</th>
               <th scope="col" className="num">Figures differ</th>
@@ -248,7 +252,7 @@ function CompaniesCard({ data }: { data: DeskCandidatesSummary }) {
                     ? <Link className="desk-ticker" to={`/desk/company/${encodeURIComponent(desk.get(row.cik)!)}#release-reading`}>{desk.get(row.cik)}</Link>
                     : <span className="desk-ticker" title="Not on the desk today: a former member of the index">{row.ticker}</span>}
                 </td>
-                <td className="desk-ink-2">{row.index === "sp500" ? "S&P 500" : "Russell"}</td>
+                <td className="desk-ink-2">{lists.get(row.cik) || <span className="desk-muted">—</span>}</td>
                 <td className="num" title={`Claude Haiku ${row.read} · the local reader ${row.localRead}`}>{row.read}{row.noText ? <span className="desk-muted" title="Filings without exhibit text"> · {row.noText} no text</span> : null}</td>
                 <td className="num">{row.checked ? `${row.confirmed} of ${row.checked}` : <span className="desk-muted">no reference</span>}</td>
                 <td className="num">{row.differs || <span className="desk-muted">0</span>}</td>

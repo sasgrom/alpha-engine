@@ -17,10 +17,10 @@ describe("the old addresses of the classic view, for the owner", () => {
     ["/expectations", "Changes of guidance"],
     ["/insider-activity", "Latest insider purchases"],
     ["/screener", "3 of 3 companies"],
-    ["/terminal", "S&P 500 companies closed higher"],
-    ["/dashboard", "S&P 500 companies closed higher"],
+    ["/terminal", "companies we hold closed higher"],
+    ["/dashboard", "companies we hold closed higher"],
     ["/database", "Data health"],
-    ["/no-such-page", "S&P 500 companies closed higher"],
+    ["/no-such-page", "companies we hold closed higher"],
   ])("opens the desk from the old address %s", async (address, shown) => {
     desk = await mountDesk("admin", address, shown, true);
     expect(desk.host.querySelector(".desk-root")).not.toBeNull();

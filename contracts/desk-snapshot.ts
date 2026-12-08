@@ -62,6 +62,23 @@ export interface DeskInsiderSummary {
 
 export type DeskSectorSource = "sp400" | "yahoo" | "sic";
 
+/**
+ * An index list the desk filters companies by. The owner, 2026-12-05 and 2026-12-08: a list is a filter, never the
+ * boundary of a build or a view; every company we hold is shown unless a filter is chosen.
+ */
+export type DeskIndex = "sp500" | "r1000";
+export type DeskIndexFilter = "all" | DeskIndex;
+export const DESK_INDEXES: readonly DeskIndex[] = ["sp500", "r1000"];
+
+/** The source of an index's members in a snapshot. */
+export interface DeskIndexSource {
+  /** What the membership was read from. */
+  source: string;
+  /** The date the list stands at (the fund report's date for the Russell 1000; the cache's day for the S&P 500). */
+  asOf: string | null;
+  members: number;
+}
+
 /** When a report comes out, New York time: before the open (to 9:30), during the session, or after the close. */
 export type DeskReportSession = "before" | "during" | "after";
 
@@ -104,6 +121,12 @@ export interface DeskCompany {
    * "sic" = the SEC industry code mapped to GICS (no industry). Absent for the S&P 500 and research companies (GICS).
    */
   sectorSource?: DeskSectorSource;
+  /**
+   * The index lists the company is a member of (since 2026-12-08): the S&P 500 from the cached constituents table, the
+   * Russell 1000 from the newest quarter of the iShares Russell 1000 fund's N-PORT holdings. Empty for a company we
+   * hold that is in neither (a former Russell member still listed, a research company). Absent in older snapshots.
+   */
+  indexes?: DeskIndex[];
   /** One of the research companies (full filings, events and option features). */
   research: boolean;
   /** Latest stored close and its date (equals the snapshot session unless the series is behind). */
@@ -254,9 +277,22 @@ export interface DeskSnapshot {
   sectors: DeskSector[];
   companies: DeskCompany[];
   /**
-   * The Russell 1000 members outside the S&P 500 (since 2026-12-01): price series and research files only, not registry
-   * companies. Search and the company page reach them; the S&P views (map, breadth, sectors, screens) read `companies`
-   * only and leave them out. Absent in older snapshots.
+   * The Russell 1000 companies outside the S&P 500 list (since 2026-12-01; members and former members still listed),
+   * built from the Russell standards. Since 2026-12-08 every view reads both lists and filters them by `indexes`
+   * (`views` for breadth and sectors). Absent in older snapshots.
    */
   others?: DeskCompany[];
+  /**
+   * Breadth and sectors for each index filter over every company we hold (`companies` and `others`; since
+   * 2026-12-08). The top-level `breadth` and `sectors` stay those of `companies` for older readers.
+   */
+  views?: Record<DeskIndexFilter, DeskIndexView>;
+  indexSources?: Record<DeskIndex, DeskIndexSource>;
+}
+
+/** The market view of one index filter. */
+export interface DeskIndexView {
+  companies: number;
+  breadth: DeskBreadth;
+  sectors: DeskSector[];
 }

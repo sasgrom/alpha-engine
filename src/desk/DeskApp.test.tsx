@@ -38,7 +38,7 @@ describe("desk view for the owner", () => {
 
   it("says when the closing prices were updated (live prices: DeskLive.test.tsx)", async () => {
     desk = await mountDesk("admin");
-    expect(desk.host.querySelector(".desk-eyebrow")?.textContent).toMatch(/S&P 500 close · updated \d{1,2}:\d{2}/);
+    expect(desk.host.querySelector(".desk-eyebrow")?.textContent).toMatch(/Close · updated \d{1,2}:\d{2}/);
     expect(desk.host.querySelector(".desk-footer")?.textContent).toMatch(/Market data through .* · updated \d{1,2}:\d{2}/);
   });
 

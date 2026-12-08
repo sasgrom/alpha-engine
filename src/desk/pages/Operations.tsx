@@ -11,7 +11,7 @@ import { Activity, ArrowUpRight, BookOpen, HeartPulse, ListChecks, RefreshCw, Ta
 import { trpc } from "@/providers/trpc";
 import { Card, Kpi, Notice, Segmented, Shimmer, StatusLabel } from "../components";
 import { useDesk, useDocumentTitle } from "../context";
-import { useDeskSnapshot } from "../data";
+import { allCompanies, deskCompanies, useDeskSnapshot } from "../data";
 import { libraryDestinations } from "../destinations";
 import { DevNotes } from "../DevNotes";
 import { fmtDate, fmtDateTime, readable, statusKind } from "../format";
@@ -163,7 +163,7 @@ export default function Operations() {
       {snapshot.data && (
         <div className="desk-card" style={{ marginBottom: 16, display: "flex", flexWrap: "wrap", gap: "8px 28px", alignItems: "center", fontSize: 13 }}>
           <strong style={{ fontWeight: 620 }}>Desk snapshot</strong>
-          <span className="desk-ink-2">built {fmtDateTime(snapshot.data.generatedAt)} · closes through {snapshot.data.session} · {snapshot.data.companies.length} companies · {snapshot.data.inputs.optionTickers} with option features</span>
+          <span className="desk-ink-2">built {fmtDateTime(snapshot.data.generatedAt)} · closes through {snapshot.data.session} · {allCompanies(snapshot.data).length} companies (S&amp;P 500 {deskCompanies(snapshot.data, "sp500").length}, Russell 1000 {deskCompanies(snapshot.data, "r1000").length}) · {snapshot.data.inputs.optionTickers} with option features</span>
           {(snapshot.data.inputs.registryIssues?.length ?? 0) > 0 ? (
             <StatusLabel status="error" label={`Registry: ${snapshot.data.inputs.registryIssues!.length} tickers differ from the index (${snapshot.data.inputs.registryIssues!.slice(0, 3).join("; ")})`} />
           ) : (
