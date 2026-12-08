@@ -106,7 +106,7 @@ export default function SignIn({ mode }: { mode: Mode }) {
         </div>
         <h1 id="desk-signin-title">{mode === "signin" ? "Sign in" : "Create an account"}</h1>
         <p className="desk-muted" style={{ margin: "4px 0 18px", fontSize: 13.5 }}>
-          {mode === "signin" ? "Research data on the S&P 500 companies." : "A member account: markets, the screener, company pages and your watchlist."}
+          {mode === "signin" ? "Research data on US companies: the S&P 500, the Russell 1000 and more." : "A member account: markets, the screener, company pages and your watchlist."}
         </p>
         <form onSubmit={submit} noValidate>
           <label htmlFor="desk-signin-name">Username</label>

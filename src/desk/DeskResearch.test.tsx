@@ -65,7 +65,7 @@ describe("desk research tools and the watchlist, for the owner", () => {
   it("opens the watchlist where the classic universe page was, with no way to add a company outside the list", async () => {
     desk = await mountDesk("admin", "/universe", "1 followed", true);
     const text = desk.host.textContent ?? "";
-    expect(text).toContain("The watchlist takes the companies the desk covers");
+    expect(text).toContain("The watchlist takes every company the desk holds");
     expect(text).not.toContain("classic manager");
     expect(desk.host.querySelector('a[href="/universe"], a[href="/jobs"]')).toBeNull();
   });

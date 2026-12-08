@@ -118,7 +118,7 @@ export default function Watchlist() {
         )}
       </Card>
       <p className="desk-muted" style={{ fontSize: 12.5, marginTop: 10 }}>
-        The watchlist takes the companies the desk covers: the S&amp;P 500, the Russell 1000 and the research list.
+        The watchlist takes every company the desk holds: the S&amp;P 500, the Russell 1000, former Russell 1000 members still listed and the research list.
       </p>
       <p className="desk-muted" style={{ fontSize: 12.5, marginTop: 6 }}>
         {intraday.data ? `Today's line: 5-minute prices · ${intraday.data.marketOpen ? "open session" : `last session ${fmtDate(intraday.data.session, "short")}`} · as of ${fmtClock(intraday.data.asOf)}.` : "No 5-minute prices are stored yet."}
