@@ -6213,3 +6213,50 @@ done.
   Until then holdings are a typed list in the browser, with no cost and no tax reading.
 - **Next:** step B, the list's realised risk over three years at today's weights (volatility, tracking error
   against the comparison list, worst fall), from the Russell panel's returns; then stage 6.
+
+## 486. Claude: the Portfolio page's risk over three years (2026-12-08)
+
+- **Plan stage 5, step B, commit `9196fac`; lab `a710b3f`, `c0f2a5c` (lr1), `e062a33` (lr2).** The Portfolio page
+  gets a Risk card, and the holdings and the sectors get each one's share of the list's variance.
+- **What the card reads** (`src/desk/list-risk.ts`, pure, 14 tests): the list at today's weights, held every day,
+  over the 756 sessions on file, beside the comparison list and SPY.
+  - A session's return = the weighted mean of the holdings that have a return that session, times the invested
+    share (cash does not move). A holding without one is left out, so the rest of the list stands in for it.
+  - A session is read when at least half of the weight has a return, in the list and in the comparison list; fewer
+    than 250 such sessions give no reading.
+  - Figures: volatility a year (daily standard deviation times the square root of 252), tracking error against the
+    comparison list and against SPY, the worst day, the worst 21 sessions and the largest fall from a high with
+    their dates, and each holding's share of the list's variance (the shares add to one).
+  - No return of the list is stated: today's weights favour the companies that have risen. The card says so.
+- **The returns, lab set-up lr2** (`src/research/portfolio/list_returns.py`, 5 tests; a description, not a test,
+  nothing in the trial log): the current Russell 1000 panel's total-return close by set-up m1's rule for a day,
+  plus the standard prices' total-return index for universe companies the panel does not hold; companies with a
+  return in the last 21 sessions; each day stored as the logarithm of 1 + the return in units of 0.0001.
+  - Run of 2026-12-08: 1,202 companies, 1,102 with every session, 20 with fewer than 250; four from the standard
+    prices (Seagate, TE Connectivity, Skydance, Vylor); seven without a return on the last session (AES, DJT, DV,
+    HTZ, ROKU, SITC, TECH); the largest day +695% (BitMine, 2025-06-30), the smallest -80%.
+  - **lr1 came first and was replaced the same day, before any page read it.** Its first run stopped on a
+    date-slip check I had set too high (a same-day correlation of 0.9 between SPY and the plain mean of the
+    companies; it was 0.859, with -0.08 and -0.09 a session apart and 0.988 at today's market values: no slip).
+    The check now reads what a slip would show. lr1 also left out nine companies the desk holds (priced to within
+    days of the panel's end, or S&P 500 companies outside the Russell panel); lr2 reads them. The returns lr1
+    wrote are unchanged. All four stamped folders are kept under `D:/research/alpha-engine/engine/list-returns/`.
+- **Desk side:** `worker/lib/list-returns.ts` checks the lab's file (set-up, checks, sessions in order, every figure
+  a whole number in range, each company's count, a return in the last 21 sessions) and packs it into 16 bits a
+  figure (6 tests); `scripts/build-list-returns.mts`; procedure `desk.listReturns`; file
+  `worker/.runs/desk-company/list-returns.json` (2.4 MB). The page unpacks and sums in the browser, so no list is
+  sent to the server.
+- **Job `list-returns-weekly`** after `r1000-panel-weekly` (128 jobs registered). The scheduler was restarted idle at
+  21:13Z on mains power: one process tree, lock pid 4208, "128 registered jobs", queue empty, nothing replayed.
+  The job's own command was run once by hand (pointer `20261208T210632Z`).
+- **Readings seen (2026-12-08, a description):** the S&P 500 list at the owner's weights: volatility 16.6% a year
+  (SPY 15.9%), 2.5% a year apart from SPY (SPY held each day's index weights, the list holds today's), worst day
+  -6.3% on 2025-04-04, largest fall -20.0% from 2025-02-19 to 2025-04-08 (SPY -18.8%); half of its moves carried
+  by 9 holdings, Nvidia 10.7% of them at 5.0% of the weight; information technology 33.1% of the weight and 49.1%
+  of the moves. The same figures came out of an independent calculation in Python from the lab's file.
+  The reference screen "Buffett's three rules stacked": volatility 24.9%, 11.7% a year apart from the S&P 500 list.
+- **Gates:** `npm run check` clean; 414 files / 2,570 tests; `npm run build` complete; `git diff --check` clean; web
+  server restarted (one listener on 3000); four views browsed signed in with no page problems.
+- **Next:** stage 6, the analytics upgrades, each kept only if it beats what the desk uses on our own data: first
+  the market beta (the desk's one-year betas are negative for 162 companies).
+- **Still the owner's:** a table for stored holdings; a source for bank capital ratios.
