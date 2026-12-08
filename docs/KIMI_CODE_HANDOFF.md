@@ -5479,3 +5479,18 @@ done.
   LAMR (cone ±6.9% in 38 days), Markets and Earnings open without errors.
 - **Next:** the first sliced Outlook day from 18:30 local on 2026-12-08; the evening chain then runs all three builders
   on its own.
+## 469. Claude: the Russell jobs run by default; three Russell 1000 members left trading (2026-12-08)
+
+- **Defaults:** the eleven Russell jobs (`edgar-fetch-r1000`, `calendar-addendum-r1000`, `facts-fetch-r1000`,
+  `schwab-fetch-r1000`, `yahoo-actions-r1000-weekly`, `split-calendar-r1000`, `r1000-panel-weekly`,
+  `finra-short-interest-r1000`, `r1000-universe-weekly`, `std-fundamentals-r1000-refresh`, `r1000-insiders-refresh`)
+  were `defaultEnabled: false` and ran only through `worker/.runs/operations-config.json`. A lost config would have
+  stopped every Russell collection without an error. They now default to on, like their S&P counterparts; the
+  config already enabled all eleven, so nothing runs differently and the scheduler was not restarted. Their notes no
+  longer say "Disabled until Claude accepts": the config backups show the eight phase jobs on by 2026-11-28 and the
+  fundamentals refresh on 2026-11-30. `worker/lib/r1000-standard-build-policy.test.ts` checks the new default.
+- **Roku, Warner Bros. Discovery, Qorvo** (Russell 1000 members on the fund's 2026-09-30 report, not held on the
+  desk): the Russell panel `20261207T015204Z` prices them only to 2026-11-06, 2026-10-05 and 2026-10-02 (Roku's
+  review: "delisted, current metadata absent"). They left trading after the report date; nothing to add.
+- **Gates:** `npm run check` clean; `npx vitest run --maxWorkers=4` 381 files, 2,323 tests passed; `npm run build`
+  complete; `git diff --check` clean. `docs/OPERATIONS.md` regenerated (123 jobs).

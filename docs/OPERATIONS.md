@@ -409,7 +409,7 @@ npx tsx worker/facts-fetch.mts --universe edgar-universe.json
 ### 6. EDGAR Russell 1000 filing cache
 
 - **ID:** `edgar-fetch-r1000`
-- **Mode:** scheduled; **enabled by default:** no
+- **Mode:** scheduled; **enabled by default:** yes
 - **Cron:** 40 2 * * *
 - **Dependencies:** `edgar-fetch-daily`
 - **Purpose:** Incrementally cache panel-era Russell 1000 and still-listed former-company submission metadata through the existing collector and shared SEC budget, without downloading document bodies.
@@ -417,7 +417,7 @@ npx tsx worker/facts-fetch.mts --universe edgar-universe.json
 - **Output:** Atomic manifests and preserved existing raw EDGAR cache; no alternate cache, primary-document or production write.
 - **Destination:** Local raw cache only.
 - **Requirements:** network, driveD
-- **Operational note:** Disabled until Claude accepts phase 1. The r1000 scope starts 2019-01-01 and includes the six forms the addendum reads. --metadata-only preserves existing fetched flags and fallback names and downloads no primary or exhibit documents; the registry default is unchanged. Addendum inputs are submission metadata, not EX-99 contents; two item retries then todo and continue.
+- **Operational note:** Enabled since 2026-11-28 (phase 1 accepted). The r1000 scope starts 2019-01-01 and includes the six forms the addendum reads. --metadata-only preserves existing fetched flags and fallback names and downloads no primary or exhibit documents; the registry default is unchanged. Addendum inputs are submission metadata, not EX-99 contents; two item retries then todo and continue.
 
 ```powershell
 npx tsx worker/edgar-fetch.mts --universe research-universe-r1000-current.json --from 2019-01-01 --forms 10-K,10-K/A,10-Q,10-Q/A,8-K,8-K/A --metadata-only
@@ -426,7 +426,7 @@ npx tsx worker/edgar-fetch.mts --universe research-universe-r1000-current.json -
 ### 7. Russell 1000 release-calendar addendum
 
 - **ID:** `calendar-addendum-r1000`
-- **Mode:** scheduled; **enabled by default:** no
+- **Mode:** scheduled; **enabled by default:** yes
 - **Cron:** 50 2 * * *
 - **Dependencies:** `edgar-fetch-r1000`
 - **Purpose:** Add new Russell 1000 filings and quarters to a separate addendum without touching the pinned calendar or registry addendum.
@@ -434,7 +434,7 @@ npx tsx worker/edgar-fetch.mts --universe research-universe-r1000-current.json -
 - **Output:** D:/research/alpha-engine/engine/events/addendum-r1000 with its own filings, quarters and manifest.
 - **Destination:** Local D: addendum only; no pinned-file or production write.
 - **Requirements:** driveD
-- **Operational note:** Disabled until Claude accepts phase 1. The registry --sets default remains 50,rest,six and its output path is unchanged.
+- **Operational note:** Enabled since 2026-11-28 (phase 1 accepted). The registry --sets default remains 50,rest,six and its output path is unchanged.
 
 ```powershell
 npx tsx scripts/build-calendar-addendum.mts --sets r1000 --out D:/research/alpha-engine/engine/events/addendum-r1000
@@ -443,7 +443,7 @@ npx tsx scripts/build-calendar-addendum.mts --sets r1000 --out D:/research/alpha
 ### 8. Russell 1000 incremental companyfacts
 
 - **ID:** `facts-fetch-r1000`
-- **Mode:** scheduled; **enabled by default:** no
+- **Mode:** scheduled; **enabled by default:** yes
 - **Cron:** 50 23 * * *
 - **Dependencies:** `sp500-facts-daily`
 - **Purpose:** Collect relevant new SEC companyfacts for current Russell 1000 and still-listed former companies through the existing incremental collector.
@@ -451,7 +451,7 @@ npx tsx scripts/build-calendar-addendum.mts --sets r1000 --out D:/research/alpha
 - **Output:** Resumable raw snapshots and local factsSnapshot ingests with first-filed availability preserved.
 - **Destination:** Local MySQL and the existing D: raw cache; no production or research-database write.
 - **Requirements:** network, server, mysql, driveD
-- **Operational note:** Disabled until Claude accepts phase 1. Existing registry collection stays unchanged; two item attempts then todo and continue.
+- **Operational note:** Enabled since 2026-11-28 (phase 1 accepted). Existing registry collection stays unchanged; two item attempts then todo and continue.
 
 ```powershell
 npx tsx worker/facts-fetch.mts --universe research-universe-r1000-current.json
@@ -613,7 +613,7 @@ npx tsx worker/split-calendar.mts
 ### 18. Schwab Russell 1000 daily prices
 
 - **ID:** `schwab-fetch-r1000`
-- **Mode:** scheduled; **enabled by default:** no
+- **Mode:** scheduled; **enabled by default:** yes
 - **Cron:** 35 16 * * 1-5
 - **Dependencies:** none
 - **Purpose:** Capture chains, quotes, daily price history and instruments for the current Russell 1000 and still-listed former companies in a separate archive.
@@ -630,7 +630,7 @@ npx tsx worker/schwab-fetch.mts --price-series --universe research-universe-r100
 ### 19. Yahoo Russell 1000 corporate actions
 
 - **ID:** `yahoo-actions-r1000-weekly`
-- **Mode:** scheduled; **enabled by default:** no
+- **Mode:** scheduled; **enabled by default:** yes
 - **Cron:** 0 6 * * 0
 - **Dependencies:** none
 - **Purpose:** Refresh dividends and split events for the current Russell 1000 and still-listed former companies into a new dated archive with per-ticker resume checkpoints.
@@ -638,7 +638,7 @@ npx tsx worker/schwab-fetch.mts --price-series --universe research-universe-r100
 - **Output:** D:/research/alpha-engine/prices/yahoo/r1000-actions-<stamp>, manifest.json and todo.jsonl.
 - **Destination:** Local D: only; no prices for the app and no production write.
 - **Requirements:** network, driveD
-- **Operational note:** Generic client, 1.5 s spacing and at most two retries per ticker before todo. Disabled until Claude accepts phase 2.
+- **Operational note:** Generic client, 1.5 s spacing and at most two retries per ticker before todo. Enabled since 2026-11-28 (phase 2 accepted).
 
 ```powershell
 npx tsx worker/yahoo-r1000-actions.mts
@@ -698,7 +698,7 @@ npx tsx scripts/build-russell-sectors.mts --publish
 ### 23. Upcoming splits · Russell 1000
 
 - **ID:** `split-calendar-r1000`
-- **Mode:** scheduled; **enabled by default:** no
+- **Mode:** scheduled; **enabled by default:** yes
 - **Cron:** 20 6 * * *
 - **Dependencies:** none
 - **Purpose:** Flag upcoming splits for the Russell 1000 universe in a separate calendar without changing the registry calendar.
@@ -706,7 +706,7 @@ npx tsx scripts/build-russell-sectors.mts --publish
 - **Output:** D:/research/alpha-engine/prices/split-calendar-r1000/<date>.json and latest.json.
 - **Destination:** Local D: only; no production write or registry-calendar replacement.
 - **Requirements:** network, driveD
-- **Operational note:** Disabled until Claude accepts phase 2. Same polite request spacing and failure rules as the registry watch.
+- **Operational note:** Enabled since 2026-11-28 (phase 2 accepted). Same polite request spacing and failure rules as the registry watch.
 
 ```powershell
 npx tsx worker/split-calendar.mts --universe research-universe-r1000-current.json --out D:/research/alpha-engine/prices/split-calendar-r1000
@@ -715,7 +715,7 @@ npx tsx worker/split-calendar.mts --universe research-universe-r1000-current.jso
 ### 24. Russell 1000 corrected panel
 
 - **ID:** `r1000-panel-weekly`
-- **Mode:** scheduled; **enabled by default:** no
+- **Mode:** scheduled; **enabled by default:** yes
 - **Cron:** 30 6 * * 0
 - **Dependencies:** `r1000-universe-weekly`, `yahoo-actions-r1000-weekly`
 - **Purpose:** Build a new-stamp Russell 1000 panel with corrected K31.5 rules and current fable1/S&P extensions; advance current.json only after all six gates, chain, common-equity, complete extensions, current-member coverage and the daily raw-price-basis audit pass.
@@ -723,7 +723,7 @@ npx tsx worker/split-calendar.mts --universe research-universe-r1000-current.jso
 - **Output:** A new r1000-panel stamp and current.json only on success; the previous pointer survives failure. The registry actions refresh is a separate dated D: archive.
 - **Destination:** Local D: only; no production, scheduler or research-database write.
 - **Requirements:** driveD
-- **Operational note:** Disabled until Claude accepts K35.1. Stamps are never overwritten and retention is the owner's.
+- **Operational note:** Enabled since 2026-11-28 (K35.1 accepted). Stamps are never overwritten and retention is the owner's.
 
 ```powershell
 npx tsx scripts/build-r1000-current-panel.mts --root D:/research/alpha-engine/schwab-r1000 --refresh-registry-actions
@@ -902,7 +902,7 @@ npx tsx worker/finra-short-interest.mts
 ### 35. FINRA short interest · Russell 1000
 
 - **ID:** `finra-short-interest-r1000`
-- **Mode:** scheduled; **enabled by default:** no
+- **Mode:** scheduled; **enabled by default:** yes
 - **Cron:** 25 6 * * *
 - **Dependencies:** none
 - **Purpose:** Keep the current Russell 1000 and former-listed tickers in a separate FINRA short-interest history without changing the registry file or loaded standards.
@@ -910,7 +910,7 @@ npx tsx worker/finra-short-interest.mts
 - **Output:** worker/.runs/r1000-short-interest.json with the newest 24 settlements and every common class.
 - **Destination:** Local D: archive and local r1000 file only; no production, standard-table or registry-file write.
 - **Requirements:** network, driveD
-- **Operational note:** Disabled until Claude accepts phase 3. Existing archive and registry collector behavior remain unchanged; missing settlements are not invented.
+- **Operational note:** Enabled since 2026-11-28 (phase 3 accepted). Existing archive and registry collector behavior remain unchanged; missing settlements are not invented.
 
 ```powershell
 npx tsx worker/finra-short-interest.mts --universe research-universe-r1000-current.json --out worker/.runs/r1000-short-interest.json
@@ -1021,7 +1021,7 @@ npx tsx worker/news-extract.mts --minutes 3
 ### 42. Russell 1000 current universe
 
 - **ID:** `r1000-universe-weekly`
-- **Mode:** scheduled; **enabled by default:** no
+- **Mode:** scheduled; **enabled by default:** yes
 - **Cron:** 20 5 * * 0
 - **Dependencies:** none
 - **Purpose:** Rebuild the current Russell 1000 and still-listed former-company universe with exchange, N-PORT and Schwab common-equity evidence, joiner/leaver reports and count gates.
@@ -1029,7 +1029,7 @@ npx tsx worker/news-extract.mts --minutes 3
 - **Output:** worker/research-universe-r1000-current.json and D:/research/alpha-engine/index-membership/russell1000/current-universe/<stamp>.json, including every excluded ticker and reason.
 - **Destination:** Local universe file and D: evidence only; no production, database or app-registry write.
 - **Requirements:** network, driveD
-- **Operational note:** Disabled until Claude accepts the universe. CIK uniqueness, exchange resolution, verified common equity and the same-quarter ±5% gate are mandatory; a failed gate keeps the previous file.
+- **Operational note:** Enabled since 2026-11-28 (universe accepted). CIK uniqueness, exchange resolution, verified common equity and the same-quarter ±5% gate are mandatory; a failed gate keeps the previous file.
 
 ```powershell
 npx tsx scripts/build-r1000-current-universe.mts
@@ -1310,7 +1310,7 @@ npx tsx ../alpha-engine-lab/src/fundamentals/std-fundamentals-refresh.mts
 ### 59. Russell 1000 standard fundamentals gated refresh
 
 - **ID:** `std-fundamentals-r1000-refresh`
-- **Mode:** scheduled; **enabled by default:** no
+- **Mode:** scheduled; **enabled by default:** yes
 - **Cron:** 12 4 * * *
 - **Dependencies:** `facts-fetch-r1000`
 - **Purpose:** Refresh the accepted 738-company Russell standard with isolated roots and a complete input fingerprint, then publish only after QA, filing checks, comparison, regression, the point-in-time gate over 2,000 audited reads and independent artifact verification pass.
@@ -1344,7 +1344,7 @@ npx tsx ../alpha-engine-lab/src/insiders/std-insiders-refresh.mts
 ### 61. Russell 1000 insider filings and price basis
 
 - **ID:** `r1000-insiders-refresh`
-- **Mode:** scheduled; **enabled by default:** no
+- **Mode:** scheduled; **enabled by default:** yes
 - **Cron:** 0 4 * * *
 - **Dependencies:** `edgar-fetch-r1000`
 - **Purpose:** Read the SEC's daily insider forms for the current Russell 1000 universe, build with the corrected panel and component-aware Yahoo split evidence, then publish only after artifact gates and a regression against the published Russell build pass.
