@@ -5671,3 +5671,62 @@ done.
 - **Lab state for tonight:** clean, HEAD `e4391d3`. No lab commits between 18:30 and about 01:30 local.
 - **Next:** stage 1 part 3 (business economics), starting with the standard's depreciation and operating income
   coverage. Time-gated: the first sliced Outlook day from 18:30 local on 2026-12-08 (section 472).
+
+## 478. Claude: business economics card on every company page (2026-12-08)
+
+- **Plan stage 1 part 3** (section 477). Card **Business economics** on the company page, between the quality
+  profile and Buffett's rules (main `c589bbb`). Computed in the page from the statements file by the pure module
+  `src/desk/economics.ts`: no lab script, no job, no procedure, no new data. A column a fiscal year plus "Last 4
+  quarters" when the last quarter does not end a year; five groups, 21 rows:
+  - return on equity = net margin x asset turnover x leverage (CFA ratio set, average balances);
+  - return on invested capital: operating income x (1 - the year's own tax rate) over equity + debt - cash,
+    current investments and long-term marketable securities at the START of the year (Damodaran 2007); the same
+    without goodwill and intangibles (Mauboussin and Callahan 2014); before tax = operating margin x capital
+    turnover (Nissim and Penman 2001); the return on the capital added over three years;
+  - reinvestment rate and the growth it supports (Damodaran), revenue growth;
+  - cash conversion (free cash flow over net income), capital spending over depreciation, owner earnings with all
+    capital spending subtracted, named a floor (Buffett 1986: the maintenance part "must be a guess");
+  - days of inventory, receivables and payables and the cash conversion cycle.
+- **Definitions verified first** by one Opus researcher (owner's rule: nothing built from an unverified rule):
+  `D:\research\alpha-engine\strategy-research\research_notes\Evidence based investing strategies\`
+  `gaps_business_economics_definitions.md`, each finding marked verified, second-hand or unverified. Only the CFA
+  purchases identity is second-hand; the card names it as the inventory identity. Greenwald's maintenance capital
+  spending was second-hand only and is not used. The researcher installed the Python package `xlrd` for the user
+  account to read Damodaran's .xls sheets (disclosed here; nothing in the repos depends on it).
+- **Rules of the reading, all on the card.** Figures as first reported. Operating income is the filed line, else the
+  standard's pre-tax income + interest expense, and the note says which. No figure from a line the statements do not
+  carry: an empty cell gives its reason on hover; a company without a whole debt figure gets no capital, because no
+  borrowings and borrowings under an unread line look the same. Payables only from a trade-payables tag (a line that
+  adds accrued liabilities is another figure: Coca-Cola's quarterly balance sheets). A ratio past 1,000% (999 days)
+  reads "over 1,000%" with the figure on hover (Apple's capital net of its securities is near zero). Banks, insurers
+  and real estate trusts: one line saying they are left out. Measurement, not a signal; nothing tested, said so.
+- **Coverage at the latest period, 922 companies outside finance with a statements file:** return on equity 828,
+  net margin 885, return on invested capital 513, the same before tax 677, operating margin 865, tax rate 637,
+  three-year incremental 328, reinvestment 555, cash conversion 670, owner earnings 805, inventory days 536,
+  receivable days 801, payable days 651, cycle 462.
+- **What the card exposed in the standard fundamentals (the next work, a coverage round):**
+  - debt: 175 companies without a whole debt figure. Unread tags found: Oracle `NotesPayableCurrent` +
+    `LongTermNotesAndLoans`, Chevron `LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities`, Palo Alto
+    `ConvertibleDebtNoncurrent`; Caterpillar and T-Mobile file it by dimension only. Palantir, Arista, Monster and
+    Chipotle have none. The lab's `measures.py` counts a missing debt as zero (net operating assets, EV).
+  - pre-tax income: 83 non-financial companies without it; 38 file it under
+    `IncomeLossIncludingPortionAttributableToNoncontrollingInterest` (P&G, Phillips 66) or
+    `IncomeLossAttributableToParent` (Costco); checked: pre-tax - tax = net income for both.
+  - depreciation: 53 with a gap; cash-flow lines found for AMD, Intuitive, Marriott, Carvana, Veeva, PSEG, PG&E,
+    Dollar Tree and others (own or uncommon tags).
+  - operating income: 50 with none (Lilly, Emerson, Honeywell, Nike).
+  - a company's own tags reach the standard with the SEC's quarterly data sets, so its newest quarter lacks those
+    lines (Cisco's depreciation); Lockheed, CRH and Occidental lack a fourth quarter's depreciation.
+  - the Russell standard pins an empty overrides file: its company-specific rules are a separate reviewed step.
+- **Tests:** `src/desk/economics.test.tsx` (18: every row worked by hand on a made-up company,
+  `src/desk/economics-fixture.ts`), `CompanyEconomics.test.tsx` (3, mounted), `CompanyEconomicsFinancial.test.tsx`
+  (1). The harness takes a test's own statements file in `DESK_DATA.statements`.
+- **Verified:** `npm run check`; `npx vitest run --maxWorkers=4` 388 files, 2,365 tests; `npm run build`;
+  `git diff --check`. Signed in on the home server (client build only, no restart): AAPL, WMT, KO, ORCL, LLY, OKTA
+  show the card, JPM and LAMR the one line; no page or API error; checked at 1,500, 1,792 and 3,584 px, light and
+  dark. Manuals RU/EN and LLM_CONTEXT updated; company dev notes say what is not read and why.
+- **Scheduler:** restarted idle at 11:58:31Z (124 jobs, one process tree), so `company-profile-daily` is loaded.
+- **Lab:** clean, HEAD `e4391d3`. No lab commits between 18:30 and about 01:30 local.
+- **Next:** the coverage round on the standard (debt, pre-tax income, depreciation, operating income), candidate
+  builds compared with the published build before any commit; then plan stage 1 part 4 (valuation as "what the
+  price assumes").
