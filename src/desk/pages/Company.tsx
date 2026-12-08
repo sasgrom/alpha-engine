@@ -3,6 +3,7 @@ import { useParams } from "react-router";
 import { Check, Download, Plus, Search } from "lucide-react";
 import { trpc } from "@/providers/trpc";
 import { DESK_PERIODS, type DeskCompany, type DeskSectorSource } from "@contracts/desk-snapshot";
+import { BETA_ABOUT } from "../beta";
 import { PriceChart, type ImpliedCone } from "../charts/PriceChart";
 import { Card, CompanyLink, Delta, Notice, RangeBar, Segmented, Shimmer, TickerMark } from "../components";
 import { useDesk, useDocumentTitle } from "../context";
@@ -313,7 +314,7 @@ export default function CompanyPage() {
             <Stat label="P/E ratio" value={perShare.pe} title={perShare.peTitle} />
             <Stat label="Earnings per share (last four quarters)" value={perShare.eps} title={perShare.epsTitle} />
             <Stat label="Dividend yield (last 12 months)" value={company.dividendYield ? fmtPct(company.dividendYield, 2, false) : "—"} title="Cash dividends a share with ex-dates in the last twelve months, over the last close" />
-            <Stat label="Beta (one year, daily, against SPY)" value={fmtNum(company.beta, 2)} title="Slope of the daily returns on SPY's over the last year" />
+            <Stat label="Beta (against SPY, three years, the newest weighing most)" value={fmtNum(company.beta, 2)} title={`${BETA_ABOUT}${data.inputs.betaAsOf ? `. Returns to ${fmtDate(data.inputs.betaAsOf, "medium")}` : ""}`} />
             <Stat label="Volatility (20 days, annualized)" value={fmtPct(company.vol20, 1, false)} />
             <Stat label="50-day / 200-day average" value={`${fmtPrice(company.ma50)} / ${fmtPrice(company.ma200)}`} />
           </div>

@@ -43,8 +43,8 @@ describe("the Portfolio page", () => {
     expect(kpi("Ten largest")).toEqual(["10.0%", "largest AAPL 10.0% · as concentrated as 1.0 equal holdings"]);
     // against the three companies we hold, capped at 10% each (70% cash): half of 0.1 + 0.1 + 0.2
     expect(kpi("Active share")).toEqual(["20.0%", "against the companies we hold at size weights with the 10% cap"]);
-    // a slope of 1.1 on a tenth of the whole; the comparison list is three tenths invested
-    expect(kpi("Market slope")).toEqual(["0.11", "on SPY's daily return over three years · All companies 0.33"]);
+    // a beta of 1.1 on a tenth of the whole; the comparison list is three tenths invested
+    expect(kpi("Beta")).toEqual(["0.11", "the holdings' betas on SPY at their weights · All companies 0.33"]);
     expect(kpi("Dividend yield")).toEqual(["0.40%", "of the holdings · 100% of them read"]);
     expect(kpi("With a red flag")).toEqual(["0.0%", "of 10% read · All companies 10.0%"]);
     // Apple is the only holding: every move of the list is Apple's
@@ -64,7 +64,7 @@ describe("the Portfolio page", () => {
     // 1 / (0.3835² + 0.3233² + 0.2932²) = 2.96
     expect(kpi("Ten largest")).toEqual(["100.0%", "largest AAPL 38.3% · as concentrated as 3.0 equal holdings"]);
     expect(kpi("Active share")[0]).toBe("70.0%");
-    expect(kpi("Market slope")[0]).toBe("1.10");
+    expect(kpi("Beta")[0]).toBe("1.10");
     expect(kpi("With a red flag")).toEqual(["32.3%", "of 71% read · All companies 10.0%"]);
     const risk = listRisk(weights(weigh(SNAPSHOT.companies, "size")), weights(weigh(SNAPSHOT.companies, "capped")), unpackListReturns(LIST_RETURNS))!;
     const carried = (cik: number) => pct(risk.shares.get(cik)!, 2);

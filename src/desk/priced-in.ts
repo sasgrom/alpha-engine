@@ -40,9 +40,9 @@
  *     debt here: the least it can pay;
  *   - leases, pensions, preferred stock, options and the non-controlling interests' share are not taken off the value;
  *   - beta is 1 for every company: the equity is priced at the market's own rate. The authors' Domino's case does the
- *     same (1.0, where the Value Line page they print shows 0.55). The desk's own beta, one year of daily returns
- *     against SPY, is no figure to price a company with: on 2026-12-08 it is negative for 162 of 1,196 companies
- *     and above 2 for 139. So the readings do not tell a riskier business from a safer one;
+ *     same (1.0, where the Value Line page they print shows 0.55). The desk's own beta (Welch's, lab set-up be1) is
+ *     tested for the next year only, and the price stands for ten years or more: on 2026-12-08 it is still negative
+ *     for 75 of 1,186 companies. So the readings do not tell a riskier business from a safer one;
  * Banks, insurers and real estate trusts are left out, as on the business economics card.
  */
 import type { DeskCompanyStatements, DeskDistributed } from "@contracts/desk-company";

@@ -233,8 +233,8 @@ function Reading({ portfolio, against, againstLabel, againstText, listName, weig
   const sectors = sectorSplit(portfolio, against);
   const widest = Math.max(...sectors.map((row) => Math.max(row.weight, row.against)), portfolio.cash, 0.0001);
   const active = activeShare(portfolio, against);
-  const slope = ofTheWhole(portfolio, (company) => reactions.get(company.cik)?.market);
-  const slopeAgainst = ofTheWhole(against, (company) => reactions.get(company.cik)?.market);
+  const beta = ofTheWhole(portfolio, (company) => company.beta);
+  const betaAgainst = ofTheWhole(against, (company) => company.beta);
   const dividends = weightedMean(portfolio, (company) => company.dividendYield);
   const flagged = flaggedWeight(portfolio, rows);
   const flaggedAgainst = flaggedWeight(against, rows);
@@ -265,7 +265,7 @@ function Reading({ portfolio, against, againstLabel, againstText, listName, weig
         />
         <Kpi label="Ten largest" value={share(held.ten)} note={held.largest ? `largest ${held.largest.company.ticker} ${share(held.largest.weight)} · as concentrated as ${fmtNum(held.effective, 1)} equal holdings` : undefined} />
         <Kpi label="Active share" value={share(active)} note={`against ${againstText}`} />
-        <Kpi label="Market slope" value={fmtNum(slope.value, 2)} note={slope.value === null ? "no measured reaction yet" : `on SPY's daily return over three years · ${againstLabel} ${fmtNum(slopeAgainst.value, 2)}`} />
+        <Kpi label="Beta" value={fmtNum(beta.value, 2)} note={beta.value === null ? "no beta on record" : `the holdings' betas on SPY at their weights · ${againstLabel} ${fmtNum(betaAgainst.value, 2)}`} />
         <Kpi label="Dividend yield" value={share(dividends.value, 2)} note={dividends.value === null ? "no yield on record" : `of the holdings · ${share(dividends.read, 0)} of them read`} />
         <Kpi label="With a red flag" value={flagged.read > 0 ? share(flagged.raised) : "—"} note={flagged.read > 0 ? `of ${share(flagged.read, 0)} read · ${againstLabel} ${share(flaggedAgainst.raised)}` : "no analysis file yet"} />
       </div>

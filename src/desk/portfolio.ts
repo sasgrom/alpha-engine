@@ -233,7 +233,7 @@ export function weightedMean(portfolio: Portfolio, figure: (company: DeskCompany
 
 /**
  * A figure of the whole portfolio from its holdings' figures: the weighted mean over the holdings read, taken for the
- * whole invested part, with cash counted as zero (cash has no market slope and does not move with the series).
+ * whole invested part, with cash counted as zero (cash has no beta and does not move with the series).
  */
 export function ofTheWhole(portfolio: Portfolio, figure: (company: DeskCompany) => number | null | undefined): Mean {
   const mean = weightedMean(portfolio, figure);

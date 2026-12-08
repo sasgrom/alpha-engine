@@ -25,7 +25,7 @@ describe("desk company key statistics", () => {
     // the fixture's close is 100 and the filings' diluted earnings of the four quarters $5
     expect(stat(desk, "Earnings per share (last four quarters)")).toEqual({ value: "$5.00", title: "Diluted, the four quarters to Sep 26, 2026, on today's share basis", grey: false });
     expect(stat(desk, "Dividend yield (last 12 months)").value).toBe("0.40%");
-    expect(stat(desk, "Beta (one year, daily, against SPY)").value).toBe("1.10");
+    expect(stat(desk, "Beta (against SPY, three years, the newest weighing most)").value).toBe("1.10");
     expect(stat(desk, "Market value").title).toBe("Schwab's figure");
     expect(desk.calls).toContain("desk.companyScreen");
   });

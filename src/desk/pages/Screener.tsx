@@ -4,6 +4,7 @@ import { ArrowDown, ArrowUp, Download, X } from "lucide-react";
 import { DESK_REFERENCE_SCREENS, type DeskAnalysis, type DeskAnalysisRow, type DeskReferenceScreenKey, type DeskScreenCompany } from "@contracts/desk-company";
 import type { DeskCompany } from "@contracts/desk-snapshot";
 import { trpc } from "@/providers/trpc";
+import { BETA_ABOUT } from "../beta";
 import { Sparkline } from "../charts/Sparkline";
 import { Card, CompanyLink, Delta, Notice, RangeBar, Segmented, Shimmer } from "../components";
 import { FLAG_LABEL, flagTestDetail, flagTestText, flagTestVerdict, inSentence, ordinal, rankText } from "../company-profile";
@@ -104,7 +105,7 @@ const COLUMNS: Column[] = [
   { key: "dividendYield", label: "Yield", hint: "Cash dividends a share with ex-dates in the last twelve months, over the last close", views: ["fundamentals"], numeric: true, value: (c) => c.dividendYield, render: (c) => (c.dividendYield ? fmtPct(c.dividendYield, 2, false) : "—"), csv: (c) => String(c.dividendYield ?? "") },
   // the standard prices' figure (as traded), else the snapshot's from the stored closes (the Russell companies outside the S&P 500)
   { key: "dollarVolume", label: "Volume", hint: "Mean dollars traded a day over the last three months", views: ["fundamentals"], numeric: true, value: (c) => c.screen?.dollarVolume ?? c.dollarVolume ?? null, render: (c) => fmtCap(c.screen?.dollarVolume ?? c.dollarVolume), csv: (c) => plain(c.screen?.dollarVolume ?? c.dollarVolume ?? null) },
-  { key: "beta", label: "Beta", hint: "Slope of the daily returns on SPY's over the last year", views: ["performance"], numeric: true, value: (c) => c.beta, render: (c) => fmtNum(c.beta, 2), csv: (c) => String(c.beta ?? "") },
+  { key: "beta", label: "Beta", hint: BETA_ABOUT, views: ["performance"], numeric: true, value: (c) => c.beta, render: (c) => fmtNum(c.beta, 2), csv: (c) => String(c.beta ?? "") },
   { key: "vol20", label: "Volatility", hint: "Annualized spread of the last 20 daily returns", views: ["performance"], numeric: true, value: (c) => c.vol20, render: (c) => fmtPct(c.vol20, 0, false), csv: (c) => String(c.vol20 ?? "") },
   {
     key: "pos52",
@@ -537,7 +538,9 @@ export default function Screener() {
       <p className="desk-muted" style={{ fontSize: 12.5, marginTop: 10 }}>
         Prices are daily closes adjusted for splits and dividends; volatility is the annualized spread of the last 20
         daily returns; report dates are projected from each company's own calendar. Beta is the slope of the daily
-        returns on SPY's over the last year; the yield is the cash dividends a share with ex-dates in the last twelve
+        total returns on SPY's over three years{data.inputs.betaAsOf ? ` to ${fmtDate(data.inputs.betaAsOf, "medium")}` : ""}, the newest sessions weighing most (half of the weight
+        lies in the last 90) and each day's return bounded between −2 and +4 times SPY's; a company with fewer than 200
+        returns in the last year has none. The yield is the cash dividends a share with ex-dates in the last twelve
         months (standard prices, or Yahoo's actions for the Russell companies outside the S&P 500) over the last close.
         Market value is Schwab's figure.
         {" "}A range filter keeps the companies whose figure lies within it, both ends included; a company without the figure is left out (a loss has no P/E). Saved screens are kept in this browser.

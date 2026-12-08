@@ -5,7 +5,10 @@
  *     last ~14 months (Stooq history, Schwab bars after the last Stooq date), stored 8-K earnings events;
  *   - the Schwab archives on D: — instruments (fundamentals: market value, and P/E and earnings per share where the
  *     filings data has none) and the latest quotes folder of the S&P 500 root and of the research root (never the
- *     token file); beta is measured on the stored closes against SPY's (worker/lib/desk-snapshot.ts dailyBeta);
+ *     token file);
+ *   - worker/.runs/desk-company/list-returns.json (three years of daily total returns of every priced company, job
+ *     list-returns-weekly): each company's market beta (worker/lib/market-beta.ts, the rule of lab set-up be1). When
+ *     the file is missing the snapshot is built without betas and says so (inputs.betaAsOf null);
  *   - the desk's company files' screen.json (worker/.runs/desk-company and desk-company-r1000): the last twelve
  *     months' dividends a share, for the dividend yield; for a Russell company without desk files, its chart in the
  *     newest Yahoo actions archive (D:/research/alpha-engine/prices/yahoo, job yahoo-actions-r1000-weekly);
@@ -42,11 +45,13 @@ import { buildIntradayMarket, easternDay } from "../worker/lib/intraday-views";
 import { defaultIntradayRoot, listIntradaySessions, readStoredIntradaySession } from "../worker/lib/intraday-storage";
 import type { DeskShortInterestFile } from "../worker/lib/finra-short-interest";
 import { writeJsonAtomic } from "../worker/lib/json-file";
+import { unpackListReturns } from "../worker/lib/list-returns";
+import { marketBetas, type MarketBetas } from "../worker/lib/market-beta";
 import type { LivePrices } from "../worker/lib/schwab-intraday";
 import { readRussellSectors } from "../worker/lib/russell-sectors";
 import { YAHOO_ESTIMATES_ROOT } from "../worker/lib/yahoo-estimates";
 import { readYahooConsensus, type YahooReading } from "../worker/lib/yahoo-consensus";
-import type { DeskScreen } from "../contracts/desk-company";
+import type { DeskListReturns, DeskScreen } from "../contracts/desk-company";
 import { buildDeskCompanyActionsFromYahoo, type YahooChartActions } from "../worker/lib/desk-company";
 import { newestYahooActions } from "../worker/lib/yahoo-r1000-actions";
 import type { DeskIndex, DeskLive, DeskOptions, DeskSectorSource } from "../contracts/desk-snapshot";
@@ -60,6 +65,7 @@ const RUSSELL_SECTORS = "D:/research/alpha-engine/sectors/russell-sectors/curren
 // the Russell 1000 members: the newest quarter of the iShares Russell 1000 fund's N-PORT holdings (scripts/build-russell1000-membership.mts)
 const RUSSELL_MEMBERSHIP = "D:/research/alpha-engine/index-membership/russell1000/membership.json";
 const LIVE_FILE = "D:/research/alpha-engine/schwab-intraday/live.json";
+const LIST_RETURNS = path.resolve("worker/.runs/desk-company/list-returns.json");
 const OUT = path.resolve("public/reports/desk-snapshot.json");
 const DIST_OUT = path.resolve("dist/public/reports/desk-snapshot.json");
 const INTRADAY_MARKET_OUT = path.resolve("public/reports/desk-intraday-market.json");
@@ -326,6 +332,15 @@ if (existsSync(YAHOO_LOOKUPS)) {
   console.warn(`[desk-snapshot] no Yahoo look-ups at ${YAHOO_LOOKUPS}: no consensus and no announced report dates in this snapshot`);
 }
 
+// each company's market beta, from the file of daily returns the Portfolio page reads (rebuilt weekly)
+let measuredBetas: MarketBetas | null = null;
+if (existsSync(LIST_RETURNS)) {
+  measuredBetas = marketBetas(unpackListReturns(JSON.parse(readFileSync(LIST_RETURNS, "utf8")) as DeskListReturns));
+} else {
+  console.warn(`[desk-snapshot] no file of daily returns at ${LIST_RETURNS}: no company has a beta in this snapshot`);
+}
+const betas = measuredBetas?.betas ?? new Map<number, number>();
+
 const snapshot = buildDeskSnapshot({
   generatedAt: new Date().toISOString(),
   codeVersion,
@@ -350,6 +365,7 @@ const snapshot = buildDeskSnapshot({
   yahoo,
   dollarVolumes,
   dividends,
+  betas,
   inputs: {
     registryIssues,
     priceRows: priceRows.length,
@@ -361,6 +377,7 @@ const snapshot = buildDeskSnapshot({
     earningsEvents: eventRows.length,
     consensusLookups: yahoo.size,
     consensusAsOf,
+    betaAsOf: measuredBetas?.to ?? null,
   },
 });
 
@@ -393,6 +410,7 @@ const russellBuild = russellPriced.length
       yahoo,
       dollarVolumes,
       dividends,
+      betas,
       inputs: snapshot.inputs,
     })
   : null;
@@ -410,6 +428,7 @@ const indexMembers: Record<DeskIndex, Set<number>> = {
 };
 if (!indexMembers.sp500.size) throw new Error("The cached S&P 500 constituents table (external_cache idx-sp500) holds no member");
 const others = russellBuild?.companies ?? [];
+snapshot.inputs.betas = [...snapshot.companies, ...others].filter((company) => company.beta !== null).length;
 for (const company of [...snapshot.companies, ...others]) company.indexes = indexTags(company.cik, indexMembers);
 const fullYear = new Set<string>();
 for (const company of [...snapshot.companies, ...others]) {
@@ -437,7 +456,7 @@ const covered = snapshot.companies.filter((company) => company.marketCap !== nul
 const sectorSources = Object.entries(output.others.reduce<Record<string, number>>((counts, company) => ({ ...counts, [company.sectorSource ?? "none"]: (counts[company.sectorSource ?? "none"] ?? 0) + 1 }), {}))
   .map(([source, count]) => `${count} ${source}`).join(", ");
 if (registryIssues.length) console.warn(`[desk-snapshot] registry: ${registryIssues.length} rows disagree with the GICS snapshot, e.g. ${registryIssues.slice(0, 3).join("; ")} — run scripts/remediate-registry-tickers.mts`);
-const summary = `[desk-snapshot] session ${snapshot.session} (previous ${snapshot.previousSession})${snapshot.live ? ` · live prices as of ${snapshot.live.asOf} for ${snapshot.live.quotes} series` : " · official closes"} · ${snapshot.companies.length} companies, ${covered} with market cap, ${snapshot.companies.filter((company) => company.options).length} with option features, ${snapshot.companies.filter((company) => company.consensus).length} with consensus, ${snapshot.companies.filter((company) => company.nextEarningsBasis === "announced").length} announced report dates · breadth ${snapshot.breadth.advancers} up / ${snapshot.breadth.decliners} down · ${snapshot.inputs.companiesWithoutPrices.length} without prices · ${output.others.length} of ${russellRows.length} Russell companies outside the S&P (sectors: ${sectorSources || "none"}) · dividends for ${dividends.size} (${dividendsFromYahoo} from Yahoo's actions alone) · indexes: S&P 500 ${output.views.sp500.companies} of ${indexMembers.sp500.size} members held, Russell 1000 ${output.views.r1000.companies} of ${indexMembers.r1000.size} (${newestQuarter}), ${output.views.all.companies} companies in all · code ${codeVersion}${intradayMarket ? ` · intraday ${intradayMarket.coverage.measured}/${intradayMarket.coverage.expected}` : ""}`;
+const summary = `[desk-snapshot] session ${snapshot.session} (previous ${snapshot.previousSession})${snapshot.live ? ` · live prices as of ${snapshot.live.asOf} for ${snapshot.live.quotes} series` : " · official closes"} · ${snapshot.companies.length} companies, ${covered} with market cap, ${snapshot.companies.filter((company) => company.options).length} with option features, ${snapshot.companies.filter((company) => company.consensus).length} with consensus, ${snapshot.companies.filter((company) => company.nextEarningsBasis === "announced").length} announced report dates · breadth ${snapshot.breadth.advancers} up / ${snapshot.breadth.decliners} down · ${snapshot.inputs.companiesWithoutPrices.length} without prices · ${output.others.length} of ${russellRows.length} Russell companies outside the S&P (sectors: ${sectorSources || "none"}) · dividends for ${dividends.size} (${dividendsFromYahoo} from Yahoo's actions alone) · betas for ${snapshot.inputs.betas ?? 0}${measuredBetas ? ` (returns to ${measuredBetas.to})` : ""} · indexes: S&P 500 ${output.views.sp500.companies} of ${indexMembers.sp500.size} members held, Russell 1000 ${output.views.r1000.companies} of ${indexMembers.r1000.size} (${newestQuarter}), ${output.views.all.companies} companies in all · code ${codeVersion}${intradayMarket ? ` · intraday ${intradayMarket.coverage.measured}/${intradayMarket.coverage.expected}` : ""}`;
 if (dryRun) {
   console.log(`${summary} · dry run, nothing written`);
 } else {

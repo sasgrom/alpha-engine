@@ -223,40 +223,6 @@ export function seriesMetrics(series: Close[], session: string, previousSession:
   };
 }
 
-/** Paired daily returns a beta needs: about half a year of sessions. */
-export const BETA_MIN_RETURNS = 120;
-
-/**
- * The stock's beta against the benchmark (SPY): the slope of its daily returns on the benchmark's over the year to the
- * session. A return counts on a benchmark session where the stock has a close on that day and on the benchmark's
- * session before it. Null with fewer than BETA_MIN_RETURNS such returns (a new listing).
- */
-export function dailyBeta(series: Close[], benchmark: Close[], session: string): number | null {
-  const start = addMonths(session, -12);
-  const own = new Map(series.map((point) => [point.date, point.close]));
-  const market: number[] = [];
-  const stock: number[] = [];
-  for (let index = 1; index < benchmark.length; index++) {
-    const day = benchmark[index].date;
-    if (day <= start || day > session) continue;
-    const now = own.get(day);
-    const before = own.get(benchmark[index - 1].date);
-    if (now === undefined || before === undefined) continue;
-    market.push(benchmark[index].close / benchmark[index - 1].close - 1);
-    stock.push(now / before - 1);
-  }
-  if (market.length < BETA_MIN_RETURNS) return null;
-  const marketMean = mean(market);
-  const stockMean = mean(stock);
-  let covariance = 0;
-  let variance = 0;
-  for (let index = 0; index < market.length; index++) {
-    covariance += (market[index] - marketMean) * (stock[index] - stockMean);
-    variance += (market[index] - marketMean) ** 2;
-  }
-  return variance > 0 ? Math.round((covariance / variance) * 1000) / 1000 : null;
-}
-
 /** The last twelve months' dividends a share over the last close (both on today's share basis); null without a figure. */
 export function dividendYield(lastYear: number | undefined, close: number): number | null {
   if (lastYear === undefined || !Number.isFinite(lastYear) || lastYear < 0 || !(close > 0)) return null;
@@ -448,8 +414,9 @@ export function normalizeTicker(ticker: string): string {
 
 /**
  * The vendor fields the desk still reads from Schwab: market value, and P/E and earnings per share where the filings
- * data has no per-share figure (the pages show those grey). Beta and the dividend yield are the desk's own (dailyBeta,
- * and the dividends of the company's actions file): on 4 December 2026 Schwab's beta was 0 for 35 of 1,201 companies
+ * data has no per-share figure (the pages show those grey). Beta and the dividend yield are the desk's own
+ * (worker/lib/market-beta.ts, and the dividends of the company's actions file): on 4 December 2026 Schwab's beta was
+ * 0 for 35 of 1,201 companies
  * and 131 other five-decimal values were each shared by two to four companies, and its yield is the indicated dividend
  * over an older price.
  */
@@ -640,6 +607,11 @@ export interface DeskBuildInput {
    * without an entry has no dividend yield.
    */
   dividends?: Map<number, number>;
+  /**
+   * The market beta per cik (worker/lib/market-beta.ts marketBetas, from the file of daily returns); a company
+   * without an entry has none.
+   */
+  betas?: Map<number, number>;
   inputs: Omit<DeskSnapshotInputs, "companiesWithoutPrices" | "priceSeries" | "latestPriceDate">;
   /** The intraday prices already added to `closes` as the session's provisional closes (withLiveClose). */
   live?: DeskLive | null;
@@ -691,7 +663,7 @@ export function buildDeskSnapshot(input: DeskBuildInput): DeskSnapshot {
       dollarVolume: input.dollarVolumes?.get(company.cik) ?? null,
       marketCap: fundamentals?.marketCap ?? null,
       pe: fundamentals?.pe ?? null,
-      beta: input.benchmark ? dailyBeta(series, input.benchmark.closes, session) : null,
+      beta: input.betas?.get(company.cik) ?? null,
       dividendYield: dividendYield(input.dividends?.get(company.cik), metrics.close),
       epsTtm: fundamentals?.epsTtm ?? null,
       lastEarnings,

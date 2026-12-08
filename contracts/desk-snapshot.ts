@@ -156,8 +156,11 @@ export interface DeskCompany {
   marketCap: number | null;
   pe: number | null;
   /**
-   * Since 2026-12-06 the desk's own (worker/lib/desk-snapshot.ts dailyBeta): the slope of the daily returns on SPY's
-   * over the year to the session, from the stored closes; null with fewer than 120 paired returns.
+   * The desk's own. Since 2026-12-08 Welch's slope-winsorised beta with age decay (worker/lib/market-beta.ts; lab
+   * set-up be1): the slope of the daily total returns on SPY's over up to 756 sessions to `inputs.betaAsOf`, each
+   * day's return bounded between -2 and +4 times SPY's and the newest sessions weighing most (half-life about 90
+   * sessions); null with fewer than 200 returns in the newest 252 sessions. From 2026-12-06 to 2026-12-08 it was the
+   * plain slope over one year of closes.
    */
   beta: number | null;
   /**
@@ -250,6 +253,13 @@ export interface DeskSnapshotInputs {
   /** Companies with a Yahoo look-up of the last four days, and the newest look-up's day. */
   consensusLookups?: number;
   consensusAsOf?: string | null;
+  /**
+   * The last session of the daily returns the betas are measured on (the returns file is rebuilt weekly, after the
+   * Russell panel); null when the file was not readable, and then no company has a beta. Absent before 2026-12-08.
+   */
+  betaAsOf?: string | null;
+  /** Companies of the snapshot with a beta (both lists). */
+  betas?: number;
 }
 
 /** During a session: the intraday prices (every five minutes) used as the session's provisional closes. */
