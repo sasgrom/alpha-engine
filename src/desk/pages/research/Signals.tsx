@@ -51,7 +51,7 @@ function liveReadings(snapshot: DeskSnapshot, filter: DeskIndexFilter): Record<s
       rows: top([...reported].sort((a, b) => Math.abs(b.lastEarningsReaction!) - Math.abs(a.lastEarningsReaction!)), 5).map((company) => ({ company, text: fmtPct(company.lastEarningsReaction, 1) })),
     },
     "iv-rv": {
-      caption: "One-month implied minus 20-day realized volatility: richest and cheapest",
+      caption: "One-month implied volatility minus the stock's own over 20 sessions: richest and cheapest",
       rows: [...top(spreads, 3), ...spreads.slice(-3)].map((row) => ({ company: row.company, text: `${fmtPct(row.spread, 1)} pts`.replace("%", "") })),
     },
     insiders: {

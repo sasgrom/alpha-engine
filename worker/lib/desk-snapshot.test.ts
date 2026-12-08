@@ -24,6 +24,7 @@ import {
   spliceCloses,
   type Close,
 } from "./desk-snapshot";
+import { yangZhangVolatility } from "./volatility";
 import type { DeskCompany } from "../../contracts/desk-snapshot";
 
 /** Weekday closes from `start` to `end` inclusive, priced by a function of the running index. */
@@ -87,6 +88,20 @@ describe("spliceCloses", () => {
     expect(closeOnOrBefore(series, "2026-11-08")).toEqual({ date: "2026-11-06", close: 101 });
     expect(closeOnOrBefore(series, "2026-11-01")).toBeNull();
   });
+
+  it("carries each day's bar from the row whose close it keeps", () => {
+    const series = spliceCloses([
+      { date: "2026-11-05", open: 99, high: 101, low: 98, close: 100, source: "stooq" },
+      { date: "2026-11-06", open: 100, high: 102, low: 99.5, close: 101, source: "stooq" },
+      { date: "2026-11-06", open: 101, high: 103, low: 100, close: 102.5, source: "schwab" },
+      { date: "2026-11-09", open: 102, high: 104, low: 101, close: 103, source: "schwab" },
+    ]);
+    expect(series).toEqual([
+      { date: "2026-11-05", open: 99, high: 101, low: 98, close: 100 },
+      { date: "2026-11-06", open: 100, high: 102, low: 99.5, close: 101 },
+      { date: "2026-11-09", open: 102, high: 104, low: 101, close: 103 },
+    ]);
+  });
 });
 
 describe("seriesMetrics", () => {
@@ -102,10 +117,10 @@ describe("seriesMetrics", () => {
     expect(metrics.returns.m1).toBeCloseTo(last / at("2026-10-10") - 1, 12);
     expect(metrics.returns.ytd).toBeCloseTo(last / at("2025-12-31") - 1, 12);
     expect(metrics.returns.y1).toBeCloseTo(last / at("2025-11-10") - 1, 12);
-    // a steadily rising series: the session close is the 52-week high, and constant log returns have no spread
+    // a steadily rising series: the session close is the 52-week high; closes without bars give no volatility
     expect(metrics.high52).toBe(last);
     expect(metrics.fullYear).toBe(true);
-    expect(metrics.vol20).toBeCloseTo(0, 9);
+    expect(metrics.vol20).toBeNull();
     expect(metrics.ma50).toBeCloseTo(steady.slice(-50).reduce((sum, point) => sum + point.close, 0) / 50, 9);
     expect(metrics.spark).toHaveLength(63);
   });
@@ -128,12 +143,14 @@ describe("seriesMetrics", () => {
     expect(metrics.ma200).toBeNull();
   });
 
-  it("annualizes the spread of the last 20 daily log returns", () => {
-    const zigzag = weekdays("2026-09-01", "2026-11-10", (index) => (index % 2 ? 101 : 100));
-    const metrics = seriesMetrics(zigzag, "2026-11-10", "2026-11-09")!;
-    const up = Math.log(101 / 100);
-    // 20 alternating returns of ±up: mean 0, sample variance 20·up²/19
-    expect(metrics.vol20).toBeCloseTo(Math.sqrt((20 * up * up) / 19) * Math.sqrt(252), 12);
+  it("reads the volatility of the last 20 sessions' bars (Yang-Zhang, worker/lib/volatility.ts)", () => {
+    const bars = weekdays("2026-09-01", "2026-11-10", (index) => (index % 2 ? 101 : 100)).map((point) => ({ ...point, open: point.close, high: point.close * 1.01, low: point.close * 0.99 }));
+    const metrics = seriesMetrics(bars, "2026-11-10", "2026-11-09")!;
+    expect(metrics.vol20).toBe(yangZhangVolatility(bars));
+    expect(metrics.vol20).toBeGreaterThan(0);
+    // the session's live close has no bar yet: the figure stands on the 20 sessions to the previous bar
+    const live = seriesMetrics([...bars, { date: "2026-11-11", close: 120 }], "2026-11-11", "2026-11-10")!;
+    expect(live.vol20).toBe(metrics.vol20);
   });
 });
 
@@ -253,14 +270,16 @@ describe("option features and the company's own realized volatility", () => {
   // 30 sessions from 2026-10-26; the close alternates +2% and -1%
   const days: string[] = [];
   for (let day = new Date("2026-10-26T00:00:00Z"); days.length < 30; day.setUTCDate(day.getUTCDate() + 1)) if (day.getUTCDay() % 6) days.push(day.toISOString().slice(0, 10));
-  const closes = days.map((date, index) => ({ date, close: 100 * 1.02 ** Math.ceil(index / 2) * 0.99 ** Math.floor(index / 2) }));
+  const closes = days.map((date, index) => {
+    const close = 100 * 1.02 ** Math.ceil(index / 2) * 0.99 ** Math.floor(index / 2);
+    return { date, open: close / 1.004, high: close * 1.01, low: close / 1.015, close };
+  });
   const options = { capturedAt: "2026-12-05T01:21:37.831Z", rv20: null, ivRvSpread: null, buckets: [{ bucket: "1-7D", days: 4, atmIv: 0.5, expectedMovePct: 0.05, skew25: null, putCallOiRatio: null }] };
 
-  it("takes the 21 closes that end on the evening capture's session", () => {
+  it("takes the desk's volatility of the 20 sessions that end on the evening capture's session", () => {
     expect(days.at(-1)).toBe("2026-12-04");
-    const returns = closes.slice(-21).slice(1).map((bar, index) => Math.log(bar.close / closes.slice(-21)[index].close));
-    const mean = returns.reduce((a, b) => a + b, 0) / 20;
-    const expected = Math.sqrt((returns.reduce((total, value) => total + (value - mean) ** 2, 0) / 19) * 252);
+    const expected = yangZhangVolatility(closes)!;
+    expect(expected).toBeGreaterThan(0);
     const read = withOwnRealized(options, closes)!;
     expect(read.rv20).toBeCloseTo(expected, 5);
     expect(read.ivRvSpread).toBeCloseTo(0.5 - expected, 5);
@@ -272,6 +291,8 @@ describe("option features and the company's own realized volatility", () => {
     const held = { ...options, rv20: 0.31, ivRvSpread: 0.19 };
     expect(withOwnRealized(held, closes.slice(0, -1))).toBe(held);
     expect(withOwnRealized(held, closes.slice(-20))).toBe(held);
+    // the session's close without its bar
+    expect(withOwnRealized(held, [...closes.slice(0, -1), { date: "2026-12-04", close: 120 }])).toBe(held);
     expect(withOwnRealized({ ...held, capturedAt: "2026-12-07T12:55:28.360Z" }, closes)!.rv20).toBe(0.31);
     expect(withOwnRealized(null, closes)).toBeNull();
   });

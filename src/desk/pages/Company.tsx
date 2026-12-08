@@ -3,7 +3,7 @@ import { useParams } from "react-router";
 import { Check, Download, Plus, Search } from "lucide-react";
 import { trpc } from "@/providers/trpc";
 import { DESK_PERIODS, type DeskCompany, type DeskSectorSource } from "@contracts/desk-snapshot";
-import { BETA_ABOUT } from "../beta";
+import { BETA_ABOUT, VOLATILITY_ABOUT } from "../beta";
 import { PriceChart, type ImpliedCone } from "../charts/PriceChart";
 import { Card, CompanyLink, Delta, Notice, RangeBar, Segmented, Shimmer, TickerMark } from "../components";
 import { useDesk, useDocumentTitle } from "../context";
@@ -315,7 +315,7 @@ export default function CompanyPage() {
             <Stat label="Earnings per share (last four quarters)" value={perShare.eps} title={perShare.epsTitle} />
             <Stat label="Dividend yield (last 12 months)" value={company.dividendYield ? fmtPct(company.dividendYield, 2, false) : "—"} title="Cash dividends a share with ex-dates in the last twelve months, over the last close" />
             <Stat label="Beta (against SPY, three years, the newest weighing most)" value={fmtNum(company.beta, 2)} title={`${BETA_ABOUT}${data.inputs.betaAsOf ? `. Returns to ${fmtDate(data.inputs.betaAsOf, "medium")}` : ""}`} />
-            <Stat label="Volatility (20 days, annualized)" value={fmtPct(company.vol20, 1, false)} />
+            <Stat label="Volatility (20 sessions, annualized)" value={fmtPct(company.vol20, 1, false)} title={VOLATILITY_ABOUT} />
             <Stat label="50-day / 200-day average" value={`${fmtPrice(company.ma50)} / ${fmtPrice(company.ma200)}`} />
           </div>
         </Card>
@@ -386,8 +386,8 @@ export default function CompanyPage() {
             </table>
             {atm30 && company.options.rv20 !== null && (
               <p className="desk-ink-2" style={{ fontSize: 12.5, margin: "12px 0 0" }}>
-                One-month options imply <strong>{fmtPct(atm30.atmIv, 1, false)}</strong> annualized volatility against <strong>{fmtPct(company.options.rv20, 1, false)}</strong> realized over the last 20 sessions
-                {company.options.ivRvSpread !== null && (company.options.ivRvSpread > 0 ? ": options price more movement than the stock has delivered lately." : ": options price less movement than the stock has delivered lately.")}
+                One-month options imply <strong>{fmtPct(atm30.atmIv, 1, false)}</strong> annualized volatility against the stock's own <strong>{fmtPct(company.options.rv20, 1, false)}</strong> over the last 20 sessions
+                {company.options.ivRvSpread !== null && (company.options.ivRvSpread > 0 ? ": options price more movement than the stock has shown lately." : ": options price less movement than the stock has shown lately.")}
               </p>
             )}
             <button type="button" className="desk-button" style={{ marginTop: 12 }} onClick={() => setChainOpen(true)}>Open the option chain</button>

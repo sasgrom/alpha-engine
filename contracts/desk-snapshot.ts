@@ -33,6 +33,7 @@ export interface DeskOptionBucket {
 
 export interface DeskOptions {
   capturedAt: string;
+  /** The company's own volatility over the 20 sessions to the evening capture's (the rule of `vol20`). */
   rv20: number | null;
   ivRvSpread: number | null;
   buckets: DeskOptionBucket[];
@@ -144,7 +145,12 @@ export interface DeskCompany {
   low52: number | null;
   ma50: number | null;
   ma200: number | null;
-  /** Annualized standard deviation of the last 20 daily log returns. */
+  /**
+   * Since 2026-12-08 Yang and Zhang's volatility of the last 20 sessions' bars, annualized (worker/lib/volatility.ts;
+   * lab set-up vo1): overnight, open-to-close and range moves of each day; during a session it stands on the 20
+   * sessions to the previous bar; null where one of the 20 bars is broken. Before: the sample deviation of the last
+   * 20 daily log returns of the close.
+   */
   vol20: number | null;
   /**
    * Mean dollars traded a day over the last 63 stored sessions (close times volume: Stooq history, Schwab bars after

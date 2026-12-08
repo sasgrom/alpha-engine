@@ -161,8 +161,8 @@ const companyRows = await select<{ cik: number; ticker: string; name: string | n
   [[...research, ...constituents.keys()]],
 );
 const since = new Date(Date.now() - 430 * 86_400_000).toISOString().slice(0, 10);
-const priceRows = await select<{ cik: number; ticker: string; date: string; close: number | null; source: string; volume: number | null }>(
-  "SELECT cik, ticker, DATE_FORMAT(date, '%Y-%m-%d') AS date, close, source, volume FROM prices WHERE date >= ? AND source IN ('stooq', 'schwab')",
+const priceRows = await select<{ cik: number; ticker: string; date: string; open: number | null; high: number | null; low: number | null; close: number | null; source: string; volume: number | null }>(
+  "SELECT cik, ticker, DATE_FORMAT(date, '%Y-%m-%d') AS date, open, high, low, close, source, volume FROM prices WHERE date >= ? AND source IN ('stooq', 'schwab')",
   [since],
 );
 // Earnings dates and insider trades come from the desk's company files (scripts/build-desk-company.mts), which cover
@@ -244,7 +244,15 @@ const benchmarkRows: StoredCloseRow[] = [];
 // the ticker the latest price row was fetched under is the traded common share, so the desk shows that one.
 const fetchedTicker = new Map<number, { date: string; ticker: string }>();
 for (const row of priceRows) {
-  const value = { date: row.date, close: row.close === null ? null : Number(row.close), source: row.source, volume: row.volume === null ? null : Number(row.volume) };
+  const value = {
+    date: row.date,
+    open: row.open === null ? null : Number(row.open),
+    high: row.high === null ? null : Number(row.high),
+    low: row.low === null ? null : Number(row.low),
+    close: row.close === null ? null : Number(row.close),
+    source: row.source,
+    volume: row.volume === null ? null : Number(row.volume),
+  };
   if (Number(row.cik) === 0) {
     if (row.ticker === "SPY") benchmarkRows.push(value);
     continue;

@@ -26,11 +26,16 @@ import {
   type DeskSnapshotInputs,
 } from "../../contracts/desk-snapshot";
 import { eveningCaptureDay, releaseSession } from "./earnings-moves";
+import { yangZhangVolatility } from "./volatility";
 import type { YahooReading } from "./yahoo-consensus";
 
 export interface StoredCloseRow {
   date: string;
   close: number | null;
+  /** The day's bar beside the close (on the close's basis); only the volatility reads them. */
+  open?: number | null;
+  high?: number | null;
+  low?: number | null;
   source: string;
   /** Shares traded (Stooq's history is adjusted for splits like its closes); only the dollar volume reads it. */
   volume?: number | null;
@@ -39,6 +44,10 @@ export interface StoredCloseRow {
 export interface Close {
   date: string;
   close: number;
+  /** The day's bar where the stored row has one (worker/lib/volatility.ts reads it); a live close has none. */
+  open?: number | null;
+  high?: number | null;
+  low?: number | null;
 }
 
 const DAY_MS = 86_400_000;
@@ -110,13 +119,17 @@ export function withLiveClose(series: Close[], session: string, last: number | n
 export function spliceCloses(rows: StoredCloseRow[]): Close[] {
   let lastStooq = "";
   for (const row of rows) if (row.source === "stooq" && row.date > lastStooq) lastStooq = row.date;
-  const byDate = new Map<string, number>();
-  for (const row of rows) if (row.source === "stooq" && row.close !== null) byDate.set(row.date, row.close);
-  for (const row of rows) if (row.source === "schwab" && row.close !== null && row.date > lastStooq) byDate.set(row.date, row.close);
-  return [...byDate]
-    .filter(([, close]) => Number.isFinite(close) && close > 0)
-    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
-    .map(([date, close]) => ({ date, close }));
+  const byDate = new Map<string, StoredCloseRow>();
+  for (const row of rows) if (row.source === "stooq" && row.close !== null) byDate.set(row.date, row);
+  for (const row of rows) if (row.source === "schwab" && row.close !== null && row.date > lastStooq) byDate.set(row.date, row);
+  return [...byDate.values()]
+    .filter((row) => Number.isFinite(row.close) && row.close! > 0)
+    .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0))
+    .map((row) => {
+      const point: Close = { date: row.date, close: row.close! };
+      if (row.open != null || row.high != null || row.low != null) Object.assign(point, { open: row.open ?? null, high: row.high ?? null, low: row.low ?? null });
+      return point;
+    });
 }
 
 /**
@@ -203,12 +216,7 @@ export function seriesMetrics(series: Close[], session: string, previousSession:
   const yearStart = addMonths(last.date, -12);
   const window = series.filter((point) => point.date > yearStart).map((point) => point.close);
   const closes = series.map((point) => point.close);
-  let vol20: number | null = null;
-  if (closes.length >= 21) {
-    const logs = closes.slice(-21).map((close, index, list) => (index === 0 ? 0 : Math.log(close / list[index - 1]))).slice(1);
-    const average = mean(logs);
-    vol20 = Math.sqrt(logs.reduce((sum, value) => sum + (value - average) ** 2, 0) / (logs.length - 1)) * Math.sqrt(252);
-  }
+  const vol20 = yangZhangVolatility(series);
   return {
     close: last.close,
     lastDate: last.date,
@@ -469,19 +477,18 @@ export function deskOptions(feature: any): DeskOptions | null {
 }
 
 /**
- * The option features with the 20-session realized volatility of the company's own daily closes through the capture's
- * session (21 closes, annualized, as worker/lib/schwab-features.ts rv20FromCandles). The features' own figure comes
- * from the vendor's one-month price history, which holds fewer than 21 closes in a month with a holiday (19 on
- * 2026-12-07) and then gives none for any company; it stays where the company's closes do not reach the session.
+ * The option features with the 20-session realized volatility of the company's own daily bars through the capture's
+ * session (the desk's volatility, worker/lib/volatility.ts). The features' own figure comes from the vendor's
+ * one-month price history, which holds fewer than 21 closes in a month with a holiday (19 on 2026-12-07) and then
+ * gives none for any company; it stays where the company's bars do not reach the session.
  */
 export function withOwnRealized(options: DeskOptions | null, closes: Close[]): DeskOptions | null {
   const session = options ? eveningCaptureDay(options.capturedAt) : null;
   if (!options || !session) return options;
-  const bars = closes.filter((bar) => bar.date <= session && bar.close > 0).slice(-21);
-  if (bars.length < 21 || bars.at(-1)!.date !== session) return options;
-  const returns = bars.slice(1).map((bar, index) => Math.log(bar.close / bars[index].close));
-  const mean = returns.reduce((a, b) => a + b, 0) / returns.length;
-  const rv20 = Math.sqrt((returns.reduce((total, value) => total + (value - mean) ** 2, 0) / (returns.length - 1)) * 252);
+  const last = closes.filter((bar) => bar.date <= session).at(-1);
+  if (!last || last.date !== session || last.open == null) return options;
+  const rv20 = yangZhangVolatility(closes, session);
+  if (rv20 === null) return options;
   const front = options.buckets.find((bucket) => bucket.atmIv !== null)?.atmIv ?? null;
   const short = (value: number) => Math.round(value * 1e5) / 1e5;
   return { ...options, rv20: short(rv20), ivRvSpread: front !== null ? short(front - rv20) : null };

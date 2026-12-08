@@ -237,8 +237,12 @@ stock's price and the days to expiry of that moment.
   archive's manifest lists it as a complete capture made from 16:00 New York time on and its newest quote is of
   that same day. A session whose evening run was missed has no chain; on a Monday morning the desk keeps Friday
   evening's figures. Of the 13,767 chains archived for the Outlook's 499 companies, 5,276 are not read.
-- The Options card's 20-session realized volatility comes from the company's own daily closes (Schwab's one-month
-  price history holds fewer than 21 closes in a month with a holiday, and then gave none for any company).
+- The Options card's 20-session volatility is the desk's own (Schwab's one-month price history holds fewer than 21
+  closes in a month with a holiday, and then gave none for any company). Since 2026-12-08 the desk's volatility, on
+  the Screener, the company page and this card, is Yang and Zhang's over the last 20 sessions' daily bars (the
+  overnight move, the move from the open, the high and the low): of six estimators it forecast the next month's
+  variance best (lab set-up vo1, 237 months from 2007). The Volatility page and the implied-volatility history keep
+  the option standard's 21-session figure from the closes.
 - The option standard o1 was built before the rule and is final: its sessions 2026-10-30, 11-03, 11-04 and 11-10
   (research 50) and 2026-11-11 (all companies) come from later captures.
 
