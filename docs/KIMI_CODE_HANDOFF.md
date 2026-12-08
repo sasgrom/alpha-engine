@@ -5615,3 +5615,59 @@ done.
   says why (main, this handoff's parent commit).
 - **Lab state for tonight:** clean, HEAD `605b86f`; nothing to commit before the first sliced day.
 - **Next:** the first sliced Outlook day from 18:30 local on 2026-12-08 (section 472).
+
+## 477. Claude: published strategies, the plan, and its first part: red flags and a quality profile (2026-12-08)
+
+- **Owner, 2026-12-08:** find the best-evidenced investment strategies, valuation, analysis and portfolio rules (and
+  analytics procedures) in the scientific and financial literature and proven authors' books, and implement them
+  beside Buffett's rules; searches on Opus agents of the chat. After the plan was shown: "go, all in your order, dont
+  ask me".
+- **Research (no code):** report `D:\research\alpha-engine\strategy-research\reports\Evidence based investing
+  strategies.md`, notes in `...\strategy-research\research_notes\Evidence based investing strategies\` (the gap pass
+  `gaps_measure_definitions.md` marks each definition verified at source, second-hand or unverified). Nothing is built
+  from a rule the report lists as unverified; the rule a page shows is the rule the lab tested.
+- **Plan, six stages, in this order:** (1) company page analysis: red flags, quality profile [both done here],
+  business economics, valuation as "what the price assumes", other investors' rule sets with their records; (3)
+  Screener columns, an avoid list, reference screens, the Factor wiki as a method library; (2) sector sets for the
+  342 companies Buffett's rules do not fit, banks first (regulators' capital data is a new source: the owner's go
+  when reached); (5) portfolio rules and a Portfolio page (a holdings table needs the owner's go), with test T3
+  (tax-loss harvesting); (6) analytics upgrades kept only where they beat what we use.
+- **Tests first (lab 7b54b0b, set-ups written and committed before the first run; findings lab e4391d3,
+  `docs/findings-avoid-quality-2026-12-08.md`).** Owner's $10M rule, 2019-11 to 2026-12-04, S&P 500 and Russell 1000
+  each on its own, 200 random controls per account, statements point in time from the standard fundamentals.
+  - **a1, companies to avoid** (index without the flagged members; pays = above the index, at most 5% of controls
+    at or above, flagged alone trail the read; must pay in both indexes). Excess a year over the index, S&P /
+    Russell: manipulation score +0.02 / +0.06; growth in net operating assets -0.20 / -0.01; net issuance +0.26 /
+    +0.05; asset growth +0.41 (9 of 200 controls) / +0.27 (23 of 200); two or more signs -0.04 / +0.19; most
+    volatile tenth -1.62 / -1.02; S&P only: put-call spread +0.18, report reaction -0.29. **None confirmed.** The
+    flagged companies of issuance and asset growth returned 3 to 5 points a year less than the companies read; at
+    index weight leaving them out moves the account no more than random exclusions do. The volatile tenth returned
+    29% to 31% a year.
+  - **q1, one combined quality tilt** (mean of five sector ranks, sectors at index weight). Higher half -1.81 /
+    -1.61 points a year (184 and 175 of 200 controls at or above); highest fifth with a holding band -1.96 / -1.35.
+    **Lost in both.**
+  - Trial log: 18 new rows (123 in all), none near the luck bar 0.75.
+- **Built (main, this commit):**
+  - Lab rule qf1 `src/engine2/portfolio/company_profile.py` (on `measures.py`, the tests' own code): every registry
+    company at the panel's last session and on the tests' 29 quarterly days. 1,159 of 1,201 read, 793 scored;
+    flagged today: score 28 of 513, NOA growth 88 of 882, issuance 112 of 1,122, asset growth 88 of 887, volatility
+    112 of 1,125. Stamped folder + pointer `D:/research/alpha-engine/engine/profile/current.json`
+    (20261208T112617Z). Apple, Nvidia and Walmart recomputed straight from the standard files: equal to 6 decimals.
+  - `scripts/build-company-profile.mts` (refuses uncommitted lab code; checks hash, rule, counts, every figure and
+    all four test files: `worker/lib/company-profile.ts`) writes `worker/.runs/desk-company/company-profile.json`
+    (5.2 MB). Procedure `desk.companyProfile`.
+  - Company page: cards **Red flags** (reading, state, when raised, history by quarter, each sign's own test with
+    its verdict, the score's eight indices) and **Quality profile** (five readings ranked in the sector, the score
+    since 2019, the tilt's result). Both state that they are descriptions and what the tests found.
+  - Job `company-profile-daily` after `std-fundamentals-r1000-refresh` (124 jobs; `docs/OPERATIONS.md`
+    regenerated). Manuals RU/EN and LLM_CONTEXT updated; company dev notes say what is not read and why.
+- **Not read, named on the page:** 42 companies (27 without standard fundamentals, 14 without prices as traded,
+  Aimco); 117 companies outside finance without a quality score, 68 of them because the standard reads no
+  depreciation line (45: AMD, Cisco, Okta) or no operating income (31: Eli Lilly, Nike, Honeywell). The next part
+  (business economics) needs those lines for everyone: a new version of the standard's rules comes first there.
+- **Verified:** `npm run check`; `npx vitest run --maxWorkers=4` 385 files, 2,343 tests; `npm run build`;
+  `git diff --check`; lab `test_measures.py` 11 passed. Web server restarted 11:33Z (one listener on 3000); signed in,
+  AAPL, NVDA, JPM and OKTA show both cards with no page or API error (also at 3,584 px).
+- **Lab state for tonight:** clean, HEAD `e4391d3`. No lab commits between 18:30 and about 01:30 local.
+- **Next:** stage 1 part 3 (business economics), starting with the standard's depreciation and operating income
+  coverage. Time-gated: the first sliced Outlook day from 18:30 local on 2026-12-08 (section 472).
