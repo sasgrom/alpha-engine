@@ -5287,3 +5287,21 @@ done.
   `git diff --check`, then commit these files; read `worker/.runs/manual-20261208-evening-captures.log`; the
   evening comparison of section 461's list (`opt_session_moments.py`) once the evening chains are there; the
   universe build of 02:30Z needs the scheduler and power.
+## 463. Claude: Monday's evening captures are complete; the battery is about to end (2026-12-08 00:55Z)
+
+- **Evening captures of the session of 2026-12-07, run directly as section 462 says, all three lanes complete**
+  (record: `worker/.runs/manual-20261208-evening-captures.log`; manifests read back):
+  - research 50: 00:00:08Z to 00:03:52Z, 50 of 50 complete (`schwab/chains/2026-12-08`);
+  - S&P 500 and funds: 00:03:58Z to 00:25:27Z, 465 of 466 complete, Kenvue partial as on every day since it left
+    trading (`schwab-sp500/chains/2026-12-08`, 465 files);
+  - Russell: 00:25:36Z to 00:54:05Z, 715 of 715 complete (`schwab-r1000/chains/2026-12-08`).
+  - The scheduler ran no Schwab job in that time; my runs never had to yield.
+- **Battery at 00:54Z: 8.2 Wh left at 26 W, about 15 minutes. Power is still off.** The computer will go down at
+  about 01:05Z to 01:15Z unless power returns.
+- **The scheduler's lane is still held by `stocktwits-hourly`** (since 23:41:20Z). Queued behind it at 00:54Z:
+  the news feeds, the desk news, the reader, the hourly funds and context, and the three Schwab captures (they
+  will find every ticker complete). Nothing of the news was collected since 23:35Z.
+- **Not done, waiting for power:** the full gates and the commit of section 462's code; the evening comparison
+  (`opt_session_moments.py`, the chains are there now); the universe build of 02:30Z and its checks.
+- **When the computer is back:** the D: checks of AGENTS.md 3.1 first if it went down hard; one scheduler (the
+  Windows task starts it at logon; the lock keeps it single); Ollama has no autostart.
