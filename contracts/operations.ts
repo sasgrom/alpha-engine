@@ -459,6 +459,12 @@ export const OPERATION_JOBS: OperationJob[] = [
     destination: "Local file read by desk.analysis; no production write and no database write.", requirements: ["driveD"], notes: "Runs after all three morning builds have finished. It never writes the log (--no-log): only the evening run names a session's members, before the night's filings are read.",
   }),
   job({
+    id: "desk-sector-sets", name: "Sector sets: bank measures", group: "research", mode: "scheduled", cron: null, defaultEnabled: true, dependsOn: ["facts-fetch-r1000"],
+    ...npx("scripts/build-desk-sector-sets.mts"), purpose: "Read the figures of the sector sets (rule s1; banks so far) from each company's own SEC companyfacts: fiscal years and the last four quarters, each period from its first report, for the companies of a set's industries and for every other financial company whose deposits fund half its assets or more.",
+    input: "The desk snapshot (sectors and industries of every company we hold) and the SEC companyfacts cache (worker/cache/companyfacts, on D:).", output: "worker/.runs/desk-company/sector-sets.json.",
+    destination: "Local file read by desk.companySectorSet; no production write and no database write.", requirements: ["driveD"], notes: "Runs after the nightly companyfacts fetch of the Russell 1000, which follows the S&P 500's. Only 10-K and 10-Q filings are read; a figure given only as a later comparative is not read, and a total filed under two elements that stand apart is left out. A missing cache folder (D: away), no company read or a count that fell by a tenth stops the build and leaves the desk's file as it was. The page forms every ratio from the file (src/desk/sector-sets.ts).",
+  }),
+  job({
     id: "macro-events-daily", name: "OFAC daily event refresh", group: "research", mode: "scheduled", cron: "40 5 * * *", defaultEnabled: true, dependsOn: [],
     ...npx("worker/macro-events-fetch.mts", ["--pages", "1"]), purpose: "Merge the latest official OFAC Recent Actions page into forward-only event history.",
     input: "OFAC Recent Actions HTML and the existing normalized event archive.", output: "manifest-events.json and idempotent ofac-events.json with publication-day availability.",

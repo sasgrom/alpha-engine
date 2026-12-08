@@ -7,7 +7,8 @@ import { useMemo } from "react";
 import { trpc } from "@/providers/trpc";
 import { Card, Shimmer } from "../../components";
 import { fmtDate } from "../../format";
-import { ECONOMICS_FINANCIAL_SECTORS, economicsExact, economicsText, economicsView, type EconomicsCell, type EconomicsPeriod, type EconomicsRow, type EconomicsView } from "../../economics";
+import { SECTOR_SETS, SECTOR_SET_SECTORS } from "../../sector-sets";
+import { ECONOMICS_FINANCIAL_NOTE, economicsExact, economicsFeeNote, economicsText, economicsView, isFeeBusiness, isFinancialCompany, type EconomicsCell, type EconomicsPeriod, type EconomicsRow, type EconomicsView } from "../../economics";
 
 const TITLE = "Business economics";
 
@@ -52,15 +53,18 @@ function awaitingDebt(view: EconomicsView): string | null {
   return `The debt of ${where} is not shown yet: the filing's balance sheet lines are not in SEC's data sets, and the tags did not give the last statement's total, so the figure waits for the statement.`;
 }
 
-export function CompanyEconomics({ cik, sector }: { cik: number; sector: string | null }) {
-  const financial = sector !== null && ECONOMICS_FINANCIAL_SECTORS.has(sector);
+export function CompanyEconomics({ cik, sector, industry = null }: { cik: number; sector: string | null; industry?: string | null }) {
+  const financial = isFinancialCompany(sector, industry);
   const query = trpc.desk.companyStatements.useQuery({ cik }, { enabled: cik > 0 && !financial, staleTime: 30 * 60_000 });
   const view = useMemo(() => (query.data ? economicsView(query.data) : null), [query.data]);
+  // a financial company a sector set reads has its own card above this one (the query is the card's own)
+  const sectorSet = trpc.desk.companySectorSet.useQuery({ cik }, { enabled: cik > 0 && financial && sector !== null && SECTOR_SET_SECTORS.has(sector), staleTime: 30 * 60_000 });
   if (financial) {
     return (
       <Card className="desk-span-12 desk-econ" title={TITLE}>
         <p className="desk-muted desk-econ-unread" data-econ-unread>
-          Not formed for banks, insurers and real estate trusts: the sources of these measurements set financial companies aside, because debt is their raw material and not their financing.
+          {ECONOMICS_FINANCIAL_NOTE}
+          {sectorSet.data && <span data-econ-sector-set>{" "}This company is read by the card above: {SECTOR_SETS[sectorSet.data.company.set].title.toLowerCase()}.</span>}
         </p>
       </Card>
     );
@@ -128,6 +132,7 @@ export function CompanyEconomics({ cik, sector }: { cik: number; sector: string 
         {debtNote && <>{debtNote}{" "}</>}
         {borrowingsNote && <span data-econ-no-borrowings>{borrowingsNote}{" "}</span>}
         {waitingNote && <span data-econ-debt-waits>{waitingNote}{" "}</span>}
+        {sector && isFeeBusiness(sector, industry) && <span data-econ-fee>{economicsFeeNote(sector)}{" "}</span>}
         Owner earnings subtract all capital spending, not only the part that keeps the business where it is, so the true figure is this or more.
       </p>
     </Card>

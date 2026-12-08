@@ -40,7 +40,7 @@
  */
 import type { DeskCompanyStatements, DeskDistributed, DeskStatementSumRow } from "@contracts/desk-company";
 import { distributedSinceBalance, distributedWhy } from "./distributed";
-import { ECONOMICS_FINANCIAL_SECTORS, statementReader, type StatementInputs } from "./economics";
+import { isFinancialCompany, statementReader, type StatementInputs } from "./economics";
 import { fmtCompact, fmtNum } from "./format";
 import { MAGIC_HELD, isRanked, type MagicMeasures, type MagicRank } from "./magic-formula";
 
@@ -88,6 +88,8 @@ export interface RuleSet {
 
 export interface RuleSetsMarket {
   sector: string | null;
+  /** The company's industry (economics.ts, `isFinancialCompany`); absent, the sector decides who is financial. */
+  industry?: string | null;
   marketValue: number | null;
   close: number | null;
   /** Diluted earnings per share of the last four quarters and the close over them (the page header's figures); `pe` is null for a loss. */
@@ -451,7 +453,7 @@ function piotroski(c: Context): RuleSet {
 function fundsmith(c: Context): RuleSet {
   const base = { key: "fundsmith" as const, investor: "Fundsmith", source: "the measures of its yearly letter (figures of the letter for 2025)", record: RULE_SET_RECORDS.fundsmith,
     about: "The five measures the fund prints for its portfolio each year, with its portfolio's figure and that of the S&P 500 outside finance. The letter gives no thresholds." };
-  if (c.market.sector !== null && ECONOMICS_FINANCIAL_SECTORS.has(c.market.sector)) return { ...base, lines: [], score: null, skipped: "Not formed for this company: the fund sets financial companies aside, and its comparison is with the S&P 500 outside finance." };
+  if (isFinancialCompany(c.market.sector, c.market.industry)) return { ...base, lines: [], score: null, skipped: "Not formed for this company: the fund sets financial companies aside, and its comparison is with the S&P 500 outside finance." };
   const x = c.years[0], lines: RuleLine[] = [];
   const beside = (key: string, label: string, figures: readonly [number, number], show: (value: number) => string, about: string, value: number | null, why: string) =>
     lines.push(value === null ? unread(key, label, `fund ${show(figures[0])} · index ${show(figures[1])}`, about, why)

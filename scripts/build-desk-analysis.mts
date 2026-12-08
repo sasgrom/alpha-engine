@@ -69,7 +69,7 @@ const rows = companies.map((company) => {
   if (data) read++;
   const screen = screenRows.get(company.cik) ?? null, perShare = { close: company.close, pe: company.pe, epsTtm: company.epsTtm, screen };
   return stored(analysisRow(company.cik, data, profileOf.get(company.cik) ?? null, {
-    sector: company.sector ?? null, marketValue: company.marketCap ?? null, close: company.close ?? null, eps: eps(perShare), pe: pe(perShare),
+    sector: company.sector ?? null, industry: company.industry ?? null, marketValue: company.marketCap ?? null, close: company.close ?? null, eps: eps(perShare), pe: pe(perShare),
     dividendsLastYear: screen?.dividendsLastYear ?? null, magic: magic.get(company.cik) ?? null, treasury, cpi: cpi?.value ?? null,
     distributed: screen?.distributed ?? null,
   }));

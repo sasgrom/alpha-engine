@@ -4,17 +4,18 @@
  * the rule and where it shows on the desk.
  *
  * Nothing here restates a card's rule. The rows, the rules and their hovers come from the modules that draw the cards
- * (company-profile.ts, economics.ts, quality.ts, rule-sets.ts, reference-screens.ts), read over a statements file that
- * holds no figure (SKELETON): a card whose rule changes has a changed entry here, and the library cannot say another
- * rule than the card runs.
+ * (company-profile.ts, economics.ts, quality.ts, rule-sets.ts, reference-screens.ts, sector-sets.ts), read over a
+ * statements file that holds no figure (SKELETON): a card whose rule changes has a changed entry here, and the library
+ * cannot say another rule than the card runs.
  *
  * Written here and nowhere else: each group's own sentences, the links of the sources, and the entries of the card
  * "What the price assumes" (priced-in.ts keeps its definitions in its header). Every link is one the research of
  * 2026-12-08 read (notes "Evidence based investing strategies" on D:, files accounting_quality_scores.md,
  * gaps_business_economics_definitions.md, gaps_price_implied_expectations_definitions.md, gaps_investor_book_rules.md,
- * practitioner_stock_screens.md); a source the notes hold no link for is named without one.
+ * practitioner_stock_screens.md, gaps_sector_bank_ratios.md, gaps_sector_financial_firms.md); a source the notes hold
+ * no link for is named without one.
  */
-import { DESK_COMPANY_SCHEMA_VERSION, DESK_PROFILE_FLAGS, DESK_QUALITY_PARTS, DESK_REFERENCE_SCREENS, type DeskCompanyStatements } from "@contracts/desk-company";
+import { DESK_COMPANY_SCHEMA_VERSION, DESK_PROFILE_FLAGS, DESK_QUALITY_PARTS, DESK_REFERENCE_SCREENS, DESK_SECTOR_SETS, type DeskCompanyStatements, type DeskSectorSetKey } from "@contracts/desk-company";
 import { FACTOR_META } from "../../api/services/factor-meta";
 import { FLAG_ABOUT, FLAG_LABEL, QUALITY_ABOUT, QUALITY_LABEL } from "./company-profile";
 import { economicsView } from "./economics";
@@ -22,6 +23,7 @@ import { magicMeasures } from "./magic-formula";
 import { qualityView } from "./quality";
 import { REFERENCE_SCREENS } from "./reference-screens";
 import { AAII_NOTE, ruleSetsView, type RuleSetKey } from "./rule-sets";
+import { sectorSetView } from "./sector-sets";
 
 export interface MethodEntry {
   key: string;
@@ -126,6 +128,37 @@ function ruleSetGroups(): MethodGroup[] {
   }));
 }
 
+const FINANCIAL_FIRMS: MethodLink = { label: "Damodaran (2009), Valuing Financial Service Firms", href: "https://pages.stern.nyu.edu/~adamodar/pdfiles/papers/finfirm09.pdf" };
+
+const SECTOR_SET_LINKS: Record<DeskSectorSetKey, MethodLink[]> = {
+  bank: [
+    { label: "Federal Reserve, A User's Guide for the Bank Holding Company Performance Report (March 2026)", href: "https://www.federalreserve.gov/publications/files/2026-03-UGBHCPR.pdf" },
+    { label: "FFIEC, Uniform Bank Performance Report User's Guide, Summary Ratios (November 2026)", href: "https://cdr.ffiec.gov/CDRDownload/CDR/UserGuide/v191/FFIEC%20UBPR%20User%20Guide%20Summary%20Ratios--Page%201_2026-11-18.PDF" },
+    { label: "FDIC, Quarterly Banking Profile, Notes to Users (third quarter 2026)", href: "https://www.fdic.gov/quarterly-banking-profile/qbp-notes-users-third-quarter-2026.pdf" },
+    FINANCIAL_FIRMS,
+  ],
+};
+
+/** The sector sets: each line of a set as its card lists it, read over a company whose facts give nothing. */
+function sectorSetGroups(): MethodGroup[] {
+  return DESK_SECTOR_SETS.map((key) => {
+    const { set, groups } = sectorSetView({ set: key, periods: [], figures: {}, averages: {} });
+    return {
+      key: `sector-${key}`,
+      title: set.title,
+      source: set.source,
+      about: `${set.about} ${set.who}`,
+      reading: set.reading,
+      unread: set.unread,
+      record: set.record,
+      links: SECTOR_SET_LINKS[key],
+      shown: [{ label: `The company page of ${set.noun}` }],
+      columns: { name: "Measure", about: "How it is read, and the regulator's definition" },
+      entries: groups.flatMap((group) => group.rows.map((row) => ({ key: `sector-${key}-${row.key}`, name: row.label, about: row.about, section: group.title }))),
+    };
+  });
+}
+
 function build(): MethodGroup[] {
   const economics = economicsView(SKELETON);
   const buffett = qualityView(SKELETON);
@@ -134,7 +167,7 @@ function build(): MethodGroup[] {
       key: "red-flags",
       title: "Red flags",
       source: "Five published warning signs (lab rule qf1)",
-      about: "Read nightly for every company we hold from the standard fundamentals and the prices as traded. The manipulation score is raised above its fixed level and needs all eight of its indices; each other sign is raised in the highest tenth of the companies it reads. Banks, insurers and real estate trusts are read for share issuance and volatility only.",
+      about: "Read nightly for every company we hold from the standard fundamentals and the prices as traded. The manipulation score is raised above its fixed level and needs all eight of its indices; each other sign is raised in the highest tenth of the companies it reads. Companies of the Financials and Real Estate sectors are read for share issuance and volatility only.",
       record: "The published studies still find these signs in large companies, where the worst tenth does the damage. Our own test of each sign is below.",
       test: "flags",
       links: [
@@ -169,8 +202,8 @@ function build(): MethodGroup[] {
       key: "business-economics",
       title: "Business economics",
       source: "The CFA Institute curriculum's ratio set, Damodaran, Mauboussin and Callahan, Nissim and Penman, Buffett's 1986 letter",
-      about: "Published measurements of a business from its own statements, for each fiscal year and the last four quarters, as first reported. Banks, insurers and real estate trusts are left out, as in the sources.",
-      reading: "Operating income is the filed line, else pre-tax income plus interest expense. The tax rate is the year's own. Cash is cash and equivalents, current investments and long-term marketable securities. No figure is formed from a line the statements do not carry.",
+      about: "Published measurements of a business from its own statements, for each fiscal year and the last four quarters, as first reported. Financial companies are left out, as in the sources: banks, insurers, brokers, lenders, investment firms and real estate trusts.",
+      reading: "Operating income is the filed line, else pre-tax income plus interest expense. The tax rate is the year's own. Cash is cash and equivalents, current investments and long-term marketable securities. No figure is formed from a line the statements do not carry. A company of the Financials or Real Estate sector that sells a service for a fee and borrows to finance itself is read (payment networks and processors, exchanges with data and rating firms, insurance brokers, real estate services): Damodaran names banks, insurance companies, investment banks and investment firms as the financial firms, and his own industry tables print no return on capital for the group that holds the payment networks and the exchanges.",
       record: "Measurement only: the sources claim no return for these figures, and no test of ours stands behind them.",
       links: [
         { label: "Damodaran (2007), return on capital, on invested capital and on equity", href: "https://pages.stern.nyu.edu/~adamodar/pdfiles/papers/returnmeasures.pdf" },
@@ -178,6 +211,7 @@ function build(): MethodGroup[] {
         { label: "Nissim and Penman (2001), ratio analysis", href: "https://business.columbia.edu/sites/default/files-efs/pubfiles/1063/nissimpenmanratio.pdf" },
         { label: "CFA Institute, financial analysis techniques", href: "https://www.cfainstitute.org/insights/professional-learning/refresher-readings/2026/financial-analysis-techniques" },
         { label: "Buffett, letter of 1986 (owner earnings)", href: "https://www.berkshirehathaway.com/letters/1986.html" },
+        FINANCIAL_FIRMS,
       ],
       shown: [COMPANY_PAGE, ANALYSIS],
       columns: { name: "Measure", about: "How it is read" },
@@ -188,7 +222,7 @@ function build(): MethodGroup[] {
       title: "What the price assumes",
       source: "Rappaport and Mauboussin, price-implied expectations (“Expectations Investing”, its online tutorials; Mauboussin and Callahan 2014)",
       about: "The market value read backwards on the company's own statements: how much of it today's profit covers if it is held for ever, and what the company's own record must do to fill the rest. No forecast is made.",
-      reading: "Every company is priced as risky as the market (beta 1), at equity premiums of 4, 5 and 6%. After the forecast years the profit is held level for ever, as in the authors' 1997 and 2014 papers. Operating profit is the filed figure of the last four quarters, charges and all, with the split at the record's median margin beside it. Banks, insurers and real estate trusts are left out.",
+      reading: "Every company is priced as risky as the market (beta 1), at equity premiums of 4, 5 and 6%. After the forecast years the profit is held level for ever, as in the authors' 1997 and 2014 papers. Operating profit is the filed figure of the last four quarters, charges and all, with the split at the record's median margin beside it. Financial companies are left out, as on the business economics card.",
       record: "A description of the price: the sources claim no return for these readings, and no test of ours stands behind them. The arithmetic repeats the authors' Domino's case.",
       links: [
         { label: "Expectations Investing, the online tutorials", href: "https://www.expectationsinvesting.com/tutorials" },
@@ -218,6 +252,7 @@ function build(): MethodGroup[] {
       entries: buffett.rules.map((rule) => ({ key: `buffett-${rule.key}`, name: rule.label, rule: rule.rule, about: "" })),
     },
     ...ruleSetGroups(),
+    ...sectorSetGroups(),
     {
       key: "reference-screens",
       title: "Reference screens",

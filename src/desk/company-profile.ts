@@ -74,7 +74,7 @@ export function flagState(row: DeskProfileRow, flag: DeskProfileFlag): FlagState
 
 /** Why a flag has no reading. */
 export function flagMissingText(row: DeskProfileRow, flag: DeskProfileFlag): string {
-  if (row.financial && flag !== "issuance" && flag !== "vol") return "not read for banks, insurers and real estate trusts";
+  if (row.financial && flag !== "issuance" && flag !== "vol") return "not read for companies of the Financials and Real Estate sectors";
   if (flag === "mscore" && row.mParts) {
     const missing = DESK_MSCORE_PARTS.filter((part) => row.mParts?.[part] === null || row.mParts?.[part] === undefined).map((part) => MSCORE_PART_LABEL[part]);
     if (missing.length) return `no score: the filed lines do not give ${missing.join(", ")}`;

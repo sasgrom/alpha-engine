@@ -180,7 +180,7 @@ export const SOURCES = [
   { id: "filings", label: "SEC filings (10-K, 10-Q, 8-K)", newest: "2026-11-23", what: "newest filing on the desk", arrives: "nightly 02:00, then the desk files", maxAgeDays: 4, run: { status: "done", endedAt: "2026-11-24T10:06:42.000Z", error: null }, detail: null, ageDays: 1, state: "current" },
 ];
 
-export const DESK_DATA = { empty: false, unread: 0, noStatements: false, noAnalysis: false, distributed: false, russellFollowed: false, guidanceKinds: false, guidanceNamed: false, noHolders: false, holdersWithoutShare: false, forwardEmpty: false, outlookUnfiled: false, statements: null as object | null };
+export const DESK_DATA = { empty: false, unread: 0, noStatements: false, noAnalysis: false, distributed: false, russellFollowed: false, guidanceKinds: false, guidanceNamed: false, noHolders: false, holdersWithoutShare: false, forwardEmpty: false, outlookUnfiled: false, statements: null as object | null, bankIndustry: null as string | null, sectorSet: null as object | null };
 /** The forward record as it stood on its first days: forecasts on record, no report landed, no account yet. */
 const FORWARD_EMPTY: typeof OUTLOOK_FORWARD = {
   ...OUTLOOK_FORWARD, today: "2026-12-06", pricesTo: "2026-12-04",
@@ -614,7 +614,8 @@ function answer(procedure: string, role: string, input?: unknown): unknown {
     case "auth.signupOpen": return { open: SIGNUP.open };
     case "auth.login": case "auth.signup": return { ok: true, role, name: "Ada Owner" };
     case "reviewer.status": return { isReviewer: false, ndaAccepted: false, ndaVersion: null, ndaTextHash: null, firstIpBound: false, tours: [] };
-    case "desk.snapshot": return DESK_DATA.russellFollowed ? { ...SNAPSHOT, others: RUSSELL_OTHERS } : SNAPSHOT;
+    // DESK_DATA.bankIndustry names First Horizon's industry (the snapshot's own rows carry none)
+    case "desk.snapshot": return DESK_DATA.russellFollowed ? { ...SNAPSHOT, others: RUSSELL_OTHERS.map((company) => (company.ticker === "FHN" ? { ...company, industry: DESK_DATA.bankIndustry } : company)) } : SNAPSHOT;
     case "desk.intraday": return DESK_DATA.empty ? null : INTRADAY_COMPANY;
     case "desk.intradayMarket": return DESK_DATA.empty ? null : INTRADAY_MARKET;
     case "messages.unreadCount": return { count: DESK_DATA.unread };
@@ -677,6 +678,7 @@ function answer(procedure: string, role: string, input?: unknown): unknown {
     case "desk.insiderMarket": return DESK_DATA.empty ? null : INSIDER_MARKET;
     case "desk.watchInsiderBuys": return DESK_DATA.empty ? [] : WATCH_BUYS.filter((row) => ((input as { ciks?: number[] } | undefined)?.ciks ?? []).includes(row.cik));
     case "desk.screen": return DESK_DATA.empty ? null : DESK_DATA.distributed ? { ...SCREEN, companies: SCREEN.companies.map(distributedRow) } : SCREEN;
+    case "desk.companySectorSet": return DESK_DATA.sectorSet;
     case "desk.analysis":
       if (DESK_DATA.empty || DESK_DATA.noAnalysis) return null;
       // the builder's row of a marked company: every figure set against the price is null

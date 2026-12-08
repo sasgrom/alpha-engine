@@ -65,6 +65,16 @@ describe("the Screener's analysis row", () => {
     expect(bank.roe).toBeCloseTo(232 / 1025, 12);
     expect(bank.priceToBook).toBeCloseTo(4000 / 1050, 12);
     expect(row({ sector: "Real Estate" }).roic).toBeNull();
+    expect(row({ sector: "Financials", industry: "Regional Banks" }).roic).toBeNull();
+  });
+
+  it("reads a fee business of the two sectors like any other company", () => {
+    const plain = row();
+    for (const [sector, industry] of [["Financials", "Transaction & Payment Processing Services"], ["Financials", "Financial Exchanges & Data"], ["Financials", "Insurance Brokers"], ["Real Estate", "Real Estate Services"]]) {
+      const fee = row({ sector, industry });
+      expect([industry, fee.roic, fee.operatingMargin, fee.cashConversion, fee.steadyShare]).toEqual([industry, plain.roic, plain.operatingMargin, plain.cashConversion, plain.steadyShare]);
+    }
+    expect(plain.roic).not.toBeNull();
   });
 
   it("gives the multiple to every company with an operating profit and the rank only to the ranked", () => {

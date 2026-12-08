@@ -72,14 +72,14 @@ export function CompanyRuleSets({ company }: { company: DeskCompany }) {
     const row = screen.data?.companies.find((entry) => entry.cik === cik) ?? null;
     const perShare = { close: company.close, pe: company.pe, epsTtm: company.epsTtm, screen: row };
     return ruleSetsView(statements.data, {
-      sector: company.sector ?? null, marketValue: company.marketCap ?? null, close: company.close ?? null,
+      sector: company.sector ?? null, industry: company.industry ?? null, marketValue: company.marketCap ?? null, close: company.close ?? null,
       // the page header's figures; none while the Screener's file is on its way (no stand-in flashes up)
       eps: screen.isPending ? null : eps(perShare), pe: screen.isPending ? null : pe(perShare),
       dividendsLastYear: row?.dividendsLastYear ?? null,
       magic: ranks?.get(cik) ?? null,
       distributed: row?.distributed ?? null,
     });
-  }, [statements.data, screen.data, screen.isPending, ranks, cik, company.close, company.pe, company.epsTtm, company.sector, company.marketCap]);
+  }, [statements.data, screen.data, screen.isPending, ranks, cik, company.close, company.pe, company.epsTtm, company.sector, company.industry, company.marketCap]);
 
   if (statements.isLoading) return <Card className="desk-span-12" title={TITLE}><Shimmer height={260} /></Card>;
   if (!view) return null;

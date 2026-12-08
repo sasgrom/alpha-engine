@@ -16,7 +16,7 @@
 import type { DeskAnalysisRow, DeskCompanyStatements, DeskDistributed, DeskProfileRow } from "@contracts/desk-company";
 import { DESK_PROFILE_FLAGS } from "@contracts/desk-company";
 import { flagState } from "./company-profile";
-import { ECONOMICS_FINANCIAL_SECTORS, economicsView, statementReader } from "./economics";
+import { economicsView, isFinancialCompany, statementReader } from "./economics";
 import { isRanked, type MagicMeasures, type MagicRank } from "./magic-formula";
 import { PRICED_IN_PREMIUMS, pricedInView } from "./priced-in";
 import { qualityView } from "./quality";
@@ -27,6 +27,8 @@ export const ANALYSIS_PREMIUM = 0.05;
 
 export interface AnalysisMarket {
   sector: string | null;
+  /** The company's industry, which tells a fee business of the Financials or Real Estate sector from a bank or a trust; absent, the sector decides. */
+  industry?: string | null;
   marketValue: number | null;
   close: number | null;
   /** Diluted earnings per share of the last four quarters and the P/E on them, as the page header shows them. */
@@ -60,7 +62,7 @@ export function analysisRow(cik: number, data: DeskCompanyStatements | null, pro
     graham: null, growth: null, peg: null, fScore: null,
   };
   if (!data) return row;
-  const financial = market.sector !== null && ECONOMICS_FINANCIAL_SECTORS.has(market.sector);
+  const financial = isFinancialCompany(market.sector, market.industry);
 
   if (data.years.length) {
     const buffett = qualityView(data);
@@ -82,7 +84,7 @@ export function analysisRow(cik: number, data: DeskCompanyStatements | null, pro
   }
 
   const quarter = ruleSetsQuarter(data);
-  const sets = ruleSetsView(data, { sector: market.sector, marketValue: market.marketValue, close: market.close, eps: market.eps, pe: market.pe, dividendsLastYear: market.dividendsLastYear, magic, distributed: market.distributed });
+  const sets = ruleSetsView(data, { sector: market.sector, industry: market.industry, marketValue: market.marketValue, close: market.close, eps: market.eps, pe: market.pe, dividendsLastYear: market.dividendsLastYear, magic, distributed: market.distributed });
   if (quarter === null || !sets) return row;
   row.asOf = sets.asOf;
   const equity = statementReader(data).inputs(quarter).now.equity;

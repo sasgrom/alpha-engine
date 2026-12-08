@@ -239,6 +239,10 @@ describe("Fundsmith's measures", () => {
       const skipped = set(view({}, { sector }), "fundsmith");
       expect([skipped.lines.length, skipped.score, skipped.skipped]).toEqual([0, null, "Not formed for this company: the fund sets financial companies aside, and its comparison is with the S&P 500 outside finance."]);
     }
+    // a payment network sits in the Financials sector and is read (economics.ts, isFinancialCompany)
+    const fee = set(view({}, { sector: "Financials", industry: "Transaction & Payment Processing Services" }), "fundsmith");
+    expect([fee.skipped, fee.lines.map((entry) => entry.key)]).toEqual([undefined, set(view(), "fundsmith").lines.map((entry) => entry.key)]);
+    expect(set(view({}, { sector: "Financials", industry: "Regional Banks" }), "fundsmith").lines).toEqual([]);
   });
 });
 

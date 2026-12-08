@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ECONOMICS_WITH_LAST_QUARTERS, economicsStatements, type EconomicsFixture } from "./economics-fixture";
-import { economicsExact, economicsText, economicsView, type EconomicsCell } from "./economics";
+import { economicsExact, economicsText, economicsView, isFeeBusiness, isFinancialCompany, type EconomicsCell } from "./economics";
 
 // The fixture's company, fiscal 2021 (column 1) worked by hand:
 //   equity 800 → 850, assets 2,000 → 2,100, revenue 1,100, operating income 220, pre-tax 210, tax 42 (20%), net income 168;
@@ -190,6 +190,26 @@ describe("the business economics of a company's statements", () => {
     const rows = view().groups.flatMap((group) => group.rows);
     expect(rows.filter((row) => row.part).map((row) => row.key)).toEqual(["netMargin", "assetTurnover", "leverage", "operatingMargin", "capitalTurnover", "taxRate"]);
     expect(rows.filter((row) => !row.signed).map((row) => row.key)).toEqual(["assetTurnover", "leverage", "capitalTurnover", "taxRate", "reinvestment", "supported", "capexCover", "inventoryDays", "receivableDays", "payableDays", "cycle"]);
+  });
+});
+
+describe("who the measurements leave out as a financial company", () => {
+  it("leaves out the Financials and Real Estate sectors, but for the industries that sell a service for a fee", () => {
+    for (const industry of ["Regional Banks", "Property & Casualty Insurance", "Investment Banking & Brokerage", "Asset Management & Custody Banks", "Consumer Finance", "Credit Services", "Mortgage REITs"]) {
+      expect([industry, isFinancialCompany("Financials", industry), isFeeBusiness("Financials", industry)]).toEqual([industry, true, false]);
+    }
+    for (const industry of ["Transaction & Payment Processing Services", "Financial Exchanges & Data", "Insurance Brokers"]) {
+      expect([industry, isFinancialCompany("Financials", industry), isFeeBusiness("Financials", industry)]).toEqual([industry, false, true]);
+    }
+    expect([isFinancialCompany("Real Estate", "Retail REITs"), isFinancialCompany("Real Estate", "Real Estate - Development"), isFinancialCompany("Real Estate", "Real Estate Services")]).toEqual([true, true, false]);
+    expect(isFeeBusiness("Real Estate", "Real Estate Services")).toBe(true);
+  });
+
+  it("keeps a company of the two sectors out while its industry is not known, and reads every other sector", () => {
+    expect([isFinancialCompany("Financials", null), isFinancialCompany("Real Estate", undefined), isFinancialCompany("Financials", "")]).toEqual([true, true, true]);
+    expect([isFinancialCompany("Information Technology", null), isFinancialCompany("Utilities", "Electric Utilities"), isFinancialCompany(null, null)]).toEqual([false, false, false]);
+    // an industry's name alone decides nothing outside the two sectors
+    expect([isFinancialCompany("Industrials", "Insurance Brokers"), isFeeBusiness("Industrials", "Insurance Brokers")]).toEqual([false, false]);
   });
 });
 

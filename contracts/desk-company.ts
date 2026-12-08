@@ -1145,7 +1145,7 @@ export interface DeskProfileHistoryRow {
 export interface DeskProfileRow {
   cik: number;
   sector: string | null;
-  /** Banks, insurers and real estate trusts: the statement flags other than issuance and the quality score do not apply. */
+  /** A company of the Financials or Real Estate sector: the statement flags other than issuance and the quality score do not apply. */
   financial: boolean;
   /** The latest quarter the readings rest on. */
   quarterEnd: string;
@@ -1325,4 +1325,59 @@ export interface DeskAnalysis {
     /** Holding-period moves beyond -45% or +80% with no split or distribution on record: each wants a look. */
     jumps: number;
   } | null;
+}
+
+/**
+ * The sector sets (strategy plan of 2026-12-08, stage 2): the measures of the companies the measurements of an
+ * ordinary business do not fit (banks so far). The figures come from the company's own XBRL facts (SEC companyfacts,
+ * rule s1: worker/lib/sector-facts.ts); the lines are formed on the page (src/desk/sector-sets.ts).
+ */
+export const DESK_SECTOR_SETS = ["bank"] as const;
+export type DeskSectorSetKey = (typeof DESK_SECTOR_SETS)[number];
+
+export interface DeskSectorPeriod {
+  /** First and last day of the period, YYYY-MM-DD. */
+  start: string;
+  end: string;
+  /** True for the last four quarters, shown when a quarter is filed after the last fiscal year. */
+  trailing: boolean;
+  /** The day the period was first reported: the earliest filing of its net income. */
+  filed: string;
+}
+
+export interface DeskSectorCompany {
+  cik: number;
+  ticker: string;
+  set: DeskSectorSetKey;
+  /** Fiscal years, oldest first, then the last four quarters when they end after the last fiscal year. */
+  periods: DeskSectorPeriod[];
+  /** A concept's figure in each period, from the period's first report: a flow over the period, a balance at its end; null where no element of the concept's chain gives it there. */
+  figures: Record<string, Array<number | null>>;
+  /** A balance's average over each period: the mean of the balance sheets the company filed from the period's start to its end. */
+  averages: Record<string, Array<number | null>>;
+  /**
+   * Concepts with two figures in a period (the period's index): the first report gives the line under two elements
+   * that stand apart, so neither is read.
+   */
+  apart: Record<string, number[]>;
+  /** The us-gaap elements each concept was read from. */
+  tags: Record<string, string[]>;
+}
+
+export interface DeskSectorSets {
+  schemaVersion: typeof DESK_COMPANY_SCHEMA_VERSION;
+  rule: string;
+  builtAt: string;
+  source: string;
+  companies: DeskSectorCompany[];
+  /** Companies of a set's industries that could not be read, each with the reason. */
+  unread: Array<{ cik: number; ticker: string; set: DeskSectorSetKey; why: string }>;
+}
+
+/** One company's figures with the rule and the build they come from (desk.companySectorSet). */
+export interface DeskCompanySectorSet {
+  rule: string;
+  builtAt: string;
+  source: string;
+  company: DeskSectorCompany;
 }

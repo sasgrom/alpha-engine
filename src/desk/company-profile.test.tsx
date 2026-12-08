@@ -40,8 +40,8 @@ describe("the words of a company's red flags and quality profile", () => {
     expect(raisedCount(APPLE, DESK_PROFILE_FLAGS)).toEqual({ raised: 0, read: 5 });
     expect(raisedCount(BANK, DESK_PROFILE_FLAGS)).toEqual({ raised: 1, read: 2 });
     expect(raisedCount(MICROSOFT, DESK_PROFILE_FLAGS)).toEqual({ raised: 0, read: 3 });
-    expect(flagMissingText(BANK, "mscore")).toBe("not read for banks, insurers and real estate trusts");
-    expect(flagMissingText(BANK, "assetGrowth")).toBe("not read for banks, insurers and real estate trusts");
+    expect(flagMissingText(BANK, "mscore")).toBe("not read for companies of the Financials and Real Estate sectors");
+    expect(flagMissingText(BANK, "assetGrowth")).toBe("not read for companies of the Financials and Real Estate sectors");
     // the score needs all eight indices: the one the filed lines do not give is named
     expect(flagMissingText(MICROSOFT, "mscore")).toBe("no score: the filed lines do not give depreciation rate");
     expect(flagMissingText(MICROSOFT, "vol")).toBe("under 200 sessions of prices");

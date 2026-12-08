@@ -21,7 +21,7 @@ describe("the business economics of a bank", () => {
     const card = () => [...desk!.host.querySelectorAll("section.desk-card")].find((node) => node.querySelector("h2")?.textContent === "Business economics")!;
     await waitUntil(() => !!card());
     expect(card().querySelector("[data-econ-unread]")!.textContent).toBe(
-      "Not formed for banks, insurers and real estate trusts: the sources of these measurements set financial companies aside, because debt is their raw material and not their financing.",
+      "Not formed for banks, insurers, brokers, lenders, investment firms and real estate trusts: the sources of these measurements set financial companies aside, because debt is their raw material and not their financing.",
     );
     expect(card().querySelector("table")).toBeNull();
     // nor is the price read against statements the measurements leave out: that card is absent

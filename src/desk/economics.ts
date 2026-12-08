@@ -38,13 +38,47 @@
  *     capital: "no borrowings" and "borrowings under a line the standard does not read" cannot be told apart from the
  *     tags. One case is told apart: a balance sheet the standard read line by line that prints no borrowings line, in
  *     a filing whose notes report none (the statements' `noBorrowings`). No debt is counted there, and the card says so.
- * Banks, insurers and real estate trusts are left out, as in the sources (Damodaran and Nissim-Penman both set
- * financial firms aside).
+ * Financial companies are left out, as in the sources (Damodaran and Nissim-Penman both set financial firms aside);
+ * `isFinancialCompany` says who counts as one.
  */
 import type { DeskCompanyStatements, DeskStatementName } from "@contracts/desk-company";
 import { fmtCompact, fmtNum } from "./format";
 
-export const ECONOMICS_FINANCIAL_SECTORS = new Set(["Financials", "Real Estate"]);
+/**
+ * Industries of the Financials and Real Estate sectors that sell a service for a fee and borrow only to finance
+ * themselves (GICS sub-industry names, as the desk snapshot carries them): payment networks and processors,
+ * exchanges with data and rating firms, insurance brokers, real estate services.
+ */
+const FEE_INDUSTRIES = new Set(["Transaction & Payment Processing Services", "Financial Exchanges & Data", "Insurance Brokers", "Real Estate Services"]);
+
+/**
+ * Who these measurements leave out as a financial company. Damodaran ("Valuing Financial Service Firms", 2009, p. 2)
+ * names four kinds "from the perspective of how they make their money": banks (the interest spread), insurance
+ * companies (premiums and the income of their investments), investment banks and investment firms; for them debt
+ * is "more akin to raw material than to a source of capital" (p. 5). Real estate trusts are left out with them.
+ *
+ * Our reading, said on the card: the paper names no payment network, exchange, data or rating firm, insurance
+ * broker or real estate services firm, and such a company sells a service and borrows to finance itself, so it is
+ * read (35 companies on 2026-12-08, Visa, Mastercard, S&P Global and CBRE among them). His own industry tables
+ * (January 2026) print no return on capital for the group that holds the payment networks and the exchanges, and
+ * do print one for insurance, where the brokers sit, and for real estate services. A company of the two sectors
+ * whose industry is another, or not known, stays out.
+ */
+export function isFinancialCompany(sector: string | null, industry: string | null | undefined): boolean {
+  return (sector === "Financials" || sector === "Real Estate") && !(industry && FEE_INDUSTRIES.has(industry));
+}
+
+/** A company of the Financials or Real Estate sector that is read all the same: the card says by whose reading. */
+export function isFeeBusiness(sector: string | null, industry: string | null | undefined): boolean {
+  return (sector === "Financials" || sector === "Real Estate") && !isFinancialCompany(sector, industry);
+}
+
+export const ECONOMICS_FINANCIAL_NOTE =
+  "Not formed for banks, insurers, brokers, lenders, investment firms and real estate trusts: the sources of these measurements set financial companies aside, because debt is their raw material and not their financing.";
+
+/** The card's sentence under the figures of a company the two sectors hold but the measurements fit. */
+export const economicsFeeNote = (sector: string) =>
+  `Our reading: the company sits in the ${sector} sector but sells a service and borrows to finance itself, so it is read. Damodaran names banks, insurance companies, investment banks and investment firms as the financial firms these measurements do not fit; his own industry tables print no return on capital for the group that holds the payment networks and the exchanges. What the company owes clients for funds it holds is not counted as debt.`;
 
 export type EconomicsUnit = "pct" | "times" | "days" | "usd";
 

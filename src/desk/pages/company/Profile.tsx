@@ -118,7 +118,7 @@ function QualityProfile({ profile }: { profile: DeskCompanyProfile }) {
       <Card className="desk-span-6 desk-profile" title="Quality profile" subtitle="Five published readings of the business, each ranked inside its sector">
         <p className="desk-quality-caveat" data-profile-unscored>
           {row.financial
-            ? "Not formed for banks, insurers and real estate trusts: the studies these readings come from leave financial companies out."
+            ? "Not formed for companies of the Financials and Real Estate sectors: the studies these readings come from leave financial companies out."
             : row.qualityMissing.length
               ? `No score: ${row.qualityMissing.map((part) => inSentence(QUALITY_LABEL[part])).join(" and ")} cannot be read from the filed lines or the prices.`
               : "No score: the sector has fewer than five companies with all five readings."}
