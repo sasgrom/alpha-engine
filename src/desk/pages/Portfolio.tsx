@@ -9,9 +9,12 @@
  * macro reactions) by src/desk/portfolio.ts. Descriptions of a list at the latest closes: no figure is a forecast or
  * advice. The rules card is src/desk/portfolio-rules.ts: the published evidence beside our own tests.
  *
+ * The Risk card reads how the list at today's weights moved over three years (src/desk/list-risk.ts) from the file of
+ * past daily returns (desk.listReturns, set-up lr2), unpacked and summed in this browser: no list is sent anywhere.
+ *
  * Address: `list` (watch, typed, all, sp500, r1000, ref-<screen>), `weights` (capped, size, equal, typed), `index`.
  */
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { Link, useSearchParams } from "react-router";
 import { DESK_MACRO_CHANNELS, DESK_REFERENCE_SCREENS, type DeskAnalysisRow, type DeskMacroReactionRow, type DeskMacroReactions, type DeskReferenceScreenKey } from "@contracts/desk-company";
 import type { DeskCompany, DeskIndexFilter } from "@contracts/desk-snapshot";
@@ -23,13 +26,15 @@ import { allCompanies, deskCompanies, INDEX_COMPANIES, INDEX_FILTERS, nextReport
 import { DevNotes } from "../DevNotes";
 import { fmtCap, fmtDate, fmtNum, fmtPct, tone } from "../format";
 import { IndexFilter } from "../IndexFilter";
+import { listRisk, riskCarriers, type ListRisk, type Risk } from "../list-risk";
 import { MACRO_REACTION_LABEL, moveOf, scaledReaction } from "../macro-reaction";
 import {
-  PORTFOLIO_CAP, activeShare, concentration, flaggedWeight, flagsHeld, macroStress, ofTheWhole, parseHoldings, sectorSplit, weigh, weightedMean,
+  NO_SECTOR, PORTFOLIO_CAP, activeShare, concentration, flaggedWeight, flagsHeld, macroStress, ofTheWhole, parseHoldings, sectorSplit, weigh, weightedMean,
   type Portfolio as Weighed, type PortfolioWeighting,
 } from "../portfolio";
 import { PORTFOLIO_RULES, PORTFOLIO_RULES_ABOUT } from "../portfolio-rules";
 import { REFERENCE_SCREENS } from "../reference-screens";
+import { unpackListReturns } from "../../../worker/lib/list-returns";
 import "./Portfolio.css";
 
 const TYPED_KEY = "alpha-desk-portfolio";
@@ -61,6 +66,7 @@ const points = (value: number | null) => (value === null ? "—" : `${fmtPct(val
 /** The tone of a difference as it is written: one that rounds to 0.0 points is neither up nor down. */
 const pointsTone = (value: number | null) => tone(value === null ? null : Math.round(value * 1000) / 1000);
 const none = <span className="desk-muted">—</span>;
+const weights = (portfolio: Weighed) => portfolio.lines.map((line) => ({ cik: line.company.cik, weight: line.weight }));
 
 function readTyped(): string {
   try {
@@ -76,6 +82,7 @@ export default function PortfolioPage() {
   const watch = useWatchlist();
   const analysis = trpc.desk.analysis.useQuery(undefined, { staleTime: 30 * 60_000, refetchOnWindowFocus: false });
   const macro = trpc.desk.macroReactions.useQuery(undefined, { staleTime: 30 * 60_000, refetchOnWindowFocus: false });
+  const pastReturns = trpc.desk.listReturns.useQuery(undefined, { staleTime: 6 * 60 * 60_000, refetchOnWindowFocus: false });
   const [params, setParams] = useSearchParams();
   const [index, setIndex] = useIndexFilter();
   const [typed, setTyped] = useState(readTyped);
@@ -122,6 +129,13 @@ export default function PortfolioPage() {
   const amounts = useMemo(() => new Map(parsed.held.flatMap((row) => (row.amount === null ? [] : [[row.company.cik, row.amount] as [number, number]]))), [parsed]);
   const portfolio = useMemo(() => weigh(companies, weighting, amounts), [companies, weighting, amounts]);
   const against = useMemo(() => weigh(deskCompanies(data, index), "capped"), [data, index]);
+  const returns = useMemo(() => (pastReturns.data ? unpackListReturns(pastReturns.data) : null), [pastReturns.data]);
+  const risk = useMemo(() => (returns ? listRisk(weights(portfolio), weights(against), returns) : null), [returns, portfolio, against]);
+  /** Why there is no risk reading; null while the returns are on their way. */
+  const riskWhy = pastReturns.isLoading ? null
+    : pastReturns.error ? `The daily returns could not be loaded: ${pastReturns.error.message}`
+    : !returns ? "The file of daily returns is not built yet."
+    : "No reading: fewer than 250 sessions on which at least half of the list, and of the comparison list, had a price.";
 
   if (snapshot.isLoading || watch.isLoading) return <Shimmer height={420} />;
   if (snapshot.error) return <Notice title="The market snapshot could not be loaded">{snapshot.error.message}</Notice>;
@@ -184,7 +198,7 @@ export default function PortfolioPage() {
             : "The snapshot holds no company of this list."}
         </Notice>
       ) : (
-        <Reading portfolio={portfolio} against={against} againstLabel={againstLabel} againstText={againstText} listName={listName} weighting={weighting} rows={rows} reactions={reactions} macro={macro.data ?? null} analysisRead={analysis.data ? `${analysis.data.provisional ? "as read on" : "as read at the close of"} ${fmtDate(analysis.data.session, "medium")}` : null} showAll={showAll} onShowAll={() => setShowAll(true)} priced={`${data.live ? "at the live prices of" : "at the close of"} ${fmtDate(data.session, "medium")}`} />
+        <Reading portfolio={portfolio} against={against} againstLabel={againstLabel} againstText={againstText} listName={listName} weighting={weighting} rows={rows} reactions={reactions} macro={macro.data ?? null} risk={risk} riskWhy={riskWhy} analysisRead={analysis.data ? `${analysis.data.provisional ? "as read on" : "as read at the close of"} ${fmtDate(analysis.data.session, "medium")}` : null} showAll={showAll} onShowAll={() => setShowAll(true)} priced={`${data.live ? "at the live prices of" : "at the close of"} ${fmtDate(data.session, "medium")}`} />
       )}
 
       <RulesCard />
@@ -203,6 +217,9 @@ interface ReadingProps {
   rows: Map<number, DeskAnalysisRow>;
   reactions: Map<number, DeskMacroReactionRow>;
   macro: DeskMacroReactions | null;
+  /** How the list moved over three years; null with `riskWhy` saying why, or with null while the returns load. */
+  risk: ListRisk | null;
+  riskWhy: string | null;
   /** "as read at the close of Dec 8, 2026"; null before the analysis file is loaded. */
   analysisRead: string | null;
   /** "at the close of Dec 8, 2026", or the live prices of an open session. */
@@ -211,7 +228,7 @@ interface ReadingProps {
   onShowAll: () => void;
 }
 
-function Reading({ portfolio, against, againstLabel, againstText, listName, weighting, rows, reactions, macro, analysisRead, priced, showAll, onShowAll }: ReadingProps) {
+function Reading({ portfolio, against, againstLabel, againstText, listName, weighting, rows, reactions, macro, risk, riskWhy, analysisRead, priced, showAll, onShowAll }: ReadingProps) {
   const held = concentration(portfolio);
   const sectors = sectorSplit(portfolio, against);
   const widest = Math.max(...sectors.map((row) => Math.max(row.weight, row.against)), portfolio.cash, 0.0001);
@@ -229,6 +246,11 @@ function Reading({ portfolio, against, againstLabel, againstText, listName, weig
   const mine = new Set(portfolio.lines.map((line) => line.company.cik));
   const missing = against.lines.filter((line) => !mine.has(line.company.cik)).slice(0, 5);
   const lines = showAll ? portfolio.lines : portfolio.lines.slice(0, SHOWN);
+  const sectorRisk = new Map<string, number>();
+  if (risk) for (const line of portfolio.lines) {
+    const carried = risk.shares.get(line.company.cik);
+    if (carried !== undefined) sectorRisk.set(line.company.sector ?? NO_SECTOR, (sectorRisk.get(line.company.sector ?? NO_SECTOR) ?? 0) + carried);
+  }
 
   return (
     <>
@@ -249,47 +271,53 @@ function Reading({ portfolio, against, againstLabel, againstText, listName, weig
       </div>
 
       <div className="desk-grid">
-        <Card title="Sectors" subtitle={`The list beside ${againstText}.`} className="desk-span-6 desk-portfolio-sectors" flush>
-          <div className="desk-table-wrap">
-            <table className="desk-table" data-sectors>
-              <thead>
-                <tr>
-                  <th>Sector</th>
-                  <th aria-hidden="true" />
-                  <th className="num">This list</th>
-                  <th className="num">{againstLabel}</th>
-                  <th className="num">Difference</th>
-                </tr>
-              </thead>
-              <tbody>
-                {sectors.map((row) => (
-                  <tr key={row.sector}>
-                    <td>{row.sector}</td>
-                    <td className="desk-portfolio-bars" aria-hidden="true">
-                      <span style={{ width: `${(row.weight / widest) * 100}%` }} />
-                      <span style={{ width: `${(row.against / widest) * 100}%` }} />
-                    </td>
-                    <td className="num">{share(row.weight)}</td>
-                    <td className="num desk-ink-2">{share(row.against)}</td>
-                    <td className={`num desk-${pointsTone(row.weight - row.against)}`}>{points(row.weight - row.against)}</td>
+        <div className="desk-span-6 desk-portfolio-stack">
+          <Card title="Sectors" subtitle={`The list beside ${againstText}.`} flush>
+            <div className="desk-table-wrap">
+              <table className="desk-table" data-sectors>
+                <thead>
+                  <tr>
+                    <th>Sector</th>
+                    <th aria-hidden="true" />
+                    <th className="num">This list</th>
+                    <th className="num">{againstLabel}</th>
+                    <th className="num">Difference</th>
+                    <th className="num" title={RISK_SHARE_ABOUT}>Risk share</th>
                   </tr>
-                ))}
-                {(portfolio.cash > 0 || against.cash > 0) && (
-                  <tr data-cash>
-                    <td>Cash</td>
-                    <td className="desk-portfolio-bars" aria-hidden="true">
-                      <span style={{ width: `${(portfolio.cash / widest) * 100}%` }} />
-                      <span style={{ width: `${(against.cash / widest) * 100}%` }} />
-                    </td>
-                    <td className="num">{share(portfolio.cash)}</td>
-                    <td className="num desk-ink-2">{share(against.cash)}</td>
-                    <td className={`num desk-${pointsTone(portfolio.cash - against.cash)}`}>{points(portfolio.cash - against.cash)}</td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
-        </Card>
+                </thead>
+                <tbody>
+                  {sectors.map((row) => (
+                    <tr key={row.sector}>
+                      <td>{row.sector}</td>
+                      <td className="desk-portfolio-bars" aria-hidden="true">
+                        <span style={{ width: `${(row.weight / widest) * 100}%` }} />
+                        <span style={{ width: `${(row.against / widest) * 100}%` }} />
+                      </td>
+                      <td className="num">{share(row.weight)}</td>
+                      <td className="num desk-ink-2">{share(row.against)}</td>
+                      <td className={`num desk-${pointsTone(row.weight - row.against)}`}>{points(row.weight - row.against)}</td>
+                      <td className="num desk-ink-2">{sectorRisk.has(row.sector) ? share(sectorRisk.get(row.sector)) : "—"}</td>
+                    </tr>
+                  ))}
+                  {(portfolio.cash > 0 || against.cash > 0) && (
+                    <tr data-cash>
+                      <td>Cash</td>
+                      <td className="desk-portfolio-bars" aria-hidden="true">
+                        <span style={{ width: `${(portfolio.cash / widest) * 100}%` }} />
+                        <span style={{ width: `${(against.cash / widest) * 100}%` }} />
+                      </td>
+                      <td className="num">{share(portfolio.cash)}</td>
+                      <td className="num desk-ink-2">{share(against.cash)}</td>
+                      <td className={`num desk-${pointsTone(portfolio.cash - against.cash)}`}>{points(portfolio.cash - against.cash)}</td>
+                      <td className="num desk-muted">—</td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </Card>
+          <RiskCard risk={risk} why={riskWhy} againstLabel={againstLabel} portfolio={portfolio} />
+        </div>
 
         <div className="desk-span-6 desk-portfolio-stack">
           <Card
@@ -389,6 +417,7 @@ function Reading({ portfolio, against, againstLabel, againstText, listName, weig
                   <th className="num">Weight</th>
                   <th className="num">{againstLabel}</th>
                   <th className="num" title="The weight here less the comparison list's, in points of the whole">Active</th>
+                  <th className="num" title={RISK_SHARE_ABOUT}>Risk share</th>
                   <th className="num">Market value</th>
                   <th className="num" title="The quality score: the mean of five ranks among the companies of the sector, 100 best">Quality</th>
                   <th className="num" title="Warning signs raised, of those read">Red flags</th>
@@ -414,6 +443,7 @@ function Reading({ portfolio, against, againstLabel, againstText, listName, weig
                       <td className="num"><b>{share(line.weight, 2)}</b></td>
                       <td className="num desk-ink-2">{their > 0 ? share(their, 2) : "—"}</td>
                       <td className={`num desk-${tone(line.weight - their)}`}>{fmtPct(line.weight - their, 2).replace("%", "")}</td>
+                      <td className="num desk-ink-2">{risk?.shares.has(company.cik) ? share(risk.shares.get(company.cik), 2) : none}</td>
                       <td className="num">{fmtCap(company.marketCap)}</td>
                       <td className="num">{row?.quality ? <span title={`${ordinal(row.quality.place)} of ${row.quality.of} in the sector`}>{rankText(row.quality.score)}</span> : none}</td>
                       <td className="num">
@@ -448,6 +478,86 @@ function Reading({ portfolio, against, againstLabel, againstText, listName, weig
         </Card>
       </div>
     </>
+  );
+}
+
+const RISK_SHARE_ABOUT = "The share of the list's variance over the three years that the holding carried: its weighted daily return times the list's deviation from its mean, summed over the sessions. The shares of all holdings add to 100%.";
+
+function RiskCard({ risk, why, againstLabel, portfolio }: { risk: ListRisk | null; why: string | null; againstLabel: string; portfolio: Weighed }) {
+  if (!risk) {
+    return (
+      <Card title="Risk over three years" subtitle={why ?? "Reading the daily returns."}>
+        {why === null ? <Shimmer height={160} /> : null}
+      </Card>
+    );
+  }
+  const columns: Risk[] = [risk.list, risk.comparison, risk.market];
+  const when = (text: string) => <span className="desk-portfolio-when">{text}</span>;
+  const row = (key: string, label: ReactNode, cell: (figures: Risk) => ReactNode) => (
+    <tr key={key} data-risk-row={key}>
+      <td>{label}</td>
+      {columns.map((figures, at) => <td key={at} className={`num ${at === 0 ? "" : "desk-ink-2"}`}>{cell(figures)}</td>)}
+    </tr>
+  );
+  const apart = (key: string, label: ReactNode, figures: Array<number | null>) => (
+    <tr key={key} data-risk-row={key}>
+      <td>{label}</td>
+      {figures.map((value, at) => <td key={at} className={`num ${at === 0 ? "" : "desk-ink-2"}`}>{value === null ? <span className="desk-muted">—</span> : at === 0 ? <b>{share(value)}</b> : share(value)}</td>)}
+    </tr>
+  );
+  const byCik = new Map(portfolio.lines.map((line) => [line.company.cik, line]));
+  const carriers = riskCarriers(risk.shares);
+  const unread = risk.unread.flatMap((cik) => byCik.get(cik)?.company.ticker ?? []);
+  return (
+    <Card
+      title="Risk over three years"
+      subtitle={`How the list moved at today's weights, held every day, over the ${fmtNum(risk.sessions, 0)} sessions from ${fmtDate(risk.from, "medium")} to ${fmtDate(risk.to, "medium")}. A description of the past, not a forecast; the list's own return is not shown, because today's weights favour the companies that have risen.`}
+      flush
+    >
+      <div className="desk-table-wrap">
+        <table className="desk-table" data-risk>
+          <thead>
+            <tr>
+              <th>Measure</th>
+              <th className="num">This list</th>
+              <th className="num">{againstLabel}</th>
+              <th className="num">SPY</th>
+            </tr>
+          </thead>
+          <tbody>
+            {row("volatility", <span title="The standard deviation of the daily return, times the square root of 252">Volatility a year</span>, (figures) => (figures === risk.list ? <b>{share(figures.volatility)}</b> : share(figures.volatility)))}
+            {apart("apart-market", <span title="The standard deviation of the daily difference from SPY's return, a year: the tracking error. SPY held each day's own index weights and this list holds today's weights throughout, so even the S&P 500 list stands apart from SPY.">Apart from SPY a year</span>, [risk.apart.market, risk.apart.comparisonMarket, null])}
+            {apart("apart-comparison", <span title="The standard deviation of the daily difference from the comparison list's return, a year: the tracking error">Apart from {againstLabel === "All companies" ? "all companies" : `the ${againstLabel}`} a year</span>, [risk.apart.comparison, null, null])}
+            {row("worst-day", "Worst day", (figures) => <>{fmtPct(figures.worstDay.value, 1)}{when(fmtDate(figures.worstDay.date, "medium"))}</>)}
+            {row("worst-month", <span title="The worst 21 sessions in a row, compounded">Worst 21 sessions</span>, (figures) => <>{fmtPct(figures.worstMonth.value, 1)}{when(`to ${fmtDate(figures.worstMonth.to, "medium")}`)}</>)}
+            {row("fall", "Largest fall from a high", (figures) => <>{fmtPct(figures.fall.value, 1)}{when(figures.fall.value === 0 ? "no fall" : `${figures.fall.high ? fmtDate(figures.fall.high, figures.fall.high.slice(0, 4) === figures.fall.low.slice(0, 4) ? "short" : "medium") : "the start"} to ${fmtDate(figures.fall.low, "medium")}`)}</>)}
+          </tbody>
+        </table>
+      </div>
+      <div className="desk-portfolio-foot">
+        {carriers.order.length > 0 && (
+          <span data-risk-carriers>
+            {carriers.half !== null && `Half of the list's moves were carried by ${fmtNum(carriers.half, 0)} of its ${fmtNum(risk.shares.size, 0)} holdings. `}
+            Largest shares:{" "}
+            {carriers.order.slice(0, HOLDERS).map((item, at) => {
+              const line = byCik.get(item.cik)!;
+              return <span key={item.cik}>{at > 0 && ", "}<CompanyLink company={line.company} className="desk-link">{line.company.ticker}</CompanyLink> {share(item.share)} <span className="desk-muted">(weight {share(line.weight)})</span></span>;
+            })}.
+          </span>
+        )}
+        {(risk.priced.list < 0.9995 || unread.length > 0) && (
+          <span className="desk-muted" data-risk-read>
+            On average {share(risk.priced.list)} of the list's weight had a return: a holding counts on the sessions it was priced, and on the others the rest of the list stands in.
+            {unread.length > 0 && ` No return on record: ${unread.slice(0, 12).join(", ")}${unread.length > 12 ? ` and ${fmtNum(unread.length - 12, 0)} more` : ""}.`}
+          </span>
+        )}
+        {risk.sessions < risk.window && (
+          <span className="desk-muted" data-risk-sessions>
+            Read over {fmtNum(risk.sessions, 0)} of the window's {fmtNum(risk.window, 0)} sessions: on the others less than half of the list, or of the comparison list, had a price.
+          </span>
+        )}
+      </div>
+    </Card>
   );
 }
 

@@ -1381,3 +1381,32 @@ export interface DeskCompanySectorSet {
   source: string;
   company: DeskSectorCompany;
 }
+
+/**
+ * Daily total returns of every priced company over three years, for the Portfolio page's risk reading
+ * (worker/.runs/desk-company/list-returns.json, made from the lab's set-up lr2,
+ * src/research/portfolio/list_returns.py). Past returns as the panel holds them: nothing filled in or estimated.
+ */
+export interface DeskListReturns {
+  schemaVersion: typeof DESK_COMPANY_SCHEMA_VERSION;
+  builtAt: string;
+  /** When the lab wrote the returns, its set-up and the folder of its file. */
+  measuredAt: string;
+  setup: string;
+  source: string;
+  window: { from: string; to: string; sessions: number };
+  /** One unit of a stored figure; a figure x is a day's return of exp(x * unit) - 1. */
+  unit: number;
+  /** The window's sessions, oldest first. */
+  sessions: string[];
+  /** SPY's figure on each session. */
+  spy: number[];
+  /** The companies, in the order of their rows in `packed`. */
+  ciks: number[];
+  /**
+   * base64 of little-endian 16-bit integers: one row of `sessions.length` figures per company; -32768 marks a
+   * session without a return (not yet listed, or not priced that day). Every company has a return in the last 21
+   * sessions.
+   */
+  packed: string;
+}

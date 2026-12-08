@@ -23,7 +23,7 @@
  */
 import { z } from "zod";
 import { readDeskOptionChain } from "../services/desk-option-chain";
-import type { DeskAnalysis, DeskCompanyActions, DeskCompanyEarningsHistory, DeskCompanyEarningsMoves, DeskCompanyFilings, DeskCompanyGuidance, DeskCompanyHolders, DeskCompanyInsiders, DeskCompanyProfiles, DeskCompanyStatements, DeskEarningsMovesMarket, DeskEarningsSeasons, DeskInsiderMarket, DeskMacroReactions, DeskOptionHistory, DeskOptionMarket, DeskSectorSets } from "@contracts/desk-company";
+import type { DeskAnalysis, DeskCompanyActions, DeskCompanyEarningsHistory, DeskCompanyEarningsMoves, DeskCompanyFilings, DeskCompanyGuidance, DeskCompanyHolders, DeskCompanyInsiders, DeskCompanyProfiles, DeskCompanyStatements, DeskEarningsMovesMarket, DeskEarningsSeasons, DeskInsiderMarket, DeskListReturns, DeskMacroReactions, DeskOptionHistory, DeskOptionMarket, DeskSectorSets } from "@contracts/desk-company";
 import type { EngineFlowCompany, EngineFlowIndex } from "@contracts/engine-flow";
 import type { FlowActivistsFile, FlowInsidersFile, FlowPoliticiansFile, FlowTradingCompany, FlowTradingFile, FundAccumulationFile, FundFlowsCompany, FundFlowsFund, FundFlowsOverview } from "@contracts/fund-flows";
 import { operationsHealth } from "../../worker/lib/operations-health";
@@ -135,6 +135,8 @@ export const deskRouter = createRouter({
   companySectorSet: authedQuery.input(entity).query(({ input }) => companySectorSet(readDeskCompanyFile<DeskSectorSets>("sector-sets.json"), input.cik)),
   /** Every company we hold read by the company page's cards at one close, with the reference screens and their records (scripts/build-desk-analysis.mts). */
   analysis: authedQuery.query(() => readDeskCompanyFile<DeskAnalysis>("analysis.json")),
+  /** Daily total returns of every priced company over three years, packed (scripts/build-list-returns.mts): the Portfolio page reads a list's risk from them in the browser. */
+  listReturns: authedQuery.query(() => readDeskCompanyFile<DeskListReturns>("list-returns.json")),
   // the news: headlines, outlets and the companies tied to them for every signed-in user; the local model's readings
   // (event, direction, novelty, the one-line fact) are our own research product, for the owner and NDA reviewers only
   news: authedQuery

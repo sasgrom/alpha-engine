@@ -7,11 +7,12 @@ import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { TRPCProvider } from "@/providers/trpc";
-import type { DeskAnalysis, DeskMacroReactions } from "@contracts/desk-company";
+import type { DeskAnalysis, DeskListReturns, DeskMacroReactions } from "@contracts/desk-company";
 import type { DeskCompany, DeskSnapshot } from "@contracts/desk-snapshot";
 import type { DeskIntradayMarket, DeskIntradayResponse, DeskIntradaySeries } from "@contracts/intraday";
 import { SECTOR_NAME_BY_FUND } from "@contracts/intraday";
 import { companyProfile, profileFileTests } from "../../worker/lib/company-profile";
+import { packListReturns } from "../../worker/lib/list-returns";
 import { companyMacroReaction } from "../../worker/lib/macro-reactions";
 import { COMPANY_PROFILES } from "./company-profile-fixture";
 import DeskApp from "./DeskApp";
@@ -438,6 +439,26 @@ const COMPANY_EARNINGS_HISTORY = {
   ],
 };
 /**
+ * desk.listReturns: 260 sessions of made-up daily figures (0.0001 of a log return each). Apple, Microsoft and Nvidia
+ * have every session, Lamar is listed on the 41st and First Horizon is not in the file.
+ */
+export const LIST_RETURNS: DeskListReturns = (() => {
+  const sessions = Array.from({ length: 260 }, (_, index) => new Date(Date.UTC(2025, 11, 1 + index)).toISOString().slice(0, 10));
+  const wave = (index: number, own: number, size: number) => Math.round(size * Math.sin((index + 1) * own) + 60 * Math.sin(index * 0.31));
+  const rows: Array<[number, Array<number | null>]> = [
+    [320193, sessions.map((_, at) => wave(at, 0.7, 90))],
+    [789019, sessions.map((_, at) => wave(at, 1.3, 80))],
+    [1045810, sessions.map((_, at) => wave(at, 2.1, 240))],
+    [1090425, sessions.map((_, at) => (at < 40 ? null : wave(at, 2.9, 110)))],
+  ];
+  return {
+    schemaVersion: 2, builtAt: "2026-12-08T21:00:00.000Z", measuredAt: "2026-12-08T21:05:51Z", setup: "lr2", source: "D:/research/alpha-engine/engine/list-returns/20261208T210551Z",
+    window: { from: sessions[0]!, to: sessions.at(-1)!, sessions: sessions.length }, unit: 0.0001, sessions,
+    spy: sessions.map((_, at) => Math.round(70 * Math.sin(at * 0.31))),
+    ciks: rows.map(([cik]) => cik), packed: packListReturns(rows.map(([, row]) => row), sessions.length),
+  };
+})();
+/**
  * desk.macroReactions: the three S&P 500 companies, the two Russell ones (DESK_DATA.russellFollowed) and one company no
  * list names. Slopes are per percentage point of yield or spread and per log change of oil or the dollar.
  */
@@ -699,6 +720,7 @@ function answer(procedure: string, role: string, input?: unknown): unknown {
       : owner ? COMPANY_EARNINGS_HISTORY : { ...COMPANY_EARNINGS_HISTORY, summary: { ...COMPANY_EARNINGS_HISTORY.summary, consensus: null }, reactions: COMPANY_EARNINGS_HISTORY.reactions.map((reaction) => ({ ...reaction, consensus: null })) };
     case "desk.earningsSeasons": return DESK_DATA.empty ? null : EARNINGS_SEASONS;
     case "desk.macroReactions": return DESK_DATA.empty ? null : MACRO_REACTIONS;
+    case "desk.listReturns": return DESK_DATA.empty ? null : LIST_RETURNS;
     case "desk.companyMacroReaction": return DESK_DATA.empty || DESK_DATA.noStatements ? null : companyMacroReaction(MACRO_REACTIONS, (input as { cik?: number })?.cik ?? 0);
     case "desk.companyProfile": return DESK_DATA.empty || DESK_DATA.noStatements ? null : companyProfile(COMPANY_PROFILES, (input as { cik?: number })?.cik ?? 0);
     case "desk.profileTests": return DESK_DATA.empty || DESK_DATA.noStatements ? null : profileFileTests(COMPANY_PROFILES);

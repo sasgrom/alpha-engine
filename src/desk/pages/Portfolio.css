@@ -62,12 +62,7 @@
   white-space: nowrap;
 }
 
-/* the sectors card keeps its own height beside the taller right column */
-.desk-portfolio-sectors {
-  align-self: start;
-}
-
-/* the right column beside the sectors: the moves with the four series, the red flags under them */
+/* two columns of cards: the sectors and the risk on the left, the moves with the four series and the red flags on the right */
 .desk-portfolio-stack {
   display: grid;
   gap: 16px;
@@ -100,8 +95,17 @@
   cursor: pointer;
 }
 
+/* the day or the span of a risk figure, under the figure */
+.desk-portfolio-when {
+  display: block;
+  color: var(--d-muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+
 .desk-table[data-holdings] tbody tr,
 .desk-table[data-sectors] tbody tr,
+.desk-table[data-risk] tbody tr,
 .desk-table[data-stress] tbody tr,
 .desk-table[data-flags] tbody tr {
   cursor: default;

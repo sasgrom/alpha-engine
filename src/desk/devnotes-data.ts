@@ -329,7 +329,8 @@ export const DEV_NOTES = {
   portfolio: {
     missing: [
       "Holdings are not stored: a typed list stays in this browser, with amounts and no shares, cost or purchase days. A table for them is a schema change, which waits for the owner's word.",
-      "No history of the list: its volatility, tracking error and worst fall over three years need a file of daily returns for every company we hold (the next step of the plan).",
+      "The risk reads the list at today's weights held every day, not an account that traded: no return of the list is stated, and a holding's share of the moves is its share of the variance, not of a fall.",
+      "The daily returns end on the weekly panel's last session, so the risk can be a week behind the prices; a company the panel and the standard prices do not hold has no return (named under the card).",
       "The comparison list is always at size weights with the 10% cap; a list at equal weight or a fund cannot be chosen.",
       "A followed company without a desk row, and a typed ticker outside the companies we hold, are left out of the list.",
     ],
@@ -337,6 +338,7 @@ export const DEV_NOTES = {
       ["Gains, losses and the lots a tax-loss sale could use", "stored holdings with shares, cost and purchase days: the holdings table above"],
       ["The stress read from each company's own filings beside the measured reactions", "the scenario report's figures for every company we hold: it covers the research companies only"],
       ["A market slope tested against the plain one-year beta and a longer window", "the analytics review of the plan's last stage: the desk's one-year betas are negative for 162 companies, so the slope here comes from the three-year macro regression"],
+      ["The risk of the list as it stood on each past day, with the return it made", "stored holdings with their purchase days, or index lists with their members and weights of each date"],
     ],
   },
   operations: {
