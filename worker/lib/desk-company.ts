@@ -335,6 +335,21 @@ function perShareRatio(income: DeskStatementSum | null | undefined, shares: Desk
   return out;
 }
 
+/**
+ * The standard adds total debt from its two parts and counts a missing part as nothing. A quarter whose total it
+ * derived with no debt due after a year read is the debt due within a year alone: right for a company with no
+ * long-term debt, far off for one that files it under a tag the standard does not read (Air Products: $1.0B against
+ * the $17.8B it filed). The two cannot be told apart here, so such a total is marked partial.
+ */
+export function markPartialDebt(balance: DeskStatementRow[]): void {
+  const total = balance.find((row) => row.code === "debt");
+  if (!total) return;
+  const longTerm = balance.find((row) => row.code === "debtNonCurrent");
+  total.cells.forEach((cell, column) => {
+    if (cell && cell.source === "derived" && !longTerm?.cells[column]) cell.partial = true;
+  });
+}
+
 export function buildDeskCompanyStatements(params: {
   doc: StandardCompanyDoc;
   fields: StandardField[];
@@ -538,6 +553,7 @@ export function buildDeskCompanyStatements(params: {
     row.cells = row.cells.map((sum, column) => (windows[column]?.four.some(({ index }) => isSuspect(code, index)) ? null : perShareRatio(common.cells[column], shares.cells[column]) ?? sum));
   }
   for (const statement of STATEMENTS) annual[statement] = trailing[statement].map((row) => ({ code: row.code, cells: years.map((year) => row.cells[year.quarter]) }));
+  markPartialDebt(statements.balance);
   return { schemaVersion: DESK_COMPANY_SCHEMA_VERSION, cik: doc.cik, ticker: doc.ticker, name: doc.name, standard, standardGeneratedAt, builtAt, quarters, statements, years, annual, trailing };
 }
 
@@ -1114,12 +1130,9 @@ export function buildDeskScreenCompany(params: { statements: DeskCompanyStatemen
   // the last reported quarter's balance sheet, at the standard's latest figure for it
   const held = (code: string): number | null => {
     const cell = statements.statements.balance.find((row) => row.code === code)?.cells[at];
-    return cell && !cell.suspect ? cell.restated?.value ?? cell.value : null;
+    // a total debt that is the debt due within a year alone (marked partial) gives none
+    return cell && !cell.suspect && !cell.partial ? cell.restated?.value ?? cell.value : null;
   };
-  // a total the standard adds up from the debt due within a year alone misses the long-term debt
-  // filed under a tag it does not read (Air Products, Chevron, Deere, T-Mobile on 2026-12-08): no total then
-  const debtCell = statements.statements.balance.find((row) => row.code === "debt")?.cells[at];
-  const debt = debtCell?.source === "derived" && held("debtNonCurrent") === null ? null : held("debt");
   return {
     cik: statements.cik, ticker: statements.ticker, periodEnd: statements.quarters[at].end, filed: statements.quarters[at].filed,
     revenue: revenueOf(at), revenueYearAgo: revenueOf(at - 4),
@@ -1129,7 +1142,7 @@ export function buildDeskScreenCompany(params: { statements: DeskCompanyStatemen
     dollarVolume: sessions.length >= 21 ? Math.round(sessions.reduce((sum, row) => sum + Number(row.close) * Number(row.volume), 0) / sessions.length) : null,
     dividendsLastYear: params.actions ? params.actions.dividendsLastYear : null,
     dividendsAsOf: params.actions ? params.actions.pricesAsOf : null,
-    debt, cash: held("cashAndEq"),
+    debt: held("debt"), cash: held("cashAndEq"),
     operatingIncome: latest(year("income", "opinc", at)), interestExpense: latest(year("income", "intexp", at)),
   };
 }

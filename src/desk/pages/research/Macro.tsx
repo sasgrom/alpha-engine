@@ -188,7 +188,7 @@ export default function Macro() {
             <p className="desk-muted" style={{ fontSize: 12.5, margin: "10px 0 0" }}>
               From the standard fundamentals of every company we hold: total debt and cash of the last reported quarter, operating income and interest expense of the last four quarters.
               The cost is the debt times the move; its share is that cost against operating income. A company without operating income above zero (banks and insurers have none in the standard) sorts last.
-              A company whose long-term debt the standard does not read (its total would be the debt due within a year alone) is left out.
+              A company whose total debt the standard adds from the debt due within a year alone, reading no long-term debt (the company has none, or files it under a tag the standard does not read), is left out.
             </p>
           </div>
         </Card>

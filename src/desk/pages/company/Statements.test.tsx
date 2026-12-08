@@ -37,4 +37,18 @@ describe("the statements view of repaired and named figures", () => {
     expect(common.title).toMatch(/a per-share figure filed as net income to common stockholders/);
     expect(eps.title).toMatch(/no power of ten settles it: the figures of two companies in one filing/);
   });
+
+  it("names a total debt that is the debt due within a year alone, in the quarters and the years", () => {
+    const rows = [
+      { code: "debtCurrent", label: "Debt due within a year", kind: "instant" as const, cells: [{ value: 9e8, filed: "2025-05-01", source: "LongTermDebtCurrent" }, { value: 1e9, filed: "2025-08-01", source: "LongTermDebtCurrent" }] },
+      { code: "debt", label: "Total debt", kind: "instant" as const, cells: [{ value: 9e8, filed: "2025-05-01", source: "derived", partial: true as const }, { value: 1.8e10, filed: "2025-08-01", source: "DebtLongtermAndShorttermCombinedAmount" }] },
+    ];
+    const built = { ...data([]), statements: { income: [], balance: rows, cashflow: [] } };
+    for (const period of ["quarterly", "trailing"] as const) {
+      const [first, second] = statementView(built, "balance", period).rows[1].cells;
+      expect(first!.value).toBeNull();
+      expect(first!.title).toMatch(/^The standard adds this total from the debt due within a year alone \(900\.0M\), with no debt due after a year read for the quarter: the company has none, or files it under a tag the standard does not read\. It is left out\.$/);
+      expect(second!.value).toBe(1.8e10);
+    }
+  });
 });

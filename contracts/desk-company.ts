@@ -46,6 +46,13 @@ export interface DeskStatementCell {
    * line reads on one basis; the hover gives the figure as filed.
    */
   factor?: number;
+  /**
+   * Set on a total debt the standard added up from the debt due within a year alone: the quarter has no debt due after
+   * a year in the standard, either because the company has none (Teradyne, Lululemon) or because it files it under a
+   * tag the standard does not read (Air Products, Chevron, T-Mobile). The page names it instead of showing it, and the
+   * Screener reads no debt from it. Absent in a file built before 2026-12-08.
+   */
+  partial?: true;
 }
 
 export interface DeskStatementRow {

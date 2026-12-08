@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { DeskCompanyStatements, DeskStatementCell, DeskStatementSum } from "../../contracts/desk-company";
-import { buildDeskScreenCompany, type StandardPriceRow } from "./desk-company";
+import { buildDeskScreenCompany, markPartialDebt, type StandardPriceRow } from "./desk-company";
 
 const ENDS = ["2024-12-31", "2025-03-31", "2025-06-30", "2025-09-30", "2025-12-31", "2026-03-31", "2026-06-30", "2026-09-30"];
 const cell = (value: number | null, over: Partial<DeskStatementCell> = {}): DeskStatementCell | null => (value === null ? null : { value, filed: "2026-10-30", source: "t:Tag", ...over });
@@ -68,7 +68,11 @@ describe("the Screener's fundamentals", () => {
   });
 
   it("gives no debt when the standard added it up from the debt due within a year alone", () => {
-    const debt = (balance: Record<string, Array<DeskStatementCell | null>>) => buildDeskScreenCompany({ statements: statements({ balance, years: { revenue: eight(sum(440)) } }), prices: null })!.debt;
+    const debt = (balance: Record<string, Array<DeskStatementCell | null>>) => {
+      const built = statements({ balance, years: { revenue: eight(sum(440)) } });
+      markPartialDebt(built.statements.balance);
+      return buildDeskScreenCompany({ statements: built, prices: null })!.debt;
+    };
     // the long-term debt sits under a tag the standard does not read: the total is only the short part
     expect(debt({ debtCurrent: eight(cell(40)), debt: eight(cell(40, { source: "derived" })) })).toBeNull();
     // both parts read, or the total filed as one figure: it counts

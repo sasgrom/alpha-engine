@@ -67,4 +67,25 @@ describe("desk company statements", () => {
     expect(sourceLabel(undefined)).toBe("derived");
     expect(() => buildDeskCompanyStatements({ doc: { ...doc, schemaVersion: 1 }, fields, standard: "v1", standardGeneratedAt: "", builtAt: "" })).toThrow("schema 1");
   });
+
+  it("marks a derived total debt partial where no debt due after a year is read", () => {
+    const debtFields: StandardField[] = [
+      { code: "debtCurrent", statement: "balance", kind: "instant", meaning: "Debt due within a year" },
+      { code: "debtNonCurrent", statement: "balance", kind: "instant", meaning: "Debt due after a year" },
+      { code: "debt", statement: "balance", kind: "instant", meaning: "Total debt" },
+    ];
+    const debtDoc: StandardCompanyDoc = {
+      ...doc,
+      sources: ["t:LongTermDebtCurrent", "t:LongTermDebtNoncurrent", "d0:debt", "t:DebtLongtermAndShorttermCombinedAmount"],
+      fields: {
+        debtCurrent: [[1, [["2026-02-10", 50, 0]]], [2, [["2026-05-01", 60, 0]]], [3, [["2026-08-01", 70, 0]]]],
+        debtNonCurrent: [[1, [["2026-02-10", 900, 1]]]],
+        debt: [[1, [["2026-02-10", 950, 2]]], [2, [["2026-05-01", 60, 2]]], [3, [["2026-08-01", 1000, 3]]]],
+      },
+    };
+    const out = buildDeskCompanyStatements({ doc: debtDoc, fields: debtFields, standard: "v3.3", standardGeneratedAt: "", builtAt: "" });
+    const total = out.statements.balance.find((row) => row.code === "debt")!.cells.slice(-3);
+    // both parts read: a whole total; the short part alone: partial; a total filed as one figure: whole
+    expect(total.map((cell) => [cell?.value, cell?.partial ?? false])).toEqual([[950, false], [60, true], [1000, false]]);
+  });
 });

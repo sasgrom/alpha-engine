@@ -97,6 +97,7 @@ export function suspectReason(cell: DeskStatementCell, code: string, kind: DeskS
 function quarterCell(cell: DeskStatementCell | null, code: string, kind: DeskStatementKind): ViewCell | null {
   if (!cell) return null;
   if (cell.suspect) return { value: null, mark: "suspect", title: suspectReason(cell, code, kind) };
+  if (cell.partial) return { value: null, mark: "suspect", title: `The standard adds this total from the debt due within a year alone (${formatStatementValue(cell.restated?.value ?? cell.value, kind)}), with no debt due after a year read for the quarter: the company has none, or files it under a tag the standard does not read. It is left out.` };
   const slip = cell.slip
     ? `Filed as ${formatStatementValue(cell.slip.asFiled, kind)}, ${TIMES[Math.abs(cell.slip.power)] ?? `10^${Math.abs(cell.slip.power)}`} times too ${cell.slip.power > 0 ? "small" : "large"}: a units slip that the quarter's own figures settle; shown corrected · `
     : "";

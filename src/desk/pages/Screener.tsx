@@ -86,7 +86,7 @@ const COLUMNS: Column[] = [
   { key: "netMargin", label: "Net margin", hint: "Net income to common stockholders / revenue, last four quarters", views: ["fundamentals"], numeric: true, value: netMargin, render: (c) => share(netMargin(c)), csv: (c) => plain(netMargin(c)) },
   { key: "fcfMargin", label: "FCF margin", hint: "Free cash flow (cash from operations less capital spending) / revenue, last four quarters", views: ["fundamentals"], numeric: true, value: fcfMargin, render: (c) => share(fcfMargin(c)), csv: (c) => plain(fcfMargin(c)) },
   {
-    key: "leverage", label: "Debt / OI", hint: "Total debt of the last reported quarter / operating income of the last four quarters; blank without operating income above zero, or where the standard fundamentals miss the long-term debt", views: ["fundamentals"], numeric: true, value: leverage,
+    key: "leverage", label: "Debt / OI", hint: "Total debt of the last reported quarter / operating income of the last four quarters; blank without operating income above zero, or where the standard fundamentals read no long-term debt beside the short-term debt", views: ["fundamentals"], numeric: true, value: leverage,
     render: (c) => { const value = leverage(c); return value === null ? none : `${fmtNum(value, value >= 100 ? 0 : 1)}×`; }, csv: (c) => plain(leverage(c)),
   },
   { key: "dividendYield", label: "Yield", hint: "Cash dividends a share with ex-dates in the last twelve months, over the last close", views: ["fundamentals"], numeric: true, value: (c) => c.dividendYield, render: (c) => (c.dividendYield ? fmtPct(c.dividendYield, 2, false) : "—"), csv: (c) => String(c.dividendYield ?? "") },
