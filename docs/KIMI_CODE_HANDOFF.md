@@ -5519,3 +5519,23 @@ done.
 - **Seen on the desk:** Markets under the Russell 1000 filter and the option color reads "Options of 1,149
   companies"; the Russell tiles are colored (helper `worker/.runs/local-admin/markets-color.mts <out> <color>
   [index]` picks a color in the browser, ignored folder).
+## 472. Claude: the outlook build about 40% faster, the same files (2026-12-08)
+
+- **Why:** the sliced universe build (first day 2026-12-08 from 18:30 local) needs about 71 to 98 s a company,
+  some 3.75 hours of lane for 1,197 companies. A profile of A showed half of it in the bar's time shifts (each
+  shift's record counted one by one), 12 s in reading the 502 MB guidance statements file once per company, peer
+  and customer, and 7 s in finding each calendar end's next period end.
+- **Lab `605b86f`** (`src/outlook/engine_note.py`, `outlook_lib.py`, `report_day.py`): the shifts are counted in
+  one pass over buffers, adding the same weights in the same case order (one voter keeps the old loop); a quarter's
+  cases with the same votes are forecast once; the statements file is indexed in one pass; next period ends are
+  found by the days in order. Committed at 06:21Z, before the 06:30Z slice (the slice refuses an uncommitted
+  `src/outlook`); day 2026-12-07 was already recorded, so no open day saw the commit.
+- **Same output:** eight companies built side by side by lab HEAD `41568db` (a worktree, removed) and `605b86f`
+  under the same load (A, AMD, JPM, BMRN, FCNCA, OKTA, LAMR, AZO): every file the same apart from `builtAt`. Also
+  300 random case sets give the same bar bit for bit, next period ends agree on 89,180 ends of 1,381 companies, and
+  the indexed statements equal the old scan's lines for 8 companies. Times old to new: A 84 to 46 s, JPM 107 to 66,
+  BMRN 69 to 36, FCNCA 62 to 45, OKTA 40 to 24, LAMR 65 to 39, AZO 82 to 54. Outputs in
+  `D:/research/alpha-engine/verify/outlook-perf-20261208/`. Lab tests: 263 passed.
+- **Left as it was:** the voters' dependence (matrix products, about 7 s on A) and the reported-figures file read
+  by every company process (about 6 s); changing either would change sums in the last bit or add a cache file.
+- **Next:** watch the first sliced day from 18:30 local on 2026-12-08 (slices, to-dos, record, desk copy, score).
