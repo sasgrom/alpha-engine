@@ -191,8 +191,10 @@ export const DEV_NOTES = {
       "Scenario view, the share's reaction (since 6 December 2026): beside each filing figure stands this page's measured reaction, scaled in a straight line to the chosen move and muted inside two errors; a row's evidence gives its sessions, its t and the three years before, and since 7 December the share's whole move and the market's own. The Macro Transmission Atlas's median it showed before (46 companies, the share's whole move on past moves of the series at several horizons) is no longer on the desk.",
       "Exposure as known on past dates (needed for any test).",
       "Fixed against floating debt and hedges: every figure here is an upper bound.",
+      "Rate sensitivity of the balance sheet (since 8 December 2026): every company we hold, from the standard fundamentals in the Screener's file, not the research 50's exposure evidence. On 8 December 912 of the 1,201 companies carry debt in it (432 of the S&P 500, 779 of the Russell 1000), 662 of them with operating income above zero over the last four quarters. Left out: 17 S&P 500 companies (among them Air Products, Chevron, Deere, JPMorgan and T-Mobile) and 13 other Russell companies whose long-term debt sits under a tag the standard does not read, so its total would be the debt due within a year alone. A company whose operating income is barely above zero heads the list (Huntsman: $2.04B of debt against $1M).",
     ],
     better: [
+      ["Total debt for the 30 companies whose long-term debt the standard does not read", "the standard fundamentals reading the total filed with its current part (Air Products, Chevron: long-term debt including current maturities) and the companies' own tags (T-Mobile)"],
       ["The measured reaction set against what the filings say: whether a company's repricing debt, fuel cost or foreign revenue goes with the sign and size of its share's reaction", "the exposure evidence for every company: its fuel-cost and foreign-revenue parts come from 10-K/10-Q documents cached only for the research 50"],
     ],
   },

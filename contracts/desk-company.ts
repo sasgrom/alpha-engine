@@ -875,6 +875,16 @@ export interface DeskScreenCompany {
    */
   dividendsLastYear?: number | null;
   dividendsAsOf?: string | null;
+  /**
+   * The balance sheet of the last reported quarter: total debt and cash and cash equivalents, in dollars, as the
+   * standard holds them (its latest figure for that quarter); null where the standard has none. Operating income and
+   * interest expense of the four quarters, in dollars; null where one of the four is missing (banks and insurers have
+   * no operating income in the standard). Absent in a file built before 2026-12-08.
+   */
+  debt?: number | null;
+  cash?: number | null;
+  operatingIncome?: number | null;
+  interestExpense?: number | null;
 }
 
 /** The Screener's fundamentals for all companies. */

@@ -32,11 +32,18 @@ describe("desk research tools and the watchlist, for the owner", () => {
   it("ranks balance sheets by what a rate move would cost at most", async () => {
     desk = await mountDesk("admin", "/desk/research/macro", "$78.11B");
     const text = desk.host.textContent ?? "";
-    // 78.1bn × 1 point = $781M a year; 0.494 × 1 point = 0.5% of operating income
+    // 78.1bn × 1 point = $781M a year; 78.1bn ÷ 158.1bn = 0.49× operating income, so 0.5% of it
     expect(text).toContain("$781M");
+    expect(text).toContain("0.49×");
     expect(text).toContain("0.5%");
     expect(text).toContain("Rates1 of 2");
-    expect(desk.calls).toContain("report:company-exposures.json");
+    // the balance sheets of every company we hold come from the Screener's standard figures
+    expect(desk.calls).toContain("desk.screen");
+    expect(desk.calls).not.toContain("report:company-exposures.json");
+    // NVDA's operating loss leaves its share open, and it sorts after AAPL
+    const rows = [...desk.host.querySelectorAll("tbody tr")].map((row) => row.textContent ?? "").filter((row) => row.includes("$8.46B"));
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toContain("—");
   });
 
   it("shows insider trading across all companies from the insider standard, the funds' sectors and short interest", async () => {

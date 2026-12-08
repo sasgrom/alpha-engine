@@ -309,8 +309,8 @@ const COMPANY_HOLDERS = {
 const SCREEN = {
   schemaVersion: 2, standard: "v3.2", pricesAsOf: "2026-11-20", builtAt: "2026-11-23T00:00:00.000Z",
   companies: [
-    { cik: 320193, ticker: "AAPL", periodEnd: "2026-09-26", filed: "2026-11-03", revenue: 400e9, revenueYearAgo: 320e9, netIncome: 100e9, freeCashFlow: 80e9, epsDiluted: 5, epsHow: "year", dollarVolume: 14.6e9 },
-    { cik: 1045810, ticker: "NVDA", periodEnd: "2026-10-25", filed: "2026-11-18", revenue: 200e9, revenueYearAgo: null, netIncome: -10e9, freeCashFlow: null, epsDiluted: -2, epsHow: "last_shares", dollarVolume: 33.3e9 },
+    { cik: 320193, ticker: "AAPL", periodEnd: "2026-09-26", filed: "2026-11-03", revenue: 400e9, revenueYearAgo: 320e9, netIncome: 100e9, freeCashFlow: 80e9, epsDiluted: 5, epsHow: "year", dollarVolume: 14.6e9, debt: 78.11e9, cash: 29.94e9, operatingIncome: 158.1e9, interestExpense: 3e9 },
+    { cik: 1045810, ticker: "NVDA", periodEnd: "2026-10-25", filed: "2026-11-18", revenue: 200e9, revenueYearAgo: null, netIncome: -10e9, freeCashFlow: null, epsDiluted: -2, epsHow: "last_shares", dollarVolume: 33.3e9, debt: 8.46e9, cash: 10.6e9, operatingIncome: -10e9, interestExpense: null },
   ],
 };
 

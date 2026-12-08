@@ -1111,6 +1111,15 @@ export function buildDeskScreenCompany(params: { statements: DeskCompanyStatemen
   };
   const sessions = (params.prices ?? []).filter((row) => Number(row.close) > 0 && Number(row.volume) > 0).slice(-63);
   const round = (value: number | null, digits: number) => (value === null ? null : Math.round(value * 10 ** digits) / 10 ** digits);
+  // the last reported quarter's balance sheet, at the standard's latest figure for it
+  const held = (code: string): number | null => {
+    const cell = statements.statements.balance.find((row) => row.code === code)?.cells[at];
+    return cell && !cell.suspect ? cell.restated?.value ?? cell.value : null;
+  };
+  // a total the standard adds up from the debt due within a year alone misses the long-term debt
+  // filed under a tag it does not read (Air Products, Chevron, Deere, T-Mobile on 2026-12-08): no total then
+  const debtCell = statements.statements.balance.find((row) => row.code === "debt")?.cells[at];
+  const debt = debtCell?.source === "derived" && held("debtNonCurrent") === null ? null : held("debt");
   return {
     cik: statements.cik, ticker: statements.ticker, periodEnd: statements.quarters[at].end, filed: statements.quarters[at].filed,
     revenue: revenueOf(at), revenueYearAgo: revenueOf(at - 4),
@@ -1120,6 +1129,8 @@ export function buildDeskScreenCompany(params: { statements: DeskCompanyStatemen
     dollarVolume: sessions.length >= 21 ? Math.round(sessions.reduce((sum, row) => sum + Number(row.close) * Number(row.volume), 0) / sessions.length) : null,
     dividendsLastYear: params.actions ? params.actions.dividendsLastYear : null,
     dividendsAsOf: params.actions ? params.actions.pricesAsOf : null,
+    debt, cash: held("cashAndEq"),
+    operatingIncome: latest(year("income", "opinc", at)), interestExpense: latest(year("income", "intexp", at)),
   };
 }
 

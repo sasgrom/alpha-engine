@@ -3,36 +3,14 @@ import { useSearchParams } from "react-router";
 import { trpc } from "@/providers/trpc";
 import { Card, CompanyLink, Kpi, Segmented, Shimmer } from "../../components";
 import { useDocumentTitle } from "../../context";
-import { findCompany, useDeskSnapshot, useReport } from "../../data";
+import { allCompanies, indexCiks, useDeskSnapshot, useIndexFilter, useReport } from "../../data";
 import { DevNotes } from "../../DevNotes";
 import { fmtCap, fmtDate, fmtNum, fmtPct } from "../../format";
+import { IndexFilter } from "../../IndexFilter";
 import { EvidenceNote, ResearchFrame } from "../../ResearchParts";
 import MarketExpectationsCard from "../../components/MarketExpectationsCard";
 import { MacroBackdropRows } from "../../MacroBackdrop";
 import MacroReactions from "./MacroReactions";
-
-interface Evidence {
-  value: number | null;
-  periodEnd: string | null;
-  quality: string;
-  stale: boolean;
-}
-
-interface ExposureCompany {
-  cik: number;
-  ticker: string;
-  name: string;
-  sector: string | null;
-  debt: Evidence;
-  debtToOperatingIncome: Evidence;
-  cashToDebt: Evidence;
-}
-
-interface ExposureReport {
-  generatedAt: string;
-  coverage: Record<string, number>;
-  companies: ExposureCompany[];
-}
 
 interface ScenarioReport {
   generatedAt: string;
@@ -47,6 +25,8 @@ interface ScenarioReport {
 const CHANNEL_LABEL: Record<string, string> = { rates: "Rates", oil: "Oil", usd: "Dollar", credit: "Credit spreads" };
 type Shock = "0.005" | "0.01" | "0.02";
 type View = "backdrop" | "scenarios";
+/** Rows of the rate table before "Show all". */
+export const RATE_ROWS = 50;
 // the scenario engine and its evidence files are loaded only when the view is opened
 const MacroScenarios = lazy(() => import("./MacroScenarios"));
 
@@ -54,10 +34,13 @@ export default function Macro() {
   useDocumentTitle("Macro");
   const snapshot = useDeskSnapshot();
   const macro = trpc.dashboard.macro.useQuery(undefined, { staleTime: 10 * 60_000 });
-  const exposures = useReport<ExposureReport>("company-exposures.json");
+  // the balance sheets come from the standard fundamentals of every company we hold (the Screener's file)
+  const screen = trpc.desk.screen.useQuery(undefined, { staleTime: 30 * 60_000, refetchOnWindowFocus: false });
   const scenarios = useReport<ScenarioReport>("macro-scenarios.json");
   const [shock, setShock] = useState<Shock>("0.01");
   const size = Number(shock);
+  const [index, setIndex] = useIndexFilter();
+  const [all, setAll] = useState(false);
   const [params, setParams] = useSearchParams();
   const view: View = params.get("view") === "scenarios" ? "scenarios" : "backdrop";
   const setView = (next: View) => {
@@ -67,18 +50,22 @@ export default function Macro() {
     setParams(updated, { replace: true });
   };
 
-  const rows = useMemo(
-    () =>
-      (exposures.data?.companies ?? [])
-        .filter((company) => company.debt.value !== null && company.debt.value > 0)
-        .map((company) => ({
-          company,
-          cost: company.debt.value! * size,
-          share: company.debtToOperatingIncome.value !== null ? company.debtToOperatingIncome.value * size : null,
-        }))
-        .sort((a, b) => (b.share ?? -1) - (a.share ?? -1)),
-    [exposures.data, size],
-  );
+  const rows = useMemo(() => {
+    if (!snapshot.data || !screen.data) return [];
+    const keep = indexCiks(snapshot.data, index);
+    const byCik = new Map(allCompanies(snapshot.data).map((company) => [company.cik, company]));
+    const seen = new Set<number>();
+    return screen.data.companies
+      .filter((row) => keep.has(row.cik) && byCik.has(row.cik) && row.debt != null && row.debt > 0 && !seen.has(row.cik) && Boolean(seen.add(row.cik)))
+      .map((row) => {
+        const debt = row.debt!;
+        const earns = row.operatingIncome != null && row.operatingIncome > 0 ? row.operatingIncome : null;
+        const cost = debt * size;
+        return { row, company: byCik.get(row.cik)!, debt, cost, burden: earns ? debt / earns : null, share: earns ? cost / earns : null, cover: row.cash != null ? row.cash / debt : null };
+      })
+      .sort((a, b) => (b.share ?? -1) - (a.share ?? -1) || b.debt - a.debt);
+  }, [snapshot.data, screen.data, index, size]);
+  const shown = all ? rows : rows.slice(0, RATE_ROWS);
 
   const channels = (scenarios.data?.scenarios ?? []).map((scenario) => ({
     channel: scenario.channel,
@@ -147,12 +134,19 @@ export default function Macro() {
           flush
           title="Rate sensitivity of the balance sheet"
           subtitle="Upper bound: all debt reprices at once, no hedges, no fixed-rate share — a ranking of who carries the most debt against what the business earns, not a forecast of interest expense"
-          action={<Segmented label="Rate move" options={[{ value: "0.005", label: "+0.5 pt" }, { value: "0.01", label: "+1 pt" }, { value: "0.02", label: "+2 pt" }]} value={shock} onChange={setShock} />}
+          action={
+            <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
+              {snapshot.data && <IndexFilter snapshot={snapshot.data} value={index} onChange={(next) => { setIndex(next); setAll(false); }} />}
+              <Segmented label="Rate move" options={[{ value: "0.005", label: "+0.5 pt" }, { value: "0.01", label: "+1 pt" }, { value: "0.02", label: "+2 pt" }]} value={shock} onChange={setShock} />
+            </div>
+          }
         >
-          {exposures.isLoading ? (
+          {screen.isLoading || snapshot.isLoading ? (
             <Shimmer height={320} />
-          ) : exposures.error ? (
-            <div className="desk-empty" style={{ padding: 20 }}>{(exposures.error as Error).message}</div>
+          ) : screen.error ? (
+            <div className="desk-empty" style={{ padding: 20 }}>{screen.error.message}</div>
+          ) : !screen.data ? (
+            <div className="desk-empty" style={{ padding: 20 }}>The desk's company files have not been built.</div>
           ) : rows.length ? (
             <div className="desk-table-wrap scroll">
               <table className="desk-table">
@@ -163,39 +157,40 @@ export default function Macro() {
                     <th className="num">Debt</th>
                     <th className="num">Debt ÷ operating income</th>
                     <th className="num">Cash ÷ debt</th>
+                    <th className="num">Interest expense, a year</th>
                     <th className="num">Cost of the move, a year</th>
                     <th className="num">Share of operating income</th>
-                    <th>Figures as of</th>
+                    <th>Quarter ended</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {rows.map(({ company, cost, share }) => {
-                    const listed = findCompany(snapshot.data, company.ticker);
-                    return (
-                      <tr key={company.cik} style={{ cursor: "default" }}>
-                        <td>
-                          {listed ? (
-                            <CompanyLink company={listed} className="company-cell"><span className="desk-ticker">{company.ticker}</span><span>{listed.name}</span></CompanyLink>
-                          ) : (
-                            <span className="company-cell"><span className="desk-ticker">{company.ticker}</span><span>{company.name}</span></span>
-                          )}
-                        </td>
-                        <td className="desk-ink-2">{company.sector ?? listed?.sector ?? "—"}</td>
-                        <td className="num">{fmtCap(company.debt.value)}</td>
-                        <td className="num">{company.debtToOperatingIncome.value === null ? "—" : `${fmtNum(company.debtToOperatingIncome.value, 2)}×`}</td>
-                        <td className="num">{company.cashToDebt?.value === null || company.cashToDebt?.value === undefined ? "—" : `${fmtNum(company.cashToDebt.value, 2)}×`}</td>
-                        <td className="num">{fmtCap(cost)}</td>
-                        <td className="num" style={{ fontWeight: 560 }}>{share === null ? "—" : fmtPct(share, 1, false)}</td>
-                        <td className="desk-ink-2">{fmtDate(company.debt.periodEnd, "short")}{company.debt.stale ? " · old" : ""}</td>
-                      </tr>
-                    );
-                  })}
+                  {shown.map(({ row, company, debt, cost, burden, share, cover }) => (
+                    <tr key={row.cik} style={{ cursor: "default" }}>
+                      <td><CompanyLink company={company} className="company-cell"><span className="desk-ticker">{company.ticker}</span><span>{company.name}</span></CompanyLink></td>
+                      <td className="desk-ink-2">{company.sector ?? "—"}</td>
+                      <td className="num">{fmtCap(debt)}</td>
+                      <td className="num" title={burden === null ? "No operating income above zero over the last four quarters" : undefined}>{burden === null ? "—" : `${fmtNum(burden, burden >= 100 ? 0 : burden >= 10 ? 1 : 2)}×`}</td>
+                      <td className="num">{cover === null ? "—" : `${fmtNum(cover, 2)}×`}</td>
+                      <td className="num">{row.interestExpense == null ? "—" : fmtCap(row.interestExpense)}</td>
+                      <td className="num">{fmtCap(cost)}</td>
+                      <td className="num" style={{ fontWeight: 560 }}>{share === null ? "—" : fmtPct(share, 1, false)}</td>
+                      <td className="desk-ink-2">{fmtDate(row.periodEnd, "short")}</td>
+                    </tr>
+                  ))}
                 </tbody>
               </table>
             </div>
           ) : (
-            <div className="desk-empty" style={{ padding: 20 }}>The exposure report has no company with debt evidence.</div>
+            <div className="desk-empty" style={{ padding: 20 }}>No company of this list carries debt in the standard fundamentals.</div>
           )}
+          <div style={{ padding: "12px 20px 16px" }}>
+            {rows.length > shown.length && !all && <button type="button" className="desk-button" onClick={() => setAll(true)}>Show all {fmtNum(rows.length, 0)} companies</button>}
+            <p className="desk-muted" style={{ fontSize: 12.5, margin: "10px 0 0" }}>
+              From the standard fundamentals of every company we hold: total debt and cash of the last reported quarter, operating income and interest expense of the last four quarters.
+              The cost is the debt times the move; its share is that cost against operating income. A company without operating income above zero (banks and insurers have none in the standard) sorts last.
+              A company whose long-term debt the standard does not read (its total would be the debt due within a year alone) is left out.
+            </p>
+          </div>
         </Card>
       </div>
       )}

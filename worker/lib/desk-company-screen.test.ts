@@ -7,13 +7,13 @@ const cell = (value: number | null, over: Partial<DeskStatementCell> = {}): Desk
 const sum = (value: number | null, over: Partial<DeskStatementSum> = {}): DeskStatementSum | null => (value === null ? null : { value, ...over });
 
 /** Eight quarters; `lines` gives the quarterly cells, `years` the trailing-year cells, per line code. */
-function statements(over: { quarterly?: Record<string, Array<DeskStatementCell | null>>; years?: Record<string, Array<DeskStatementSum | null>>; cashflow?: Record<string, Array<DeskStatementSum | null>>; unfiledLast?: boolean } = {}): DeskCompanyStatements {
+function statements(over: { quarterly?: Record<string, Array<DeskStatementCell | null>>; balance?: Record<string, Array<DeskStatementCell | null>>; years?: Record<string, Array<DeskStatementSum | null>>; cashflow?: Record<string, Array<DeskStatementSum | null>>; unfiledLast?: boolean } = {}): DeskCompanyStatements {
   const row = (code: string, cells: Array<DeskStatementCell | null>) => ({ code, label: code, kind: "flow" as const, cells });
   const sums = (table: Record<string, Array<DeskStatementSum | null>> = {}) => Object.entries(table).map(([code, cells]) => ({ code, cells }));
   return {
     schemaVersion: 2, cik: 5, ticker: "SCRN", name: "Screen Co", standard: "v-test", standardGeneratedAt: "", builtAt: "",
     quarters: ENDS.map((end, index) => ({ end, fy: 2025, fq: 1, form: "10-Q", filed: over.unfiledLast && index === ENDS.length - 1 ? null : `filed-${end}` })),
-    statements: { income: Object.entries(over.quarterly ?? {}).map(([code, cells]) => row(code, cells)), balance: [], cashflow: [] },
+    statements: { income: Object.entries(over.quarterly ?? {}).map(([code, cells]) => row(code, cells)), balance: Object.entries(over.balance ?? {}).map(([code, cells]) => ({ ...row(code, cells), kind: "instant" as const })), cashflow: [] },
     years: [], annual: { income: [], balance: [], cashflow: [] },
     trailing: { income: sums(over.years), balance: [], cashflow: sums(over.cashflow) },
   };
@@ -40,7 +40,7 @@ describe("the Screener's fundamentals", () => {
       prices: prices(80),
       actions: { schemaVersion: 2 as never, cik: 5, ticker: "SCRN", pricesAsOf: "2026-11-20", lastClose: 50, splits: [], distributions: [], dividends: [], dividendsLastYear: 1.04, builtAt: "" },
     })!;
-    expect(out).toEqual({ cik: 5, ticker: "SCRN", periodEnd: "2026-09-30", filed: "filed-2026-09-30", revenue: 440, revenueYearAgo: 400, netIncome: 88, freeCashFlow: 66, epsDiluted: 4.4, epsHow: "year", dollarVolume: 100_000_000, dividendsLastYear: 1.04, dividendsAsOf: "2026-11-20" });
+    expect(out).toEqual({ cik: 5, ticker: "SCRN", periodEnd: "2026-09-30", filed: "filed-2026-09-30", revenue: 440, revenueYearAgo: 400, netIncome: 88, freeCashFlow: 66, epsDiluted: 4.4, epsHow: "year", dollarVolume: 100_000_000, dividendsLastYear: 1.04, dividendsAsOf: "2026-11-20", debt: null, cash: null, operatingIncome: null, interestExpense: null });
   });
 
   it("falls back to the last quarter's diluted shares where the year has no per-share figure, and says so", () => {
@@ -51,6 +51,29 @@ describe("the Screener's fundamentals", () => {
     // a share count marked out of scale gives no figure
     const marked = buildDeskScreenCompany({ statements: statements({ quarterly: { shareswaDil: eight(cell(1_000, { suspect: true })) }, years: { netinc: eight(sum(50_000)) } }), prices: null })!;
     expect(marked).toMatchObject({ epsDiluted: null, epsHow: null });
+  });
+
+  it("reads the last reported quarter's debt and cash at their latest figures, and the four quarters' operating income and interest expense", () => {
+    const out = buildDeskScreenCompany({
+      statements: statements({
+        balance: { debt: eight(cell(500, { restated: { value: 520, filed: "2026-11-30" } })), cashAndEq: eight(cell(80, { suspect: true })) },
+        years: { revenue: eight(sum(440)), opinc: eight(sum(120)), intexp: eight(sum(25)) },
+      }),
+      prices: null,
+    })!;
+    // the restated debt counts; a cell marked out of scale gives no figure
+    expect(out).toMatchObject({ debt: 520, cash: null, operatingIncome: 120, interestExpense: 25 });
+    // a year with a missing quarter has no trailing figure: nothing is read for it
+    expect(buildDeskScreenCompany({ statements: statements({ years: { revenue: eight(sum(440)) } }), prices: null })).toMatchObject({ debt: null, operatingIncome: null, interestExpense: null });
+  });
+
+  it("gives no debt when the standard added it up from the debt due within a year alone", () => {
+    const debt = (balance: Record<string, Array<DeskStatementCell | null>>) => buildDeskScreenCompany({ statements: statements({ balance, years: { revenue: eight(sum(440)) } }), prices: null })!.debt;
+    // the long-term debt sits under a tag the standard does not read: the total is only the short part
+    expect(debt({ debtCurrent: eight(cell(40)), debt: eight(cell(40, { source: "derived" })) })).toBeNull();
+    // both parts read, or the total filed as one figure: it counts
+    expect(debt({ debtCurrent: eight(cell(40)), debtNonCurrent: eight(cell(460)), debt: eight(cell(500, { source: "derived" })) })).toBe(500);
+    expect(debt({ debtCurrent: eight(cell(40)), debt: eight(cell(500)) })).toBe(500);
   });
 
   it("withholds a year's revenue when one quarter is above three times each of the others", () => {
