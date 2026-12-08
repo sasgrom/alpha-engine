@@ -115,8 +115,9 @@ ETF share counts, DoltHub options 2019–2026.
   (section 5.2 of the manual).
 - A chain is a session's only as its own evening capture (manifest `capturedAt` from 16:00 New York on, newest
   quote of that day; `worker/lib/earnings-moves.ts` `eveningCaptureDay`, `chainQuoteDay`; lab
-  `outlook_lib.evening_capture`). The 04:00/04:30 catch-ups write chains on UTC dates without one (Sunday, Monday):
-  the last close's quotes valued again by the vendor (8–30D at-the-money volatility 3.4 points off at the median).
+  `outlook_lib.evening_capture`). The 04:00/04:30 catch-ups wrote chains on UTC dates without one (Sunday, Monday;
+  they run Tuesday to Saturday only since 2026-12-08): the last close's quotes valued again by the vendor (8–30D
+  at-the-money volatility 3.4 points off at the median).
   Never read "the latest capture". Desk option features: one file for every company
   (`scripts/build-option-features-sp500.mts`); it, `build-option-history.mts`, `build-earnings-moves.mts` and the
   chain dialog read three archives (schwab-sp500, schwab, schwab-r1000; the Russell one since 2026-12-08, evenings

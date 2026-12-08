@@ -62,7 +62,7 @@ describe("the operations console, for the owner", () => {
     expect(text()).not.toContain("Stocktwits hourly pulse");
     // a job that follows another says so; a root shows its schedule
     expect(rowOf("Schwab normalized UI snapshot").textContent).toContain("After Schwab REST daily snapshot");
-    expect(rowOf("Schwab REST daily snapshot").textContent).toContain("45 16 * * 1-5; 0 4 * * *");
+    expect(rowOf("Schwab REST daily snapshot").textContent).toContain("45 16 * * 1-5; 0 4 * * 2-6");
     await click(button("Schwab REST daily snapshot", desk.host) ?? rowOf("Schwab REST daily snapshot").querySelector("button"));
     await waitUntil(() => text().includes("What it is for"));
     expect(text()).toContain("Then follow");

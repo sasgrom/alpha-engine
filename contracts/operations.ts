@@ -85,8 +85,9 @@ export const OPERATION_JOBS: OperationJob[] = [
   job({
     // after each weekday close (the session counts as complete at 16:00 Pacific; the S&P 500 lane runs first, at 16:10),
     // and at 04:00 as a catch-up: a capture of the same UTC date resumes, so the morning run only completes what the
-    // evening run missed
-    id: "schwab-fetch-daily", name: "Schwab REST daily snapshot", group: "options", mode: "scheduled", cron: "45 16 * * 1-5; 0 4 * * *", defaultEnabled: true, dependsOn: [],
+    // evening run missed. Tuesday to Saturday only (since 2026-12-08): on Sunday and Monday mornings no evening run shares
+    // the UTC date, so the catch-up fetched everything again, a copy valued again by the vendor that nothing reads
+    id: "schwab-fetch-daily", name: "Schwab REST daily snapshot", group: "options", mode: "scheduled", cron: "45 16 * * 1-5; 0 4 * * 2-6", defaultEnabled: true, dependsOn: [],
     ...npx("worker/schwab-fetch.mts", ["--universe", "research-universe-50.json"]), purpose: "Capture chains, quotes, daily price history and instruments with hashes and availability timestamps.",
     input: "Schwab Market Data Production; local token file; research-universe-50.json.", output: "D:-only raw snapshots and a resumable manifest; User Preference status is recorded separately for streaming setup.",
     destination: "Local D: archive only; raw chains never leave home. The production push of daily OHLCV is off since 2026-11-13 (OPERATIONAL_PUSH unset).", requirements: ["network", "driveD"], notes: "Same-day complete tickers resume without redownloading. The operational push lane is off (owner, 2026-11-13); only the owner can turn it on. No raw option chains, accounts or orders leave home. User Preference 401 does not invalidate REST data.",
@@ -111,8 +112,9 @@ export const OPERATION_JOBS: OperationJob[] = [
   }),
   job({
     // after each weekday close, so the day's closes, the desk and the price pages are ready the same evening (about 16:45),
-    // and at 04:30 as a catch-up for anything the evening run missed (same UTC date: completed tickers resume)
-    id: "schwab-fetch-sp500", name: "Schwab REST daily snapshot · S&P 500 and funds", group: "options", mode: "scheduled", cron: "10 16 * * 1-5; 30 4 * * *", defaultEnabled: true, dependsOn: [],
+    // and at 04:30 as a catch-up for anything the evening run missed (same UTC date: completed tickers resume); Tuesday to
+    // Saturday only since 2026-12-08, as schwab-fetch-daily
+    id: "schwab-fetch-sp500", name: "Schwab REST daily snapshot · S&P 500 and funds", group: "options", mode: "scheduled", cron: "10 16 * * 1-5; 30 4 * * 2-6", defaultEnabled: true, dependsOn: [],
     ...npx("worker/schwab-fetch.mts", ["--price-series", "--exclude", "research-universe-50.json", "--skip-preferences", "--root", "D:/research/alpha-engine/schwab-sp500"]),
     purpose: "Capture chains, quotes, daily price history and instruments for every S&P 500 company outside the research 50 (both listings of dual-class companies), SPY and the eleven sector funds.",
     input: "Schwab Market Data Production; local token file; edgar-universe.json minus research-universe-50.json, plus the funds.", output: "D:-only raw snapshots under schwab-sp500 with their own resumable manifest.",

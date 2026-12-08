@@ -226,9 +226,9 @@ last runs early; only the owner can sign in again.
 **Only a session's own evening capture is its option chain** (since 2026-12-07). Schwab values a chain when it is
 fetched: a contract's implied volatility and delta are worked out from the quotes the file holds against the
 stock's price and the days to expiry of that moment.
-- The fetch's morning runs (04:00 and 04:30, weekends included) write a full set of chains on any UTC date that
-  holds none: Sundays, Mondays, the morning after a missed evening. Such a file carries the last close's bids and
-  asks to the cent, valued again.
+- The fetch's morning runs (04:00 and 04:30) write a full set of chains on any UTC date that holds none: the
+  morning after a missed evening, and until 2026-12-07 every Sunday and Monday (since 2026-12-08 they run Tuesday to
+  Saturday only). Such a file carries the last close's bids and asks to the cent, valued again.
 - Measured on Monday 2026-12-07 against the Friday evening, 171 companies: the at-the-money volatility 8 to 30 days
   out read 3.4 points off at the median (a tenth of them 6.3 and more). On the desk that morning the nearest week
   read 10 points off at the median; AMD showed 114% for the evening's 60%.

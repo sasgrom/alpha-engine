@@ -222,15 +222,17 @@ describe("operations config and dependency state", () => {
 });
 
 describe("schedules", () => {
-  it("runs the market lanes after each weekday close and again as a morning catch-up", () => {
-    expect(cronParts(OPERATION_JOB_MAP["schwab-fetch-sp500"].cron!)).toEqual(["10 16 * * 1-5", "30 4 * * *"]);
-    expect(cronParts(OPERATION_JOB_MAP["schwab-fetch-daily"].cron!)).toEqual(["45 16 * * 1-5", "0 4 * * *"]);
+  it("runs the market lanes after each weekday close and again as a morning catch-up, Tuesday to Saturday", () => {
+    expect(cronParts(OPERATION_JOB_MAP["schwab-fetch-sp500"].cron!)).toEqual(["10 16 * * 1-5", "30 4 * * 2-6"]);
+    expect(cronParts(OPERATION_JOB_MAP["schwab-fetch-daily"].cron!)).toEqual(["45 16 * * 1-5", "0 4 * * 2-6"]);
     const sp500 = OPERATION_JOB_MAP["schwab-fetch-sp500"].cron!;
     // local wall-clock times (the scheduler runs in the machine's time zone)
     expect(nextCronRun(sp500, new Date(2026, 10, 12, 19, 47))).toEqual(new Date(2026, 10, 13, 4, 30)); // Thursday evening -> Friday catch-up
     expect(nextCronRun(sp500, new Date(2026, 10, 13, 5, 0))).toEqual(new Date(2026, 10, 13, 16, 10)); // Friday morning -> Friday after the close
     expect(nextCronRun(sp500, new Date(2026, 10, 13, 17, 0))).toEqual(new Date(2026, 10, 14, 4, 30)); // Friday evening -> Saturday catch-up
-    expect(nextCronRun(sp500, new Date(2026, 10, 14, 5, 0))).toEqual(new Date(2026, 10, 15, 4, 30)); // no Saturday evening run
+    // no Saturday evening run, and no Sunday or Monday catch-up (no evening run shares their UTC date): Monday after the close
+    expect(nextCronRun(sp500, new Date(2026, 10, 14, 5, 0))).toEqual(new Date(2026, 10, 16, 16, 10));
+    expect(nextCronRun(sp500, new Date(2026, 10, 16, 17, 0))).toEqual(new Date(2026, 10, 17, 4, 30)); // Monday evening -> Tuesday catch-up
   });
 
   it("coalesces five-minute intraday slots while another job holds the execution lane", () => {

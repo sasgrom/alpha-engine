@@ -204,11 +204,11 @@ Cloud cannot spawn jobs. Every mutation requires the owner admin role and `LOCAL
 | Russell 1000 release-calendar addendum | scheduled | 50 2 * * * | Local D: addendum only; no pinned-file or production write. |
 | Russell 1000 incremental companyfacts | scheduled | 50 23 * * * | Local MySQL and the existing D: raw cache; no production or research-database write. |
 | Canonical research series | scheduled | after facts-fetch-daily | Local MySQL. |
-| Schwab REST daily snapshot | scheduled | 45 16 * * 1-5; 0 4 * * * | Local D: archive only; raw chains never leave home. The production push of daily OHLCV is off since 2026-11-13 (OPERATIONAL_PUSH unset). |
+| Schwab REST daily snapshot | scheduled | 45 16 * * 1-5; 0 4 * * 2-6 | Local D: archive only; raw chains never leave home. The production push of daily OHLCV is off since 2026-11-13 (OPERATIONAL_PUSH unset). |
 | Schwab normalized UI snapshot | scheduled | after schwab-fetch-daily | Local normalized snapshot (schwab-market-data.json) and gzip; no production push (off since 2026-11-13). |
 | Schwab Feature Lab materialization | scheduled | after schwab-snapshot | Local Feature Lab UI only; no production factor promotion. |
 | Schwab market context pack | scheduled | 10 * * * * | Local schwab-context.json only; no production push (off since 2026-11-13); no accounts, orders or full-universe streaming. |
-| Schwab REST daily snapshot · S&P 500 and funds | scheduled | 10 16 * * 1-5; 30 4 * * * | Local only: no operational push, no normalized UI snapshot and no production write. |
+| Schwab REST daily snapshot · S&P 500 and funds | scheduled | 10 16 * * 1-5; 30 4 * * 2-6 | Local only: no operational push, no normalized UI snapshot and no production write. |
 | Option features · evening chains | scheduled | after schwab-fetch-sp500 + schwab-fetch-daily | Local file only; no production write. |
 | Schwab daily bars into local prices | scheduled | after schwab-fetch-sp500 + schwab-fetch-daily | Local MySQL only; no production push (off since 2026-11-13). |
 | Upcoming stock splits (Yahoo calendar) | scheduled | 15 6 * * * | Local D: only; no production write. |
@@ -478,7 +478,7 @@ npx tsx scripts/build-research-series.mts --universe research-universe-50.json
 
 - **ID:** `schwab-fetch-daily`
 - **Mode:** scheduled; **enabled by default:** yes
-- **Cron:** 45 16 * * 1-5; 0 4 * * *
+- **Cron:** 45 16 * * 1-5; 0 4 * * 2-6
 - **Dependencies:** none
 - **Purpose:** Capture chains, quotes, daily price history and instruments with hashes and availability timestamps.
 - **Input:** Schwab Market Data Production; local token file; research-universe-50.json.
@@ -546,7 +546,7 @@ npx tsx worker/schwab-context.mts
 
 - **ID:** `schwab-fetch-sp500`
 - **Mode:** scheduled; **enabled by default:** yes
-- **Cron:** 10 16 * * 1-5; 30 4 * * *
+- **Cron:** 10 16 * * 1-5; 30 4 * * 2-6
 - **Dependencies:** none
 - **Purpose:** Capture chains, quotes, daily price history and instruments for every S&P 500 company outside the research 50 (both listings of dual-class companies), SPY and the eleven sector funds.
 - **Input:** Schwab Market Data Production; local token file; edgar-universe.json minus research-universe-50.json, plus the funds.
