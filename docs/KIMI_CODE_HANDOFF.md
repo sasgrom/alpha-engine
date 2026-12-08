@@ -5824,3 +5824,68 @@ done.
 - **Lab:** clean, HEAD `e20802e`. No lab commits between 18:30 and about 01:30 local (Outlook's sliced day).
 - **Next:** plan stage 1 part 5, the investors' rule sets beside Buffett's (Graham, Lynch, Greenblatt, Piotroski,
   Fundsmith, Dorsey; Fisher's points as a checklist), each with its record since publication; then stage 3.
+
+## 480. Claude: the investors' rule sets on the company page (2026-12-08)
+
+- **Plan stage 1 part 5: card "Investors' rule sets"** on the company page, after Buffett's rules (main
+  `d2f74f7`). Seven published sets read on the company's own statements, computed in the page: no lab script, no
+  job, no procedure, no new data source. Stage 1 of the strategy plan is complete with it.
+  - `src/desk/rule-sets.ts`: the sets. Every rule was read at a source first (research notes
+    `gaps_investor_book_rules.md`, `practitioner_stock_screens.md`, `accounting_quality_scores.md`,
+    `great_investors_processes.md`); the module's header names each source and each reading of ours. A line has
+    the source's rule, the company's figure and a verdict (pass, between the two marks, fail) only where the
+    source gives a number; every other line is a reading. A line not read says why in its hover.
+  - The sets: Graham's seven conditions for the enterprising investor; Lynch's price-to-growth checks; Greenblatt's
+    magic formula; Piotroski's nine F-score signals; the five measures Fundsmith's 2025 letter prints for its
+    portfolio and for the S&P 500 outside finance; Dorsey's ten-minute test (one number: return on equity above
+    10%); Fisher's fifteen points in full behind a fold, four lines of them read.
+  - `src/desk/magic-formula.ts`: Greenblatt's earnings yield (EBIT over enterprise value) and return on capital
+    (EBIT over net working capital plus net property, plant and equipment), each ranked among the companies we
+    hold outside Financials, Real Estate and Utilities, ranks added, the best 30 pass. No rank where the
+    enterprise value or the tangible capital is not above zero.
+  - The Screener's file (`desk.screen`, contract `DeskScreenCompany`) carries five more lines for it: `ebit`,
+    `currentAssets`, `currentLiabilities`, `netFixedAssets`, `shortInvestments`. Both desk folders were rebuilt by
+    the builders directly (S&P 500 rows 16:47Z, Russell 712 rows 16:48Z, exit 0).
+  - **Records on the card, each from a verified figure:** AAII's screens compounded 2011-2025, prices only:
+    Graham 7.3%, Lynch 2.2%, magic formula 1.3%, Piotroski 0.7%, Fisher 2.6% a year against 12.1% for the S&P 500
+    price index; the authors' own figures and later replications beside them (Greenblatt 23.8% against 9.5% in
+    1988-2009, a 2022 replication 0.0% a month in 2010-2021; Piotroski 23% a year in 1976-1996 among the cheapest
+    fifth, weak among the largest firms); Fundsmith 13.6% against 13.1% from November 2011, behind the index each
+    year 2021-2025; Dorsey: no record found. The card says: descriptions, not signals, no test of ours.
+  - **Decisions, each said on the card or in the module's header.** A year = four quarters ending at the last
+    reported quarter and the same quarters of earlier years, as first reported. Earnings = diluted EPS on today's
+    share basis (net income where no per-share figure at both ends). Growth rate = compound earnings growth over
+    five years (four or three where the statements hold no more), where Lynch means his own judgement. Graham's
+    debt test on all debt and his price test on equity less goodwill and intangibles (AAII reads long-term debt and
+    book value). Piotroski's equity signal = no rise in shares outstanding (Chen and Zimmermann's reading).
+    Fundsmith's return on capital employed = operating income over total assets less current liabilities (the
+    letter prints no formula). Greenblatt's rule was read in a summary and a 2022 replication, not in the book:
+    excess cash is not taken out of the working capital, preferred stock and outside interests are not added.
+  - **Coverage on 2026-12-08:** the card for 1,149 of 1,201 companies (27 no standard fundamentals, 25 no four
+    quarters of figures). Graham: all seven read for 748, none passes all (six: VLO, ZM, AA, GAP, PBF, INGR, TDS);
+    P/E under 10 at 105, price under 120% of net tangible assets at 82. Lynch: price-to-growth at half or under 69,
+    twice or more 457, not read 380 (214 a loss now, 118 a loss at the start, 31 under four years). Greenblatt:
+    697 ranked; not ranked 299 left-out sectors, 57 no whole debt figure, 46 no operating income, 53 tangible
+    capital not above zero, 25 a balance sheet line missing, 1 no market value, 23 no Screener row. Piotroski: all
+    nine read for 591 (25 score nine, 93 eight, 7 two or under); margin signal not read 387, liquidity 210,
+    leverage 185, equity 144. Fundsmith: formed for 901; return on capital employed at or above the fund 68,
+    between 160, below the index 636. Dorsey: return on equity above 10% in every year read 293; no operating
+    profit in any year read 70. Fisher: research line read for 397.
+  - **Tests:** `magic-formula.test.tsx` (5), `rule-sets.test.tsx` (21, every figure worked by hand on the economics
+    fixture), `CompanyRuleSets.test.tsx` (4 mounted: Apple, a bank among the Russell companies, a loss, no
+    statements), one more case in `worker/lib/desk-company-screen.test.ts`.
+- **Verified:** `npm run check`; `npx vitest run --maxWorkers=4` 394 files, 2,426 tests; `npm run build`;
+  `git diff --check`. Web server restarted for the manuals (one listener on 3000). Signed in: AAPL, KO, JPM, OKTA,
+  NEE, RIVN and BRK-B show the card, JPM, NEE and BRK-B its "Not formed" lines; no page or API error. Card
+  checked at 1,100, 1,792 and 3,500 px (panels flow in columns; one row of seven at 3,500 px). Manuals RU/EN,
+  LLM_CONTEXT and the company dev notes carry the card and the counts above.
+- **Not done, listed in the dev notes' "better" list:** gross profit, interest expense and repurchase lines the
+  standard does not read (386, 281 and 455 companies); the sets as Screener columns and reference screens (stage
+  3); the books' rules read at their own pages. Lynch's lines on institutions' holdings and insiders' buying are
+  not read (the 13F files hold the managers we follow, not every institution).
+- **Scratch on D:** unchanged from section 479 (left in place; removal is the owner's word).
+- **Lab:** clean, HEAD `e20802e`, untouched by this work. No lab commits between 18:30 and about 01:30 local.
+- **Next:** plan stage 3: Screener columns from the cards' measures (the Screener's file already carries the magic
+  formula's lines), an "avoid list" view, reference screens with their own records from here on, the Factor wiki
+  into a method library. Then stage 2 (sector sets; banks need the owner's go for regulators' data), stage 5 with
+  T3, stage 6.
