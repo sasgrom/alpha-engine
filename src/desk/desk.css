@@ -821,6 +821,19 @@ button.desk-list-row {
   margin-top: -4px;
 }
 
+/* the reference screen's banner: the rule, the record of the rule and the screen's own record, as lines one can read on a wide screen */
+.desk-screen-reference p {
+  max-width: 150ch;
+  margin: 0 0 8px;
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+.desk-screen-reference p:last-child {
+  margin-bottom: 0;
+  font-size: 12.5px;
+}
+
 .desk-filter-chip {
   display: inline-flex;
   align-items: center;

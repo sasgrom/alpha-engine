@@ -148,3 +148,33 @@ describe("the Screener's fundamentals", () => {
     expect(buildDeskScreenCompany({ statements: none, prices: null })).toBeNull();
   });
 });
+
+describe("the Screener's mark of a distribution inside the four quarters", () => {
+  // the four quarters end on 31 December 2025, 31 March, 30 June and 30 September 2026
+  const actions = (distributions: Array<{ date: string; factor: number }>) => ({ schemaVersion: 2 as never, cik: 5, ticker: "SCRN", pricesAsOf: "2026-11-20", lastClose: 50, splits: [], distributions, dividends: [], dividendsLastYear: 0, builtAt: "" });
+  const built = (distributions: Array<{ date: string; factor: number }>) => buildDeskScreenCompany({ statements: statements({ years: { revenue: eight(sum(440)) } }), prices: null, actions: actions(distributions) })!;
+
+  it("marks a price adjusted by a tenth or more after the first of the four quarters ended", () => {
+    // a spin-off in July 2026: three of the four quarters, as first reported, still hold the business
+    expect(built([{ date: "2026-07-07", factor: 1.243 }]).distributed).toEqual({ date: "2026-07-07", factor: 1.243 });
+    // after the last reported quarter: all four hold it
+    expect(built([{ date: "2026-10-01", factor: 6.665 }]).distributed).toEqual({ date: "2026-10-01", factor: 6.665 });
+    // exactly a tenth
+    expect(built([{ date: "2026-02-10", factor: 1.1 }]).distributed).toEqual({ date: "2026-02-10", factor: 1.1 });
+  });
+
+  it("leaves a company unmarked when every one of the four quarters ended after the day, or when little left", () => {
+    // November 2025: the quarter to December was first reported without the business
+    expect("distributed" in built([{ date: "2025-11-03", factor: 2.39 }])).toBe(false);
+    expect("distributed" in built([{ date: "2025-12-31", factor: 2.39 }])).toBe(false);
+    // a stock dividend of 5%, and one of 1% each quarter
+    expect("distributed" in built([{ date: "2026-07-07", factor: 1.05 }])).toBe(false);
+    expect("distributed" in built([{ date: "2026-02-10", factor: 1.008 }, { date: "2026-05-13", factor: 1.01 }, { date: "2026-08-11", factor: 1.012 }, { date: "2026-11-03", factor: 1.01 }])).toBe(false);
+    expect("distributed" in built([])).toBe(false);
+    expect("distributed" in buildDeskScreenCompany({ statements: statements({ years: { revenue: eight(sum(440)) } }), prices: null })!).toBe(false);
+  });
+
+  it("multiplies the factors of several distributions and names the newest day", () => {
+    expect(built([{ date: "2026-08-04", factor: 1.08 }, { date: "2026-03-02", factor: 1.06 }, { date: "2025-10-30", factor: 1.5 }]).distributed).toEqual({ date: "2026-08-04", factor: 1.1448 });
+  });
+});

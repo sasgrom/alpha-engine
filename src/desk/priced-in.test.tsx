@@ -184,3 +184,12 @@ describe("what the price assumes, from a company's statements", () => {
     expect(view({}, { cpi: null }).baseRate).toBeNull();
   });
 });
+
+describe("what the price assumes for a company that has distributed a business", () => {
+  it("is not formed while the four quarters hold what left", () => {
+    const shown = view({}, { distributed: { date: "2025-08-04", factor: 1.25 } });
+    expect(shown.why).toBe("20% of the company's value went to its shareholders by Aug 4, 2025 (a spin-off or a special distribution), and the last four quarters reach back before it");
+    expect([shown.asOf, shown.marketValue, shown.sales, shown.columns.length]).toEqual(["2025-12-31", 4000, 1500, 0]);
+    expect(view({}, { distributed: null }).why).toBeNull();
+  });
+});

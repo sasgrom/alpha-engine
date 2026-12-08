@@ -77,6 +77,7 @@ export function CompanyRuleSets({ company }: { company: DeskCompany }) {
       eps: screen.isPending ? null : eps(perShare), pe: screen.isPending ? null : pe(perShare),
       dividendsLastYear: row?.dividendsLastYear ?? null,
       magic: ranks?.get(cik) ?? null,
+      distributed: row?.distributed ?? null,
     });
   }, [statements.data, screen.data, screen.isPending, ranks, cik, company.close, company.pe, company.epsTtm, company.sector, company.marketCap]);
 

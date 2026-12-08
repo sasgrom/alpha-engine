@@ -17,8 +17,12 @@ export const ownEps = (row: PerShareRow): number | null => row.screen?.epsDilute
 export const schwabEps = (row: PerShareRow): number | null => (row.pe !== null && row.pe < 1 ? null : row.epsTtm);
 export const schwabPe = (row: PerShareRow): number | null => (row.pe !== null && row.pe < 1 ? null : row.pe);
 export const eps = (row: PerShareRow): number | null => ownEps(row) ?? schwabEps(row);
-/** The close over the filings' earnings per share (none for a loss); Schwab's P/E where the filings have no figure. */
+/**
+ * The close over the filings' earnings per share (none for a loss); Schwab's P/E where the filings have no figure.
+ * None for a company marked in the Screener's file: its four quarters hold a business since distributed (distributed.ts).
+ */
 export const pe = (row: PerShareRow): number | null => {
+  if (row.screen?.distributed) return null;
   const own = ownEps(row);
   if (own !== null) return own > 0 && row.close > 0 ? row.close / own : null;
   return schwabPe(row);

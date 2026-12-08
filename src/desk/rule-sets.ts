@@ -38,7 +38,8 @@
  *   - operating income is the filed line, else pre-tax income plus interest expense; cash is cash, equivalents and
  *     current investments plus non-current marketable securities; debt is the standard's whole total (economics.ts).
  */
-import type { DeskCompanyStatements, DeskStatementSumRow } from "@contracts/desk-company";
+import type { DeskCompanyStatements, DeskDistributed, DeskStatementSumRow } from "@contracts/desk-company";
+import { distributedSinceBalance, distributedWhy } from "./distributed";
 import { ECONOMICS_FINANCIAL_SECTORS, statementReader, type StatementInputs } from "./economics";
 import { fmtCompact, fmtNum } from "./format";
 import { MAGIC_HELD, isRanked, type MagicMeasures, type MagicRank } from "./magic-formula";
@@ -96,6 +97,8 @@ export interface RuleSetsMarket {
   dividendsLastYear: number | null;
   /** The company's place in Greenblatt's formula among the companies we hold; null while the Screener's file is on its way. */
   magic: MagicMeasures | MagicRank | null;
+  /** The Screener file's mark of a distribution since the four quarters began: the lines that set the price against them are not read. */
+  distributed?: DeskDistributed | null;
 }
 
 export interface RuleSetsView {
@@ -176,6 +179,9 @@ function tally(lines: RuleLine[]): { passed: number; of: number } {
 
 interface Context {
   market: RuleSetsMarket;
+  /** The distribution that keeps the price from being set against the four quarters, and whether the last balance sheet is older than it. */
+  left: DeskDistributed | null;
+  leftSinceBalance: boolean;
   /** The last four quarters, then the same quarters one, two ... years before (at most ten). */
   years: StatementInputs[];
   /** Earnings per share on today's share basis, by the same index as `years`. */
@@ -190,15 +196,21 @@ interface Context {
 
 const LONGEST = 10;
 
-function context(data: DeskCompanyStatements, market: RuleSetsMarket): { context: Context; asOf: string } | null {
+/** The statements' column the sets are read at: the latest quarter that ends four quarters of figures (a newest quarter without them is passed over); null without one. */
+export function ruleSetsQuarter(data: DeskCompanyStatements): number | null {
   const newest = data.quarters.length - 1;
   if (newest < 0) return null;
   const reader = statementReader(data);
-  // the latest quarter that ends four quarters of figures: a newest quarter without them is passed over
   let last = newest;
   const filled = (q: number) => { const x = reader.inputs(q); return x.revenue !== null || x.netinc !== null; };
   while (last > newest - 4 && last >= 0 && !filled(last)) last--;
-  if (last < 0 || last <= newest - 4) return null;
+  return last < 0 || last <= newest - 4 ? null : last;
+}
+
+function context(data: DeskCompanyStatements, market: RuleSetsMarket): { context: Context; asOf: string } | null {
+  const last = ruleSetsQuarter(data);
+  if (last === null) return null;
+  const reader = statementReader(data);
   const columns: number[] = [last];
   for (let k = 0; k < LONGEST; k++) { const before = reader.yearBefore(columns[k]); if (before === null) break; columns.push(before); }
   const sums = new Map<string, DeskStatementSumRow>();
@@ -211,6 +223,7 @@ function context(data: DeskCompanyStatements, market: RuleSetsMarket): { context
     asOf: data.quarters[last].end,
     context: {
       market, years,
+      left: market.distributed ?? null, leftSinceBalance: !!market.distributed && market.distributed.date > data.quarters[last].end,
       eps: columns.map((_, k) => { const s = sum("epsDil", k); return s ? s.value / (s.factor ?? 1) : null; }),
       flow: (code, k) => sum(code, k)?.value ?? null,
       dilutedShares: (k) => { const s = sum("shareswaDil", k); return s ? s.value * (s.factor ?? 1) : null; },
@@ -253,7 +266,8 @@ const netCash = (x: StatementInputs): number | null => (x.now.cash === null || x
 function graham(c: Context): RuleSet {
   const x = c.years[0], m = c.market, lines: RuleLine[] = [];
   const P = { label: "Price to earnings", rule: "under 10: the list is for such issues", about: "The close over the diluted earnings per share of the last four quarters, on today's share basis." };
-  lines.push(m.pe !== null ? read("pe", P.label, P.rule, P.about, fmtNum(m.pe, 1), m.pe, m.pe < 10 ? "pass" : "fail")
+  lines.push(c.left ? unread("pe", P.label, P.rule, P.about, distributedWhy(c.left))
+    : m.pe !== null ? read("pe", P.label, P.rule, P.about, fmtNum(m.pe, 1), m.pe, m.pe < 10 ? "pass" : "fail")
     : m.eps !== null && m.eps <= 0 ? read("pe", P.label, P.rule, P.about, "a loss", null, "fail") : unread("pe", P.label, P.rule, P.about, "no earnings per share over the last four quarters"));
 
   const A = { label: "Current assets", rule: "at least 1½ times current liabilities", about: "Current assets over current liabilities at the last balance sheet." };
@@ -287,7 +301,8 @@ function graham(c: Context): RuleSet {
 
   const T = { label: "Price", rule: "less than 120% of net tangible assets", about: "The market value over shareholders' equity less goodwill and other intangibles, at the last balance sheet. AAII's screen of the list reads price to book value at most 1.2." };
   const tangible = x.now.equity === null ? null : x.now.equity - (x.now.goodwill ?? 0) - (x.now.intangibles ?? 0);
-  if (m.marketValue === null || !(m.marketValue > 0)) lines.push(unread("price", T.label, T.rule, T.about, WHY.market));
+  if (c.left && c.leftSinceBalance) lines.push(unread("price", T.label, T.rule, T.about, distributedSinceBalance(c.left)));
+  else if (m.marketValue === null || !(m.marketValue > 0)) lines.push(unread("price", T.label, T.rule, T.about, WHY.market));
   else if (tangible === null) lines.push(unread("price", T.label, T.rule, T.about, "the balance sheet gives no shareholders' equity"));
   else if (!(tangible > 0)) lines.push(read("price", T.label, T.rule, T.about, "no net tangible assets", null, "fail"));
   else lines.push(read("price", T.label, T.rule, T.about, against(m.marketValue / tangible), m.marketValue / tangible, m.marketValue / tangible < 1.2 ? "pass" : "fail"));
@@ -310,14 +325,16 @@ function lynch(c: Context): RuleSet {
   const noGrowth = !growth ? (c.years.length <= 3 ? WHY.years(4) : "the statements give no earnings at both ends of the record") : growth.rate === null ? (growth.now <= 0 ? WHY.loss : "a loss at the start of the record") : null;
 
   const G = { label: "Price to earnings against growth", rule: "half the growth rate is very positive, twice is very negative", about: `The P/E over the growth rate in percent. ${HOW}` };
-  if (m.pe === null) lines.push(unread("peg", G.label, G.rule, G.about, m.eps !== null && m.eps <= 0 ? WHY.loss : "no earnings per share over the last four quarters"));
+  if (c.left) lines.push(unread("peg", G.label, G.rule, G.about, distributedWhy(c.left)));
+  else if (m.pe === null) lines.push(unread("peg", G.label, G.rule, G.about, m.eps !== null && m.eps <= 0 ? WHY.loss : "no earnings per share over the last four quarters"));
   else if (noGrowth) lines.push(unread("peg", G.label, G.rule, G.about, noGrowth));
   else if (!(growth!.rate! > 0)) lines.push(read("peg", G.label, G.rule, G.about, `earnings fell ${pct(-growth!.rate!)} a year ${span}`, null, "fail"));
   else { const ratio = m.pe / (growth!.rate! * 100); lines.push(read("peg", G.label, G.rule, G.about, `${times(ratio)} (P/E ${fmtNum(m.pe, 1)}, growth ${pct(growth!.rate!)})`, ratio, ratio <= 0.5 ? "pass" : ratio >= 2 ? "fail" : "none")); }
 
   const Y = { label: "Growth and dividend yield over P/E", rule: "under 1 is poor, 1.5 is okay, 2 or better is wanted", about: `The growth rate plus the dividend yield, both in percent, over the P/E. The yield is the last year's dividends over the close. ${HOW}` };
   const dividendYield = m.dividendsLastYear !== null && m.close !== null && m.close > 0 ? m.dividendsLastYear / m.close : null;
-  if (m.pe === null) lines.push(unread("yield", Y.label, Y.rule, Y.about, m.eps !== null && m.eps <= 0 ? WHY.loss : "no earnings per share over the last four quarters"));
+  if (c.left) lines.push(unread("yield", Y.label, Y.rule, Y.about, distributedWhy(c.left)));
+  else if (m.pe === null) lines.push(unread("yield", Y.label, Y.rule, Y.about, m.eps !== null && m.eps <= 0 ? WHY.loss : "no earnings per share over the last four quarters"));
   else if (noGrowth) lines.push(unread("yield", Y.label, Y.rule, Y.about, noGrowth));
   else if (dividendYield === null) lines.push(unread("yield", Y.label, Y.rule, Y.about, "no dividend record for this company"));
   else { const ratio = (growth!.rate! + dividendYield) * 100 / m.pe; lines.push(read("yield", Y.label, Y.rule, Y.about, `${fmtNum(ratio, 2)} (growth ${pct(growth!.rate!)}, yield ${pct(dividendYield)})`, ratio, ratio >= 2 ? "pass" : ratio < 1 ? "fail" : "near")); }
@@ -328,7 +345,8 @@ function lynch(c: Context): RuleSet {
 
   const C = { label: "Net cash a share", rule: "“the floor on the stock”", about: "Cash, equivalents and marketable securities less all debt, a share, against the close." };
   const cash = netCash(x);
-  if (cash === null) lines.push(unread("cash", C.label, C.rule, C.about, x.now.debt === null ? WHY.debt : "the statements give no cash figure"));
+  if (c.left && c.leftSinceBalance) lines.push(unread("cash", C.label, C.rule, C.about, distributedSinceBalance(c.left)));
+  else if (cash === null) lines.push(unread("cash", C.label, C.rule, C.about, x.now.debt === null ? WHY.debt : "the statements give no cash figure"));
   else if (m.marketValue === null || !(m.marketValue > 0) || m.close === null) lines.push(unread("cash", C.label, C.rule, C.about, WHY.market));
   else { const share = cash / m.marketValue; lines.push(read("cash", C.label, C.rule, C.about, cash > 0 ? `${dollars(share * m.close)} a share, ${pct(share)} of the price` : `none: debt exceeds cash by ${dollars(-share * m.close)} a share`, share)); }
 

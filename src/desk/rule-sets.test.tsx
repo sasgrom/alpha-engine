@@ -289,3 +289,32 @@ describe("Fisher's fifteen points", () => {
     expect(said(line(view(), "fisher", "research"))).toBe("not read: the statements give no research and development line");
   });
 });
+
+describe("the rule sets of a company that has distributed a business", () => {
+  const why = "20% of the company's value went to its shareholders by Aug 4, 2025 (a spin-off or a special distribution), and the last four quarters reach back before it";
+
+  it("reads no line that sets the price against the four quarters", () => {
+    // August 2025: before the balance sheet of December, inside the four quarters
+    const shown = view({}, { distributed: { date: "2025-08-04", factor: 1.25 } });
+    expect(said(line(shown, "graham", "pe"))).toBe(`not read: ${why}`);
+    expect(said(line(shown, "lynch", "peg"))).toBe(`not read: ${why}`);
+    expect(said(line(shown, "lynch", "yield"))).toBe(`not read: ${why}`);
+    // the balance sheet is the company's own after the day: the lines read at it stand
+    expect(said(line(shown, "graham", "price"))).toBe("fail: 615%");
+    expect(line(shown, "lynch", "cash").why).toBeUndefined();
+    expect(said(line(shown, "graham", "current"))).toBe("pass: 1.60×");
+    expect(set(shown, "graham").score).toBe("4 of the 6 read pass");
+  });
+
+  it("reads no line at a balance sheet older than the distribution", () => {
+    const shown = view({}, { distributed: { date: "2026-01-15", factor: 6.665 } });
+    const since = "85% of the company's value went to its shareholders by Jan 15, 2026 (a spin-off or a special distribution), after the last balance sheet";
+    expect(said(line(shown, "graham", "price"))).toBe(`not read: ${since}`);
+    expect(said(line(shown, "lynch", "cash"))).toBe(`not read: ${since}`);
+    expect(said(line(shown, "graham", "pe"))).toMatch(/^not read: 85% of the company's value/);
+  });
+
+  it("reads every line of a company without the mark", () => {
+    expect(said(line(view({}, { distributed: null }), "graham", "pe"))).toBe("fail: 17.2");
+  });
+});

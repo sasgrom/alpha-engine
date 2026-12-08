@@ -10,6 +10,7 @@ import { allCompanies, findCompany, impliedMoveFor, isRussellOther, nextReportDa
 import { DevNotes } from "../DevNotes";
 import { daysBetween, fmtCap, fmtClock, fmtCompact, fmtDate, fmtNum, fmtPct, fmtPrice, localToday, relativeDay } from "../format";
 import { useDeskIntraday } from "../intraday";
+import { distributedShare, distributedWhy } from "../distributed";
 import { FROM_SCHWAB, ownEps, pe, schwabEps, schwabPe } from "../per-share";
 import { rememberTicker } from "../preferences";
 import { CompanyActions } from "./company/Actions";
@@ -170,14 +171,16 @@ export default function CompanyPage() {
     const dollars = (value: number) => `${value < 0 ? "−" : ""}$${fmtNum(Math.abs(value), 2)}`;
     // no stand-in flashes up while the filings' figure is on its way
     if (screen.isPending) return { eps: grey("…"), epsTitle: undefined, pe: grey("…"), peTitle: undefined };
+    // four quarters that hold a business since distributed: no P/E is formed on them
+    const left = row.screen?.distributed ? `No P/E: ${distributedWhy(row.screen.distributed)}` : null;
     if (own !== null) {
       const span = `Diluted, the four quarters to ${fmtDate(row.screen!.periodEnd, "medium")}, on today's share basis`;
-      return { eps: dollars(own), epsTitle: span, pe: own > 0 ? fmtNum(pe(row), 1) : "—", peTitle: own > 0 ? span : "A loss over the last four quarters" };
+      return { eps: dollars(own), epsTitle: span, pe: own > 0 && !left ? fmtNum(pe(row), 1) : "—", peTitle: left ?? (own > 0 ? span : "A loss over the last four quarters") };
     }
-    const schwabE = schwabEps(row), schwabP = schwabPe(row);
+    const schwabE = schwabEps(row), schwabP = left ? null : schwabPe(row);
     return {
       eps: schwabE === null ? "—" : grey(dollars(schwabE)), epsTitle: schwabE === null ? undefined : FROM_SCHWAB,
-      pe: schwabP === null ? "—" : grey(fmtNum(schwabP, 1)), peTitle: schwabP === null ? undefined : FROM_SCHWAB,
+      pe: schwabP === null ? "—" : grey(fmtNum(schwabP, 1)), peTitle: left ?? (schwabP === null ? undefined : FROM_SCHWAB),
     };
   })();
 
@@ -211,6 +214,11 @@ export default function CompanyPage() {
               ))}
               {company.indexes && !company.indexes.length && !company.research && (
                 <span className="desk-badge" title={`In neither index today: a former member still listed, kept with its history.${russellOther ? ` ${SECTOR_SOURCE_NOTE[company.sectorSource ?? "none"]}` : ""}`}>No index</span>
+              )}
+              {screen.data?.distributed && (
+                <span className="desk-badge" data-distributed title={`${distributedWhy(screen.data.distributed)[0].toUpperCase()}${distributedWhy(screen.data.distributed).slice(1)}: the statements are as first reported. Figures that set today's price against those quarters (P/E, the price lines of the rule sets, Greenblatt's rank, what the price assumes) are not formed until four quarters end after that day.`}>
+                  Distributed {fmtNum(distributedShare(screen.data.distributed) * 100, 0)}% of its value {fmtDate(screen.data.distributed.date, "medium")}
+                </span>
               )}
               {company.leftTrading && <span className="desk-badge" title="The shares have not traded for seven sessions or more: a closed merger or a delisting. The page keeps the last close and the history; no next report is expected.">No trade since {fmtDate(company.lastDate, "short")}</span>}
             </div>
@@ -420,7 +428,7 @@ export default function CompanyPage() {
         <CompanyStatements cik={cik} />
         <CompanyProfileCards cik={cik} />
         <CompanyEconomics cik={cik} sector={company.sector ?? null} />
-        <CompanyPricedIn cik={cik} sector={company.sector ?? null} marketValue={company.marketCap ?? null} />
+        <CompanyPricedIn cik={cik} sector={company.sector ?? null} marketValue={company.marketCap ?? null} distributed={screen.data?.distributed ?? null} />
         <CompanyQuality cik={cik} sector={company.sector ?? null} />
         <CompanyRuleSets company={company} />
         {isPresentation && <CompanyGuidance cik={cik} />}

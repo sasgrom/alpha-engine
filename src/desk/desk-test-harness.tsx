@@ -7,7 +7,7 @@ import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { TRPCProvider } from "@/providers/trpc";
-import type { DeskMacroReactions } from "@contracts/desk-company";
+import type { DeskAnalysis, DeskMacroReactions } from "@contracts/desk-company";
 import type { DeskCompany, DeskSnapshot } from "@contracts/desk-snapshot";
 import type { DeskIntradayMarket, DeskIntradayResponse, DeskIntradaySeries } from "@contracts/intraday";
 import { SECTOR_NAME_BY_FUND } from "@contracts/intraday";
@@ -180,7 +180,7 @@ export const SOURCES = [
   { id: "filings", label: "SEC filings (10-K, 10-Q, 8-K)", newest: "2026-11-23", what: "newest filing on the desk", arrives: "nightly 02:00, then the desk files", maxAgeDays: 4, run: { status: "done", endedAt: "2026-11-24T10:06:42.000Z", error: null }, detail: null, ageDays: 1, state: "current" },
 ];
 
-export const DESK_DATA = { empty: false, unread: 0, noStatements: false, russellFollowed: false, guidanceKinds: false, guidanceNamed: false, noHolders: false, holdersWithoutShare: false, forwardEmpty: false, outlookUnfiled: false, statements: null as object | null };
+export const DESK_DATA = { empty: false, unread: 0, noStatements: false, noAnalysis: false, distributed: false, russellFollowed: false, guidanceKinds: false, guidanceNamed: false, noHolders: false, holdersWithoutShare: false, forwardEmpty: false, outlookUnfiled: false, statements: null as object | null };
 /** The forward record as it stood on its first days: forecasts on record, no report landed, no account yet. */
 const FORWARD_EMPTY: typeof OUTLOOK_FORWARD = {
   ...OUTLOOK_FORWARD, today: "2026-12-06", pricesTo: "2026-12-04",
@@ -314,6 +314,42 @@ const SCREEN = {
     { cik: 320193, ticker: "AAPL", periodEnd: "2026-09-26", filed: "2026-11-03", revenue: 400e9, revenueYearAgo: 320e9, netIncome: 100e9, freeCashFlow: 80e9, epsDiluted: 5, epsHow: "year", dollarVolume: 14.6e9, debt: 78.11e9, cash: 29.94e9, operatingIncome: 158.1e9, interestExpense: 3e9, ebit: null, currentAssets: 148e9, currentLiabilities: 166e9, netFixedAssets: 50e9, shortInvestments: 19e9, dividendsLastYear: 1.07, dividendsAsOf: "2026-11-20" },
     { cik: 1045810, ticker: "NVDA", periodEnd: "2026-10-25", filed: "2026-11-18", revenue: 200e9, revenueYearAgo: null, netIncome: -10e9, freeCashFlow: null, epsDiluted: -2, epsHow: "last_shares", dollarVolume: 33.3e9, debt: 8.46e9, cash: 10.6e9, operatingIncome: -10e9, interestExpense: null, ebit: null, currentAssets: 80e9, currentLiabilities: 20e9, netFixedAssets: 10e9, shortInvestments: null, dividendsLastYear: 0, dividendsAsOf: "2026-11-20" },
   ],
+};
+
+/** DESK_DATA.distributed: Apple handed a fifth of its value to its shareholders in August 2026, inside its four quarters. */
+const DISTRIBUTED = { date: "2026-08-03", factor: 1.25 };
+const distributedRow = <T extends { cik: number }>(row: T): T => (row.cik === 320193 ? { ...row, distributed: DISTRIBUTED } : row);
+
+/**
+ * The Screener's analysis file: Apple read whole, Nvidia with a loss and two warning signs, Microsoft without a row.
+ * Seven reference screens (Graham's and Piotroski's without a member), and their records over three logged closes.
+ */
+export const ANALYSIS: DeskAnalysis = {
+  schemaVersion: 2, builtAt: "2026-11-21T02:00:00.000Z", session: "2026-11-20", provisional: false, pricesAsOf: null, treasury: { value: 4.5, date: "2026-11-19" }, read: 2,
+  companies: [
+    {
+      cik: 320193, asOf: "2026-09-26", distributed: null, flags: { raised: [], read: ["mscore", "dnoa", "issuance", "assetGrowth", "vol"] }, quality: { score: 0.667, place: 28, of: 161 },
+      buffett: { passed: 7, ruled: 8, stacked: { passed: 3, of: 3 } }, roe: 1.4226, roic: 0.52, operatingMargin: 0.33, cashConversion: 1.03, priceToBook: 44.8, steadyShare: 0.27,
+      enterpriseMultiple: 31.9, returnOnCapital: 2.82, magicRank: 1, graham: { passed: 3, read: 7 }, growth: 0.098, peg: 3.98, fScore: { passed: 9, read: 9 },
+    },
+    {
+      cik: 1045810, asOf: "2026-10-25", distributed: null, flags: { raised: ["mscore", "assetGrowth"], read: ["mscore", "dnoa", "assetGrowth"] }, quality: null,
+      buffett: { passed: 1, ruled: 6, stacked: { passed: 0, of: 2 } }, roe: -0.12, roic: null, operatingMargin: -0.05, cashConversion: null, priceToBook: 14.6, steadyShare: -0.1,
+      enterpriseMultiple: null, returnOnCapital: -0.14, magicRank: 2, graham: { passed: 1, read: 6 }, growth: null, peg: null, fScore: { passed: 4, read: 7 },
+    },
+  ],
+  screens: [
+    { key: "magic", eligible: 2, members: [320193, 1045810] }, { key: "acquirers", eligible: 1, members: [320193] }, { key: "piotroski", eligible: 0, members: [] },
+    { key: "graham", eligible: 1, members: [] }, { key: "lynch", eligible: 1, members: [] }, { key: "buffett", eligible: 1, members: [320193] }, { key: "avoid", eligible: 2, members: [1045810] },
+  ],
+  bookToMarketCut: 0.71, avoidTest: COMPANY_PROFILES.tests.two,
+  record: {
+    from: "2026-11-18", to: "2026-11-20", sessions: 3, equalWeight: 0.012, valueWeight: 0.02, jumps: 0,
+    screens: [
+      { key: "magic", screen: 0.031, formations: 1, empty: 0 }, { key: "acquirers", screen: 0.04, formations: 1, empty: 0 }, { key: "piotroski", screen: 0, formations: 1, empty: 1 },
+      { key: "graham", screen: 0, formations: 1, empty: 1 }, { key: "lynch", screen: 0, formations: 1, empty: 1 }, { key: "buffett", screen: 0.04, formations: 1, empty: 0 }, { key: "avoid", screen: -0.025, formations: 1, empty: 0 },
+    ],
+  },
 };
 
 /** Guidance across companies: a raise and a cut inside 90 days, a misread "raise", a first figure, an older change. */
@@ -640,8 +676,12 @@ function answer(procedure: string, role: string, input?: unknown): unknown {
     case "workersLocal.operationRuns": return { runs: (input as { jobId?: string } | undefined)?.jobId === "facts-fetch-daily" ? OPS_JOB_RUNS : [] };
     case "desk.insiderMarket": return DESK_DATA.empty ? null : INSIDER_MARKET;
     case "desk.watchInsiderBuys": return DESK_DATA.empty ? [] : WATCH_BUYS.filter((row) => ((input as { ciks?: number[] } | undefined)?.ciks ?? []).includes(row.cik));
-    case "desk.screen": return DESK_DATA.empty ? null : SCREEN;
-    case "desk.companyScreen": return DESK_DATA.empty ? null : SCREEN.companies.find((row) => row.cik === (input as { cik?: number } | undefined)?.cik) ?? null;
+    case "desk.screen": return DESK_DATA.empty ? null : DESK_DATA.distributed ? { ...SCREEN, companies: SCREEN.companies.map(distributedRow) } : SCREEN;
+    case "desk.analysis":
+      if (DESK_DATA.empty || DESK_DATA.noAnalysis) return null;
+      // the builder's row of a marked company: every figure set against the price is null
+      return DESK_DATA.distributed ? { ...ANALYSIS, companies: ANALYSIS.companies.map((row) => (row.cik === 320193 ? { ...row, distributed: DISTRIBUTED, steadyShare: null, enterpriseMultiple: null, returnOnCapital: null, magicRank: null, graham: { passed: 3, read: 6 }, peg: null } : row)) } : ANALYSIS;
+    case "desk.companyScreen": return DESK_DATA.empty ? null : SCREEN.companies.map((row) => (DESK_DATA.distributed ? distributedRow(row) : row)).find((row) => row.cik === (input as { cik?: number } | undefined)?.cik) ?? null;
     case "desk.companyOptionChain": return DESK_DATA.empty || !owner ? null : optionChain((input as { expiration?: string } | undefined)?.expiration, (input as { capture?: string } | undefined)?.capture);
     case "desk.guidanceMarket": return DESK_DATA.empty || !owner ? null : DESK_DATA.guidanceNamed ? GUIDANCE_MARKET_NAMED : DESK_DATA.guidanceKinds ? GUIDANCE_MARKET_KINDS : GUIDANCE_MARKET;
     case "desk.guidanceRecent": return DESK_DATA.empty || !owner ? null : { asOf: GUIDANCE_MARKET.asOf, changes: GUIDANCE_MARKET.changes.filter((row) => row.issued >= "2026-10-27") };

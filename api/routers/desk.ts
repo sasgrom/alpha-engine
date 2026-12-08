@@ -23,7 +23,7 @@
  */
 import { z } from "zod";
 import { readDeskOptionChain } from "../services/desk-option-chain";
-import type { DeskCompanyActions, DeskCompanyEarningsHistory, DeskCompanyEarningsMoves, DeskCompanyFilings, DeskCompanyGuidance, DeskCompanyHolders, DeskCompanyInsiders, DeskCompanyProfiles, DeskCompanyStatements, DeskEarningsMovesMarket, DeskEarningsSeasons, DeskInsiderMarket, DeskMacroReactions, DeskOptionHistory, DeskOptionMarket } from "@contracts/desk-company";
+import type { DeskAnalysis, DeskCompanyActions, DeskCompanyEarningsHistory, DeskCompanyEarningsMoves, DeskCompanyFilings, DeskCompanyGuidance, DeskCompanyHolders, DeskCompanyInsiders, DeskCompanyProfiles, DeskCompanyStatements, DeskEarningsMovesMarket, DeskEarningsSeasons, DeskInsiderMarket, DeskMacroReactions, DeskOptionHistory, DeskOptionMarket } from "@contracts/desk-company";
 import type { EngineFlowCompany, EngineFlowIndex } from "@contracts/engine-flow";
 import type { FlowActivistsFile, FlowInsidersFile, FlowPoliticiansFile, FlowTradingCompany, FlowTradingFile, FundAccumulationFile, FundFlowsCompany, FundFlowsFund, FundFlowsOverview } from "@contracts/fund-flows";
 import { operationsHealth } from "../../worker/lib/operations-health";
@@ -128,6 +128,8 @@ export const deskRouter = createRouter({
   companyMacroReaction: authedQuery.input(entity).query(({ input }) => companyMacroReaction(readDeskCompanyFile<DeskMacroReactions>("macro-reactions.json"), input.cik)),
   /** A company's red flags and quality profile (lab rule qf1) with the lab's tests of them; null when the company is not read. */
   companyProfile: authedQuery.input(entity).query(({ input }) => companyProfile(readDeskCompanyFile<DeskCompanyProfiles>("company-profile.json"), input.cik)),
+  /** Every company we hold read by the company page's cards at one close, with the reference screens and their records (scripts/build-desk-analysis.mts). */
+  analysis: authedQuery.query(() => readDeskCompanyFile<DeskAnalysis>("analysis.json")),
   // the news: headlines, outlets and the companies tied to them for every signed-in user; the local model's readings
   // (event, direction, novelty, the one-line fact) are our own research product, for the owner and NDA reviewers only
   news: authedQuery

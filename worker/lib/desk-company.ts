@@ -12,7 +12,7 @@
  * filing) are marked and enter none of these figures.
  */
 import {
-  DESK_COMPANY_SCHEMA_VERSION, type DeskCompanyActions, type DeskCompanyFilings, type DeskLatestFilings, type DeskCompanyGuidance, type DeskCompanyHolders, type DeskCompanyInsiders,
+  DESK_COMPANY_SCHEMA_VERSION, DESK_DISTRIBUTION_FACTOR, type DeskCompanyActions, type DeskCompanyFilings, type DeskLatestFilings, type DeskCompanyGuidance, type DeskCompanyHolders, type DeskCompanyInsiders,
   type DeskCompanyStatements, type DeskScreenCompany,
   type DeskGuidanceChange, type DeskGuidanceMarket, type DeskGuidanceRecord, type DeskGuidanceMiss,
   type DeskInsiderCompanyNet, type DeskInsiderMarket, type DeskInsiderPerson, type DeskInsiderPersonCompany, type DeskInsiderMarketTrade, type DeskInsiderWindow,
@@ -1187,6 +1187,11 @@ export function buildDeskScreenCompany(params: { statements: DeskCompanyStatemen
     // a total debt that is the debt due within a year alone (marked partial) gives none
     return cell && !cell.suspect && !cell.partial ? cell.restated?.value ?? cell.value : null;
   };
+  // distributions dated after the first of the four quarters ended: those quarters, as first reported, hold what left
+  const firstEnd = at >= 3 ? statements.quarters[at - 3].end : null;
+  const left = firstEnd === null ? [] : (params.actions?.distributions ?? []).filter((event) => event.date > firstEnd && event.factor > 0);
+  const leftFactor = left.reduce((product, event) => product * event.factor, 1);
+  const distributed = leftFactor >= DESK_DISTRIBUTION_FACTOR ? { date: left.reduce((latest, event) => (event.date > latest ? event.date : latest), ""), factor: Math.round(leftFactor * 1e4) / 1e4 } : null;
   return {
     cik: statements.cik, ticker: statements.ticker, periodEnd: statements.quarters[at].end, filed: statements.quarters[at].filed,
     revenue: revenueOf(at), revenueYearAgo: revenueOf(at - 4),
@@ -1200,6 +1205,7 @@ export function buildDeskScreenCompany(params: { statements: DeskCompanyStatemen
     operatingIncome: latest(year("income", "opinc", at)), interestExpense: latest(year("income", "intexp", at)),
     ebit: latest(year("income", "ebit", at)),
     currentAssets: held("assetsCurrent"), currentLiabilities: held("liabilitiesCurrent"), netFixedAssets: held("ppeq"), shortInvestments: held("investmentsCurrent"),
+    ...(distributed ? { distributed } : {}),
   };
 }
 

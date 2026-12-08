@@ -922,7 +922,22 @@ export interface DeskScreenCompany {
   currentLiabilities?: number | null;
   netFixedAssets?: number | null;
   shortInvestments?: number | null;
+  /**
+   * Present when the price was adjusted by DESK_DISTRIBUTION_FACTOR or more for distributions (spin-offs, special
+   * distributions) dated after the first of the four quarters ended: those quarters, as first reported, still hold
+   * what left, so the pages form no figure that sets today's price against them (src/desk/distributed.ts). Since
+   * 2026-12-08.
+   */
+  distributed?: DeskDistributed;
 }
+
+/** Distributions since the first of a company's last four quarters ended: the newest one's day and the product of their factors. */
+export interface DeskDistributed {
+  date: string;
+  factor: number;
+}
+/** A price adjusted by this much or more for distributions marks the company: a tenth, or 9% of its value gone. */
+export const DESK_DISTRIBUTION_FACTOR = 1.1;
 
 /** The Screener's fundamentals for all companies. */
 export interface DeskScreen {
@@ -1209,4 +1224,102 @@ export interface DeskCompanyProfiles {
 /** One company's row with what it is read against (desk.companyProfile). */
 export interface DeskCompanyProfile extends Omit<DeskCompanyProfiles, "schemaVersion" | "builtAt" | "source" | "companies" | "days"> {
   row: DeskProfileRow;
+}
+
+/** The Screener's reference screens, in the order shown (src/desk/reference-screens.ts; docs/engine/REFERENCE_SCREENS.md). */
+export const DESK_REFERENCE_SCREENS = ["magic", "acquirers", "piotroski", "graham", "lynch", "buffett", "avoid"] as const;
+export type DeskReferenceScreenKey = typeof DESK_REFERENCE_SCREENS[number];
+
+/**
+ * One company's analysis figures for the Screener: the company page's cards read at one close, each by the module
+ * that draws the card (src/desk/analysis-screen.ts). A figure a card does not form is null here.
+ */
+export interface DeskAnalysisRow {
+  cik: number;
+  /** End of the four quarters the statement figures are read at; null without statements. */
+  asOf: string | null;
+  /** The Screener file's mark of a distribution since the four quarters began: the figures that set the price against them are null then. */
+  distributed: DeskDistributed | null;
+  /** Red flags raised and read (company-profile.json, lab rule qf1); null for a company without a profile. */
+  flags: { raised: DeskProfileFlag[]; read: DeskProfileFlag[] } | null;
+  /** The quality score (the mean of five ranks inside the sector, 1 best) and its place in the sector; null without one. */
+  quality: { score: number; place: number; of: number } | null;
+  /** Buffett's rules at the latest fiscal year: those that pass of those with a verdict, and the three the test stacked. */
+  buffett: { passed: number; ruled: number; stacked: { passed: number; of: number } } | null;
+  /** Business economics over the last four quarters (economics.ts); all but the return on equity null for finance and real estate. */
+  roe: number | null;
+  roic: number | null;
+  operatingMargin: number | null;
+  cashConversion: number | null;
+  /** The market value over shareholders' equity at the last balance sheet; null where equity is not above zero. */
+  priceToBook: number | null;
+  /** Today's profit held for ever as a share of the market value, at the 5% equity premium (priced-in.ts). */
+  steadyShare: number | null;
+  /** Enterprise value over the operating income of the last four quarters, both above zero; null for a sector Greenblatt's formula leaves out. */
+  enterpriseMultiple: number | null;
+  /** Greenblatt's return on capital and the place of the two ranks added (magic-formula.ts); null without a rank. */
+  returnOnCapital: number | null;
+  magicRank: number | null;
+  /** The lines of Graham's list with a verdict, and those that pass (rule-sets.ts). */
+  graham: { passed: number; read: number } | null;
+  /** The sets' growth rate (compound earnings growth over five years, or four or three) and the P/E over it. */
+  growth: number | null;
+  peg: number | null;
+  /** Piotroski's signals read and passed. */
+  fScore: { passed: number; read: number } | null;
+}
+
+/** A reference screen's members at the file's close. */
+export interface DeskReferenceScreen {
+  key: DeskReferenceScreenKey;
+  /** Companies the rule could be read for, and those that pass it (CIKs, in the screen's own order where it has one). */
+  eligible: number;
+  members: number[];
+}
+
+/** A reference screen's record from its first logged close (worker/lib/reference-screen-record.ts). */
+export interface DeskReferenceScreenRecord {
+  key: DeskReferenceScreenKey;
+  /** Compound return of the screen's members at equal weight, formed monthly, dividends included, no costs; null before two closes. */
+  screen: number | null;
+  /** Months (formations) in the record, and those in which the screen had no member. */
+  formations: number;
+  empty: number;
+}
+
+/**
+ * The Screener's analysis file (scripts/build-desk-analysis.mts): every company we hold read by the company page's
+ * own modules at one close, the reference screens' members at that close, and their records from the first logged
+ * close. Descriptions: no figure here is a signal.
+ */
+export interface DeskAnalysis {
+  schemaVersion: typeof DESK_COMPANY_SCHEMA_VERSION;
+  builtAt: string;
+  /** The session whose prices the price-dependent figures rest on, and whether they were live prices of an open session. */
+  session: string;
+  provisional: boolean;
+  /** The moment the live prices are as of; null for a session's official closes. */
+  pricesAsOf: string | null;
+  /** The 10-year Treasury yield (percent) behind `steadyShare`, and its day. */
+  treasury: { value: number; date: string } | null;
+  /** Companies with statements read, of the companies we hold. */
+  read: number;
+  companies: DeskAnalysisRow[];
+  screens: DeskReferenceScreen[];
+  /** The lowest book-to-market among the fifth of companies Piotroski's screen is read in. */
+  bookToMarketCut: number | null;
+  /** The lab's test of leaving out the companies flagged by two or more statement signs (set-up a1), one row an index. */
+  avoidTest: DeskProfileFlagTest[];
+  /** The records: the first close logged, the last, and each screen against every company we hold. Null before the first log. */
+  record: {
+    from: string;
+    to: string;
+    sessions: number;
+    /** Every company we hold with a price, at equal weight and at market-value weight, by the same method. */
+    equalWeight: number | null;
+    valueWeight: number | null;
+    screens: DeskReferenceScreenRecord[];
+    /** Holding-period moves beyond -45% or +80% with no split or distribution on record: each wants a look. */
+    jumps: number;
+  } | null;
 }

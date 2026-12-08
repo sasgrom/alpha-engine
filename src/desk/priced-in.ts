@@ -45,7 +45,8 @@
  *     and above 2 for 139. So the readings do not tell a riskier business from a safer one;
  * Banks, insurers and real estate trusts are left out, as on the business economics card.
  */
-import type { DeskCompanyStatements } from "@contracts/desk-company";
+import type { DeskCompanyStatements, DeskDistributed } from "@contracts/desk-company";
+import { distributedWhy } from "./distributed";
 import { statementReader, workingCapital, type StatementBalance, type StatementInputs } from "./economics";
 import { GROWTH_RANGE, growthAddsValue, impliedGrowth, impliedYears, shareholderValue, type ImpliedYears, type PriceClaims, type PriceDrivers } from "./priced-in-math";
 
@@ -95,6 +96,8 @@ export interface PricedInMarket {
   treasury: { value: number; date: string } | null;
   /** The newest CPI index (CPIAUCSL), for the base rates' 2015 dollars. */
   cpi: number | null;
+  /** The Screener file's mark of a distribution since the four quarters began: the view is not formed then. */
+  distributed?: DeskDistributed | null;
 }
 
 /** One equity premium, the cost of capital it gives, and what the price assumes at it. */
@@ -179,6 +182,8 @@ export function pricedInView(data: DeskCompanyStatements, market: PricedInMarket
   if (last < 0 || last <= newest - 4) return empty(WHY.sales, { marketValue: market.marketValue });
   const now = read.inputs(last), sales = now.revenue!, asOf = data.quarters[last].end;
   const base = { asOf, marketValue: market.marketValue, sales };
+  // today's profit would be that of a company that is no longer whole
+  if (market.distributed) return empty(distributedWhy(market.distributed), base);
   if (now.operating === null) return empty(WHY.operating, base);
 
   // ---- the record: the same quarter one to five years back ----

@@ -6,6 +6,7 @@
  * says so.
  */
 import { useMemo } from "react";
+import type { DeskDistributed } from "@contracts/desk-company";
 import { trpc } from "@/providers/trpc";
 import { Card, Shimmer } from "../../components";
 import { fmtCap, fmtDate, fmtNum, fmtPct } from "../../format";
@@ -149,7 +150,7 @@ function scaleText(view: PricedInView): string {
   return `For scale, from the sources: ${rates}The period the market priced in averaged about 8 years for US stocks from 1976 to 2007, from about 5 in very competitive industries to 15 in stable ones (Olsen, cited by Mauboussin and Callahan, 2014).`;
 }
 
-export function CompanyPricedIn({ cik, sector, marketValue }: { cik: number; sector: string | null; marketValue: number | null }) {
+export function CompanyPricedIn({ cik, sector, marketValue, distributed = null }: { cik: number; sector: string | null; marketValue: number | null; distributed?: DeskDistributed | null }) {
   const financial = sector !== null && ECONOMICS_FINANCIAL_SECTORS.has(sector);
   const query = trpc.desk.companyStatements.useQuery({ cik }, { enabled: cik > 0 && !financial, staleTime: 30 * 60_000 });
   const macro = trpc.dashboard.macro.useQuery(undefined, { enabled: !financial, staleTime: 10 * 60_000 });
@@ -157,8 +158,8 @@ export function CompanyPricedIn({ cik, sector, marketValue }: { cik: number; sec
     if (!query.data || !macro.data) return null;
     const point = (id: string) => macro.data.find((row) => row.seriesId === id) ?? null;
     const treasury = point("DGS10"), cpi = point("CPIAUCSL");
-    return pricedInView(query.data, { marketValue, treasury: treasury && treasury.value !== null ? { value: treasury.value, date: treasury.date } : null, cpi: cpi?.value ?? null });
-  }, [query.data, macro.data, marketValue]);
+    return pricedInView(query.data, { marketValue, treasury: treasury && treasury.value !== null ? { value: treasury.value, date: treasury.date } : null, cpi: cpi?.value ?? null, distributed });
+  }, [query.data, macro.data, marketValue, distributed]);
   // banks, insurers and real estate trusts: the business economics card says why these measurements leave them out
   if (financial) return null;
   if (query.isLoading || macro.isLoading) return <Card className="desk-span-12" title={TITLE}><Shimmer height={260} /></Card>;

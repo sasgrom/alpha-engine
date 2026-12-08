@@ -20,9 +20,11 @@
  *     not read at the source either, so none is taken out;
  *   - real estate trusts are left out with the financial companies: they were financial companies when the book was
  *     written;
- *   - a company whose enterprise value or tangible capital is not above zero has no ratio and no rank.
+ *   - a company whose enterprise value or tangible capital is not above zero has no ratio and no rank;
+ *   - a company whose four quarters hold a business it has since distributed has neither (distributed.ts).
  */
 import type { DeskScreenCompany } from "@contracts/desk-company";
+import { distributedWhy } from "./distributed";
 
 export const MAGIC_EXCLUDED_SECTORS = new Set(["Financials", "Utilities", "Real Estate"]);
 /** The formula holds the 20 to 30 best combined ranks. */
@@ -80,6 +82,7 @@ export function magicMeasures(row: DeskScreenCompany | null | undefined, company
   if (company.sector !== null && MAGIC_EXCLUDED_SECTORS.has(company.sector)) return blank(WHY.sector, { excluded: true });
   if (!row) return blank(WHY.statements);
   const filed = row.operatingIncome ?? null, ebit = filed ?? row.ebit ?? null, shown = { ebit, ebitFiled: filed !== null };
+  if (row.distributed) return blank(distributedWhy(row.distributed), shown);
   if (ebit === null) return blank(WHY.operating);
   if (company.marketValue === null || !(company.marketValue > 0)) return blank(WHY.market, shown);
   const debt = row.debt ?? null, cash = row.cash ?? null;

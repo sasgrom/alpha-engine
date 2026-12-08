@@ -66,3 +66,19 @@ describe("the magic formula's ranks", () => {
     expect(ranks.get(7)!.why).toBe("no figures from the company's statements");
   });
 });
+
+describe("Greenblatt's measures for a company that has distributed a business", () => {
+  it("gives neither measure and no rank while the four quarters hold what left, and ranks the others without it", () => {
+    const left = { date: "2026-10-01", factor: 6.665 };
+    const marked = magicMeasures(row(1, { ...WHOLE, distributed: left }), company(1));
+    expect(marked).toMatchObject({ ebit: 100, ebitFiled: true, enterpriseValue: null, earningsYield: null, returnOnCapital: null, excluded: false });
+    expect(marked.why).toBe("85% of the company's value went to its shareholders by Oct 1, 2026 (a spin-off or a special distribution), and the last four quarters reach back before it");
+    // the cheapest company by far, were it ranked: the two others take the places
+    const ranks = magicFormula(
+      [row(1, { ...WHOLE, operatingIncome: 900, distributed: left }), row(2, WHOLE), row(3, { ...WHOLE, operatingIncome: 50 })],
+      [company(1), company(2), company(3)],
+    );
+    expect(isRanked(ranks.get(1))).toBe(false);
+    expect([(ranks.get(2) as MagicRank).rank, (ranks.get(3) as MagicRank).rank, (ranks.get(2) as MagicRank).of]).toEqual([1, 2, 2]);
+  });
+});
