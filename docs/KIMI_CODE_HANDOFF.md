@@ -5539,3 +5539,29 @@ done.
 - **Left as it was:** the voters' dependence (matrix products, about 7 s on A) and the reported-figures file read
   by every company process (about 6 s); changing either would change sums in the last bit or add a cache file.
 - **Next:** watch the first sliced day from 18:30 local on 2026-12-08 (slices, to-dos, record, desk copy, score).
+
+## 473. Claude: the Macro rate card covers every company we hold (2026-12-08)
+
+- **Why:** the Macro page's "Rate sensitivity of the balance sheet" card read `company-exposures.json`, built for
+  the research 50 only (indexes are filters, not universes). Building that report for every company was tried and
+  dropped: its evidence for the whole list was about a quarter stale, and the standard fundamentals already hold
+  the figures.
+- **Main `426b984`:** `buildDeskScreenCompany` (`worker/lib/desk-company.ts`) adds `debt` (code `debt`), `cash`
+  (`cashAndEq`) of the last reported quarter (restated value first, a suspect cell left out) and
+  `operatingIncome` (`opinc`), `interestExpense` (`intexp`) of the last four quarters to each `screen.json` row
+  (`contracts/desk-company.ts`, optional: absent in a file built before 2026-12-08). The card reads
+  `trpc.desk.screen`, filters by the desk index filter, ranks by the move's cost against operating income, shows
+  50 rows before "Show all". The scenario view still reads `company-exposures.json` (research 50).
+- **Debt rule:** a total the standard adds up from the debt due within a year alone is left out. Those companies'
+  long-term debt sits under a tag the standard does not read: 17 S&P companies (Air Products: filed
+  `LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities` $17.7B against $1.0B read; Chevron $36.7B;
+  Deere, JPMorgan, T-Mobile ...) and 13 other Russell companies. Listed as a "could be better" note for the
+  standard; the standard itself is unchanged.
+- **Data:** both desk folders rebuilt by hand at about 07:10Z (`build-desk-company.mts`, S&P 84 s, Russell 88 s,
+  exit 0). On the page: 912 of 1,201 companies with debt (S&P 500: 432, Russell 1000: 779), 662 with operating
+  income above zero; checked signed in under all three filters, no page errors. The top rows are companies with
+  operating income barely above zero (Huntsman: $2.04B of debt against $1M over four quarters), as filed.
+- **Gates:** `npm run check`, `npx vitest run --maxWorkers=4` 381 files / 2,325 tests, `npm run build`,
+  `git diff --check`: all pass. Web server restarted on the new build (one listener on 3000). Manuals EN/RU,
+  `docs/MACRO_DATA.md` and the Macro dev notes follow.
+- **Next:** watch the first sliced Outlook day from 18:30 local on 2026-12-08 (section 472).
