@@ -6136,3 +6136,39 @@ done.
   set of four lines the facts do give (loss ratio, accident-year loss ratio, prior-year development, return on
   equity); real estate trusts, utilities and oil and gas need the companies' releases. Open: rule qf2 by industry;
   Honeywell's event of 2026-06-29 in the price standard; Citigroup 2020 and SoFi 2021 net income.
+
+## 484. Claude: test T3, tax-loss harvesting on the index-weight account (2026-12-08)
+
+- **Plan stage 4, test T3 = lab set-up t1** (`src/engine2/portfolio/tax_harvest.py`; set-up committed before its
+  first run, lab `f0a4f3e`; findings `docs/findings-tax-harvest-2026-12-08.md`, lab `f35c21f`; results
+  `D:/research/alpha-engine/engine/portfolio/tax-harvest-t1.json`, a rerun gives the same file). No main-repo source
+  changed.
+- **Set-up:** the owner's $10M account at index weights (S&P 500 members of each date, 10% cap, quarterly,
+  2019-11-20 to 2026-12-04), held as share lots on the standard prices, so every sale has a cost, a holding period
+  and a tax. B1 = no harvesting, highest cost first; H1 = every lot below its cost sold on the first session of each
+  month and bought back at once (the published study's base case, which ignores the wash-sale rule); H2 = the same
+  under the wash-sale rule (the proceeds wait in SPY for more than 30 days). Rates: top federal (40.8% short term,
+  23.8% long term and dividends) and the study's (35% and 15%); assumptions, labelled.
+  - **The window is not the plan's 2000-2026:** before 2019 we hold only companies still listed, which have fewer
+    losses to harvest.
+- **Gates passed:** with no taxes the lot account grows as the harness's index account (14.905% against 14.959% a
+  year); H1 before tax ends below B by its fees only; 9 unit tests of the lot book.
+- **Result, growth a year against B1, top federal rates (as the account stands / sold at the end):**
+  - against short-term gains realised elsewhere (the study's reading): H1 +1.82 / +1.25; H2's tax part +0.92 / +0.53;
+  - against long-term gains elsewhere (reading added after the first run, marked): H1 +1.00 / +0.45; H2's tax part
+    +0.07 / -0.29;
+  - standing alone ($3,000 a year against income, the rest carried): H1 +0.11 / +0.02; H2's tax part +0.14 / -0.01.
+  - With the study's rates H1 gives +1.56 (the study: 1.08% in 1926-2018) and H2's tax part +0.78 (the study: 0.82%).
+- **What it rests on:** H1 harvested $3.90M of losses in seven years on $10M, $2.16M of it in 2020, 95% short term:
+  the first reading holds only for an investor with short-term gains of that size elsewhere. The lawful account
+  trades twelve times as much as B and realises $1.53M of short-term gains on the way. H2 ran 0.27 a year ahead of B
+  before tax (SPY in place of the stocks sold, March and April 2020; t 0.8): the "tax part" takes that out. The
+  window flatters harvesting (every lot starts at its purchase price; the falls of 2020 and 2022).
+- **Reading:** a tool for one tax situation (short-term gains elsewhere), not a rule for every account. Not carried
+  into the portfolio rules as a default.
+- **Trial log:** one row, family `tax-harvest-t1` (the before-tax H2 account against B); no figure is a try at a
+  return.
+- **Lab:** clean, HEAD `f35c21f`. No lab commits between 18:30 and about 01:30 local.
+- **Next:** the Portfolio page (stage 5): any list of companies at size weights against the index, exposures, red
+  flags held, macro stress, and the portfolio rules with their evidence and this test. Holdings typed by the reader
+  stay in the browser; a table for stored holdings needs the owner's go.
