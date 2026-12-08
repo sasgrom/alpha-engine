@@ -34,6 +34,23 @@ export interface StandardCompanyDoc {
   quarters: StandardQuarter[];
   sources: string[];
   fields: Record<string, Array<[number, StandardVersion[]]>>;
+  /** Each 10-K and 10-Q read for the borrowings its balance sheet prints (the standard's statement-line rule for debt). */
+  faceBorrowings?: StandardFaceBorrowings[];
+}
+
+/**
+ * One filing's balance sheet read for borrowings (only the fields used here). `status`: "read" (the lines were added),
+ * "no line" (the statement prints none) or why the reading was refused; `offStatement`: how many borrowings tags the
+ * filing reports with an amount outside the lines read (its notes), absent when that is not known; `withheld`: the debt
+ * fields of a filing not in SEC's data sets yet that wait for its statement (the tags did not give the last statement's
+ * figure for them).
+ */
+export interface StandardFaceBorrowings {
+  end: string;
+  filed: string;
+  status: string;
+  offStatement?: number;
+  withheld?: string[];
 }
 
 const STATEMENTS: DeskStatementName[] = ["income", "balance", "cashflow"];
@@ -42,10 +59,14 @@ const OWN_FORMS = new Set(["10-Q", "10-K", "10-QT", "10-KT", "10-Q/A", "10-K/A"]
 
 /**
  * "t:Revenues" -> "Revenues"; "y:Tag" (differenced from year-to-date figures) and "x:Tag" (scope rule) -> "Tag";
- * "d0:opex" and other derivations -> "derived".
+ * "d0:opex" and other derivations -> "derived". Debt added from the borrowings lines a balance sheet prints keeps its
+ * name: "t:face:Borrowings" -> "face:Borrowings" (also face:BorrowingsCurrent, face:BorrowingsNoncurrent).
+ * "d0:ebt" -> "tie:ebt": not a computed figure but the company's own pre-tax figure filed under another tag, read
+ * where it less tax expense gives the period's income after tax (docs/engine/STANDARD_FUNDAMENTALS.md section 13).
  */
 export function sourceLabel(source: string | undefined): string {
   if (!source) return "derived";
+  if (source === "d0:ebt") return "tie:ebt";
   const [prefix, name] = source.includes(":") ? [source.slice(0, source.indexOf(":")), source.slice(source.indexOf(":") + 1)] : ["", source];
   return (prefix === "t" || prefix === "y" || prefix === "x") && name ? name : "derived";
 }
@@ -339,15 +360,43 @@ function perShareRatio(income: DeskStatementSum | null | undefined, shares: Desk
  * The standard adds total debt from its two parts and counts a missing part as nothing. A quarter whose total it
  * derived with no debt due after a year read is the debt due within a year alone: right for a company with no
  * long-term debt, far off for one that files it under a tag the standard does not read (Air Products: $1.0B against
- * the $17.8B it filed). The two cannot be told apart here, so such a total is marked partial.
+ * the $17.8B it filed). The two cannot be told apart from the tags, so such a total is marked partial, unless the
+ * balance sheet of the cell's filing was read line by line (`statementRead`): it then prints no borrowings line beyond
+ * the ones added, and the total stands.
  */
-export function markPartialDebt(balance: DeskStatementRow[]): void {
+export function markPartialDebt(balance: DeskStatementRow[], statementRead: (column: number, filed: string) => boolean = () => false): void {
   const total = balance.find((row) => row.code === "debt");
   if (!total) return;
   const longTerm = balance.find((row) => row.code === "debtNonCurrent");
   total.cells.forEach((cell, column) => {
-    if (cell && cell.source === "derived" && !longTerm?.cells[column]) cell.partial = true;
+    if (cell && cell.source === "derived" && !longTerm?.cells[column] && !statementRead(column, cell.filed)) cell.partial = true;
   });
+}
+
+/**
+ * The quarters with no debt in the standard whose balance sheet was read and prints no borrowings line, in a filing
+ * that reports no borrowings amount in its notes either. The standard writes no zero for them (an absent line is not
+ * a figure); the desk names them, and the Business economics card counts no debt there.
+ */
+export function quartersWithoutBorrowings(quarters: Array<{ end: string; filed: string | null }>, balance: DeskStatementRow[], face: StandardFaceBorrowings[]): string[] {
+  const debt = balance.find((row) => row.code === "debt");
+  return quarters.filter((quarter, column) => !debt?.cells[column] && faceOf(face, quarter.end, quarter.filed)?.status === "no line"
+    && faceOf(face, quarter.end, quarter.filed)?.offStatement === 0).map((quarter) => quarter.end);
+}
+
+/**
+ * The quarters with no debt in the standard because the figure waits: the quarter's filing is not in SEC's data sets
+ * yet, its borrowings lines could not be read by the lines of the statement before, and the tags did not give that
+ * statement's total. The figure arrives with the data set that holds the filing.
+ */
+export function quartersAwaitingDebt(quarters: Array<{ end: string; filed: string | null }>, balance: DeskStatementRow[], face: StandardFaceBorrowings[]): string[] {
+  const debt = balance.find((row) => row.code === "debt");
+  return quarters.filter((quarter, column) => !debt?.cells[column] && faceOf(face, quarter.end, quarter.filed)?.withheld?.includes("debt")).map((quarter) => quarter.end);
+}
+
+/** The reading of the filing of `filed` for the balance sheet at `end` (the filings' own dates may be days apart). */
+function faceOf(face: StandardFaceBorrowings[], end: string, filed: string | null): StandardFaceBorrowings | null {
+  return face.find((entry) => entry.filed === filed && daysApart(entry.end, end) <= 5) ?? null;
 }
 
 export function buildDeskCompanyStatements(params: {
@@ -553,8 +602,11 @@ export function buildDeskCompanyStatements(params: {
     row.cells = row.cells.map((sum, column) => (windows[column]?.four.some(({ index }) => isSuspect(code, index)) ? null : perShareRatio(common.cells[column], shares.cells[column]) ?? sum));
   }
   for (const statement of STATEMENTS) annual[statement] = trailing[statement].map((row) => ({ code: row.code, cells: years.map((year) => row.cells[year.quarter]) }));
-  markPartialDebt(statements.balance);
-  return { schemaVersion: DESK_COMPANY_SCHEMA_VERSION, cik: doc.cik, ticker: doc.ticker, name: doc.name, standard, standardGeneratedAt, builtAt, quarters, statements, years, annual, trailing };
+  const face = doc.faceBorrowings ?? [];
+  markPartialDebt(statements.balance, (column, filed) => faceOf(face, quarters[column].end, filed)?.status === "read");
+  const noBorrowings = quartersWithoutBorrowings(quarters, statements.balance, face), debtWaits = quartersAwaitingDebt(quarters, statements.balance, face);
+  return { schemaVersion: DESK_COMPANY_SCHEMA_VERSION, cik: doc.cik, ticker: doc.ticker, name: doc.name, standard, standardGeneratedAt, builtAt, quarters, statements, years, annual, trailing,
+    ...(noBorrowings.length ? { noBorrowings } : {}), ...(debtWaits.length ? { debtWaits } : {}) };
 }
 
 // --- guidance history ------------------------------------------------------------------------------------------------
@@ -1130,6 +1182,8 @@ export function buildDeskScreenCompany(params: { statements: DeskCompanyStatemen
   // the last reported quarter's balance sheet, at the standard's latest figure for it
   const held = (code: string): number | null => {
     const cell = statements.statements.balance.find((row) => row.code === code)?.cells[at];
+    // no debt where the balance sheet prints no borrowings line and the filing reports none in its notes
+    if (!cell && code === "debt" && statements.noBorrowings?.includes(statements.quarters[at].end)) return 0;
     // a total debt that is the debt due within a year alone (marked partial) gives none
     return cell && !cell.suspect && !cell.partial ? cell.restated?.value ?? cell.value : null;
   };

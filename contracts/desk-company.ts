@@ -23,7 +23,11 @@ export interface DeskStatementCell {
   value: number;
   /** Filing date of that first report. */
   filed: string;
-  /** The XBRL tag the value was read from, or "derived" for a value computed from other lines. */
+  /**
+   * The XBRL tag the value was read from, or "derived" for a value computed from other lines. "face:…" is debt added
+   * from the borrowings lines the balance sheet prints; "tie:ebt" is the company's own pre-tax figure filed under
+   * another tag, read where it less tax expense gives the period's income after tax.
+   */
   source: string;
   /** The latest filed value and its date, only when it differs from the first report. */
   restated?: { value: number; filed: string };
@@ -50,7 +54,8 @@ export interface DeskStatementCell {
    * Set on a total debt the standard added up from the debt due within a year alone: the quarter has no debt due after
    * a year in the standard, either because the company has none (Teradyne, Lululemon) or because it files it under a
    * tag the standard does not read (Air Products, Chevron, T-Mobile). The page names it instead of showing it, and the
-   * Screener reads no debt from it. Absent in a file built before 2026-12-08.
+   * Screener reads no debt from it. Not set where the standard read the filing's balance sheet line by line: the
+   * statement then prints no other borrowings line. Absent in a file built before 2026-12-08.
    */
   partial?: true;
 }
@@ -121,6 +126,19 @@ export interface DeskCompanyStatements {
   annual: Record<DeskStatementName, DeskStatementSumRow[]>;
   /** The year ending at each quarter: one cell per entry of `quarters`. */
   trailing: Record<DeskStatementName, DeskStatementSumRow[]>;
+  /**
+   * Quarter ends with no debt figure whose balance sheet the standard read and found no borrowings line on, in a
+   * filing that reports no borrowings amount in its notes either. The standard writes no zero for them; the Business
+   * economics card counts no debt there and says so. Absent when there is none, and in a file built before the
+   * standard's statement-line rule for debt (2026-12-08).
+   */
+  noBorrowings?: string[];
+  /**
+   * Quarter ends with no debt figure because it waits: the quarter's filing is not in SEC's data sets yet and the tags
+   * did not give the last statement's total, so the standard serves none until the filing's balance sheet is read.
+   * Absent when there is none.
+   */
+  debtWaits?: string[];
 }
 
 export interface DeskCompanyIndex {

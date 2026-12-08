@@ -51,7 +51,10 @@ const filedAs = (value: number, kind: DeskStatementKind, factor: number | undefi
 
 /** What the reader sees on hover: where the figure came from and whether a later filing changed it. */
 export function cellProvenance(cell: DeskStatementCell, kind: DeskStatementKind): string {
-  const from = cell.source === "derived" ? "computed from other reported lines" : `XBRL tag ${cell.source}`;
+  const from = cell.source === "derived" ? "computed from other reported lines"
+    : cell.source.startsWith("face:") ? "added from the borrowings lines the balance sheet prints"
+    : cell.source.startsWith("tie:") ? "the company's own figure, filed under another XBRL tag: it less tax expense is the period's income after tax"
+    : `XBRL tag ${cell.source}`;
   const first = `First reported in the filing of ${fmtDate(cell.filed, "medium")} · ${from}`;
   return cell.restated
     ? `${first} · later filed as ${formatStatementValue(cell.restated.value, kind)} on ${fmtDate(cell.restated.filed, "medium")}`
@@ -108,6 +111,9 @@ function quarterCell(cell: DeskStatementCell | null, code: string, kind: DeskSta
   };
 }
 
+/** Total debt of a quarter whose filing SEC's data sets do not hold yet, where the tags are not served (`debtWaits`). */
+const DEBT_WAITS: ViewCell = { value: null, mark: "suspect", title: "Not shown yet. The filing's balance sheet lines are not in SEC's data sets, and the XBRL tags did not give the total of the last statement that was read, so the figure waits for the statement." };
+
 /** One statement as a table of periods: the quarters, the fiscal years, or the year ending at each quarter. */
 export function statementView(data: DeskCompanyStatements, statement: DeskStatementName, period: StatementPeriod): StatementView {
   const quarterly = data.statements[statement];
@@ -116,9 +122,11 @@ export function statementView(data: DeskCompanyStatements, statement: DeskStatem
     title: `${lead} ${fmtDate(quarter.end, "medium")}${quarter.form ? ` · ${quarter.form}${quarter.filed ? ` filed ${fmtDate(quarter.filed, "medium")}` : ""}` : ""}`,
   });
   if (period === "quarterly") {
+    const waits = new Set(data.debtWaits ?? []);
     return {
       columns: data.quarters.map((quarter) => quarterColumn(quarter, "Quarter ended")), emptyTitle: "Not reported", yearSteps: 4,
-      rows: quarterly.map((row) => ({ code: row.code, label: row.label, kind: row.kind, cells: row.cells.map((cell) => quarterCell(cell, row.code, row.kind)) })),
+      rows: quarterly.map((row) => ({ code: row.code, label: row.label, kind: row.kind,
+        cells: row.cells.map((cell, column) => (!cell && row.code === "debt" && waits.has(data.quarters[column].end) ? DEBT_WAITS : quarterCell(cell, row.code, row.kind))) })),
     };
   }
   const annual = period === "annual";

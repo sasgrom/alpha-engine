@@ -36,6 +36,22 @@ function withoutDebt(view: EconomicsView): string | null {
   return `The statements give no debt figure the standard reads whole ${where}: no capital is formed from such a balance sheet, because a company with no borrowings and a company whose borrowings sit under a line the standard does not read look the same.`;
 }
 
+/** The periods whose balance sheet prints no borrowings line, in the note's words. */
+function withoutBorrowings(view: EconomicsView): string | null {
+  if (view.noBorrowings.length === 0) return null;
+  const where = view.noBorrowings.length === view.periods.length
+    ? "in every period shown"
+    : `in ${view.periods.filter((period) => view.noBorrowings.includes(period.end)).map((period) => (period.trailing ? "the last four quarters" : periodLabel(period))).join(", ")}`;
+  return `The balance sheet prints no borrowings line ${where}, and the filing reports no borrowings in its notes: the capital counts no debt there.`;
+}
+
+/** The periods whose debt figure waits for the filing's balance sheet lines, in the note's words. */
+function awaitingDebt(view: EconomicsView): string | null {
+  if (view.debtWaits.length === 0) return null;
+  const where = view.periods.filter((period) => view.debtWaits.includes(period.end)).map((period) => (period.trailing ? "the latest quarter" : periodLabel(period))).join(", ");
+  return `The debt of ${where} is not shown yet: the filing's balance sheet lines are not in SEC's data sets, and the tags did not give the last statement's total, so the figure waits for the statement.`;
+}
+
 export function CompanyEconomics({ cik, sector }: { cik: number; sector: string | null }) {
   const financial = sector !== null && ECONOMICS_FINANCIAL_SECTORS.has(sector);
   const query = trpc.desk.companyStatements.useQuery({ cik }, { enabled: cik > 0 && !financial, staleTime: 30 * 60_000 });
@@ -55,7 +71,7 @@ export function CompanyEconomics({ cik, sector }: { cik: number; sector: string 
 
   const roic = view.groups.flatMap((group) => group.rows).find((row) => row.key === "roic")!;
   const latest = roic.cells.at(-1)!, last = view.periods.at(-1)!;
-  const debtNote = withoutDebt(view);
+  const debtNote = withoutDebt(view), borrowingsNote = withoutBorrowings(view), waitingNote = awaitingDebt(view);
   const nearZero = view.groups.some((group) => group.rows.some((row) => row.unit === "pct" && row.cells.some((cell) => economicsExact(row.unit, cell.value) !== null)));
   return (
     <Card
@@ -110,6 +126,8 @@ export function CompanyEconomics({ cik, sector }: { cik: number; sector: string 
         the start of the year; the tax rate is the year's own, so a year with a pre-tax loss or a tax benefit has a return before tax only.{" "}
         {nearZero && <>Where a figure reads "over 1,000%" its base is near zero and the figure says only that; for a return on capital, the company holds about as much cash and securities as its equity and debt together, so almost no capital is left in the operations.{" "}</>}
         {debtNote && <>{debtNote}{" "}</>}
+        {borrowingsNote && <span data-econ-no-borrowings>{borrowingsNote}{" "}</span>}
+        {waitingNote && <span data-econ-debt-waits>{waitingNote}{" "}</span>}
         Owner earnings subtract all capital spending, not only the part that keeps the business where it is, so the true figure is this or more.
       </p>
     </Card>

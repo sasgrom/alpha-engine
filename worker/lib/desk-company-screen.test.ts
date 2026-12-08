@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { DeskCompanyStatements, DeskStatementCell, DeskStatementSum } from "../../contracts/desk-company";
-import { buildDeskScreenCompany, markPartialDebt, type StandardPriceRow } from "./desk-company";
+import { buildDeskScreenCompany, markPartialDebt, quartersAwaitingDebt, quartersWithoutBorrowings, type StandardPriceRow } from "./desk-company";
 
 const ENDS = ["2024-12-31", "2025-03-31", "2025-06-30", "2025-09-30", "2025-12-31", "2026-03-31", "2026-06-30", "2026-09-30"];
 const cell = (value: number | null, over: Partial<DeskStatementCell> = {}): DeskStatementCell | null => (value === null ? null : { value, filed: "2026-10-30", source: "t:Tag", ...over });
@@ -78,6 +78,41 @@ describe("the Screener's fundamentals", () => {
     // both parts read, or the total filed as one figure: it counts
     expect(debt({ debtCurrent: eight(cell(40)), debtNonCurrent: eight(cell(460)), debt: eight(cell(500, { source: "derived" })) })).toBe(500);
     expect(debt({ debtCurrent: eight(cell(40)), debt: eight(cell(500)) })).toBe(500);
+  });
+
+  it("keeps a total of the short part alone when the filing's balance sheet was read line by line", () => {
+    const built = statements({ balance: { debtCurrent: eight(cell(40)), debt: ENDS.map(() => cell(40, { source: "derived" })) }, years: { revenue: eight(sum(440)) } });
+    // the statement of the last quarter's filing was read and prints no other borrowings line; the others were not read
+    markPartialDebt(built.statements.balance, (column, filed) => column === 7 && filed === "2026-10-30");
+    expect(built.statements.balance.find((row) => row.code === "debt")!.cells.map((one) => one?.partial === true)).toEqual([true, true, true, true, true, true, true, false]);
+    expect(buildDeskScreenCompany({ statements: built, prices: null })!.debt).toBe(40);
+  });
+
+  it("names the quarters whose balance sheet prints no borrowings line, and counts no debt there", () => {
+    const built = statements({ balance: { debt: [...Array(5).fill(cell(300)), null, null, null] }, years: { revenue: eight(sum(440)) } });
+    const face = (end: string, status: string, offStatement?: number, quarter = end) => ({ end, filed: `filed-${quarter}`, status, ...(offStatement === undefined ? {} : { offStatement }) });
+    const none = quartersWithoutBorrowings(built.quarters, built.statements.balance, [
+      face("2025-12-31", "no line", 0),      // the standard holds a debt figure for this quarter: it stands
+      face("2026-03-31", "no line", 2),      // the notes report borrowings: not known
+      face("2026-06-30", "unlisted line"),   // the statement prints a line the standard does not read
+      face("2026-09-28", "no line", 0, "2026-09-30"),      // the filing's own date, two days before the quarter's
+    ]);
+    expect(none).toEqual(["2026-09-30"]);
+    expect(buildDeskScreenCompany({ statements: built, prices: null })!.debt).toBeNull();
+    expect(buildDeskScreenCompany({ statements: { ...built, noBorrowings: none }, prices: null })!.debt).toBe(0);
+    // a filing of another day is another reading
+    expect(quartersWithoutBorrowings(built.quarters, built.statements.balance, [{ end: "2026-09-30", filed: "2026-12-01", status: "no line", offStatement: 0 }])).toEqual([]);
+  });
+
+  it("names the quarters whose debt waits for the filing's balance sheet lines", () => {
+    const built = statements({ balance: { debt: [...Array(6).fill(cell(300)), null, null] }, years: { revenue: eight(sum(440)) } });
+    const waits = (end: string, withheld?: string[]) => ({ end, filed: `filed-${end}`, status: "not carried over", ...(withheld ? { withheld } : {}) });
+    expect(quartersAwaitingDebt(built.quarters, built.statements.balance, [
+      waits("2026-03-31", ["debt"]),            // the standard holds a debt figure for this quarter (a later statement gave it)
+      waits("2026-06-30", ["debtCurrent"]),     // only the part due within a year waits: the gap in the total is not explained by it
+      waits("2026-09-30", ["debtCurrent", "debt"]),
+    ])).toEqual(["2026-09-30"]);
+    expect(quartersAwaitingDebt(built.quarters, built.statements.balance, [])).toEqual([]);
   });
 
   it("withholds a year's revenue when one quarter is above three times each of the others", () => {

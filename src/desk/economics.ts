@@ -35,7 +35,9 @@
  *     two capitals differ for a company that holds long-dated securities (Apple);
  *   - the company's own equity: the standard carries no balance of the non-controlling interests;
  *   - no figure is formed from a line the statements do not carry. A company with no debt figure gets no invested
- *     capital: "no borrowings" and "borrowings under a line the standard does not read" cannot be told apart.
+ *     capital: "no borrowings" and "borrowings under a line the standard does not read" cannot be told apart from the
+ *     tags. One case is told apart: a balance sheet the standard read line by line that prints no borrowings line, in
+ *     a filing whose notes report none (the statements' `noBorrowings`). No debt is counted there, and the card says so.
  * Banks, insurers and real estate trusts are left out, as in the sources (Damodaran and Nissim-Penman both set
  * financial firms aside).
  */
@@ -88,6 +90,10 @@ export interface EconomicsView {
   operating: "filed" | "derived" | "mixed" | "none";
   /** Periods (their ends) whose balance sheet has no debt figure the standard reads whole. */
   noDebt: string[];
+  /** Periods (their ends) whose balance sheet prints no borrowings line: no debt is counted there. */
+  noBorrowings: string[];
+  /** Periods (their ends) whose debt figure waits for the filing's balance sheet lines (the statements' `debtWaits`). */
+  debtWaits: string[];
   /** Fiscal years with a return on invested capital, and their median: how steady the return has been. */
   steady: { years: number; median: number } | null;
 }
@@ -122,22 +128,31 @@ const some = (value: number): EconomicsCell => ({ value });
 const known = (...values: Array<number | null>): boolean => values.every((value) => value !== null);
 
 /** One period's inputs: sums of the four quarters ending at `q`, balances at `q` and a year before. */
-interface Inputs {
+export interface StatementInputs {
   revenue: number | null; costRev: number | null; netinc: number | null; ebt: number | null; taxExp: number | null;
   operating: number | null; operatingFiled: boolean;
+  /** Interest expense, and proceeds from businesses sold less payments for businesses bought (negative: net cash out). */
+  intexp: number | null; acquisitions: number | null;
   ncfo: number | null; capex: number | null; depamor: number | null; freeCashFlow: number | null;
-  now: Balance; before: Balance | null;
+  now: StatementBalance; before: StatementBalance | null;
 }
+type Inputs = StatementInputs;
 
-interface Balance {
+export interface StatementBalance {
   totalAssets: number | null; equity: number | null; debt: number | null; debtPartial: boolean; debtCurrent: number | null;
+  /** The balance sheet prints no borrowings line and the filing reports none: `debt` is 0 by that reading. */
+  debtNone: boolean;
+  /** No debt figure yet: the newest filing's borrowings lines are not read, and the tags are not served there. */
+  debtWaits: boolean;
   cash: number | null; securities: number; goodwill: number | null; intangibles: number | null;
   assetsCurrent: number | null; liabilitiesCurrent: number | null; acctRec: number | null; inventory: number | null;
   /** Trade payables; null also where the balance sheet gives them only together with accrued liabilities (`payablesMixed`). */
   acctPay: number | null; payablesMixed: boolean;
 }
+type Balance = StatementBalance;
 
-function reader(data: DeskCompanyStatements) {
+/** The statements as the cards read them: a period's sums and balances by the column of its last quarter. */
+export function statementReader(data: DeskCompanyStatements) {
   const sums = new Map<string, DeskCompanyStatements["trailing"][DeskStatementName][number]>();
   for (const statement of ["income", "cashflow"] as const) for (const row of data.trailing[statement] ?? []) sums.set(row.code, row);
   const cells = new Map(data.statements.balance.map((row) => [row.code, row]));
@@ -145,14 +160,17 @@ function reader(data: DeskCompanyStatements) {
   const cell = (code: string, q: number) => (q < 0 ? null : cells.get(code)?.cells[q] ?? null);
   const instant = (code: string, q: number) => cell(code, q)?.value ?? null;
   const dayOf = (q: number) => Date.parse(`${data.quarters[q].end}T00:00:00Z`) / 86_400_000;
+  const noBorrowings = new Set(data.noBorrowings ?? []), debtWaits = new Set(data.debtWaits ?? []);
   /** The same fiscal quarter a year before, when the statements hold it four columns back. */
   const yearBefore = (q: number) => (q >= 4 && Math.abs(dayOf(q) - dayOf(q - 4) - DAYS) <= 16 ? q - 4 : null);
 
   function balance(q: number): Balance {
     const cashAndEq = instant("cashAndEq", q), held = cell("investmentsNonCurrent", q), payable = cell("acctPay", q);
+    const debtNone = cell("debt", q) === null && noBorrowings.has(data.quarters[q].end);
     return {
       totalAssets: instant("totalAssets", q), equity: instant("equity", q),
-      debt: cell("debt", q)?.partial ? null : instant("debt", q), debtPartial: cell("debt", q)?.partial === true, debtCurrent: instant("debtCurrent", q),
+      debt: debtNone ? 0 : cell("debt", q)?.partial ? null : instant("debt", q), debtPartial: cell("debt", q)?.partial === true, debtCurrent: instant("debtCurrent", q), debtNone,
+      debtWaits: cell("debt", q) === null && debtWaits.has(data.quarters[q].end),
       // a balance sheet with cash and no current investments line has none to take off
       cash: cashAndEq === null ? null : cashAndEq + (instant("investmentsCurrent", q) ?? 0),
       securities: held && MARKETABLE.has(held.source) ? held.value : 0,
@@ -168,6 +186,7 @@ function reader(data: DeskCompanyStatements) {
     return {
       revenue: flow("revenue", q), costRev: flow("costRev", q), netinc: flow("netinc", q), ebt: flow("ebt", q), taxExp: flow("taxExp", q),
       operating: filed ?? flow("ebit", q), operatingFiled: filed !== null,
+      intexp: flow("intexp", q), acquisitions: flow("businessAcqDisposals", q),
       ncfo: flow("ncfo", q), capex: flow("capex", q), depamor: flow("depamor", q), freeCashFlow: flow("freeCashFlow", q),
       now: balance(q), before: before === null ? null : balance(before),
     };
@@ -181,7 +200,7 @@ function investedCapital(b: Balance | null): number | null {
 }
 
 /** Current assets other than cash and investments, less current liabilities other than debt (Damodaran's non-cash working capital). */
-function workingCapital(b: Balance | null): number | null {
+export function workingCapital(b: Balance | null): number | null {
   return b && known(b.assetsCurrent, b.liabilitiesCurrent, b.cash) ? b.assetsCurrent! - b.cash! - (b.liabilitiesCurrent! - (b.debtCurrent ?? 0)) : null;
 }
 
@@ -217,7 +236,7 @@ export function economicsView(data: DeskCompanyStatements): EconomicsView {
   const last = data.quarters.length - 1;
   const periods: EconomicsPeriod[] = data.years.map((year) => ({ end: year.end, fy: year.fy, trailing: false, quarter: year.quarter }));
   if (last >= 0 && !periods.some((period) => period.quarter === last)) periods.push({ end: data.quarters[last].end, fy: null, trailing: true, quarter: last });
-  const read = reader(data);
+  const read = statementReader(data);
   const all = periods.map((period) => read.inputs(period.quarter));
   /** The same reading one, two ... fiscal years before a period (its own quarter column moved back). */
   const earlier = (period: EconomicsPeriod, years: number) => {
@@ -338,7 +357,9 @@ export function economicsView(data: DeskCompanyStatements): EconomicsView {
     periods, groups,
     steady: returns.length < 3 ? null : { years: returns.length, median: returns.length % 2 ? returns[(returns.length - 1) / 2] : (returns[returns.length / 2 - 1] + returns[returns.length / 2]) / 2 },
     operating: sources.length === 0 ? "none" : sources.every(Boolean) ? "filed" : sources.some(Boolean) ? "mixed" : "derived",
-    noDebt: periods.filter((_, i) => all[i].now.debt === null).map((period) => period.end),
+    noDebt: periods.filter((_, i) => all[i].now.debt === null && !all[i].now.debtWaits).map((period) => period.end),
+    noBorrowings: periods.filter((_, i) => all[i].now.debtNone).map((period) => period.end),
+    debtWaits: periods.filter((_, i) => all[i].now.debtWaits).map((period) => period.end),
   };
 }
 

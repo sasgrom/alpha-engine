@@ -26,7 +26,8 @@ This document is the process for step 1. With it, the build can be repeated for 
     - `t:` a three-month figure;
     - `y:` year-to-date differenced;
     - `x:` two tags' year-to-date figures across a tag switch;
-    - `dN:` an identity.
+    - `dN:` an identity;
+    - `t:face:…` the borrowings lines a balance sheet prints, added (section 12).
 - **One history across a change of registrant:** for example ExxonMobil's predecessor CIK 34088 is joined onto 2115436 (`TICKER_PRE` in the universe file).
 
 ## 2. Sources, and what each lacks
@@ -413,4 +414,151 @@ The rules and their evidence are:
 - **Year-shifted later versions.** For revenue, net income and EPS only, a later 10-K version is refused when the filing's fiscal year does not cover the quarter and the value equals the next fiscal year's corresponding quarter value known before that filing. First-filed values are retained, and the next year's own later versions remain intact. Every removal is listed in `v33-repairs.json`.
 - **Listed-class per-share facts.** Only the exact FSDS `ClassOfStock` axis of the reviewed listed class is read: Visa Class A, Hershey Common Stock, KKR Common Stock, Berkshire Equivalent Class B and Constellation Class A. Classes are never added together. Berkshire has no filed diluted Class B EPS/share count in this source, so those cells remain missing. Class facts are tie-out readable by `checks.py` and `compare.py`.
 
-A full-value removal is accepted by the review runner only when it names a recorded annual-mislabel repair; all other removals and every broken filing match stop the run. `v33-repairs.json` and each changed company file carry accessions, source values and rule evidence. QA, filing checks and comparison are required for both candidate universes, and the point-in-time gate over 2,000 audited reads for the Russell. v3.3 is not a model, factor or production promotion.
+A full-value removal is accepted by the review runner only when it names a recorded annual-mislabel repair or, since 2026-12-08, a debt field that waits for its statement (`debt_tags_unconfirmed`, section 12); all other removals and every broken filing match stop the run. `v33-repairs.json` and each changed company file carry accessions, source values and rule evidence. QA, filing checks and comparison are required for both candidate universes, and the point-in-time gate over 2,000 audited reads for the Russell. v3.3 is not a model, factor or production promotion.
+
+## 12. Debt read from the balance sheet's own lines (2026-12-08)
+
+**The problem.** The three debt fields (`debtCurrent`, `debtNonCurrent`, `debt`) were read by a list of tags and by identities over them. A company's borrowings sit under many tags, its own included, and a tag reported in the notes is not always a line of the statement. The tag rule gave no total for one company-quarter in six in the S&P and more than one in four in the Russell. Where it gave one, the figure could be of another scope:
+- Realty Income: 1.4bn in a quarter whose balance sheet prints 30.7bn.
+- Con Edison: 350m against 25.7bn (its long-term debt line is tagged `LongTermDebtFairValue`).
+- Ball: a combined-debt tag of 2m against 7,012m on the balance sheet.
+- IBM: "current maturities + short-term borrowings" counted one line twice.
+
+**The rule** (lab `src/fundamentals/face-borrowings.mts`, 27 tests; part of the v3.3 rules). SEC's data sets say which lines a filing prints on the statement itself, with each line's tag, label and place. So debt is read there first:
+
+- **What is read.** Every 10-K and 10-Q of the data sets: the liabilities side of its balance sheet, line by line. The build writes the sums as fact rows `face:Borrowings`, `face:BorrowingsCurrent` and `face:BorrowingsNoncurrent`. The three debt fields read them before any tag (source `t:face:…`).
+- **Which lines count.**
+  - A line under one of the listed borrowings tags (`BORROWINGS_TAGS`, 86 tags).
+  - A line under any other tag, mostly a company's own, when its label is made of borrowings words alone ("Long-term borrowings", "Senior notes and other debt") and the tag's own name says borrowings. A debt label on `AccountsPayableAndAccruedLiabilitiesCurrent` is a slip of the filing (PPG 2013), not a line to count. Equity, deposits, repurchase agreements and Federal Home Loan Bank lines are never read this way.
+- **Which section a line belongs to.** A listed tag that names its section decides it. For any other line the label's own words come first ("current portion of", "less current maturities", "due after one year"), then the line's place between the statement's totals.
+- **No double count.**
+  - A printed total stands for the lines it adds.
+  - A line that equals the line above it less the deduction lines between them ("Less: debt issuance costs", a hedge adjustment) covers the upper line: the net figure is the one counted.
+  - A whole-debt line that equals all the other lines together is their total.
+- **When the reading is refused.** The tag rules then stand as before. The cases:
+  - the statement prints a borrowings line that neither test knows ("unlisted line": debt of consolidated funds, trust preferred securities, a line that mixes borrowings with other liabilities);
+  - a line's amount is given only by a dimension;
+  - a printed total does not add up;
+  - the presentation lacks the statement's own totals.
+- **No zero is inferred.** A statement without a borrowings line is recorded as "no line" and no value is written.
+- **Parts stay as first shown.** The first statement that gives a date decides which of the three parts are read there. A later filing may restate them and never brings a part in.
+- **Evidence.** Each company file lists every filing read (`faceBorrowings`): status, lines, sums, and how many borrowings tags the filing reports outside the lines read.
+
+**Filings the data sets do not hold yet** (the newest quarter, and a few holes in history):
+
+- **Carried over.** The filing is read by the lines of the company's latest data-set statement before it, with the filing's own amounts under those tags (`continueFaceBorrowings`). This is done only when nothing says the lines changed:
+  - every line's tag is reported again;
+  - no listed borrowings tag appears that the earlier filing did not report;
+  - no line was read by its label (a company's own tag has no amounts outside the data sets).
+
+  An annual report's notes are fuller than a quarter's, so for a 10-K the tags of the annual report before it count as known too.
+- **Not carried over: each field must be confirmed.** A debt field is read by the tags and identities there only if they gave the statement's own figure for that field at the company's statement before, within 0.5% or $1m. A field they missed waits for the filing's statement. A total read as the sum of its parts waits with a part it takes. The company file marks the filing (`withheld`), and `v33-repairs.json` records each waiting field as `debt_tags_unconfirmed` with both figures. The refresh accepts these removals and no others.
+
+**Tests** (2026-12-08, both standards' companies, before any publication).
+
+History: 64,483 balance sheets of 10-K and 10-Q filings.
+
+| Reading | Filings |
+|---|---|
+| read | 52,938 |
+| no borrowings line | 5,252 |
+| refused: unlisted line | 4,880 |
+| refused: dimension only | 1,097 |
+| refused: total does not add up | 136 |
+| refused: no value | 134 |
+| refused: incomplete statement | 46 |
+
+Against the first-reported total of the published build, the readings are the same 40,186 times and give a figure where there was none 5,741 times. They are higher 5,491 times (2,505 of them by over 20%) and lower 1,330 times (69 by over 20%). The lower cases reviewed (ICE, Chevron, Lumentum, Incyte, Teradyne, Best Buy, Biogen, Houlihan Lokey) are the statement's printed lines; the tags had counted a line twice or held another scope. Lines read by label: 240 distinct labels in 176 companies.
+
+Coverage, the builds with the rule against the builds before (share of company-quarters with a value):
+
+| Field | S&P | Russell |
+|---|---|---|
+| `debt` | 84.1% → 89.6% | 71.3% → 82.3% |
+| `debtCurrent` | 69.4% → 74.2% | 53.7% → 58.5% |
+| `debtNonCurrent` | 79.8% → 84.3% | 68.5% → 75.2% |
+| companies with a total in 90% of quarters or more | 343 → 377 | 312 → 384 |
+| totals read from the statement | 83% | 78% |
+| totals changed / added / removed | 4,672 / 1,863 / 19 | 4,607 / 4,051 / 17 |
+
+No other field changes, and no filing match breaks. Every removal is a recorded waiting field.
+
+Carry-over, tested by building the S&P without a data-set quarter and comparing with the statement's own reading:
+
+| Quarter withheld | Filings | Carried | Carried and equal to the statement | Not carried |
+|---|---|---|---|---|
+| 2026 Q3 (10-Qs) | 466 | 368 | 367 (ADP differs by $1m) | 98 |
+| 2026 Q1 (mostly 10-Ks) | 498 | 389 | 383 | 109 |
+
+Without the previous annual report's tags the 10-K test carried 274.
+
+Confirmation, on the 64 uncarried 10-Qs of the first test whose statement the full build reads: the tags gave 156 figures there, 30 of them wrong (not within 0.5% of the statement). With the rule 118 right figures are served and 8 wrong ones; 22 wrong and 8 right figures wait. Two stricter variants were simulated on the same filings: all three fields wait when one is missed, and the tags' source must also be the same. They served 23 and 12 fewer right figures than the per-field rule, and one wrong figure fewer.
+
+Newest filings on 2026-12-08: the S&P has 509 filings outside the data sets (392 carried, 117 not) and the Russell 671 (519 and 152). The total debt of 16 S&P and 17 Russell newest quarters waits.
+
+**Published 2026-12-08** by the gated refreshes, lab `ef83217`: S&P `standard/v3.3-20261208T150235Z` (15:10Z) and Russell `standard-r1000/r1-v3.3-20261208T151400Z` (15:26Z). Both repeat the candidates' counts above. Russell: the SQL audit rebuilt 1,999 of 2,000 sampled reads; the other one equals the build before (Universal Display's depreciation of 2023-09-30), so the point-in-time gate passed with one explained read, and the independent verification passed 8 of 8.
+
+**Russell gates.** The SQL audit (`r1000-sql-audit.mts`) rebuilds `t:face:…` reads by writing the rule a second time: which filing, which date, which parts, known on which day, from the data-set statements and SQL's amounts. It shares only the reading of one statement with the build. A trial over 2,000 debt reads alone (of 82,038) rebuilt every one. Without this, each such read would count as "not comparable" and spend the gate's 20 explained reads.
+
+**Known limits.**
+- A refused statement keeps the tag rules, with their faults.
+- A second line printed under the same tag with a dimension is not seen. Corebridge prints "Debt of consolidated investment entities" under `LongTermDebt` with a member: the reading gives 9,368m against the company's own total of 15,363m.
+- A line read by its label cannot be carried over, so such a company's newest quarter is read by confirmed tags or waits.
+- The confirmation looks back one statement. A tag that stops being reported between two quarters passes it (Qualcomm, Darden and Biogen in the test).
+- **Next step:** read the newest filings' balance sheets from the filing's own XBRL presentation, the way the data sets are read. That ends both the carry-over and the wait.
+
+**On the desk.** The company page shows the statement's figure with the note "added from the borrowings lines the balance sheet prints". A total of the short part alone is no longer marked partial when the statement was read. A quarter whose statement prints no borrowings line, in a filing whose notes report none, counts no debt (`noBorrowings`). A total that waits shows "n/a" with its reason (`debtWaits`).
+
+## 13. Pre-tax income filed under another tag (2026-12-08)
+
+**The problem.** `ebt` was read by three tag expressions, all named "…BeforeIncomeTaxes…". A number of companies file the same line of their income statement under a standard tag with another name, in every quarter or in some years. The field was then empty, and `ebit` and `ebitda` with it: 9.6% of company-quarters in the S&P and 9.5% in the Russell, and 83 of the 922 companies outside finance at the latest period. Examples: Procter & Gamble, Costco, Intuit, Illinois Tool Works, Dover, PayPal, Trane, Phillips 66.
+
+**The rule** (lab `src/fundamentals/fields.mts`, `preTaxByTie`, 9 tests; source label `d0:ebt`). Where none of the three expressions gives a value, a figure under one of these tags is read as the pre-tax income, and only if it passes a test of the filing's own arithmetic:
+
+- **Tags tried, in this order.**
+  - `IncomeLossIncludingPortionAttributableToNoncontrollingInterest`
+  - `IncomeLossAttributableToParent`
+  - `IncomeLossFromContinuingOperationsBeforeIncomeTaxesDomestic`, only when no `…Foreign` figure is filed beside it (with one, the usual sum has already answered)
+- **The test.** The figure less the period's tax expense must equal the period's income after tax. Where the filing reports equity-method income, the figure less tax plus that income may equal it instead (Kimberly-Clark and Conagra show it after the tax line).
+- **Which income after tax.** The line that includes non-controlling interests when the filing gives one (`ProfitLoss`, `IncomeLossFromContinuingOperationsIncludingPortionAttributableToNoncontrollingInterest`). Only without one, the company's own share (`NetIncomeLoss`, `IncomeLossFromContinuingOperations`). A figure that ties to the parent's line alone while a whole line exists is refused.
+- **Tolerance.** Two units of the figures' own rounding: $2m for figures in millions, $200,000 in hundred thousands, $2,000 in thousands, $2 otherwise.
+- **What cannot pass.** A figure that is the net income itself, filed under one of these tags (seen at three companies): it less tax is not the net income.
+- `ebit` (pre-tax income + interest expense) and `ebitda` follow as before.
+
+**The rule's tags are read apart.** A first build that simply listed the new tags among the rule's inputs changed other fields at eleven S&P companies (depreciation, cost of revenue, operating cash flow, a whole extra quarter at one). The cause: every tag the build reads also takes part in finding each filing's period end, the comparative quarters and the breadth of a restatement. So a rule may now be marked `apart`: its tags are loaded beside the build's rows and answer that rule's lookups alone (`tagsReadApart`). `tagsRead()`, and with it the calendar, the comparatives, the restatement tests and the Russell SQL audit's own copy of them, stays as it was. The test `pre-tax-tie.test.mts` holds the five apart tags and that none of them is in `tagsRead()`.
+
+**Test over the filings** (2026-12-08, every 10-K and 10-Q period of both standards' companies in companyfacts, before any build):
+
+| Tag | Figures that pass | A usual pre-tax tag filed beside | Same figure | Different |
+|---|---|---|---|---|
+| `IncomeLossAttributableToParent` | 1,719 | 452 | 452 | 0 |
+| `IncomeLossIncludingPortionAttributableToNoncontrollingInterest` | 1,805 | 632 | 501 | 131 |
+| `…BeforeIncomeTaxesDomestic` alone | 1,992 | 148 | 141 | 7 |
+
+The 131: Raymond James (75), whose usual tag leaves out the non-controlling interests' share, and Conagra (56), whose usual tag leaves out equity-method earnings. The 7 are two small filers. Refused: 128 figures that tie only to the parent's line while a whole line exists, and the net-income figures of three companies.
+
+**Candidate builds against the published builds** (every field of every company compared):
+
+| | S&P | Russell |
+|---|---|---|
+| `ebt`, company-quarters with a value | 90.4% → 92.4% (+668) | 90.5% → 92.1% (+600) |
+| `ebit` | 69.5% → 71.3% (+590) | 66.6% → 67.7% (+415) |
+| `ebitda` | 65.1% → 66.7% (+536) | 60.9% → 62.0% (+406) |
+| quarters read by the rule, companies | 726 at 37 | 651 at 34 |
+| companies that gain a full last year of pre-tax income | 20 | 19 |
+| quarters that gain an earlier first version | 58 | 51 |
+| values removed; other fields changed | 0; 0 | 0; 0 |
+
+- **Earlier first version.** In those quarters the usual tag was first filed a year later, as a comparative. The quarter now starts with the figure of its own filing, on that filing's day, and the later figure follows as a restatement. The two are the same in 49 and 42 of the quarters. Where they differ, the later filing also restates the quarter's tax expense, net income or discontinued operations (Kimberly-Clark 2024: 577m first, 461m after a business moved to discontinued operations; Dell 2021, EchoStar 2019, Bath & Body Works 2020-21, DXC 2017, Perrigo 2016).
+- **Russell SQL audit.** Run over every read of the rule in the candidate, not a sample: 691 of 691 rebuilt from SQL.
+- **S&P companies with a full last year now:** DOV, ITW, ES, PG, PNW, PHM, INTU, NVR, COST, DECK, ON, CRL, NI, BR, TT, PSX, PYPL, LITE, CVNA, MRVL.
+
+**Known limits.**
+- A company that files the line under its own tag is not read: McDonald's and Oracle have no quarterly pre-tax income. That needs the statement's own lines, as section 12 does for debt.
+- Still short of a full last year outside finance: 11 S&P companies and 30 Russell companies.
+- Scope. The figure read includes the non-controlling interests' share, and equity-method income where the statement shows it before the tax line. A company whose usual tag has another scope (Raymond James, Conagra above) can carry both scopes in its history, each in the quarters where it was the one filed.
+- The rule needs the period's tax expense and an income after tax. A quarter without either stays empty.
+
+**On the desk.** The company page shows the figure with the note "the company's own figure, filed under another XBRL tag: it less tax expense is the period's income after tax" (source `tie:ebt`), not as a computed one.
+
+**Published 2026-12-08** by the gated refreshes, lab `e20802e`: S&P `standard/v3.3-20261208T154555Z` (15:53Z) and Russell `standard-r1000/r1-v3.3-20261208T155441Z` (16:05Z). Both repeat the candidates' counts above, with no value taken away and no other field changed. Russell: the SQL audit rebuilt 1,997 of 2,000 sampled reads; the other three equal the build before (Annaly's depreciation of 2015-06-30, Clearway's investing cash flow of 2015-12-31 and Herbalife's operating cash flow of 2010-12-31), so the point-in-time gate passed with three explained reads, and the independent verification passed 8 of 8.

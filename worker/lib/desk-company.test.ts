@@ -64,6 +64,8 @@ describe("desk company statements", () => {
     expect(sourceLabel("y:GrossProfit")).toBe("GrossProfit");
     expect(sourceLabel("x:Revenues")).toBe("Revenues");
     expect(sourceLabel("d0:opex")).toBe("derived");
+    expect(sourceLabel("d0:ebt")).toBe("tie:ebt");
+    expect(sourceLabel("d0:ebit")).toBe("derived");
     expect(sourceLabel(undefined)).toBe("derived");
     expect(() => buildDeskCompanyStatements({ doc: { ...doc, schemaVersion: 1 }, fields, standard: "v1", standardGeneratedAt: "", builtAt: "" })).toThrow("schema 1");
   });

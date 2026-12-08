@@ -24,6 +24,10 @@ export interface EconomicsFixture {
   at?: Record<number, Quarter>;
   /** Quarter ends replacing the calendar ones, by column. */
   ends?: Record<number, string>;
+  /** Quarter ends whose balance sheet prints no borrowings line. */
+  noBorrowings?: string[];
+  /** Quarter ends whose debt figure waits for the filing's balance sheet lines. */
+  debtWaits?: string[];
 }
 
 const INCOME: Lines = {
@@ -74,6 +78,8 @@ export function economicsStatements(over: EconomicsFixture = {}): DeskCompanySta
     years: Array.from({ length: Math.floor(count / 4) }, (_, year) => ({ end: quarters[year * 4 + 3].end, fy: 2020 + year, filed: quarters[year * 4 + 3].filed, quarter: year * 4 + 3 })),
     annual: { income: [], balance: [], cashflow: [] },
     trailing: { income: sums("income", INCOME, over.income), balance: [], cashflow: sums("cashflow", CASHFLOW, over.cashflow) },
+    ...(over.noBorrowings ? { noBorrowings: over.noBorrowings } : {}),
+    ...(over.debtWaits ? { debtWaits: over.debtWaits } : {}),
   } as DeskCompanyStatements;
 }
 

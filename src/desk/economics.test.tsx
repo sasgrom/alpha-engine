@@ -71,6 +71,31 @@ describe("the business economics of a company's statements", () => {
     expect(view().noDebt).toEqual([]);
   });
 
+  it("counts no debt where the balance sheet prints no borrowings line", () => {
+    // no debt figure in any year; the balance sheets of 2020 and 2021 were read and print no borrowings line
+    const read = { balance: { debt: none(6) }, noBorrowings: ["2020-12-31", "2021-12-31"] };
+    // fiscal 2021 starts from the 2020 balance sheet: equity 800 + no debt - cash 150 - securities 100
+    expect(value("roic", 1, read)).toBeCloseTo(176 / 550, 10);
+    expect(value("roic", 2, read)).toBeCloseTo(192 / 590, 10);
+    expect(cell("roic", 3, read).why).toBe("the statements give no debt figure the standard reads whole");
+    expect(view(read).noBorrowings).toEqual(["2020-12-31", "2021-12-31"]);
+    expect(view(read).noDebt).toEqual(["2022-12-31", "2023-12-31", "2024-12-31", "2025-12-31"]);
+    // a debt figure of the standard stands over the reading
+    expect(value("roic", 1, { noBorrowings: ["2020-12-31"] })).toBeCloseTo(176 / 1050, 10);
+    expect(view().noBorrowings).toEqual([]);
+  });
+
+  it("names a debt figure that waits for the filing's statement apart from one the standard cannot read", () => {
+    // the newest year's debt is not served yet: its filing is not in the data sets and the tags were not confirmed
+    const waiting = { balance: { debt: [500, 500, 500, 500, 500, null] }, debtWaits: ["2025-12-31"] };
+    expect(view(waiting).debtWaits).toEqual(["2025-12-31"]);
+    expect(view(waiting).noDebt).toEqual([]);
+    // the same gap without the standard's marker is a balance sheet with no whole debt figure
+    expect(view({ balance: { debt: [500, 500, 500, 500, 500, null] } }).noDebt).toEqual(["2025-12-31"]);
+    // a figure the standard serves stands over a stale marker
+    expect(view({ debtWaits: ["2025-12-31"] }).debtWaits).toEqual([]);
+  });
+
   it("keeps the return before tax where the year has no tax rate of its own", () => {
     const cases: Array<Record<string, Array<number | null>>> = [{ ebt: [190, -10, 230, 250, 270, 290] }, { taxExp: [38, -5, 46, 50, 54, 58] }, { taxExp: [38, 400, 46, 50, 54, 58] }, { ebt: none(6) }];
     for (const income of cases) {

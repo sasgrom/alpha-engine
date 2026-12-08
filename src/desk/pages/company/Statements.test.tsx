@@ -51,4 +51,31 @@ describe("the statements view of repaired and named figures", () => {
       expect(second!.value).toBe(1.8e10);
     }
   });
+
+  it("says that a newest quarter's total debt waits for the filing's statement", () => {
+    const rows = [
+      { code: "debt", label: "Total debt", kind: "instant" as const, cells: [{ value: 9.4e9, filed: "2025-05-01", source: "face:Borrowings" }, null] },
+      { code: "equity", label: "Equity", kind: "instant" as const, cells: [{ value: 5e9, filed: "2025-05-01", source: "StockholdersEquity" }, null] },
+    ];
+    const built = { ...data([]), statements: { income: [], balance: rows, cashflow: [] }, debtWaits: ["2025-06-30"] };
+    const [debt, equity] = statementView(built, "balance", "quarterly").rows;
+    expect(debt.cells[0]!.value).toBe(9.4e9);
+    expect(debt.cells[0]!.title).toMatch(/added from the borrowings lines the balance sheet prints/);
+    expect(debt.cells[1]).toMatchObject({ value: null, mark: "suspect" });
+    expect(debt.cells[1]!.title).toMatch(/^Not shown yet\. The filing's balance sheet lines are not in SEC's data sets/);
+    // another line's gap stays a gap, and so does the debt of a quarter that does not wait
+    expect(equity.cells[1]).toBeNull();
+    expect(statementView({ ...built, debtWaits: [] }, "balance", "quarterly").rows[0].cells[1]).toBeNull();
+  });
+
+  it("names a pre-tax figure read under another tag as the company's own, not as a computed one", () => {
+    const rows = [
+      { code: "ebt", label: "Pre-tax income", kind: "flow" as const, cells: [{ value: 6.0e9, filed: "2025-05-01", source: "tie:ebt" }, { value: 5.8e9, filed: "2025-08-01", source: "IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest" }] },
+      { code: "ebit", label: "EBIT", kind: "flow" as const, cells: [{ value: 6.2e9, filed: "2025-05-01", source: "derived" }, null] },
+    ];
+    const [ebt, ebit] = statementView(data(rows), "income", "quarterly").rows;
+    expect(ebt.cells[0]!.title).toBe("First reported in the filing of May 1, 2025 · the company's own figure, filed under another XBRL tag: it less tax expense is the period's income after tax");
+    expect(ebt.cells[1]!.title).toMatch(/XBRL tag IncomeLossFromContinuingOperationsBeforeIncomeTaxes/);
+    expect(ebit.cells[0]!.title).toMatch(/computed from other reported lines/);
+  });
 });
