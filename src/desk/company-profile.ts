@@ -3,7 +3,7 @@
  * what the lab's tests of these readings found. The readings and the tests come from the desk file; nothing here
  * computes a reading.
  */
-import { DESK_MSCORE_PARTS, type DeskCompanyProfile, type DeskMscorePart, type DeskProfileFlag, type DeskProfileFlagTest, type DeskProfileRow, type DeskProfileTiltTest, type DeskProfileUniverse, type DeskQualityPart } from "@contracts/desk-company";
+import { DESK_MSCORE_PARTS, DESK_PROFILE_FLAGS, type DeskCompanyProfile, type DeskMscorePart, type DeskProfileFlag, type DeskProfileFlagTest, type DeskProfileRow, type DeskProfileTiltTest, type DeskProfileUniverse, type DeskQualityPart } from "@contracts/desk-company";
 import { fmtDate, fmtNum, fmtPct } from "./format";
 
 export const FLAG_LABEL: Record<DeskProfileFlag, string> = {
@@ -124,6 +124,28 @@ export function tiltTestText(tests: DeskProfileTiltTest[], account: "band" | "ha
   return tests.filter((test) => test.account === account)
     .map((test) => `${points(test.excessPerYear)} points a year against the ${UNIVERSE_LABEL[test.universe]} (${fmtPct(test.controlShare, 0, false)} of random choices did as well or better)`)
     .join(" and ");
+}
+
+type TestedProfile = Pick<DeskCompanyProfile, "tests" | "asOf">;
+
+/** How the signs were tested and what the rule written before the run found: the card's note and the method library's. */
+export function flagsTestNote(profile: TestedProfile): string {
+  const tests = profile.tests;
+  const paid = DESK_PROFILE_FLAGS.filter((flag) => tests.flags[flag].length > 0 && tests.flags[flag].every((test) => test.pays));
+  const contrary = DESK_PROFILE_FLAGS.filter((flag) => tests.flags[flag].length > 0 && tests.flags[flag].every((test) => test.flaggedCagr > test.readCagr));
+  return `Tested on our data, ${testPeriod(tests.from, tests.flags.mscore[0]?.to ?? profile.asOf)}, in the owner's $10M portfolio rule: each index without the members a sign `
+    + "flags, against 200 random exclusions of the same count per sector. By the rule written before the run a sign has to pay in both "
+    + `indexes; ${paid.length ? `${paid.map((flag) => inSentence(FLAG_LABEL[flag])).join(" and ")} did` : "none did"}.`
+    + (contrary.length ? ` In these years the companies flagged by ${contrary.map((flag) => inSentence(FLAG_LABEL[flag])).join(" and by ")} returned more than the companies read, in both indexes.` : "")
+    + ` Flagged by two or more statement signs: ${flagTestText(tests.two)}, ${flagTestVerdict(tests.two)}.`;
+}
+
+/** How the quality score was tested and what the test found: the card's note and the method library's. */
+export function tiltTestNote(profile: TestedProfile): string {
+  const tests = profile.tests.tilt;
+  return `Tested on our data, ${testPeriod(profile.tests.from, tests[0]?.to ?? profile.asOf)}, in the owner's $10M portfolio rule with every sector kept at its index weight: `
+    + `holding each sector's higher-scored half made ${tiltTestText(tests, "half")}; entering in a sector's highest fifth and staying while in its highest two fifths made `
+    + `${tiltTestText(tests, "band")}. ${tests.some((test) => test.pays) ? "By the rule written before the run it has to pay in both indexes." : "Neither paid."}`;
 }
 
 export function qualityValueText(part: DeskQualityPart, value: number): string {

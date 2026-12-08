@@ -14,6 +14,7 @@ export function libraryDestinations(isAdmin: boolean, isPresentation: boolean): 
     : [];
   const workspace: PaletteDestination[] = [
     { label: "Messages", path: "/desk/messages", group: "Workspace", keywords: "chat support inbox" },
+    { label: "Method library", path: "/desk/research/library/methods", group: "Workspace", keywords: "methods rules red flags quality economics graham lynch greenblatt piotroski fundsmith dorsey fisher buffett screens sources" },
     { label: "Factor wiki", path: "/desk/research/library/factors", group: "Workspace", keywords: "definitions glossary factors" },
   ];
   const owner: PaletteDestination[] = isAdmin

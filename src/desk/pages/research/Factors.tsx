@@ -84,7 +84,10 @@ export default function Factors() {
         <div>
           <span className="desk-eyebrow">Library · definitions and calculations</span>
           <h1>Factor wiki</h1>
-          <p className="desk-lede">The logic, exact formula, data lineage and academic source behind every factor. These are reference readings, never orders.</p>
+          <p className="desk-lede">
+            The logic, exact formula, data lineage and academic source behind every factor. These are reference readings, never orders. The methods the
+            company cards and the reference screens run are in the <Link to="/desk/research/library/methods" className="desk-link">Method library</Link>.
+          </p>
           {isPresentation && (
             <p className="desk-muted" style={{ fontSize: 12.5, maxWidth: 900 }} data-measured-note>
               Measured beside each definition: the research record's factor {FACTOR_EVIDENCE.wiki ? `tests (${fmtDate(FACTOR_EVIDENCE.sourceModified.slice(0, 10), "medium")} and ${fmtDate(wikiDay(FACTOR_EVIDENCE.wiki.sourceModified), "medium")})` : `test (${fmtDate(FACTOR_EVIDENCE.sourceModified.slice(0, 10), "medium")})`} ranked the members by {FACTOR_EVIDENCE.measures} public measures each month.{" "}

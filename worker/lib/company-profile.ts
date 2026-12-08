@@ -7,7 +7,7 @@
 import {
   DESK_COMPANY_SCHEMA_VERSION, DESK_MSCORE_PARTS, DESK_PROFILE_FLAGS, DESK_QUALITY_PARTS,
   type DeskCompanyProfile, type DeskCompanyProfiles, type DeskProfileFlag, type DeskProfileFlagReading, type DeskProfileFlagTest,
-  type DeskProfileHistoryRow, type DeskProfileQuality, type DeskProfileRow, type DeskProfileTiltTest, type DeskProfileUniverse, type DeskQualityPart,
+  type DeskProfileHistoryRow, type DeskProfileQuality, type DeskProfileRow, type DeskProfileTests, type DeskProfileTiltTest, type DeskProfileUniverse, type DeskQualityPart,
 } from "../../contracts/desk-company";
 
 export const COMPANY_PROFILE_RULE = "qf1";
@@ -191,6 +191,11 @@ export function deskCompanyProfiles(lab: LabCompanyProfiles, tests: LabProfileTe
     mFlag: figure(lab.mFlag, "the score's flag level"), cuts, scored: figure(lab.scored, "the scored count"), tests: profileTests(tests),
     companies: companies.sort((a, b) => a.cik - b.cik),
   };
+}
+
+/** The file's levels and its tests' results, for a page that shows no company. */
+export function profileFileTests(file: DeskCompanyProfiles | null): DeskProfileTests | null {
+  return file ? { measuredAt: file.measuredAt, rule: file.rule, asOf: file.asOf, mFlag: file.mFlag, cuts: file.cuts, scored: file.scored, tests: file.tests } : null;
 }
 
 /** One company's row of the desk file with what it is read against; null when the company has no reading. */

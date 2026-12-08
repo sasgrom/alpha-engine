@@ -12,7 +12,7 @@ import { useReviewer } from "@/hooks/useReviewer";
 import { trpc, VIEW_AS_KEY } from "@/providers/trpc";
 import { CHART_PALETTE } from "./charts/color";
 import { FACTOR_META } from "../../api/services/factor-meta";
-import { CommandPalette, definitionEntries, evidenceEntries, manualEntries } from "./CommandPalette";
+import { CommandPalette, definitionEntries, evidenceEntries, libraryEntries, manualEntries, type PaletteEntry } from "./CommandPalette";
 import { SIGNAL_FAMILIES } from "./evidence";
 import { allCompanies } from "./data";
 import { DeskContext, type DeskContextValue } from "./context";
@@ -189,6 +189,16 @@ export default function DeskShell({ children }: { children: ReactNode }) {
   // the palette also finds the factor wiki's definitions (everyone) and the research record's results (the research audience)
   const definitions = useMemo(() => definitionEntries(FACTOR_META), []);
   const evidence = useMemo(() => (isPresentation ? evidenceEntries(SIGNAL_FAMILIES) : []), [isPresentation]);
+  // the method library's cards and lines, loaded with the card modules once the palette opens (the factor definitions are the wiki's own entries)
+  const [library, setLibrary] = useState<PaletteEntry[]>([]);
+  useEffect(() => {
+    if (!searchOpen || library.length) return;
+    let live = true;
+    void import("./method-library").then((module) => {
+      if (live) setLibrary(libraryEntries(module.methodLibrary().filter((group) => group.key !== "factor-definitions")));
+    });
+    return () => { live = false; };
+  }, [searchOpen, library.length]);
   // and, for the owner, the English manual's sections (asked for once the palette opens)
   const manual = trpc.admin.manualContent.useQuery({ id: "engine-manual-en" }, { enabled: isAdmin && searchOpen, staleTime: 30 * 60_000, retry: false });
   const methods = useMemo(() => (isAdmin && manual.data ? manualEntries(manual.data.content, "engine-manual-en") : []), [isAdmin, manual.data]);
@@ -317,6 +327,7 @@ export default function DeskShell({ children }: { children: ReactNode }) {
             destinations={destinations}
             definitions={definitions}
             evidence={evidence}
+            library={library}
             methods={methods}
             onClose={() => setSearchOpen(false)}
             onTheme={chooseTheme}

@@ -280,7 +280,7 @@ export const DEV_NOTES = {
   library: {
     missing: [
       "The old statement-by-statement Expectations report, the single-company risk replay and the weekly evidence review were not carried over when the classic view was removed.",
-      "One search (Ctrl K, since 5 December 2026) finds companies, pages, the factor wiki's definitions, the measured results (owner and NDA reviewers) and the English manual's sections (owner): the Russian manual and LLM_CONTEXT are not searched.",
+      "One search (Ctrl K, since 5 December 2026) finds companies, pages, the factor wiki's definitions, the method library's cards and lines (since 8 December 2026), the measured results (owner and NDA reviewers) and the English manual's sections (owner): the Russian manual and LLM_CONTEXT are not searched.",
     ],
     better: [],
   },
@@ -291,9 +291,22 @@ export const DEV_NOTES = {
     ],
     better: [["A reader can choose a company and replay the example", "the risk replay linked into the handbook with a shared company route"]],
   },
+  methodLibrary: {
+    missing: [
+      "The library holds what a company card or a reference screen runs. The methods of the research report that the desk does not run on a company are not listed: the report's quantitative value and momentum models, 13F copying, spin-offs, changes in a filing's wording and tax-loss harvesting.",
+      "Banks, insurers, real estate trusts, utilities and energy companies: the cards leave them out where their sources do, and no method written for them is run yet (the plan's sector sets, banks first).",
+      "The lines of every card are listed by the card's own module, so a changed rule changes the entry. Three kinds of text are written here by hand and must be changed by hand: each card's opening sentences, the five entries of “What the price assumes” (its module keeps the definitions in its header) and the links.",
+      "Every link is one the research of 8 December 2026 read. Buffett's rules have none: the book was read through a video's summary. The investors' books are linked at pages that quote or summarize them (each link says which), not at the books.",
+      "Our tests stand behind the red flags (a1) and the quality score (q1), on the S&P 500 and Russell 1000 members, and behind Buffett's three stacked rules (b1), on the S&P 500 members. Every other record is the source's own or a third party's, and says so.",
+    ],
+    better: [
+      ["Each reference screen's own record beside its line", "a logged history: the log's first line is written on the evening of 8 December 2026, and a record means nothing before twelve monthly formations"],
+      ["A line that opens the same line on a chosen company's page", "anchors on the company cards' rows and a company chooser here"],
+    ],
+  },
   factorWiki: {
     missing: [
-      "The entries describe the factor registry only; they do not include every derived measure on the company pages.",
+      "The entries describe the factor registry only. The measures of the company pages' cards (red flags, quality profile, business economics, what the price assumes, Buffett's rules, the investors' rule sets) and the reference screens are in the Method library (since 8 December 2026), which lists these entries last.",
       "Measured (owner and NDA reviewers): two lab tests joined to all 22 entries (scripts/build-factor-evidence.mts), the monthly rank correlation with the next month's return across the S&P 500 members as they were, 84 month ends from October 2019. The factor test of 16 November 2026 holds 14 entries (ratios from the normalized fundamentals on v3.1). The factor wiki test of 6 December 2026 (set-up w1, written down with each expected sign before it ran) holds the other eight by the registry's own formulas on the standard fundamentals v3.3: Piotroski −0.012 (t −1.1), Altman +0.012 (0.6), Beneish −0.014 (−1.3), SUE +0.005 (0.4), implied growth +0.005 (0.2), value to price +0.014 (0.7), the P/E against its history −0.001 (−0.1), net debt to EBITDA −0.010 (−0.6). It also ranked every measure inside sectors: of 73 measures two reach a t of 2 across members (buyback yield and net issuance; chance gives 3.7) and none inside sectors (buyback yield 1.5, net issuance −1.2).",
       "The eight cover fewer members than the ratios: the F-score about 233 a month and Beneish 188 (every input required), Altman 312, net debt to EBITDA 284, implied growth 299 (positive free cash flow), value to price 398, the P/E against its history 397, SUE 430; banks and insurers have no F-score, Altman, Beneish, implied growth or net debt to EBITDA. Value to price runs away where book equity is near zero (0.8% of company-months: Clorox, Colgate). Inside sectors uses today's sector label and leaves out former members without one (4.9% of member-months). Not refreshed when the lab reruns a test.",
     ],

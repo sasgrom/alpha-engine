@@ -9,6 +9,7 @@ import { ResearchFrame } from "../../ResearchParts";
 const DETAILS: Record<string, { icon: typeof Activity; text: string }> = {
   "/desk/research/library/volatility-handbook": { icon: BookOpen, text: "The volatility handbook: notation, expected move, the paired tests and their tables." },
   "/desk/messages": { icon: MessageSquare, text: "Conversations with the team, with member-safe contacts and the owner's user intel." },
+  "/desk/research/library/methods": { icon: BookOpen, text: "Every method the company cards and the reference screens run: each line, the source read, our reading, the rule's record and our tests." },
   "/desk/research/library/factors": { icon: BookOpen, text: "Definitions of the factors and measures, searchable and linked to the measured evidence." },
   "/desk/admin": { icon: ShieldCheck, text: "People, reviewers, structured manuals, job logs and delivery monitors." },
   "/desk/operations?tab=jobs": { icon: Activity, text: "Every job with its switch, schedule, Run and Stop; the runs and their logs; what follows what." },

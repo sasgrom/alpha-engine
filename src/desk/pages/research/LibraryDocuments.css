@@ -420,3 +420,220 @@
   .desk-factor-details > div:last-child { grid-column: auto; }
   .desk-factor-search > span:last-child { display: none; }
 }
+
+/* ---------------------------------------------------------------- method library */
+.desk-method-index {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.desk-method-index a {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 7px;
+  padding: 6px 11px;
+  border: 1px solid var(--d-border);
+  border-radius: 999px;
+  background: var(--d-surface);
+  color: var(--d-ink-2);
+  font-size: 12.5px;
+}
+
+.desk-method-index a:hover {
+  border-color: var(--d-accent);
+  color: var(--d-accent-ink);
+}
+
+.desk-method-index a span {
+  color: var(--d-muted);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.desk-method-group {
+  scroll-margin-top: 82px;
+  padding: 24px;
+  line-height: 1.6;
+}
+
+.desk-method-group.is-target {
+  border-color: var(--d-accent);
+}
+
+.desk-method-source {
+  margin: 4px 0 12px;
+  color: var(--d-muted);
+  font-size: 12.5px;
+}
+
+.desk-method-about {
+  max-width: 150ch;
+  margin: 0 0 8px;
+  color: var(--d-ink-2);
+  font-size: 13.5px;
+}
+
+.desk-method-body {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(300px, 3fr);
+  gap: 28px;
+  align-items: start;
+  margin-top: 16px;
+}
+
+.desk-method-entries {
+  overflow-x: auto;
+}
+
+.desk-method-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.desk-method-table th,
+.desk-method-table td {
+  padding: 9px 14px 9px 0;
+  border-bottom: 1px solid var(--d-border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.desk-method-table thead th {
+  color: var(--d-muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.desk-method-table tbody th[scope="row"] {
+  width: 24%;
+  min-width: 150px;
+  color: var(--d-ink);
+  font-weight: 550;
+}
+
+.desk-method-table tbody th[scope="row"] a {
+  color: var(--d-accent-ink);
+}
+
+.desk-method-table td {
+  color: var(--d-ink-2);
+}
+
+.desk-method-table td[data-rule] {
+  width: 28%;
+  color: var(--d-ink);
+}
+
+.desk-method-table td[data-test] {
+  width: 22%;
+  font-variant-numeric: tabular-nums;
+}
+
+.desk-method-table td small {
+  display: block;
+  margin-top: 2px;
+  color: var(--d-muted);
+  font-size: 11.5px;
+}
+
+.desk-method-table tr.desk-method-section th {
+  padding-top: 18px;
+  color: var(--d-muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.desk-method-table tbody tr {
+  scroll-margin-top: 96px;
+}
+
+.desk-method-table tbody tr.is-target th,
+.desk-method-table tbody tr.is-target td {
+  background: var(--d-accent-wash);
+}
+
+.desk-method-table tbody tr:last-child th,
+.desk-method-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.desk-method-side {
+  display: grid;
+  gap: 12px;
+}
+
+.desk-method-note {
+  padding: 13px 15px;
+  border-radius: 9px;
+  background: var(--d-page);
+  font-size: 13px;
+}
+
+.desk-method-note h3 {
+  margin: 0 0 6px;
+  color: var(--d-muted);
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.desk-method-note p {
+  margin: 0 0 6px;
+  color: var(--d-ink-2);
+}
+
+.desk-method-note p:last-child {
+  margin-bottom: 0;
+}
+
+.desk-method-note p.desk-muted {
+  color: var(--d-muted);
+  font-size: 12px;
+}
+
+.desk-method-note ul {
+  display: grid;
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.desk-method-note a {
+  color: var(--d-accent-ink);
+}
+
+.desk-method-note a svg {
+  vertical-align: -1px;
+}
+
+.desk-method-note details {
+  margin-top: 8px;
+}
+
+.desk-method-note summary {
+  color: var(--d-accent-ink);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.desk-method-note details p {
+  margin-top: 8px;
+  font-size: 12px;
+}
+
+@media (max-width: 1100px) {
+  .desk-method-body { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 600px) {
+  .desk-method-group { padding: 18px; }
+  .desk-method-table tbody th[scope="row"] { min-width: 110px; }
+}

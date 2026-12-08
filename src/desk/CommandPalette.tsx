@@ -1,6 +1,7 @@
 /**
  * Ctrl+K / "/" command palette: jump to any company, any desk page or research tool, a definition of the factor wiki,
- * a measured result of the research record (the owner and NDA reviewers), or run a view action. Companies are ranked
+ * a method or a line of the method library, a measured result of the research record (the owner and NDA reviewers), or
+ * run a view action. Companies are ranked
  * by searchCompanies(); with an empty query it offers recently opened companies.
  */
 import { useMemo, useState, type ReactNode } from "react";
@@ -16,8 +17,8 @@ import type { SignalFamily } from "./evidence";
 import { markdownSections } from "./Markdown";
 import { recentTickers, rememberTicker, type ThemeChoice } from "./preferences";
 
-/** A searchable entry of the reference: its title, the text searched, and where it opens. */
-export interface PaletteEntry { id: string; title: string; text: string; path: string }
+/** A searchable entry of the reference: its title, the text searched, where it opens, and what it belongs to (shown at the right). */
+export interface PaletteEntry { id: string; title: string; text: string; path: string; meta?: string }
 
 /**
  * The entries a query finds, at most `limit`: a title holding the words first, then the text; every word of the query
@@ -37,6 +38,15 @@ export function definitionEntries(factors: Array<{ key: string; name: string; sh
   return factors.map((factor) => ({ id: factor.key, title: factor.name, text: `${factor.key} ${factor.shortHint} ${factor.wiki} ${factor.formula}`, path: `/desk/research/library/factors#${factor.key}` }));
 }
 
+/** The method library's groups and their lines as palette entries, each opening the library at its card or its line. */
+export function libraryEntries(groups: Array<{ key: string; title: string; source: string; about: string; entries: Array<{ key: string; name: string; rule?: string; about: string }> }>): PaletteEntry[] {
+  const path = (id: string) => `/desk/research/library/methods#${id}`;
+  return groups.flatMap((group) => [
+    { id: group.key, title: group.title, text: `${group.source} ${group.about}`, path: path(group.key), meta: "Method library" },
+    ...group.entries.map((entry) => ({ id: entry.key, title: entry.name, text: `${group.title} ${entry.rule ?? ""} ${entry.about}`, path: path(entry.key), meta: group.title })),
+  ]);
+}
+
 /** The research record's families as palette entries, each opening its card on the Signals page. */
 export function evidenceEntries(families: SignalFamily[]): PaletteEntry[] {
   return families.map((family) => ({ id: family.id, title: family.title, text: `${family.question} ${family.finding} ${family.testedOn}`, path: `/desk/research#${family.id}` }));
@@ -53,6 +63,7 @@ export function CommandPalette({
   destinations,
   definitions = [],
   evidence = [],
+  library = [],
   methods = [],
   onClose,
   onTheme,
@@ -63,6 +74,8 @@ export function CommandPalette({
   /** The factor wiki's entries, and the research record's (empty for an audience without the research pages). */
   definitions?: PaletteEntry[];
   evidence?: PaletteEntry[];
+  /** The method library's groups and lines. */
+  library?: PaletteEntry[];
   /** The manual's sections (the owner's). */
   methods?: PaletteEntry[];
   onClose: () => void;
@@ -87,6 +100,7 @@ export function CommandPalette({
   const actionMatches = q ? actions.filter((action) => `${action.label} ${action.keywords}`.toLowerCase().includes(q)) : [];
   const definitionMatches = useMemo(() => findEntries(definitions, query, 5), [definitions, query]);
   const evidenceMatches = useMemo(() => findEntries(evidence, query, 5), [evidence, query]);
+  const libraryMatches = useMemo(() => findEntries(library, query, 5), [library, query]);
   const methodMatches = useMemo(() => findEntries(methods, query, 5), [methods, query]);
 
   const go = (run: () => void) => {
@@ -164,6 +178,17 @@ export function CommandPalette({
                   <BookOpen size={16} color="var(--d-muted)" aria-hidden="true" />
                   <span>{entry.title}</span>
                   <span className="meta">Factor wiki</span>
+                </Command.Item>
+              ))}
+            </Command.Group>
+          )}
+          {libraryMatches.length > 0 && (
+            <Command.Group heading="Methods">
+              {libraryMatches.map((entry) => (
+                <Command.Item key={entry.id} value={`method:${entry.id}`} onSelect={() => go(() => navigate(entry.path))}>
+                  <BookOpen size={16} color="var(--d-muted)" aria-hidden="true" />
+                  <span>{entry.title}</span>
+                  <span className="meta">{entry.meta}</span>
                 </Command.Item>
               ))}
             </Command.Group>

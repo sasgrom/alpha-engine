@@ -31,7 +31,7 @@ import { readSourceFreshness } from "../services/source-freshness";
 import { readSecuritySummary } from "../services/security-events";
 import { loadOperationsState } from "../../worker/lib/operations-scheduler";
 import { companyMacroReaction } from "../../worker/lib/macro-reactions";
-import { companyProfile } from "../../worker/lib/company-profile";
+import { companyProfile, profileFileTests } from "../../worker/lib/company-profile";
 import { adminQuery, createRouter, authedQuery } from "../middleware";
 import { earningsHistoryFor, readDeskCompanyFile, readDeskScreen, readInsiderPerson, recentInsiderPurchases } from "../services/desk-company-files";
 import { readDeskDocumentText } from "../services/desk-documents";
@@ -128,6 +128,8 @@ export const deskRouter = createRouter({
   companyMacroReaction: authedQuery.input(entity).query(({ input }) => companyMacroReaction(readDeskCompanyFile<DeskMacroReactions>("macro-reactions.json"), input.cik)),
   /** A company's red flags and quality profile (lab rule qf1) with the lab's tests of them; null when the company is not read. */
   companyProfile: authedQuery.input(entity).query(({ input }) => companyProfile(readDeskCompanyFile<DeskCompanyProfiles>("company-profile.json"), input.cik)),
+  // what every company is read against and the lab tests' results, without a company (the method library)
+  profileTests: authedQuery.query(() => profileFileTests(readDeskCompanyFile<DeskCompanyProfiles>("company-profile.json"))),
   /** Every company we hold read by the company page's cards at one close, with the reference screens and their records (scripts/build-desk-analysis.mts). */
   analysis: authedQuery.query(() => readDeskCompanyFile<DeskAnalysis>("analysis.json")),
   // the news: headlines, outlets and the companies tied to them for every signed-in user; the local model's readings

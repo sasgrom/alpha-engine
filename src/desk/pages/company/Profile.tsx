@@ -5,13 +5,13 @@
  * A description of the company; the readings and the tests are the lab's (rule qf1, set-ups a1 and q1).
  */
 import { AlertTriangle } from "lucide-react";
-import { DESK_MSCORE_PARTS, DESK_PROFILE_FLAGS, DESK_QUALITY_PARTS, type DeskCompanyProfile, type DeskProfileFlag } from "@contracts/desk-company";
+import { DESK_MSCORE_PARTS, DESK_PROFILE_FLAGS, DESK_QUALITY_PARTS, type DeskCompanyProfile } from "@contracts/desk-company";
 import { trpc } from "@/providers/trpc";
 import { Sparkline } from "../../charts/Sparkline";
 import { Card, Shimmer } from "../../components";
 import {
   FLAG_ABOUT, FLAG_LABEL, MSCORE_PART_LABEL, QUALITY_ABOUT, QUALITY_LABEL, flagMissingText, flagRuleText, flagState, flagTestDetail, flagTestText,
-  flagTestVerdict, flagValueText, historyTitle, inSentence, ordinal, qualityValueText, raisedCount, rankText, testPeriod, tiltTestText, type FlagState,
+  flagTestVerdict, flagValueText, flagsTestNote, historyTitle, inSentence, ordinal, qualityValueText, raisedCount, rankText, tiltTestNote, type FlagState,
 } from "../../company-profile";
 import { fmtDate, fmtNum, fmtPct } from "../../format";
 
@@ -21,8 +21,6 @@ function RedFlags({ profile }: { profile: DeskCompanyProfile }) {
   const row = profile.row;
   const count = raisedCount(row, DESK_PROFILE_FLAGS);
   const tests = profile.tests;
-  const paid = DESK_PROFILE_FLAGS.filter((flag) => tests.flags[flag].length > 0 && tests.flags[flag].every((test) => test.pays));
-  const contrary = DESK_PROFILE_FLAGS.filter((flag) => tests.flags[flag].length > 0 && tests.flags[flag].every((test) => test.flaggedCagr > test.readCagr));
   const history = row.history;
   return (
     <Card
@@ -98,13 +96,8 @@ function RedFlags({ profile }: { profile: DeskCompanyProfile }) {
         </div>
       )}
       <p className="desk-muted desk-quality-note" data-profile-note>
-        These are the signs the published studies still find in large companies, where the worst tenth does the damage. Tested on our data,{" "}
-        {testPeriod(tests.from, tests.flags.mscore[0]?.to ?? profile.asOf)}, in the owner's $10M portfolio rule: each index without the members a sign
-        flags, against 200 random exclusions of the same count per sector. By the rule written before the run a sign has to pay in both
-        indexes; {paid.length ? `${paid.map((flag) => inSentence(FLAG_LABEL[flag])).join(" and ")} did` : "none did"}.
-        {contrary.length > 0 && ` In these years the companies flagged by ${contrary.map((flag: DeskProfileFlag) => inSentence(FLAG_LABEL[flag])).join(" and by ")} returned more than the companies read, in both indexes.`}
-        {" "}Flagged by two or more statement signs: {flagTestText(tests.two)}, {flagTestVerdict(tests.two)}. Hover a figure for the full result. A
-        description of the company, not a forecast.
+        These are the signs the published studies still find in large companies, where the worst tenth does the damage. {flagsTestNote(profile)} Hover a
+        figure for the full result. A description of the company, not a forecast.
       </p>
     </Card>
   );
@@ -113,15 +106,11 @@ function RedFlags({ profile }: { profile: DeskCompanyProfile }) {
 function QualityProfile({ profile }: { profile: DeskCompanyProfile }) {
   const row = profile.row;
   const quality = row.quality;
-  const tests = profile.tests.tilt;
   const scores = row.history.filter((item) => item.score !== null);
   const note = (
     <p className="desk-muted desk-quality-note" data-profile-note>
-      The score is the mean of the five ranks, set before any test. Tested on our data, {testPeriod(profile.tests.from, tests[0]?.to ?? profile.asOf)}, in the
-      owner's $10M portfolio rule with every sector kept at its index weight: holding each sector's higher-scored half made{" "}
-      {tiltTestText(tests, "half")}; entering in a sector's highest fifth and staying while in its highest two fifths made {tiltTestText(tests, "band")}.{" "}
-      {tests.some((test) => test.pays) ? "By the rule written before the run it has to pay in both indexes." : "Neither paid."} The profile describes the
-      business against its sector; it has not been a reason to buy.
+      The score is the mean of the five ranks, set before any test. {tiltTestNote(profile)} The profile describes the business against its sector; it has
+      not been a reason to buy.
     </p>
   );
   if (!quality) {

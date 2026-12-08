@@ -1226,6 +1226,9 @@ export interface DeskCompanyProfile extends Omit<DeskCompanyProfiles, "schemaVer
   row: DeskProfileRow;
 }
 
+/** What every company is read against, and the tests' results, without a company (desk.profileTests: the method library). */
+export type DeskProfileTests = Omit<DeskCompanyProfile, "row">;
+
 /** The Screener's reference screens, in the order shown (src/desk/reference-screens.ts; docs/engine/REFERENCE_SCREENS.md). */
 export const DESK_REFERENCE_SCREENS = ["magic", "acquirers", "piotroski", "graham", "lynch", "buffett", "avoid"] as const;
 export type DeskReferenceScreenKey = typeof DESK_REFERENCE_SCREENS[number];
