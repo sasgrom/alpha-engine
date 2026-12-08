@@ -70,7 +70,7 @@ function companyMarkers(cik: number, releases: ReleaseCalendarRow[], filingRows:
 
 export async function intradayForCompany(input: { ticker: string; sessions: number }, options: IntradayServiceOptions = {}): Promise<DeskIntradayResponse | null> {
   const snapshot = options.snapshot === undefined ? readDeskSnapshot() : options.snapshot;
-  const wanted = normalizedTicker(input.ticker), company = snapshot?.companies.find(row => normalizedTicker(row.ticker) === wanted || normalizedTicker(row.registryTicker) === wanted);
+  const wanted = normalizedTicker(input.ticker), company = [...(snapshot?.companies ?? []), ...(snapshot?.others ?? [])].find(row => normalizedTicker(row.ticker) === wanted || normalizedTicker(row.registryTicker) === wanted);
   if (!company) return null;
   const root = options.root ?? defaultIntradayRoot(), requestedSessions = Math.max(1, Math.min(5, Math.trunc(input.sessions)));
   const stored = listIntradaySessions(root).slice(-requestedSessions).flatMap(session => {

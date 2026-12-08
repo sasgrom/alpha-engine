@@ -5494,3 +5494,14 @@ done.
   review: "delisted, current metadata absent"). They left trading after the report date; nothing to add.
 - **Gates:** `npm run check` clean; `npx vitest run --maxWorkers=4` 381 files, 2,323 tests passed; `npm run build`
   complete; `git diff --check` clean. `docs/OPERATIONS.md` regenerated (123 jobs).
+## 470. Claude: news links, peers and the intraday chart for the Russell companies (2026-12-08)
+
+- Three places still looked companies up in the snapshot's S&P list only: the News page and the company News card
+  (a Russell company named in a story had no link), the company page's measured peers (a Russell peer showed as "not
+  in the index") and the intraday chart behind the price chart's 1D and 5D (`api/services/intraday.ts` returned
+  nothing for a Russell company, although the five-minute archive holds its quotes since 2026-11-30). All three read
+  both lists now; a peer the desk does not hold reads "not on the desk". LAMR's intraday answer: status ok, two
+  sessions, sector fund XLRE.
+- **Gates:** `npm run check` clean; `npx vitest run --maxWorkers=4` 381 files, 2,323 tests passed; `npm run build`
+  complete; `git diff --check` clean. Web server restarted, one listener on port 3000; LAMR and News open signed in
+  without errors.

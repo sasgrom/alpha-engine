@@ -74,9 +74,9 @@ describe("volume flows on the desk", () => {
     expect(text()).toContain("share an industry fund (SMH, SOXX)");
     expect(text()).toContain("0.41");
     expect(text()).toContain("1.36× normal");
-    // a measured peer outside the index is named, not dropped
+    // a measured peer the desk does not hold is named, not dropped
     expect(text()).toContain("CRDO");
-    expect(text()).toContain("not in the index");
+    expect(text()).toContain("not on the desk");
     // the trading strip under the price chart, with net buying per session and the peers' net buying
     expect(text()).toContain("Trading, last 3 sessions");
     expect(text()).toContain("net +29%");

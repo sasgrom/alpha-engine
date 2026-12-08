@@ -11,7 +11,7 @@ import { fmtNet, NET_LIMIT } from "../../flows/data";
 import { useWidth } from "../../charts/scale";
 import { CompanyLink, Delta } from "../../components";
 import { useDesk } from "../../context";
-import { useDeskSnapshot } from "../../data";
+import { allCompanies, useDeskSnapshot } from "../../data";
 import { timesNormal, useFlowsTradingCompany } from "../../flows/data";
 import { fmtCap, fmtDate } from "../../format";
 
@@ -78,7 +78,7 @@ export function TradingStrip({ cik }: { cik: number }) {
 export function CompanyPeers({ cik, fallback }: { cik: number; fallback: DeskCompany[] }) {
   const file = useFlowsTradingCompany(cik);
   const snapshot = useDeskSnapshot();
-  const byCik = new Map((snapshot.data?.companies ?? []).map((entry) => [entry.cik, entry]));
+  const byCik = new Map(allCompanies(snapshot.data).map((entry) => [entry.cik, entry]));
   const peers = file.data?.peers ?? null;
   if (file.isLoading) return null;
   if (!peers || !peers.list.length) {
@@ -118,7 +118,7 @@ export function CompanyPeers({ cik, fallback }: { cik: number; fallback: DeskCom
           </CompanyLink>
         ) : (
           <div key={peer.cik} className="desk-list-row">
-            <span className="desk-list-main"><span className="desk-ticker" style={{ minWidth: 52 }}>{peer.ticker}</span><span className="name desk-muted">not in the index</span></span>
+            <span className="desk-list-main"><span className="desk-ticker" style={{ minWidth: 52 }}>{peer.ticker}</span><span className="name desk-muted">not on the desk</span></span>
             {side}
           </div>
         );

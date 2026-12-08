@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { trpc } from "@/providers/trpc";
 import type { DeskNewsStory } from "@contracts/desk-news";
 import { Card, Segmented, Shimmer } from "../../components";
-import { useDeskSnapshot } from "../../data";
+import { allCompanies, useDeskSnapshot } from "../../data";
 import { fmtDate } from "../../format";
 import { BriefView } from "../../news/Brief";
 import { StoryList } from "../../news/StoryList";
@@ -21,7 +21,7 @@ export function CompanyNews({ cik }: { cik: number }) {
   const query = trpc.desk.companyNews.useQuery({ cik }, { enabled: cik > 0, staleTime: 5 * 60_000 });
   const brief = trpc.desk.companyBrief.useQuery({ cik }, { enabled: cik > 0, staleTime: 2 * 60_000 });
   const snapshot = useDeskSnapshot();
-  const known = useMemo(() => new Map((snapshot.data?.companies ?? []).map((company) => [company.cik, { ticker: company.ticker, cik: company.cik }])), [snapshot.data]);
+  const known = useMemo(() => new Map(allCompanies(snapshot.data).map((company) => [company.cik, { ticker: company.ticker, cik: company.cik }])), [snapshot.data]);
   const data = query.data;
   // until the reader chooses: the stories about the company when there are any, else every mention
   const view: View = chosen ?? ((data?.stories ?? []).some((story) => isAbout(story, cik)) ? "about" : "all");

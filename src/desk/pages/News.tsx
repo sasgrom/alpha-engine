@@ -8,7 +8,7 @@ import { trpc } from "@/providers/trpc";
 import { NEWS_EVENT_LABELS } from "@contracts/desk-news";
 import { Card, CompanyLink, Notice, Segmented, Shimmer } from "../components";
 import { useDesk, useDocumentTitle } from "../context";
-import { useDeskSnapshot, useWatchlist } from "../data";
+import { allCompanies, useDeskSnapshot, useWatchlist } from "../data";
 import { DevNotes } from "../DevNotes";
 import { entityName, fmtClock } from "../format";
 import { StoryList } from "../news/StoryList";
@@ -44,7 +44,7 @@ export default function News() {
     ...(search.trim() ? { search: search.trim() } : {}),
   };
   const query = trpc.desk.news.useQuery(input, { staleTime: 60_000, refetchInterval: 5 * 60_000, refetchIntervalInBackground: false, placeholderData: (previous) => previous, enabled: scope !== "watchlist" || !watch.isLoading });
-  const known = useMemo(() => new Map((snapshot.data?.companies ?? []).map((company) => [company.cik, { ticker: company.ticker, cik: company.cik, name: company.name }])), [snapshot.data]);
+  const known = useMemo(() => new Map(allCompanies(snapshot.data).map((company) => [company.cik, { ticker: company.ticker, cik: company.cik, name: company.name }])), [snapshot.data]);
   const data = query.data;
   const reset = () => setLimit(PAGE);
 
