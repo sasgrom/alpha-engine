@@ -24,5 +24,7 @@ describe("the business economics of a bank", () => {
       "Not formed for banks, insurers and real estate trusts: the sources of these measurements set financial companies aside, because debt is their raw material and not their financing.",
     );
     expect(card().querySelector("table")).toBeNull();
+    // nor is the price read against statements the measurements leave out: that card is absent
+    expect([...desk!.host.querySelectorAll("section.desk-card h2")].some((title) => title.textContent === "What the price assumes")).toBe(false);
   });
 });

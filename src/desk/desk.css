@@ -3696,6 +3696,12 @@ a.desk-news-chip:hover { border-color: var(--d-accent); color: var(--d-accent-in
 .desk-econ-note { margin: 10px 0 0; font-size: 11.5px; line-height: 1.45; }
 .desk-econ-unread { margin: 0; font-size: 12.5px; }
 
+/* What the price assumes: a narrow table (three premiums) beside the notes on how it was read. */
+.desk-priced-body { display: grid; grid-template-columns: minmax(0, 620px) minmax(0, 1fr); gap: 8px 32px; align-items: start; }
+.desk-priced-notes > .desk-econ-note:first-child { margin-top: 0; }
+.desk-priced-notes { max-width: 980px; }
+@media (max-width: 1180px) { .desk-priced-body { grid-template-columns: minmax(0, 1fr); } .desk-priced-notes > .desk-econ-note:first-child { margin-top: 10px; } }
+
 /* red flags and quality profile (company page): a raised sign carries an icon and a word, never colour alone */
 .desk-profile-table th[scope="row"] { font-weight: 500; white-space: normal; text-wrap: balance; cursor: help; }
 .desk-profile-table td.desk-profile-test { white-space: normal; text-wrap: balance; cursor: help; font-variant-numeric: tabular-nums; }
