@@ -5988,3 +5988,54 @@ done.
 - **Next:** stage 3 part C (the Factor wiki into a method library), then stage 2 (sector sets; banks need the
   owner's go for regulators' data), stage 5 with T3, stage 6. Open from this section: Honeywell's event in the
   price standard.
+
+## 482. Claude: the method library (2026-12-08)
+
+- **Plan stage 3 part C** (main `20c787d`). A new page, **Library > Method library**
+  (`/desk/research/library/methods`), for everyone: every method the company cards and the reference screens run,
+  on one page. 14 groups, 115 entries: red flags (5), quality profile (5), business economics (21), what the price
+  assumes (5), Buffett's rules (8), Graham (7), Lynch (6), Greenblatt (3), Piotroski (9), Fundsmith (5), Dorsey (8),
+  Fisher (4), the reference screens (7) and, last, the factor wiki's definitions (22, each opening its wiki entry).
+  - **Each group:** the source, what the card reads, our reading where it departs, the lines (name, the source's
+    rule, how it is read), the record of the rule as published, our test where one stands behind it, what the data
+    cannot answer, where it shows on the desk, and the sources read with their links.
+  - **The entries are derived, not restated** (`src/desk/method-library.ts`): the card modules (`economics.ts`,
+    `quality.ts`, `rule-sets.ts`, `company-profile.ts`, `reference-screens.ts`) are run over a statements file that
+    holds no figure (`SKELETON`), and their rows, rules and lines are the entries. A card whose rule changes has a
+    changed entry; `method-library.test.tsx` holds the library equal to what the modules give a company with figures.
+  - **Written by hand there, and only there:** each group's sentences, the five entries of "What the price assumes"
+    (`priced-in.ts` keeps its definitions in its header) and the links. Every link is one the research of
+    2026-12-08 read (the notes on D:); Buffett's rules have none (the book was read through a video's summary).
+  - **Live from the profile file** (new procedure `desk.profileTests`, reader `profileFileTests` in
+    `worker/lib/company-profile.ts`): the red flags' levels of the day ("raised above -1.78", "raised in the highest
+    tenth of N companies, from X") and the results of tests a1 and q1, with every figure of the test under "Every
+    figure of the test". Without the file the page says "The tests' results are not on file" and shows the lines.
+  - **One sentence, two places:** the cards' test sentences moved into `flagsTestNote` and `tiltTestNote`
+    (`src/desk/company-profile.ts`); the Red flags and Quality profile cards and the library call the same
+    functions. The cards' text is unchanged.
+  - **Search:** on the page by measure, rule or author (a group whole by its title or source, else the lines that
+    hold every word, else a group whose sentences hold the query as written); Ctrl K finds groups and lines under
+    "Methods" and opens the library at the line, which is marked (`libraryEntries`; the module loads when the
+    palette opens, so the first page load is no heavier).
+  - **The Factor wiki stays its own page**; its lede links to the library and the library lists its entries last.
+  - A card's sentence that points at its own page ("the Insiders card on this page") reads "on the company page"
+    in the library; a test holds that no entry says "this page" or "this card".
+- **Tests added:** `method-library.test.tsx` (7), `pages/research/Methods.test.tsx` (4, the owner's mounts),
+  `pages/research/Methods.none.test.tsx` (1, a member without the profile file). Two files because the desk's
+  query cache lives between mounts inside one test file: a second role or a second data state needs its own file.
+- **Verified:** `npm run check`; `npx vitest run --maxWorkers=4` 404 files, 2,495 tests; `npm run build`;
+  `git diff --check`. Web server restarted (new procedure; one listener on 3000). Signed in: the library, the
+  Library, the Factor wiki, AAPL and JPM: no page or API error. Looked at 1,100, 1,792 and 3,500 px.
+  Manuals RU/EN, LLM_CONTEXT (routes, a "Method library" row) and the dev notes (new `methodLibrary`, changed
+  `factorWiki` and `library`) carry it.
+- **Not done, said in the page's notes:** the methods of the research report the desk does not run on a company
+  (quantitative value and momentum, 13F copying, spin-offs, changes in a filing's wording, tax-loss harvesting);
+  sector sets (stage 2); a reference screen's own record beside its line (needs a logged history).
+- **Still to check after this evening's run** (from section 481): the first line of
+  `D:/research/alpha-engine/screens/reference-r1.jsonl` (session 2026-12-08, about 1,200 closes, seven member
+  lists), `analysis.json` without `provisional`, and the Screener banner's "From here on" line.
+- **Scratch on D:** unchanged from section 479 (left in place; removal is the owner's word).
+- **Lab:** clean, HEAD `e20802e`, untouched by this work. No lab commits between 18:30 and about 01:30 local.
+- **Next:** stage 2 (sector sets for the companies the Buffett rules do not fit; banks need the owner's go for
+  regulators' data), then stage 5 with T3, then stage 6. Open from section 481: Honeywell's event of 2026-06-29 in
+  the price standard.
