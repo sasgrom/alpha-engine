@@ -5730,3 +5730,97 @@ done.
 - **Next:** the coverage round on the standard (debt, pre-tax income, depreciation, operating income), candidate
   builds compared with the published build before any commit; then plan stage 1 part 4 (valuation as "what the
   price assumes").
+
+## 479. Claude: debt from the balance sheet's lines, pre-tax income under another tag, and the price card (2026-12-08)
+
+- **Coverage round on the standard fundamentals** (the "next" of section 478). Two rules, each built as a candidate,
+  compared with the published build over every field of every company, then published by the gated refreshes.
+  The full account, tests and limits: `docs/engine/STANDARD_FUNDAMENTALS.md` sections 12 and 13.
+  - **Debt read from the balance sheet's own lines** (lab `ef83217`, `src/fundamentals/face-borrowings.mts`, 27
+    tests). SEC's data sets say which lines a filing prints on the statement; the three debt fields read those
+    lines before any tag. A statement with a line neither test knows, a dimension-only amount or a total that does
+    not add up is refused and keeps the tag rules. No zero is inferred. A filing not yet in the data sets is carried
+    over by the lines of the statement before it, or each field must be confirmed by that statement, else it waits.
+    Company-quarters with a total: S&P 84.1% to 89.6%, Russell 71.3% to 82.3%. Published S&P
+    `standard/v3.3-20261208T150235Z` (15:10Z), Russell `standard-r1000/r1-v3.3-20261208T151400Z` (15:26Z).
+  - **Pre-tax income filed under another tag** (lab `e20802e`, `preTaxByTie` in `fields.mts`, 9 tests). The figure
+    under `IncomeLossIncludingPortionAttributableToNoncontrollingInterest`, `IncomeLossAttributableToParent` or the
+    domestic pre-tax tag alone is read only where it less tax expense (plus equity-method income shown after tax)
+    is the period's income after tax within two units of rounding. `ebt` +668 S&P / +600 Russell company-quarters,
+    `ebit` +590 / +415, `ebitda` +536 / +406; 20 / 19 companies gain a full last year (Costco, Procter & Gamble,
+    Intuit, PayPal, Phillips 66). No value removed, no other field changed. 58 / 51 quarters gain an earlier first
+    version: the usual tag was first filed a year later as a comparative. Published S&P
+    `standard/v3.3-20261208T154555Z` (15:53Z), Russell `standard-r1000/r1-v3.3-20261208T155441Z` (16:05Z).
+  - **Russell gates of the last build:** regression 0 removed / 0 broken; SQL audit 1,997 of 2,000 sampled reads
+    equal, the other three equal the build before (explained); independent verification 8 of 8. A stress audit over
+    every read of the tie rule in the candidate rebuilt 691 of 691 from SQL.
+  - **Trap, kept in the code as the `apart` mark:** a tag added to `fields.mts` joins the tags that set the fiscal
+    calendar and the restatement tests, and moved other fields in the first candidate. The tie rule's tags are
+    loaded beside the build's rows (`tagsReadApart()`), answering only the rule. Always diff a candidate against
+    the published build for all fields, not only the field in hand.
+- **Desk side of the round** (main `357b319`). The statements file carries `noBorrowings` and `debtWaits` quarter
+  lists; cell sources `face:…` and `tie:ebt` are named on hover as the company's own figures. The business
+  economics card counts no debt where the balance sheet prints no borrowings line and the filing reports none, and
+  says so; a waiting total shows none with its reason. The Screener's file gives 0 debt for the first case.
+  - Business economics at the latest period, 922 companies outside finance: return on invested capital 513 to
+    621, before tax 677 to 823. Still empty: no tax rate 262 (154 pre-tax loss, 41 tax benefit, 11 tax above
+    pre-tax income, 4 no tax expense, 52 no pre-tax income), no whole debt figure 17 (Caterpillar, T-Mobile, GM,
+    Air Products, Ford), no operating income 48.
+  - Rate card (Research > Macro): 955 of 1,201 companies carry debt (was 912); left out 10 whose total is the short
+    part alone (was 30), 32 whose latest total waits, 105 with no borrowings line.
+  - Debt on the desk files: `noBorrowings` at 55 S&P and 163 other Russell companies, `debtWaits` at 17 and 16,
+    partial totals 133 quarters at 14 S&P companies and 80 at 21 other Russell companies (were 476 at 45 and 491
+    at 72).
+- **Plan stage 1 part 4: card "What the price assumes"** on the company page, after Business economics (main
+  `efd9f42`). Rappaport and Mauboussin's price-implied expectations on the company's own statements, computed in
+  the page: no lab script, no job, no procedure, no new data.
+  - `src/desk/priced-in-math.ts`: the authors' arithmetic. Its test repeats their Domino's case ($285.18 a share
+    after one year, $417.71 after eight against a $418 price: 8.01 years).
+  - `src/desk/priced-in.ts`: the reading. Record = the longest window of five down to three years whose lines are
+    all there: compound sales growth, the last four quarters' operating margin, the pooled book tax rate (else the
+    last year's, else 21%, flagged), fixed capital = (capital spending + acquisitions less disposals - depreciation
+    and amortization) and working capital (with 2% of sales as needed cash) for each dollar of added sales. Cost
+    of capital = 10-year Treasury (DGS10 from `dashboard.macro`) + a premium of 4, 5 and 6% for the equity, the
+    company's own interest over average debt (else the Treasury yield) after tax, market-value weights.
+  - Rows, a column a premium: cost of capital; today's profit held for ever as a share of the market value, the
+    same at the record's median margin, the value still to be created; the years the record must go on (none,
+    n years, over 25, never); the sales growth needed over 5 and 10 years. Three notes: how every figure was read,
+    the sources' own figures for scale (the Base Rate Book's sales-growth class in 2015 dollars; the published
+    8-year average period 1976-2007), and the limits.
+  - **Decisions, each said on the card or in the module's header.** Beta 1 for every company: the desk's one-year
+    betas are negative for 162 of 1,196 companies, and the authors' own case uses 1.0. Plain perpetuity after the
+    period (the authors' 1997 and 2014 papers, the basis of their published ranges), not the 2021 inflation
+    variant. Operating profit as filed, charges included, with the median-margin row beside it. Non-operating
+    assets = cash and securities above 2% of sales. Leases, pensions, preferred stock, options and outside
+    interests are not taken off. Banks, insurers and real estate trusts have no card.
+  - **Definitions verified first** by an Opus researcher: `D:\research\alpha-engine\strategy-research\`
+    `research_notes\Evidence based investing strategies\gaps_price_implied_expectations_definitions.md`.
+  - **Coverage on 2026-12-08, 922 companies outside finance with statements:** the split for 861. Not read: 30 no
+    sales four quarters in a row, 22 no operating income, 5 no whole debt figure in two years, 3 no cash figure,
+    1 no market value (Kenvue). Years and growth for 527; not for 116 with an operating loss in the last four
+    quarters (Gilead, Kraft Heinz, General Mills, Carrier: one quarter's charge, filed in operating income,
+    pre-tax income and net income alike), 92 whose sales did not grow, 66 without capital spending or depreciation
+    every year (AMD, Exxon, Cisco), 51 under three years, 9 without working capital lines. Of the 527: a number of
+    years 233 (median 9.6), none needed 34, over 25 years 165, never 95 (added sales took more capital than they
+    are worth: Johnson & Johnson, sales up 1.7% a year over a record with large acquisitions).
+  - **Tests:** `priced-in-math.test.tsx` (5), `priced-in.test.tsx` (12, the record worked by hand on the economics
+    fixture), `CompanyPricedIn.test.tsx` (6: three mounted companies and the wording of the record), one assertion
+    in `CompanyEconomicsFinancial.test.tsx`.
+- **Verified:** `npm run check`; `npx vitest run --maxWorkers=4` 391 files, 2,395 tests; `npm run build`;
+  `git diff --check`. Russell desk files and the company profile rebuilt from the new build (712 companies; profile
+  1,159 companies). Web server restarted for the manuals (one listener on 3000). Signed in: AAPL, KO, GILD, JNJ,
+  MSFT, COST, OKTA show the card, LLY and KVUE its "not read" line, JPM and LAMR no card, Research > Macro loads;
+  no page or API error; card checked at 1,100, 1,792 and 3,500 px. Manuals RU/EN, LLM_CONTEXT and the company and
+  macro dev notes updated to the counts above.
+- **Not done, listed:** the statement's own depreciation, capital spending, operating income and pre-tax lines
+  (McDonald's and Oracle pre-tax; Lilly, Nike, Honeywell operating income; AMD, Exxon, Cisco capital lines); the
+  newest filing's balance sheet from the filing's own XBRL (ends the carry-over and the wait); a beta that holds
+  from one period to the next. Each is in the dev notes' "better" list.
+- **Scratch on D:** `fundamentals\review-face-debt\` (candidates `sp-a..sp-o`, `r1-a..r1-e`, two audit folders
+  with a junction `company`, `fsds-without-*` junction roots, logs) and the lab worktree
+  `D:\research\alpha-engine\worktrees\lab-face-debt` (branches `face-debt`, `pre-tax-tie`, both merged). Not
+  needed any more; left in place, removal is the owner's word (junctions must be removed as junctions, never
+  through them).
+- **Lab:** clean, HEAD `e20802e`. No lab commits between 18:30 and about 01:30 local (Outlook's sliced day).
+- **Next:** plan stage 1 part 5, the investors' rule sets beside Buffett's (Graham, Lynch, Greenblatt, Piotroski,
+  Fundsmith, Dorsey; Fisher's points as a checklist), each with its record since publication; then stage 3.
