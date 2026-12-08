@@ -5305,3 +5305,21 @@ done.
   (`opt_session_moments.py`, the chains are there now); the universe build of 02:30Z and its checks.
 - **When the computer is back:** the D: checks of AGENTS.md 3.1 first if it went down hard; one scheduler (the
   Windows task starts it at logon; the lock keeps it single); Ollama has no autostart.
+## 464. Claude: option session captures against the evening: the evening stays the only chain (2026-12-08)
+
+- **The comparison section 461 left for tonight is done** (lab `docs/option-session-capture-2026-12-07.md` section
+  7, lab commit `2cccb9c`; `tools/outlook-options-c5/opt_session_moments.py`, 62 companies, rule c4, the session of
+  2026-12-07; output kept in `D:/research/alpha-engine/schwab-trial-session/compare/moments-20261207.txt`).
+  - A skew in the thesis's buckets: 14:45 New York 40 companies, 15:15 38, 15:50 29, the evening 22. Quote width
+    2.54, 2.37, 3.25 and 4.34 points. Twenty companies hold a skew in the session and none in the evening; none
+    the other way.
+  - Level against the evening where both read: 0.90, 0.64 and 0.34 points apart at the median, signed -0.02,
+    -0.04 and +0.05. Half an hour apart in the session: 0.61 and 0.58 points.
+  - At-the-money volatility 31 to 90 days against the evening: 1.30, 1.06 and 0.47 points apart (60 companies).
+- **Verdict by the rule written before the evening was fetched** (the document's section 4, all three had to hold):
+  coverage at least one and a half times the evening's at each moment is met at 14:45 and 15:15 and NOT at 15:50
+  (29 against the 33 needed); steadiness met; no shift of level met. So no session capture is set up and the
+  evening capture stays the only chain. The finding stands in the document; a set-up naming only moments before
+  15:30 would be a new one, written before its data and measured on other sessions.
+- **State at 00:56Z:** still on battery (8 Wh at 00:54Z), the lane still held by `stocktwits-hourly`; section 462's
+  code still uncommitted, the gates not run. Nothing else changed since section 463.
