@@ -5565,3 +5565,15 @@ done.
   `git diff --check`: all pass. Web server restarted on the new build (one listener on 3000). Manuals EN/RU,
   `docs/MACRO_DATA.md` and the Macro dev notes follow.
 - **Next:** watch the first sliced Outlook day from 18:30 local on 2026-12-08 (section 472).
+
+## 474. Claude: the Screener shows debt over operating income (2026-12-08)
+
+- **Main (this commit's parent):** the Screener's fundamentals view has a "Debt / OI" column: the last quarter's
+  total debt over the four quarters' operating income, from the screen file fields of section 473. It sorts, takes a
+  range filter and a sector place like every figure. Blank without operating income above zero (banks, insurers;
+  Lilly files no operating income line) or where the standard misses the long-term debt (section 473's rule).
+  Example on the page: Apple 0.5x, Amazon 1.7x, Tesla 2.7x.
+- **Gates:** `npm run check`, `npx vitest run --maxWorkers=4` 381 files / 2,325 tests, `npm run build`,
+  `git diff --check`: all pass. Server restarted on the build; the column checked signed in (S&P and all
+  companies). Manuals EN/RU follow.
+- **Next:** unchanged (section 473).
