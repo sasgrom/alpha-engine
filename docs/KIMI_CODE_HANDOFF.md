@@ -5889,3 +5889,102 @@ done.
   formula's lines), an "avoid list" view, reference screens with their own records from here on, the Factor wiki
   into a method library. Then stage 2 (sector sets; banks need the owner's go for regulators' data), stage 5 with
   T3, stage 6.
+
+## 481. Claude: the Screener's analysis columns and the reference screens (2026-12-08)
+
+- **Plan stage 3 parts A and B** (main `38d3355`). The company page's cards as Screener columns for every company
+  we hold, and seven published screens that keep their own record from the first logged close.
+  - **One file, one close.** `scripts/build-desk-analysis.mts` reads every company by the cards' own modules
+    (`src/desk/analysis-screen.ts` on `economics.ts`, `priced-in.ts`, `quality.ts`, `rule-sets.ts`,
+    `magic-formula.ts`, `company-profile.ts`) at the snapshot's session and writes
+    `worker/.runs/desk-company/analysis.json` (procedure `desk.analysis`). The Screener and a company page cannot
+    read a rule two ways.
+  - **Screener, Columns: Analysis** (`?view=analysis`): red flags, quality score, Buffett's rules, return on equity
+    and on invested capital, operating margin, cash conversion, price to book, today's profit against the price,
+    EV / EBIT, Greenblatt's return on capital and rank, F-score, Graham, growth, P/E to growth, quarter. Filters,
+    sort, place in sector and CSV work on them as on every figure.
+  - **Reference screens, rule r1** (`src/desk/reference-screens.ts`, drop-down on the Screener, `?ref=<key>`):
+    `magic` (best 30 places), `acquirers` (30 lowest EV / EBIT), `piotroski` (8 or 9 of 9 in the fifth with the
+    highest book-to-market), `graham` (7 of 7), `lynch` (P/E at half the growth rate or less), `buffett` (the
+    three rules of test b1 stacked), `avoid` (two or more of the four statement warning signs). The banner gives
+    the rule, our reading, the record of the rule as published and the screen's own record.
+  - **Set-up document `docs/engine/REFERENCE_SCREENS.md`, committed before any close is logged:** the rules, the
+    log's rules, the record's method, the trial counts, the limits, how the rule changes (a change = r2 with its own
+    log; r1's log is never rewritten).
+- **The log** `D:/research/alpha-engine/screens/reference-r1.jsonl` (`worker/lib/reference-screen-log.ts`): one
+  line a session with every screen's members and the closes as traded and market values of every company.
+  - Written only from official closes (a snapshot with live prices is read, marked provisional, not logged), only
+    within 12 hours of 21:00 UTC of the session's day (`sessionLoggable`): the nightly SEC fetch and the morning's
+    company files come later, so a line's members know what was on file at the close. A session missed that
+    evening has no line.
+  - The first line of a session stands; a line is never rewritten; a broken or out-of-order line stops reader and
+    writer. A root that is away (D: dropped) stops the build for reading as for writing, and so does a log with
+    fewer sessions than the desk's file was last built from. Nothing is started over on C:.
+  - **The folder `D:\research\alpha-engine\screens` does not exist yet.** The first evening run makes it and
+    writes the first line (expected this evening after the desk snapshot, session 2026-12-08).
+- **The record** (`worker/lib/reference-screen-record.ts`, method fixed before the first line): formed at the first
+  logged close and at each month's last logged close; members at equal weight to the next formation; a member's
+  return = close as traded x shares from splits and distributions + cash dividends by ex-date, over the close at
+  the start; a member without a later close keeps its last one; an empty formation is counted and a screen that
+  never held anything says so; beside it every company we hold at equal and market-value weight; moves beyond
+  -45% / +80% with no split or distribution on record are counted (`jumps`). The banner says "far too short"
+  until twelve monthly formations. A description, never a test.
+- **Trial build of 2026-12-08** (live prices, nothing logged; 1,201 companies, 1,174 with statements, 10-year
+  Treasury 5.01% of 2026-12-04): magic 30 of 693 read, acquirers 30 of 650, piotroski 12 of 79 (book-to-market from
+  0.705), graham 0 of 742, lynch 69 of 555, buffett 32 of 520, avoid 75 of 887. Of the 69 Lynch members 32 grow
+  faster than 50% a year (earnings that started near zero) and 18 are financial companies or real estate trusts;
+  AAII's Lynch screen, whose record the banner gives, leaves both kinds out. The banner and the document say so.
+- **Columns read, of 1,201:** red flags 1,159, Buffett 1,158, Graham 1,149, F-score 1,147, price to book 1,071,
+  return on equity 1,069, operating margin 867, profit against the price 855, quality score 795, growth 771,
+  magic rank 693, cash conversion 670, EV / EBIT 650, return on invested capital 621, P/E to growth 555.
+- **Found on the first trial and fixed: a spin-off inside the four quarters.** Corteva's remainder (85% of the
+  value distributed on 2026-10-01) stood at 5.7 times the operating income of the whole former company, among
+  the thirty cheapest, and Middleby held place 2 of the magic formula.
+  - **The mark:** `DeskScreenCompany.distributed {date, factor}` (`worker/lib/desk-company.ts`) when the
+    distributions dated after the end of the FIRST of the last four quarters adjust the price by 1.1 or more
+    (`DESK_DISTRIBUTION_FACTOR`). Then no figure sets the price against those quarters: P/E (`per-share.ts`),
+    Graham's P/E line, Lynch's P/E-to-growth and yield lines, Greenblatt's measures and rank, what the price
+    assumes, profit against the price, EV / EBIT. No figure sets it against a balance sheet older than the day:
+    price to book, Graham's price test, Lynch's net cash. `src/desk/distributed.ts` holds the wording.
+  - Shown: a badge in the company page's head ("Distributed 85% of its value Oct 1, 2026"), "—" for the P/E with
+    the reason on hover, † beside the quarter on the Screener, "Not read: ..." on each card line.
+  - **Six companies on 2026-12-08:** BDX (2026-02-10, 1.272), FDX (2026-06-01, 1.241), MIDD (2026-07-07, 1.243),
+    MSGK (2026-10-27, 1.328), REZI (2026-08-04, 1.437), CTVA (2026-10-01, 6.665). The mark lifts when four
+    quarters end after the day. Both desk folders were rebuilt by the builders directly (500 and 712 companies).
+  - A guard, not a correction: nothing is taken out of the statements.
+  - **Not seen by the mark, open: Honeywell.** Its actions file holds one distribution of factor 0.9535 on
+    2026-06-29 and no split, while the filed share count fell from 633.7 to 316.9 million between the quarters to
+    March and June 2026. My reading, not checked at a filing: a spin-off and a 1-for-2 reverse split on one day.
+    Its per-share history is on two bases. To be corrected in the price standard with its own gates.
+  - Considered and not built: a guard on a step in the share count (22 companies, mostly mergers paid in shares:
+    the four quarters then hold less than the company the price is for, so it looks dear, not cheap).
+- **The Acquirer's Multiple was read at the author's site before its wording was kept** (an Opus research agent;
+  quotes and links appended to the research note `gaps_investor_book_rules.md` on D:). Enterprise value = market
+  cap + preferred equity + minority interests + total debt - cash; operating earnings = revenue - (cost of goods
+  sold + selling, general and administrative + depreciation and amortization); 30 stocks a screen; financial
+  companies and utilities left out until February 2022. Ours: the filed operating income (else pre-tax income +
+  interest), no preferred equity or minority interests (the statements do not carry them), finance, utilities and
+  real estate trusts out. Said in the banner. The site's formula pages carry no byline (rebuilt in 2026).
+- **Jobs (126 registered; `docs/OPERATIONS.md` regenerated):** `desk-analysis` after `desk-snapshot` (evening;
+  writes the log line) and `desk-analysis-statements` (`--no-log`) after `desk-company-statements`,
+  `desk-company-r1000` and `company-profile-daily`. Scheduler restarted between jobs at 18:07:16Z on battery
+  status 2 (mains): one process tree, lock pid 4288, "126 registered jobs", queue kept.
+- **Company dev notes re-counted with the mark:** what the price assumes is split for 855 of 922 (was 861), years
+  and growth for 524 (232 within 25 years, median 9.6; 33 already covered; 164 beyond; 95 never); Graham's seven
+  read for 742 (was 748), price under 120% of net tangible assets at 81; Lynch not read 385; Greenblatt ranks 693.
+- **Tests added:** `analysis-screen.test.tsx` (10), `reference-screens.test.tsx` (9),
+  `reference-screen-log.test.ts` (8), `reference-screen-record.test.ts` (11, a three-close example worked by
+  hand), `ScreenerAnalysis.test.tsx` (6), `ScreenerAnalysis.none.test.tsx` (2), `CompanyDistributed.test.tsx` (3),
+  and guard cases in the tests of the Screener's file, the magic formula, the rule sets and the price card.
+- **Verified:** `npm run check`; `npx vitest run --maxWorkers=4` 401 files, 2,483 tests; `npm run build`;
+  `git diff --check`. First build of `analysis.json` 18:00Z (live prices, not logged). Web server restarted (one
+  listener on 3000). Signed in: the Analysis view, the magic, avoid, graham and lynch screens, CTVA and MIDD: no
+  page or API error. Banner checked at 1,100, 1,792 and 3,500 px. Manuals RU/EN, LLM_CONTEXT and the Screener's and
+  company page's dev notes carry all of it.
+- **To check after this evening's run:** the first log line (session 2026-12-08, about 1,200 closes, seven member
+  lists), `analysis.json` without `provisional`, and the banner's "From here on" line.
+- **Scratch on D:** unchanged from section 479 (left in place; removal is the owner's word).
+- **Lab:** clean, HEAD `e20802e`, untouched by this work. No lab commits between 18:30 and about 01:30 local.
+- **Next:** stage 3 part C (the Factor wiki into a method library), then stage 2 (sector sets; banks need the
+  owner's go for regulators' data), stage 5 with T3, stage 6. Open from this section: Honeywell's event in the
+  price standard.
