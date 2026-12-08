@@ -6039,3 +6039,100 @@ done.
 - **Next:** stage 2 (sector sets for the companies the Buffett rules do not fit; banks need the owner's go for
   regulators' data), then stage 5 with T3, then stage 6. Open from section 481: Honeywell's event of 2026-06-29 in
   the price standard.
+
+## 483. Claude: sector sets, the bank measures; who is a financial company (2026-12-08)
+
+- **Plan stage 2, parts (a) and (b)** (main `eb04d34`).
+- **(a) Who is a financial company** (`isFinancialCompany(sector, industry)` in `src/desk/economics.ts`). A company
+  of the Financials or Real Estate sector is left out of the business economics card, the price card, Fundsmith's
+  measures and the Screener's analysis columns unless its industry sells a service for a fee: "Transaction & Payment
+  Processing Services", "Financial Exchanges & Data", "Insurance Brokers", "Real Estate Services" (`FEE_INDUSTRIES`).
+  - 35 companies are read now (Visa, Mastercard, S&P Global, CME, Aon, CBRE); the return on invested capital is
+    formed at the latest period for 28 (not CME, COIN, TREE, OPEN, SEG, FISV, GPN; each cell gives its reason).
+  - It is our reading of Damodaran's "Valuing Financial Service Firms" (2009), said on the card. A company of the two
+    sectors with no industry on record stays out.
+  - The lab's rule qf1 (red flags, quality profile) still goes by the sector: Visa has a business economics card and
+    no quality score. A rule qf2 by industry would need its own tests; not done.
+- **(b) Bank measures, rule s1.** A new card on the company page, directly above Business economics, for 47
+  companies: the ratio set the Federal Reserve prints for every bank holding company (BHCPR; the FFIEC's UBPR and the
+  FDIC's Quarterly Banking Profile define the same lines), each fiscal year (10) and the last four quarters.
+  - **15 lines:** net interest income, noninterest income, noninterest expense, provision and net income over average
+    assets; return on equity, efficiency ratio; net loss rate, earnings coverage of net losses, allowance to loans,
+    nonaccrual and noncurrent loans to loans, allowance to nonaccrual loans; net loans to deposits and to assets. The
+    card's head carries the return on equity of the last four quarters and the price to book.
+  - **Measurements, not signals:** the regulators claim no return for them and no test of ours stands behind a line.
+  - **Source:** SEC companyfacts (`worker/cache/companyfacts`, the nightly cache on D:), by chains of us-gaap
+    elements (`worker/lib/sector-facts.ts`); the standard fundamentals do not carry a bank's lines. The page forms
+    every ratio from the file (`src/desk/sector-sets.ts`); each row's hover carries the regulator's definition and
+    each empty cell its reason.
+  - **Members:** industries "Diversified Banks", "Regional Banks", "Banks - Regional" (36 of 38: Nu Holdings files
+    IFRS, Bank OZK has no facts file) plus every other Financials company that files net interest income and
+    noninterest expense and whose deposits are at least half its assets at the last fiscal year-end
+    (`isDepositFunded`; 11: BNY, STT, NTRS, AXP, COF, SYF, SLM, SOFI, BFH, SCHW, RJF; the card says so).
+- **How a period is read (found by checking, each rule has its case):**
+  - **Only 10-K and 10-Q family forms.** Pinnacle's 8-K of 2026-03-02 carries Synovus's statements under the same
+    elements, filed the same day as its 10-K.
+  - **From the first report only:** the earliest filing of the period's net income (total assets for a balance date);
+    a figure counts when filed that day or within 30 days (`SECTOR_REPORT_DAYS`). A later comparative is not read:
+    Columbia Banking's report for 2023 gives Umpqua's 2021 and 2022 after their reverse merger.
+  - **One figure for one line** (`agree` chains): where a first report gives one total under two elements more than
+    2% apart, neither is read and the period goes to `apart` (East West's charge-offs 2020-2023, Fifth Third's
+    2016-2019, Flagstar's nonaccrual loans 2024, Texas Capital's loans).
+  - **Provision:** the filed line or net interest income less net interest income after the provision; none where the
+    facts give both and they stand more than 2% apart (Raymond James fiscal 2023: $292 million against $132 million).
+    `ProvisionForLoanLossesExpensed` is not read (for several companies it is a part of the provision).
+  - **Loans before the allowance:** the balance sheet's net loans plus the allowance; the filed total before the
+    allowance is for some companies only the loans at amortized cost (JPMorgan). `NotesReceivableGross` is not read
+    (BankUnited: 156 against 23,866).
+  - **Allowance:** the balance-sheet element first (`FinancingReceivableAllowanceForCreditLosses` can hold the
+    unfunded reserve or a part).
+  - Last four quarters = year + year to date - the same span a year earlier, from one element; averages = the mean
+    of the balance sheets filed in the period (the FDIC's method).
+- **Checked against the standard fundamentals** (all 47, every period both hold): total assets 492 of 492 and
+  shareholders' equity 467 of 467 within 0.5%; net income 417 of 419 (Citigroup 2020, SoFi 2021: the annual
+  report's figure against the standard's four quarters; not pursued). JPMorgan 2024 by hand: efficiency 51.7%,
+  return on equity 17.2%, net loss rate 0.7%, allowance to loans 1.8%.
+- **Read at the latest period, of 47:** net interest income 45, noninterest income 43, noninterest expense 45,
+  provision 37, return on assets 44, return on equity 44, efficiency 45, net loss rate 29, earnings coverage 25,
+  allowance to loans 40, nonaccrual to loans 29, noncurrent 15, allowance to nonaccrual 30, loans to deposits 39,
+  loans to assets 41; 44 have a last-four-quarters column.
+  - No provision the set reads: AXP, BAC, PNC, SCHW, SOFI, STT, SYF; two different provisions: RJF, PNFP.
+  - No total of charge-offs: AXP, BNY, CFR, PB, PNFP, RJF, SLM, SOFI, STT, TFSL, WFC; none of recoveries: ASB, COF,
+    FHB, FNB, TFC. No nonaccrual total for 16 (JPM, C, PNC, USB, WFC, TFC and others). No total of loans: AXP, BFH,
+    FHB, PB, RJF, WFC. Central Bancompany and Pinnacle are new registrants.
+  - A company that files only a part of its charge-offs under the total's element would read too low; the facts
+    cannot show it. The card says the totals are those filed without a breakdown.
+- **Not read for any bank:** the regulatory capital ratios (common equity tier 1, tier 1, total capital, leverage)
+  and the margin on earning assets. The capital ratios are in no bank's companyfacts after 2012 (they are filed with
+  a breakdown by entity that the summary leaves out). They are items of the FR Y-9C (Schedule HC-R) on the FFIEC's
+  NIC site, which refused the researcher's automated access; its terms are unverified. **A new outside source = the
+  owner's decision (asked).**
+- **No insurer or real estate trust set:** a combined ratio is not one filed line (each company forms its expense
+  ratio from lines of its own) and funds from operations are in no filer's XBRL; both need the companies' releases.
+- **Code:** `worker/lib/sector-facts.ts` (reader, 9 tests), `src/desk/sector-sets.ts` (the set, 15 lines, reasons),
+  `src/desk/pages/company/SectorSet.tsx` (card), `scripts/build-desk-sector-sets.mts` (builder; stops on a missing
+  cache, no company read or a count fallen by a tenth), procedure `desk.companySectorSet`, file
+  `worker/.runs/desk-company/sector-sets.json`, contract types in `contracts/desk-company.ts`.
+  - **Method library:** group "Bank measures" (15 entries, derived from `sectorSetView` over a company with no
+    facts); the library now holds 15 groups, 130 entries.
+  - **Registry:** job `desk-sector-sets` (after `facts-fetch-r1000`, no cron of its own); 127 jobs;
+    `docs/OPERATIONS.md` regenerated. Scheduler restarted between jobs at 19:50:17Z on mains power: one process
+    tree, lock pid 8584, "127 registered jobs", heartbeat live, run history kept.
+  - Manuals RU/EN, LLM_CONTEXT (row "Sector sets: bank measures"; who is financial) and the dev notes carry it.
+- **Verified:** `npm run check`; `npx vitest run --maxWorkers=4` 409 files, 2,523 tests; `npm run build`;
+  `git diff --check`. Web server restarted (one listener on 3000). Signed in: JPM (bank card, price to book
+  2.27x, pointer sentence on Business economics), SCHW (bank by its own statements), V (fee business, no bank
+  card), AAPL (neither), the method library: no page or API error. Looked at JPM's card in a full-page shot.
+- **`analysis.json` rebuilt by hand at 19:50Z** (`--no-log`, after proving no builder was running; the log on D:
+  was not touched): the Screener's analysis columns now read the fee businesses (return on invested capital: Visa
+  51%, Mastercard 104%, S&P Global 13%, Aon 16%, CBRE 12%; none for CME); 649 companies carry one.
+- **Still to check after this evening's run** (from sections 481 and 482): the first line of
+  `D:/research/alpha-engine/screens/reference-r1.jsonl`, `analysis.json` without `provisional`, the Screener
+  banner's "From here on" line; and the first nightly run of `desk-sector-sets`.
+- **Scratch on D:** unchanged from section 479 (left in place; removal is the owner's word).
+- **Lab:** clean, HEAD `e20802e`, untouched by this work. No lab commits between 18:30 and about 01:30 local.
+- **Next:** stage 5 with T3 (tax-loss harvesting on the index-weight account; portfolio rules in the simulations; a
+  holdings table needs the owner's go), then stage 6. Stage 2 leftovers, only if they pay: a property and casualty
+  set of four lines the facts do give (loss ratio, accident-year loss ratio, prior-year development, return on
+  equity); real estate trusts, utilities and oil and gas need the companies' releases. Open: rule qf2 by industry;
+  Honeywell's event of 2026-06-29 in the price standard; Citigroup 2020 and SoFi 2021 net income.
