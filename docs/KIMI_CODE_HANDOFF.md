@@ -6172,3 +6172,44 @@ done.
 - **Next:** the Portfolio page (stage 5): any list of companies at size weights against the index, exposures, red
   flags held, macro stress, and the portfolio rules with their evidence and this test. Holdings typed by the reader
   stay in the browser; a table for stored holdings needs the owner's go.
+
+## 485. Claude: the Portfolio page (2026-12-08)
+
+- **Plan stage 5, step A, commit `0aaa925`:** page `/desk/portfolio` ("Portfolio" in the menu after Watchlist, and
+  in the palette). Any list of companies read as one portfolio. No table, no new procedure: the page computes in
+  the browser from `desk.snapshot`, `desk.analysis`, `desk.macroReactions` and the watchlist.
+  - **Lists:** the watchlist, a typed list, every company we hold, each index list, each reference screen.
+    URL: `list` (`watch`, `typed`, `all`, `sp500`, `r1000`, `ref-<screen>`), `weights`, `index`.
+  - **Weights:** size with the 10% cap (the owner's rule of every simulated account, the same arithmetic as the
+    lab harness's `cap_weights`; a list too short for the cap keeps cash), size, equal, or as typed (only when
+    every typed company has an amount). The comparison list is always at capped size weights.
+  - **Typed list:** tickers, or tickers with amounts ("AAPL 5000", "MSFT: 12%", one a line or separated by commas);
+    kept in the browser (`localStorage`, key `alpha-desk-portfolio`), never sent to the server. Unknown tickers are
+    named, never dropped silently.
+  - **Read:** companies, ten largest and the effective number of holdings, active share, market slope (the m1
+    slopes on SPY), dividend yield, weight with a red flag; the sector split beside the comparison list; the move
+    with the 10-year yield, oil, the dollar and credit (the m1 whole reactions at round moves, weighted, times the
+    invested share, beside the comparison list and SPY's own); the five red flags by weight with the companies
+    that raise them; the holdings with weight, active weight, quality, flags, Buffett count and next report.
+  - **Modules:** `src/desk/portfolio.ts` (pure: weights, typed-list reader, concentration, sectors, active share,
+    flags, means, stress), `src/desk/portfolio-rules.ts`, `src/desk/pages/Portfolio.tsx`, `Portfolio.css`.
+- **Portfolio rules:** nine rules on the page and in the method library as their own group (`portfolio-rules`;
+  the library now has 16 groups, 139 entries). Each rule carries the research report's verified evidence and our
+  own accounts and tests (the index account, volatility management, q1, tax-harvest t1); five rules say "no test of
+  ours". Nothing from the report's unverified list is on the page.
+- **Readings seen (live prices of 2026-12-08, a description):** the S&P 500 list against every company: ten
+  largest 37.9%, active share 11.2%, market slope 1.02, 40.5% of the weight in a company with a red flag (every
+  company: 38.2%), +50 bp in the 10-year yield -1.7%, +50 bp in the high-yield spread -5.0%. The reference screen
+  "Buffett's three rules stacked" against the S&P 500: 32 companies, 59.3% information technology, active share
+  64.3%, market slope 1.46.
+- **Gates:** `npm run check` clean; 412 files / 2,549 tests; `npm run build` complete; `git diff --check` clean;
+  web server restarted (one listener on 3000); the page browsed signed in (four lists) with no page problems.
+- **Traps met:**
+  - two file names that differ only by case are one file on Windows: a write to `Portfolio.test.tsx` replaced
+    `portfolio.test.tsx`. The tests are `PortfolioPage.test.tsx` and `portfolio-logic.test.tsx`;
+  - vitest from Git Bash fails the jsdom tests ("Cannot read properties of undefined (reading 'config')"): run it
+    from PowerShell in the repository root.
+- **Not built, waits for the owner:** a table for stored holdings (shares, cost, purchase days) is a schema change.
+  Until then holdings are a typed list in the browser, with no cost and no tax reading.
+- **Next:** step B, the list's realised risk over three years at today's weights (volatility, tracking error
+  against the comparison list, worst fall), from the Russell panel's returns; then stage 6.
