@@ -5602,3 +5602,16 @@ done.
 - **Gates:** `npm run check`, `npx vitest run --maxWorkers=4` 381 files / 2,327 tests, `npm run build`,
   `git diff --check`: all pass. Server restarted on the build (one listener on 3000).
 - **Next:** the first sliced Outlook day from 18:30 local on 2026-12-08 (section 472).
+
+## 476. Claude: why the standard keeps its debt gap (2026-12-08)
+
+- **Checked before writing overrides for section 475's companies:** Air Products' balance-sheet line "Long-term
+  debt" is tagged `LongTermDebtAndCapitalLeaseObligations`, a tag `debtNonCurrent` already reads, but in the SEC
+  data sets and in companyfacts it is filed only with members of `RelatedPartyTransactionsByRelatedParty` (16,585.1m
+  other parties + 186.2m related parties on 2026-06-30) and never as one consolidated figure. The standard's rules do
+  not add up such split figures (section 9 of `docs/engine/STANDARD_FUNDAMENTALS.md`: "dimension-only debt is not
+  consolidated into invented totals"), and the others file their own tags or the total with its current part.
+- **Decision:** no overrides; the desk names those totals (section 475). The Macro dev note's "could be better" line
+  says why (main, this handoff's parent commit).
+- **Lab state for tonight:** clean, HEAD `605b86f`; nothing to commit before the first sliced day.
+- **Next:** the first sliced Outlook day from 18:30 local on 2026-12-08 (section 472).
