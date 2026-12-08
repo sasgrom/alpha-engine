@@ -40,7 +40,7 @@ describe("the Screener's fundamentals", () => {
       prices: prices(80),
       actions: { schemaVersion: 2 as never, cik: 5, ticker: "SCRN", pricesAsOf: "2026-11-20", lastClose: 50, splits: [], distributions: [], dividends: [], dividendsLastYear: 1.04, builtAt: "" },
     })!;
-    expect(out).toEqual({ cik: 5, ticker: "SCRN", periodEnd: "2026-09-30", filed: "filed-2026-09-30", revenue: 440, revenueYearAgo: 400, netIncome: 88, freeCashFlow: 66, epsDiluted: 4.4, epsHow: "year", dollarVolume: 100_000_000, dividendsLastYear: 1.04, dividendsAsOf: "2026-11-20", debt: null, cash: null, operatingIncome: null, interestExpense: null });
+    expect(out).toEqual({ cik: 5, ticker: "SCRN", periodEnd: "2026-09-30", filed: "filed-2026-09-30", revenue: 440, revenueYearAgo: 400, netIncome: 88, freeCashFlow: 66, epsDiluted: 4.4, epsHow: "year", dollarVolume: 100_000_000, dividendsLastYear: 1.04, dividendsAsOf: "2026-11-20", debt: null, cash: null, operatingIncome: null, interestExpense: null, ebit: null, currentAssets: null, currentLiabilities: null, netFixedAssets: null, shortInvestments: null });
   });
 
   it("falls back to the last quarter's diluted shares where the year has no per-share figure, and says so", () => {
@@ -65,6 +65,21 @@ describe("the Screener's fundamentals", () => {
     expect(out).toMatchObject({ debt: 520, cash: null, operatingIncome: 120, interestExpense: 25 });
     // a year with a missing quarter has no trailing figure: nothing is read for it
     expect(buildDeskScreenCompany({ statements: statements({ years: { revenue: eight(sum(440)) } }), prices: null })).toMatchObject({ debt: null, operatingIncome: null, interestExpense: null });
+  });
+
+  it("reads what the magic formula needs: pre-tax income plus interest of the four quarters and the last balance sheet's working and fixed capital", () => {
+    const out = buildDeskScreenCompany({
+      statements: statements({
+        balance: {
+          assetsCurrent: eight(cell(900, { restated: { value: 910, filed: "2026-11-30" } })), liabilitiesCurrent: eight(cell(600)),
+          ppeq: eight(cell(400)), investmentsCurrent: eight(cell(70, { suspect: true })),
+        },
+        years: { revenue: eight(sum(440)), ebit: eight(sum(130, { restated: 128 })) },
+      }),
+      prices: null,
+    })!;
+    // the latest filed figures count; a cell marked out of scale gives none; no operating income is made up from the stand-in
+    expect(out).toMatchObject({ operatingIncome: null, ebit: 128, currentAssets: 910, currentLiabilities: 600, netFixedAssets: 400, shortInvestments: null });
   });
 
   it("gives no debt when the standard added it up from the debt due within a year alone", () => {

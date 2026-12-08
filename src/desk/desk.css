@@ -3702,6 +3702,34 @@ a.desk-news-chip:hover { border-color: var(--d-accent); color: var(--d-accent-in
 .desk-priced-notes { max-width: 980px; }
 @media (max-width: 1180px) { .desk-priced-body { grid-template-columns: minmax(0, 1fr); } .desk-priced-notes > .desk-econ-note:first-child { margin-top: 10px; } }
 
+/* Investors' rule sets: a panel a set, packed into as many columns as the width holds; a line is what the set asks, then what the company shows. */
+.desk-rules-grid { columns: 430px; column-gap: 14px; }
+.desk-rules-set { break-inside: avoid; margin: 0 0 14px; padding: 14px 16px 12px; border: 1px solid var(--d-border); border-radius: var(--d-radius-sm); background: var(--d-surface); }
+.desk-rules-set header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.desk-rules-set h3 { margin: 0; font-size: 15px; font-weight: 620; color: var(--d-ink); }
+.desk-rules-score { font-size: 12.5px; color: var(--d-ink-2); text-align: right; }
+.desk-rules-source { margin: 2px 0 0; font-size: 12px; color: var(--d-ink-2); }
+.desk-rules-about { margin: 6px 0 8px; font-size: 12px; line-height: 1.45; color: var(--d-muted); }
+.desk-rules-table tbody tr { cursor: default; contain-intrinsic-size: auto 52px; }
+.desk-rules-table th[scope="row"] { padding: 8px 10px 8px 0; background: transparent; color: var(--d-ink); font-size: 13px; font-weight: 500; white-space: normal; cursor: help; }
+.desk-rules-table th[scope="row"] small { display: block; margin-top: 1px; color: var(--d-muted); font-size: 11.5px; font-weight: 400; }
+.desk-rules-table td { width: 46%; padding: 8px 0 8px 10px; font-variant-numeric: tabular-nums; white-space: normal; vertical-align: top; }
+.desk-rules-table tbody tr:last-child th, .desk-rules-table tbody tr:last-child td { border-bottom: none; }
+.desk-rules-table tbody tr:hover td { background: transparent; }
+.desk-rules-table td.q-pass { color: var(--d-accent-ink); }
+.desk-rules-table td.q-near { color: var(--d-ink-2); }
+.desk-rules-table td.q-fail { color: var(--d-down); }
+.desk-rules-table td.q-none { color: var(--d-ink); }
+.desk-rules-table td[title^="Not read"] { color: var(--d-muted); }
+.desk-rules-skipped, .desk-rules-unread { margin: 8px 0 0; font-size: 12px; line-height: 1.45; }
+.desk-rules-skipped { color: var(--d-ink-2); }
+.desk-rules-points { margin-top: 8px; font-size: 12px; }
+.desk-rules-points summary { color: var(--d-ink-2); cursor: pointer; }
+.desk-rules-points ol { margin: 6px 0 0; padding-left: 22px; line-height: 1.45; }
+.desk-rules-points li { margin-bottom: 3px; }
+.desk-rules-record { margin: 10px 0 0; padding-top: 8px; border-top: 1px solid var(--d-border); color: var(--d-ink-2); font-size: 11.5px; line-height: 1.45; }
+.desk-rules-record strong { color: var(--d-ink); font-weight: 600; }
+
 /* red flags and quality profile (company page): a raised sign carries an icon and a word, never colour alone */
 .desk-profile-table th[scope="row"] { font-weight: 500; white-space: normal; text-wrap: balance; cursor: help; }
 .desk-profile-table td.desk-profile-test { white-space: normal; text-wrap: balance; cursor: help; font-variant-numeric: tabular-nums; }

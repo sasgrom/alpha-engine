@@ -910,6 +910,18 @@ export interface DeskScreenCompany {
   cash?: number | null;
   operatingIncome?: number | null;
   interestExpense?: number | null;
+  /**
+   * What Greenblatt's two measures need beyond the lines above (the company page's rule sets): pre-tax income plus
+   * interest expense of the four quarters, the stand-in where the company files no operating income; and the last
+   * reported quarter's current assets, current liabilities, net property, plant and equipment and current investments,
+   * in dollars, at the standard's latest figure. Null where the standard has none. Absent in a file built before the
+   * rule sets (2026-12-08).
+   */
+  ebit?: number | null;
+  currentAssets?: number | null;
+  currentLiabilities?: number | null;
+  netFixedAssets?: number | null;
+  shortInvestments?: number | null;
 }
 
 /** The Screener's fundamentals for all companies. */

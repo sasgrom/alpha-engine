@@ -28,6 +28,7 @@ import { CompanyStatements } from "./company/Statements";
 import { CompanyEconomics } from "./company/Economics";
 import { CompanyPricedIn } from "./company/PricedIn";
 import { CompanyQuality } from "./company/Quality";
+import { CompanyRuleSets } from "./company/RuleSets";
 import { CompanyProfileCards } from "./company/Profile";
 import { CompanyPeers, TradingStrip } from "./company/Trading";
 
@@ -421,6 +422,7 @@ export default function CompanyPage() {
         <CompanyEconomics cik={cik} sector={company.sector ?? null} />
         <CompanyPricedIn cik={cik} sector={company.sector ?? null} marketValue={company.marketCap ?? null} />
         <CompanyQuality cik={cik} sector={company.sector ?? null} />
+        <CompanyRuleSets company={company} />
         {isPresentation && <CompanyGuidance cik={cik} />}
         <CompanyActions cik={cik} />
         <CompanyNews cik={cik} />

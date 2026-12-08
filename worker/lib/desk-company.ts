@@ -1198,6 +1198,8 @@ export function buildDeskScreenCompany(params: { statements: DeskCompanyStatemen
     dividendsAsOf: params.actions ? params.actions.pricesAsOf : null,
     debt: held("debt"), cash: held("cashAndEq"),
     operatingIncome: latest(year("income", "opinc", at)), interestExpense: latest(year("income", "intexp", at)),
+    ebit: latest(year("income", "ebit", at)),
+    currentAssets: held("assetsCurrent"), currentLiabilities: held("liabilitiesCurrent"), netFixedAssets: held("ppeq"), shortInvestments: held("investmentsCurrent"),
   };
 }
 
