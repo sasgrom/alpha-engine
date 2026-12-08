@@ -332,7 +332,10 @@ Known limits worth remembering:
   registry at start, so a new command needs a restart. A cron in the config row overrides the registry's; edit one
   row atomically.
 - **State:** `worker/.runs/operations-state.json` (current job, queue, last runs, next runs, heartbeat). Each run
-  has its own log, `worker/.runs/<start in ms>-<jobId>.log`.
+  has its own log, `worker/.runs/<start in ms>-<jobId>.log`. The file reaches the disk before it replaces the old
+  one. If it is missing or does not read at start, the scheduler rebuilds each job's last run from the run history
+  and reads only the commands not yet handled; an unreadable file is kept beside it. (On 2026-12-08 the file did not
+  survive a hard reset, and the scheduler queued again all 49 commands ever given by hand.)
 - **Run history:** every finished run (done, failed, stopped, a failed preflight, a run a restart interrupted) is one
   line in `worker/.runs/operations-runs/YYYY-MM.jsonl` (`worker/lib/operations-history.ts`). Runs before 2026-12-05
   were read back from their logs by `scripts/backfill-operations-runs.mts` (start and end, no result). The Runs tab

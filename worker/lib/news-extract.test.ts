@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { CompanyIndex } from "./news-companies";
-import { EXTRACT_SCHEMA, EXTRACT_SYSTEM, isStale, itemText, parseAnswer, pickItems, PROMPT_VERSION, resolveName, tiedCiks, userMessage, type NewsItemRow } from "./news-extract";
+import { EXTRACT_SCHEMA, EXTRACT_SYSTEM, isStale, itemText, parseAnswer, pickItems, PROMPT_VERSION, resolveName, settledItems, tiedCiks, userMessage, type NewsItemRow } from "./news-extract";
 
 const row = (id: string, firstSeenAt: string, copy = false): NewsItemRow => ({ id, feed: "globenewswire-public", publisher: "GlobeNewswire", title: `Title ${id}`, summary: null, firstSeenAt, storyId: copy ? "s0" : id, copyOfEarlierStory: copy });
 
@@ -25,6 +25,25 @@ describe("news extraction", () => {
     expect(parseAnswer(JSON.stringify({ ...good, eventType: "rumour" }))).toBeNull();
     expect(parseAnswer(JSON.stringify({ ...good, mentioned: "Globex" }))).toBeNull();
     expect(parseAnswer("{not json")).toBeNull();
+  });
+
+  it("counts a call with no answer as a try only when the model answered right after it", () => {
+    const timeout = "The operation was aborted due to timeout";
+    const rows = [
+      { id: "read", valid: true },
+      { id: "unusable", valid: false }, { id: "unusable", valid: false },
+      { id: "once", valid: false },
+      // the model answered nothing (graphics card gone): the item is asked again, however many rows it has
+      { id: "outage", valid: false, error: timeout, modelAnswering: false }, { id: "outage", valid: false, error: timeout, modelAnswering: false }, { id: "outage", valid: false, error: timeout, modelAnswering: false },
+      // rows of before the probe carry no result
+      { id: "old", valid: false, error: timeout }, { id: "old", valid: false, error: timeout },
+      // the model answered a probe after each call: the item itself is the cause
+      { id: "own", valid: false, error: timeout, modelAnswering: true }, { id: "own", valid: false, error: timeout, modelAnswering: true },
+      { id: "mixed", valid: false, error: timeout, modelAnswering: false }, { id: "mixed", valid: false, error: timeout, modelAnswering: true }, { id: "mixed", valid: false },
+      { id: "late", valid: false, error: timeout, modelAnswering: true }, { id: "late", valid: true },
+      null, { valid: true },
+    ];
+    expect([...settledItems(rows)].sort()).toEqual(["late", "mixed", "own", "read", "unusable"]);
   });
 
   it("reads one item per story, newest first, and skips what is done", () => {

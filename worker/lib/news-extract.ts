@@ -67,6 +67,29 @@ export function parseAnswer(content: string): Label | null {
     eventType: value.eventType, direction: value.direction, novelty: value.novelty, fact: value.fact.trim() };
 }
 
+/** A stored row of the reader, as the two-tries rule reads it. */
+export interface StoredAttempt { id?: string; valid?: boolean; error?: string; modelAnswering?: boolean }
+
+/**
+ * Items the reader is done with. A valid answer is final. Without one an item is asked once more and then left, its
+ * rows staying as the record. A try is an answer of the model that code could not use, or a call with no answer after
+ * which the model answered a probe (`modelAnswering: true`): then the item itself is the cause. A call with no answer
+ * while the model answers nothing (Ollama stopped, the graphics card gone: 2026-11-26, 2026-12-07) is no try, so the
+ * item is asked again when the model is back. Rows of before 2026-12-08 carry no probe result and are no tries.
+ */
+export function settledItems(rows: Iterable<StoredAttempt | null>, maxTries = 2): Set<string> {
+  const done = new Set<string>(), tries = new Map<string, number>();
+  for (const row of rows) {
+    if (!row?.id) continue;
+    if (row.valid) { done.add(row.id); continue; }
+    if (row.error && row.modelAnswering !== true) continue;
+    const count = (tries.get(row.id) ?? 0) + 1;
+    tries.set(row.id, count);
+    if (count >= maxTries) done.add(row.id);
+  }
+  return done;
+}
+
 /** An item published more than this before the collector first saw it is old news resurfacing in a search feed. */
 export const STALE_AFTER_DAYS = 3;
 /** Old news: Google News answers a company search with articles of weeks and months before (on 2026-12-06, 74% of its

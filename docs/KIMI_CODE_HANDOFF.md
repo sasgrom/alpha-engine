@@ -5323,3 +5323,53 @@ done.
   15:30 would be a new one, written before its data and measured on other sessions.
 - **State at 00:56Z:** still on battery (8 Wh at 00:54Z), the lane still held by `stocktwits-hourly`; section 462's
   code still uncommitted, the gates not run. Nothing else changed since section 463.
+## 465. Claude: the third power loss; D: verified; the scheduler state lost in the crash, now durable (2026-12-08)
+
+- **What happened.** The owner's UPS (CyberPower CP1350PFCLCD) turned its output off; the graphics card's dock, which
+  also powers the computer, went dark. Windows system log, three times in 20 days (nvlddmkm 14 and Kernel-Power 105
+  in the same second each time):
+  - 2026-11-18 13:01:38Z (05:01 Pacific). The card was busy: the long guidance extraction (`guidance-pass2-long`,
+    qwen3.5:9b) wrote rows every one to two minutes until 13:00:14Z. About two hours on the laptop's battery, then an
+    unclean shutdown; Windows started 15:01Z.
+  - 2026-12-03 03:38:24Z (12-02 19:38 Pacific). The card was busy: Stocktwits crowd reads every four seconds, the
+    last good one ended 03:38:23Z. Power back after 52 seconds; clean restart at 03:43Z.
+  - 2026-12-07 22:48:22Z (14:48 Pacific). The card was idle (last model call 22:37:29Z); the owner had just plugged a
+    printer into the UPS. 2.5 hours on the laptop's battery; power back at 01:18:46Z, and Windows went down without a
+    clean shutdown four seconds later (01:18:50Z); started 01:20:09Z.
+  - The UPS is not connected to the computer by USB (Windows sees no UPS device, no PowerPanel), so there is no record
+    of why it turned off.
+- **D: checks after the crash (AGENTS.md 3.1), all clean:** volume AlphaCache healthy, not dirty, 236 GB free;
+  `D:\research\alpha-engine` and `D:\alpha-engine\worker\cache` present, the junction `worker\cache` resolves;
+  150 sampled Schwab chain files (25 of tonight's and 25 older per lane) match their manifest SHA-256; the news
+  files of 12-07 read line by line (items 12,608, extract 8,251, mentions 144,664, none unreadable); every
+  standard's pointer names a build folder that exists. No D: write was in progress at the crash.
+- **The scheduler's state file did not survive the crash.** It was written without waiting for the disk; Windows kept
+  the rename and lost the bytes. The scheduler started blank at 01:21:05Z: every job's last run gone, and it read
+  `operations-commands.jsonl` from its start, so all 49 commands ever given by hand were queued again (26 manual
+  entries; one, `research-factors`, no longer exists). Five ran before I stopped it, all harmless and in fact
+  useful: the Schwab fetches resumed with nothing to do, and the snapshot, feature lab and daily bars were built on
+  tonight's captures. At 01:37:18Z, between two jobs, I stopped it, dropped the 21 replayed entries still queued,
+  rebuilt 89 last runs from the run history (97 in all) and started it with its launcher at 01:37:27Z (one
+  scheduler, lock pid 9288). The desk snapshot chain was queued by hand at 01:38Z, because the direct evening
+  captures of section 463 had triggered no follow-on job.
+  - My restart script's "still alive" check matched my own test run (its command line held "operations-scheduler"),
+    so it stopped before the restore; I did the restore and the start by hand. Lesson kept in my notes.
+- **Permanent fix** (`worker/lib/operations-scheduler.ts`, `worker/lib/json-file.ts`): the state and config files are
+  written with `writeFileDurable` (fsync before the rename). When the state is missing or does not read at start,
+  `recoverOperationsState` rebuilds each job's last run from the run history, takes each schedule as unchanged (a run
+  missed while the computer was down is made up as after any restart), and reads only the commands requested later
+  than a minute before the newest recorded run ended; an unreadable file is kept as
+  `operations-state.json.unreadable-<ms>`. Three tests, one for the durable write. Manuals, `LLM_CONTEXT.md` and
+  `docs/OPERATIONS.md` (generator) say so.
+- **Committed with it, the code of section 462** (news reader's honest failure, desk news on its own schedule,
+  Stocktwits stops crowd reads after the first failed one). Since the restart: `news-extract` read 181 stories in
+  three minutes with none failed, the crowd reads work, the card answers (18 W idle).
+- **Gates:** `npm run check` clean; `npx vitest run --maxWorkers=4` 381 files, 2,319 tests passed; `npm run build`
+  passed as the scheduler's own `ui-production-build` at 01:46:44Z on this tree (exit 0; `dist/boot.js` holds
+  `MANUALS_BUNDLED_AT` 2026-12-08T01:40:16.660Z); `git diff --check` clean. Web server restarted at 01:48Z, one
+  listener on port 3000.
+- **For the owner (the plan sent in chat):** the printer to a wall outlet; read the UPS's load with the card busy and
+  its battery state; connect the UPS by USB so its state can be recorded; when the dock loses power again, shut
+  Windows down before turning the UPS back on (it crashed four seconds after the power came back this time).
+- **Next:** the universe build at 02:30Z (498 of 498 or refusals; the forward record's lines for Okta and P); the
+  desk snapshot chain queued at 01:38Z.

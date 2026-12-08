@@ -99,7 +99,8 @@ ETF share counts, DoltHub options 2019–2026.
 ## 7. Jobs
 
 - Registry `contracts/operations.ts`: 123 jobs (89 scheduled, 24 manual, 2 paused, 7 blocked, 1 frozen). Config
-  overrides `worker/.runs/operations-config.json`. State `worker/.runs/operations-state.json`; logs
+  overrides `worker/.runs/operations-config.json`. State `worker/.runs/operations-state.json` (fsynced; a lost one is
+  rebuilt from the run history, handled commands not replayed); logs
   `worker/.runs/<runId>-<jobId>.log`. `docs/OPERATIONS.md` is generated (`npx tsx scripts/build-operations-doc.mts`).
 - One lane, FIFO, `dependsOn`; registry loaded at start (restart after adding a command); a config row's cron
   overrides the registry's. A child starts when every parent finished since its own last run and no parent is

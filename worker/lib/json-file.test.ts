@@ -2,7 +2,7 @@ import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { renameWithRetry, writeJsonAtomic } from "./json-file";
+import { renameWithRetry, writeFileDurable, writeJsonAtomic } from "./json-file";
 
 const dirs: string[] = [];
 afterEach(() => {
@@ -45,5 +45,16 @@ describe("writeJsonAtomic", () => {
     writeJsonAtomic(file, { n: 1 });
     writeJsonAtomic(file, { n: 2 }, true);
     expect(JSON.parse(readFileSync(file, "utf8"))).toEqual({ n: 2 });
+  });
+});
+
+describe("writeFileDurable", () => {
+  it("writes the whole text and replaces an earlier file", () => {
+    const dir = mkdtempSync(path.join(tmpdir(), "json-file-"));
+    dirs.push(dir);
+    const file = path.join(dir, "state.json.tmp");
+    writeFileDurable(file, "a longer first text\n");
+    writeFileDurable(file, "{\"n\":2}\n");
+    expect(readFileSync(file, "utf8")).toBe("{\"n\":2}\n");
   });
 });

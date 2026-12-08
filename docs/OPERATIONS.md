@@ -177,7 +177,7 @@ The owner sees the operations' health on the desk (a banner on every desk page, 
 Persistent files, all ignored by Git:
 
 - `worker/.runs/operations-config.json` — enabled flags and cron expressions.
-- `worker/.runs/operations-state.json` — heartbeat, queue, next runs and last-run status.
+- `worker/.runs/operations-state.json` — heartbeat, queue, next runs and last-run status. Written to the disk before it replaces the old file; when it is missing or does not read at start, each job's last run is rebuilt from the run history and only the commands not yet handled are read (an unreadable file is kept beside it as `operations-state.json.unreadable-<ms>`).
 - `worker/.runs/operations-commands.jsonl` — local owner-only UI command queue.
 - `worker/.runs/<run-id>.log` — stdout/stderr for each job.
 
@@ -239,7 +239,7 @@ Cloud cannot spawn jobs. Every mutation requires the owner admin role and `LOCAL
 | ETF share counts (money flows) | scheduled | 7 * * * * | Local D: archive only; research input; no production or database write. |
 | Schwab 1- and 5-minute history save | scheduled | 0 8 * * 6 | Local D: archive only; research input; no production or database write. |
 | News: company index for name resolution | scheduled | 50 5 * * 0 | Local D: only; no production write and no database write. |
-| Desk news files | scheduled | after news-extract | Local static files read by desk.news and desk.companyNews; no production write and no database write. |
+| Desk news files | scheduled | 8-59/10 * * * * | Local static files read by desk.news and desk.companyNews; no production write and no database write. |
 | News briefs for followed companies | scheduled | after desk-news | Local D: archive and local static files; no production write and no database write. |
 | Alpha Vantage analysts' EPS estimates | scheduled | 40 6 * * * | Local D: archive only; research input; no production write and no database write. |
 | Yahoo analysts' estimates · S&P 500 and Russell 1000 | scheduled | 22 5 * * * | Local D: files only, read by the lab's outlook build; no production write and no database write. |
@@ -994,7 +994,7 @@ npx tsx worker/news-feeds.mts --set company --batch 0
 - **Output:** D:/research/alpha-engine/news/extract/<first-seen UTC date>.jsonl: one row per item read, with the model's digest, the prompt version and our extraction time.
 - **Destination:** Local D: archive only; research input; no production write and no database write.
 - **Requirements:** gpu, driveD
-- **Operational note:** The owner's go of 2026-11-25 ("run gemma as scheduled job"); the bake-off of 300 hand-labelled items chose gemma4:12b (subject 93.3%, event 79.3%, direction 79.7%, novelty 81.7%, about 0.9 s an item, so about 200 items a run and 30,000 a day). The three-minute budget keeps the scheduler's one lane free for live prices. The prompt is pinned by a test; changing it needs a new bake-off. An item without a valid answer is asked once more, then left with its rows as the record; three failed calls in a row (Ollama down) fail the run. Needs Ollama running on port 11434.
+- **Operational note:** The owner's go of 2026-11-25 ("run gemma as scheduled job"); the bake-off of 300 hand-labelled items chose gemma4:12b (subject 93.3%, event 79.3%, direction 79.7%, novelty 81.7%, about 0.9 s an item, so about 200 items a run and 30,000 a day). The three-minute budget keeps the scheduler's one lane free for live prices. The prompt is pinned by a test; changing it needs a new bake-off. An item whose answer code cannot use is asked once more, then left with its rows as the record. After a call with no answer the model is asked a one-word probe: when it answers, the call is one of the item's two tries; when it does not (Ollama stopped, the graphics card gone as on 2026-12-07), the run fails at once and the item is asked again later. Until 2026-12-08 such a run ended as done with one item failed, and two of them left an item unread for good. Needs Ollama running on port 11434.
 
 ```powershell
 npx tsx worker/news-extract.mts --minutes 3
@@ -1072,14 +1072,14 @@ npx tsx worker/news-company-index.mts
 
 - **ID:** `desk-news`
 - **Mode:** scheduled; **enabled by default:** yes
-- **Cron:** none
-- **Dependencies:** `news-extract`
-- **Purpose:** Rebuild the stories behind the desk's News page and the company news cards after every reading run: copies joined, companies tied, the model's reading added.
+- **Cron:** 8-59/10 * * * *
+- **Dependencies:** none
+- **Purpose:** Rebuild the stories behind the desk's News page and the company news cards every ten minutes, behind the reading run of the same ten minutes: copies joined, companies tied, the model's reading added where a story is read.
 - **Input:** items/, extract/ and mentions/ of the news archive on D:; news/lookup/company-index.json; the desk snapshot's companies as the registry.
 - **Output:** worker/.runs/desk-news: days/<first-seen UTC date>.json (today and yesterday rebuilt each run) and company/<cik>.json for every registry company (the last 30 days).
 - **Destination:** Local static files read by desk.news and desk.companyNews; no production write and no database write.
 - **Requirements:** driveD
-- **Operational note:** About a second a run. A copy seen two or more days after its story is not joined to it. The model's readings reach only the owner and NDA reviewers (the server strips them for members).
+- **Operational note:** About ten seconds a run. On its own schedule since 2026-12-08, four minutes after the reader's, so the one lane runs it behind that reading run whether the run succeeded or not: until then it ran only after a reading run that succeeded, and the desk's news stood still whenever the local model did not answer (Ollama not started after a restart of the computer; the graphics card gone on 2026-12-07). A copy seen two or more days after its story is not joined to it. The model's readings reach only the owner and NDA reviewers (the server strips them for members).
 
 ```powershell
 npx tsx scripts/build-desk-news.mts

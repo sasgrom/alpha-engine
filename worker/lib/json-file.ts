@@ -1,4 +1,4 @@
-import { mkdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { closeSync, fsyncSync, mkdirSync, openSync, renameSync, rmSync, writeFileSync, writeSync } from "node:fs";
 import path from "node:path";
 
 const TRANSIENT_RENAME_CODES = new Set(["EPERM", "EBUSY", "EACCES"]);
@@ -27,7 +27,23 @@ export function renameWithRetry(
   }
 }
 
-/** Atomic same-directory replacement: a crash cannot leave half a manifest/outbox. */
+/**
+ * Writes a file and waits until its bytes are on the disk. A rename alone is not enough after a power loss or a hard
+ * reset: Windows can keep the rename and lose the new file's data, so the file reads empty after the restart. That is
+ * how the scheduler's state was lost on 2026-12-08. Write the temporary file with this before renaming it over a file
+ * that must survive.
+ */
+export function writeFileDurable(file: string, text: string): void {
+  const fd = openSync(file, "w");
+  try {
+    writeSync(fd, text);
+    fsyncSync(fd);
+  } finally {
+    closeSync(fd);
+  }
+}
+
+/** Atomic same-directory replacement: a crashed process cannot leave half a manifest/outbox (a power loss can; see writeFileDurable). */
 export function writeJsonAtomic(file: string, value: unknown, pretty = false): void {
   mkdirSync(path.dirname(file), { recursive: true });
   const tmp = `${file}.${process.pid}.${Date.now()}.${Math.random().toString(36).slice(2)}.tmp`;

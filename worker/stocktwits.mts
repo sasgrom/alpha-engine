@@ -22,7 +22,10 @@ const ingestUrl = process.env.INGEST_URL ?? "http://127.0.0.1:3000/api/worker/in
 // 5d: LLM crowd read is OPTIONAL — the GPU is never a point of failure for
 // the deterministic rows. Daemon down/model missing → crowd rows skipped.
 const llm = await ollamaStatus();
-const llmReady = llm.ok && llm.models.includes(CROWD_MODEL);
+// A daemon that lists the model can still be unable to run it (the graphics card gone, 2026-12-07): each call then
+// waits out its two minutes, 50 companies hold the one lane for 100 minutes and the rows are posted only at the end.
+// So the first failed call ends the crowd reads of the run.
+let llmReady = llm.ok && llm.models.includes(CROWD_MODEL);
 console.log(`[stocktwits] LLM crowd read: ${llmReady ? CROWD_MODEL : "OFF (daemon/model unavailable — deterministic rows only)"}`);
 
 const universe = loadUniverse();
@@ -46,7 +49,8 @@ for (const co of universe) {
           if (row) { rows.push(row); crowd = ` +crowd ${v.score >= 0 ? "+" : ""}${v.score.toFixed(2)}`; }
         }
       } catch (e: any) {
-        console.warn(`[stocktwits] ${co.ticker}: LLM crowd read failed — ${String(e?.message ?? e).slice(0, 120)}`);
+        llmReady = false;
+        console.warn(`[stocktwits] ${co.ticker}: LLM crowd read failed — ${String(e?.message ?? e).slice(0, 120)}; no more crowd reads in this run (deterministic rows only)`);
       }
     }
     console.log(`[stocktwits] ${co.ticker}: +${r.length} rows${crowd}`);

@@ -1,11 +1,11 @@
 import { spawn, execFile, type ChildProcess } from "node:child_process";
-import { appendFileSync, existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
-import { renameWithRetry } from "./json-file";
+import { appendFileSync, copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { renameWithRetry, writeFileDurable } from "./json-file";
 import path from "node:path";
 import { Cron } from "croner";
 import { OPERATION_JOBS, OPERATION_JOB_MAP, type OperationJob } from "../../contracts/operations";
 import { pushOperationalJobOutput, shouldPushOperationalJob } from "./prod-push";
-import { appendRunHistory } from "./operations-history";
+import { appendRunHistory, readRunHistory, type OperationHistoryRun } from "./operations-history";
 
 /**
  * The repository root: two folders above this module when it runs from source (tsx). Bundled into the server
@@ -101,8 +101,9 @@ const emptyState = (): OperationsState => ({ schemaVersion: 1, schedulerStartedA
 const atomicText = (file: string, text: string) => {
   mkdirSync(path.dirname(file), { recursive: true });
   const tmp = `${file}.${process.pid}.${Date.now()}.tmp`;
-  // a reader holding the state file for a moment must not end the scheduler (it did on 2026-11-11, 13:42)
-  try { writeFileSync(tmp, text); renameWithRetry(tmp, file); }
+  // a reader holding the state file for a moment must not end the scheduler (it did on 2026-11-11, 13:42); the bytes
+  // are on the disk before the rename, so a power loss cannot leave an empty state (it did on 2026-12-08, 01:18)
+  try { writeFileDurable(tmp, text); renameWithRetry(tmp, file); }
   finally { rmSync(tmp, { force: true }); }
 };
 const atomicJson = (file: string, value: unknown) => atomicText(file, `${JSON.stringify(value, null, 2)}\n`);
@@ -146,6 +147,50 @@ export function loadOperationsState(file = OPERATIONS_STATE_FILE): OperationsSta
 export function saveOperationsState(state: OperationsState, file = OPERATIONS_STATE_FILE): void {
   state.heartbeatAt = nowIso();
   atomicJson(file, state);
+}
+
+/** A state with nothing in it: its file was missing, or did not read (loadOperationsState answers a blank state then). */
+export const blankOperationsState = (state: OperationsState): boolean => !state.heartbeatAt && !Object.keys(state.lastRuns).length;
+
+/** Commands requested this long before the newest recorded run ended had been read: the scheduler reads every tick (15 s). */
+const COMMANDS_READ_BEFORE_MS = 60_000;
+
+/**
+ * The state rebuilt from the run history after its file was lost. On 2026-12-08 at 01:18:50Z Windows went down
+ * without a clean shutdown and the state file did not survive (it was written without waiting for the disk). The
+ * scheduler started blank: every job's last run was gone and it read the commands file from its start, so all 49
+ * commands ever queued by hand were queued again (26 old manual runs). Rebuilt instead:
+ * - each job's last run is the newest run of the history with a result (runs read back from logs carry none);
+ * - the schedule of a job with a last run counts as unchanged, so a run missed while the computer was down is made
+ *   up from its last run, as after any restart;
+ * - commands are read from the first one requested less than a minute before the newest run of the history ended
+ *   (the file is appended in time order); with no history the whole file is read.
+ */
+export function recoverOperationsState(history: OperationHistoryRun[], commandsText: string, config: OperationConfig, runsDir = OPERATIONS_RUNS_DIR): { state: OperationsState; restored: number; skippedCommands: number } {
+  const state = emptyState();
+  for (const run of history) {
+    if (!run.status || !run.endedAt) continue;
+    const held = state.lastRuns[run.jobId];
+    if (held && held.endedAt! >= run.endedAt) continue;
+    state.lastRuns[run.jobId] = {
+      runId: run.runId, jobId: run.jobId, status: run.status, trigger: run.trigger ?? "cron", startedAt: run.startedAt, endedAt: run.endedAt,
+      exitCode: run.exitCode, logFile: path.join(runsDir, `${run.runId}.log`), error: run.error, localStatus: run.status,
+    };
+  }
+  for (const id of Object.keys(state.lastRuns)) if (config[id]?.cron) state.configuredCrons[id] = config[id].cron;
+  const newest = Math.max(0, ...Object.values(state.lastRuns).map((run) => Date.parse(run.endedAt!)));
+  let offset = 0, skippedCommands = 0;
+  if (newest > 0) {
+    for (const line of commandsText.split(/(?<=\n)/)) {
+      let requested = NaN;
+      try { requested = Date.parse((JSON.parse(line) as OperationCommand).requestedAt); } catch { /* an empty or torn line */ }
+      if (!(requested < newest - COMMANDS_READ_BEFORE_MS)) break;
+      offset += Buffer.byteLength(line, "utf8");
+      skippedCommands++;
+    }
+  }
+  state.commandOffset = offset;
+  return { state, restored: Object.keys(state.lastRuns).length, skippedCommands };
 }
 
 export function operationChain(jobId: string): OperationJob[] {
@@ -285,6 +330,15 @@ export class OperationsScheduler {
   constructor() {
     this.state = loadOperationsState();
     this.config = loadOperationConfig();
+    if (blankOperationsState(this.state)) {
+      // the file did not survive (or this is the first start): keep what is left of it, rebuild from the run history
+      const size = existsSync(OPERATIONS_STATE_FILE) ? statSync(OPERATIONS_STATE_FILE).size : -1;
+      if (size > 0) copyFileSync(OPERATIONS_STATE_FILE, `${OPERATIONS_STATE_FILE}.unreadable-${Date.now()}`);
+      const commands = existsSync(OPERATIONS_COMMAND_FILE) ? readFileSync(OPERATIONS_COMMAND_FILE, "utf8") : "";
+      const recovered = recoverOperationsState(readRunHistory(OPERATIONS_RUNS_DIR, "2000-01"), commands, this.config);
+      this.state = recovered.state;
+      console.warn(`[operations] state file ${size < 0 ? "missing" : size === 0 ? "empty" : "unreadable (kept beside it)"}: ${recovered.restored} last runs rebuilt from the run history, ${recovered.skippedCommands} commands already handled are not read again`);
+    }
     this.commandOffset = this.state.commandOffset ?? 0;
   }
 

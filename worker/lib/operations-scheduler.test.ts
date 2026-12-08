@@ -8,6 +8,7 @@ import {
   aboutToRun,
   acquireSchedulerLock,
   appendOperationCommand,
+  blankOperationsState,
   cronParts,
   defaultOperationConfig,
   dependenciesReady,
@@ -16,6 +17,7 @@ import {
   nextCronRun,
   operationChain,
   queueDueOperations,
+  recoverOperationsState,
   releaseSchedulerLock,
   repositoryRoot,
   saveOperationConfig,
@@ -345,5 +347,48 @@ describe("Russell daily prices in the evening chain", () => {
     expect(minute("schwab-fetch-r1000")).toBeGreaterThan(minute("schwab-fetch-sp500"));
     expect(minute("schwab-fetch-r1000")).toBeLessThan(minute("schwab-fetch-daily"));
     expect(OPERATION_JOB_MAP["schwab-daily-bars"].dependsOn).toEqual(["schwab-fetch-sp500", "schwab-fetch-daily"]);
+  });
+});
+
+describe("a lost state file", () => {
+  const run = (jobId: string, startedAt: string, endedAt: string, status: "done" | "error" | null, source: "scheduler" | "log" = "scheduler") =>
+    ({ v: 1 as const, runId: `${Date.parse(startedAt)}-${jobId}`, jobId, trigger: "cron" as const, startedAt, endedAt, status, exitCode: status === "done" ? 0 : 1, error: null, source });
+  const command = (jobId: string, requestedAt: string) => `${JSON.stringify({ id: `${Date.parse(requestedAt)}-${jobId}`, action: "run", jobId, requestedAt })}\n`;
+
+  it("rebuilds each job's last run from the run history and reads only the commands not yet handled", () => {
+    const history = [
+      run("news-extract", "2026-12-07T23:35:18.000Z", "2026-12-07T23:38:23.000Z", "done"),
+      run("news-extract", "2026-12-07T23:04:01.000Z", "2026-12-07T23:07:08.000Z", "done"),
+      run("stocktwits-hourly", "2026-12-07T22:30:00.000Z", "2026-12-07T22:34:00.000Z", "error"),
+      run("desk-news", "2026-11-20T10:00:00.000Z", "2026-11-20T10:00:10.000Z", null, "log"),
+    ];
+    // the first was handled long before the newest run ended; the second came within its last minute and is read again
+    const commands = command("std-guidance-g3-refresh", "2026-12-07T22:42:36.000Z") + command("schwab-fetch-daily", "2026-12-07T23:37:50.000Z");
+    const config = defaultOperationConfig();
+    const { state, restored, skippedCommands } = recoverOperationsState(history, commands, config, "runs");
+    expect(restored).toBe(2);
+    expect(state.lastRuns["news-extract"]).toMatchObject({ endedAt: "2026-12-07T23:38:23.000Z", status: "done", localStatus: "done", logFile: path.join("runs", `${Date.parse("2026-12-07T23:35:18.000Z")}-news-extract.log`) });
+    expect(state.lastRuns["stocktwits-hourly"].status).toBe("error");
+    expect(state.lastRuns["desk-news"]).toBeUndefined();
+    // an unchanged schedule: a run missed while the computer was down is made up from the last run
+    expect(state.configuredCrons["news-extract"]).toBe(config["news-extract"].cron);
+    expect(skippedCommands).toBe(1);
+    expect(state.commandOffset).toBe(Buffer.byteLength(command("std-guidance-g3-refresh", "2026-12-07T22:42:36.000Z")));
+    expect(state.queue).toEqual([]);
+    expect(blankOperationsState(state)).toBe(false);
+  });
+
+  it("reads the whole commands file when there is no history (a first start)", () => {
+    const { state, restored, skippedCommands } = recoverOperationsState([], command("schwab-fetch-daily", "2026-12-07T22:42:36.000Z"), defaultOperationConfig());
+    expect([restored, skippedCommands, state.commandOffset]).toEqual([0, 0, 0]);
+    expect(blankOperationsState(state)).toBe(true);
+  });
+
+  it("saves the rebuilt state so that it reads back", () => {
+    const file = path.join(tempDir(), "state.json");
+    const { state } = recoverOperationsState([run("news-extract", "2026-12-07T23:35:18.000Z", "2026-12-07T23:38:23.000Z", "done")], "", defaultOperationConfig());
+    saveOperationsState(state, file);
+    expect(loadOperationsState(file).lastRuns["news-extract"].endedAt).toBe("2026-12-07T23:38:23.000Z");
+    expect(blankOperationsState(loadOperationsState(path.join(tempDir(), "missing.json")))).toBe(true);
   });
 });

@@ -68,7 +68,7 @@ lines.push(
   "Persistent files, all ignored by Git:",
   "",
   "- `worker/.runs/operations-config.json` — enabled flags and cron expressions.",
-  "- `worker/.runs/operations-state.json` — heartbeat, queue, next runs and last-run status.",
+  "- `worker/.runs/operations-state.json` — heartbeat, queue, next runs and last-run status. Written to the disk before it replaces the old file; when it is missing or does not read at start, each job's last run is rebuilt from the run history and only the commands not yet handled are read (an unreadable file is kept beside it as `operations-state.json.unreadable-<ms>`).",
   "- `worker/.runs/operations-commands.jsonl` — local owner-only UI command queue.",
   "- `worker/.runs/<run-id>.log` — stdout/stderr for each job.",
   "",
