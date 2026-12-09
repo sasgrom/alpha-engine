@@ -55,7 +55,7 @@ describe("the Portfolio page with a Russell 1000 company outside the S&P 500 fol
     // Lamar has no row in the analysis file: it is read for no sign
     expect(table("flags")[0].slice(0, 3)).toEqual(["Earnings manipulation score", "0.0%", "100%"]);
     // the owner's build notes say what the page lacks
-    expect(desk.host.querySelector(".desk-devnotes")?.textContent).toContain("Holdings are not stored");
+    expect(desk.host.querySelector(".desk-devnotes")?.textContent).toContain("Your holdings (since 9 December 2026) are typed lot by lot");
     // at equal shares Lamar is half the list: for 40 of the 260 sessions only half the weight had a return
     await act(async () => {
       ([...desk!.host.querySelectorAll("[aria-label='Weights'] button")].find((node) => node.textContent === "Equal") as HTMLButtonElement).click();

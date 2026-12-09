@@ -1,9 +1,10 @@
 /**
  * The Portfolio page (strategy plan of 2026-12-08, stage 5): any list of companies read as one portfolio. The list is
- * the watchlist, a list the reader types (kept in this browser only: no holdings are stored), an index list or a
+ * the reader's own holdings (lots kept for the account in the desk's database since 2026-12-09, DDL 035; the card is
+ * PortfolioHoldings.tsx), the watchlist, a list the reader types (kept in this browser only), an index list or a
  * reference screen's members; the weights are the owner's rule for every simulated account (size, none above 10%), plain
- * size, equal shares or the reader's own amounts. Beside it stands a comparison list: the desk-wide index filter at the
- * owner's rule.
+ * size, equal shares or the reader's own amounts (the holdings' value at the latest prices, or the typed amounts).
+ * Beside it stands a comparison list: the desk-wide index filter at the owner's rule.
  *
  * Everything is formed here from files the desk already serves (the snapshot, the Screener's analysis file, the measured
  * macro reactions) by src/desk/portfolio.ts. Descriptions of a list at the latest closes: no figure is a forecast or
@@ -12,7 +13,8 @@
  * The Risk card reads how the list at today's weights moved over three years (src/desk/list-risk.ts) from the file of
  * past daily returns (desk.listReturns, set-up lr2), unpacked and summed in this browser: no list is sent anywhere.
  *
- * Address: `list` (watch, typed, all, sp500, r1000, ref-<screen>), `weights` (capped, size, equal, typed), `index`.
+ * Address: `list` (held, watch, typed, all, sp500, r1000, ref-<screen>; without one: the holdings when the reader has
+ * a lot, else the watchlist), `weights` (capped, size, equal, typed = the reader's own amounts), `index`.
  */
 import { useMemo, useState, type ReactNode } from "react";
 import { Link, useSearchParams } from "react-router";
@@ -21,6 +23,7 @@ import type { DeskCompany, DeskIndexFilter } from "@contracts/desk-snapshot";
 import { trpc } from "@/providers/trpc";
 import { Card, CompanyLink, Kpi, Notice, Segmented, Shimmer } from "../components";
 import { FLAG_LABEL, inSentence, ordinal, rankText } from "../company-profile";
+import { heldValues, readLots } from "../holdings";
 import { useDocumentTitle } from "../context";
 import { allCompanies, deskCompanies, INDEX_COMPANIES, INDEX_FILTERS, nextReportDate, useDeskSnapshot, useIndexFilter, useWatchlist } from "../data";
 import { DevNotes } from "../DevNotes";
@@ -35,6 +38,7 @@ import {
 import { PORTFOLIO_RULES, PORTFOLIO_RULES_ABOUT } from "../portfolio-rules";
 import { REFERENCE_SCREENS } from "../reference-screens";
 import { unpackListReturns } from "../../../worker/lib/list-returns";
+import { HoldingsCard } from "./PortfolioHoldings";
 import "./Portfolio.css";
 
 const TYPED_KEY = "alpha-desk-portfolio";
@@ -43,15 +47,16 @@ const SHOWN = 40;
 /** Holders named beside a red flag, largest first. */
 const HOLDERS = 6;
 
-type ListKey = "watch" | "typed" | DeskIndexFilter | `ref-${DeskReferenceScreenKey}`;
+type ListKey = "held" | "watch" | "typed" | DeskIndexFilter | `ref-${DeskReferenceScreenKey}`;
 
-function readList(value: string | null): ListKey {
-  if (value === "typed" || value === "all" || value === "sp500" || value === "r1000") return value;
+function readList(value: string | null, fallback: "held" | "watch"): ListKey {
+  if (value === "held" || value === "watch" || value === "typed" || value === "all" || value === "sp500" || value === "r1000") return value;
   const screen = DESK_REFERENCE_SCREENS.find((key) => `ref-${key}` === value);
-  return screen ? `ref-${screen}` : "watch";
+  return screen ? `ref-${screen}` : fallback;
 }
 
 const WEIGHTING_LABEL: Record<PortfolioWeighting, string> = { capped: "Size, 10% cap", size: "Size", equal: "Equal", typed: "As typed" };
+const HELD_ABOUT = "Each company at the value of your lots: the shares on today's basis times the latest price.";
 const WEIGHTING_ABOUT: Record<PortfolioWeighting, string> = {
   capped: `Each company at its market value, none above ${fmtPct(PORTFOLIO_CAP, 0, false)} of the whole and the excess spread over the rest: the rule of every simulated account. A list too short for the cap keeps the rest in cash.`,
   size: "Each company at its market value.",
@@ -83,12 +88,15 @@ export default function PortfolioPage() {
   const analysis = trpc.desk.analysis.useQuery(undefined, { staleTime: 30 * 60_000, refetchOnWindowFocus: false });
   const macro = trpc.desk.macroReactions.useQuery(undefined, { staleTime: 30 * 60_000, refetchOnWindowFocus: false });
   const pastReturns = trpc.desk.listReturns.useQuery(undefined, { staleTime: 6 * 60 * 60_000, refetchOnWindowFocus: false });
+  const holdings = trpc.desk.holdings.useQuery(undefined, { staleTime: 60_000, refetchOnWindowFocus: false });
   const [params, setParams] = useSearchParams();
   const [index, setIndex] = useIndexFilter();
   const [typed, setTyped] = useState(readTyped);
   const [showAll, setShowAll] = useState(false);
   const data = snapshot.data;
-  const list = readList(params.get("list"));
+  const lotsKept = useMemo(() => holdings.data?.holdings ?? [], [holdings.data]);
+  const fallback = lotsKept.length ? "held" : "watch";
+  const list = readList(params.get("list"), fallback);
 
   const setParam = (key: string, value: string | null) => {
     setShowAll(false);
@@ -111,22 +119,28 @@ export default function PortfolioPage() {
   const every = useMemo(() => allCompanies(data), [data]);
   const byCik = useMemo(() => new Map(every.map((company) => [company.cik, company])), [every]);
   const parsed = useMemo(() => parseHoldings(typed, every), [typed, every]);
+  const lots = useMemo(() => readLots(lotsKept, byCik, holdings.data?.today ?? ""), [lotsKept, byCik, holdings.data?.today]);
   const rows = useMemo(() => new Map<number, DeskAnalysisRow>((analysis.data?.companies ?? []).map((row) => [row.cik, row])), [analysis.data]);
   const reactions = useMemo(() => new Map<number, DeskMacroReactionRow>((macro.data?.companies ?? []).map((row) => [row.cik, row])), [macro.data]);
 
   const companies = useMemo<DeskCompany[]>(() => {
     if (!data) return [];
+    if (list === "held") return [...new Set(lots.map((lot) => lot.holding.cik))].flatMap((cik) => byCik.get(cik) ?? []);
     if (list === "watch") return every.filter((company) => watch.ciks.has(company.cik));
     if (list === "typed") return parsed.held.map((row) => row.company);
     if (list === "all" || list === "sp500" || list === "r1000") return deskCompanies(data, list);
     const members = analysis.data?.screens.find((screen) => `ref-${screen.key}` === list)?.members ?? [];
     return members.flatMap((cik) => byCik.get(cik) ?? []);
-  }, [data, list, every, watch.ciks, parsed, analysis.data, byCik]);
+  }, [data, list, every, watch.ciks, parsed, lots, analysis.data, byCik]);
 
-  const typedWeights = list === "typed" && parsed.amounts;
+  // the reader's own amounts: the holdings' value at the latest prices, or the typed amounts when every company has one
+  const typedWeights = (list === "typed" && parsed.amounts) || (list === "held" && lots.some((lot) => lot.value !== null));
   const asked = params.get("weights");
   const weighting: PortfolioWeighting = asked === "capped" || asked === "size" || asked === "equal" || (asked === "typed" && typedWeights) ? asked : typedWeights ? "typed" : "capped";
-  const amounts = useMemo(() => new Map(parsed.held.flatMap((row) => (row.amount === null ? [] : [[row.company.cik, row.amount] as [number, number]]))), [parsed]);
+  const amounts = useMemo(
+    () => (list === "held" ? heldValues(lots) : new Map(parsed.held.flatMap((row) => (row.amount === null ? [] : [[row.company.cik, row.amount] as [number, number]])))),
+    [list, lots, parsed],
+  );
   const portfolio = useMemo(() => weigh(companies, weighting, amounts), [companies, weighting, amounts]);
   const against = useMemo(() => weigh(deskCompanies(data, index), "capped"), [data, index]);
   const returns = useMemo(() => (pastReturns.data ? unpackListReturns(pastReturns.data) : null), [pastReturns.data]);
@@ -137,15 +151,16 @@ export default function PortfolioPage() {
     : !returns ? "The file of daily returns is not built yet."
     : "No reading: fewer than 250 sessions on which at least half of the list, and of the comparison list, had a price.";
 
-  if (snapshot.isLoading || watch.isLoading) return <Shimmer height={420} />;
+  if (snapshot.isLoading || watch.isLoading || holdings.isLoading) return <Shimmer height={420} />;
   if (snapshot.error) return <Notice title="The market snapshot could not be loaded">{snapshot.error.message}</Notice>;
   if (!data) return <Notice title="No market snapshot yet">The desk has no snapshot to read a list from.</Notice>;
 
   const againstLabel = INDEX_FILTERS.find((option) => option.value === index)!.label;
   const againstText = `the ${INDEX_COMPANIES[index]} at size weights with the ${fmtPct(PORTFOLIO_CAP, 0, false)} cap`;
-  const weightOptions = (["capped", "size", "equal", ...(typedWeights ? ["typed" as const] : [])] as PortfolioWeighting[]).map((value) => ({ value, label: WEIGHTING_LABEL[value] }));
+  const weightOptions = (["capped", "size", "equal", ...(typedWeights ? ["typed" as const] : [])] as PortfolioWeighting[]).map((value) => ({ value, label: value === "typed" && list === "held" ? "As held" : WEIGHTING_LABEL[value] }));
   const waiting = list.startsWith("ref-") && analysis.isLoading;
-  const listName = list === "watch" ? "Your watchlist" : list === "typed" ? "Your typed list" : list === "all" || list === "sp500" || list === "r1000" ? INDEX_LIST[list] : `Reference screen: ${REFERENCE_SCREENS[list.slice(4) as DeskReferenceScreenKey].name}`;
+  const priced = `${data.live ? "at the live prices of" : "at the close of"} ${fmtDate(data.session, "medium")}`;
+  const listName = list === "held" ? "Your holdings" : list === "watch" ? "Your watchlist" : list === "typed" ? "Your typed list" : list === "all" || list === "sp500" || list === "r1000" ? INDEX_LIST[list] : `Reference screen: ${REFERENCE_SCREENS[list.slice(4) as DeskReferenceScreenKey].name}`;
 
   return (
     <div>
@@ -161,8 +176,9 @@ export default function PortfolioPage() {
       </div>
 
       <div className="desk-controls">
-        <select className="desk-select" aria-label="List" value={list} onChange={(event) => setParam("list", event.target.value === "watch" ? null : event.target.value)}>
+        <select className="desk-select" aria-label="List" value={list} onChange={(event) => setParam("list", event.target.value === fallback ? null : event.target.value)}>
           <optgroup label="Your lists">
+            <option value="held">Your holdings</option>
             <option value="watch">Watchlist</option>
             <option value="typed">A list you type</option>
           </optgroup>
@@ -177,7 +193,11 @@ export default function PortfolioPage() {
         <span className="desk-muted" style={{ fontSize: 13 }}>compared with</span>
         <IndexFilter snapshot={data} value={index} onChange={setIndex} />
       </div>
-      <p className="desk-muted" style={{ fontSize: 13, margin: "-8px 0 16px" }} data-weighting-about>{WEIGHTING_ABOUT[weighting]}</p>
+      <p className="desk-muted" style={{ fontSize: 13, margin: "-8px 0 16px" }} data-weighting-about>{weighting === "typed" && list === "held" ? HELD_ABOUT : WEIGHTING_ABOUT[weighting]}</p>
+
+      {list === "held" && (holdings.error
+        ? <Notice title="Your holdings could not be loaded">{holdings.error.message}</Notice>
+        : <HoldingsCard lots={lots} today={holdings.data?.today ?? ""} companies={every} priced={priced} />)}
 
       {list === "typed" && (
         <Card title="Your list" subtitle="Tickers, each with an optional amount: dollars held or a weight, only the proportions count. Kept in this browser only." className="desk-portfolio-typed">
@@ -192,13 +212,14 @@ export default function PortfolioPage() {
 
       {waiting ? <Shimmer height={320} /> : portfolio.lines.length === 0 ? (
         <Notice title="This list holds no company">
-          {list === "watch" ? <>Follow companies on the <Link className="desk-link" to="/desk/watchlist">Watchlist</Link>, or choose another list above.</>
+          {list === "held" ? "Add a lot in the card above: the ticker, the shares and, if you like, what it cost and the day bought."
+            : list === "watch" ? <>Follow companies on the <Link className="desk-link" to="/desk/watchlist">Watchlist</Link>, or choose another list above.</>
             : list === "typed" ? "Type tickers in the box above, one a line or with commas between them."
             : list.startsWith("ref-") ? "The screen has no member at the last close, or the analysis file is not built yet."
             : "The snapshot holds no company of this list."}
         </Notice>
       ) : (
-        <Reading portfolio={portfolio} against={against} againstLabel={againstLabel} againstText={againstText} listName={listName} weighting={weighting} rows={rows} reactions={reactions} macro={macro.data ?? null} risk={risk} riskWhy={riskWhy} analysisRead={analysis.data ? `${analysis.data.provisional ? "as read on" : "as read at the close of"} ${fmtDate(analysis.data.session, "medium")}` : null} showAll={showAll} onShowAll={() => setShowAll(true)} priced={`${data.live ? "at the live prices of" : "at the close of"} ${fmtDate(data.session, "medium")}`} />
+        <Reading portfolio={portfolio} against={against} againstLabel={againstLabel} againstText={againstText} listName={listName} weighting={weighting} rows={rows} reactions={reactions} macro={macro.data ?? null} risk={risk} riskWhy={riskWhy} analysisRead={analysis.data ? `${analysis.data.provisional ? "as read on" : "as read at the close of"} ${fmtDate(analysis.data.session, "medium")}` : null} showAll={showAll} onShowAll={() => setShowAll(true)} priced={priced} />
       )}
 
       <RulesCard />

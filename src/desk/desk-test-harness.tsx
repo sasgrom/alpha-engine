@@ -10,6 +10,7 @@ import { TRPCProvider } from "@/providers/trpc";
 import type { DeskAnalysis, DeskListReturns, DeskMacroReactions } from "@contracts/desk-company";
 import type { DeskCompany, DeskSnapshot } from "@contracts/desk-snapshot";
 import type { DeskIntradayMarket, DeskIntradayResponse, DeskIntradaySeries } from "@contracts/intraday";
+import type { PortfolioHoldings } from "@contracts/portfolio-holdings";
 import { SECTOR_NAME_BY_FUND } from "@contracts/intraday";
 import { companyProfile, profileFileTests } from "../../worker/lib/company-profile";
 import { packListReturns } from "../../worker/lib/list-returns";
@@ -181,7 +182,19 @@ export const SOURCES = [
   { id: "filings", label: "SEC filings (10-K, 10-Q, 8-K)", newest: "2026-11-23", what: "newest filing on the desk", arrives: "nightly 02:00, then the desk files", maxAgeDays: 4, run: { status: "done", endedAt: "2026-11-24T10:06:42.000Z", error: null }, detail: null, ageDays: 1, state: "current" },
 ];
 
-export const DESK_DATA = { empty: false, unread: 0, noStatements: false, noAnalysis: false, distributed: false, russellFollowed: false, guidanceKinds: false, guidanceNamed: false, noHolders: false, holdersWithoutShare: false, forwardEmpty: false, outlookUnfiled: false, statements: null as object | null, bankIndustry: null as string | null, sectorSet: null as object | null };
+export const DESK_DATA = { empty: false, unread: 0, noStatements: false, noAnalysis: false, distributed: false, russellFollowed: false, guidanceKinds: false, guidanceNamed: false, noHolders: false, holdersWithoutShare: false, forwardEmpty: false, outlookUnfiled: false, statements: null as object | null, bankIndustry: null as string | null, sectorSet: null as object | null, holdings: false };
+/**
+ * desk.holdings when DESK_DATA.holdings is set: two Apple lots (one typed before a 4-for-1 split, without a cost) and a
+ * Microsoft lot bought more than a year before the fixture's day. Every fixture company closes at 100.
+ */
+export const HOLDINGS: PortfolioHoldings = {
+  today: "2026-11-10",
+  holdings: [
+    { id: 11, cik: 320193, ticker: "AAPL", account: "Taxable", shares: 10, sharesOn: "2026-11-01", sharesNow: 10, costTotal: 800, acquiredOn: "2026-02-02", note: "first buy", splitsSince: [], distributionsSince: [], actionsThrough: "2026-11-10", dividendsLastYear: 1.04, updatedAt: "2026-11-01T00:00:00.000Z" },
+    { id: 12, cik: 320193, ticker: "AAPL", account: "IRA", shares: 5, sharesOn: "2020-08-01", sharesNow: 20, costTotal: null, acquiredOn: null, note: null, splitsSince: [{ date: "2020-08-31", ratio: 4 }], distributionsSince: [], actionsThrough: "2026-11-10", dividendsLastYear: 1.04, updatedAt: "2020-08-01T00:00:00.000Z" },
+    { id: 13, cik: 789019, ticker: "MSFT", account: "Taxable", shares: 30, sharesOn: "2026-11-01", sharesNow: 30, costTotal: 3600, acquiredOn: "2024-05-01", note: null, splitsSince: [], distributionsSince: [{ date: "2026-11-05", factor: 1.02 }], actionsThrough: "2026-11-10", dividendsLastYear: 3.32, updatedAt: "2026-11-01T00:00:00.000Z" },
+  ],
+};
 /** The forward record as it stood on its first days: forecasts on record, no report landed, no account yet. */
 const FORWARD_EMPTY: typeof OUTLOOK_FORWARD = {
   ...OUTLOOK_FORWARD, today: "2026-12-06", pricesTo: "2026-12-04",
@@ -656,6 +669,8 @@ function answer(procedure: string, role: string, input?: unknown): unknown {
     ];
     case "dashboard.sectorFlowsDetailed": return { rows: [{ sector: "Information Technology", deltaUsd: 12e9, curUsd: 900e9, deltaShares: 1e6, curShares: 9e9, deltaWeightPp: 0.42 }], guard: null };
     case "universe.add": case "universe.remove": return { ok: true };
+    case "desk.holdings": return DESK_DATA.holdings ? HOLDINGS : { today: HOLDINGS.today, holdings: [] };
+    case "desk.holdingAdd": case "desk.holdingUpdate": case "desk.holdingRemove": return { id: 14 };
     case "desk.flowsOverview": return FLOWS_OVERVIEW;
     case "desk.flowsAccumulation": return FLOWS_ACCUMULATION;
     case "desk.shortInterestMarket": return SHORT_INTEREST_MARKET;

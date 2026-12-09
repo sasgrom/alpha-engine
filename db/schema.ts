@@ -12,6 +12,7 @@ import {
   double,
   date,
   datetime,
+  decimal,
   bigint,
   uniqueIndex,
   index,
@@ -935,3 +936,29 @@ export const userSecondFactor = mysqlTable("user_second_factor", {
   updatedAt: timestamp("updatedAt").defaultNow().notNull().$onUpdate(() => new Date()),
 });
 export type UserSecondFactor = typeof userSecondFactor.$inferSelect;
+
+// ---------------------------------------------------------------------------
+// The reader's own holdings on the Portfolio page (DDL 035, owner's decision 2026-12-09), one row per lot.
+// `shares` as the broker showed them on `sharesOn` (New York date); later splits are applied when read. Removed lots
+// keep their row (`removedAt`).
+// ---------------------------------------------------------------------------
+export const portfolioHoldings = mysqlTable(
+  "portfolio_holdings",
+  {
+    id: serial("id").primaryKey(),
+    userId: bigint("userId", { mode: "number", unsigned: true }).notNull(),
+    cik: int("cik").notNull(),
+    ticker: varchar("ticker", { length: 20 }).notNull(),
+    account: varchar("account", { length: 64 }).default("").notNull(),
+    shares: decimal("shares", { precision: 20, scale: 6, mode: "number" }).notNull(),
+    sharesOn: date("sharesOn", { mode: "string" }).notNull(),
+    costTotal: decimal("costTotal", { precision: 20, scale: 2, mode: "number" }),
+    acquiredOn: date("acquiredOn", { mode: "string" }),
+    note: varchar("note", { length: 255 }),
+    createdAt: timestamp("createdAt").defaultNow().notNull(),
+    updatedAt: timestamp("updatedAt").defaultNow().notNull().$onUpdate(() => new Date()),
+    removedAt: timestamp("removedAt"),
+  },
+  (table) => [index("idx_portfolio_holdings_user").on(table.userId, table.removedAt)],
+);
+export type PortfolioHoldingRow = typeof portfolioHoldings.$inferSelect;

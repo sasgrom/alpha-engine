@@ -77,6 +77,15 @@ const sorted = (lines: PortfolioLine[]) => lines.sort((a, b) => b.weight - a.wei
 
 const plain = (ticker: string) => ticker.toUpperCase().replace(/[.\-/ ]/g, "");
 
+/** A company by a ticker as a reader types it: either of its tickers, in any case, with or without a class separator. */
+export function tickerIndex(companies: DeskCompany[]): (ticker: string) => DeskCompany | undefined {
+  const byTicker = new Map<string, DeskCompany>();
+  for (const company of companies) {
+    for (const ticker of [company.ticker, company.registryTicker]) if (ticker && !byTicker.has(plain(ticker))) byTicker.set(plain(ticker), company);
+  }
+  return (ticker) => byTicker.get(plain(ticker));
+}
+
 /**
  * The reader's typed list: tickers, each with an optional amount (dollars held or a weight; only the proportions
  * count). Entries stand on their own lines or are separated by commas or semicolons; tickers without amounts may also
@@ -84,10 +93,7 @@ const plain = (ticker: string) => ticker.toUpperCase().replace(/[.\-/ ]/g, "");
  * amounts added. `amounts` is true when every company found has one.
  */
 export function parseHoldings(text: string, companies: DeskCompany[]): { held: { company: DeskCompany; amount: number | null }[]; unknown: string[]; amounts: boolean } {
-  const byTicker = new Map<string, DeskCompany>();
-  for (const company of companies) {
-    for (const ticker of [company.ticker, company.registryTicker]) if (ticker && !byTicker.has(plain(ticker))) byTicker.set(plain(ticker), company);
-  }
+  const find = tickerIndex(companies);
   // a ticker and its amount: "JPM 10", "JPM, 10", "JPM: $1,250.50", "JPM = 12%"
   const pair = /^\s*([A-Za-z][A-Za-z.\-/]*)\s*[\s,:=]\s*\$?\s*(\d[\d,]*(?:\.\d+)?|\.\d+)\s*%?\s*$/;
   const entries: { ticker: string; amount: number | null }[] = [];
@@ -116,7 +122,7 @@ export function parseHoldings(text: string, companies: DeskCompany[]): { held: {
   }
   const found = new Map<number, { company: DeskCompany; amount: number | null }>();
   for (const entry of entries) {
-    const company = byTicker.get(plain(entry.ticker));
+    const company = find(entry.ticker);
     if (!company) {
       if (!unknown.includes(entry.ticker.toUpperCase())) unknown.push(entry.ticker.toUpperCase());
       continue;

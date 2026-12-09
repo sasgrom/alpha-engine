@@ -21,6 +21,7 @@
  * - the home operations' health (scheduler, failed jobs, the evening market run, failed production pushes), for the
  *   owner only: the desk shows it as a banner, so a stopped collection is never silent.
  */
+import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import { readDeskOptionChain } from "../services/desk-option-chain";
 import type { DeskAnalysis, DeskCompanyActions, DeskCompanyEarningsHistory, DeskCompanyEarningsMoves, DeskCompanyFilings, DeskCompanyGuidance, DeskCompanyHolders, DeskCompanyInsiders, DeskCompanyProfiles, DeskCompanyStatements, DeskEarningsMovesMarket, DeskEarningsSeasons, DeskInsiderMarket, DeskListReturns, DeskMacroReactions, DeskOptionHistory, DeskOptionMarket, DeskSectorSets } from "@contracts/desk-company";
@@ -33,7 +34,7 @@ import { loadOperationsState } from "../../worker/lib/operations-scheduler";
 import { companyMacroReaction } from "../../worker/lib/macro-reactions";
 import { companyProfile, profileFileTests } from "../../worker/lib/company-profile";
 import { companySectorSet } from "../../worker/lib/sector-facts";
-import { adminQuery, createRouter, authedQuery } from "../middleware";
+import { adminQuery, createRouter, authedQuery, effectiveUserId } from "../middleware";
 import { earningsHistoryFor, readDeskCompanyFile, readDeskScreen, readInsiderPerson, recentInsiderPurchases } from "../services/desk-company-files";
 import { readDeskDocumentText } from "../services/desk-documents";
 import { briefLines, companyNews, newsPage, readBrief } from "../services/desk-news";
@@ -45,8 +46,23 @@ import { shortInterestMarket } from "../services/desk-short-interest-market";
 import { guidanceMarket, recentGuidanceChanges } from "../services/desk-guidance-market";
 import { deskOutlookCompanies, readDeskOutlook, readOutlookForward } from "../services/desk-outlook-files";
 import { readCandidatesCompany, readCandidatesSummary } from "../services/desk-candidates";
+import { addHolding, listHoldings, removeHolding, updateHolding } from "../services/portfolio-holdings";
 
 const entity = z.object({ cik: z.number().int().positive() });
+/** A lot of the reader's holdings as the Portfolio page sends it; the service checks it further (services/portfolio-holdings.ts). */
+const holding = z.object({
+  cik: z.number().int().positive(),
+  ticker: z.string().trim().min(1).max(20),
+  account: z.string().max(200).default(""),
+  shares: z.number().finite().positive(),
+  costTotal: z.number().finite().min(0).nullable(),
+  acquiredOn: z.string().max(10).nullable(),
+  note: z.string().max(1000).nullable(),
+});
+/** Holdings are written only by the signed-in account itself, never through an admin's read-only view-as lens. */
+const ownWrite = (ctx: { viewAsUserId: number | null }) => {
+  if (ctx.viewAsUserId) throw new TRPCError({ code: "PRECONDITION_FAILED", message: "read-only view-as mode" });
+};
 
 export const deskRouter = createRouter({
   snapshot: authedQuery.query(({ ctx }) => {
@@ -174,6 +190,11 @@ export const deskRouter = createRouter({
     if (security.spike) health.alerts.push({ level: "error", code: "sign-in-attempts", text: `${security.failedSignInsLastHour} failed sign-ins in the last hour: see Operations, Sign-in attempts.` });
     return health;
   }),
+  // the reader's own holdings (DDL 035, owner's decision 2026-12-09), one row per lot, for the Portfolio page
+  holdings: authedQuery.query(({ ctx }) => listHoldings(effectiveUserId(ctx))),
+  holdingAdd: authedQuery.input(holding).mutation(({ ctx, input }) => (ownWrite(ctx), addHolding(ctx.user.id, input))),
+  holdingUpdate: authedQuery.input(holding.extend({ id: z.number().int().positive() })).mutation(({ ctx, input: { id, ...lot } }) => (ownWrite(ctx), updateHolding(ctx.user.id, id, lot))),
+  holdingRemove: authedQuery.input(z.object({ id: z.number().int().positive() })).mutation(({ ctx, input }) => (ownWrite(ctx), removeHolding(ctx.user.id, input.id))),
   // the server's security events (refusals, failed and successful sign-ins) for the Operations page
   securityEvents: adminQuery.query(() => readSecuritySummary()),
   // how current each data source is, by the newest day in its own data (the Operations page's Sources table)

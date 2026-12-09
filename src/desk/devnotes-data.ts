@@ -206,7 +206,7 @@ export const DEV_NOTES = {
     ],
     better: [
       ["Term-structure readings with their own evidence (the skew and the call-put spread were tested away from reports on 5 December 2026 and carry no direction: Signals, “Option readings and direction”)", "60- and 91-day history: DoltHub's are flat extrapolations, so the term slope's own record starts with Schwab's chains in October 2026"],
-      ["Sizing for a whole portfolio with sector and liquidity caps", "stored positions: the platform has no portfolio object"],
+      ["Sizing for a whole portfolio with sector and liquidity caps", "a sizing rule with a test behind it; the positions are stored since 9 December 2026 (the Portfolio page's holdings)"],
     ],
   },
   macro: {
@@ -327,16 +327,17 @@ export const DEV_NOTES = {
   },
   portfolio: {
     missing: [
-      "Holdings are not stored: a typed list stays in this browser, with amounts and no shares, cost or purchase days. A table for them is a schema change, which waits for the owner's word.",
+      "Your holdings (since 9 December 2026) are typed lot by lot: the desk reads no broker statement or account, and keeps no cash. A sale is recorded only by changing or removing the lot, so realised gains are not kept; a removed lot keeps its row. A typed list (“A list you type”) still stays in this browser.",
+      "The splits of the standard prices after the day a lot's shares were typed are applied to them; for a company without an actions file (27 of the 1,201 companies we hold on 9 December: Spotify, Nu, Bank OZK and 24 others) the shares are shown as typed and the card says so. A spin-off after that day is named under the card: what it paid is added by hand as its own lot.",
       "The risk reads the list at today's weights held every day, not an account that traded: no return of the list is stated, and a holding's share of the moves is its share of the variance, not of a fall.",
       "The daily returns end on the weekly panel's last session, so the risk can be a week behind the prices; a company the panel and the standard prices do not hold has no return (named under the card).",
       "The comparison list is always at size weights with the 10% cap; a list at equal weight or a fund cannot be chosen.",
       "A followed company without a desk row, and a typed ticker outside the companies we hold, are left out of the list.",
     ],
     better: [
-      ["Gains, losses and the lots a tax-loss sale could use", "stored holdings with shares, cost and purchase days: the holdings table above"],
+      ["Realised gains and the 30-day wash-sale window of a tax-loss sale", "sales recorded as their own rows (day, shares, proceeds) beside the lots, which keep only what is held now"],
       ["The stress read from each company's own filings beside the measured reactions", "the scenario report's figures for every company we hold: it covers the research companies only"],
-      ["The risk of the list as it stood on each past day, with the return it made", "stored holdings with their purchase days, or index lists with their members and weights of each date"],
+      ["The risk of the list as it stood on each past day, with the return it made", "a record of the holdings' changes over time (a lot keeps only its present shares and the day bought), or index lists with their members and weights of each date"],
     ],
   },
   operations: {

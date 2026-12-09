@@ -192,3 +192,29 @@
     border-bottom: none;
   }
 }
+
+/* the reader's holdings: lots, the notes on splits and distributions, the lot form */
+.desk-portfolio-held {
+  margin-bottom: 16px;
+}
+
+.desk-portfolio-held .desk-kpis {
+  margin-bottom: 12px;
+}
+
+.desk-portfolio-held-notes {
+  margin: 10px 0 0;
+  padding-left: 18px;
+  color: var(--d-ink-2);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.desk-portfolio-lot-form {
+  margin-top: 16px;
+}
+
+.desk-portfolio-held-hint {
+  margin: 8px 0 0;
+  font-size: 12.5px;
+}
