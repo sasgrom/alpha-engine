@@ -6511,3 +6511,50 @@ complete; `git diff --check` clean. Lab: `vitest src/fundamentals` 109 passed (`
 DuPont's depreciation); L3Harris's revenue for 2025 (by dimension only); FedEx Freight (Form 10); RBC Bearings' 2022
 and Vroom's calendars. Waiting on the owner: a source for bank capital ratios and a holdings table for the Portfolio
 page (handoff 488).
+
+## 491. Holdings table on the Portfolio page; FR Y-9C: what can be fetched (2026-12-09, 14:10 PST)
+
+**Why.** The owner's two answers of 2026-12-09: "go with FR Y-9C, and add the holdings table".
+
+**Holdings (main `4e781b6`).**
+- DDL 035 `db/ddl/035_portfolio_holdings.sql`, applied to the local app database by `scripts/apply-ddl-035.mts`
+  (dry run, apply, second apply changed nothing; one CREATE TABLE IF NOT EXISTS, no existing table touched). Table
+  `portfolio_holdings`, one row a lot: `userId`, `cik`, `ticker`, `account`, `shares` DECIMAL(20,6) as the broker
+  shows them on `sharesOn` (a New York date the server sets), `costTotal` DECIMAL(20,2), `acquiredOn`, `note`,
+  `removedAt` (a removed lot keeps its row). Not applied anywhere else; no production apply.
+- `api/services/portfolio-holdings.ts`: `checkHolding`, `lotActions` (splits of the company's actions file after
+  `sharesOn` multiply the shares; distributions after it are named; the last year's dividends a share of today).
+  Procedures `desk.holdings` (the effective user's lots), `desk.holdingAdd`, `holdingUpdate`, `holdingRemove` (the
+  signed-in account only, refused in view-as mode; a changed share count or company moves `sharesOn` to today; at
+  most 1,000 open lots).
+- Page: `src/desk/holdings.ts` (value = shares of today times the snapshot's close; gain over the cost; long-term
+  from the day after the first anniversary, IRS Publication 544) and the card `src/desk/pages/PortfolioHoldings.tsx`.
+  The Portfolio page opens on "Your holdings" when the account has a lot; weights "As held" feed every card below.
+- Checked end to end on Claude's own account (id 14): two lots added through the service, the HON lot dated before
+  its 2026-06-29 reverse split showed 8 shares typed, 4 today and the spin-off note; the page browsed signed in with
+  no problems; both lots then removed (rows 1 and 2 kept with `removedAt`). 27 of the 1,201 companies we hold have no
+  actions file (Spotify, Nu, Bank OZK and 24 others): their lots show the shares as typed and say so.
+- Manuals (EN, RU: Portfolio row and section 2.7), LLM_CONTEXT and the page's build notes updated; manuals content
+  regenerated. Web server restarted for the new procedures (one listener on 3000).
+
+**FR Y-9C (no code yet).** A research agent read the sources (notes in the session scratch `fry9c/research.md`):
+- Every ffiec.gov address (NIC's Financial Data Download, robots.txt included) answers 403 with a Cloudflare challenge
+  to non-browser clients. Not worked around. The quarters from 2021 Q2 on need the owner to download the BHCF files
+  by hand.
+- The Chicago Fed still serves the quarterly files 1986 Q3 to 2021 Q1 (`bhcfYYMM.csv`; its robots.txt is empty).
+  2013 Q1 to 2021 Q1 being fetched to `D:/research/alpha-engine/fry9c/chicago-fed/` (manifest, bytes, sha256; log
+  `D:/research/alpha-engine/fry9c/chicago-fed-fetch.log`): 33 files, still running when this was written; the
+  next section gives the count.
+- MDRM codes for the ratios (old rules 2013-2014, columns A and B from 2015, the 2020 CET1 move to column B, the
+  community bank leverage flag) and the filer threshold history are in memory note `fry9c-source`. No RSSD-to-CIK
+  crosswalk exists; the holding file's EIN (RSSD6191) matched SEC's `ein` for the one company checked.
+
+**Bonds.** The owner sent a video transcript on the bond market and asked for conclusions and a plan; answered in the
+session (plan only, nothing built).
+
+**Gates.** `npm run check` clean; `npx vitest run --maxWorkers=4` 419 files, 2,603 tests passed; `npm run build`
+complete; `git diff --check` clean.
+
+**Next:** the owner's hand download of the NIC BHCF files (2021 Q2 to 2026 Q3); then the reader and the capital
+ratios on the bank card (rule s1), with a point-in-time rule for when a quarter is known. The owner's choice of the
+bond work.
