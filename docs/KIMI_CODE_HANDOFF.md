@@ -6621,3 +6621,58 @@ restarted (one listener on 3000, pid 7028).
 **Next.** The owner's bond answer (2026-12-09, 15:00): build 1 the bonds view, 2 the company debt and refinancing
 card, 3 the government finances panel, with 4 Treasury auction results from Treasury's Fiscal Data site (a new
 source, approved) and 5 the test of bond signals.
+
+## 493. Bonds view on the desk with federal finances and a bond calculator (rule bd1) (2026-12-09, 15:40 PST)
+
+**Why.** The owner (2026-12-09): "build bonds per your recommendation - 1, then 2, then 3, with 4 and 5", in the
+order bonds view, company debt and refinancing card, government finances panel, plus Treasury's Fiscal Data site
+as a new source for auction results. This section delivers steps 1 and 3 (the government finances panel is a card of
+the bonds view, from the same file).
+
+**What was built (commit 012f0f0).**
+- FRED group `bonds` (`worker/lib/macro-sources.ts` BOND_SERIES, 33 series, own manifest `manifest-fred-bonds.json`
+  like the sector group; `all` keeps its 23): DGS1MO..DGS20 (the curve beyond 2/10/30), DFII5/10/30, T5YIE, T10YIE,
+  T5YIFR, T10Y3M, DAAA, DBAA, nine ICE BofA effective yields (IG, AAA..BBB, HY, BB, B, CCC), FYFSD, FYFSGDA188S,
+  MTSDS133FMS, GFDEGDQ188S, FYGFGDQ188S, A091RC1Q027SBEA, FYOINT. First fetch 15:08-15:21 PST: 32 series, 1,362,994
+  vintage rows, 0 errors (FYOINT needed one retry on an HTTP 500); FYFSGDA188S added after and fetched alone (490
+  rows). Log `D:/research/alpha-engine/macro/logs/fred-bonds-20261209.log`.
+- `worker/lib/desk-bonds.ts` + `scripts/build-desk-bonds.mts` write `worker/.runs/desk-company/bonds.json` (539 KB,
+  contract `contracts/desk-bonds.ts`, schema = desk-company's): 41 FRED series from the three manifests. The curve on
+  the newest day with all eleven yields and the newest such days a month and a year before (none beyond ten days of
+  the target); slope summaries (share of days below zero since 2000, current run); 39 measures, each with now, a
+  month (or a period) before, a year before, a rank against its own days and a history (daily: each week's last
+  value). Derived: 30-year breakeven (DGS30 less DFII30 on shared days), Moody's Aaa/Baa less DGS10, mortgage rate
+  less the 10-year's average over the seven days ending on the survey's date, twelve-month deficit (sum of twelve
+  consecutive MTS months only), NIPA interest payments over FDEFX. Gates: every series complete in its manifest, its
+  unit as expected (Percent, Percent of GDP, Millions or Billions of Dollars), every measure with a value, the curve's
+  newest complete day within a week of the 10-year's newest; else nothing is written.
+- Jobs: `macro-fred-bonds` 05:45 daily; `desk-bonds` after `macro-fred-weekly`, `macro-fred-sector` and
+  `macro-fred-bonds`. OPERATIONS.md regenerated: 131 jobs. The scheduler still runs 129 until its restart (below).
+- Page `/desk/bonds` (nav "Bonds" after Markets, palette entry; procedure `desk.bonds`, every signed-in user): KPIs
+  (10Y, 2Y, 10Y-2Y with its run, 10Y TIPS, HY OAS), the curve chart and table with changes, the slopes since 2000
+  with the weeks the 10Y-3M was below zero shaded, breakevens, mortgage gap, Moody's spreads since 2000 and ICE's
+  OAS and yields by rating, federal finances (KPIs, interest against defense, debt to GDP, table), and a bond
+  calculator (`src/desk/bond-math.ts`: price, YTM by bisection, current yield, Macaulay and modified duration,
+  convexity, exact repricing for +/-0.5, 1, 2 points; annual or semiannual coupons; starts on the 10-year at par).
+  New charts `LinesChart` and `CurveChart`; series colors `SERIES_HUES` (blue, orange, gray, with dashes; every pair
+  at OKLab distance 11 or more under the three color-blind simulations).
+
+**First build (2026-12-09 15:21 PST).** Curve 2026-12-07 (10Y 5.01%, 2Y 4.79%, 30Y 5.37%), a month before 11-06,
+a year before 2025-12-05. 10Y-2Y +0.18 at or above zero since 2024-09-06 (below zero on 15% of days since 2000);
+10Y TIPS 2.88% (above 99% of days since 2003); 10Y breakeven 2.11%; mortgage 7.21%, gap 2.19 points; Baa less 10Y
+1.56 (above 4% of days since 2000); HY OAS 3.63; twelve-month deficit $2,112 bn to October 2026; FY 2026 deficit
+$1,992 bn (FY 2025 $1,775 bn); debt 121.2% of GDP (Q2 2026); interest payments 1.08 times defense (Q3 2026).
+Cross-check: the twelve-month MTS sum to September 2026 is $1,992.53 bn against FYFSD's $1,992.47 bn.
+
+**Point in time.** Every figure is FRED's current value of its period; the view is today's picture and says so.
+A test of bond signals (step 5) must read each period as first published (the vintage rows are kept).
+
+**Gates.** `npm run check` clean; `npx vitest run --maxWorkers=4` 424 files, 2,634 tests (two navigation tests
+failed on the new nav item, fixed and rerun: 13 passed); `npm run build` complete; `git diff --check` clean. Web
+server restarted (one listener on 3000). Browsed `/desk/bonds` signed in as claude: no problems; charts checked
+by screenshot.
+
+**Next.** Scheduler restart when idle (for the two new jobs); step 2, the company debt and refinancing card
+(Damodaran's January 2026 synthetic-rating table read at its source, see the scratchpad notes); step 4, the
+Fiscal Data auction collector (`auctions_query` to October 2026, `treasury_securities_auctions_v2` from then; no
+when-issued yield or tail in either table); step 5, the pre-registered bond-signal test.
