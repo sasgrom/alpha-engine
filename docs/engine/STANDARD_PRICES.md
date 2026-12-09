@@ -93,6 +93,20 @@ This document is the process. With it, the build can be repeated and the mistake
 - **An ex-date on a closed day takes effect on the next session** (Nvidia's 2:1 of 2001-09-12, after 9/11).
 - **A split that came with an unlisted spin-off** (Expedia 2011-12-21: 1:2 and TripAdvisor) gets the factor Stooq's
   ordinary-day return implies (1.885).
+- **A reverse split and a spin-off on one day, written by Yahoo as one factor** (found 2026-12-08, lab `00b79ad`).
+  Honeywell's 8-K of 2026-06-29: one Honeywell Aerospace share for every two Honeywell shares, and a 1-for-2 reverse
+  split effective at the same open. Yahoo lists one factor, 9535:10000, and no split; the SEC share counts show the
+  1-for-2 from the 10-Q filed 2026-07-23 but give no date, so the builds up to `p1.20261206` held a distribution of
+  0.9535 and no split, and the desk saw neither the split nor a distribution of half the company's value. A factor
+  below one is no distribution by itself: an SEC reverse split that matches no listed ratio now takes the date of such
+  a Yahoo factor (first new-basis filing −30 to 300 days after it) when the rest of the factor is above one (1.05 or
+  more). The split (0.5) and the distribution (1.907) are written in their own columns; Schwab's line still sees the
+  day as the one factor (Schwab adjusted neither: its closes and volumes before the day are as traded), and the
+  total-return index keeps the same product. Against the refresh of 2026-12-06 only Honeywell's events change; its
+  rebuilt series keeps every close, volume and total-return value, the split index halves from the day, and the gates
+  are unchanged (the split's move 0.9354 with the distribution, SEC-confirmed). Loaded in `p1.20261209` by the gated
+  refresh run on request on 2026-12-09 (lab `1fc4003`, tests in `test_reconcile_events.py`): regression and gates
+  equal to the build before, 2,902,250 bars of 516 companies, 2,000 rows read back without a mismatch.
 - **Steps seen only in the option history** may be Schwab's adjustments or identity changes: they help decide what Schwab
   applied but never enter the total-return index.
 - **Regular-looking large dividends** (a semiannual payer's final dividend, CRH every March) are not treated as specials
