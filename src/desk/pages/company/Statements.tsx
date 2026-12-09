@@ -49,12 +49,27 @@ export function onTodaysBasis(value: number, kind: DeskStatementKind, factor: nu
 const filedAs = (value: number, kind: DeskStatementKind, factor: number | undefined) =>
   (factor === undefined ? "" : `On today's share basis; as filed ${formatStatementValue(value, kind)}, before a later share split · `);
 
+/** A tag expression in words. "custom:Name" is a company's own extension tag, read for the line its statement prints
+ * (the standard's company entries, docs/engine/STANDARD_FUNDAMENTALS.md section 14); in a sum ("A+custom:B") the own
+ * tags are named as such. An expression of standard tags only reads as before: "XBRL tag A+B". */
+export function tagProvenance(source: string): string {
+  const parts = (source.match(/[+-]?[^+-]+/g) ?? [source]).map((part) => {
+    const sign = part[0] === "-" || part[0] === "+" ? part[0] : "";
+    const tag = part.slice(sign.length);
+    return { sign, own: tag.startsWith("custom:"), name: tag.replace(/^custom:/, "") };
+  });
+  if (!parts.some((part) => part.own)) return `XBRL tag ${source}`;
+  const mixed = parts.some((part) => !part.own), many = parts.length > 1;
+  const written = parts.map((part, index) => `${index === 0 ? (part.sign === "-" ? "−" : "") : part.sign === "-" ? "− " : "+ "}${part.name}${mixed && part.own ? " (the company's own)" : ""}`).join(" ");
+  return `the line${many ? "s" : ""} the statement prints, under ${mixed ? "" : "the company's own "}XBRL tag${many ? "s" : ""} ${written}`;
+}
+
 /** What the reader sees on hover: where the figure came from and whether a later filing changed it. */
 export function cellProvenance(cell: DeskStatementCell, kind: DeskStatementKind): string {
   const from = cell.source === "derived" ? "computed from other reported lines"
     : cell.source.startsWith("face:") ? "added from the borrowings lines the balance sheet prints"
     : cell.source.startsWith("tie:") ? "the company's own figure, filed under another XBRL tag: it less tax expense is the period's income after tax"
-    : `XBRL tag ${cell.source}`;
+    : tagProvenance(cell.source);
   const first = `First reported in the filing of ${fmtDate(cell.filed, "medium")} · ${from}`;
   return cell.restated
     ? `${first} · later filed as ${formatStatementValue(cell.restated.value, kind)} on ${fmtDate(cell.restated.filed, "medium")}`

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { DeskCompanyStatements } from "@contracts/desk-company";
-import { statementView } from "./Statements";
+import { statementView, tagProvenance } from "./Statements";
 
 const quarters = [
   { end: "2025-03-31", fy: 2025, fq: 1, form: "10-Q", filed: "2025-05-01" },
@@ -77,5 +77,17 @@ describe("the statements view of repaired and named figures", () => {
     expect(ebt.cells[0]!.title).toBe("First reported in the filing of May 1, 2025 · the company's own figure, filed under another XBRL tag: it less tax expense is the period's income after tax");
     expect(ebt.cells[1]!.title).toMatch(/XBRL tag IncomeLossFromContinuingOperationsBeforeIncomeTaxes/);
     expect(ebit.cells[0]!.title).toMatch(/computed from other reported lines/);
+  });
+
+  it("names a line read under the company's own XBRL tag, alone or in a sum", () => {
+    expect(tagProvenance("custom:IncomeLossFromContinuingOperationsBeforeIncomeTaxes"))
+      .toBe("the line the statement prints, under the company's own XBRL tag IncomeLossFromContinuingOperationsBeforeIncomeTaxes");
+    expect(tagProvenance("DepreciationNonproduction+custom:AmortizationOfIntangibles"))
+      .toBe("the lines the statement prints, under XBRL tags DepreciationNonproduction + AmortizationOfIntangibles (the company's own)");
+    expect(tagProvenance("-custom:PlantAndEquipmentExpendituresUtility-custom:PlantAndEquipmentExpendituresNonUtility"))
+      .toBe("the lines the statement prints, under the company's own XBRL tags −PlantAndEquipmentExpendituresUtility − PlantAndEquipmentExpendituresNonUtility");
+    // standard tags read as before
+    expect(tagProvenance("-PaymentsToAcquirePropertyPlantAndEquipment")).toBe("XBRL tag -PaymentsToAcquirePropertyPlantAndEquipment");
+    expect(tagProvenance("Depreciation+AmortizationOfIntangibleAssets")).toBe("XBRL tag Depreciation+AmortizationOfIntangibleAssets");
   });
 });
