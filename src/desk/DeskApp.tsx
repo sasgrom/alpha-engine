@@ -7,6 +7,7 @@ import { Notice, Shimmer } from "./components";
 const Today = lazy(() => import("./pages/Today"));
 const Security = lazy(() => import("./pages/Security"));
 const Markets = lazy(() => import("./pages/Markets"));
+const Bonds = lazy(() => import("./pages/Bonds"));
 const Screener = lazy(() => import("./pages/Screener"));
 const News = lazy(() => import("./pages/News"));
 const CompanyPage = lazy(() => import("./pages/Company"));
@@ -47,6 +48,7 @@ export default function DeskApp() {
         <Routes>
           <Route index element={<Today />} />
           <Route path="markets" element={<Markets />} />
+          <Route path="bonds" element={<Bonds />} />
           <Route path="screener" element={<Screener />} />
           <Route path="news" element={<News />} />
           <Route path="company/:ticker" element={<CompanyPage />} />

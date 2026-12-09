@@ -24,6 +24,18 @@ export const DEV_NOTES = {
       ["True interval highs and lows and streaming quotes", "tick or streaming data; the current highs and lows are approximations from snapshots"],
     ],
   },
+  bonds: {
+    missing: [
+      "Built 9 December 2026 (rule bd1, job desk-bonds after the three FRED refreshes): 33 new FRED series in their own group (macro-fred-bonds), read beside the macro and sector groups. Every figure is FRED's current value of its period, not what was known on the day: the view is a picture of today, not a record for tests.",
+      "Corporate spreads by rating and the ICE BofA yields start on 11 December 2023: FRED keeps three years of ICE's indexes. The long record is Moody's seasoned Aaa and Baa yields (since 2000 here), which are long bonds of about 20 to 30 years.",
+      "Treasury auction results (bid-to-cover, the yield the auction cleared at) are not on the page yet: the Fiscal Data collector is the next step of the bond plan.",
+      "A bond's own price and yield: no bond quotes are collected; the calculator prices a bond from the terms typed in.",
+    ],
+    better: [
+      ["Corporate spreads before December 2023 by rating", "a source of ICE's or another index's full history; FRED cut it to three years"],
+      ["The 10-year's yield split into expected short rates and the term premium", "FRED's THREEFYTP10 (the Fed's Kim-Wright model) is verified to exist and could be added to the bonds group"],
+    ],
+  },
   markets: {
     missing: [
       "Index weights: tiles are sized by market value, not by float-adjusted S&P weight.",

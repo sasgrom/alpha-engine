@@ -1,0 +1,120 @@
+/* The Bonds page: small-heading charts inside a card, the tighter tables, and the bond calculator's fields and results. */
+.desk-bonds-sub {
+  margin: 0 0 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--d-ink-2);
+}
+
+.desk-bonds .desk-table.tight td,
+.desk-bonds .desk-table.tight th {
+  padding-top: 7px;
+  padding-bottom: 7px;
+}
+
+.desk-bonds .desk-table.tight + .desk-table-wrap,
+.desk-bonds .desk-table-wrap + .desk-table-wrap {
+  margin-top: 10px;
+}
+
+.desk-bond-calc {
+  display: grid;
+  grid-template-columns: minmax(260px, 360px) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.desk-bond-inputs {
+  display: grid;
+  gap: 12px;
+}
+
+.desk-bond-field {
+  display: grid;
+  gap: 5px;
+  font-size: 12.5px;
+  color: var(--d-muted);
+}
+
+.desk-bond-input {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.desk-bond-input input {
+  width: 160px;
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--d-border);
+  border-radius: 10px;
+  background: var(--d-surface);
+  color: var(--d-ink);
+  font: inherit;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.desk-bond-input input:focus {
+  outline: none;
+  border-color: var(--d-accent);
+  box-shadow: 0 0 0 3px var(--d-accent-wash);
+}
+
+.desk-bond-input em {
+  font-style: normal;
+  color: var(--d-muted);
+}
+
+.desk-bond-results {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px 18px;
+}
+
+.desk-bond-results > div {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.desk-bond-results > div.wide {
+  grid-column: 1 / -1;
+}
+
+.desk-bond-results span {
+  font-size: 12.5px;
+  color: var(--d-muted);
+}
+
+.desk-bond-results strong {
+  font-size: 20px;
+  font-weight: 640;
+  color: var(--d-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.desk-bond-results em {
+  font-style: normal;
+  font-size: 12px;
+  color: var(--d-muted);
+}
+
+@media (max-width: 900px) {
+  .desk-bond-calc { grid-template-columns: 1fr; }
+  .desk-bond-results { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* a measure's name and its rank ("above 95% of weeks since 2000") wrap rather than pushing the table past its card */
+.desk-bonds .desk-table td.desk-bonds-rank,
+.desk-bonds .desk-table td.desk-bonds-label {
+  white-space: normal;
+}
+
+.desk-bonds .desk-table td.desk-bonds-rank {
+  min-width: 120px;
+}
+
+.desk-bonds .desk-table td.desk-bonds-label {
+  min-width: 150px;
+}

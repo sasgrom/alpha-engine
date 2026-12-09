@@ -103,6 +103,16 @@ export function pairColor(value: number | null, limit: number, mid: string, high
   return mixOklab(mid, value >= 0 ? high : low, Math.min(1, Math.abs(value) / limit));
 }
 
+/**
+ * Up to three series on one chart (the bonds view): the accent blue, an orange and a neutral gray, in that order. Each
+ * pair keeps an OKLab distance of 11 or more under protanopia, deuteranopia and tritanopia (checked with Machado's
+ * simulation); charts also dash the second or third line, so no series is told by color alone.
+ */
+export const SERIES_HUES: Record<ResolvedTheme, readonly [string, string, string]> = {
+  light: ["#2a78d6", "#c96a12", "#898781"],
+  dark: ["#3987e5", "#e8913a", "#898781"],
+};
+
 export const DIVERGING_LIMIT: Record<string, number> = { d1: 0.03, w1: 0.06, m1: 0.1, m3: 0.2, ytd: 0.3, y1: 0.4 };
 
 function luminance(hex: string): number {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fredManifestName, MACRO_GROUP_ORDER, MACRO_SERIES, SECTOR_SERIES, selectMacroSeries } from "./macro-sources";
+import { BOND_SERIES, fredManifestName, MACRO_GROUP_ORDER, MACRO_SERIES, SECTOR_SERIES, selectMacroSeries } from "./macro-sources";
 
 describe("macro series registry", () => {
   it("registers VIXCLS as a separate volatility channel", () => {
@@ -30,5 +30,16 @@ describe("macro series registry", () => {
     expect(fredManifestName(selectMacroSeries("sector", null))).toBe("manifest-fred-sector.json");
     expect(fredManifestName(selectMacroSeries("all", null))).toBe("manifest-fred.json");
     expect(() => fredManifestName([...selectMacroSeries("oil", null), ...selectMacroSeries(null, "HOUST")])).toThrow(/apart/);
+  });
+
+  it("keeps the bond view's series in their own group and manifest, apart from all and the sector group", () => {
+    const ids = BOND_SERIES.map((series) => series.seriesId);
+    expect([BOND_SERIES.length, new Set(ids).size]).toEqual([33, 33]);
+    expect(ids.filter((id) => [...MACRO_SERIES, ...SECTOR_SERIES].some((other) => other.seriesId === id))).toEqual([]);
+    expect(selectMacroSeries("bonds", null)).toHaveLength(33);
+    expect(selectMacroSeries("all", null)).toHaveLength(23);
+    expect(selectMacroSeries(null, "dfii10")[0]).toMatchObject({ seriesId: "DFII10", group: "bonds", channel: "tips_10y" });
+    expect(fredManifestName(selectMacroSeries("bonds", null))).toBe("manifest-fred-bonds.json");
+    expect(() => fredManifestName([...selectMacroSeries("rates", null), ...selectMacroSeries(null, "DGS5")])).toThrow(/bonds/);
   });
 });

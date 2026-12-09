@@ -3,6 +3,7 @@
  * mock that answers batched requests procedure by procedure, and a mount helper. Each test file gets its own query
  * cache because vitest isolates modules per file — keep one role per file.
  */
+import { bondsFixture } from "./bonds-fixture";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { MemoryRouter, Route, Routes } from "react-router";
@@ -182,6 +183,8 @@ export const SOURCES = [
   { id: "filings", label: "SEC filings (10-K, 10-Q, 8-K)", newest: "2026-11-23", what: "newest filing on the desk", arrives: "nightly 02:00, then the desk files", maxAgeDays: 4, run: { status: "done", endedAt: "2026-11-24T10:06:42.000Z", error: null }, detail: null, ageDays: 1, state: "current" },
 ];
 
+/** desk.bonds: the made-up bonds view (src/desk/bonds-fixture.ts), built once. */
+const BONDS = bondsFixture();
 export const DESK_DATA = { empty: false, unread: 0, noStatements: false, noAnalysis: false, distributed: false, russellFollowed: false, guidanceKinds: false, guidanceNamed: false, noHolders: false, holdersWithoutShare: false, forwardEmpty: false, outlookUnfiled: false, statements: null as object | null, bankIndustry: null as string | null, sectorSet: null as object | null, holdings: false };
 /**
  * desk.holdings when DESK_DATA.holdings is set: two Apple lots (one typed before a 4-for-1 split, without a cost) and a
@@ -735,6 +738,7 @@ function answer(procedure: string, role: string, input?: unknown): unknown {
       : owner ? COMPANY_EARNINGS_HISTORY : { ...COMPANY_EARNINGS_HISTORY, summary: { ...COMPANY_EARNINGS_HISTORY.summary, consensus: null }, reactions: COMPANY_EARNINGS_HISTORY.reactions.map((reaction) => ({ ...reaction, consensus: null })) };
     case "desk.earningsSeasons": return DESK_DATA.empty ? null : EARNINGS_SEASONS;
     case "desk.macroReactions": return DESK_DATA.empty ? null : MACRO_REACTIONS;
+    case "desk.bonds": return DESK_DATA.empty ? null : BONDS;
     case "desk.listReturns": return DESK_DATA.empty ? null : LIST_RETURNS;
     case "desk.companyMacroReaction": return DESK_DATA.empty || DESK_DATA.noStatements ? null : companyMacroReaction(MACRO_REACTIONS, (input as { cik?: number })?.cik ?? 0);
     case "desk.companyProfile": return DESK_DATA.empty || DESK_DATA.noStatements ? null : companyProfile(COMPANY_PROFILES, (input as { cik?: number })?.cik ?? 0);
@@ -809,7 +813,7 @@ export async function mountDesk(role: "admin" | "user", path = "/desk", ready = 
   await Promise.all([
     import("./pages/Today"), import("./pages/Watchlist"), import("./pages/Portfolio"), import("./pages/research/Signals"), import("./pages/research/Earnings"),
     import("./pages/research/Volatility"), import("./pages/research/Macro"), import("./pages/research/Ownership"), import("./pages/research/Library"),
-    import("./flows/FlowsPage"), import("./pages/Messages"), import("./pages/Admin"), import("./pages/Operations"),
+    import("./flows/FlowsPage"), import("./pages/Messages"), import("./pages/Admin"), import("./pages/Operations"), import("./pages/Bonds"),
   ]);
   const Application = application ? (await import("@/App")).default : null;
   // every mount starts from every company: the desk-wide index filter is kept in the browser between pages
