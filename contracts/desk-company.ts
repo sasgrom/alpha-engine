@@ -1374,12 +1374,70 @@ export interface DeskSectorSets {
   unread: Array<{ cik: number; ticker: string; set: DeskSectorSetKey; why: string }>;
 }
 
+/**
+ * A holding company's regulatory capital at one quarter's end, from its FR Y-9C (rule rc1: worker/lib/fry9c.ts), as
+ * the Federal Reserve's public files hold it now: amendments the company filed later are included.
+ */
+export interface DeskBankCapitalQuarter {
+  /** The quarter's last day, YYYY-MM-DD. */
+  end: string;
+  /** The Federal Reserve's id (RSSD) of the holding company that filed the report. */
+  rssd: number;
+  /** Total assets (item BHCK2170), dollars. */
+  assets: number;
+  /** The ratios as fractions (the report's percent over 100); null where the report gives no figure. */
+  cet1: number | null;
+  /** The common equity tier 1 ratio under the advanced approaches (column B), for the companies that use them. */
+  cet1Advanced: number | null;
+  tier1: number | null;
+  total: number | null;
+  leverage: number | null;
+  supplementaryLeverage: number | null;
+  /** The company had the community bank leverage ratio framework in effect (2020 on): it reports no risk-based ratio. */
+  communityLeverage: boolean;
+}
+
+export interface DeskBankCapitalCompany {
+  cik: number;
+  ticker: string;
+  /** The filer's legal name and id in its latest report. */
+  name: string;
+  rssd: number;
+  /** How the filer was linked to the company: its tax number in some quarter, or its legal name (SEC gives no tax number, or no report carries it). */
+  linkedBy: "taxNumber" | "name";
+  /** Every quarter with a report, oldest first. */
+  quarters: DeskBankCapitalQuarter[];
+  /**
+   * Quarter ends whose report is not read: its total assets stand more than 2% from the company's own balance sheet on
+   * the same day, so the filer was not then the company as it reports itself.
+   */
+  apart: string[];
+}
+
+/** The regulatory capital of the holding companies we hold (worker/.runs/desk-company/bank-capital.json). */
+export interface DeskBankCapital {
+  schemaVersion: typeof DESK_COMPANY_SCHEMA_VERSION;
+  rule: string;
+  builtAt: string;
+  source: string;
+  /** Each quarter read, oldest first: its file, the file's SHA-256 and which publisher's copy it is. */
+  files: Array<{ end: string; file: string; sha256: string; from: "chicago-fed" | "nic" }>;
+  companies: DeskBankCapitalCompany[];
+  /** Companies of the bank set no report could be linked to, each with the reason. */
+  unread: Array<{ cik: number; ticker: string; why: string }>;
+}
+
 /** One company's figures with the rule and the build they come from (desk.companySectorSet). */
 export interface DeskCompanySectorSet {
   rule: string;
   builtAt: string;
   source: string;
   company: DeskSectorCompany;
+  /**
+   * The company's regulatory capital (rule rc1); null when the capital file is not built. `company` is null when no
+   * report is linked to the company, and `why` then says why.
+   */
+  capital: { rule: string; builtAt: string; source: string; through: string; company: DeskBankCapitalCompany | null; why: string | null } | null;
 }
 
 /**

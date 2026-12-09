@@ -19,12 +19,13 @@
  *
  * Banks (BANK): the Federal Reserve's Bank Holding Company Performance Report describes the consolidated holding
  * company, which is what a 10-K describes; the FFIEC's Uniform Bank Performance Report and the FDIC's Quarterly
- * Banking Profile define the same ratios for the insured banks. Not read: the regulatory capital ratios (they are
- * items of the holding company's FR Y-9C, and in filings are broken down by entity).
+ * Banking Profile define the same ratios for the insured banks. The regulatory capital ratios are not in SEC's facts
+ * (filings break them down by entity): they are read from the holding company's own FR Y-9C (rule rc1:
+ * worker/lib/fry9c.ts), at each period's end, as the Federal Reserve's files hold them now.
  * Insurers and real estate trusts have no set yet: a combined ratio needs each company's own underwriting expense
  * lines, and funds from operations are not in any filer's XBRL (gaps_sector_insurers_reits.md).
  */
-import type { DeskSectorCompany, DeskSectorPeriod, DeskSectorSetKey } from "@contracts/desk-company";
+import type { DeskBankCapitalCompany, DeskBankCapitalQuarter, DeskSectorCompany, DeskSectorPeriod, DeskSectorSetKey } from "@contracts/desk-company";
 import type { EconomicsCell, EconomicsUnit } from "./economics";
 
 export const SECTOR_SETS_RULE = "s1";
@@ -51,7 +52,12 @@ interface At {
   average(key: string): number;
   /** The same reads, null where the facts do not give the figure (for a line with a second way to its figure). */
   maybe(kind: "flow" | "balance" | "average", key: string): number | null;
+  /** A regulatory capital ratio of the FR Y-9C at the period's end. */
+  capital(key: CapitalKey): number;
 }
+
+/** The ratios of the FR Y-9C a line can read. */
+export type CapitalKey = Exclude<keyof DeskBankCapitalQuarter, "end" | "rssd" | "assets" | "communityLeverage">;
 
 export interface SectorLine {
   key: string;
@@ -61,6 +67,8 @@ export interface SectorLine {
   unit: EconomicsUnit;
   /** A negative figure is a loss (shown in the down colour). */
   signed?: boolean;
+  /** Reported by some companies only: the card leaves the row out where no period has a figure. */
+  optional?: boolean;
   read: (at: At) => number;
 }
 
@@ -88,7 +96,8 @@ export interface SectorSet {
   /** The flow whose annual durations are the fiscal years, and the balance whose dates are the balance sheets. */
   anchor: { flow: string; balance: string };
   concepts: readonly SectorConcept[];
-  groups: ReadonlyArray<{ key: string; title: string; lines: readonly SectorLine[] }>;
+  /** A group read from another source than SEC's facts says so (`from`): the card shows it only where that source is built. */
+  groups: ReadonlyArray<{ key: string; title: string; from?: "fry9c"; lines: readonly SectorLine[] }>;
 }
 
 class Unread extends Error {}
@@ -99,6 +108,10 @@ const over = (top: number, base: number, what: string): number => {
 };
 
 const BHCPR = "The Federal Reserve's Bank Holding Company Performance Report";
+const Y9C = "the holding company's FR Y-9C, Schedule HC-R, Part I (\"Regulatory Capital Components and Ratios\")";
+/** The day the revised capital rules' ratios start for every holding company (2014 for the advanced approaches companies). */
+export const REVISED_CAPITAL_FROM = "2015-03-31";
+
 const UBPR = "The FFIEC's Uniform Bank Performance Report";
 const FDIC = "The FDIC's Quarterly Banking Profile";
 
@@ -161,11 +174,11 @@ const BANK: SectorSet = {
   title: "Bank measures",
   subtitle: "The regulators' ratios for a bank holding company, each fiscal year and the last four quarters, from the company's own filings as first reported",
   noun: "a bank",
-  source: "The bank regulators' ratio definitions: the Federal Reserve's Bank Holding Company Performance Report, the FFIEC's Uniform Bank Performance Report and the FDIC's Quarterly Banking Profile",
-  about: "The ratios the regulators print for every bank holding company, formed from the company's own statements: what it earns on its assets, what its lending loses, and how it is funded. Each fiscal year and the last four quarters, as first reported.",
-  reading: "The regulators form these ratios from the reports banks file with them; here each line is formed from the company's filings with the SEC. Balances are averaged over the balance sheets filed in the period (the FDIC's method), not over the quarters' own daily averages; net interest income carries no tax-equivalent adjustment; a period is read from its first report, so a figure the company gave only later, as a comparative, is not read; loans before the allowance are the balance sheet's loans plus the allowance; a line is left empty where the company's SEC facts do not give one of its figures, or give two that stand apart.",
+  source: "The bank regulators' ratio definitions: the Federal Reserve's Bank Holding Company Performance Report, the FFIEC's Uniform Bank Performance Report and the FDIC's Quarterly Banking Profile; the regulatory capital ratios as each holding company reports them on its FR Y-9C",
+  about: "The ratios the regulators print for every bank holding company, formed from the company's own statements: what it earns on its assets, what its lending loses, and how it is funded; and its regulatory capital ratios as it reports them to the Federal Reserve. Each fiscal year and the last four quarters, as first reported (the capital ratios as the Federal Reserve holds them now).",
+  reading: "The regulators form these ratios from the reports banks file with them; here each line is formed from the company's filings with the SEC. Balances are averaged over the balance sheets filed in the period (the FDIC's method), not over the quarters' own daily averages; net interest income carries no tax-equivalent adjustment; a period is read from its first report, so a figure the company gave only later, as a comparative, is not read; loans before the allowance are the balance sheet's loans plus the allowance; a line is left empty where the company's SEC facts do not give one of its figures, or give two that stand apart. The regulatory capital ratios are not formed: they are the ratios the holding company reports on its FR Y-9C for the quarter that ends on the period's last day, as the Federal Reserve's files hold them now, so an amendment the company filed later replaces the first report; the report is linked to the company by its tax number and checked on total assets.",
   record: "Measurements, not signals: the regulators publish these ratios to describe a bank and to set it beside its peers, and claim no return for them. No test of ours stands behind any line.",
-  unread: "Not read: the regulatory capital ratios (common equity tier 1, tier 1, total capital, leverage). They are items of the report a holding company files with the Federal Reserve (FR Y-9C); in SEC filings they are broken down by entity, and SEC's facts carry only figures filed without a breakdown. Nor the margin on earning assets: average earning assets are not filed as a line.",
+  unread: "Not read: the margin on earning assets (average earning assets are not filed as a line), and the regulatory capital of a company that files no FR Y-9C (a parent of an industrial bank is not a holding company under the Federal Reserve).",
   industries: new Set(["Diversified Banks", "Regional Banks", "Banks - Regional"]),
   who: "Read for the companies of the bank industries and for every other company of the Financials sector whose deposits fund half its assets or more at the last fiscal year's end (custody banks, card banks and brokers that own a bank).",
   byStatements: "The company's industry is not a bank's, and it is read as a bank by its own statements: deposits fund half its assets or more.",
@@ -260,8 +273,41 @@ const BANK: SectorSet = {
           read: (at) => over(netLoans(at), at.balance("assets"), "total assets") },
       ],
     },
+    {
+      key: "capital", title: "Regulatory capital at the period's end (FR Y-9C)", from: "fry9c",
+      lines: [
+        { key: "cet1", label: "Common equity tier 1 ratio", unit: "pct",
+          about: `Common equity tier 1 capital over risk-weighted assets under the standardized approach, as reported on ${Y9C}: the "Common equity tier 1 capital ratio", column A (item BHCAP793). Reported from 2015 (2014 for the advanced approaches companies). The capital rule's minimum, before the buffers: "A common equity tier 1 capital ratio of 4.5 percent" (12 CFR 217.10).`,
+          read: (at) => at.capital("cet1") },
+        { key: "cet1Advanced", label: "Common equity tier 1 ratio, advanced approaches", unit: "pct", optional: true,
+          about: `The same capital over risk-weighted assets under the advanced approaches: column B of the report's line, for "Advanced approaches holding companies that exit parallel run only" (item BHCWP793). The row is shown for the companies that report it.`,
+          read: (at) => at.capital("cet1Advanced") },
+        { key: "tier1", label: "Tier 1 capital ratio", unit: "pct",
+          about: `Tier 1 capital over risk-weighted assets under the standardized approach, as reported on ${Y9C}: the "Tier 1 capital ratio", column A (item BHCA7206; to 2014 the old rules' ratio, BHCK7206). The rule's minimum: "A tier 1 capital ratio of 6 percent" (12 CFR 217.10).`,
+          read: (at) => at.capital("tier1") },
+        { key: "total", label: "Total capital ratio", unit: "pct",
+          about: `Total capital over risk-weighted assets under the standardized approach, as reported on ${Y9C}: the "Total capital ratio", column A (item BHCA7205; to 2014 BHCK7205). The rule's minimum: "A total capital ratio of 8 percent" (12 CFR 217.10).`,
+          read: (at) => at.capital("total") },
+        { key: "leverage", label: "Tier 1 leverage ratio", unit: "pct",
+          about: `Tier 1 capital over the total assets for the leverage ratio, as reported on ${Y9C}: "Leverage ratio (item 26 divided by item 30)" (item BHCA7204; to 2014 BHCK7204). A company under the community bank leverage ratio framework reports it too. The rule's minimum: "A leverage ratio of 4 percent" (12 CFR 217.10).`,
+          read: (at) => at.capital("leverage") },
+        { key: "supplementaryLeverage", label: "Supplementary leverage ratio", unit: "pct", optional: true,
+          about: `Tier 1 capital over total leverage exposure, which takes in exposures off the balance sheet: "Advanced approaches holding companies and holding companies subject to category III capital standards only: Supplementary leverage ratio" (${Y9C}, item BHCAH036, from September 2016). The rule's minimum is 3 percent (12 CFR 217.10); the global systemically important holding companies keep a leverage buffer above it (12 CFR 217.11). The row is shown for the companies that report it.`,
+          read: (at) => at.capital("supplementaryLeverage") },
+      ],
+    },
   ],
 };
+
+/** Why a capital ratio is empty in a report that exists. */
+function capitalWhy(key: CapitalKey, quarter: DeskBankCapitalQuarter): string {
+  const riskBased = key !== "leverage" && key !== "supplementaryLeverage";
+  if (riskBased && quarter.communityLeverage) return "the company had the community bank leverage ratio framework in effect, under which no risk-based ratio is reported";
+  if (key === "cet1" && quarter.end < REVISED_CAPITAL_FROM) return "the report has carried the common equity tier 1 ratio from 2015 (2014 for the advanced approaches companies)";
+  if (key === "cet1Advanced") return "reported only by the companies that use the advanced approaches";
+  if (key === "supplementaryLeverage") return "reported only by the largest holding companies (the advanced approaches companies and those of category III), from September 2016";
+  return "the company's FR Y-9C gives no figure for the line";
+}
 
 export const SECTOR_SETS: Record<DeskSectorSetKey, SectorSet> = { bank: BANK };
 
@@ -295,18 +341,44 @@ export interface SectorRow {
   about: string;
   unit: EconomicsUnit;
   signed: boolean;
+  optional: boolean;
   cells: EconomicsCell[];
 }
 
 export interface SectorView {
   set: SectorSet;
   periods: DeskSectorPeriod[];
-  groups: Array<{ key: string; title: string; rows: SectorRow[] }>;
+  groups: Array<{ key: string; title: string; from: "fry9c" | null; rows: SectorRow[] }>;
 }
 
-/** A company's sector set: every line of the set in every period, a figure or the reason there is none. */
-export function sectorSetView(company: Pick<DeskSectorCompany, "set" | "periods" | "figures" | "averages"> & Partial<Pick<DeskSectorCompany, "apart">>): SectorView {
+/**
+ * A company's sector set: every line of the set in every period, a figure or the reason there is none. `capital` is
+ * the company's FR Y-9C reports and the last quarter our files hold; its `company` is null where no report is linked
+ * to the company (undefined: not asked, for the method library).
+ */
+export function sectorSetView(
+  company: Pick<DeskSectorCompany, "set" | "periods" | "figures" | "averages"> & Partial<Pick<DeskSectorCompany, "apart">>,
+  capital?: { company: DeskBankCapitalCompany | null; through: string } | null,
+): SectorView {
   const set = SECTOR_SETS[company.set];
+  const filer = capital?.company ?? null;
+  const reports = new Map((filer?.quarters ?? []).map((quarter) => [quarter.end, quarter]));
+  const capitalAt = (index: number, key: CapitalKey): number => {
+    const end = company.periods[index].end;
+    if (!capital || !filer?.quarters.length) throw new Unread("no FR Y-9C of the company was read");
+    const quarter = reports.get(end);
+    if (!quarter) {
+      const first = filer.quarters[0].end, last = filer.quarters.at(-1)!.end;
+      if (filer.apart.includes(end)) throw new Unread(`the total assets of the FR Y-9C at the quarter's end stand more than 2% from the company's own: the filer was not then the company as it reports itself`);
+      if (end > capital.through) throw new Unread(`the FR Y-9C files of the quarter are not in our folder yet (the latest are of ${capital.through})`);
+      if (end > last) throw new Unread(`the company has filed no FR Y-9C since its report of ${last}`);
+      if (end < first) throw new Unread(`the company's first FR Y-9C in our files is of ${first}`);
+      throw new Unread("the company filed no FR Y-9C for the quarter that ends on the period's last day");
+    }
+    const value = quarter[key];
+    if (value === null) throw new Unread(capitalWhy(key, quarter));
+    return value;
+  };
   const label = (key: string) => {
     const concept = set.concepts.find((entry) => entry.key === key);
     if (!concept) throw new Error(`Sector set ${set.key}: a line reads the concept ${key}, which the set does not list`);
@@ -323,7 +395,7 @@ export function sectorSetView(company: Pick<DeskSectorCompany, "set" | "periods"
       if (value === null) throw new Unread(`the company's SEC facts give no ${label(key)} ${kind === "average" ? "at the period's start and its end" : kind === "balance" ? "at the period's end" : "for the period"}`);
       return value;
     };
-    return { flow: (key) => need("flow", key), balance: (key) => need("balance", key), average: (key) => need("average", key), maybe };
+    return { flow: (key) => need("flow", key), balance: (key) => need("balance", key), average: (key) => need("average", key), maybe, capital: (key) => capitalAt(index, key) };
   };
   return {
     set,
@@ -331,8 +403,9 @@ export function sectorSetView(company: Pick<DeskSectorCompany, "set" | "periods"
     groups: set.groups.map((group) => ({
       key: group.key,
       title: group.title,
+      from: group.from ?? null,
       rows: group.lines.map((line) => ({
-        key: line.key, label: line.label, about: line.about, unit: line.unit, signed: line.signed ?? false,
+        key: line.key, label: line.label, about: line.about, unit: line.unit, signed: line.signed ?? false, optional: line.optional ?? false,
         cells: company.periods.map((_period, index): EconomicsCell => {
           try {
             const value = line.read(at(index));

@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { sectorFigures, type SectorFactsSpec } from "./sector-facts";
+import { DESK_COMPANY_SCHEMA_VERSION, type DeskBankCapital, type DeskSectorSets } from "../../contracts/desk-company";
+import { bankCapital, bankFigures } from "../../src/desk/sector-sets-fixture";
+import { companySectorSet, sectorFigures, type SectorFactsSpec } from "./sector-facts";
 
 const SPEC: SectorFactsSpec = {
   anchor: { flow: "netIncome", balance: "assets" },
@@ -187,5 +189,27 @@ describe("a company's sector figures from its SEC companyfacts", () => {
     expect(sectorFigures(null, SPEC)).toBeNull();
     expect(sectorFigures({ facts: { "ifrs-full": {} } }, SPEC)).toBeNull();
     expect(sectorFigures(document({ NetIncomeLoss: usd([{ start: "2026-01-01", end: "2026-03-31", val: 5, filed: "2026-05-01" }]) }), SPEC)).toBeNull();
+  });
+});
+
+describe("a company's sector set as the desk serves it", () => {
+  const sets: DeskSectorSets = { schemaVersion: DESK_COMPANY_SCHEMA_VERSION, rule: "s1", builtAt: "2026-12-09T20:00:00.000Z", source: "SEC companyfacts", companies: [bankFigures()], unread: [] };
+  const capital: DeskBankCapital = {
+    schemaVersion: DESK_COMPANY_SCHEMA_VERSION, rule: "rc1", builtAt: "2026-12-09T23:00:00.000Z", source: "the FR Y-9C files",
+    files: [{ end: "2026-09-30", file: "BHCF20260930.ZIP", sha256: "0".repeat(64), from: "nic" }],
+    companies: [bankCapital()], unread: [{ cik: 1, ticker: "XYZ", why: "it files no holding company report" }],
+  };
+
+  it("joins the company's FR Y-9C reports, or the reason it has none, to its figures", () => {
+    const served = companySectorSet(sets, 36966, capital)!;
+    expect([served.rule, served.company.ticker, served.capital?.rule, served.capital?.through, served.capital?.company?.rssd, served.capital?.why]).toEqual(["s1", "FHN", "rc1", "2026-09-30", 1000001, null]);
+    const other = companySectorSet({ ...sets, companies: [{ ...bankFigures(), cik: 1, ticker: "XYZ" }] }, 1, capital)!;
+    expect([other.capital?.company, other.capital?.why]).toEqual([null, "it files no holding company report"]);
+    const notRead = companySectorSet({ ...sets, companies: [{ ...bankFigures(), cik: 2, ticker: "NEW" }] }, 2, capital)!;
+    expect(notRead.capital?.why).toBe("the company was not read when the capital file was built");
+    // no capital file: no capital; no set reads the company: nothing
+    expect(companySectorSet(sets, 36966)!.capital).toBeNull();
+    expect(companySectorSet(sets, 99, capital)).toBeNull();
+    expect(companySectorSet(null, 36966, capital)).toBeNull();
   });
 });

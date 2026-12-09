@@ -22,7 +22,7 @@ describe("the method library's groups", () => {
   it("holds every card and screen in the page's order, each with its source, its record and where it shows", () => {
     expect(all.map((entry) => `${entry.key}:${entry.entries.length}`)).toEqual([
       "red-flags:5", "quality-profile:5", "business-economics:21", "price-assumes:5", "buffett:8", "graham:7", "lynch:6", "greenblatt:3", "piotroski:9",
-      "fundsmith:5", "dorsey:8", "fisher:4", "sector-bank:15", "reference-screens:7", "portfolio-rules:9", `factor-definitions:${FACTOR_META.length}`,
+      "fundsmith:5", "dorsey:8", "fisher:4", "sector-bank:21", "reference-screens:7", "portfolio-rules:9", `factor-definitions:${FACTOR_META.length}`,
     ]);
     for (const entry of all) {
       expect([entry.key, entry.title.length > 0, entry.source.length > 0, entry.about.length > 0, entry.record.length > 0, entry.shown.length > 0, entry.columns.name.length > 0])
@@ -68,7 +68,7 @@ describe("the method library's groups", () => {
     expect([shown.title, shown.source, shown.reading, shown.record, shown.unread]).toEqual([bank.set.title, bank.set.source, bank.set.reading, bank.set.record, bank.set.unread]);
     expect(shown.about).toBe(`${bank.set.about} ${bank.set.who}`);
     expect(shown.entries.map((entry) => [entry.section, entry.name, entry.about])).toEqual(bank.groups.flatMap((part) => part.rows.map((row) => [part.title, row.label, row.about])));
-    expect(shown.links.map((link) => new URL(link.href).hostname)).toEqual(["www.federalreserve.gov", "cdr.ffiec.gov", "www.fdic.gov", "pages.stern.nyu.edu"]);
+    expect(shown.links.map((link) => new URL(link.href).hostname)).toEqual(["www.federalreserve.gov", "cdr.ffiec.gov", "www.fdic.gov", "www.federalreserve.gov", "www.ecfr.gov", "pages.stern.nyu.edu"]);
     expect(shown.shown).toEqual([{ label: "The company page of a bank" }]);
     // who the business economics leave out, and who they read all the same
     expect(group("business-economics").about).toContain("banks, insurers, brokers, lenders, investment firms and real estate trusts");

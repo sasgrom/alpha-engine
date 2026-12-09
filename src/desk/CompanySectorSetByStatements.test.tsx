@@ -28,6 +28,6 @@ describe("a financial company of another industry that the bank set reads", () =
     const card = () => [...desk!.host.querySelectorAll("section.desk-card")].find((node) => node.querySelector("h2")?.textContent === "Bank measures");
     await waitUntil(() => !!card()?.querySelector("table"));
     expect(card()!.querySelector("[data-sector-by-statements]")!.textContent!.trim()).toBe(SECTOR_SETS.bank.byStatements);
-    expect(card()!.querySelector("[data-sector-score]")!.textContent).toBe("Return on equity, last four quarters: 114%");
+    expect(card()!.querySelector("[data-sector-score]")!.textContent).toBe("Return on equity, last four quarters: 114% · CET1 ratio: 10.9%");
   });
 });

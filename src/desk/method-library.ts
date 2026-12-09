@@ -137,6 +137,8 @@ const SECTOR_SET_LINKS: Record<DeskSectorSetKey, MethodLink[]> = {
     { label: "Federal Reserve, A User's Guide for the Bank Holding Company Performance Report (March 2026)", href: "https://www.federalreserve.gov/publications/files/2026-03-UGBHCPR.pdf" },
     { label: "FFIEC, Uniform Bank Performance Report User's Guide, Summary Ratios (November 2026)", href: "https://cdr.ffiec.gov/CDRDownload/CDR/UserGuide/v191/FFIEC%20UBPR%20User%20Guide%20Summary%20Ratios--Page%201_2026-11-18.PDF" },
     { label: "FDIC, Quarterly Banking Profile, Notes to Users (third quarter 2026)", href: "https://www.fdic.gov/quarterly-banking-profile/qbp-notes-users-third-quarter-2026.pdf" },
+    { label: "Federal Reserve, FR Y-9C: the report form and its instructions", href: "https://www.federalreserve.gov/apps/reportingforms/Report/Index/FR_Y-9C" },
+    { label: "12 CFR 217.10, minimum capital requirements (eCFR)", href: "https://www.ecfr.gov/current/title-12/chapter-II/subchapter-A/part-217/subpart-B/section-217.10" },
     FINANCIAL_FIRMS,
   ],
 };

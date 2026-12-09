@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { DESK_SECTOR_SETS } from "@contracts/desk-company";
-import { bankFigures } from "./sector-sets-fixture";
-import { DEPOSIT_FUNDED, PROVISION_APART, SECTOR_SETS, SECTOR_SET_SECTORS, isDepositFunded, sectorLatest, sectorSetOf, sectorSetView, type SectorView } from "./sector-sets";
+import { bankCapital, bankFigures } from "./sector-sets-fixture";
+import { DEPOSIT_FUNDED, PROVISION_APART, REVISED_CAPITAL_FROM, SECTOR_SETS, SECTOR_SET_SECTORS, isDepositFunded, sectorLatest, sectorSetOf, sectorSetView, type SectorView } from "./sector-sets";
 
 const row = (view: SectorView, key: string) => view.groups.flatMap((group) => group.rows).find((entry) => entry.key === key)!;
 const values = (view: SectorView, key: string) => row(view, key).cells.map((cell) => cell.value);
@@ -17,7 +17,10 @@ describe("the bank set over a company's figures", () => {
       ["returns", ["returnOnEquity", "efficiency"]],
       ["credit", ["netLossRate", "lossCoverage", "allowanceToLoans", "nonaccrualToLoans", "noncurrentToLoans", "allowanceToNonaccrual"]],
       ["funding", ["loansToDeposits", "loansToAssets"]],
+      ["capital", ["cet1", "cet1Advanced", "tier1", "total", "leverage", "supplementaryLeverage"]],
     ]);
+    // the capital ratios are the FR Y-9C's: without its reports, every cell says so
+    expect(whys(view, "cet1")).toEqual(["no FR Y-9C of the company was read", "no FR Y-9C of the company was read"]);
     // earnings over average assets of 950
     expect([year("netInterest"), year("noninterestIncome"), year("noninterestExpense"), year("provision"), year("returnOnAssets")]).toEqual([30 / 950, 20 / 950, 25 / 950, 5 / 950, 100 / 950]);
     // net income over average equity of 95; noninterest expense over the 50 of net interest and noninterest income
@@ -114,7 +117,7 @@ describe("the sets and who they read", () => {
       const lines = set.groups.flatMap((group) => group.lines.map((line) => line.key));
       expect(new Set(lines).size).toBe(lines.length);
     }
-    expect(SECTOR_SETS.bank.groups.flatMap((group) => group.lines).length).toBe(15);
+    expect(SECTOR_SETS.bank.groups.flatMap((group) => group.lines).length).toBe(21);
   });
 
   it("names a set by the company's industry", () => {
@@ -134,5 +137,57 @@ describe("the sets and who they read", () => {
     expect(isDepositFunded(bankFigures({ figures: { noninterestExpense: [null, 27.5] } }))).toBe(false);
     expect(isDepositFunded(bankFigures({ figures: { deposits: [null, 850] } }))).toBe(false);
     expect(isDepositFunded({ periods: [], figures: {} })).toBe(false);
+  });
+});
+
+describe("the regulatory capital ratios at a period's end", () => {
+  const through = "2026-09-30";
+  const company = bankFigures();
+
+  it("reads the FR Y-9C of the quarter that ends on the period's last day", () => {
+    const view = sectorSetView(company, { company: bankCapital(), through });
+    // the fixture's common equity tier 1 ratio rises a tenth of a point a quarter from 10.5% in September 2025
+    expect(values(view, "cet1")).toEqual([0.106, 0.109]);
+    expect([values(view, "tier1"), values(view, "total"), values(view, "leverage")]).toEqual([[0.115, 0.115], [0.13, 0.13], [0.09, 0.09]]);
+    expect(sectorLatest(view, "cet1")).toBe(0.109);
+    // the advanced approaches and the supplementary leverage ratio are some companies' rows only
+    const group = view.groups.find((entry) => entry.key === "capital")!;
+    expect([group.from, group.rows.filter((row) => row.optional).map((row) => row.key)]).toEqual(["fry9c", ["cet1Advanced", "supplementaryLeverage"]]);
+    expect(whys(view, "cet1Advanced")[0]).toBe("reported only by the companies that use the advanced approaches");
+    expect(whys(view, "supplementaryLeverage")[0]).toBe("reported only by the largest holding companies (the advanced approaches companies and those of category III), from September 2016");
+    // no other group comes from the report
+    expect(view.groups.filter((entry) => entry.from !== null).map((entry) => entry.key)).toEqual(["capital"]);
+  });
+
+  it("says why a ratio the report leaves blank is empty", () => {
+    const community = sectorSetView(company, { company: bankCapital({ "2025-12-31": { communityLeverage: true, cet1: null, tier1: null, total: null } }), through });
+    expect(whys(community, "cet1")[0]).toBe("the company had the community bank leverage ratio framework in effect, under which no risk-based ratio is reported");
+    expect(values(community, "leverage")[0]).toBe(0.09);
+    // before the revised rules there is no common equity tier 1 ratio
+    const year2014 = { start: "2014-01-01", end: "2014-12-31", trailing: false, filed: "2015-02-20" };
+    const old = bankCapital();
+    old.quarters.unshift({ ...old.quarters[0], end: "2014-12-31", cet1: null });
+    const early = sectorSetView({ ...company, periods: [year2014, company.periods[1]] }, { company: old, through });
+    expect(REVISED_CAPITAL_FROM).toBe("2015-03-31");
+    expect([whys(early, "cet1")[0], values(early, "tier1")[0]]).toEqual(["the report has carried the common equity tier 1 ratio from 2015 (2014 for the advanced approaches companies)", 0.115]);
+  });
+
+  it("says why a period has no report", () => {
+    const only = (ends: string[], apart: string[] = []) => {
+      const capital = bankCapital();
+      return { ...capital, quarters: capital.quarters.filter((quarter) => ends.includes(quarter.end)), apart };
+    };
+    // the company's reports end before the period: a holding company merged into its bank
+    expect(whys(sectorSetView(company, { company: only(["2025-09-30", "2025-12-31"]), through }), "cet1")[1]).toBe("the company has filed no FR Y-9C since its report of 2025-12-31");
+    // the quarter's files are not downloaded yet
+    expect(whys(sectorSetView(company, { company: only(["2025-12-31", "2026-06-30"]), through: "2026-06-30" }), "cet1")[1]).toBe("the FR Y-9C files of the quarter are not in our folder yet (the latest are of 2026-06-30)");
+    // the company's first report comes after the period
+    expect(whys(sectorSetView(company, { company: only(["2026-03-31", "2026-09-30"]), through }), "cet1")[0]).toBe("the company's first FR Y-9C in our files is of 2026-03-31");
+    // a quarter whose report describes another perimeter than the company's own balance sheet
+    expect(whys(sectorSetView(company, { company: only(["2025-09-30", "2026-09-30"], ["2025-12-31"]), through }), "cet1")[0]).toBe("the total assets of the FR Y-9C at the quarter's end stand more than 2% from the company's own: the filer was not then the company as it reports itself");
+    // a quarter missing between two reports
+    expect(whys(sectorSetView(company, { company: only(["2025-09-30", "2026-09-30"]), through }), "cet1")[0]).toBe("the company filed no FR Y-9C for the quarter that ends on the period's last day");
+    // no report linked at all
+    expect(whys(sectorSetView(company, { company: null, through }), "leverage")).toEqual(["no FR Y-9C of the company was read", "no FR Y-9C of the company was read"]);
   });
 });

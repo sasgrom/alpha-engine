@@ -27,7 +27,7 @@
  *   (the year-ends and the quarter-ends between them), or of the start and the end alone where a quarter between
  *   them gives no figure. Daily averages, which the regulators use, are not in the facts.
  */
-import type { DeskCompanySectorSet, DeskSectorCompany, DeskSectorPeriod, DeskSectorSets } from "../../contracts/desk-company";
+import type { DeskBankCapital, DeskCompanySectorSet, DeskSectorCompany, DeskSectorPeriod, DeskSectorSets } from "../../contracts/desk-company";
 
 export interface SectorConceptSpec {
   key: string;
@@ -80,10 +80,20 @@ function firstFiled(document: unknown, tags: Set<string>): Map<string, TagFacts>
   return out;
 }
 
-/** One company's entry of the desk file with the rule and the build it comes from; null when no set reads the company. */
-export function companySectorSet(file: DeskSectorSets | null, cik: number): DeskCompanySectorSet | null {
+/**
+ * One company's entry of the desk file with the rule and the build it comes from, and its regulatory capital where the
+ * capital file is built; null when no set reads the company.
+ */
+export function companySectorSet(file: DeskSectorSets | null, cik: number, capitalFile: DeskBankCapital | null = null): DeskCompanySectorSet | null {
   const company = file?.companies.find((item) => item.cik === cik);
-  return file && company ? { rule: file.rule, builtAt: file.builtAt, source: file.source, company } : null;
+  if (!file || !company) return null;
+  let capital: DeskCompanySectorSet["capital"] = null;
+  if (capitalFile) {
+    const held = capitalFile.companies.find((item) => item.cik === cik) ?? null;
+    const why = held ? null : capitalFile.unread.find((item) => item.cik === cik)?.why ?? "the company was not read when the capital file was built";
+    capital = { rule: capitalFile.rule, builtAt: capitalFile.builtAt, source: capitalFile.source, through: capitalFile.files.at(-1)?.end ?? "", company: held, why };
+  }
+  return { rule: file.rule, builtAt: file.builtAt, source: file.source, company, capital };
 }
 
 /**

@@ -24,7 +24,7 @@
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import { readDeskOptionChain } from "../services/desk-option-chain";
-import type { DeskAnalysis, DeskCompanyActions, DeskCompanyEarningsHistory, DeskCompanyEarningsMoves, DeskCompanyFilings, DeskCompanyGuidance, DeskCompanyHolders, DeskCompanyInsiders, DeskCompanyProfiles, DeskCompanyStatements, DeskEarningsMovesMarket, DeskEarningsSeasons, DeskInsiderMarket, DeskListReturns, DeskMacroReactions, DeskOptionHistory, DeskOptionMarket, DeskSectorSets } from "@contracts/desk-company";
+import type { DeskAnalysis, DeskCompanyActions, DeskCompanyEarningsHistory, DeskCompanyEarningsMoves, DeskCompanyFilings, DeskCompanyGuidance, DeskCompanyHolders, DeskCompanyInsiders, DeskCompanyProfiles, DeskCompanyStatements, DeskEarningsMovesMarket, DeskEarningsSeasons, DeskInsiderMarket, DeskListReturns, DeskMacroReactions, DeskOptionHistory, DeskOptionMarket, DeskBankCapital, DeskSectorSets } from "@contracts/desk-company";
 import type { EngineFlowCompany, EngineFlowIndex } from "@contracts/engine-flow";
 import type { FlowActivistsFile, FlowInsidersFile, FlowPoliticiansFile, FlowTradingCompany, FlowTradingFile, FundAccumulationFile, FundFlowsCompany, FundFlowsFund, FundFlowsOverview } from "@contracts/fund-flows";
 import { operationsHealth } from "../../worker/lib/operations-health";
@@ -147,8 +147,8 @@ export const deskRouter = createRouter({
   companyProfile: authedQuery.input(entity).query(({ input }) => companyProfile(readDeskCompanyFile<DeskCompanyProfiles>("company-profile.json"), input.cik)),
   // what every company is read against and the lab tests' results, without a company (the method library)
   profileTests: authedQuery.query(() => profileFileTests(readDeskCompanyFile<DeskCompanyProfiles>("company-profile.json"))),
-  /** A company's sector set (a bank's measures: scripts/build-desk-sector-sets.mts); null when no set reads the company. */
-  companySectorSet: authedQuery.input(entity).query(({ input }) => companySectorSet(readDeskCompanyFile<DeskSectorSets>("sector-sets.json"), input.cik)),
+  /** A company's sector set (a bank's measures: scripts/build-desk-sector-sets.mts) with its regulatory capital (scripts/build-desk-bank-capital.mts); null when no set reads the company. */
+  companySectorSet: authedQuery.input(entity).query(({ input }) => companySectorSet(readDeskCompanyFile<DeskSectorSets>("sector-sets.json"), input.cik, readDeskCompanyFile<DeskBankCapital>("bank-capital.json"))),
   /** Every company we hold read by the company page's cards at one close, with the reference screens and their records (scripts/build-desk-analysis.mts). */
   analysis: authedQuery.query(() => readDeskCompanyFile<DeskAnalysis>("analysis.json")),
   /** Daily total returns of every priced company over three years, packed (scripts/build-list-returns.mts): the Portfolio page reads a list's risk from them in the browser. */
