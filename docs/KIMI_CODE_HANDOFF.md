@@ -6347,3 +6347,68 @@ signed in: company NVDA, Screener performance, Signals: no page problems.
 
 **The strategy plan of 2026-12-08 is complete** (stages 1-6). Waiting on the owner: a source for bank capital ratios
 (FR Y-9C on the FFIEC NIC site, a new outside source) and a holdings table for the Portfolio page (a schema change).
+
+## 489. The standard reads the statements' own lines; a 10-Q's own quarter; AES's depreciation (2026-12-08, 17:35 PST)
+
+**Why.** The desk's card "What the price assumes" needs capital spending and depreciation in every year of a
+company's record; on the morning of 8 December 56 S&P companies outside finance lacked one in some year. The round is
+in `docs/engine/STANDARD_FUNDAMENTALS.md` sections 14 (company entries, own tags, whole-year tags, Exxon) and 15
+(the calendar rules).
+
+**Lab commits** (all before 18:30; lab clean at `86e3e0d`):
+- `02552b8`, `eff2b69`: company entries (overrides.json) for the statement's own lines, S&P and Russell; the
+  Russell standard reads the entries and its gate lists the reads apart.
+- `63ec733`, `41203e1`: the refreshes fetch the newest filings of companies whose entries read own tags
+  (`edgar-own-tags-fetch.mts`; Russell into `edgar-filings-r1000-own-tags`); Conoco's capital spending first from 2022.
+- `f84417d`: whole-year cash-flow tags answer the fourth quarter (printed on the 10-K's cash-flow statement only);
+  Exxon's first year across its new registrant (`predecessorSeamFilings`); Delta, Ralph Lauren, Lockheed, Sysco;
+  `overrides.test.mts` (no company or field named twice).
+- `cc0a54d`: the predecessor merge takes a successor's comparative only under the predecessor's line and only where
+  the value moves (Exxon's 2025 cash and equity); AEP's construction expenditures; Dominion's line first from 2020 Q2.
+- `ee99263`: Ingersoll Rand's depreciation from 2021, Willis Towers Watson's two capital spending lines 2020-2024,
+  CME's two depreciation lines in every year.
+- `c7f0a65`: Essential Utilities' and Commerce's capital spending, Crown Holdings' and Semtech's depreciation.
+- `72ea2bb` (v3.3 rules, tested): a 10-Q labelled an earlier quarter than its own year to date is the quarter it
+  spans (`filedQuarterNumber`, `filingYtdQuarters`: Honeywell, AT&T, PPL 2021-09-30; Essential Utilities
+  2021-06-30); a filing's period end is never after its filing day (`filingPeriodEnd`: AES 2025-03-31, Ionis
+  2025-06-30). The index counts renumbered quarters per company (`relabelled`).
+- `86e3e0d`: AES's depreciation from its cash-flow line; it also files the figures negated under
+  DepreciationAmortizationAndAccretionNet, which the field read first (every quarter from 2025 was negative).
+
+Overrides now 161 companies, 189 entries (94 and 111 this morning): 78 added and one changed, at 75 companies.
+
+**Published today** (gated refreshes, regressions 0 removed / 0 broken; every candidate diffed on all fields first):
+- S&P `v3.3-20261208T221551Z`, `224232Z`, `233014Z`, `235143Z`, `v3.3-20261209T000304Z`, `004851Z` (equals its
+  candidate value for value: 20 quarters at 19 companies renumbered, operating cash flow added at 23 quarters) and
+  `011229Z` (AES only: depreciation and EBITDA, 11 quarters each), current.
+- Russell `r1-v3.3-20261208T222453Z` stopped at the point-in-time gate (not published); `225205Z`, `233845Z`,
+  `r1-v3.3-20261209T001628Z` and `005703Z` (equals its candidate: 22 quarters at 19 companies, operating cash flow
+  added at 27; gate 1,993 of 2,000 equal, 7 explained, 0 unexplained), current. Russell desk files and the company
+  profile rebuilt by hand after it (profile: 818 quality scores, 516 manipulation scores).
+- Trap: run the refreshes from `C:\dev\alpha-engine`; from the lab folder they stop at "RESEARCH_DATABASE_URL is not
+  set" (the first try tonight). `STANDARD_DIR` for a candidate needs a trailing slash.
+
+**Desk.** The statements page names a line read under the company's own tag (`tagProvenance`, test in
+`Statements.test.tsx`). Dev notes recounted on the new builds (957 companies outside finance): the price card's split
+for 890, years and growth for 599; 21 lack capital spending or depreciation in some year (64 of 922 before), named
+in section 14's limits; return on capital 655, before tax 857; quality score 818.
+
+**Gates.** `npm run check` 0; `npx vitest run --maxWorkers=4` 416 files, 2,583 tests passed; `npm run build` complete;
+`git diff --check` clean. Lab: `vitest --root C:/dev/alpha-engine-lab src/fundamentals` 15 of 16 files (scale.test.mts
+fails as before), 99 tests passed. Main source commit `916277d`.
+
+**Evening checks.** At 17:32 the scheduler's queue held `schwab-daily-bars` behind the news jobs (the Russell and
+daily Schwab fetches ended 01:14Z and 01:21Z); `desk-analysis` has never run yet, so
+`D:/research/alpha-engine/screens/reference-r1.jsonl` does not exist yet. Still to see tonight: its first line
+(session 2026-12-08, written only within 12 hours of the close, i.e. before 09:00Z), `analysis.json` without
+`provisional`, the Screener banner "From here on", the first nightly `desk-sector-sets`, the first sliced Outlook day
+from 18:30 (`last-slice.json`); after the next weekly panel the first `list-returns-weekly`.
+
+**Nightly:** the S&P refresh (03:12) finds nothing new; the Russell refresh (04:12) rebuilds because the overrides
+hash in its fingerprint moved with `86e3e0d` (AES is not a Russell company: nothing should move).
+
+**Next:** a sign gate for one-signed lines (DuPont, Teleflex, Nexstar and Nordson hold a negative fourth quarter of
+depreciation: the 10-K's year on another basis less the nine months before; a removal must be listed in the v3.3
+repair record or the refresh refuses the build); an operating income formed from the income statement's own lines
+(Lilly, Nike, Honeywell). Section 14's known limits list the rest. Waiting on the owner: a source for bank capital
+ratios and a holdings table for the Portfolio page (handoff 488).
