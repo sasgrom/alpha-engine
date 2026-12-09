@@ -6412,3 +6412,102 @@ depreciation: the 10-K's year on another basis less the nine months before; a re
 repair record or the refresh refuses the build); an operating income formed from the income statement's own lines
 (Lilly, Nike, Honeywell). Section 14's known limits list the rest. Waiting on the owner: a source for bank capital
 ratios and a holdings table for the Portfolio page (handoff 488).
+
+## 490. Rules y1, y2 and y3 published; twelve companies' interest; Honeywell's split and spin-off (2026-12-09, 03:32 PST)
+
+**Why.** Section 489's next steps: fourth quarters formed from two year-to-date figures came out with the wrong sign
+or not at all, and with them EBIT, EBITDA, free cash flow and every four-quarter sum through the quarter (Disney's
+interest expense −3,608m for fiscal 2024's fourth quarter, Crown Castle's dividends 4,778m received). The round is in
+`docs/engine/STANDARD_FUNDAMENTALS.md` sections 16 (rule y1, Exxon's successor quarter), 17 (rule y2, twelve
+companies' interest expense) and 18 (rule y3, three companies' fourth quarters).
+
+**Lab commits** (built and diffed on all fields in the worktree `D:/research/alpha-engine/worktrees/lab-face-debt`;
+lab main fast-forwarded to `1fc4003` at 00:22 PST, after the Outlook day of 2026-12-08 closed):
+- `b4420ff`: a merged history's quarter starts the day after the quarter before (Exxon Mobil's successor quarter to
+  2026-03-31 started on the predecessor's last day; its trailing year was empty).
+- `7561096` (rule y1, `oneWayYtdDifference`): a one-way line's two year-to-date figures of opposite sign count by
+  magnitude; repairs `one_way_ytd_sign`.
+- `69a0f5a` (rule y2, `filingSignFlips`): a filing whose comparative turns an earlier filing's figure counts its
+  figures below zero by magnitude; repairs `filing_sign_flip` and `filing_sign_flip_reads`, which the Russell
+  point-in-time gate counts as repaired quarters; a first version changed only by the turn is a broken filing match
+  the refreshes authorize (`unauthorizedV33Broken`). Entries: Baxter, TD SYNNEX, LKQ interest expense.
+- `77a3b72`: interest expense of nine companies whose statements print only a net line or the operating tag (Baker
+  Hughes, Emerson, Nike, News Corp, Textron, Sotera Health, Eastman, CNH, Elanco); rule y1 leaves net interest tags
+  to their filed signs.
+- `9362d98` (rule y3, `lateComparativeFact`): a fourth quarter that nothing else answers pairs the 10-K's year with
+  the first nine months filed after it, as the next year's comparative, known from that filing's day; repairs
+  `late_comparative`. Entries: Estée Lauder and Viatris net income, Casey's pre-tax income.
+- Overrides now 172 companies, 203 entries (161 and 189 before): 14 added, Viatris's net income changed.
+
+**Candidates against the published builds** (`v3.3-20261209T011229Z`, `r1-v3.3-20261209T005703Z`; every version of
+every field):
+- y1: S&P 252 company-quarter lines at 75 companies by magnitude (latest value changes at 149); Russell 210 at 78
+  (129). Nothing removed, no filing match broken.
+- y2: 127 company-quarter lines at 19 S&P companies (256 with the fields formed from them), 137 at 23 Russell
+  companies (328); 29 S&P and 19 Russell first values change only by sign, all authorized.
+- y3 and its entries: S&P 752 figures at 309 companies, 98 lines gain a value, 1,104 an earlier first version (108
+  with another value), five latest values change, nothing removed; Russell 1,039 at 404, 164, 1,345 (213), five.
+  The latest four quarters become complete for 18 S&P field-years at eight companies and 47 Russell at seven
+  (Medline, Versant, SharkNinja, Central Bancompany, Pinnacle Financial, QuantumScape, Rocket Lab).
+- Rule y3 first paired every quarter, ahead of the other reads: 6,578 earlier S&P first versions, 698 with another
+  value (2009-2011), 97 latest values changed; then it preempted the derive identities (19 latest changes). The rule
+  now runs as the last pass of a fourth quarter only, and records its repairs only when its value is taken.
+- Gates (`lcsp3`, `lcr1c`): QA and checks clean; regression simulation pass; Russell SQL audit 10,707 queries and
+  point-in-time gate pass (6 explained, 0 unexplained). Worktree traps: the candidate folder needs `pilot.json`; the
+  worktree's CRLF fetcher files fail its own SQL audit, so lab main's audit ran against the candidate.
+
+**Published tonight**, by the gated refreshes run on request right after the merge (owner: do not wait for the 03:12
+and 04:12 runs, which follow as scheduled): S&P `v3.3-20261209T091315Z` (01:13-01:26 PST; regression pass, nothing
+removed, the 29 broken filing matches are rule y2's turns) and Russell `r1-v3.3-20261209T093215Z` (01:32-01:44; 19
+such matches, point-in-time gate 1,993 of 2,000 equal and 5 explained, verification pass). Each equals its candidate
+value for value apart from the night's filings, which only add: S&P 151 figures (Dell's quarter to 2026-10-30,
+Lululemon's to 2026-11-01, Casey's to 2026-10-31), Russell 271 (the quarters to 2026-10-31 of UiPath, GameStop,
+Ollie's, Samsara and Sunbelt Rentals, Sunbelt's comparative quarter to 2025-10-31, nine figures of GameStop's three
+quarters before). Process doc sections 16-18 carry the Published lines.
+
+**Honeywell's event of 2026-06-29 in the price standard** (open since section 481; lab `00b79ad`, tests `1fc4003`,
+process doc `docs/engine/STANDARD_PRICES.md` section 4). Checked at the company's 8-K of that day (press release,
+exhibit 99.1): one Honeywell Aerospace share for every two Honeywell shares, and a 1-for-2 reverse split effective at
+the same open. Yahoo writes the two as one factor (9535:10000) and lists no split; the SEC share counts show the
+1-for-2 from the 10-Q filed 2026-07-23 without a date. The reconcile now gives an SEC reverse split that matches no
+listed ratio the date of a Yahoo factor below one (no distribution by itself) when the rest is above one; the split
+(0.5) and the distribution (1.907) get their own columns, Schwab's line still reads the day as one factor (Schwab
+adjusted neither) and the total-return index keeps the same product. Rebuilt from the inputs of refresh
+`20261206T101853Z` (review folder `D:/research/alpha-engine/prices/review-hon`): only Honeywell's events change; its
+series keeps every close, volume and total-return value, the split index halves from the day; gates unchanged (split
+move 0.9354, SEC-confirmed). Three tests run the reconcile on synthetic inputs: Honeywell's case (fails on the code
+before), a factor whose rest is no distribution (Willis-like 0.3775 against an SEC 0.4, stays "sec only") and a plain
+10-for-1 split (unchanged). The desk sees it once a price refresh and the company files after it have run: Honeywell
+then carries the distribution mark (about 48% of its value) and one share basis. Loaded tonight in `p1.20261209` by
+the gated price refresh run on request (01:45-02:34 PST, lab `1fc4003`): regression equal to the build before (total
+return differing from Stooq 0.228%, option spot 505, split moves 442 of 442, no carried-forward miss), 2,902,250 bars
+of 516 companies, 2,000 rows read back without a mismatch, sessions to 2026-12-08. Honeywell's daily file gives split
+0.5 and distribution 1.907 on 2026-06-29; the S&P desk company files rebuilt after it (job desk-company-statements,
+02:39) carry both, and the price card and Greenblatt's rank now name the distribution (48% of the value by
+2026-06-29) instead of reading the year across it.
+
+**Desk.** The company profile and the Screener's analysis columns were rebuilt by hand after the price refresh and
+both company-file jobs (no instance running; the scheduler held company-profile-daily behind the night's second
+Russell facts fetch): 830 companies with a quality score (818 before), analysis of 1,201 companies at the close of
+2026-12-08 (`--no-log`). Dev notes recounted (`src/desk/devnotes-data.ts`): 80 companies outside finance without a
+quality score (92), 34 of them for lack of the depreciation or operating lines (48); return on invested capital
+formed for 665 (655) and before tax for 866 (857); no operating income for 39 (47; Emerson and Nike now read through
+their net interest lines); the price card's split for 904 (890), its years and growth for 604 (599); Graham's seven
+conditions read for 744, Greenblatt ranks 704, Piotroski's nine signals read for 598, Fundsmith formed for 905.
+
+**Evening checks.** The reference screens' log `D:/research/alpha-engine/screens/reference-r1.jsonl` got its first
+line at 18:14 PST (session 2026-12-08, built 02:14Z, 1,197 closes and market values, 7 screens); `analysis.json` has
+`provisional: false` and a record from 2026-12-08 (1 session). The sector sets' first nightly run (job
+desk-sector-sets, after the Russell facts fetch) finished at 03:29 PST: 47 companies, 11 of them banks by their own
+statements, 2 not read (NU, OZK), as built by hand before. The Outlook day 2026-12-08 closed at 00:21 PST: 1,154 of
+1,197 companies built, forward record 956 lines (`D:/research/alpha-engine/outlook/forward/2026-12-08.jsonl`); lab
+main moved only after it.
+
+**Gates.** `npm run check` clean; `npx vitest run --maxWorkers=4` 416 files, 2,583 tests passed; `npm run build`
+complete; `git diff --check` clean. Lab: `vitest src/fundamentals` 109 passed (`scale.test.mts` is node:test),
+`pytest test_reconcile_events.py test_r1000_traded.py` 11 passed.
+
+**Next:** the fourth quarter paired with nine months restated on the year's basis (Honeywell's and Occidental's 2025,
+DuPont's depreciation); L3Harris's revenue for 2025 (by dimension only); FedEx Freight (Form 10); RBC Bearings' 2022
+and Vroom's calendars. Waiting on the owner: a source for bank capital ratios and a holdings table for the Portfolio
+page (handoff 488).
