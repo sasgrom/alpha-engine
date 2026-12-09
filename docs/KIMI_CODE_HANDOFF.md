@@ -6558,3 +6558,66 @@ complete; `git diff --check` clean.
 **Next:** the owner's hand download of the NIC BHCF files (2021 Q2 to 2026 Q3); then the reader and the capital
 ratios on the bank card (rule s1), with a point-in-time rule for when a quarter is known. The owner's choice of the
 bond work.
+
+## 492. Bank capital ratios from the FR Y-9C on the bank card (rule rc1) (2026-12-09, 15:10 PST)
+
+**Why.** The owner: "go with FR Y-9C" and, after downloading the NIC files, "files are in the nic folder, go ahead".
+
+**Sources on D: (`D:/research/alpha-engine/fry9c/`).**
+- `chicago-fed/`: 33 files `bhcf1303.csv` .. `bhcf2103.csv` (335 MB), each with bytes and SHA-256 in
+  `manifest.json`; log `chicago-fed-fetch.log` ("done 33 of 33").
+- `nic/`: the owner's hand download, 23 files `BHCF20210331.ZIP` .. `BHCF20260930.ZIP`, plus
+  `Financial_Download_Dictionary.xlsx` and `MDRM.zip`. One caret-delimited text file a ZIP, header then data (no
+  row of dashes); Chicago's CSV is quoted with a row of dashes under the header. Both Latin-1.
+- The quarter both copies hold (2021-03-31): the same 415 filers; 1,971 financial items of 99 filers differ, 157 of
+  them ratio or asset items (one filer's CET1 10.8133 against 10.3878): the NIC copy carries later amendments. Rule:
+  Chicago before 2021-03-31, NIC from it. (Section 491's scratch comparison skipped one NIC row; rerun, same
+  figures.)
+- The June and December files also hold the small holding companies' FR Y-9SP: a row is a Y-9C report when it gives
+  total assets (BHCK2170).
+- `sec-ein.json`: tax number, present and former names of the 177 Financials companies we hold, from SEC
+  submissions (asked once a company).
+
+**Code (main `5d8158a`).**
+- `worker/lib/fry9c.ts`: both parsers; items (old rules BHCK7206/7205/7204 to 2014; BHCAP793 CET1, BHCA7206,
+  BHCA7205, BHCA7204 standardized; BHCWP793 advanced approaches; BHCAH036 supplementary leverage; BHCALE74 community
+  bank leverage election), percent over 100 to six places, assets in dollars; `nameKey` for legal names.
+- `scripts/build-desk-bank-capital.mts` (job `desk-bank-capital`, nightly after `desk-sector-sets`; scheduler
+  restarted 23:01Z when idle, on mains power: 129 registered jobs): quarters must run without a gap; Chicago files
+  are checked against the manifest. A filer is linked by tax number in any quarter, else by legal name (present and
+  former SEC names); then every report of that RSSD is read (M&T's tax number item is 0 until June 2021,
+  SouthState's changed in 2025). A link holds when the median total-assets gap against the company's own balance
+  sheets is at most 0.5%; one quarter more than 2% apart is not read (First Hawaiian 2014-15 = BancWest with Bank of
+  the West, $95B against $19B). Output `worker/.runs/desk-company/bank-capital.json` (570 KB).
+- `desk.companySectorSet` joins the file; `src/desk/sector-sets.ts` gains the group "Regulatory capital at the
+  period's end (FR Y-9C)": CET1, tier 1, total, tier 1 leverage, plus CET1 advanced approaches and supplementary
+  leverage only where reported. Every empty cell has its reason (no report yet, filer stopped, first report later,
+  community bank leverage framework, pre-2015 CET1, perimeter apart). The card's head adds the latest CET1. Method
+  library: 21 bank lines, links to the FR Y-9C page and 12 CFR 217.10.
+- Verified definitions: form text of the FR Y-9C (Schedule HC-R Part I captions, items 31, 31.a, 47-49, 53;
+  "rounded to four decimal places"; due 40 days after March/June/September, 45 after December) and 12 CFR 217.10
+  minimums (4.5, 6, 8, 4, SLR 3 percent).
+
+**Result (2026-12-09).** 55 quarters 2013-03-31 .. 2026-09-30; 54 filers linked, 44 of the 47 bank-set companies.
+No report: Bread Financial, Sallie Mae (industrial bank parents), TFS Financial (its MHC files under another tax
+number). Linked by name: Western Alliance (SEC gives no tax number), Flagstar (its SEC registrant is now its bank),
+Morgan Stanley, SEI. Latest period: 42 with all four ratios, 7 with advanced CET1, 14 with SLR; Flagstar's last
+report 2025-09-30, Zions' 2018-06-30. Dropped link: Franklin (BEN, 0.7% apart, not a bank-set company).
+JPMorgan's 10-K 2025 against the file: CET1 14.6/15.7 (2025/2024), advanced 14.1/15.8, tier 1 15.5/16.8, total
+17.4/18.5; the file gives 14.5567/15.6768, 14.1043/15.7941, 15.5236/16.7788, 17.3510/18.5261. Browsed JPM's page
+signed in: no problems, the capital group shows.
+
+**Point in time.** The card shows the ratios as the Federal Reserve's files hold them now (later amendments included)
+and says so. Any research use must date a quarter no earlier than its due day (40 days, 45 after December) and use
+the Chicago copy only for quarters to 2020 Q4 (that copy is revised too; no first-report copy exists).
+
+**Upkeep.** Each new quarter's BHCF ZIP is downloaded by hand into `fry9c/nic` (ffiec.gov refuses scripts); the
+build reads it the night after. December 2026 is due about 2027-02-14.
+
+**Gates.** `npm run check` clean; `npx vitest run --maxWorkers=4` 421 files, 2,618 tests passed (before the last card
+note change; the two card tests rerun after it); `npm run build` complete; `git diff --check` clean. Web server
+restarted (one listener on 3000, pid 7028).
+
+**Next.** The owner's bond answer (2026-12-09, 15:00): build 1 the bonds view, 2 the company debt and refinancing
+card, 3 the government finances panel, with 4 Treasury auction results from Treasury's Fiscal Data site (a new
+source, approved) and 5 the test of bond signals.
