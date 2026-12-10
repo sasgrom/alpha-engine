@@ -6874,3 +6874,57 @@ is registered and runs before `desk-debt`.
 
 **State.** Next safe action: watch the first scheduled `debt-filings` and `desk-debt` runs in the run history.
 Left for the owner: `D:/research/alpha-engine/treasury/auctions-trial-20261210` can be deleted.
+
+## 498. Checks across all companies: implied volatility gaps, debt tables by rule rf3 (2026-12-09, 21:50 PST)
+
+**Why.** The owner, after the GILD fixes: "did you fix one company specific or is it systemic error? do we need to
+check all companies". All three GILD fixes were systemic (the Red flags layout is one component; rf2 and the option
+bridge ran for every company). Both data fixes were then checked across every company.
+
+**Implied volatility (no change).** Gaps of three or more sessions since 2025 in the 30-day reading: 46 in 40
+companies. Each one is a source limit: thin evening quotes (mostly Russell names; a Dec 1-4 cluster when the Dec 18
+front month was thin; NWSA), companies that left the market (KVUE, TECH, AES), and SNDK, where DoltHub has no chains
+for Oct 29 - Nov 10. Share of evening chains with a 30-day reading per night: S&P 97-99%, research 50 100%, other
+Russell 84-93%.
+
+**Debt, before rf3.** 451 of 1,201 companies had no table: 383 tag none (about 130 owe $1B or more), 27 only parts,
+40 no 10-K or US GAAP facts (foreign filers, new registrants, XOM's successor CIK), 1 not in the cache. Of the 383,
+about 20 tag each note with its amount and maturity (LLY), about 15 tag year tables only in HTML text blocks, the
+rest list notes in text only.
+
+**Rule rf3 (main `3c52cab`).** `worker/lib/debt-filing-facts.ts` (extractor version 2): `filingMaturityDates` keeps
+each note's DebtInstrumentMaturityDate (context with DebtInstrumentAxis only); `noteMaturities` builds the table where
+the filing tags none: each note's amount at the balance sheet date (DebtInstrumentCarryingAmount, else LongTermDebt,
+SeniorNotes, SeniorLongTermNotes, UnsecuredDebt, else noncurrent + current, else the face amount last, because OKE's
+redeemed 5.85% notes due 2026 keep face $0.6B with carrying 0) goes to the year of its tagged date, else of the span
+`nameMaturity` reads from the member name (`spelledYears` writes "TwoThousandTwentySeven", "TwentyTwentyEight" and a
+spelled day in figures: 45 of the 455 filings spell years); `noteRepeats` counts a note tagged under two members, one
+naming its month, once (BLK's 4.60% notes due July 2027); taken at 0.5 to 1.05 times the debt. Predecessors:
+`standardPredecessors` in `worker/lib/published-standard.ts` reads the standard fundamentals' mergedInto
+(D:/research/alpha-engine/fundamentals/standard/current.json); a company without a 10-K of its own reads its
+predecessor's (XOM from CIK 34088), the card naming the registrant. The fetch re-reads a stored instance whose sha256
+matches the manifest instead of fetching (log `D:/research/alpha-engine/debt-filings-fetch-20261209-v2.log`: 455
+read again, 0 fetched). Card: rf3 tables say each note stands in the year it matures; a company with debt 0 and no
+table shows "No debt at <date>, the last quarter reported: ..." (100 companies).
+
+**Build.** Backup before: `D:/research/alpha-engine/debt/debt-refinancing.before-rf3-20261209.json`. Now 777 tables
+(706 companyfacts, 45 filing tables, 26 from notes, XOM from its predecessor; 217 leave a year untagged; 105 apart),
+359 tag none (133 owe $1B or more), 25 only parts, 39 no 10-K balance sheet under US GAAP, 1 not cached; 555 ratings,
+347 refinancing figures. Year one of the 26 against the filing's current debt: GIS 1.053/1.054, LLY 1.632/1.635, OKE
+1.241/1.241, TXN 0.500/0.500, EL 0.500/0.503, LMT 1.000/1.168; AEIS (2028 convertible) and LLYVA (exchangeable
+debentures) are classed current but mature later, INGR's October 2026 notes are classed long-term. BLK: 13 notes,
+$12.77B of $12.77B (2027 $1.50B, 2029 $1.49B, 2030 $0.997B, after $8.78B).
+
+**Docs (main `cd8dce3`).** Manuals RU/EN, LLM_CONTEXT debt row, dev notes, regenerated manuals-content;
+`docs/OPERATIONS.md` regenerated in `3c52cab` (registry text of `debt-filings` and `desk-debt` only; no schedule or
+dependency change, so the scheduler needs no restart).
+
+**Verification.** `npm run check` clean; standalone tsc of `worker/debt-filings-fetch.mts` and
+`scripts/build-desk-debt.mts` clean; `npx vitest run --maxWorkers=4` 432 files, 2,685 passed; `npm run build`
+complete; `git diff --check` clean. Web server restarted (listener pid 18124); BLK, XOM, ANET and LMT debt cards
+checked by screenshot.
+
+**State.** Scheduler lock pid 11588 alive. Next safe action: watch the first scheduled `debt-filings` and `desk-debt`
+runs. Open: about 130 companies with $1B or more of debt print their schedule only as text; reading it needs an LLM
+footnote reader (Claude API credits, outside the owner's stated scope, so his go first). Left for the owner:
+`D:/research/alpha-engine/treasury/auctions-trial-20261210` can be deleted.
