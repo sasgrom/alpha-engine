@@ -31,6 +31,7 @@ export const DEV_NOTES = {
       "Treasury auctions (since 10 December 2026, rule ta1, job treasury-auctions each weekday at 17:20, then desk-auctions): both Fiscal Data tables read whole into an archive on D:. The tables carry no publication time, so the archive keeps when it first saw each result; the first capture is the backfill, which research reads from the second weekday after each auction. Bid-to-cover starts in 2000 and the bidder split in 2008; before that an auction shows only where it cleared.",
       "An auction's tail (the high yield less the when-issued yield at the close): when-issued quotes are not collected, so the card sets each auction against the series' own past instead.",
       "A bond's own price and yield: no bond quotes are collected; the calculator prices a bond from the terms typed in.",
+      "Not a timing signal: the bill rate, the 10-year yield, the term spread, Baa less Aaa and the real yield, each read as known on the day, did not tell when to hold the market (set-up bs1, 9 December 2026; the signal ledger on the Research page).",
     ],
     better: [
       ["Corporate spreads before December 2023 by rating", "a source of ICE's or another index's full history; FRED cut it to three years"],

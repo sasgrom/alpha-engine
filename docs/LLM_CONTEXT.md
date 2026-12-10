@@ -172,12 +172,15 @@ ETF share counts, DoltHub options 2019–2026.
 - **None:** release reaction; guidance; consensus surprise (priced on the day); reported figures; value/quality;
   Buffett rules (tech tilt); net issuance; seasonality (at the bar, failed follow-up); announcement premium;
   momentum/industry momentum/reversal; Maker-191; opportunistic insider buys; 13F; short interest; option direction;
-  macro; prediction-market timing; filing tone; release tone (t1, wrong sign, t −1.47); GDELT tone; volume/flows; frontier-model touch calls; every engine;
+  macro; bond-market timing (bs1, 2026-12-09: Goyal-Welch tbl, lty, tms, dfy and the 10-year real yield, point in
+  time; only lty beat the prevailing mean, R2_oos +0.34%, Clark-West t 1.42 < 1.645; every $10M SPY-or-bills account
+  ended $33.5-60.9M against $60.3M for the prevailing-mean rule and $89.0M for SPY); prediction-market timing; filing tone; release tone (t1, wrong sign, t −1.47); GDELT tone; volume/flows; frontier-model touch calls; every engine;
   companies to avoid by published warning signs (a1: asset growth paid in the S&P 500 only, not confirmed; leaving
   out the most volatile tenth cost 1.0–1.6 points a year); one combined quality tilt (q1: −1.4 to −2.0 points a year
   in both indexes); tax-loss harvesting on the index account (tax-harvest t1: +1.82 / +1.25 points a year against
   short-term gains realised elsewhere, about half under the wash-sale rule; nothing against long-term gains or standing
   alone: a tool for one tax situation, not a portfolio rule).
+- Findings of 2026-12-09: lab `docs/findings-bond-signals-2026-12-09.md` (bond-market signals, set-up bs1).
 - Findings of 2026-12-08: lab `docs/findings-avoid-quality-2026-12-08.md` (a1, q1) and
   `docs/findings-tax-harvest-2026-12-08.md` (tax-harvest t1). The published-strategies research
   and its six-stage plan: `D:/research/alpha-engine/strategy-research/reports/Evidence based investing strategies.md`.

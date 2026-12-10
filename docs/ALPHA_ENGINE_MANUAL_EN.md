@@ -467,6 +467,7 @@ direction), **none** (nothing beyond noise).
 | Options: implied against realized volatility | risk | forecasts size well (rank IC 0.796 against 0.667), not direction |
 | Option readings and direction | none | skew and priced-in moves predict no return |
 | Volatility-managed market exposure | risk | cap 1.0: alpha +1.42% a year (t 1.12), +1.95% then −0.15% in the halves; worst fall −10% against −24% at the same Sharpe ratio |
+| Bond-market timing (bill rate, 10-year yield, term spread, Baa less Aaa, real yield) | none | set-up bs1 (2026-12-09): only the 10-year yield forecast next month's premium better than the past average (R² +0.34%, Clark-West t 1.42, short of 1.645); $10M held in SPY or bills by each forecast ended at $33.5–60.9M against $60.3M for the same rule on the past average and $89.0M for SPY held, 2010–2026 |
 | Overheating guard, stops, trend exits | risk | cut falls, cost 0.4–3.9% a holding period |
 | Macro (FRED readings, rates pass-through, Fed, CPI) | none | nothing beyond chance for the market, sectors or companies; exposure only |
 | Prediction markets (the owner's timing grid) | none for timing | version 2: five of seven topics at chance; the Fed odds pass the placebo but do not beat buying at every meeting; CPI was a 2022–23 effect; puts on the down calls lose after costs |

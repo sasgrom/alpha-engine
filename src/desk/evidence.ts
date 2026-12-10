@@ -222,6 +222,17 @@ export const SIGNAL_FAMILIES: SignalFamily[] = [
     next: "Available as a choice of risk, not as an edge.",
   },
   {
+    id: "bond-signals",
+    title: "Bond-market signals for holding the market",
+    question: "Do interest rates, the slope of the yield curve or credit spreads say when to hold the market and when to hold bills?",
+    status: "none",
+    finding:
+      "No. Each of five published bond signals forecast next month's equity premium from the months before it (Goyal and Welch's bill rate, 10-year yield, term spread and Baa less Aaa spread, and the 10-year real yield), read as each value was known on the day. Only the 10-year yield forecast better than the past average (out-of-sample R² +0.34%, Clark-West t 1.42, short of the 1.645 set in advance). $10 million held in SPY or bills by each forecast ended at $33.5 to $60.9 million, against $60.3 million for the same rule fed only the past average and $89.0 million for SPY held throughout, and below SPY in Sharpe ratio (0.56 to 0.79 against 0.88); every account's alpha on SPY was negative over the whole period. The papers' own verdict on data to 2021 is the same: the best two of these forecast a little and still lost to holding the market.",
+    testedOn: "Set-up bs1 (fixed in advance, 2026-12-09): SPY with dividends and Treasury bills, monthly decisions from February 2010 to November 2026, FRED vintages",
+    next: "The bonds view stays a description. Treasury auction measures were left out: no published claim about the equity premium.",
+    tool: { label: "Bonds", path: "/desk/bonds" },
+  },
+  {
     id: "frontier-analysts",
     title: "A frontier model as the analyst",
     question: "Can a frontier model reading a company's own news, reports and crowd say where its stock goes?",
