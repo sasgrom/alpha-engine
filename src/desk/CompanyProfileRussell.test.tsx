@@ -23,7 +23,7 @@ describe("the red flags and quality profile of a bank outside the S&P 500", () =
     await waitUntil(() => !!card("Red flags"));
     expect(desk.queried.find((call) => call.procedure === "desk.companyProfile")?.input).toEqual({ cik: 36966 });
     expect(card("Red flags").querySelector("[data-profile-count]")!.textContent).toBe("1 of 2 raised");
-    expect([...flag("issuance").children].slice(1, 3).map((cell) => cell.textContent)).toEqual(["+6.3% · higher than 93%", "raised"]);
+    expect([...flag("issuance").children].slice(1, 3).map((cell) => cell.textContent)).toEqual(["+6.3%above 93% of companies", "raised"]);
     for (const name of ["mscore", "dnoa", "assetGrowth"]) {
       expect(flag(name).children[2].textContent).toBe("not read");
       expect(flag(name).children[2].getAttribute("title")).toBe("not read for companies of the Financials and Real Estate sectors");

@@ -15,8 +15,9 @@ describe("a company's red flags and quality profile", () => {
   const cells = (row: Element) => [...row.children].map((cell) => cell.textContent);
   /** A sign's row: its name, when it is raised, the reading, the state, the test's figures and the test's verdict. */
   const sign = (name: string) => {
-    const [head, reading, state, test] = [...flag(name).children];
-    return [head.firstChild!.textContent, head.querySelector("[data-rule]")!.textContent, reading.textContent, state.textContent, test.firstChild!.textContent, test.querySelector("[data-verdict]")!.textContent];
+    const [head, reading, state] = [...flag(name).children];
+    const test = flag(name).querySelector("td.desk-profile-test")!;
+    return [head.firstChild!.textContent, head.querySelector("[data-rule]")!.textContent, reading.textContent, state.textContent, test.querySelector("[data-test-figures]")!.textContent, test.querySelector("[data-verdict]")!.textContent];
   };
   const open = async (ticker: string) => {
     desk = await mountDesk("admin", `/desk/company/${ticker}`, "Quality profile");
@@ -29,20 +30,23 @@ describe("a company's red flags and quality profile", () => {
     const flags = card("Red flags");
     expect(flags.textContent).toContain("Published warning signs, read from the statements to Sep 26, 2026 and the prices to Dec 4, 2026");
     expect(flags.querySelector("[data-profile-count]")!.textContent).toBe("0 of 5 raised");
-    expect([...flags.querySelectorAll("thead th")].map((cell) => cell.textContent)).toEqual(["Sign, and when it is raised", "Reading", "State", "Left out of an index, points a year"]);
+    // the sign's own history sits in its row, the test's verdict after it
+    expect([...flags.querySelectorAll("thead th")].map((cell) => cell.textContent)).toEqual(["Sign, and when it is raised", "Reading", "State", "Since Nov 2019", "Tested"]);
     expect(sign("mscore")).toEqual(["Earnings manipulation score", "raised above −1.78", "−2.52", "clear", "S&P 500 +0.02 · Russell 1000 +0.06", "no use shown"]);
-    expect(sign("issuance")).toEqual(["Net share issuance", "raised in the highest tenth of 1,122 companies, from +5.0%", "−1.6% · higher than 38%", "clear", "S&P 500 +0.26 · Russell 1000 +0.05", "no use shown"]);
-    expect(sign("assetGrowth")).toEqual(["Asset growth", "raised in the highest tenth of 887 companies, from +39.2%", "+12.6% · higher than 72%", "clear", "S&P 500 +0.41 · Russell 1000 +0.27", "not confirmed: paid in the S&P 500 only"]);
-    expect(sign("vol")).toEqual(["Volatility", "raised in the highest tenth of 1,125 companies, from 72.2%", "24.9% · higher than 15%", "clear", "S&P 500 −1.62 · Russell 1000 −1.10", "no use shown"]);
-    // the full result of a test is the cell's title
-    expect(flag("assetGrowth").children[3].getAttribute("title")).toContain("S&P 500: without the flagged members 15.41% a year against 14.96% for the index (t 0.30); 5% of 200 random exclusions");
-    expect(flag("assetGrowth").children[3].getAttribute("title")).toContain("Russell 1000: without the flagged members 15.27% a year against 14.51% for the index");
+    expect(sign("issuance")).toEqual(["Net share issuance", "raised in the highest tenth of 1,122 companies, from +5.0%", "−1.6%above 38% of companies", "clear", "S&P 500 +0.26 · Russell 1000 +0.05", "no use shown"]);
+    expect(sign("assetGrowth")).toEqual(["Asset growth", "raised in the highest tenth of 887 companies, from +39.2%", "+12.6%above 72% of companies", "clear", "S&P 500 +0.41 · Russell 1000 +0.27", "not confirmed: paid in the S&P 500 only"]);
+    expect(sign("vol")).toEqual(["Volatility", "raised in the highest tenth of 1,125 companies, from 72.2%", "24.9%above 15% of companies", "clear", "S&P 500 −1.62 · Russell 1000 −1.10", "no use shown"]);
+    // the full result of a test is the verdict cell's title
+    const tested = flag("assetGrowth").querySelector("td.desk-profile-test")!.getAttribute("title")!;
+    expect(tested).toContain("Left out of an index, points a year: S&P 500 +0.41 · Russell 1000 +0.27.");
+    expect(tested).toContain("S&P 500: without the flagged members 15.41% a year against 14.96% for the index (t 0.30); 5% of 200 random exclusions");
+    expect(tested).toContain("Russell 1000: without the flagged members 15.27% a year against 14.51% for the index");
     expect(flag("mscore").children[0].getAttribute("title")).toContain("Beneish 1999");
     expect(flags.querySelector("[data-mscore-parts]")!.textContent).toBe(
       "The score's indices (1 = unchanged from a year before): receivables to sales 0.96 · gross margin 0.96 · asset quality 0.98 · sales growth 1.15 · depreciation rate 0.93 · overhead to sales 0.94 · accruals to assets −3.2% · leverage 0.87",
     );
     // the history: one mark a sign and quarterly day; net operating assets were flagged in February 2023
-    const marks = [...flags.querySelectorAll("[data-profile-history] .desk-profile-history-row")].map((line) => [...line.querySelectorAll("i")].map((mark) => mark.className));
+    const marks = [...flags.querySelectorAll("tr[data-flag] [data-profile-history]")].map((line) => [...line.querySelectorAll("i")].map((mark) => mark.className));
     expect(marks).toEqual([["h-clear", "h-clear", "h-clear"], ["h-clear", "h-raised", "h-clear"], ["h-clear", "h-clear", "h-clear"], ["h-clear", "h-clear", "h-clear"], ["h-clear", "h-clear", "h-clear"]]);
     expect(flags.querySelector("[data-profile-history] i.h-raised")!.getAttribute("title")).toBe("Feb 17, 2023: raised");
     // the note is written from the tests: no sign paid in both indexes, and the volatile companies did better
@@ -77,8 +81,8 @@ describe("a company's red flags and quality profile", () => {
     const flags = card("Red flags");
     expect(flags.querySelector("[data-profile-count]")!.textContent).toBe("3 of 5 raised");
     expect(sign("mscore").slice(0, 4)).toEqual(["Earnings manipulation score", "raised above −1.78", "−0.40", "raised"]);
-    expect(sign("dnoa").slice(0, 4)).toEqual(["Growth in net operating assets", "raised in the highest tenth of 882 companies, from +21.4%", "+133.7% · higher than 99%", "raised"]);
-    expect(sign("assetGrowth").slice(2, 4)).toEqual(["+127.6% · higher than 98%", "raised"]);
+    expect(sign("dnoa").slice(0, 4)).toEqual(["Growth in net operating assets", "raised in the highest tenth of 882 companies, from +21.4%", "+133.7%above 99% of companies", "raised"]);
+    expect(sign("assetGrowth").slice(2, 4)).toEqual(["+127.6%above 98% of companies", "raised"]);
     expect(flag("dnoa").children[2].className).toBe("pf-raised");
     expect(flag("issuance").children[2].className).toBe("pf-clear");
     expect(flag("dnoa").children[2].querySelector("svg")).not.toBeNull();

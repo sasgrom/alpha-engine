@@ -21,7 +21,8 @@ function RedFlags({ profile }: { profile: DeskCompanyProfile }) {
   const row = profile.row;
   const count = raisedCount(row, DESK_PROFILE_FLAGS);
   const tests = profile.tests;
-  const history = row.history;
+  const history = row.history.length > 1 ? row.history : [];
+  const since = history.length ? new Date(`${history[0].day}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" }) : "";
   return (
     <Card
       className="desk-span-6 desk-profile"
@@ -36,7 +37,8 @@ function RedFlags({ profile }: { profile: DeskCompanyProfile }) {
               <th>Sign, and when it is raised</th>
               <th className="num">Reading</th>
               <th>State</th>
-              <th title="The index account without the members the sign flags, against the index: our data, the owner's $10M portfolio rule">Left out of an index, points a year</th>
+              {history.length > 0 && <th title="One mark a quarterly test day: red where the sign was raised, grey where clear, a dot where it could not be read">Since {since}</th>}
+              <th title="The index account without the members the sign flags, against the index: our data, the owner's $10M portfolio rule. Hover a verdict for its figures">Tested</th>
             </tr>
           </thead>
           <tbody>
@@ -51,14 +53,24 @@ function RedFlags({ profile }: { profile: DeskCompanyProfile }) {
                   </th>
                   <td className="num">
                     {flagValueText(flag, reading.value)}
-                    {reading.place !== null && <span className="desk-muted desk-profile-place" title="The share of the companies read with a lower value"> · higher than {fmtPct(reading.place, 0, false)}</span>}
+                    {reading.place !== null && <span className="desk-profile-under desk-profile-place" title="The share of the companies read with a lower value">above {fmtPct(reading.place, 0, false)} of companies</span>}
                   </td>
                   <td className={`pf-${state}`} title={state === "none" ? flagMissingText(row, flag) : undefined}>
                     {state === "raised" && <AlertTriangle size={13} aria-hidden="true" />}{STATE_WORD[state]}
                   </td>
-                  <td className="desk-profile-test" title={tests.flags[flag].map(flagTestDetail).join(" ")}>
-                    {flagTestText(tests.flags[flag], false)}
-                    <span className="desk-profile-under" data-verdict>{flagTestVerdict(tests.flags[flag])}</span>
+                  {history.length > 0 && (
+                    <td className="desk-profile-history-cell">
+                      <span className="desk-profile-marks" data-profile-history>
+                        {history.map((item) => {
+                          const mark: FlagState = !item.read.includes(flag) ? "none" : item.flags.includes(flag) ? "raised" : "clear";
+                          return <i key={item.day} className={`h-${mark}`} title={historyTitle(item.day, mark)} />;
+                        })}
+                      </span>
+                    </td>
+                  )}
+                  <td className="desk-profile-test" title={`Left out of an index, points a year: ${flagTestText(tests.flags[flag], false)}. ${tests.flags[flag].map(flagTestDetail).join(" ")}`}>
+                    <span data-verdict>{flagTestVerdict(tests.flags[flag])}</span>
+                    <span className="desk-profile-under" data-test-figures>{flagTestText(tests.flags[flag], false)}</span>
                   </td>
                 </tr>
               );
@@ -79,25 +91,10 @@ function RedFlags({ profile }: { profile: DeskCompanyProfile }) {
           })}
         </p>
       )}
-      {history.length > 1 && (
-        <div className="desk-profile-history" data-profile-history>
-          {DESK_PROFILE_FLAGS.map((flag) => (
-            <div className="desk-profile-history-row" key={flag}>
-              <span className="desk-muted">{FLAG_LABEL[flag]}</span>
-              <span className="desk-profile-marks">
-                {history.map((item) => {
-                  const state: FlagState = !item.read.includes(flag) ? "none" : item.flags.includes(flag) ? "raised" : "clear";
-                  return <i key={item.day} className={`h-${state}`} title={historyTitle(item.day, state)} />;
-                })}
-              </span>
-            </div>
-          ))}
-          <p className="desk-muted">Each mark is one of the tests' quarterly days, {fmtDate(history[0].day, "medium")} to {fmtDate(history.at(-1)!.day, "medium")}: filled where the sign was raised, hollow where clear, a dot where it could not be read.</p>
-        </div>
-      )}
       <p className="desk-muted desk-quality-note" data-profile-note>
-        These are the signs the published studies still find in large companies, where the worst tenth does the damage. {flagsTestNote(profile)} Hover a
-        figure for the full result. A description of the company, not a forecast.
+        These are the signs the published studies still find in large companies, where the worst tenth does the damage.
+        {history.length > 0 && ` Each mark is one of the tests' quarterly days, ${fmtDate(history[0].day, "medium")} to ${fmtDate(history.at(-1)!.day, "medium")}: red where the sign was raised, grey where clear, a dot where it could not be read.`}
+        {" "}{flagsTestNote(profile)} Hover a verdict for the full result. A description of the company, not a forecast.
       </p>
     </Card>
   );
