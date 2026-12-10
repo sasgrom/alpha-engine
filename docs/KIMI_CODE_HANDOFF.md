@@ -6958,3 +6958,58 @@ invented note (refused), the utility's own schedule (0.69 of the debt, refused b
 **State.** Nothing reaches the desk yet: the card reads rules rf1-rf3 only. Next, with the owner's go: run all 359
 companies without a table through the Batch API (about $0.40), review the refusals, then a rule rf4 in the main
 repo's debt build reading the taken tables, named as read from the text by a model and checked.
+
+## 500. Debt tables by rule rf4: debt notes read by Haiku, 122 companies gain a table (2026-12-09, 23:10 PST)
+
+**Why.** Owner, after handoff 499: "yes, run all 359 and add rule rf4". Mid-turn rule (owner, 2026-12-09): every
+API request stays under 100K prompt tokens, where Haiku 5.5 costs five times as much above (memory
+`api-prompt-under-100k`).
+
+**Round full-1 (lab `41c89d9`, D:/research/alpha-engine/debt/footnote-read/full-1/).** All companies whose latest
+10-K tags no maturity table and whose debt is not zero: 262 sampled, 250 with debt text in their XBRL (none: ADPT,
+IONQ, IOVA, OKLO, OLED, ONTO, PCOR, PINS, S, SITM, VKTX, VRTX). One Batch API run, $0.1729 at batch prices;
+1,481,132 prompt tokens in all, the largest prompt 23,099 tokens (texts are cut at 90,000 characters, none reached
+it; `submit` refuses a request that could pass 95,000 tokens).
+
+**Checks (lab `src/debt_read/read.py`).** The first check took 48; the checks were too strict on true readings,
+so they were reworked against the answers and every change tested on planted misreads:
+- schedule printed across columns: its periods stand in the text as one header and the amounts as a run of one
+  row's cells (THC's row starts with its total);
+- note amount: the first figure after its name, or the second when it is 85-100% of the first (principal then
+  carrying), or every note sums to the printed total within 0.5% (then the cover gate checks that column);
+- maturity printed: in the row's quote or the note's name, or a statement "matures on / due / expires /
+  terminates ..." of that day or month in the text, or that day or month within 150 characters before or 350 after
+  a piece of the note's name; a bare year only in such a statement near the name; a year alone in a fiscal year
+  not ending in December is placed by the one month the text states for it near the name (RJF, SNDK);
+- a dash, "zero", "none" or "nil" prints 0; "$1.5 billion" prints 1,500 at a table in millions; a row of cells
+  with a dash ("2027 | —") is found in the text as printed, spaces aside;
+- the unit quote is no longer required (the cover gate catches a wrong scale a thousandfold);
+- a year below zero refuses (FCNCA prints its purchase-discount run-off as negative years).
+Result: 122 taken (105 notes, 17 schedules); 128 refused: 46 outside the 0.9-1.10 cover, 38 with a misread row,
+29 placing no amount in a year, 14 with the debt unknown, 1 negative year. Hand check: 13 taken readings read
+against their texts (EHC, SIRI, REGN, FLG, GHC, WOOF, LUMN, RL, EEFT, WOLF, NDAQ, RJF, SNDK), all right.
+Planted misreads (scratchpad `debt/negative2.py`): shifted column, the utility's own schedule, PEP's prior year,
+an invented note, an unprinted maturity, a prose amount changed, a dash given 500: all 7 refused. A commercial
+paper rule (no maturity read as current) was tried and dropped: KDP's table then ran above its long-term debt,
+and the other rules' tables hold long-term debt only.
+
+**Published.** `read.py publish --round full-1` wrote D:/research/alpha-engine/debt/footnote-read/published.json
+(rule rf4, keyed by CIK): 122 tables and 128 refusals with their reason in words.
+
+**Main repo.** `worker/lib/debt-text-read.ts` (`textMaturities`: a reading counts only for the accession it was
+read from, a refusal returns its reason, a negative or malformed table is refused, the cover is checked again);
+`scripts/build-desk-debt.mts` tries rf4 after rf3 and counts refusals; the contract's source "text" and
+`reader`; the card says "read from the text of its debt note", names the model and the checks, "the table holds
+$X against debt of $Y". Docs: LLM_CONTEXT debt row, manuals EN/RU, dev notes, the desk-debt job's input.
+
+**Build.** `npx tsx scripts/build-desk-debt.mts`: 899 maturity tables of 1,201 companies (777 before: +122 from
+text, none lost or changed), 129 apart, 555 ratings, 400 refinancing figures (347 before). Without a table: 128
+refused readings named on the card, 12 without debt text, 97 owing nothing. Web server restarted (pid 1932);
+SIRI, LUMN and WTFC cards screenshot and looked right.
+
+**Gates.** `npm run check` clean; vitest 434 files, 2,689 tests passed; `npm run build` complete;
+`git diff --check` clean.
+
+**Next.** Readings hold until a company files its next 10-K (the build drops a reading of an older accession);
+a new round after the 10-K season (February-March 2027) reads the new ones. The 128 refusals stay without a table:
+46 cover misses are mostly notes whose year the text does not settle, 38 misread rows are real misreads.
