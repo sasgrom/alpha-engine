@@ -6813,3 +6813,64 @@ build` complete; `git diff --check` clean.
 496 this test). Left for the owner: `D:/research/alpha-engine/treasury/auctions-trial-20261210` (a superseded trial
 capture) can be deleted. Next safe action: watch the first scheduled `treasury-auctions` run (weekdays 17:20 local)
 and `desk-auctions` after it in the run history.
+
+## 497. Screener (i); GILD: Red flags rows, debt tables by rule rf2, option history bridge (2026-12-09, 20:45 PST)
+
+**Why.** The owner: the Screener's eyebrow and lede take the view port; and on /desk/company/GILD "implied volatily
+has a gap in october, red flags section is weirdly filled, debt and refinancing is empty".
+
+**Screener (main `5035d4d`).** `src/desk/PageInfo.tsx`: `PageTitle` puts the h1 beside an (i); the eyebrow ("All
+companies · close of ...") and the lede live in its note (hover, click to hold, Escape or a click elsewhere closes,
+keyboard focus shows it). Tests in `src/desk/ScreenerRussell.test.tsx`.
+
+**Red flags (main `dedfd85`).** One row a sign: the sign and when it is raised; the reading with "above X% of
+companies"; the state; a strip of quarterly marks under "Since <first quarter>" (red raised, grey clear, a dot where
+not read); the test's verdict with its figures under it, the full result in the verdict's title. The separate
+history block is gone.
+
+**Debt tables, rule rf2 (main `e8809f5`).** Cause: SEC's companyfacts keep only facts without dimensions, and GILD's
+10-K tags its maturity table on LongtermDebtTypeAxis = SeniorNotesMember. New job `debt-filings`
+(`worker/debt-filings-fetch.mts`, after `desk-company-statements`; `desk-debt` now depends on it) fetches each held
+company's latest 10-K XBRL instance once per accession to `D:/research/alpha-engine/debt/filings/<cik>/<accession>/`
+(instance.xml.gz, facts.json, manifest.json, todo.json; 3 tries, then the todo file). `worker/lib/debt-filing-facts.ts`
+reads it when companyfacts give no table: a table without dimensions whole, else one-dimension facts grouped by axis,
+members summed, an axis taken only when the debt at that date is known (filing totals, else the Screener's) and the
+total is 0.5 to 1.15 times it, the largest winning; two-dimension facts are not read. First fetch: 455 filings, 0 to
+do (log `D:/research/alpha-engine/debt-filings-fetch-20261209.log`). Build: 750 tables of 1,201 (was 705), 45 from
+filings, 27 refused (parts that do not fit the debt: F, BEN, CAR, O, VNO, ARE, LAMR, KKR, COLD, ...), 383 tag none in
+either place (PEP, LLY, TXN, PFE, ADBE list notes only; CSX uses its own elements); 555 ratings, 335 refinancing
+figures. GILD: senior notes $24.00B of $24.94B at 2025-12-31; 2026 $2.75B, 2027 $2.00B, after 2030 $17.50B.
+GILD's estimated rating D is real under rf1: operating income of the last four quarters is -$2.36B because Q2 2026
+holds a -$10.394B operating loss (Q4'25 1.984, Q1'26 2.586, Q2'26 -10.394, Q3'26 3.462). Rule left unchanged; a
+multi-year coverage is a possible owner decision.
+
+**Implied volatility bridge (main `998183b`).** o1 ends at each company's last DoltHub row (GILD 2026-10-28), Schwab's
+evenings start later (GILD 2026-11-11). The Dolt clone `D:/research/dolt/options` was fast-forwarded to 2026-12-08
+(`dolt pull` failed with "empty ident name": a generic identity set in the clone's local config, then `dolt fetch`
+and `merge --ff-only`; logs `D:/research/alpha-engine/dolt-pull-20261209.log`, `dolt-fetch-20261209.log`); export
+`D:/research/alpha-engine/options-iv-after-o1` (510 tickers, 14,184,922 rows, export.log inside). The one-off
+`scripts/build-option-bridge.mts` reads those chains with the desk's `chainReading` and o1's session mapping into
+`D:/research/alpha-engine/option-desk/dolthub-bridge.r4.json` (495 companies through 2026-12-08; 24,177 snapshots,
+24,081 read, 39 without a parity price, 57 refused). `build-option-history.mts` inserts sessions only after the last
+o1 DoltHub session and before the first Schwab one (iv60, iv91, term slope, put-call ratio null): 3,657 sessions in
+1,162 companies; GILD 2026-10-29..11-10, 8 sessions. Check against o1 on 2026-10-01..10-28: 7,683 shared readings,
+30-day difference median 0.000, 99% within 1.26 points, 97.5% within 0.1. The subtitle names the bridged span; a
+zero change reads "±0.0".
+
+**Docs (main `92409a1`).** Manuals RU/EN, LLM_CONTEXT (debt row, option history paragraph), dev notes, regenerated
+manuals-content; `docs/OPERATIONS.md` regenerated in `e8809f5` (135 jobs).
+
+**Verification.** `npm run check` clean; standalone tsc of the four scripts clean except the known `@db/*` alias lines
+of `api/queries/connection.ts`; `npx vitest run --maxWorkers=4` 431 files, 2,673 passed, 1 failed (an old Red flags
+reading in `src/desk/CompanyProfileRussell.test.tsx`), fixed; that file with CompanyProfile, ImpliedVolatility and
+DebtCard tests 15/15 passed; `npm run build` complete; `git diff --check` clean. GILD's three cards checked in the
+browser after the web server restart (listener pid 15076).
+
+**Scheduler.** Not yet restarted: `desk-outlook-universe` started 04:34Z and holds the lane. A background script
+(scratchpad `flow/restart-when-idle-long.ps1`, 10-hour limit) restarts it at the first moment no job runs and the
+computer is on mains, with the launcher `worker/operations-scheduler-hidden.vbs`. Until then `debt-filings` is not
+registered; tonight's `desk-debt` reads the filings already cached. After the restart check the "135 registered
+jobs" log line, one lock pid and the heartbeat.
+
+**State.** Next safe action: confirm the restart, then watch the first scheduled `debt-filings` and `desk-debt` runs
+in the run history. Left for the owner: `D:/research/alpha-engine/treasury/auctions-trial-20261210` can be deleted.
