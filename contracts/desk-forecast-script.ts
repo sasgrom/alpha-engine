@@ -92,6 +92,12 @@ export interface ForecastLive {
   previous: { end: string; growth: number | null; margin: number | null; revenue: number };
   revenue: ForecastFigure & {
     yearAgo: number | null;
+    /** Log: what the last report restated its own year-ago quarter by, where the record's growth is taken on this
+     * quarter's year-ago revenue restated the same way (another perimeter or measure since); none when the base is
+     * taken as filed. Builds before amendment 12 of the set-up do not hold the two fields. */
+    carry?: number | null;
+    /** Dollars: `yearAgo` restated by `carry`. */
+    yearAgoRestated?: number | null;
     value: number | null;
     /** Log of the script's revenue over the analysts' figure; none without one. */
     apart: number | null;

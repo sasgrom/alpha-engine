@@ -108,6 +108,14 @@ function BasisCell({ call }: { call: ForecastCall }) {
   );
 }
 
+/** What the last report restated its own year-ago quarter by (log), where the revenue estimate starts from the record
+ * and so stands on that quarter's year-ago revenue restated the same way; null when the base is taken as filed. A start
+ * from guidance is a dollar figure and needs no base. */
+function restatement(live: ForecastLive): number | null {
+  const carry = live.revenue.carry ?? null;
+  return live.revenue.startKind === "record" && carry !== null && (live.revenue.yearAgoRestated ?? null) !== null ? carry : null;
+}
+
 function StartRow({ figure, part, live, unit }: { figure: FigureKey; part: ForecastFigure; live: ForecastLive; unit: Unit }) {
   const guidance = figure === "revenue" ? live.guidance : null;
   if ((part.startKind === "guidance" || part.startKind === "guidance alone") && guidance) {
@@ -134,16 +142,20 @@ function StartRow({ figure, part, live, unit }: { figure: FigureKey; part: Forec
       </tr>
     );
   }
+  const carry = figure === "revenue" ? restatement(live) : null;
+  const restated = carry !== null && part.start !== null
+    ? `The last report restated its own year-ago quarter by ${fmtPct(Math.exp(carry) - 1)}: another perimeter or measure. The record's growth, ${unit.level(part.start - carry)}, is taken on this quarter's year-ago revenue restated the same way: ${forecastMoney(live.revenue.yearAgoRestated)}, where ${forecastMoney(live.revenue.yearAgo)} was filed`
+    : "";
   return (
-    <tr data-forecast-start={part.startKind ?? "none"} style={{ cursor: "default" }}>
+    <tr data-forecast-start={part.startKind ?? "none"} data-forecast-restated={carry !== null ? "" : undefined} style={{ cursor: "default" }}>
       <th scope="row">
         Start: the company's own record
         <div className="desk-muted" style={{ fontSize: 11.5, fontWeight: 400 }}>Fitted on its earlier quarters: {RECORD_OF[figure]}</div>
       </th>
-      <td>{part.start === null ? "Fewer than 20 earlier quarters: no start, no estimate" : ""}</td>
+      <td>{part.start === null ? "Fewer than 20 earlier quarters: no start, no estimate" : restated}</td>
       <td className="num">{DASH}</td>
       <td className="num">{DASH}</td>
-      <td className="num">{unit.level(part.start)}</td>
+      <td className="num">{unit.level(part.start === null ? null : part.start - (carry ?? 0))}</td>
       <td>{part.start === null ? <span className="desk-muted">{DASH}</span> : <StatusLabel status="ok" label="trained" />}</td>
     </tr>
   );
@@ -161,8 +173,13 @@ function BuildTable({ figure, script, live }: { figure: FigureKey; script: DeskF
   const unit = unitOf(figure, live.surprise.close);
   const money = new Map(script.money.map((row) => [row.key as string, row]));
   const labels = new Map(script.measures.map((measure) => [measure.key, measure.label]));
+  // revenue on a restated base: the growth shown is like for like, on the year-ago revenue as the last report restated it
+  const carry = figure === "revenue" ? restatement(live) : null;
+  const level = part.estimate === null ? null : part.estimate - (carry ?? 0);
   const result = figure === "revenue"
-    ? `${unit.level(part.estimate)} on the year-ago quarter: ${forecastMoney(live.revenue.value)}`
+    ? carry !== null
+      ? `${unit.level(level)} on the year-ago quarter as restated (${forecastMoney(live.revenue.yearAgoRestated)}): ${forecastMoney(live.revenue.value)}`
+      : `${unit.level(part.estimate)} on the year-ago quarter: ${forecastMoney(live.revenue.value)}`
     : figure === "margin"
       ? `${unit.level(part.estimate)} of revenue: net income ${forecastMoney(live.netIncome)}`
       : live.surprise.eps !== null
@@ -202,7 +219,7 @@ function BuildTable({ figure, script, live }: { figure: FigureKey; script: DeskF
           <tr data-forecast-estimate style={{ cursor: "default" }}>
             <th scope="row">Estimate</th>
             <td colSpan={3}><strong>{part.estimate === null ? "No estimate" : result}</strong></td>
-            <td className="num"><strong>{unit.level(part.estimate)}</strong></td>
+            <td className="num"><strong>{unit.level(level)}</strong></td>
             <td />
           </tr>
         </tbody>
@@ -373,7 +390,8 @@ function stageText(live: ForecastLive): string {
 
 function Tiles({ live }: { live: ForecastLive }) {
   const analysts = live.analysts;
-  const growth = live.revenue.estimate === null ? null : Math.exp(live.revenue.estimate) - 1;
+  const carry = restatement(live);
+  const growth = live.revenue.estimate === null ? null : Math.exp(live.revenue.estimate - (carry ?? 0)) - 1;
   const unstable = live.margin.unstable > 0 ? `No estimate: net income stood above the revenue itself in ${live.margin.unstable} of the last 8 quarters` : null;
   return (
     <div className="desk-kpis four" data-forecast-tiles>
@@ -381,7 +399,7 @@ function Tiles({ live }: { live: ForecastLive }) {
       <Kpi
         label="Revenue"
         value={forecastMoney(live.revenue.value)}
-        delta={growth === null ? undefined : `${fmtPct(growth)} on the year-ago quarter`}
+        delta={growth === null ? undefined : `${fmtPct(growth)} on the year-ago quarter${carry !== null ? " as restated" : ""}`}
         note={analysts?.revenue ? `Analysts: ${forecastMoney(analysts.revenue)}${analysts.revenueAnalysts ? ` (${analysts.revenueAnalysts})` : ""}` : "No analysts' figure for this quarter"}
       />
       <Kpi label="Net income to common" value={forecastMoney(live.netIncome)} delta={live.margin.estimate === null ? undefined : `${fmtPct(live.margin.estimate, 1, false)} of revenue`} note={unstable ?? `Year-ago quarter: ${fmtPct(live.margin.yearAgo, 1, false)}`} />

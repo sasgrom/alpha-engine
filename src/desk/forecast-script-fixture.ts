@@ -85,6 +85,18 @@ export const FORECAST_SCRIPT_ALONE: DeskForecastScript = {
   },
 };
 
+/** The same company without guidance after half of it left: the last report restated its own year-ago quarter by a
+ * half, and the record's growth is taken on this quarter's year-ago revenue restated the same way. */
+export const FORECAST_SCRIPT_RESTATED: DeskForecastScript = {
+  ...FORECAST_SCRIPT,
+  live: {
+    ...LIVE,
+    guidance: null,
+    revenue: { ...LIVE.revenue, record: -0.6431, start: -0.6431, startKind: "record", estimate: -0.6231, carry: -0.6931, yearAgoRestated: 50e9, value: 53.63e9, apart: -0.0069 },
+    analysts: { quarterEnd: "2026-12-31", eps: 2.5, analysts: 30, revenue: 54e9, revenueAnalysts: 28 },
+  },
+};
+
 /** The same company without guidance, far from the analysts' figure, and with net income above its revenue in 3 quarters. */
 export const FORECAST_SCRIPT_APART: DeskForecastScript = {
   ...FORECAST_SCRIPT,
