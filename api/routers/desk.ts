@@ -25,6 +25,7 @@ import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import { readDeskOptionChain } from "../services/desk-option-chain";
 import type { DeskAnalysis, DeskCompanyActions, DeskCompanyEarningsHistory, DeskCompanyEarningsMoves, DeskCompanyFilings, DeskCompanyGuidance, DeskCompanyHolders, DeskCompanyInsiders, DeskCompanyProfiles, DeskCompanyStatements, DeskEarningsMovesMarket, DeskEarningsSeasons, DeskInsiderMarket, DeskListReturns, DeskMacroReactions, DeskOptionHistory, DeskOptionMarket, DeskBankCapital, DeskDebtRefinancing, DeskSectorSets } from "@contracts/desk-company";
+import type { DeskAuctions } from "@contracts/desk-auctions";
 import type { DeskBonds } from "@contracts/desk-bonds";
 import type { EngineFlowCompany, EngineFlowIndex } from "@contracts/engine-flow";
 import type { FlowActivistsFile, FlowInsidersFile, FlowPoliticiansFile, FlowTradingCompany, FlowTradingFile, FundAccumulationFile, FundFlowsCompany, FundFlowsFund, FundFlowsOverview } from "@contracts/fund-flows";
@@ -146,6 +147,8 @@ export const deskRouter = createRouter({
   macroReactions: authedQuery.query(() => readDeskCompanyFile<DeskMacroReactions>("macro-reactions.json")),
   /** The bonds view (rule bd1): the Treasury curve, real yields, mortgage and corporate spreads, federal finances, from FRED; null before the first build. */
   bonds: authedQuery.query(() => readDeskCompanyFile<DeskBonds>("bonds.json")),
+  /** The bonds view's Treasury auctions card (rule ta1): each regular security's latest auction against the six before it, from the Fiscal Data archive; null before the first build. */
+  auctions: authedQuery.query(() => readDeskCompanyFile<DeskAuctions>("auctions.json")),
   /** One company's debt coming due, its rate paid, estimated rating and the cost of refinancing two years (rule rf1); null before the first build or without the company. */
   companyDebt: authedQuery.input(entity).query(({ input }) => companyDebt(readDeskCompanyFile<DeskDebtRefinancing>("debt-refinancing.json"), input.cik)),
   /** The Screener's and the Portfolio's debt columns of every company we hold (rule rf1); null before the first build. */

@@ -28,7 +28,8 @@ export const DEV_NOTES = {
     missing: [
       "Built 9 December 2026 (rule bd1, job desk-bonds after the three FRED refreshes): 33 new FRED series in their own group (macro-fred-bonds), read beside the macro and sector groups. Every figure is FRED's current value of its period, not what was known on the day: the view is a picture of today, not a record for tests.",
       "Corporate spreads by rating and the ICE BofA yields start on 11 December 2023: FRED keeps three years of ICE's indexes. The long record is Moody's seasoned Aaa and Baa yields (since 2000 here), which are long bonds of about 20 to 30 years.",
-      "Treasury auction results (bid-to-cover, the yield the auction cleared at) are not on the page yet: the Fiscal Data collector is the next step of the bond plan.",
+      "Treasury auctions (since 10 December 2026, rule ta1, job treasury-auctions each weekday at 17:20, then desk-auctions): both Fiscal Data tables read whole into an archive on D:. The tables carry no publication time, so the archive keeps when it first saw each result; the first capture is the backfill, which research reads from the second weekday after each auction. Bid-to-cover starts in 2000 and the bidder split in 2008; before that an auction shows only where it cleared.",
+      "An auction's tail (the high yield less the when-issued yield at the close): when-issued quotes are not collected, so the card sets each auction against the series' own past instead.",
       "A bond's own price and yield: no bond quotes are collected; the calculator prices a bond from the terms typed in.",
     ],
     better: [

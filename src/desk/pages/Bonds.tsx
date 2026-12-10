@@ -8,6 +8,7 @@ import { Card, Kpi, Shimmer } from "../components";
 import { useDesk, useDocumentTitle } from "../context";
 import { DevNotes } from "../DevNotes";
 import { fmtDate, fmtDateTime, fmtNum } from "../format";
+import TreasuryAuctions from "./BondAuctions";
 import BondCalculator from "./BondCalculator";
 import "./Bonds.css";
 
@@ -101,9 +102,9 @@ export default function Bonds() {
     <div className="desk-bonds">
       <div className="desk-page-head">
         <div>
-          <span className="desk-eyebrow">Treasury curve, real yields, mortgages, corporate credit and federal finances · FRED</span>
+          <span className="desk-eyebrow">Treasury curve, real yields, mortgages, corporate credit, federal finances and auctions · FRED and Fiscal Data</span>
           <h1>Bonds</h1>
-          <p className="desk-lede">Where yields stand against a month and a year ago and against their own history since 2000, what the market expects inflation to be, what borrowers pay over the Treasury, and what the government owes and pays.</p>
+          <p className="desk-lede">Where yields stand against a month and a year ago and against their own history since 2000, what the market expects inflation to be, what borrowers pay over the Treasury, what the government owes and pays, and how its latest auctions went.</p>
         </div>
       </div>
       {bonds.isLoading ? (
@@ -281,6 +282,8 @@ function BondsBody({ data, get, pick, palette, hues }: { data: DeskBonds; get: (
             Interest payments and defense spending are the national accounts' quarterly figures at a year's pace (BEA), so they compare like with like; the fiscal year's interest outlays (Treasury) count interest a little differently.
           </p>
         </Card>
+
+        <TreasuryAuctions palette={palette} hues={hues} />
 
         <BondCalculator tenYear={tenYear?.now?.value ?? null} />
       </div>

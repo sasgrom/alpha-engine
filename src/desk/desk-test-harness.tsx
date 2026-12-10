@@ -3,6 +3,7 @@
  * mock that answers batched requests procedure by procedure, and a mount helper. Each test file gets its own query
  * cache because vitest isolates modules per file — keep one role per file.
  */
+import { auctionsFixture } from "./auctions-fixture";
 import { bondsFixture } from "./bonds-fixture";
 import { debtFixture } from "./debt-fixture";
 import { act } from "react";
@@ -187,6 +188,8 @@ export const SOURCES = [
 
 /** desk.bonds: the made-up bonds view (src/desk/bonds-fixture.ts), built once. */
 const BONDS = bondsFixture();
+/** desk.auctions: the made-up Treasury auctions card (src/desk/auctions-fixture.ts), built once. */
+const AUCTIONS = auctionsFixture();
 export const DESK_DATA = { empty: false, unread: 0, noStatements: false, noAnalysis: false, distributed: false, russellFollowed: false, guidanceKinds: false, guidanceNamed: false, noHolders: false, holdersWithoutShare: false, forwardEmpty: false, outlookUnfiled: false, statements: null as object | null, bankIndustry: null as string | null, sectorSet: null as object | null, holdings: false };
 /**
  * desk.holdings when DESK_DATA.holdings is set: two Apple lots (one typed before a 4-for-1 split, without a cost) and a
@@ -744,6 +747,7 @@ function answer(procedure: string, role: string, input?: unknown): unknown {
     case "desk.earningsSeasons": return DESK_DATA.empty ? null : EARNINGS_SEASONS;
     case "desk.macroReactions": return DESK_DATA.empty ? null : MACRO_REACTIONS;
     case "desk.bonds": return DESK_DATA.empty ? null : BONDS;
+    case "desk.auctions": return DESK_DATA.empty ? null : AUCTIONS;
     case "desk.companyDebt": return DESK_DATA.empty || DESK_DATA.noStatements ? null : companyDebt(DEBT, (input as { cik?: number })?.cik ?? 0);
     case "desk.debtSummary": return DESK_DATA.empty ? null : debtSummary(DEBT);
     case "desk.listReturns": return DESK_DATA.empty ? null : LIST_RETURNS;

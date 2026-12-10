@@ -118,3 +118,44 @@
 .desk-bonds .desk-table td.desk-bonds-label {
   min-width: 150px;
 }
+
+/* Treasury auctions: a picked row, the small "against before" figures, the reopening tag and the announced line */
+.desk-auctions-table tbody tr { cursor: pointer; }
+
+.desk-auctions-table tbody tr.is-picked td { background: var(--d-accent-wash); }
+
+.desk-auction-pick {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--d-ink);
+  font: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+
+.desk-auction-pick[aria-pressed="true"] { font-weight: 600; }
+
+.desk-auction-pick:focus-visible {
+  outline: 2px solid var(--d-accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.desk-auction-delta {
+  display: block;
+  font-size: 11.5px;
+  color: var(--d-muted);
+}
+
+.desk-auction-tag {
+  margin-left: 2px;
+  font-size: 11px;
+  color: var(--d-muted);
+}
+
+.desk-auctions-next {
+  margin-top: 10px;
+  font-size: 12.5px;
+  color: var(--d-ink-2);
+}

@@ -38,6 +38,39 @@ describe("the bonds view", () => {
     expect(text(host)).toContain("Rule bd1.");
   }, 15_000);
 
+  it("sets each series' latest Treasury auction against the auctions before it and charts the picked series", async () => {
+    desk = await mountDesk("user", "/desk/bonds", "Treasury auctions");
+    const host = desk.host;
+    await waitUntil(() => !!host.querySelector("[data-auctions] tbody tr"));
+    expect([...host.querySelectorAll("[data-auctions] tbody tr")].map((row) => row.getAttribute("data-auction"))).toEqual(["Bill:13-Week", "Note:10-Year", "Bond:30-Year", "FRN:2-Year"]);
+    const cells = (id: string) => [...host.querySelectorAll(`[data-auction="${id}"] td`)];
+    const ten = cells("Note:10-Year");
+    expect(text(ten[0])).toBe("10-year note reopening");
+    expect(text(ten[1])).toBe("Dec 8, 2026");
+    expect([...ten[2].querySelectorAll("span")].map(text)).toEqual(["4.000%", "−0.040"]);
+    expect([...ten[3].querySelectorAll("span")].map(text)).toEqual(["2.65", "+0.09"]);
+    expect(text(ten[4])).toBe("64.0%+2.2 pt");
+    expect(text(ten[5])).toBe("14.0%±0.0 pt");
+    expect(text(ten[6])).toBe("$42.0 bn");
+    expect(text(cells("FRN:2-Year")[2].querySelector("span"))).toBe("0.100%");
+    // every 13-week bill reopens a 26-week one: no tag on bills
+    expect(text(cells("Bill:13-Week")[0])).toBe("13-week bill");
+    expect(host.querySelector("[data-auction=\"Note:10-Year\"]")?.className).toBe("is-picked");
+    expect(host.querySelector("[data-auction-charts]")?.getAttribute("data-auction-charts")).toBe("Note:10-Year");
+    expect(text(host.querySelector("[data-auctions-announced]"))).toBe("Announced, not yet held: Dec 10, 2026 29-year 11-month bond (reopening), $22.0 bn");
+    await act(async () => {
+      (host.querySelector("[data-auction=\"Bond:30-Year\"] button") as HTMLButtonElement).click();
+    });
+    await waitUntil(() => host.querySelector("[data-auction-charts]")?.getAttribute("data-auction-charts") === "Bond:30-Year");
+    expect(text(host.querySelector("[data-auction-charts] h3"))).toBe("30-year bond: bid-to-cover at each auction since 2024");
+    const recent = [...host.querySelectorAll("[data-auction-recent] tbody tr")].map((row) => [...row.querySelectorAll("td")].map(text));
+    expect(recent).toHaveLength(8);
+    expect(recent[0]).toEqual(["Nov 12, 2026", "30-Year", "4.050%", "2.55", "62.0%", "13.0%"]);
+    expect(recent[1]).toEqual(["Oct 12, 2026", "29-Year 11-Month, reopening", "4.020%", expect.any(String), expect.any(String), expect.any(String)]);
+    expect(host.querySelector("[data-auction=\"Bond:30-Year\"] button")?.getAttribute("aria-pressed")).toBe("true");
+    expect(text(host)).toContain("Rule ta1.");
+  }, 15_000);
+
   it("prices the calculator's bond at par on its coupon and finds the yield of a price typed in", async () => {
     desk = await mountDesk("user", "/desk/bonds", "Bond calculator");
     const host = desk.host;
