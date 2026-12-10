@@ -249,7 +249,7 @@ ETF share counts, DoltHub options 2019–2026.
 - v2 analysts (`src/outlook/v2`, `docs/desk/COMPANY_OUTLOOK_V2.md`): headless Opus 5.5 on AMD; every analyst lost to
   simple bars.
 - Forecast scripts ib2 (owner 2026-12-10: the goal is the next quarter's figures in dollars, company by company; no
-  return test for now). Lab `src/engine2/figures/forecast_scripts.py`; set-up with its ten amendments
+  return test for now). Lab `src/engine2/figures/forecast_scripts.py`; set-up with its thirteen amendments
   `docs/forecast-scripts-ib2-2026-12-10.md` (section 11) and the record comparison (section 12,
   `record_models.py`), findings `docs/findings-forecast-scripts-2026-12-10.md`.
   Job `desk-forecast-scripts` each morning (`scripts/build-forecast-scripts.mts`, check
@@ -265,15 +265,25 @@ ETF share counts, DoltHub options 2019–2026.
   0.40. A later version of a quarter's revenue beyond three times the first is read only as a recast (within three
   times of the newest reported quarter at its date); a margin beyond 1 stops the margin estimate for 8 quarters and
   trains no fit; an input that is another quarter's figure (growth or margin of the quarter before, margin of the
-  year-ago quarter) is read only once that quarter's report is published (row keys `prevPub`, `agoPub`).
-  Registered run 2026-12-10 on the ten amendments (build `20261210T115651Z`, 1,168 companies; the run on nine
-  before it `20261210T112419Z`): on the eve, 37,737 quarters, record 0.0799, script 0.0727; guided 4,804 quarters
-  0.0752 to 0.0270; record starts 32,667 quarters 0.0805 to 0.0797 (measures +9% and industry reports +6% where
-  they call; insiders, short sales, funds, the share's move: no gain); margin, net income and EPS: no gain over the
-  record. The record against three variants (inputs cut at their percentiles, the year-ago step added, both; rule
-  declared before the run): the best is 0.9% closer, under the 2% that would change it, so the record stays; cut
-  inputs are worse on average (-1.8%); the record is no closer than the growth of the quarter before taken as it
-  is (0.0794 both on 33,552 quarters). Candidates run with `--out DIR` and publish nothing.
+  year-ago quarter) is read only once that quarter's report is published (row keys `prevPub`, `agoPub`). The
+  guidance reader takes the standard's own view (no `local_only` statement).
+  A base the company has left: where the report before restated its own year-ago quarter by more than 0.005 (log),
+  the record's growth is taken on this quarter's year-ago revenue restated the same way (row key `eve:rev:carry`;
+  live `carry`, `yearAgoRestated`; the card shows both bases). Not once that quarter is filed again, not after four
+  restating reports in a row, not when the figure falls outside half to twice the quarter before. A later version
+  under another element than the filing's own quarter figure is not read; a 10-K that cannot show its year-ago
+  quarter leaves the restatement standing (row key `inherited`). Known limits: a perimeter first shown in a 10-K
+  (the anniversary quarter takes a restatement it should not), a restatement of one quarter alone. A declared
+  judgement binds: the third rule of amendment 13 failed its own and was withdrawn.
+  Registered run 2026-12-10 on the thirteen amendments (build `20261210T132643Z`, 1,168 companies; earlier builds
+  of the day `20261210T115651Z` on ten and `20261210T112419Z` on nine): on the eve, 37,737 quarters, record 0.0779,
+  script 0.0710; guided 4,762 quarters 0.0732 to 0.0270; record starts 32,714 quarters 0.0784 to 0.0776 (measures
+  +9% and industry reports +6% where they call; insiders, short sales, funds, the share's move: no gain); the 1,066
+  quarters whose record takes a restatement: 0.0976 with it, 0.1699 on the base as filed; margin, net income and
+  EPS: no gain over the record. The record against three variants (inputs cut at their percentiles, the year-ago
+  step added, both; rule declared before the run): the best is 0.9% closer, under the 2% that would change it, so
+  the record stays; cut inputs are worse on average (-1.7%); the record is no closer than the growth of the quarter
+  before taken as it is (0.0774 both on 33,552 quarters). Candidates run with `--out DIR` and publish nothing.
   ib1 before it (indicator books, 142 companies): revenue skill 7.9%, closer in 53.1% (bar 55%), not paid.
 
 ## 11. Traps worth knowing
