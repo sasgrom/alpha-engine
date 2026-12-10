@@ -6866,11 +6866,10 @@ reading in `src/desk/CompanyProfileRussell.test.tsx`), fixed; that file with Com
 DebtCard tests 15/15 passed; `npm run build` complete; `git diff --check` clean. GILD's three cards checked in the
 browser after the web server restart (listener pid 15076).
 
-**Scheduler.** Not yet restarted: `desk-outlook-universe` started 04:34Z and holds the lane. A background script
-(scratchpad `flow/restart-when-idle-long.ps1`, 10-hour limit) restarts it at the first moment no job runs and the
-computer is on mains, with the launcher `worker/operations-scheduler-hidden.vbs`. Until then `debt-filings` is not
-registered; tonight's `desk-debt` reads the filings already cached. After the restart check the "135 registered
-jobs" log line, one lock pid and the heartbeat.
+**Scheduler.** Restarted when idle, after `desk-outlook-universe` ended done (04:34:11Z -> 05:00:08Z, exit 0), on
+mains power (battery status 2), by scratchpad `flow/restart-when-idle-long.ps1` with the launcher
+`worker/operations-scheduler-hidden.vbs`: "135 registered jobs", lock pid 11588 (chain cmd 18484 -> npx 16124 ->
+cmd 19900 -> tsx 17128 -> node 11588), one scheduler, heartbeat advancing (05:00:45Z), queue kept. `debt-filings`
+is registered and runs before `desk-debt`.
 
-**State.** Next safe action: confirm the restart, then watch the first scheduled `debt-filings` and `desk-debt` runs
-in the run history. Left for the owner: `D:/research/alpha-engine/treasury/auctions-trial-20261210` can be deleted.
+**State.** Next safe action: watch the first scheduled `debt-filings` and `desk-debt` runs in the run history. Left for the owner: `D:/research/alpha-engine/treasury/auctions-trial-20261210` can be deleted.
