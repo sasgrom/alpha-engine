@@ -6777,3 +6777,39 @@ was browsed as `claude` (no problems; card and the last-eight table render).
 - Step 5 of the bond plan: a pre-registered test of bond signals (curve slope, credit spread, real yield, possibly
   auction measures) in the $10M set-up; set-up committed before the run, logged in trials.jsonl.
 - An auction's tail needs when-issued quotes, which are not collected.
+
+## 496. Bond-market timing test bs1 (no evidence) and the scheduler on 134 jobs (2026-12-09, 16:50 PST)
+
+**Why.** Step 5, the last of the owner's bond plan (section 493): a test, fixed in advance, of whether bond signals
+tell when to hold the market, in the owner's $10M set-up.
+
+**Set-up bs1 (lab `src/engine2/portfolio/bond_signals.py`, committed before the run as lab `72f5292`).** Goyal and
+Welch's tbl (DTB3), lty (DGS10), tms (DGS10 - DTB3), dfy (DBAA - DAAA) and the 10-year real yield (DFII10), each
+read at the month's last session from the FRED vintage archive as known then (the newest observation among rows with
+researchEligibleAt on an earlier date). OLS of the next month's premium (SPY with dividends less DTB3 bills) on the
+signal over all months from 2005-03, forecast floored at zero; benchmark the prevailing mean. Out of sample
+2010-03..2026-11: R2_oos and Clark-West t. Account: $10M in SPY or bills, weight min(1, max(0, f / (3 x variance))),
+2 bp a side. Works only with R2_oos > 0, Clark-West t >= 1.645, a Sharpe above SPY's and a positive alpha in both
+halves. Auction measures left out (no published equity-premium claim).
+
+**Result (lab `docs/findings-bond-signals-2026-12-09.md`, lab `a79884c`; output
+`D:/research/alpha-engine/engine/portfolio/bond-signals-bs1.json`).** No signal works. R2_oos: tbl -0.04%, lty +0.34%
+(Clark-West t 1.42), tms -0.35%, dfy -2.30%, rry -1.36%. $10M became tbl $49.2M, lty $46.1M, tms $60.9M, dfy $33.5M,
+rry $60.2M, against $60.3M for the same rule on the prevailing mean and $89.0M for SPY held (CAGR 13.94%, Sharpe
+0.88); every account's alpha on SPY over the whole period is negative. Five rows in trials.jsonl (family
+bond-signals-bs1), annual Sharpe of excess -0.43 to -0.76; luck bar 0.81. Main repo `f8d7e22`: signal ledger entry
+`bond-signals` (status none, link to /desk/bonds), LLM_CONTEXT section 9, manuals' evidence tables, bonds devnotes.
+
+**Scheduler.** Stopped at an idle moment (16:42:40, battery 2) from its root cmd (16816; the old lock pid 12744) and
+started with `Start-ScheduledTask AlphaEngine-Operations-Scheduler`: "134 registered jobs", lock pid 1572 (chain
+cmd 3492 -> npx 20220 -> cmd 1504 -> tsx 17528 -> node 1572), one scheduler. It resumed its queue (stocktwits-hourly,
+news-feeds-fast, schwab-fetch-r1000, ...). macro-fred-bonds, desk-bonds, desk-debt, treasury-auctions and
+desk-auctions now run on schedule.
+
+**Verification.** `npm run check` clean; `npx vitest run --maxWorkers=4` 430 files, 2,666 tests passed; `npm run
+build` complete; `git diff --check` clean.
+
+**State.** The bond plan's five steps are done (493 bonds view and federal finances, 494 debt card, 495 auctions,
+496 this test). Left for the owner: `D:/research/alpha-engine/treasury/auctions-trial-20261210` (a superseded trial
+capture) can be deleted. Next safe action: watch the first scheduled `treasury-auctions` run (weekdays 17:20 local)
+and `desk-auctions` after it in the run history.
