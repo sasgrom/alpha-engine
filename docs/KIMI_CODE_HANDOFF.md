@@ -7377,3 +7377,108 @@ commit on top of `88ca641`; pushed after it. Uncommitted in main: only the machi
 4. Train a call's fit and weight on what the score counts (a miss cut at 0.40; Carnival, in the findings).
 5. Open for the owner, none blocking: a dated history of analysts' estimates (priced source), a price source for
    small companies, the borrow-fee file.
+
+## 504. Forecast scripts ib2, section 15: the margin from what the company says of its EPS (2026-12-10, 10:16 PST)
+
+**Why.** The next step named in handoff 503 ("the company's own EPS and margin guidance, declared before it is
+measured"), under the owner's direction ("the goal is next quarter figures"; "KEEP ON WORKING UNTIL YOU FINISH OR I
+STOP YOU"). Accuracy of the figures only: no return or trading test was run and no trial-log row was written.
+
+**Section 15 (lab set-up document, sections 15 to 15.4).**
+- Declared at 16:31Z before any figure was computed (`fbda1f6`). Three kinds of statement can start the margin:
+  `eq` the quarter's GAAP EPS; `ey` the fiscal year's GAAP EPS at the year's last quarter (the stated EPS times the
+  mean of the three reported quarters' diluted counts, less their net income to common); `ea` the quarter's EPS on
+  the company's own basis. Each is read from the company's newest release that speaks of the period's EPS (at most
+  200 days old). The stated EPS times the newest diluted count is held as a share of the revenue start and moved
+  by the usual landing (median of the last 8, at least 4). Six classes (each kind landed or stated); order `eq`,
+  `ey`, `ea`, the record.
+- First candidate (`7534884`, no class in use, run beside `fbda1f6` at 16:48Z): changes nothing. Judged by the
+  marks of section 13 (100 quarters, a mean miss 5% below the record's, a median not above it), five classes pass:
+  `eq:landed` 3,301 quarters 0.0289 against the record's 0.0474; `eq:stated` 407, 0.0386 against 0.0572;
+  `ey:landed` 1,071, 0.0449 against 0.0542; `ey:stated` 819, 0.0540 against 0.0618; `ea:landed` 4,436, 0.0369
+  against 0.0502. `ea:stated` fails the mean (585, 0.0605 against 0.0499). Committed as `c1da137`.
+- Second candidate (`bc1ee76`, the five in use, beside `c1da137`, both 16:55Z): the margin on 35,814 quarters
+  0.0523 -> 0.0494; the 7,125 quarters at 443 companies whose start changed 0.0506 -> 0.0358; 1,713 quarters gain
+  a margin; net income 0.0544 -> 0.0513. The 207 quarters more than 5 points farther were read one by one: splits
+  between a count's report and the statement (DECK, ORLY, SMCI, HON), years with discontinued operations (read; no
+  rule, the groups were small and seen after the result), one-off amounts, a revenue start far off (MU).
+- Amendment 15.3, declared at 17:23Z before its run (`22dab8a`), code `d9cd61c`: share counts on one share basis
+  by the price standards' `splitIndex` (`prices/std/daily`, then the Russell build `prices/std-r1000/current.json`
+  names). A count stands on the basis of the day it was first filed (the n1 rule: a report filed within 60 days
+  before a split may show it; of 211 such counts one does, AOS 2013), a statement on the day its release was
+  accepted. The script's EPS stands on today's basis; the forward record holds the estimate's EPS on the reported
+  basis. 14 companies have no price file and are read as filed.
+- Third candidate: three runs started together at 17:31Z (`c1da137` -> `s15-c-a`; `bc1ee76` -> `s15-c-b`, from a
+  new detached worktree `D:\research\alpha-engine\worktrees\lab-ib2-s15b`; `d9cd61c` -> `s15-c`). The second
+  candidate repeats every figure of 15.2. The amendment moves 27 figures on the eve at 26 companies (their miss
+  0.120 -> 0.015; 26 closer, one farther: HSIC 2017), 16 of them the start (0.123 -> 0.013); 302 quarters at 56
+  companies hold another estimate (0.0471 -> 0.0412). The judgement on the amended figures passes the same five
+  classes: no further run (section 15.4, `9bde802`).
+- After the runs, in `9bde802`: a count on its own share basis is returned as filed (the arithmetic had marked a
+  moved count by a last digit at seven companies: AIG, BPOP, FIRY, FLG, HBAN, LCID, SRPT); the quarter ahead names
+  its count's quarter (`sharesOf`). Two medians of 15.2 corrected in the fourth decimal (`31cfe42`). Lab tests:
+  116 pass.
+
+**Registered run.** `npx tsx scripts/build-forecast-scripts.mts` by hand, 17:57:10Z to 18:01:11Z, exit 0, with the
+scheduler idle (`current` none, queue empty), no forecast process and lab main clean at `9bde802`. Build
+`20261210T180037Z`; `current.json` points to it. Its rows equal the third candidate's in every key (within 1e-9;
+110 values differ in the last digit). Job line: "1168 scripts as of 2026-12-10 - 1079 with a revenue estimate (193
+from the company's guidance, 206 from what else it has said of the quarter or the year), 940 with EPS (258 from the
+EPS the company stated), 1088 beside the analysts' figure (52 far from it) - 102 with net income above revenue (no
+margin estimate) - 16 reported and awaiting the filing - 31 without a target quarter". Forward record: 0 quarters
+scored, 1,137 awaited, 2 first estimated after the report.
+
+**Result** (the eve of the report; the margin's miss in points of revenue, a quarter counted at most 0.25).
+- Margin, 35,814 quarters: record 0.0523, script 0.0493 (skill 5.7%; 0.04% before). Net income, 34,898 quarters:
+  record 0.05481, script 0.05134 (0.05441 before), closer in 56.2% of the 18,626 that differ. Revenue and the EPS
+  surprise against the analysts are untouched.
+- By start, record -> script: `eps` 3,301 quarters 0.0474 -> 0.0290; `eps alone` 407, 0.0572 -> 0.0386; `year eps`
+  757, 0.0497 -> 0.0415; `year eps alone` 584, 0.0604 -> 0.0523; `own eps` 2,076, 0.0520 -> 0.0387. On the 28,689
+  quarters that start from the record: 0.0527 both ways. The calls add nothing to the margin.
+- Per company on the margin: closer than the record at 222 (38 before), worse at 261 (347 before).
+- Today: the margin starts from a stated EPS at 258 companies (81 `eps`, 5 `eps alone`, 74 `year eps`, 13 `year eps
+  alone`, 85 `own eps`), from the record at 689, none at 190; 945 have net income and 940 EPS (935 before); ALAB,
+  CRNC, GTLB, ICUI and IOT gain a margin. COKE (10:1 on 2025-05-28) and SNDK (8:1 on 2026-11-20): the newest count
+  is brought over a split since its report.
+
+**Page and job (main, this entry's commits).**
+- Card: the margin's start row says what was stated of the EPS and when, on which share count (with "as filed"
+  where a split moved it), for a year what its quarters earned and what is left, and the usual landing; "Also said
+  by the company, not the start" for the other kinds; the record table marks a quarter that started from a stated
+  EPS (s); the EPS tile names the share count it stands on (its quarter; "as filed, before a split since"; "the
+  standard holds no later count"). Contract: `ForecastEarning`, `live.earnings`, `sharesOf`, `sharesFiled`,
+  `splitIndex`. Tests: the new `src/desk/ForecastScript.earned.test.tsx` (6) with the fixture
+  `FORECAST_SCRIPT_EARNED` and the harness state `earned`; `worker/lib/forecast-scripts.test.ts`.
+- The job line counts "N from the EPS the company stated" (`earnedNow`). The registry's input text of
+  `desk-forecast-scripts` names the price standards; `docs/OPERATIONS.md` regenerated (text only: the scheduler was
+  not restarted).
+- Documents on the actual state: lab findings rewritten in place (`489f778`), `docs/LLM_CONTEXT.md`, both manuals
+  (the bundled copy regenerated), dev notes (two new "better" rows: Honeywell's year, the nine old share counts).
+- Gates on the final tree, 18:12Z to 18:14Z: `npm run check` clean, vitest 444 files / 2,722 tests, `npm run build`
+  complete, `git diff --check` clean.
+- Live pages after the web server restart (before this entry's documents): TXN (start `eps`, $2.45 to $2.79 on
+  921.0M shares, landing +2.6 pts), HON (the year's statement on 319.0M shares, "425.4M as filed"), ORLY (the
+  year), SMCI (`eq` the start, `ea` beside it), CCL (own basis), ORCL (the record; `ea:stated` not the start), COKE
+  (tile "On 94.4M shares: the count of the quarter to Dec 29, 2019 (9.4M as filed, before a split since); the
+  standard holds no later count"), HSY (an old count). No page errors.
+
+**Known limits (in the findings and section 15.4).**
+- No figure where the quarter has no revenue start (1,465, 793 and 1,201 quarters of the three kinds): net income
+  is not held in dollars; a revenue start far off puts the margin far off (MU's quarter to 2026-09-03).
+- HON's quarter to 2026-12-31: the year's statement (continuing operations, $21.88 to $21.93) on 319.0M shares
+  gives $6.99bn and the three quarters earned $7.17bn: the script holds -$344m, -$1.08 a share, against the
+  analysts' $2.45. Why the two do not fit was not read.
+- Nine companies' newest share count in the standard is 15 to 44 quarters old (ADT, ARES, BKR, COKE, CWEN, HSY,
+  LYB, REG, SJM): a matter of the standard fundamentals.
+- SRE's statement of its 2026 GAAP EPS ($7.41 to $8.41) gives a margin of 0.64 and $3.79 a share against the
+  analysts' $1.17: the company's own word on the GAAP basis, read as stated.
+
+**State.** Lab main `489f778`, clean (the scheduler's run of 2026-12-11 13:58Z reads it). Worktrees `lab-ib2-s13`
+(branch `ib2-s15`, `31cfe42`) and `lab-ib2-s15b` (detached, `bc1ee76`) are left in place: removing a worktree is a
+deletion, the owner's. Candidates under `engine/figures/ib2-candidate/s15-*` and `s15-c-try2` (six companies, a
+check): nothing published from them. Web server restarted on the final build. Scheduler untouched (lock pid 8616).
+
+**Next.** Each a candidate to declare before it is measured: net income in dollars where a statement of EPS stands
+and the revenue start is missing or far off; a year whose statement and quarters do not fit; EPS on the analysts'
+basis from the company's own measure with a landing. The forward record: Costco tonight, Oracle on 14 December,
+Micron on 17 December.

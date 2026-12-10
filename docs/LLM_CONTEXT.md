@@ -252,7 +252,9 @@ ETF share counts, DoltHub options 2019–2026.
   return test for now). Lab `src/engine2/figures/forecast_scripts.py`; set-up
   `docs/forecast-scripts-ib2-2026-12-10.md`: thirteen amendments (section 11), the record comparison (section 12,
   `record_models.py`), what else the company says (section 13), the end of the quarter not yet reported (section
-  14, `quarter_end_rule.py`); findings `docs/findings-forecast-scripts-2026-12-10.md`.
+  14, `quarter_end_rule.py`), net income from what the company says of its EPS (section 15; share counts on one
+  share basis, 15.3; the third candidate and the judgement, 15.4); findings
+  `docs/findings-forecast-scripts-2026-12-10.md`.
   Job `desk-forecast-scripts` each morning (`scripts/build-forecast-scripts.mts`, check
   `worker/lib/forecast-scripts.ts`; refuses uncommitted lab code); build and pointer
   `engine/figures/desk/current.json` (schema 2). Forward record: every run writes
@@ -292,16 +294,33 @@ ETF share counts, DoltHub options 2019–2026.
   quarter leaves the restatement standing (row key `inherited`). Known limits: a perimeter first shown in a 10-K
   (the anniversary quarter takes a restatement it should not), a restatement of one quarter alone. A declared
   judgement binds: the third rule of amendment 13 failed its own and was withdrawn.
-  Registered run 2026-12-10 with sections 13 and 14 (build `20261210T154034Z`, 1,168 companies; earlier builds of
-  the day: `20261210T150959Z` section 13, `20261210T132643Z` thirteen amendments, `20261210T115651Z` ten,
-  `20261210T112419Z` nine): on the eve, 37,737 quarters, record 0.0779, script 0.0697 (0.0710 before section 13);
+  Margin (section 15): start = the first that stands of the quarter's GAAP EPS stated (`eq`), the fiscal year's
+  GAAP EPS at the year's last quarter less the net income its three quarters reported (`ey`), the quarter's EPS on
+  the company's own basis (`ea`), each in its classes in use (`EARNED_IN_USE`: `eq:landed`, `eq:stated`,
+  `ey:landed`, `ey:stated`, `ea:landed`; `ea:stated` failed the mean), else the record. The stated EPS times the
+  newest diluted count (a year: the mean of its three quarters' counts), as a share of the revenue start, moved by
+  the usual landing (median of the last 8, at least 4). Share counts on one share basis (15.3): the price
+  standards' `splitIndex`; a count stands on the basis of the day it was first filed (n1's 60-day lead rule), a
+  statement on the day its release was accepted; the script's EPS = net income over the newest count on today's
+  basis; live `sharesOf` (the count's quarter), `sharesFiled`, `splitIndex`; the forward record holds EPS on the
+  reported basis. Row keys `<day>:mar:said:<eq|ey|ea>`, live `earnings`; start kinds `eps`, `year eps`, `own eps`
+  (each also `... alone`).
+  Registered run 2026-12-10 with section 15 (build `20261210T180037Z`, 1,168 companies; earlier builds of the
+  day: `20261210T154034Z` sections 13 and 14, `20261210T150959Z` section 13, `20261210T132643Z` thirteen
+  amendments, `20261210T115651Z` ten, `20261210T112419Z` nine): on the eve, 37,737 quarters, record 0.0779,
+  script 0.0697 (0.0710 before section 13);
   guided in dollars 4,762 quarters 0.0732 to 0.0271; another statement 2,600 quarters at 371 companies 0.0621 to
   0.0456; record starts 30,114 quarters 0.0798 to 0.0787 (measures +9%, industry reports +6% and sector reports +4%
   where they call; insiders, short sales, funds, the share's move: no gain); the 1,066 quarters whose record takes a
-  restatement: 0.0976 with it, 0.1699 on the base as filed; margin, net income and EPS: no gain over the record
-  (next candidate: the company's own EPS and margin guidance, declared before it is measured). The quarter not yet
-  reported: 1,079 revenue estimates (680 from the record, 193 from guidance in dollars, 206 from another statement),
-  935 with EPS, 52 far from the analysts; forward record 0 scored, 1,137 awaited. Read and left as limits: growth
+  restatement: 0.0976 with it, 0.1699 on the base as filed. Margin (points of revenue, capped 0.25), 35,814
+  quarters: record 0.0523, script 0.0493 (0.0523 before section 15); the 7,125 quarters at 443 companies that start
+  from a stated EPS 0.0506 to 0.0356; net income 0.05481 record, 0.05134 script (0.05441 before); 1,713 quarters
+  gain a margin; the calls still add nothing to the margin. The quarter not yet reported: 1,079 revenue estimates
+  (680 from the record, 193 from guidance in dollars, 206 from another statement), 945 with net income, 940 with
+  EPS (the margin from a stated EPS at 258), 52 far from the analysts; forward record 0 scored, 1,137 awaited.
+  Limits of section 15: no figure without a revenue start (net income not held in dollars); a year's statement
+  that does not fit its quarters as first reported (Honeywell 2026: continuing operations, -$1.08 a share against
+  the analysts' $2.45); nine companies' newest share count is years old (COKE 2019, HSY 2015). Read and left as limits: growth
   stated against an older year (airlines 2021-22 on 2019), a same-store line or "net revenue" worded like the
   revenue, a year on another perimeter (Modine), one row read two ways (Camden). The record against three variants (inputs cut at their percentiles, the year-ago
   step added, both; rule declared before the run): the best is 0.9% closer, under the 2% that would change it, so
