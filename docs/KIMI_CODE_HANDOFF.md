@@ -7013,3 +7013,40 @@ SIRI, LUMN and WTFC cards screenshot and looked right.
 **Next.** Readings hold until a company files its next 10-K (the build drops a reading of an older accession);
 a new round after the 10-K season (February-March 2027) reads the new ones. The 128 refusals stay without a table:
 46 cover misses are mostly notes whose year the text does not settle, 38 misread rows are real misreads.
+
+## 501. Debt rule rf4: the cover set against the debt at the 10-K's own date, 932 tables (2026-12-09, 23:35 PST)
+
+**Why.** Owner, after handoff 500: "can we fix the 46 cover misses?"
+
+**Diagnosis.** Of the 46 readings outside the 0.9-1.10 cover: 16 read the whole debt but were set against the
+desk's last quarter (Sep 30, 2026) where the filing tags no total: AKAM $4.14B read against $7.57B after its 2026
+notes, $4.11B at its 10-K; NOW $1.50B against $7.52B. 9 were read in dollars where the notes print no scale (the
+"(in thousands)" stands over the statements): MTD's $75 million notes read as 75,000. The rest hold notes whose
+year the text does not settle, or schedules of a part of the debt.
+
+**Changes (lab `src/debt_read/read.py`).**
+- The debt measure: the filing's own totals, or the standard fundamentals' debt at the 10-K's balance sheet date
+  (the desk's statements files, S&P and Russell); the desk's last quarter only where neither is known.
+- The scale: where the notes print none and the model read dollars, the one scale, a thousandfold apart, at which
+  the table holds that debt.
+- A year that begins on or before the balance sheet date counts from the day after it (NVDA's notes due 2026 in a
+  10-K of January 25, 2026).
+- A note's coupon is a piece of its name for the maturity statement (WDC: "3.00% and mature on November 15, 2028").
+Published entries carry `debtMeasure` and `scaleFactor`; the main build re-checks against that `debtAtEnd`.
+
+**Result.** 155 taken (122 before; 137 notes, 18 schedules; 39 against the standard's debt, 9 scaled), 95 refused:
+38 misread rows, 29 placing no amount, 21 outside the cover, 6 debt unknown, 1 negative year. The 21: 6 hold notes
+given only a year in a fiscal year not ending in December with the month printed nowhere (NVDA, AMAT, SWKS, KSS,
+DKS, CIEN); 5 schedules of a part of the debt (KMX, LAD, XYZ, STRL, CRBG); 6 leave out an instrument read without
+a maturity or over a span (INGM, KBR, VNOM, RJF, CG, TSCO); TEM lists notes short of its debt; 3 run above it
+(BYND, WULF, PHM; PHM's standard debt reads $0.04B). Hand check of MTD, WWD, EWBC, TRIP, WRB, SNOW, CDNS against
+their texts: right. The 7 planted misreads still refused. No earlier table lost or changed; 12 earlier text tables
+now name the debt at their 10-K date instead of the last quarter's.
+
+**Build.** 932 maturity tables of 1,201 (899 before), 155 from text, 95 refusals named, 147 apart, 415 refinancing
+figures. Gates: check clean, vitest 434 files / 2,689 tests, build complete, diff-check clean. Web server restarted
+(pid 14280); MTD and AKAM cards looked right.
+
+**Next.** The 21 left need facts the debt text does not hold (a maturity month, the rest of a partial schedule);
+a targeted second question to the model for instruments read without a maturity (6 companies) is possible but
+small. New 10-Ks from February 2027 need a new round.
