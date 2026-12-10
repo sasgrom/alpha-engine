@@ -2,14 +2,16 @@
  * The desk's debt and refinancing file (rule rf1; job desk-debt; research input, no production write and no database
  * write).
  *
- *   npx tsx scripts/build-desk-debt.mts [--facts <SEC companyfacts cache>] [--out <file>] [--dry-run]
+ *   npx tsx scripts/build-desk-debt.mts [--facts <SEC companyfacts cache>] [--filings <D: archive>] [--out <file>] [--dry-run]
  *
  * 1. Reads the desk snapshot: every company we hold, its sector and market value.
  * 2. Reads the Screener's file of both desk folders (the last four quarters: debt, interest expense, operating income)
  *    and the bonds view's file (today's effective yields of the ICE BofA rating indexes).
  * 3. For each company, reads the maturity table of its latest 10-K from its SEC companyfacts document in the nightly
- *    cache (worker/lib/debt-maturities.ts) and forms the rate paid, the estimated rating and the cost of refinancing
- *    the first two years' principal (worker/lib/debt-refinancing.ts).
+ *    cache (worker/lib/debt-maturities.ts); where those hold none, the table the 10-K's own XBRL tags on a dimension
+ *    (rule rf2: worker/lib/debt-filing-facts.ts, facts fetched by worker/debt-filings-fetch.mts into
+ *    D:/research/alpha-engine/debt/filings). Then forms the rate paid, the estimated rating and the cost of
+ *    refinancing the first two years' principal (worker/lib/debt-refinancing.ts).
  * 4. Writes worker/.runs/desk-company/debt-refinancing.json atomically.
  * The cache folder missing (it lives on D:, which may be away), no bonds file, a rating index without a yield, no
  * company with a maturity table, or a count of tables that fell by a tenth stops the build and leaves the desk's file
@@ -20,7 +22,8 @@ import path from "node:path";
 import type { DeskBonds } from "../contracts/desk-bonds";
 import { DESK_COMPANY_SCHEMA_VERSION, type DeskDebtCompany, type DeskDebtRefinancing, type DeskScreen, type DeskScreenCompany } from "../contracts/desk-company";
 import type { DeskCompany, DeskSnapshot } from "../contracts/desk-snapshot";
-import { debtMaturities, financeLeaseInterest } from "../worker/lib/debt-maturities";
+import { DEBT_FILING_FACTS_VERSION, filingMaturities, type FilingFact } from "../worker/lib/debt-filing-facts";
+import { debtMaturities, financeLeaseInterest, latestAnnualFiling } from "../worker/lib/debt-maturities";
 import { DEBT_REFINANCING_RULE, RATING_INDEX, debtRefinancing, ratingYields } from "../worker/lib/debt-refinancing";
 import { writeJsonAtomic } from "../worker/lib/json-file";
 
@@ -28,6 +31,8 @@ const arg = (name: string) => { const index = process.argv.indexOf(name); return
 const FACTS = path.resolve(arg("--facts") ?? "worker/cache/companyfacts");
 const OUT = path.resolve(arg("--out") ?? "worker/.runs/desk-company/debt-refinancing.json");
 const SNAPSHOT = path.resolve("public/reports/desk-snapshot.json");
+/** The latest 10-Ks' own facts (worker/debt-filings-fetch.mts); a missing folder leaves rule rf1's companyfacts tables only. */
+const FILINGS = path.resolve(arg("--filings") ?? "D:/research/alpha-engine/debt/filings");
 const BONDS = path.resolve("worker/.runs/desk-company/bonds.json");
 /** The Screener's files: the main folder first, then the Russell companies outside the S&P 500. */
 const SCREENS = [path.resolve("worker/.runs/desk-company/screen.json"), path.resolve("worker/.runs/desk-company-r1000/screen.json")];
@@ -50,10 +55,24 @@ for (const file of SCREENS) {
 }
 
 const companies: DeskDebtCompany[] = [];
+const counts = { filings: 0, fromFilings: 0, notFetched: 0 };
 for (const company of held) {
   const file = path.join(FACTS, `${company.cik}.json`);
   const document: unknown = existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : null;
-  const maturities = document ? debtMaturities(document) : "no file of the company in the SEC companyfacts cache";
+  let maturities = document ? debtMaturities(document) : "no file of the company in the SEC companyfacts cache";
+  // rule rf2: no table in companyfacts at the latest 10-K, the table the 10-K's own XBRL tags on a dimension
+  const filing = typeof maturities === "string" && document ? latestAnnualFiling(document) : null;
+  if (filing) {
+    const stored = path.join(FILINGS, String(company.cik), filing.accession, "facts.json");
+    if (existsSync(stored)) {
+      const facts = JSON.parse(readFileSync(stored, "utf8")) as { version: number; accession: string; facts: FilingFact[] };
+      if (facts.version === DEBT_FILING_FACTS_VERSION && facts.accession === filing.accession) {
+        maturities = filingMaturities(facts.facts, filing.end, filing.filed, screen.get(company.cik)?.debt ?? null);
+        counts.filings++;
+        if (typeof maturities !== "string") counts.fromFilings++;
+      }
+    } else counts.notFetched++;
+  }
   companies.push(debtRefinancing({
     company: { cik: company.cik, ticker: company.ticker, sector: company.sector, marketCap: company.marketCap },
     screen: screen.get(company.cik) ?? null,
@@ -63,6 +82,7 @@ for (const company of held) {
   }));
 }
 companies.sort((a, b) => a.ticker.localeCompare(b.ticker));
+console.log(`[desk-debt] ${companies.filter((company) => company.maturities).length} maturity tables of ${companies.length} companies; ${counts.fromFilings} of them from ${counts.filings} filings read (rule rf2); ${counts.notFetched} latest 10-Ks not fetched yet`);
 const tables = companies.filter((company) => company.maturities).length;
 if (!tables) throw new Error("Debt: no company has a maturity table; the desk file is kept");
 if (existsSync(OUT)) {
@@ -73,7 +93,7 @@ const result: DeskDebtRefinancing = {
   schemaVersion: DESK_COMPANY_SCHEMA_VERSION,
   rule: DEBT_REFINANCING_RULE,
   builtAt: new Date().toISOString(),
-  source: "SEC companyfacts (each company's latest 10-K), the Screener's last four quarters, the bonds view's ICE BofA effective yields",
+  source: "SEC companyfacts (each company's latest 10-K) and, where those hold no maturity table, the 10-K's own XBRL; the Screener's last four quarters; the bonds view's ICE BofA effective yields",
   yieldsBuiltAt: bonds.builtAt,
   companies,
 };

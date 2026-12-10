@@ -7,7 +7,7 @@ import { mountDesk, waitUntil, type MountedDesk } from "./desk-test-harness";
 const text = (node: Element | null | undefined) => node?.textContent?.replace(/\s+/g, " ").trim() ?? "";
 const cell = (host: Element, id: string) => text(host.querySelector(`[data-debt=${id}] td.num`));
 
-describe("debt and refinancing (rule rf1)", () => {
+describe("debt and refinancing (rules rf1 and rf2)", () => {
   let desk: MountedDesk | null = null;
   afterEach(() => {
     desk?.unmount();
@@ -33,7 +33,18 @@ describe("debt and refinancing (rule rf1)", () => {
     expect(text(host.querySelector("[data-debt-score]"))).toBe("Estimated rating: AAA · refinancing two years: +$230M a year, 0.1% of operating income");
     expect(text(host.querySelector("[data-debt-lease]"))).toMatch(/^Interest expense includes interest on finance leases: \$400M in the fiscal year to Sep 26, 2026 \(10-K\)\./);
     expect(host.querySelector("[data-debt-apart]")).toBeNull();
-    expect(text(host.querySelector("[data-debt-note]"))).toMatch(/^Rule rf1\./);
+    expect(text(host.querySelector("[data-debt-note]"))).toMatch(/^Rule rf2\./);
+    expect(host.querySelector("[data-debt-scope]")).toBeNull();
+  }, 15_000);
+
+  it("reads the table the 10-K tags only for its senior notes, and says so", async () => {
+    desk = await mountDesk("admin", "/desk/company/MSFT", "Debt and refinancing");
+    const host = desk.host;
+    await waitUntil(() => !!host.querySelector("[data-debt-due]"));
+    expect(text(host.querySelector("[data-debt-due] h3"))).toBe("Principal due, from the 10-K of Jun 30, 2026 · senior notes");
+    const years = [...host.querySelectorAll("[data-debt-due] li")].map((row) => text(row.querySelector(".desk-debt-value")));
+    expect(years).toEqual(["$3.00B", "$2.50B", "$0", "$4.00B", "$1.50B", "$27.00B"]);
+    expect(text(host.querySelector("[data-debt-scope]"))).toBe("The 10-K tags its table only for senior notes: $38.00B of $40.00B of debt at Jun 30, 2026; read from the filing's own XBRL, as SEC's companyfacts leave such tables out.");
   }, 15_000);
 
   it("says why a company has no table and no rating", async () => {

@@ -1,5 +1,5 @@
 /**
- * Debt and refinancing (rule rf1; bond plan of 2026-12-09, item 2): the principal the latest 10-K says falls due each
+ * Debt and refinancing (rule rf1, maturity tables by rule rf2; bond plan of 2026-12-09, item 2): the principal the latest 10-K says falls due each
  * year, the rate the company pays on its debt, an estimated rating from its interest coverage by Damodaran's table, that
  * grade's yield today, and the interest it would add a year by refinancing the first two years at that yield. The
  * figures come whole from the debt file (worker/lib/debt-refinancing.ts); this card only words them. Measurement, not a
@@ -10,6 +10,7 @@ import { trpc } from "@/providers/trpc";
 import type { DeskDebtCompany } from "@contracts/desk-company";
 import { Card, Shimmer } from "../../components";
 import { fmtCap, fmtDate, fmtNum } from "../../format";
+import { inSentence } from "../../company-profile";
 import { burdenText, dollars, maturityLabels, ratingBand, ratingLetters, signedDollars } from "../../debt";
 import "./Debt.css";
 
@@ -35,7 +36,7 @@ function DueBars({ company }: { company: DeskDebtCompany }) {
   const refinanced = company.refinance !== null;
   return (
     <div className="desk-debt-due" data-debt-due>
-      <h3>Principal due, from the 10-K of {fmtDate(table.end)}</h3>
+      <h3>Principal due, from the 10-K of {fmtDate(table.end)}{table.scope ? ` · ${inSentence(table.scope.label)}` : ""}</h3>
       <ul>
         {table.due.map((value, index) => (
           <li key={labels[index]} className={index < 2 ? "is-near" : undefined}>
@@ -50,6 +51,12 @@ function DueBars({ company }: { company: DeskDebtCompany }) {
       <p className="desk-muted">
         Filed {fmtDate(table.filed)} · {table.family === "withLeases" ? "long-term debt with finance leases" : "long-term debt"}, as the company tagged its table
         {table.due.some((value) => value === null) ? `; the total of ${dollars(table.total)} counts the years tagged` : `; ${dollars(table.total)} in all`}.
+        {table.scope && (
+          <span data-debt-scope>
+            {" "}The 10-K tags its table only for {inSentence(table.scope.label)}
+            {table.scope.debtAtEnd !== null ? `: ${dollars(table.total)} of ${dollars(table.scope.debtAtEnd)} of debt at ${fmtDate(table.end)}` : ""}; read from the filing's own XBRL, as SEC's companyfacts leave such tables out.
+          </span>
+        )}
       </p>
     </div>
   );
@@ -131,7 +138,7 @@ export function CompanyDebt({ cik }: { cik: number }) {
         </p>
       )}
       <p className="desk-muted desk-econ-note" data-debt-note>
-        Rule rf1. The maturity table is the principal the company's latest 10-K tags as due in each of the next five years and after, read from its SEC filing; a year it does not tag stays blank. Debt, interest expense and {operating.toLowerCase()} come from the standard fundamentals.
+        Rule rf2. The maturity table is the principal the company's latest 10-K tags as due in each of the next five years and after, read from SEC's companyfacts, or from the filing's own XBRL where the company tags the table only for a kind of debt or a part of the group (taken when it covers at least half the debt at that date and does not run above it); a year it does not tag stays blank. Debt, interest expense and {operating.toLowerCase()} come from the standard fundamentals.
         The rating is estimated, not an agency's: Damodaran's synthetic rating from interest coverage (his table of January 2026), not formed for financial companies (their interest expense pays deposits and funding) or real estate companies (their operating income is after the depreciation of their properties).
         The refinancing replaces the next two years' principal with new debt at today's effective yield of the rating's ICE BofA index and sets it against the rate paid on all the debt today; it is not formed where that rate stands above the yield. The coupons of the maturing notes themselves are not read. Built {fmtDate(data.builtAt.slice(0, 10))}.
       </p>

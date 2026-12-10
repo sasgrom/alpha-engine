@@ -101,6 +101,22 @@ export function financeLeaseInterest(document: unknown): { end: string; value: n
   return found ? { end: latest, value: found.value } : null;
 }
 
+/**
+ * The company's latest 10-K: the newest balance sheet date filed in an annual report and the filing that first reported
+ * it (its accession, for the filing's own XBRL). Null without one.
+ */
+export function latestAnnualFiling(document: unknown): { end: string; accession: string; filed: string; form: string } | null {
+  const rows = (document as { facts?: { "us-gaap"?: Gaap } } | null)?.facts?.["us-gaap"]?.Assets?.units?.USD;
+  if (!Array.isArray(rows)) return null;
+  let found: { end: string; accession: string; filed: string; form: string } | null = null;
+  for (const row of rows as (Row & { accn?: unknown })[]) {
+    if (typeof row.end !== "string" || typeof row.filed !== "string" || typeof row.accn !== "string" || typeof row.form !== "string") continue;
+    if (!ANNUAL.test(row.form) || typeof row.start === "string") continue;
+    if (!found || row.end > found.end || (row.end === found.end && row.filed < found.filed)) found = { end: row.end, accession: row.accn, filed: row.filed, form: row.form };
+  }
+  return found;
+}
+
 /** The maturity table of the company's latest 10-K, or why there is none. */
 export function debtMaturities(document: unknown): DebtMaturities | string {
   const gaap = (document as { facts?: { "us-gaap"?: Gaap } } | null)?.facts?.["us-gaap"];
@@ -116,7 +132,7 @@ export function debtMaturities(document: unknown): DebtMaturities | string {
     if (!dates.has(latest)) continue;
     const due = tables.map((table) => table.get(latest)?.value ?? null) as DebtMaturities["due"];
     const filed = tables.map((table) => table.get(latest)?.filed).filter((day): day is string => !!day).sort()[0];
-    return { end: latest, filed, family: family.id, due, total: due.reduce<number>((sum, value) => sum + (value ?? 0), 0) };
+    return { end: latest, filed, family: family.id, due, total: due.reduce<number>((sum, value) => sum + (value ?? 0), 0), source: "companyfacts", scope: null };
   }
   return newest ? `the latest 10-K (balance sheet of ${latest}) tags no maturity table; the newest is of ${newest}` : "no maturity table of long-term debt in any 10-K";
 }

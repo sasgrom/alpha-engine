@@ -1451,6 +1451,13 @@ export interface DeskDebtMaturities {
   due: [number | null, number | null, number | null, number | null, number | null, number | null];
   /** The sum of the years tagged. */
   total: number;
+  /**
+   * Where the table was read (rule rf2): SEC's companyfacts (a table for the whole company), or the 10-K's own XBRL,
+   * where the company tags it only for part of its debt or by part of the group (absent in files before rf2 = companyfacts).
+   */
+  source?: "companyfacts" | "filing";
+  /** For a table from the filing: what it covers, in words ("Senior notes"), the axis and members read, and the debt at the table's date. */
+  scope?: { label: string; axis: string; members: string[]; debtAtEnd: number | null } | null;
 }
 
 /** One company's debt and the cost of refinancing it at today's yields (rule rf1, worker/lib/debt-refinancing.ts). */

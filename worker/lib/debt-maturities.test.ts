@@ -17,7 +17,7 @@ describe("the maturity table of the latest 10-K (rule rf1)", () => {
       [`${DEBT}InYearFour`]: [k("2025-12-31", 4, "2026-02-20")],
       [`${DEBT}InYearFive`]: [k("2025-12-31", 3, "2026-02-20")],
     }));
-    expect(result).toEqual({ end: "2025-12-31", filed: "2026-02-20", family: "debt", due: [7, 6, 0, 4, 3, null], total: 20 });
+    expect(result).toEqual({ end: "2025-12-31", filed: "2026-02-20", family: "debt", due: [7, 6, 0, 4, 3, null], total: 20, source: "companyfacts", scope: null });
   });
 
   it("takes the rolling and the finance-lease families in that order, never mixed", () => {
