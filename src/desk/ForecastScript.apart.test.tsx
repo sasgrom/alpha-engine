@@ -19,7 +19,7 @@ describe("the forecast script where it cannot be taken at its word", () => {
     desk = await mountDesk("admin", "/desk/company/AAPL", "Forecast script");
     await waitUntil(() => desk!.host.querySelector("[data-forecast-build]") !== null);
     expect(desk.host.querySelector("[data-forecast-apart]")!.textContent).toBe(
-      "Far from the analystsThe script's revenue stands 36% below the analysts' figure. A gap this wide usually comes from a merger, a spin-off or another measure of revenue, none of which the script can know: it reads the company's own earlier quarters, and this quarter is not guided.",
+      "Far from the analystsThe script's revenue stands 36% below the analysts' figure. A gap this wide usually comes from a merger, a spin-off or another measure of revenue, none of which the script can know: it reads the company's own earlier quarters, and the company has said nothing of this quarter that the script reads.",
     );
     expect(desk.host.querySelector('[data-forecast-build="revenue"] tbody tr')!.getAttribute("data-forecast-start")).toBe("record");
   });

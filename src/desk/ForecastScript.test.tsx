@@ -59,7 +59,7 @@ describe("the forecast script", () => {
     expect(cells(build[5]).slice(1)).toEqual(["42.0% of the volume, to Dec 4, 2026", "+0.6 pts", "—", "—", "on trialt 0.4 on 13 calls: not apart from chance"]);
     expect(cells(build[6]).slice(1)).toEqual(["No reading", "—", "—", "—", "on trialt −0.2 on 30 calls: not apart from chance"]);
     // trained, yet the joint fit left it nothing beside the peers' call: weight 0 is said, and the row is muted
-    expect(cells(build[7]).slice(1)).toEqual(["−3.1% against the market since Oct 30, 2026", "−0.2 pts", "0.00", "0.0 pts", "trainedt 2.2 on 42 earlier calls"]);
+    expect(cells(build[7]).slice(1)).toEqual(["−3.1% against the market since Oct 30, 2026, to Dec 4, 2026", "−0.2 pts", "0.00", "0.0 pts", "trainedt 2.2 on 42 earlier calls"]);
     expect([build[2].className, build[7].className]).toEqual(["", "desk-ink-2"]);
     expect(cells(build[8])).toEqual(["Estimate", "+24.9% on the year-ago quarter: $124.90B", "+24.9%", ""]);
   });
@@ -85,6 +85,8 @@ describe("the forecast script", () => {
       ["Jun 27, 2026", "Jul 31, 2026", "$90.41B", "$94.10B g", "$94.57B", "$95.04B", "0.5%"],
     ]);
     expect(past.map((row) => row.children[3].getAttribute("title"))).toEqual(["Guidance times the usual landing", "The guidance midpoint as stated"]);
+    // the letter is spelled out under the table, and only the letters the table shows
+    expect(desk.host.querySelector("[data-forecast-marks]")!.textContent).toBe("g: the start was the company's guidance of the quarter.");
   });
 
   it("builds the margin from the record and carries it to net income", async () => {
@@ -94,7 +96,9 @@ describe("the forecast script", () => {
     const build = rows(desk, '[data-forecast-build="margin"]');
     expect(build[0].getAttribute("data-forecast-start")).toBe("record");
     expect(cells(build[0])).toEqual([
-      "Start: the company's own recordFitted on its earlier quarters: its margin on the margin of the quarter before and of the year-ago quarter", "", "—", "—", "26.0%", "trained",
+      "Start: the company's own recordFitted on its earlier quarters: its margin on the margin of the quarter before and of the year-ago quarter",
+      // what the fit reads: the newest reported quarter's margin and the year-ago quarter's
+      "The quarter before, to Sep 26, 2026: 25.0% of revenue; the year-ago quarter: 24.0%", "—", "—", "26.0%", "trained",
     ]);
     // the measures' call says what it is made from: every measure of the book that has a reading
     expect(cells(build[1]).slice(1)).toEqual(["Ten-year Treasury yield, the quarter's average −0.25 points", "−0.5 pts", "1.00", "−0.5 pts", "trainedt 2.6 on 30 earlier calls"]);

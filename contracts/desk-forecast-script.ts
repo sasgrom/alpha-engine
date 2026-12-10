@@ -1,7 +1,8 @@
 /**
  * The forecast script of one company on the desk (lab src/engine2/figures/forecast_scripts.py, set-up ib2, files under
  * <figures>/desk/<build>/): the estimate of the next quarter's revenue, net income and EPS, and everything behind it:
- * - the start: the company's guidance times its usual landing, or the record of its own earlier quarters;
+ * - the start: the company's guidance times its usual landing, another statement of the quarter or of the year
+ *   (section 13 of the set-up), or the record of its own earlier quarters;
  * - the calls: what each group of inputs adds (outside measures of the business, other companies' reports of the same
  *   quarter, insiders, short sales, funds, the share's own move), each at the weight it has earned on this company;
  * - the company's own record: how close the earlier estimates came to the reported figures.
@@ -10,6 +11,8 @@
  * (reported EPS - consensus) / price.
  * Schema 2 (set-up ib2 as amended after its first run): revenue held against the dollar figure, a landing in dollars,
  * the stated midpoint as the start before four landings, no margin where net income is not a share of revenue.
+ * Section 13 of the set-up adds, without a new schema: the start kinds of a statement of the quarter's growth, of the
+ * year's revenue and of the year's growth, `live.statements`, and the count `stated` on a record.
  */
 export const DESK_FORECAST_SCRIPT_SCHEMA_VERSION = 2;
 
@@ -17,8 +20,65 @@ export type ForecastCallKey = "measures" | "peers" | "sector" | "insiders" | "sh
 /** trained: at least 8 earlier calls whose own record stands apart from chance; on trial: shown, without weight. */
 export type ForecastBasis = "trained" | "on trial";
 export type ForecastStage = "in the quarter" | "quarter over, not reported" | "reported, figures awaited";
-/** guidance: the midpoint times the usual landing; guidance alone: the stated midpoint, before four landings. */
-export type ForecastStartKind = "guidance" | "guidance alone" | "record";
+/** guidance: the midpoint times the usual landing; guidance alone: the stated midpoint, before four landings.
+ * quarter growth, year, year growth: the figure another statement of the company gives for the quarter (its stated
+ * growth; its year's revenue or growth less the quarters reported), times its usual landing; with "alone", as stated. */
+export type ForecastStartKind =
+  | "guidance" | "guidance alone"
+  | "quarter growth" | "quarter growth alone"
+  | "year" | "year alone"
+  | "year growth" | "year growth alone"
+  | "record";
+
+/** qg: the quarter's growth; yd: the fiscal year's revenue in dollars; yg: the fiscal year's growth. */
+export type ForecastStatementKind = "qg" | "yd" | "yg";
+
+/** What else the company says of the quarter's revenue (set-up ib2, section 13), and the figure it gives. */
+export interface ForecastStatement {
+  kind: ForecastStatementKind;
+  /** Whose landings it is read with: "qg", or the year's kind with "last" (the year's last quarter) or "earlier". */
+  place: string;
+  /** The place with "landed" (a usual landing) or "stated" (before four landings). */
+  class: string;
+  /** The start of the quarter: its class is in use and no guidance of the quarter in dollars stands before it. */
+  inUse: boolean;
+  /** Whether statements of this class start a quarter at all (the judgement of section 13.2): a year with several
+   * quarters left was no closer than the record, but for the year in dollars before a company's fourth landing. */
+  classInUse?: boolean;
+  /** As stated: growth as a fraction, a year in dollars. */
+  mid: number;
+  low: number | null;
+  high: number | null;
+  givenOn: string;
+  /** Dollars: the quarter's revenue the statement gives, before any landing. */
+  fig: number;
+  /** `fig` as log growth over the year-ago quarter as it stood on the day. */
+  growth: number | null;
+  /** The median of the company's earlier landings of the place (log of the reported revenue over the figure); none
+   * before 4. */
+  landing: number | null;
+  landings: number;
+  /** Dollars: the figure times its usual landing, or the figure itself before 4 landings; none when the company is
+   * not read in the place. */
+  value: number | null;
+  /** How many earlier figures of the place landed beyond 0.40 where they outnumber those within: the company's
+   * statements speak of another measure than its filed revenue, and are not read. */
+  refused?: number;
+  /** The quarter's growth: the base it is counted on (the year-ago quarter, or the quarter before), that base in
+   * dollars, and what the last report restated its own year-ago quarter by (log) where the base takes it. */
+  base?: "ago" | "before";
+  baseValue?: number;
+  carry?: number | null;
+  /** A year: how many quarters of the fiscal year come after this one (0 at its last quarter), the year's revenue as
+   * stated (for a growth: the year before times one plus the growth), the revenue of its quarters already reported,
+   * and the revenue a year earlier of this quarter and of those after it (what is left is shared as they were). */
+  after?: number;
+  year?: number;
+  reported?: number;
+  shared?: number;
+  /** The year's growth: the revenue of the fiscal year before. */
+  prior?: number;
+}
 
 export interface ForecastCall {
   key: ForecastCallKey;
@@ -89,6 +149,8 @@ export interface ForecastLive {
     stage: ForecastStage;
   };
   guidance: ForecastGuidance | null;
+  /** In the order they are the start after the quarter in dollars. Builds before section 13 do not hold the field. */
+  statements?: ForecastStatement[];
   previous: { end: string; growth: number | null; margin: number | null; revenue: number };
   revenue: ForecastFigure & {
     yearAgo: number | null;
@@ -123,6 +185,8 @@ export interface ForecastRecord {
   from: string;
   /** Quarters whose start was the company's guidance. */
   guided: number;
+  /** Quarters whose start was another statement of the company's (section 13); absent in builds before it. */
+  stated?: number;
   /** Mean absolute miss of the record, the start and the script (revenue: log of reported over estimated revenue,
    * a quarter counted at most 0.40; margin: points of revenue, at most 0.25). */
   missRecord: number;

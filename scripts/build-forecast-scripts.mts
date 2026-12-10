@@ -13,15 +13,20 @@
  *    run; a run with more than 12 failed companies or fewer than 1,000 scripts writes nothing.
  * 3. Checks the pointed build (worker/lib/forecast-scripts.ts): today's, of this set-up and schema, with at least 1,000
  *    scripts. A company the run left out is named and the job ends with an error; the desk reads the build as it is.
+ * 4. Scores the forward record (python -I src/engine2/figures/forward_score.py): every estimate written before a
+ *    quarter's figures were public, held against the reported figures once the quarter is in the standard. It rewrites
+ *    engine/figures/ib2/forward-score.json from the forward files, which are never rewritten. A scorer that fails ends
+ *    the job with an error after the build is published.
  */
 import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
-import { forecastScriptsLine, type ForecastScriptsSummary } from "../worker/lib/forecast-scripts";
+import { forecastScriptsLine, forwardRecordLine, type ForecastScriptsSummary, type ForwardScoreSummary } from "../worker/lib/forecast-scripts";
 
 const lab = path.resolve("../alpha-engine-lab");
 const ENGINE = "D:/research/alpha-engine/engine";
 const POINTER = `${ENGINE}/figures/desk/current.json`;
+const FORWARD_SCORE = `${ENGINE}/figures/ib2/forward-score.json`;
 const CODE = ["src/engine2/figures", "src/engine2/consensus", "src/engine2/portfolio"];
 
 // D: may be away: a stop before anything runs
@@ -45,3 +50,7 @@ try {
 }
 if (run.status !== 0) throw new Error(`Forecast scripts: the run ended with ${run.status ?? run.signal} after publishing ${pointer.dir}:\n${tail(run.stderr)}`);
 console.log(`[forecast-scripts] ${line} · ${pointer.dir}`);
+
+const score = spawnSync("python", ["-I", "src/engine2/figures/forward_score.py"], { cwd: lab, encoding: "utf8", timeout: 15 * 60_000, maxBuffer: 64 * 1024 * 1024 });
+if (score.status !== 0) throw new Error(`Forecast scripts: ${pointer.dir} is published; the forward record was not scored (${score.status ?? score.signal}):\n${tail(score.stderr)}`);
+console.log(`[forecast-scripts] ${forwardRecordLine(JSON.parse(readFileSync(FORWARD_SCORE, "utf8")) as ForwardScoreSummary)}`);

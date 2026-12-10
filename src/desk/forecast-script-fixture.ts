@@ -114,3 +114,57 @@ export const FORECAST_SCRIPT_APART: DeskForecastScript = {
     analysts: { quarterEnd: "2026-12-31", eps: 2.5, analysts: 30, revenue: 174.15e9, revenueAnalysts: 28 },
   },
 };
+
+/** The same company without guidance of the quarter, in the last quarter of a year whose revenue it has stated: the
+ * year less the three quarters reported is the start, moved by where such figures have landed at this company. It
+ * states the year's growth as well, which gives the same quarter and is not the start. */
+export const FORECAST_SCRIPT_SAID: DeskForecastScript = {
+  ...FORECAST_SCRIPT,
+  live: {
+    ...LIVE,
+    guidance: null,
+    statements: [
+      { kind: "yd", place: "yd:last", class: "yd:last:landed", inUse: true, classInUse: true, mid: 430e9, low: 428e9, high: 432e9, givenOn: "2026-10-30", fig: 118e9, growth: 0.1655, landing: 0.01, landings: 9, value: 119.19e9, after: 0, year: 430e9, reported: 312e9, shared: 100e9 },
+      { kind: "yg", place: "yg:last", class: "yg:last:landed", inUse: false, classInUse: true, mid: 0.075, low: 0.07, high: 0.08, givenOn: "2026-10-30", fig: 118e9, growth: 0.1655, landing: 0.012, landings: 9, value: 119.42e9, after: 0, year: 430e9, reported: 312e9, shared: 100e9, prior: 400e9 },
+    ],
+    revenue: { ...LIVE.revenue, start: 0.1755, startKind: "year", estimate: 0.1955, value: 121.59e9, apart: 0.0049 },
+  },
+  history: {
+    ...FORECAST_SCRIPT.history,
+    rev: {
+      ...FORECAST_SCRIPT.history.rev,
+      record: { ...(FORECAST_SCRIPT.history.rev.record as NonNullable<DeskForecastScript["history"]["rev"]["record"]>), guided: 0, stated: 6 },
+      past: [
+        { end: "2026-06-27", reported: "2026-07-31", actual: 0.1, record: 0.05, start: 0.05, startKind: "record", estimate: 0.055, revenue: 95.04e9, revenueEstimate: 90.86e9, revenueStart: 90.41e9, revenueRecord: 90.41e9 },
+        { end: "2026-09-26", reported: "2026-10-30", actual: 0.08, record: 0.09, start: 0.07, startKind: "quarter growth alone", estimate: 0.085, revenue: 114.5e9, revenueEstimate: 115.08e9, revenueStart: 113.36e9, revenueRecord: 115.65e9 },
+      ],
+    },
+  },
+};
+
+/** A company too young for a record of its own (fewer than 20 earlier quarters) that states its year's revenue: with
+ * two quarters of the year left the stated year is shared as a year earlier, and that is the start. The year's growth
+ * it also states is never the start with several quarters left. */
+export const FORECAST_SCRIPT_YOUNG: DeskForecastScript = {
+  ...FORECAST_SCRIPT,
+  quarters: 9, firstQuarter: "2024-09-28",
+  live: {
+    ...LIVE,
+    guidance: null,
+    statements: [
+      { kind: "yd", place: "yd:earlier", class: "yd:earlier:stated", inUse: true, classInUse: true, mid: 440e9, low: null, high: null, givenOn: "2026-10-30", fig: 121e9, growth: 0.1906, landing: null, landings: 2, value: 121e9, after: 1, year: 440e9, reported: 200e9, shared: 198.35e9 },
+      { kind: "yg", place: "yg:earlier", class: "yg:earlier:stated", inUse: false, classInUse: false, mid: 0.1, low: null, high: null, givenOn: "2026-10-30", fig: 121e9, growth: 0.1906, landing: null, landings: 2, value: 121e9, after: 1, year: 440e9, reported: 200e9, shared: 198.35e9, prior: 400e9 },
+    ],
+    revenue: { ...LIVE.revenue, record: null, start: 0.1906, startKind: "year alone", estimate: 0.1906, value: 121e9, apart: 0, calls: LIVE.revenue.calls.map((item) => call(item.key)) },
+  },
+  history: {
+    ...FORECAST_SCRIPT.history,
+    rev: {
+      record: null, atStart: null, atQuarterEnd: null, calls: NO_CALLS,
+      past: [
+        { end: "2026-06-27", reported: "2026-07-31", actual: 0.1, record: null, start: 0.09, startKind: "year alone", estimate: 0.09, revenue: 95.04e9, revenueEstimate: 94.1e9, revenueStart: 94.1e9, revenueRecord: null },
+        { end: "2026-09-26", reported: "2026-10-30", actual: 0.08, record: null, start: 0.11, startKind: "year alone", estimate: 0.11, revenue: 114.5e9, revenueEstimate: 117.99e9, revenueStart: 117.99e9, revenueRecord: null },
+      ],
+    },
+  },
+};

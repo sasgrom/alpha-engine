@@ -19,6 +19,9 @@ export interface ForecastScriptsSummary {
   companies: number;
   counts: {
     companies: number; withTarget: number; withRevenue: number; withEps: number; guidedNow: number; withAnalysts: number; awaited: number;
+    /** Companies whose revenue estimate starts from another statement of theirs: the quarter's growth, the year's
+     * revenue or the year's growth (set-up ib2, section 13). Builds before it do not hold the count. */
+    saidNow?: number;
     /** Companies whose revenue estimate stands more than 0.25 (log) from the analysts' figure. */
     farFromAnalysts: number;
     /** Companies whose net income stood above the revenue itself in one of the last 8 quarters: no margin is estimated for them. */
@@ -37,5 +40,37 @@ export function forecastScriptsLine(summary: ForecastScriptsSummary, today: stri
   const failed = summary.failed ?? [];
   if (failed.length) throw new Error(`Forecast scripts: published without ${failed.length} ${failed.length === 1 ? "company" : "companies"}: ${failed.map((row) => `${row.ticker} (${row.step}: ${row.error})`).join("; ")}`);
   const { counts } = summary;
-  return `${summary.companies} scripts as of ${summary.asOf} · ${counts.withRevenue} with a revenue estimate (${counts.guidedNow} from the company's guidance), ${counts.withEps} with EPS, ${counts.withAnalysts} beside the analysts' figure (${counts.farFromAnalysts} far from it) · ${counts.marginUnstable} with net income above revenue (no margin estimate) · ${counts.awaited} reported and awaiting the filing · ${counts.companies - counts.withTarget} without a target quarter`;
+  const said = counts.saidNow === undefined ? "" : `, ${counts.saidNow} from what else it has said of the quarter or the year`;
+  return `${summary.companies} scripts as of ${summary.asOf} · ${counts.withRevenue} with a revenue estimate (${counts.guidedNow} from the company's guidance${said}), ${counts.withEps} with EPS, ${counts.withAnalysts} beside the analysts' figure (${counts.farFromAnalysts} far from it) · ${counts.marginUnstable} with net income above revenue (no margin estimate) · ${counts.awaited} reported and awaiting the filing · ${counts.companies - counts.withTarget} without a target quarter`;
+}
+
+export const FORWARD_SCORE_SCHEMA_VERSION = 1;
+
+/** The forward record as the lab's scorer writes it (src/engine2/figures/forward_score.py, forward-score.json): each
+ * estimate written before a quarter's figures were public, held against the reported figures. */
+export interface ForwardScoreSummary {
+  schemaVersion: number;
+  setup: string;
+  /** Forward files read, one for each run of the scripts. */
+  files: number;
+  /** scored: quarters in the standard with an estimate built before their publication; late: quarters first estimated
+   * after it, kept apart; pending: targets not yet in the standard. */
+  counts: { scored: number; late: number; pending: number };
+  pooled: {
+    /** Mean of the absolute log miss of the revenue, a quarter counted at most 0.40; absent before the first quarter. */
+    revenue: { quarters: number; miss?: number; median?: number };
+    /** The quarters that also hold the analysts' revenue of the estimate's day. */
+    besideAnalysts?: { quarters: number; script: number; analysts: number; scriptCloser: number };
+  };
+}
+
+/** The forward record in the job's line; throws on a file of another set-up or schema. */
+export function forwardRecordLine(score: ForwardScoreSummary): string {
+  if (score.setup !== FORECAST_SCRIPTS_SETUP) throw new Error(`Forecast scripts: the forward record is of set-up ${score.setup}, not ${FORECAST_SCRIPTS_SETUP}`);
+  if (score.schemaVersion !== FORWARD_SCORE_SCHEMA_VERSION) throw new Error(`Forecast scripts: the forward record has schema ${score.schemaVersion}, not ${FORWARD_SCORE_SCHEMA_VERSION}`);
+  const { scored, late, pending } = score.counts;
+  const share = (value: number) => `${(value * 100).toFixed(1)}%`;
+  const { revenue, besideAnalysts } = score.pooled;
+  const miss = revenue.miss === undefined ? "" : ` (revenue missed by ${share(revenue.miss)} on average${besideAnalysts ? `; on the ${besideAnalysts.quarters} with the analysts' figure the script by ${share(besideAnalysts.script)}, the analysts by ${share(besideAnalysts.analysts)}` : ""})`;
+  return `forward record: ${scored} ${scored === 1 ? "quarter" : "quarters"} scored${miss}, ${pending} awaited, ${late} first estimated after the report`;
 }

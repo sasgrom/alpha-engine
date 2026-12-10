@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { forecastScriptsLine, type ForecastScriptsSummary } from "./forecast-scripts";
+import { forecastScriptsLine, forwardRecordLine, type ForecastScriptsSummary, type ForwardScoreSummary } from "./forecast-scripts";
 
 const summary = (over: Partial<ForecastScriptsSummary> = {}): ForecastScriptsSummary => ({
   schemaVersion: 2, setup: "ib2", asOf: "2026-12-10", builtAt: "2026-12-10T14:20:00+00:00", companies: 1168,
@@ -14,6 +14,11 @@ describe("the forecast scripts' build check", () => {
     );
   });
 
+  it("counts the estimates that start from what else the company has said", () => {
+    const counts = { ...summary().counts, saidNow: 206 };
+    expect(forecastScriptsLine(summary({ counts }), "2026-12-10")).toContain("1100 with a revenue estimate (210 from the company's guidance, 206 from what else it has said of the quarter or the year), 1040 with EPS");
+  });
+
   it("refuses a build of another day, set-up or schema, and one with too few scripts", () => {
     // the run ended without publishing: the pointer still names yesterday's build
     expect(() => forecastScriptsLine(summary({ asOf: "2026-12-09" }), "2026-12-10")).toThrow("reads 2026-12-09, not today (2026-12-10)");
@@ -26,5 +31,30 @@ describe("the forecast scripts' build check", () => {
   it("names the companies a published build left out", () => {
     const failed = [{ ticker: "LULU", step: "script", error: "TypeError: no date" }];
     expect(() => forecastScriptsLine(summary({ companies: 1167, failed }), "2026-12-10")).toThrow("published without 1 company: LULU (script: TypeError: no date)");
+  });
+});
+
+describe("the forward record's line", () => {
+  const score = (over: Partial<ForwardScoreSummary> = {}): ForwardScoreSummary => ({
+    schemaVersion: 1, setup: "ib2", files: 4, counts: { scored: 0, late: 2, pending: 1137 }, pooled: { revenue: { quarters: 0 } }, ...over,
+  });
+
+  it("says how many quarters are scored, awaited and kept apart, before any quarter has landed", () => {
+    expect(forwardRecordLine(score())).toBe("forward record: 0 quarters scored, 1137 awaited, 2 first estimated after the report");
+  });
+
+  it("gives the script's miss, and the analysts' beside it on the quarters that hold their figure", () => {
+    const pooled = { revenue: { quarters: 40, miss: 0.0312, median: 0.021 }, besideAnalysts: { quarters: 36, script: 0.0301, analysts: 0.0224, scriptCloser: 0.3889 } };
+    expect(forwardRecordLine(score({ counts: { scored: 40, late: 2, pending: 1100 }, pooled }))).toBe(
+      "forward record: 40 quarters scored (revenue missed by 3.1% on average; on the 36 with the analysts' figure the script by 3.0%, the analysts by 2.2%), 1100 awaited, 2 first estimated after the report",
+    );
+    expect(forwardRecordLine(score({ counts: { scored: 1, late: 0, pending: 5 }, pooled: { revenue: { quarters: 1, miss: 0.05, median: 0.05 } } }))).toBe(
+      "forward record: 1 quarter scored (revenue missed by 5.0% on average), 5 awaited, 0 first estimated after the report",
+    );
+  });
+
+  it("refuses a file of another set-up or schema", () => {
+    expect(() => forwardRecordLine(score({ setup: "ib3" }))).toThrow("set-up ib3, not ib2");
+    expect(() => forwardRecordLine(score({ schemaVersion: 2 }))).toThrow("schema 2, not 1");
   });
 });
