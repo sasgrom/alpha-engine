@@ -106,6 +106,20 @@ describe("Consensus and the next report on the desk", () => {
     expect(nextReport(null, reading, "2027-01-20", "2027-01-25")).toBeNull();
   });
 
+  it("keeps a report announced for the session's own day until the desk holds that report", () => {
+    // a look-up made on the day of the report still reads it as the next report; a look-up of the day after does not
+    const lookedUp = (asOf: string) => readYahooConsensus(answer({ estimate: false, dates: [et("2027-02-02", "16:05")] }), asOf)?.next ?? null;
+    expect(lookedUp("2027-02-02")).toEqual({ date: "2027-02-02", announced: true, session: "after" });
+    expect(lookedUp("2027-02-03")).toBeNull();
+    const today = { date: "2027-02-02", basis: "announced", session: { session: "after", basis: "announced" } };
+    // the projection of that day was dropped (projectNextEarnings gives none on the session's day): the announcement stands
+    expect(nextReport(null, reading, "2026-11-03", "2027-02-02")).toEqual(today);
+    // once the report of that day is the desk's last report, the next one is the projection
+    expect(nextReport({ date: "2027-05-04", basis: "cadence" }, reading, "2027-02-02", "2027-02-02")).toEqual({ date: "2027-05-04", basis: "cadence", session: { session: "after", basis: "habit" } });
+    // a session after the announced day: the date is behind, and it is not the next report
+    expect(nextReport(null, reading, "2026-11-03", "2027-02-03")).toBeNull();
+  });
+
   it("shows the surprise only for the desk's own last report, and no quarter ahead while Yahoo is behind", () => {
     expect(deskConsensus(reading, "2026-11-03")?.last?.eps).toBe(2.09);
     expect(deskConsensus(reading, "2026-11-05")?.last?.eps).toBe(2.09);                       // within three days

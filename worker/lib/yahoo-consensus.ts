@@ -117,7 +117,8 @@ export function readYahooConsensus(body: unknown, asOf: string): YahooReading | 
     .filter((value: number | null): value is number => value !== null);
   const when = dates.length ? reportSession(Math.min(...dates)) : null;
   const announced = result.calendarEvents?.earnings?.isEarningsDateEstimate === false && new Set(dates.map((seconds) => reportSession(seconds).date)).size === 1;
-  const nextReport = when && when.date > asOf ? { date: when.date, announced, session: announced ? when.session : null } : null;
+  // a date on the day of the look-up itself is still the next report: the company reports that day
+  const nextReport = when && when.date >= asOf ? { date: when.date, announced, session: announced ? when.session : null } : null;
 
   if (!last && !next && !nextReport) return null;
   const newest = reports.at(-1)?.when ?? null;

@@ -382,8 +382,10 @@ export function projectNextEarnings(history: string[], last: string | null, sess
 }
 
 /**
- * The next report: the company's announced date where Yahoo holds one after the session, at least four weeks after the
- * last report and within 200 days, else the projection; its session as announced, else the last reports' habit.
+ * The next report: the company's announced date where Yahoo holds one on the session's day or after it, at least four
+ * weeks after the last report and within 200 days, else the projection; its session as announced, else the last
+ * reports' habit. A report announced for the session's own day stays the next report until the desk holds it: then
+ * the last report is that day, and the four weeks rule it out.
  */
 export function nextReport(
   projected: { date: string; basis: "history" | "cadence" } | null,
@@ -392,7 +394,7 @@ export function nextReport(
   session: string,
 ): { date: string; basis: "announced" | "history" | "cadence"; session: { session: DeskReportSession; basis: "announced" | "habit" } | null } | null {
   const next = reading?.next;
-  const announced = next?.announced && next.date > session && daysBetween(session, next.date) <= 200 && (!lastEarnings || daysBetween(lastEarnings, next.date) >= 28) ? next : null;
+  const announced = next?.announced && next.date >= session && daysBetween(session, next.date) <= 200 && (!lastEarnings || daysBetween(lastEarnings, next.date) >= 28) ? next : null;
   const date = announced ? { date: announced.date, basis: "announced" as const } : projected;
   if (!date) return null;
   const when = announced?.session ? { session: announced.session, basis: "announced" as const } : reading?.habit ? { session: reading.habit, basis: "habit" as const } : null;
