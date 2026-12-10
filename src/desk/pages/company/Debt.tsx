@@ -1,5 +1,5 @@
 /**
- * Debt and refinancing (rule rf1, maturity tables by rule rf2; bond plan of 2026-12-09, item 2): the principal the latest 10-K says falls due each
+ * Debt and refinancing (rule rf1, maturity tables by rules rf2 and rf3; bond plan of 2026-12-09, item 2): the principal the latest 10-K says falls due each
  * year, the rate the company pays on its debt, an estimated rating from its interest coverage by Damodaran's table, that
  * grade's yield today, and the interest it would add a year by refinancing the first two years at that yield. The
  * figures come whole from the debt file (worker/lib/debt-refinancing.ts); this card only words them. Measurement, not a
@@ -34,6 +34,8 @@ function DueBars({ company }: { company: DeskDebtCompany }) {
   const labels = maturityLabels(table.end);
   const top = Math.max(...table.due.map((value) => value ?? 0), 1);
   const refinanced = company.refinance !== null;
+  const notes = table.source === "notes";
+  const registrant = table.registrant ? `${table.registrant.name.replace(/\s*\(predecessor\)$/i, "")}, the registrant merged into this one (SEC CIK ${table.registrant.cik})` : null;
   return (
     <div className="desk-debt-due" data-debt-due>
       <h3>Principal due, from the 10-K of {fmtDate(table.end)}{table.scope ? ` · ${inSentence(table.scope.label)}` : ""}</h3>
@@ -49,9 +51,15 @@ function DueBars({ company }: { company: DeskDebtCompany }) {
         ))}
       </ul>
       <p className="desk-muted">
-        Filed {fmtDate(table.filed)} · {table.family === "withLeases" ? "long-term debt with finance leases" : "long-term debt"}, as the company tagged its table
+        Filed {fmtDate(table.filed)}{registrant ? <span data-debt-registrant> by {registrant}</span> : null} · {notes ? "its notes one by one, as the company tagged them" : `${table.family === "withLeases" ? "long-term debt with finance leases" : "long-term debt"}, as the company tagged its table`}
         {table.due.some((value) => value === null) ? `; the total of ${dollars(table.total)} counts the years tagged` : `; ${dollars(table.total)} in all`}.
-        {table.scope && (
+        {table.scope && notes && (
+          <span data-debt-scope>
+            {" "}The 10-K tags no maturity table, so each note stands in the year it matures: its tagged maturity date, else the date or year its name gives ("Notes due 2027")
+            {table.scope.debtAtEnd !== null ? `; the notes so placed hold ${dollars(table.total)} of ${dollars(table.scope.debtAtEnd)} of debt at ${fmtDate(table.end)}` : ""}; a note whose tags do not settle its year is left out.
+          </span>
+        )}
+        {table.scope && !notes && (
           <span data-debt-scope>
             {" "}The 10-K tags its table only for {inSentence(table.scope.label)}
             {table.scope.debtAtEnd !== null ? `: ${dollars(table.total)} of ${dollars(table.scope.debtAtEnd)} of debt at ${fmtDate(table.end)}` : ""}; read from the filing's own XBRL, as SEC's companyfacts leave such tables out.
@@ -70,6 +78,16 @@ export function CompanyDebt({ cik }: { cik: number }) {
   const company = data.company;
   // no table, no rating and no debt: the card has nothing to say
   if (!company.maturities && !company.rating && company.debt === null) return null;
+  // no debt at the last quarter: nothing comes due and nothing is refinanced
+  if (!company.maturities && company.debt === 0) {
+    return (
+      <Card className="desk-span-12 desk-econ desk-debt" title={TITLE} subtitle="Principal coming due, the rate paid, an estimated rating from interest coverage, and what refinancing the next two years would cost at today's corporate yields">
+        <p className="desk-muted" data-debt-none>
+          No debt{company.debtEnd ? ` at ${fmtDate(company.debtEnd)}, the last quarter reported` : ""}: nothing comes due and there is nothing to refinance.
+        </p>
+      </Card>
+    );
+  }
   const { rating, refinance, maturities } = company;
   const band = rating ? ratingBand(rating.coverage, rating.table) : null;
   const operating = company.ebitFrom === "pretaxPlusInterest" ? "Pre-tax income plus interest" : "Operating income";
@@ -138,7 +156,7 @@ export function CompanyDebt({ cik }: { cik: number }) {
         </p>
       )}
       <p className="desk-muted desk-econ-note" data-debt-note>
-        Rule rf2. The maturity table is the principal the company's latest 10-K tags as due in each of the next five years and after, read from SEC's companyfacts, or from the filing's own XBRL where the company tags the table only for a kind of debt or a part of the group (taken when it covers at least half the debt at that date and does not run above it); a year it does not tag stays blank. Debt, interest expense and {operating.toLowerCase()} come from the standard fundamentals.
+        Rules rf2 and rf3. The maturity table is the principal the company's latest 10-K tags as due in each of the next five years and after, read from SEC's companyfacts, or from the filing's own XBRL where the company tags the table only for a kind of debt or a part of the group, or else from its notes tagged one by one, each in the year it matures (taken when it covers at least half the debt at that date and does not run above it); a year it does not tag stays blank. A company that took over a predecessor's registration reads the predecessor's last 10-K until it files its own. Debt, interest expense and {operating.toLowerCase()} come from the standard fundamentals.
         The rating is estimated, not an agency's: Damodaran's synthetic rating from interest coverage (his table of January 2026), not formed for financial companies (their interest expense pays deposits and funding) or real estate companies (their operating income is after the depreciation of their properties).
         The refinancing replaces the next two years' principal with new debt at today's effective yield of the rating's ICE BofA index and sets it against the rate paid on all the debt today; it is not formed where that rate stands above the yield. The coupons of the maturing notes themselves are not read. Built {fmtDate(data.builtAt.slice(0, 10))}.
       </p>

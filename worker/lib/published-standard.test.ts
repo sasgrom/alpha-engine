@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
-import { publishedStandardDir } from "./published-standard";
+import { publishedStandardDir, standardPredecessors } from "./published-standard";
 
 const root = mkdtempSync(path.join(tmpdir(), "published-standard-"));
 afterAll(() => rmSync(root, { recursive: true, force: true }));
@@ -26,5 +26,15 @@ describe("the published build of a refreshed standard", () => {
     writeFileSync(gone, JSON.stringify({ schemaVersion: 1, dir: path.join(root, "missing") }));
     expect(() => publishedStandardDir(empty, "D:/accepted-by-hand")).toThrow(/names no build folder/);
     expect(() => publishedStandardDir(gone, "D:/accepted-by-hand")).toThrow(/not there/);
+  });
+});
+
+describe("the registrants merged into a company", () => {
+  it("lists each predecessor under its successor's CIK, and nothing without an index", () => {
+    const build = path.join(root, "with-index");
+    mkdirSync(build);
+    writeFileSync(path.join(build, "index.json"), JSON.stringify({ companies: [{ cik: 34088, name: "EXXON MOBIL CORP (predecessor)", mergedInto: 2115436 }, { cik: 2115436, name: "ExxonMobil" }] }));
+    expect([...standardPredecessors(build)]).toEqual([[2115436, [{ cik: 34088, name: "EXXON MOBIL CORP (predecessor)" }]]]);
+    expect(standardPredecessors(path.join(root, "missing")).size).toBe(0);
   });
 });

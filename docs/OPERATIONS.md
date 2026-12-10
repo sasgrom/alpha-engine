@@ -1631,12 +1631,12 @@ npx tsx scripts/build-desk-bank-capital.mts
 - **Mode:** scheduled; **enabled by default:** yes
 - **Cron:** none
 - **Dependencies:** `desk-company-statements`
-- **Purpose:** Fetch the XBRL instance of the latest 10-K of every company we hold whose SEC companyfacts carry no debt maturity table at that 10-K's balance sheet date, and keep the facts the debt card reads: many companies tag the table only on a dimension (Gilead: for its senior notes), which companyfacts leave out (rule rf2).
+- **Purpose:** Fetch the XBRL instance of the latest 10-K of every company we hold whose SEC companyfacts carry no debt maturity table at that 10-K's balance sheet date, and keep the facts the debt card reads: many companies tag the table only on a dimension (Gilead: for its senior notes), which companyfacts leave out (rule rf2), or tag no table but each note with its maturity (rule rf3). A company that has filed no 10-K of its own is read from the registrant it took over (Exxon Mobil).
 - **Input:** The desk snapshot, the SEC companyfacts cache (worker/cache/companyfacts) and SEC's EDGAR archive (two requests a filing through the main SEC client's fair-access pacing).
 - **Output:** D:/research/alpha-engine/debt/filings/<cik>/<accession>/instance.xml.gz and facts.json, manifest.json and todo.json.
 - **Destination:** Local D: archive only, read by the debt and refinancing build; no production write and no database write.
 - **Requirements:** network, driveD
-- **Operational note:** A filing already stored with the same accession and extractor version is not fetched again, so a night fetches only new 10-Ks. A filing that fails is tried twice more, then listed in todo.json and skipped. First run 2026-12-09: 455 filings, none failed; 81 tag a table on a dimension. --dry-run lists without fetching.
+- **Operational note:** A filing already stored with the same accession and extractor version is not fetched again, so a night fetches only new 10-Ks. A filing that fails is tried twice more, then listed in todo.json and skipped. When the extractor changes, a stored instance whose hash matches the manifest is read again instead of fetched (2026-12-09, version 2: 455 read again, none fetched). First run 2026-12-09: 455 filings, none failed; 81 tag a table on a dimension. --dry-run lists without fetching.
 
 ```powershell
 npx tsx worker/debt-filings-fetch.mts
@@ -1649,7 +1649,7 @@ npx tsx worker/debt-filings-fetch.mts
 - **Cron:** none
 - **Dependencies:** `desk-bonds`, `desk-company-statements`, `desk-company-r1000`, `debt-filings`
 - **Purpose:** Read each company's debt coming due from the maturity table of its latest 10-K, its rate paid (interest expense over debt), an estimated rating from its interest coverage by Damodaran's table of January 2026, that grade's ICE BofA effective yield today, and the interest it would add a year by refinancing the first two years' principal at that yield (rule rf1).
-- **Input:** The desk snapshot (every company we hold, its sector and market value), the Screener's files of both desk folders (the last four quarters' debt, interest expense and operating income), the bonds view's file (the effective yields by rating), the SEC companyfacts cache (worker/cache/companyfacts, on D:) and, where those hold no maturity table, the latest 10-K's own facts (D:/research/alpha-engine/debt/filings; rule rf2).
+- **Input:** The desk snapshot (every company we hold, its sector and market value), the Screener's files of both desk folders (the last four quarters' debt, interest expense and operating income), the bonds view's file (the effective yields by rating), the SEC companyfacts cache (worker/cache/companyfacts, on D:) and, where those hold no maturity table, the latest 10-K's own facts (D:/research/alpha-engine/debt/filings; its table on a dimension, rule rf2, else its notes one by one, rule rf3), and for a company that has filed no 10-K of its own, the 10-K of the registrant it took over (the standard fundamentals' mergedInto).
 - **Output:** worker/.runs/desk-company/debt-refinancing.json.
 - **Destination:** Local file read by desk.companyDebt and desk.debtSummary (the company page, the Screener and the Portfolio page); no production write and no database write.
 - **Requirements:** driveD

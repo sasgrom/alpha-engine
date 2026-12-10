@@ -3,11 +3,11 @@
  * worker/lib/debt-refinancing.ts) from invented SEC facts, the test Screener's rows and the bonds fixture's yields.
  * Apple: a whole maturity table and a refinancing figure; Nvidia: no interest expense, a table last tagged years ago;
  * Microsoft: no table in companyfacts, the 10-K's own table for its senior notes (rule rf2); every other company: no
- * SEC file.
+ * SEC file. The alternate file: Microsoft's notes one by one instead (rule rf3), and Nvidia without debt.
  */
 import { DESK_COMPANY_SCHEMA_VERSION, type DeskDebtRefinancing, type DeskScreenCompany } from "@contracts/desk-company";
 import type { DeskCompany } from "@contracts/desk-snapshot";
-import { filingMaturities, type FilingFact } from "../../worker/lib/debt-filing-facts";
+import { filingMaturities, noteMaturities, type FilingFact, type NoteMaturityDate } from "../../worker/lib/debt-filing-facts";
 import { debtMaturities, financeLeaseInterest, latestAnnualFiling } from "../../worker/lib/debt-maturities";
 import { DEBT_REFINANCING_RULE, debtRefinancing, ratingYields } from "../../worker/lib/debt-refinancing";
 import { bondsFixture } from "./bonds-fixture";
@@ -62,18 +62,38 @@ const FILINGS: Record<number, FilingFact[]> = {
   ],
 };
 
-function maturitiesOf(cik: number, debt: number | null) {
+/**
+ * Microsoft's notes one by one, for the alternate file (rule rf3): a note due February 2027 (year one), a term loan
+ * with a tagged maturity date in March 2028 (year two), a note due August 2028 (year three), notes due in fiscal 2030
+ * (year four, the fiscal year ending June 30, 2030) and notes due 2040 to 2050 (after year five); a note due in
+ * calendar 2028 straddles years two and three and commercial paper names no year: both are left out.
+ */
+const note = (member: string, value: number, element = "DebtInstrumentCarryingAmount"): FilingFact => ({ element, instant: "2026-06-30", dims: [["us-gaap:DebtInstrumentAxis", `msft:${member}`]], value });
+const NOTES: FilingFact[] = [
+  { element: "LongTermDebt", instant: "2026-06-30", dims: [], value: 40e9 },
+  note("NotesDueFebruary2027Member", 3e9),
+  note("TermLoanMember", 1.5e9, "DebtInstrumentFaceAmount"),
+  note("NotesDueAugust2028Member", 2.5e9),
+  note("NotesDueFiscal2030Member", 4e9),
+  note("NotesDue20402050Member", 20e9),
+  note("SeniorNotesDue2028Member", 1e9),
+  note("CommercialPaperMember", 0.5e9),
+];
+const NOTE_DATES: NoteMaturityDate[] = [{ member: "msft:TermLoanMember", date: "2028-03-15" }];
+
+function maturitiesOf(cik: number, debt: number | null, alternate: boolean) {
   const document = FACTS[cik];
   if (!document) return "no file of the company in the SEC companyfacts cache";
   const table = debtMaturities(document);
   const filing = typeof table === "string" ? latestAnnualFiling(document) : null;
+  if (filing && cik === 789019 && alternate) return noteMaturities(NOTES, NOTE_DATES, filing.end, filing.filed, debt);
   return filing && FILINGS[cik] ? filingMaturities(FILINGS[cik], filing.end, filing.filed, debt) : table;
 }
 
-export function debtFixture(screen: DeskScreenCompany[], companies: DeskCompany[]): DeskDebtRefinancing {
+export function debtFixture(screen: DeskScreenCompany[], companies: DeskCompany[], alternate = false): DeskDebtRefinancing {
   const bonds = bondsFixture();
   const yields = ratingYields(bonds);
-  const rows = new Map(screen.map((row) => [row.cik, row]));
+  const rows = new Map(screen.map((row) => [row.cik, alternate && row.cik === 1045810 ? { ...row, debt: 0 } : row]));
   return {
     schemaVersion: DESK_COMPANY_SCHEMA_VERSION,
     rule: DEBT_REFINANCING_RULE,
@@ -83,7 +103,7 @@ export function debtFixture(screen: DeskScreenCompany[], companies: DeskCompany[
     companies: companies.map((company) => debtRefinancing({
       company: { cik: company.cik, ticker: company.ticker, sector: company.sector, marketCap: company.marketCap },
       screen: rows.get(company.cik) ?? null,
-      maturities: maturitiesOf(company.cik, rows.get(company.cik)?.debt ?? null),
+      maturities: maturitiesOf(company.cik, rows.get(company.cik)?.debt ?? null, alternate),
       yields,
       leaseInterest: FACTS[company.cik] ? financeLeaseInterest(FACTS[company.cik]) : null,
     })),
