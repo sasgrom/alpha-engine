@@ -7050,3 +7050,165 @@ figures. Gates: check clean, vitest 434 files / 2,689 tests, build complete, dif
 **Next.** The 21 left need facts the debt text does not hold (a maturity month, the rest of a partial schedule);
 a targeted second question to the model for instruments read without a maturity (6 companies) is possible but
 small. New 10-Ks from February 2027 need a new round.
+
+## 502. Forecast scripts ib2: a script per company for the next quarter's figures (2026-12-10, 06:10 PST)
+
+**Why.** Owner, night of 2026-12-09/10, after the debt work of 497-501:
+- "look into PHM's debt in the standard";
+- "i want to concentrate on Knowing next quarter's figures in advance ... basicaly it comes down to improving the
+  predict of next quarter figures on the day they come out (v1) and monitoring the changes and updating the
+  estimates (v2) ... lets train and develop such framework based on each company data, peers trend, sector move,
+  economy trend"; "it needs to be company specific";
+- "would you write up a script for each company visible for admin on each company page somewhere on what eexactly
+  we are expecting to impact the future fundamentals figures and how we are going to weight it in the estimation of
+  values, is it historical training or bare assumptions or some other clever way";
+- "i think we need to concider the flows of money, insider trades etc in parallel";
+- "lets not run benchmarks just yet ... the goal is next quarter figures".
+Read as: the best estimate of the next quarter's figures in dollars, company by company; accuracy is the only
+score; no return or trading test and no trial-log rows until he asks.
+
+**Debt in the standard (before the scripts).** PulteGroup's debt read $0.04B because the statement rule refuses a
+line it does not know and the company entry began at 2026-03-31. Entries extended for PulteGroup (from 2022-09-30),
+CME (from 2009-06-30), MetLife (from 2025-12-31) and W. R. Berkley (10-Qs from 2025-03-31): lab `594dd46`,
+`e55205b`; candidate against a control changed debt only (PHM 17 quarters, CME 67, MET 4, WRB 6), 0 removed, 0
+broken. Published in the standard `v3.3-20261210T112422Z` (regression passed). The debt reader names the debt
+measure nearest a refused reading (lab `16dd920`: PHM $1.59B against $2.16B). Desk debt after it: 932 tables, 155
+from text, 95 refusals, 415 refinancing figures, 148 apart (MetLife's table against its debt of $21.9B).
+
+**ib1, indicator books (lab `ec50314` set-up, `cc377ec` findings).** 33 books of outside measures, 142 companies,
+each fitted on its own history. Revenue on the eve: miss 0.0848 -> 0.0781, skill 7.9%, closer in 53.1% of quarters
+(bar 55%: fails); EPS-surprise part passes its bar (+0.064 by quarter, t 3.19); neither return bar passes. Findings
+`docs/findings-indicator-books-2026-12-10.md` (lab). Its measures became one call of the scripts.
+
+**Set-up ib2 (lab `docs/forecast-scripts-ib2-2026-12-10.md`, written before the first run, `b72b528`).**
+Engine `src/engine2/figures/forecast_scripts.py`, books `src/engine2/figures/books/ib2.json` (36 kinds of
+business), tests `test_forecast_scripts.py` (75 pass with `src/debt_read`). For every company on the desk with
+standard fundamentals (1,168):
+- Revenue = start + weighted calls, as growth over the year-ago quarter, turned into dollars.
+- Start: the company's guidance midpoint for the quarter (g3, whole revenue only) times its usual landing (median
+  of its last 8, at least 4; the midpoint alone before), else the record of its own quarters (growth on the growth
+  of the quarter before, at least 20 quarters).
+- Calls: outside measures of its kind of business, industry and sector reports of the same quarter, insiders, short
+  sales, funds, the share's own move. A call is weighed on that company's earlier quarters that started the same
+  way, after 8 calls with a t of 2; otherwise it is shown "on trial" with no weight.
+- Margin on revenue gives net income; EPS is set against the analysts on their basis where the record allows it.
+- Every estimate reads only what was public before its day; a miss counts at most 0.40 (log).
+
+**Lab commits of the day, in order.** `b72b528` set-up; `169c15a` rules amended before the first run; `7be8e60`
+undated guidance not read, a failed company does not stop the run; `4569a32` pool of 8 processes (same bytes as the
+serial run, 240 s against 811 s), `--out` candidates, a broken run writes nothing; `0f668b0` six changes after the
+first run (dollar figure, guidance wording, landing, margin guard); `5be41cb` last 8 landings, a call weighed on
+quarters that started the same way; `f1c3c39` changes 8 and 9; `e695f17` which versions are not a recast; `a7ae7d2`
+change 10 (an input is read once its own quarter is published) and the record comparison declared; `16dd920`
+findings, the record stays, amendment 11 declared; `f8741eb` amendment 11; `e63c5c7` fifth candidate, amendment 12
+declared; `ce2e355` amendment 12; `935ff70` sixth candidate, amendment 13 declared; `c209f2d` amendment 13;
+`04510c5` seventh candidate, 13 (c) withdrawn; `1f731f3` eighth candidate; `d905dee`, `2423228`, `1b47725`
+findings of the registered run.
+
+**Amendments 11 to 13 (each declared and committed before its run).**
+- 11: the guidance reader takes the standard's own view; a statement marked `local_only` is not read (251
+  statements, 47 guided quarters fewer; Walmart's "guidance is based on Q2 FY25 net sales of $167.8 billion" had
+  been read as guidance). Skill 9.03% -> 9.01%: kept as the standard's view.
+- 12: where the report of the quarter before restated its own year-ago quarter by more than 0.005 (log), the
+  record's growth is turned into dollars on this quarter's year-ago revenue restated by the same factor (Honeywell
+  after its aerospace business left: $5.18B instead of $9.92B; analysts $5.16B). Not once that quarter is filed
+  again, not after four restating reports in a row, not outside half to twice the quarter before. Judged as
+  declared on the quarters it moves: record's miss 0.0992 with it, 0.1683 without (1,085 quarters). Kept.
+- 13, judged on the companies each part alone touched, on the moved quarters (sixth candidate against seventh):
+  (a) a later version filed under another element than the filing's own quarter figure is not read: 0.12439 ->
+  0.11772 on 358 quarters, kept; (b) a 10-K that cannot show its year-ago quarter leaves the restatement standing:
+  0.10053 -> 0.10024 on 245, kept; (c) a year-ago quarter first shown on the new perimeter takes no restatement:
+  0.08749 -> 0.10240 on 46, WITHDRAWN as its declared judgement said. The eighth candidate (the rules as they
+  stand) was checked by rows: the 61 companies (c) alone had touched equal the sixth candidate in all 4,196 rows;
+  every other company's own keys equal the seventh's (only the sector's and industry's calls, which read other
+  companies' records, moved).
+
+**Runs.** Registered builds of the day under `D:/research/alpha-engine/engine/figures/desk/`: `20261210T102138Z`
+(first run), `20261210T112419Z` (nine changes), `20261210T115651Z` (ten), `20261210T132643Z` (thirteen amendments;
+lab `1f731f3`; equal to the eighth candidate in every row, pooled figure and count). The pointer `current.json`
+names the last. Eight candidates under `engine/figures/ib2-candidate/amended-a` .. `amended-h` (g holds
+`judgement-13.json`); logs under `engine/figures/ib2/logs/`. Each registered run left its estimates in
+`engine/figures/ib2/forward/<stamp>.json`, never rewritten: `forward/20261210T132643Z.json` is the file to score as
+the quarters are reported (Costco reports 2026-12-10 after the close: $74.29B against the analysts' $75.02B).
+Standards read by the last run: fundamentals `v3.3-20261210T112422Z` and `r1-v3.3-20261210T124308Z`, guidance
+`g3/20261209T133806Z`. The guidance pointer moved to `g3/20261210T132102Z` at 13:27Z, after that run had started:
+the next run reads the new one, so compare changes inside one candidate, never between days.
+
+**Result (registered run, eve of the report, mean absolute log miss of revenue; findings in the lab,
+`docs/findings-forecast-scripts-2026-12-10.md`).**
+- 37,737 past quarters: record 0.0779, start 0.0717, script 0.0710 (skill 8.9%); closer than the record in 61.2%
+  of the 13,316 quarters where they differ.
+- Guided with a landing, 4,762 quarters: 0.0732 -> 0.0270 (skill 63.0%, closer 77.8%); in dollars 85.8% of guided
+  quarters within 5%, against 55.4% of the unguided.
+- Record starts, 32,714 quarters: 0.0784 -> 0.0776. Where they call, outside measures +9.3% (2,888 quarters) and
+  industry reports +5.6% (1,436); sector +2.7%; insiders, short sales, funds and the share's move: no gain.
+- The 1,066 quarters whose record takes a restatement: 0.0976 with it, 0.1699 on the base as filed.
+- Margin 0.0523 both ways; net income 0.0548 -> 0.0544; EPS against the analysts: no gain.
+- The quarter not yet reported: 1,056 revenue estimates (864 from the record, 192 from guidance), 934 with EPS;
+  beside the analysts at 1,005 companies the median distance is 3.4%, 52 stand more than 25% away (all record
+  starts; 17 Financials, 9 biotech).
+- Record comparison (set-up section 12, `record_models.py`, declared before it ran; made again on the last run's
+  rows, `ib2/record-comparison-20261210T132643Z.json`): the record in use 0.07790, inputs cut 0.07926, year-ago
+  step added 0.07716 (0.9% better, under the declared 2%), both 0.07921. The record stays.
+
+**Page and job (main).**
+- `096e213`: card "Forecast script" on the company page, owner only (`src/desk/pages/company/ForecastScript.tsx`,
+  `api/services/desk-forecast-script.ts`, `contracts/desk-forecast-script.ts`, schema 2); job
+  `desk-forecast-scripts` at 05:58 local (`scripts/build-forecast-scripts.mts`: refuses uncommitted lab code under
+  `src/engine2/figures`, `consensus`, `portfolio`, runs the engine, checks the pointed build with
+  `worker/lib/forecast-scripts.ts`); `docs/OPERATIONS.md` regenerated.
+- `d7d118e`, `93b84d2`: manuals (RU, EN), `docs/LLM_CONTEXT.md`, dev notes, `docs/engine/STANDARD_FUNDAMENTALS.md`
+  section 19 (revenue figures the scripts found in the standard, left open).
+- `620ed5d`: the card shows a restated base (both year-ago figures, the growth like for like).
+- `d030078`: the card's sentences wrap inside their column (Honeywell's start row had pushed the other columns out
+  of view), and the measures' call names its measures with their readings instead of an empty cell.
+- This commit: section 19 gains the figures found after it was written (378 later versions under another element
+  at 107 companies, the cause of Salesforce's first figure for 2015-01-31, 82 quarters without a year-ago figure
+  before their report), and this handoff.
+Gates on `d030078`: `npm run check` clean, vitest 441 files / 2,705 tests, `npm run build` complete, diff check
+clean. Checked on the live pages after the web server restart: HON (restated base $5.10B where $9.76B was filed,
+estimate $5.18B), IFF ($1.88B on $1.80B restated), HAS (record start), MU (guidance $61.50B, landing +5.7%).
+
+**Known limits (in the findings).** A perimeter first shown in a 10-K: the quarter on its anniversary takes the
+restatement of the three reports between (Liberty Global's quarter to 2025-12-31: $0.67B estimated, $1.23B
+reported). A restatement of one quarter alone is carried like a change of perimeter (Western Alliance). A jump
+without a restatement reaches the record only through the quarter before. A company before its first report on a
+new perimeter stands far from the analysts (the card marks it). Banks, asset managers, exchanges: the standard's
+revenue is another measure than the analysts'. Every rule was chosen on the quarters it is scored on: the forward
+record is the test.
+
+**Traps.**
+- Never edit `forecast_scripts.py` while a run of it is in progress: the pool's processes import it from disk.
+- The wrapper refuses uncommitted or untracked lab code under the three folders; a nightly run at 05:58 local will
+  fail with that message if work is left uncommitted there.
+- A declared judgement binds: keep or withdraw exactly as the set-up document said before the run.
+- A whole-row comparison between candidates shows hundreds of "changed" companies through the sector's and
+  industry's calls; compare a company's own keys.
+- Page-check scripts with a route argument (`card-shot.mts`, `browse.mts`) run from PowerShell: Git Bash turns
+  `/desk/...` into a Windows path.
+
+**Processes (14:06Z).**
+- Web server restarted on each of the day's builds, last at 13:53:07Z; one listener on port 3000,
+  `node dist\boot.js` pid 19264.
+- Scheduler restarted at 14:03:53Z between jobs (on mains power; the old tree stopped, no scheduler process left,
+  then the task's own launcher): lock pid 8616, heartbeat live, "136 registered jobs", the queue of 16 kept.
+  `desk-forecast-scripts` is loaded: next run 2026-12-11 13:58Z (05:58 local).
+- That job was also queued once by hand at 14:05Z (the Operations page's Run command, id
+  `1796911509476-desk-forecast-scripts`), behind the 16 queued jobs, to prove the scheduled route the same day. It
+  had not started when this was written: its result is in the run history (`worker/.runs/operations-runs/2026-12.jsonl`)
+  and will move the desk pointer to a build that reads guidance `g3/20261210T132102Z`.
+
+**State.** Lab `1b47725`, clean. Main: this commit on top of `d030078`; pushed after it. Uncommitted in main: only
+the machine's own generated reports (`public/reports/*`, `research/engine/*.summary.json`, `quarantine.json`).
+
+**Next.**
+1. Section 13 of the set-up document, declared and committed before any miss is computed: more of what the
+   company says as a start, where it does not guide the quarter in dollars. Three kinds: the quarter's growth, the
+   year's revenue in dollars less the quarters already reported, the year's growth. For the companies of the
+   universe the standard holds 16,671 forward statements of a year's revenue and 26,254 of revenue growth; 548
+   companies guide a year's revenue and 240 of them never a quarter.
+2. Score `forward/<stamp>.json` as quarters are reported (no scorer is written yet).
+3. Smaller: train a call's fit and weight on what the score counts (a miss cut at 0.40; Carnival, in the
+   findings).
+4. Open for the owner, none blocking: a dated history of analysts' estimates (priced source), a price source for
+   small companies, the borrow-fee file.
