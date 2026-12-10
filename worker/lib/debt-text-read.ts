@@ -25,7 +25,14 @@ export interface DebtTextReading {
   kind: "schedule" | "notes";
   due: Array<number | null>;
   total: number;
+  /**
+   * The debt at the balance sheet date the reader held the table against: the filing's own totals, else the standard
+   * fundamentals' debt at that date, else the desk's last quarter.
+   */
   debtAtEnd: number | null;
+  debtMeasure?: "filing" | "standard" | "desk";
+  /** Where the notes print no scale: the factor (1,000) at which the table holds that debt. */
+  scaleFactor?: number;
   /** The rows the table was built from (a schedule's years, or the notes placed). */
   placed: number;
   comment: string;
