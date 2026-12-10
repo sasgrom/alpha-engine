@@ -6721,3 +6721,59 @@ signed in as claude: no problems.
 needs a restart between jobs for `macro-fred-bonds`, `desk-bonds` and `desk-debt`.
 
 **Next.** Step 4, the Fiscal Data auction collector; step 5, the pre-registered bond-signal test.
+
+## 495. Treasury auction results from Fiscal Data and the bonds view's auctions card (rule ta1) (2026-12-09, 16:40 PST)
+
+**Why.** Step 4 of the owner's bond plan (2026-12-09, section 493): "add Treasury's Fiscal Data site as a new source
+for auction results". The source is public, keyless and offered "free, without restriction".
+
+**What was built (commit ad85318).**
+- `worker/treasury-auctions-fetch.mts` reads both tables of the dataset "Treasury Securities Auctions Data" whole:
+  `auctions_query` (1979 to mid-October 2026, frozen, kept "until spring 2027") and
+  `treasury_securities_auctions_v2` (from 2025-12-29). Pages of 10,000 rows, one request a second, three attempts
+  a page, generic client name. Archive `D:/research/alpha-engine/treasury/auctions/`: raw/<capture>/<table>.json.gz
+  only when a table's SHA-256 changes, manifest.json, normalized/auctions.json (one record per CUSIP|issue date).
+  Stops and merges nothing on: no archive (--init creates it once), zero rows or rows below 99% of the last capture,
+  a page whose rows do not match its count, a total that moves between pages, a row that cannot be read.
+- `worker/lib/treasury-auctions.ts`: one reader for both tables' field names (every value a string, "null" too);
+  kind Bill/CMB/Note/Bond/TIPS/FRN; `high` = yield (notes, bonds, TIPS), discount rate (bills, with the investment
+  rate) or discount margin (FRNs); results = a high (bid-to-cover only from 2000, the bidder split from 2008). Where
+  both tables hold a security the newer one is read (all 347 shared auctions agreed on every field). The tables'
+  record_date is the issue date, so each record keeps firstSeenAt and resultsSeenAt; the first capture is the
+  backfill and `resultsReadableOn` reads it from the second weekday after the auction, later results from the day
+  after they were first seen. A result once seen is never taken back; a record is never dropped.
+- `worker/lib/desk-auctions.ts` + `scripts/build-desk-auctions.mts` -> `worker/.runs/desk-company/auctions.json`
+  (270 KB): eighteen regular series (bills by the term auctioned, since a 13-week bill is a 26-week one reopened;
+  everything else by original term), the latest auction against the series' auction before (high) and the average
+  of the six before (bid-to-cover, indirect and dealers' shares of the competitive award), the last eight auctions,
+  history since 2000, announced auctions. Treasury's small-value test auctions (offerings under $1 bn: twelve of
+  $25 million, 2016-2025, seven of them CMBs, announced and held the same day, dealers only) belong to no series;
+  they had drawn 0%/100% spikes in the share charts. Stops (file kept) on: no archive, another rule, a newest
+  result more than ten days old, a series that had a recent auction and no longer has one.
+- Procedure `desk.auctions`; card "Treasury auctions" on `/desk/bonds` after Federal finances: the table (row pick
+  shows the series' bid-to-cover since 2000, indirect and dealers' shares since 2008, and its last eight auctions),
+  the announced line, the method note. Reopening tags on notes and bonds only.
+- Jobs `treasury-auctions` (weekdays 17:20 local) and `desk-auctions` (after it). OPERATIONS.md: 134 jobs. Manuals
+  EN/RU (Bonds row, sources table, 17:20 schedule row), LLM_CONTEXT row "Treasury auctions", bonds devnotes.
+
+**Data (first capture 2026-12-10T00:14:22Z).** auctions_query 11,154 rows, v2 417 rows, 3 requests; 11,219
+auctions from 1979-10-31, 11,215 with results (the 2001-09-11 4-week bill and three 2026-12-10 auctions without).
+An earlier trial capture (00:13Z, before results were redefined as "a high" instead of "a high and a
+bid-to-cover", which had left ~3,200 pre-2000 auctions without a backfill mark) was moved aside to
+`D:/research/alpha-engine/treasury/auctions-trial-20261210` (owner-gated deletion; nothing reads it).
+Card, first build: 10-year reopening 2026-12-08 4.977%, bid-to-cover 2.64 (six before 2.605), indirect 73.4%,
+dealers 4.0%; 30-year 2026-11-12 5.441%, 2.36 (six before 2.435); 13-week bill 2026-12-07 4.255%, 2.61. FRED's
+10-year on 2026-12-07 was 5.01%, consistent with the 12-08 auction.
+
+**Verification.** `npm run check` clean; scripts type-checked standalone; `npx vitest run --maxWorkers=4` 430 files,
+2,666 tests passed (new: worker/lib/treasury-auctions.test.ts 10, worker/lib/desk-auctions.test.ts 3, a bonds page
+test); `npm run build` complete; `git diff --check` clean. Web server restarted (one listener, pid 3124); the page
+was browsed as `claude` (no problems; card and the last-eight table render).
+
+**Not done / next.**
+- Scheduler restart to load 134 jobs (it runs 129 since 2026-12-09T23:01Z; macro-fred-bonds, desk-bonds, desk-debt,
+  treasury-auctions, desk-auctions wait for it). At 16:40 it was running news-extract: restart when `current` is
+  null and the battery reads 2.
+- Step 5 of the bond plan: a pre-registered test of bond signals (curve slope, credit spread, real yield, possibly
+  auction measures) in the $10M set-up; set-up committed before the run, logged in trials.jsonl.
+- An auction's tail needs when-issued quotes, which are not collected.
