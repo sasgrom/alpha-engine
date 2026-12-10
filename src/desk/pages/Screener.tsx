@@ -13,6 +13,7 @@ import { deskCompanies, INDEX_FILTERS, nextReportBasis, nextReportDate, useDeskS
 import { distributedShare, distributedWhy } from "../distributed";
 import { IndexFilter } from "../IndexFilter";
 import { DevNotes } from "../DevNotes";
+import { PageTitle } from "../PageInfo";
 import { burdenText, ratingLetters, signedDollars } from "../debt";
 import { economicsText } from "../economics";
 import { fmtCap, fmtDate, fmtNum, fmtPct, fmtPrice } from "../format";
@@ -435,11 +436,9 @@ export default function Screener() {
   return (
     <div>
       <div className="desk-page-head">
-        <div>
-          <span className="desk-eyebrow">{INDEX_FILTERS.find((option) => option.value === index)!.label} · close of {fmtDate(data.session, "long")}</span>
-          <h1>Screener</h1>
-          <p className="desk-lede">Filter and sort every company we hold, or the members of an index. Select a column to sort by it, a row to open the company.</p>
-        </div>
+        <PageTitle title="Screener" eyebrow={`${INDEX_FILTERS.find((option) => option.value === index)!.label} · close of ${fmtDate(data.session, "long")}`}>
+          Filter and sort every company we hold, or the members of an index. Select a column to sort by it, a row to open the company.
+        </PageTitle>
       </div>
       <div className="desk-controls">
         <IndexFilter snapshot={data} value={index} onChange={setIndex} />

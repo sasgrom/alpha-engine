@@ -26,6 +26,26 @@ describe("the Screener over every company we hold, with the index lists as filte
   it("screens every company we hold by default and an index's members on request, with the list's own sectors", async () => {
     desk = await mountDesk("user", "/desk/screener", "5 of 5 companies");
     expect(desk.host.textContent).toContain("All companies · close of");
+    // the set-up sits behind the title's (i): a click holds it open, Escape or a click elsewhere closes it
+    const info = desk.host.querySelector(".desk-page-head .desk-page-info")!;
+    expect(info.querySelector("[role='tooltip']")?.textContent).toMatch(/^All companies · close of .*Filter and sort every company we hold/);
+    expect(desk.host.querySelector(".desk-page-head .desk-lede")).toBeNull();
+    const button = info.querySelector("button")!;
+    expect(button.getAttribute("aria-label")).toBe("About the Screener page");
+    await act(async () => { button.click(); });
+    expect(info.classList.contains("is-open")).toBe(true);
+    expect(button.getAttribute("aria-expanded")).toBe("true");
+    await act(async () => { button.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })); });
+    expect(info.classList.contains("is-open")).toBe(false);
+    // closed under a resting pointer, the note stays closed until the pointer leaves
+    expect(info.classList.contains("is-dismissed")).toBe(true);
+    await act(async () => { button.click(); });
+    expect(info.className).toBe("desk-page-info is-open");
+    await act(async () => { button.click(); });
+    expect(info.className).toBe("desk-page-info is-dismissed");
+    await act(async () => { button.click(); });
+    await act(async () => { document.body.dispatchEvent(new Event("pointerdown", { bubbles: true })); });
+    expect(info.classList.contains("is-open")).toBe(false);
     expect([...desk.host.querySelectorAll("[aria-label='Index'] button")].map((button) => button.textContent)).toEqual(["All companies · 5", "S&P 500 · 3", "Russell 1000 · 5"]);
     await press("S&P 500");
     await waitUntil(() => desk!.host.textContent?.includes("3 of 3 companies") ?? false);
