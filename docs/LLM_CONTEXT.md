@@ -249,20 +249,37 @@ ETF share counts, DoltHub options 2019–2026.
 - v2 analysts (`src/outlook/v2`, `docs/desk/COMPANY_OUTLOOK_V2.md`): headless Opus 5.5 on AMD; every analyst lost to
   simple bars.
 - Forecast scripts ib2 (owner 2026-12-10: the goal is the next quarter's figures in dollars, company by company; no
-  return test for now). Lab `src/engine2/figures/forecast_scripts.py`; set-up with its thirteen amendments
-  `docs/forecast-scripts-ib2-2026-12-10.md` (section 11) and the record comparison (section 12,
-  `record_models.py`), findings `docs/findings-forecast-scripts-2026-12-10.md`.
+  return test for now). Lab `src/engine2/figures/forecast_scripts.py`; set-up
+  `docs/forecast-scripts-ib2-2026-12-10.md`: thirteen amendments (section 11), the record comparison (section 12,
+  `record_models.py`), what else the company says (section 13), the end of the quarter not yet reported (section
+  14, `quarter_end_rule.py`); findings `docs/findings-forecast-scripts-2026-12-10.md`.
   Job `desk-forecast-scripts` each morning (`scripts/build-forecast-scripts.mts`, check
   `worker/lib/forecast-scripts.ts`; refuses uncommitted lab code); build and pointer
-  `engine/figures/desk/current.json` (schema 2), forward record `engine/figures/ib2/forward/<stamp>.json`. Owner card
+  `engine/figures/desk/current.json` (schema 2). Forward record: every run writes
+  `engine/figures/ib2/forward/<stamp>.json`, and the wrapper's last step (`forward_score.py`) holds those estimates
+  against the figures once the standard has the quarter, in `engine/figures/ib2/forward-score.json`: per company and
+  quarter the newest estimate built before the figures were public (the calendar's release, else 17:00 ET of the
+  filing day); a quarter is kept by the reported quarter's own end, before the report by its first day. Owner card
   on the company page: `src/desk/pages/company/ForecastScript.tsx`, `api/services/desk-forecast-script.ts`,
   `contracts/desk-forecast-script.ts`.
-  Revenue = start + weighted calls. Start: the guidance midpoint (g3, whole revenue only) times the company's usual
-  landing (median of its last 8, the midpoint alone before 4), else the record (growth on the growth of the quarter
-  before, at least 20 quarters). Calls: outside measures of 36 kinds of business (`books/ib2.json`), industry and
-  sector reports of the same quarter, insiders, short sales, funds, the share's move; weighed per company on its
-  earlier quarters that started the same way (8 calls, t of 2). Scored on the dollar figure, a miss counted at most
-  0.40. A later version of a quarter's revenue beyond three times the first is read only as a recast (within three
+  Revenue = start + weighted calls. Start, the first the company gives: (1) the guidance midpoint of the quarter in
+  dollars (g3, whole revenue only) times the company's usual landing (median of its last 8, the midpoint alone
+  before 4); (2) since section 13, another statement of its newest release that speaks of the period's revenue (at
+  most 200 days old): the growth stated for the quarter (`qg`), the year in dollars less the quarters reported
+  (`yd`), the year's growth turned into dollars less the same (`yg`), each moved by the usual landing against that
+  kind of figure, and only in the seven classes that passed the declared judgement (`SAID_IN_USE`: `qg` with a
+  landing or as stated; `yd` and `yg` for the year's last quarter, either way; `yd` for an earlier quarter as
+  stated); (3) the record (growth on the growth of the quarter before, at least 20 quarters). A statement marked
+  non-GAAP or with one bound is not read. Start kinds: `guidance`, `guidance alone`, `quarter growth`, `year`,
+  `year growth` (each also `... alone` = as stated, before 4 landings), `record`; row keys
+  `eve:rev:said:<qg|yd|yg>`, live `statements` (each with `class`, `classInUse`). No class is tried again in another
+  form: a change to section 13 is an amendment declared before its run.
+  Calls: outside measures of 36 kinds of business (`books/ib2.json`), industry and sector reports of the same
+  quarter, insiders, short sales, funds, the share's move; weighed per company on its earlier quarters that started
+  in the same family (a statement of the quarter, a statement of the year, the record; 8 calls, t of 2). Scored on
+  the dollar figure, a miss counted at most 0.40. The quarter not yet reported ends where its year-ago quarter and
+  the one before it both ended on the last day of the same month: on that day again; otherwise the year-ago end plus
+  the step the newest quarter made (`projected_end`, section 14). A later version of a quarter's revenue beyond three times the first is read only as a recast (within three
   times of the newest reported quarter at its date); a margin beyond 1 stops the margin estimate for 8 quarters and
   trains no fit; an input that is another quarter's figure (growth or margin of the quarter before, margin of the
   year-ago quarter) is read only once that quarter's report is published (row keys `prevPub`, `agoPub`). The
@@ -275,15 +292,23 @@ ETF share counts, DoltHub options 2019–2026.
   quarter leaves the restatement standing (row key `inherited`). Known limits: a perimeter first shown in a 10-K
   (the anniversary quarter takes a restatement it should not), a restatement of one quarter alone. A declared
   judgement binds: the third rule of amendment 13 failed its own and was withdrawn.
-  Registered run 2026-12-10 on the thirteen amendments (build `20261210T132643Z`, 1,168 companies; earlier builds
-  of the day `20261210T115651Z` on ten and `20261210T112419Z` on nine): on the eve, 37,737 quarters, record 0.0779,
-  script 0.0710; guided 4,762 quarters 0.0732 to 0.0270; record starts 32,714 quarters 0.0784 to 0.0776 (measures
-  +9% and industry reports +6% where they call; insiders, short sales, funds, the share's move: no gain); the 1,066
-  quarters whose record takes a restatement: 0.0976 with it, 0.1699 on the base as filed; margin, net income and
-  EPS: no gain over the record. The record against three variants (inputs cut at their percentiles, the year-ago
+  Registered run 2026-12-10 with sections 13 and 14 (build `20261210T154034Z`, 1,168 companies; earlier builds of
+  the day: `20261210T150959Z` section 13, `20261210T132643Z` thirteen amendments, `20261210T115651Z` ten,
+  `20261210T112419Z` nine): on the eve, 37,737 quarters, record 0.0779, script 0.0697 (0.0710 before section 13);
+  guided in dollars 4,762 quarters 0.0732 to 0.0271; another statement 2,600 quarters at 371 companies 0.0621 to
+  0.0456; record starts 30,114 quarters 0.0798 to 0.0787 (measures +9%, industry reports +6% and sector reports +4%
+  where they call; insiders, short sales, funds, the share's move: no gain); the 1,066 quarters whose record takes a
+  restatement: 0.0976 with it, 0.1699 on the base as filed; margin, net income and EPS: no gain over the record
+  (next candidate: the company's own EPS and margin guidance, declared before it is measured). The quarter not yet
+  reported: 1,079 revenue estimates (680 from the record, 193 from guidance in dollars, 206 from another statement),
+  935 with EPS, 52 far from the analysts; forward record 0 scored, 1,137 awaited. Read and left as limits: growth
+  stated against an older year (airlines 2021-22 on 2019), a same-store line or "net revenue" worded like the
+  revenue, a year on another perimeter (Modine), one row read two ways (Camden). The record against three variants (inputs cut at their percentiles, the year-ago
   step added, both; rule declared before the run): the best is 0.9% closer, under the 2% that would change it, so
   the record stays; cut inputs are worse on average (-1.7%); the record is no closer than the growth of the quarter
   before taken as it is (0.0774 both on 33,552 quarters). Candidates run with `--out DIR` and publish nothing.
+  Compare two runs only when they were started together: the engine reads the desk snapshot (price, analysts'
+  figures, report date) and the analysts' archive, and their own jobs rewrite both through the day.
   ib1 before it (indicator books, 142 companies): revenue skill 7.9%, closer in 53.1% (bar 55%), not paid.
 
 ## 11. Traps worth knowing
