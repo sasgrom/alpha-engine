@@ -1,0 +1,84 @@
+/**
+ * The desk's debt and refinancing file (rule rf1; job desk-debt; research input, no production write and no database
+ * write).
+ *
+ *   npx tsx scripts/build-desk-debt.mts [--facts <SEC companyfacts cache>] [--out <file>] [--dry-run]
+ *
+ * 1. Reads the desk snapshot: every company we hold, its sector and market value.
+ * 2. Reads the Screener's file of both desk folders (the last four quarters: debt, interest expense, operating income)
+ *    and the bonds view's file (today's effective yields of the ICE BofA rating indexes).
+ * 3. For each company, reads the maturity table of its latest 10-K from its SEC companyfacts document in the nightly
+ *    cache (worker/lib/debt-maturities.ts) and forms the rate paid, the estimated rating and the cost of refinancing
+ *    the first two years' principal (worker/lib/debt-refinancing.ts).
+ * 4. Writes worker/.runs/desk-company/debt-refinancing.json atomically.
+ * The cache folder missing (it lives on D:, which may be away), no bonds file, a rating index without a yield, no
+ * company with a maturity table, or a count of tables that fell by a tenth stops the build and leaves the desk's file
+ * as it was.
+ */
+import { existsSync, readFileSync } from "node:fs";
+import path from "node:path";
+import type { DeskBonds } from "../contracts/desk-bonds";
+import { DESK_COMPANY_SCHEMA_VERSION, type DeskDebtCompany, type DeskDebtRefinancing, type DeskScreen, type DeskScreenCompany } from "../contracts/desk-company";
+import type { DeskCompany, DeskSnapshot } from "../contracts/desk-snapshot";
+import { debtMaturities, financeLeaseInterest } from "../worker/lib/debt-maturities";
+import { DEBT_REFINANCING_RULE, RATING_INDEX, debtRefinancing, ratingYields } from "../worker/lib/debt-refinancing";
+import { writeJsonAtomic } from "../worker/lib/json-file";
+
+const arg = (name: string) => { const index = process.argv.indexOf(name); return index > -1 ? process.argv[index + 1] : null; };
+const FACTS = path.resolve(arg("--facts") ?? "worker/cache/companyfacts");
+const OUT = path.resolve(arg("--out") ?? "worker/.runs/desk-company/debt-refinancing.json");
+const SNAPSHOT = path.resolve("public/reports/desk-snapshot.json");
+const BONDS = path.resolve("worker/.runs/desk-company/bonds.json");
+/** The Screener's files: the main folder first, then the Russell companies outside the S&P 500. */
+const SCREENS = [path.resolve("worker/.runs/desk-company/screen.json"), path.resolve("worker/.runs/desk-company-r1000/screen.json")];
+const dryRun = process.argv.includes("--dry-run");
+
+if (!existsSync(SNAPSHOT)) throw new Error(`Debt: the desk snapshot not found at ${SNAPSHOT}; the desk file is kept`);
+if (!existsSync(FACTS)) throw new Error(`Debt: the SEC companyfacts cache not found at ${FACTS} (is the D: drive away?); the desk file is kept`);
+if (!existsSync(BONDS)) throw new Error(`Debt: the bonds view's file not found at ${BONDS}; the desk file is kept`);
+const snapshot = JSON.parse(readFileSync(SNAPSHOT, "utf8")) as DeskSnapshot;
+const held: DeskCompany[] = [...snapshot.companies, ...(snapshot.others ?? [])];
+if (!held.length) throw new Error("Debt: the snapshot lists no company; the desk file is kept");
+const bonds = JSON.parse(readFileSync(BONDS, "utf8")) as DeskBonds;
+const yields = ratingYields(bonds);
+const missing = [...new Set(Object.values(RATING_INDEX).map((index) => index.seriesId))].filter((id) => !yields.get(id)?.now);
+if (missing.length) throw new Error(`Debt: no effective yield of ${missing.join(", ")} in the bonds file; the desk file is kept`);
+const screen = new Map<number, DeskScreenCompany>();
+for (const file of SCREENS) {
+  if (!existsSync(file)) throw new Error(`Debt: the Screener's file not found at ${file}; the desk file is kept`);
+  for (const row of (JSON.parse(readFileSync(file, "utf8")) as DeskScreen).companies) if (!screen.has(row.cik)) screen.set(row.cik, row);
+}
+
+const companies: DeskDebtCompany[] = [];
+for (const company of held) {
+  const file = path.join(FACTS, `${company.cik}.json`);
+  const document: unknown = existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : null;
+  const maturities = document ? debtMaturities(document) : "no file of the company in the SEC companyfacts cache";
+  companies.push(debtRefinancing({
+    company: { cik: company.cik, ticker: company.ticker, sector: company.sector, marketCap: company.marketCap },
+    screen: screen.get(company.cik) ?? null,
+    maturities,
+    yields,
+    leaseInterest: document ? financeLeaseInterest(document) : null,
+  }));
+}
+companies.sort((a, b) => a.ticker.localeCompare(b.ticker));
+const tables = companies.filter((company) => company.maturities).length;
+if (!tables) throw new Error("Debt: no company has a maturity table; the desk file is kept");
+if (existsSync(OUT)) {
+  const before = (JSON.parse(readFileSync(OUT, "utf8")) as DeskDebtRefinancing).companies.filter((company) => company.maturities).length;
+  if (tables < before * 0.9) throw new Error(`Debt: ${tables} maturity tables against ${before} in the desk's file; the desk file is kept`);
+}
+const result: DeskDebtRefinancing = {
+  schemaVersion: DESK_COMPANY_SCHEMA_VERSION,
+  rule: DEBT_REFINANCING_RULE,
+  builtAt: new Date().toISOString(),
+  source: "SEC companyfacts (each company's latest 10-K), the Screener's last four quarters, the bonds view's ICE BofA effective yields",
+  yieldsBuiltAt: bonds.builtAt,
+  companies,
+};
+if (!dryRun) writeJsonAtomic(OUT, result);
+const rated = companies.filter((company) => company.rating).length;
+const refinanced = companies.filter((company) => company.refinance).length;
+const apart = companies.filter((company) => company.tableApart).length;
+console.log(`[desk-debt] ${dryRun ? "dry run · " : ""}${companies.length} companies · ${tables} maturity tables (${apart} apart from the last quarter's debt) · ${rated} estimated ratings · ${refinanced} refinancing figures · ${OUT}`);

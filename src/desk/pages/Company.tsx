@@ -28,6 +28,7 @@ import { OptionChainDialog } from "./company/OptionChain";
 import { CompanyRisk } from "./company/Risk";
 import { CompanyStatements } from "./company/Statements";
 import { CompanyEconomics } from "./company/Economics";
+import { CompanyDebt } from "./company/Debt";
 import { CompanySectorSet } from "./company/SectorSet";
 import { CompanyPricedIn } from "./company/PricedIn";
 import { CompanyQuality } from "./company/Quality";
@@ -431,6 +432,7 @@ export default function CompanyPage() {
         <CompanyProfileCards cik={cik} />
         <CompanySectorSet cik={cik} sector={company.sector ?? null} industry={company.industry ?? null} marketValue={company.marketCap ?? null} />
         <CompanyEconomics cik={cik} sector={company.sector ?? null} industry={company.industry ?? null} />
+        <CompanyDebt cik={cik} />
         <CompanyPricedIn cik={cik} sector={company.sector ?? null} industry={company.industry ?? null} marketValue={company.marketCap ?? null} distributed={screen.data?.distributed ?? null} />
         <CompanyQuality cik={cik} sector={company.sector ?? null} />
         <CompanyRuleSets company={company} />

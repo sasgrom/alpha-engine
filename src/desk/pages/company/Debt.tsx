@@ -1,0 +1,140 @@
+/**
+ * Debt and refinancing (rule rf1; bond plan of 2026-12-09, item 2): the principal the latest 10-K says falls due each
+ * year, the rate the company pays on its debt, an estimated rating from its interest coverage by Damodaran's table, that
+ * grade's yield today, and the interest it would add a year by refinancing the first two years at that yield. The
+ * figures come whole from the debt file (worker/lib/debt-refinancing.ts); this card only words them. Measurement, not a
+ * signal: no test of ours stands behind any row.
+ */
+import type { ReactNode } from "react";
+import { trpc } from "@/providers/trpc";
+import type { DeskDebtCompany } from "@contracts/desk-company";
+import { Card, Shimmer } from "../../components";
+import { fmtCap, fmtDate, fmtNum } from "../../format";
+import { burdenText, dollars, maturityLabels, ratingBand, ratingLetters, signedDollars } from "../../debt";
+import "./Debt.css";
+
+const TITLE = "Debt and refinancing";
+
+const rate = (value: number) => `${(value * 100).toFixed(2)}%`;
+const none = (why: string | null) => <span className="desk-muted" title={why ?? undefined}>not formed</span>;
+
+function Row({ id, label, value, how }: { id: string; label: ReactNode; value: ReactNode; how?: ReactNode }) {
+  return (
+    <tr data-debt={id}>
+      <th scope="row">{label}</th>
+      <td className="num">{value}</td>
+      <td className="desk-debt-how">{how}</td>
+    </tr>
+  );
+}
+
+function DueBars({ company }: { company: DeskDebtCompany }) {
+  const table = company.maturities!;
+  const labels = maturityLabels(table.end);
+  const top = Math.max(...table.due.map((value) => value ?? 0), 1);
+  const refinanced = company.refinance !== null;
+  return (
+    <div className="desk-debt-due" data-debt-due>
+      <h3>Principal due, from the 10-K of {fmtDate(table.end)}</h3>
+      <ul>
+        {table.due.map((value, index) => (
+          <li key={labels[index]} className={index < 2 ? "is-near" : undefined}>
+            <span className="desk-debt-year">{labels[index]}</span>
+            <span className="desk-debt-track">
+              {value !== null && value > 0 && <span className={`desk-debt-bar${index < 2 && refinanced ? " is-refinanced" : ""}`} style={{ width: `${Math.max((value / top) * 100, 0.8)}%` }} />}
+            </span>
+            <span className="desk-debt-value">{value === null ? <span className="desk-muted" title="The 10-K's table does not tag this year">not tagged</span> : dollars(value)}</span>
+          </li>
+        ))}
+      </ul>
+      <p className="desk-muted">
+        Filed {fmtDate(table.filed)} · {table.family === "withLeases" ? "long-term debt with finance leases" : "long-term debt"}, as the company tagged its table
+        {table.due.some((value) => value === null) ? `; the total of ${dollars(table.total)} counts the years tagged` : `; ${dollars(table.total)} in all`}.
+      </p>
+    </div>
+  );
+}
+
+export function CompanyDebt({ cik }: { cik: number }) {
+  const query = trpc.desk.companyDebt.useQuery({ cik }, { enabled: cik > 0, staleTime: 30 * 60_000 });
+  if (query.isLoading) return <Card className="desk-span-12" title={TITLE}><Shimmer height={260} /></Card>;
+  const data = query.data;
+  if (!data) return null;
+  const company = data.company;
+  // no table, no rating and no debt: the card has nothing to say
+  if (!company.maturities && !company.rating && company.debt === null) return null;
+  const { rating, refinance, maturities } = company;
+  const band = rating ? ratingBand(rating.coverage, rating.table) : null;
+  const operating = company.ebitFrom === "pretaxPlusInterest" ? "Pre-tax income plus interest" : "Operating income";
+  const lease = company.leaseInterest && company.interestExpense && company.leaseInterest.value >= company.interestExpense * 0.05 ? company.leaseInterest : null;
+  const apartWords = maturities && company.debt ? (maturities.total > company.debt ? "above" : "below") : null;
+  return (
+    <Card
+      className="desk-span-12 desk-econ desk-debt"
+      title={TITLE}
+      subtitle="Principal coming due, the rate paid, an estimated rating from interest coverage, and what refinancing the next two years would cost at today's corporate yields"
+      action={(rating || refinance) && (
+        <span className="desk-econ-score" data-debt-score>
+          {rating && <span title={`Estimated from interest coverage by Damodaran's table, not an agency's rating (${rating.rating})`}>Estimated rating: <strong>{ratingLetters(rating.rating)}</strong></span>}
+          {rating && refinance && " · "}
+          {refinance && <>refinancing two years: <strong>{signedDollars(refinance.added)}</strong> a year{refinance.share !== null ? `, ${burdenText(refinance.share)} of ${operating.toLowerCase()}` : ""}</>}
+        </span>
+      )}
+    >
+      <div className="desk-debt-body">
+        {maturities ? <DueBars company={company} /> : (
+          <div className="desk-debt-due" data-debt-due-none>
+            <h3>Principal due</h3>
+            <p className="desk-muted">No maturity table: {company.maturitiesWhy}.</p>
+          </div>
+        )}
+        <div className="desk-table-wrap">
+          <table className="desk-table desk-econ-table desk-debt-figures">
+            <tbody>
+              <Row id="debt" label="Debt" value={company.debt !== null ? fmtCap(company.debt) : "—"} how={company.debtEnd ? `at ${fmtDate(company.debtEnd)}, the last quarter reported` : undefined} />
+              <Row id="interest" label="Interest expense" value={company.interestExpense !== null ? fmtCap(company.interestExpense) : "—"} how="the last four quarters" />
+              <Row id="rate-paid" label="Rate paid" value={company.ratePaid !== null ? rate(company.ratePaid) : "—"} how="interest expense over debt" />
+              <Row id="ebit" label={operating} value={company.ebit !== null ? (company.ebit < 0 ? `−${fmtCap(-company.ebit)}` : dollars(company.ebit)) : "—"} how="the last four quarters" />
+              <Row id="coverage" label="Interest coverage" value={rating ? `${fmtNum(rating.coverage, 2)}×` : "—"} how={`${operating.toLowerCase()} over interest expense`} />
+              <Row
+                id="rating"
+                label="Estimated rating"
+                value={rating ? <strong>{ratingLetters(rating.rating)}</strong> : none(company.ratingWhy)}
+                how={rating && band ? `Damodaran's ${rating.table === "large" ? "large firms (market value $5B or more)" : "smaller firms (below $5B)"}: ${band.from === null ? `below ${fmtNum(band.to, 2)}×` : band.to === null ? `${fmtNum(band.from, 2)}× and above` : `${fmtNum(band.from, 2)}× to ${fmtNum(band.to, 2)}×`}${band.above ? `; ${ratingLetters(band.above)} from ${fmtNum(band.to, 2)}×` : ""}` : company.ratingWhy ?? undefined}
+              />
+              <Row
+                id="yield"
+                label="Yield of that grade today"
+                value={rating?.yield ? rate(rating.yield.value) : "—"}
+                how={rating ? `ICE BofA US corporate ${rating.grade} index, effective yield${rating.yield ? ` on ${fmtDate(rating.yield.date)}` : ""}` : undefined}
+              />
+              <Row id="due-two" label="Due in the next two years" value={refinance ? dollars(refinance.amount) : maturities && maturities.due[0] !== null && maturities.due[1] !== null ? dollars(maturities.due[0] + maturities.due[1]) : "—"} how={maturities ? `the 10-K's first two years from ${fmtDate(maturities.end)}` : undefined} />
+              <Row
+                id="added"
+                label="Added interest a year"
+                value={refinance ? <strong className={refinance.added > 0 ? "desk-down" : undefined}>{signedDollars(refinance.added)}</strong> : none(company.refinanceWhy)}
+                how={refinance && rating?.yield && company.ratePaid !== null ? `refinanced at ${rate(rating.yield.value)} instead of ${rate(company.ratePaid)}` : company.refinanceWhy ?? undefined}
+              />
+              <Row id="share" label={`Share of ${operating.toLowerCase()}`} value={refinance?.share != null ? burdenText(refinance.share) : "—"} how={refinance && refinance.share === null ? "no operating income above zero" : undefined} />
+            </tbody>
+          </table>
+        </div>
+      </div>
+      {company.tableApart && maturities && company.debt !== null && (
+        <p className="desk-debt-flag" data-debt-apart>
+          The table's {dollars(maturities.total)} stands more than a quarter {apartWords} the debt of {fmtCap(company.debt)} at {fmtDate(company.debtEnd)}: debt was repaid, raised or moved since the 10-K of {fmtDate(maturities.end)}, so its years read against today's balance sheet with care.
+        </p>
+      )}
+      {lease && (
+        <p className="desk-debt-flag" data-debt-lease>
+          Interest expense includes interest on finance leases: {fmtCap(lease.value)} in the fiscal year to {fmtDate(lease.end)} (10-K). Where the debt above leaves the lease liabilities out, the rate paid reads higher than the rate on borrowings.
+        </p>
+      )}
+      <p className="desk-muted desk-econ-note" data-debt-note>
+        Rule rf1. The maturity table is the principal the company's latest 10-K tags as due in each of the next five years and after, read from its SEC filing; a year it does not tag stays blank. Debt, interest expense and {operating.toLowerCase()} come from the standard fundamentals.
+        The rating is estimated, not an agency's: Damodaran's synthetic rating from interest coverage (his table of January 2026), not formed for financial companies (their interest expense pays deposits and funding) or real estate companies (their operating income is after the depreciation of their properties).
+        The refinancing replaces the next two years' principal with new debt at today's effective yield of the rating's ICE BofA index and sets it against the rate paid on all the debt today; it is not formed where that rate stands above the yield. The coupons of the maturing notes themselves are not read. Built {fmtDate(data.builtAt.slice(0, 10))}.
+      </p>
+    </Card>
+  );
+}

@@ -269,6 +269,7 @@ Cloud cannot spawn jobs. Every mutation requires the owner admin role and `LOCAL
 | Screener analysis columns after the morning's company files | scheduled | after desk-company-statements + desk-company-r1000 + company-profile-daily | Local file read by desk.analysis; no production write and no database write. |
 | Sector sets: bank measures | scheduled | after facts-fetch-r1000 | Local file read by desk.companySectorSet; no production write and no database write. |
 | Bank capital: FR Y-9C ratios | scheduled | after desk-sector-sets | Local file read by desk.companySectorSet; no production write and no database write. |
+| Debt and refinancing | scheduled | after desk-bonds + desk-company-statements + desk-company-r1000 | Local file read by desk.companyDebt and desk.debtSummary (the company page, the Screener and the Portfolio page); no production write and no database write. |
 | OFAC daily event refresh | scheduled | 40 5 * * * | Local macro archive only; no production write. |
 | Macro manifest and availability QA | scheduled | 55 5 * * * | Local fail-closed QA gate only. |
 | Company macro exposure evidence | scheduled | after research-series | Local static evidence only; no production write. |
@@ -1587,7 +1588,24 @@ npx tsx scripts/build-desk-sector-sets.mts
 npx tsx scripts/build-desk-bank-capital.mts
 ```
 
-### 75. OFAC daily event refresh
+### 75. Debt and refinancing
+
+- **ID:** `desk-debt`
+- **Mode:** scheduled; **enabled by default:** yes
+- **Cron:** none
+- **Dependencies:** `desk-bonds`, `desk-company-statements`, `desk-company-r1000`
+- **Purpose:** Read each company's debt coming due from the maturity table of its latest 10-K, its rate paid (interest expense over debt), an estimated rating from its interest coverage by Damodaran's table of January 2026, that grade's ICE BofA effective yield today, and the interest it would add a year by refinancing the first two years' principal at that yield (rule rf1).
+- **Input:** The desk snapshot (every company we hold, its sector and market value), the Screener's files of both desk folders (the last four quarters' debt, interest expense and operating income), the bonds view's file (the effective yields by rating) and the SEC companyfacts cache (worker/cache/companyfacts, on D:).
+- **Output:** worker/.runs/desk-company/debt-refinancing.json.
+- **Destination:** Local file read by desk.companyDebt and desk.debtSummary (the company page, the Screener and the Portfolio page); no production write and no database write.
+- **Requirements:** driveD
+- **Operational note:** Runs after the bonds view and both desk company builds of the day. A missing cache folder (D: away), no bonds file, a rating index without a yield, no company with a maturity table or a count of tables that fell by a tenth stops the build and leaves the desk's file as it was. No rating is formed for financial and real estate companies, and no refinancing figure where the rate paid stands above the rating's yield. --dry-run measures without writing.
+
+```powershell
+npx tsx scripts/build-desk-debt.mts
+```
+
+### 76. OFAC daily event refresh
 
 - **ID:** `macro-events-daily`
 - **Mode:** scheduled; **enabled by default:** yes
@@ -1604,7 +1622,7 @@ npx tsx scripts/build-desk-bank-capital.mts
 npx tsx worker/macro-events-fetch.mts --pages 1
 ```
 
-### 76. Macro manifest and availability QA
+### 77. Macro manifest and availability QA
 
 - **ID:** `macro-manifest-qa`
 - **Mode:** scheduled; **enabled by default:** yes
@@ -1621,7 +1639,7 @@ npx tsx worker/macro-events-fetch.mts --pages 1
 npx tsx worker/macro-manifest-qa.mts
 ```
 
-### 77. Company macro exposure evidence
+### 78. Company macro exposure evidence
 
 - **ID:** `company-exposure-evidence`
 - **Mode:** scheduled; **enabled by default:** yes
@@ -1638,7 +1656,7 @@ npx tsx worker/macro-manifest-qa.mts
 npx tsx scripts/build-company-exposure.mts --universe research-universe-50.json
 ```
 
-### 78. Pilot SEC exposure evidence refresh
+### 79. Pilot SEC exposure evidence refresh
 
 - **ID:** `pilot-exposure-evidence`
 - **Mode:** scheduled; **enabled by default:** yes
@@ -1655,7 +1673,7 @@ npx tsx scripts/build-company-exposure.mts --universe research-universe-50.json
 npx tsx scripts/build-pilot-exposure-evidence.mts
 ```
 
-### 79. Availability-anchored macro scenarios
+### 80. Availability-anchored macro scenarios
 
 - **ID:** `macro-scenarios`
 - **Mode:** scheduled; **enabled by default:** yes
@@ -1672,7 +1690,7 @@ npx tsx scripts/build-pilot-exposure-evidence.mts
 npx tsx scripts/build-macro-scenarios.mts
 ```
 
-### 80. Historical macro shock calibration
+### 81. Historical macro shock calibration
 
 - **ID:** `shock-calibration`
 - **Mode:** scheduled; **enabled by default:** yes
@@ -1689,7 +1707,7 @@ npx tsx scripts/build-macro-scenarios.mts
 npx tsx scripts/build-shock-calibration.mts
 ```
 
-### 81. OFAC first-release macro event study
+### 82. OFAC first-release macro event study
 
 - **ID:** `macro-event-study`
 - **Mode:** scheduled; **enabled by default:** yes
@@ -1706,7 +1724,7 @@ npx tsx scripts/build-shock-calibration.mts
 npx tsx scripts/build-macro-event-study.mts
 ```
 
-### 82. Macro Transmission Atlas
+### 83. Macro Transmission Atlas
 
 - **ID:** `macro-transmission-atlas`
 - **Mode:** scheduled; **enabled by default:** yes
@@ -1723,7 +1741,7 @@ npx tsx scripts/build-macro-event-study.mts
 npx tsx scripts/build-macro-transmission-atlas.mts
 ```
 
-### 83. Production UI rebuild
+### 84. Production UI rebuild
 
 - **ID:** `ui-production-build`
 - **Mode:** scheduled; **enabled by default:** yes
@@ -1740,7 +1758,7 @@ npx tsx scripts/build-macro-transmission-atlas.mts
 npm run build
 ```
 
-### 84. Local morning brief
+### 85. Local morning brief
 
 - **ID:** `daily-digest`
 - **Mode:** paused; **enabled by default:** no
@@ -1757,7 +1775,7 @@ npm run build
 npx tsx scripts/daily-digest.mts --hours 36
 ```
 
-### 85. Daily operations health report
+### 86. Daily operations health report
 
 - **ID:** `daily-operations-report`
 - **Mode:** scheduled; **enabled by default:** yes
@@ -1774,7 +1792,7 @@ npx tsx scripts/daily-digest.mts --hours 36
 npx tsx scripts/build-daily-operations-report.mts
 ```
 
-### 86. Data health and quarantine
+### 87. Data health and quarantine
 
 - **ID:** `data-health`
 - **Mode:** scheduled; **enabled by default:** yes
@@ -1791,7 +1809,7 @@ npx tsx scripts/build-daily-operations-report.mts
 npx tsx scripts/build-data-health.mts
 ```
 
-### 87. Run log retention
+### 88. Run log retention
 
 - **ID:** `run-log-retention`
 - **Mode:** scheduled; **enabled by default:** yes
@@ -1808,7 +1826,7 @@ npx tsx scripts/build-data-health.mts
 npx tsx scripts/prune-run-logs.mts --days 14
 ```
 
-### 88. Weekly coverage and drift report
+### 89. Weekly coverage and drift report
 
 - **ID:** `weekly-coverage-report`
 - **Mode:** scheduled; **enabled by default:** yes
@@ -1825,7 +1843,7 @@ npx tsx scripts/prune-run-logs.mts --days 14
 npx tsx scripts/build-weekly-coverage.mts
 ```
 
-### 89. 13F holdings and full-book refresh
+### 90. 13F holdings and full-book refresh
 
 - **ID:** `13f-refresh`
 - **Mode:** scheduled; **enabled by default:** yes
@@ -1842,7 +1860,7 @@ npx tsx scripts/build-weekly-coverage.mts
 npx tsx scripts/13f-refresh.mts --quarters 4
 ```
 
-### 90. Fund books: new 13F reports
+### 91. Fund books: new 13F reports
 
 - **ID:** `fund-books-fetch`
 - **Mode:** scheduled; **enabled by default:** yes
@@ -1859,7 +1877,7 @@ npx tsx scripts/13f-refresh.mts --quarters 4
 npx tsx scripts/fetch-13f-cache.mts --all-cached --since-days 400
 ```
 
-### 91. Fund books: quarter-end books
+### 92. Fund books: quarter-end books
 
 - **ID:** `fund-books`
 - **Mode:** scheduled; **enabled by default:** yes
@@ -1876,7 +1894,7 @@ npx tsx scripts/fetch-13f-cache.mts --all-cached --since-days 400
 npx tsx --max-old-space-size=12288 scripts/build-fund-books.mts
 ```
 
-### 92. Fund books: flows for the desk
+### 93. Fund books: flows for the desk
 
 - **ID:** `fund-flows`
 - **Mode:** scheduled; **enabled by default:** yes
@@ -1893,7 +1911,7 @@ npx tsx --max-old-space-size=12288 scripts/build-fund-books.mts
 npx tsx --max-old-space-size=12288 scripts/build-fund-flows.mts
 ```
 
-### 93. Schwab token keepalive
+### 94. Schwab token keepalive
 
 - **ID:** `schwab-refresh-manual`
 - **Mode:** scheduled; **enabled by default:** yes
@@ -1910,7 +1928,7 @@ npx tsx --max-old-space-size=12288 scripts/build-fund-flows.mts
 npx tsx worker/schwab-refresh.mts
 ```
 
-### 94. Money map: insiders
+### 95. Money map: insiders
 
 - **ID:** `flow-insiders`
 - **Mode:** scheduled; **enabled by default:** yes
@@ -1927,7 +1945,7 @@ npx tsx worker/schwab-refresh.mts
 npx tsx scripts/build-flow-insiders.mts
 ```
 
-### 95. Congress: House transaction reports
+### 96. Congress: House transaction reports
 
 - **ID:** `congress-house-daily`
 - **Mode:** scheduled; **enabled by default:** yes
@@ -1944,7 +1962,7 @@ npx tsx scripts/build-flow-insiders.mts
 npx tsx worker/congress-house.mts --daily
 ```
 
-### 96. Congress: Senate transaction reports
+### 97. Congress: Senate transaction reports
 
 - **ID:** `congress-senate-daily`
 - **Mode:** scheduled; **enabled by default:** yes
@@ -1961,7 +1979,7 @@ npx tsx worker/congress-house.mts --daily
 npx tsx worker/congress-senate.mts --daily
 ```
 
-### 97. Congress: parse new reports
+### 98. Congress: parse new reports
 
 - **ID:** `congress-parse-daily`
 - **Mode:** scheduled; **enabled by default:** yes
@@ -1978,7 +1996,7 @@ npx tsx worker/congress-senate.mts --daily
 npx tsx worker/congress-parse.mts --no-combined
 ```
 
-### 98. Money map: politicians
+### 99. Money map: politicians
 
 - **ID:** `flow-politicians`
 - **Mode:** scheduled; **enabled by default:** yes
@@ -1995,7 +2013,7 @@ npx tsx worker/congress-parse.mts --no-combined
 npx tsx scripts/build-flow-politicians.mts
 ```
 
-### 99. Money map: how it trades
+### 100. Money map: how it trades
 
 - **ID:** `flow-trading`
 - **Mode:** scheduled; **enabled by default:** yes
@@ -2012,7 +2030,7 @@ npx tsx scripts/build-flow-politicians.mts
 npx tsx scripts/build-flow-trading.mts
 ```
 
-### 100. Money map: activists (Schedule 13D)
+### 101. Money map: activists (Schedule 13D)
 
 - **ID:** `flow-activists`
 - **Mode:** scheduled; **enabled by default:** yes
@@ -2029,7 +2047,7 @@ npx tsx scripts/build-flow-trading.mts
 npx tsx scripts/build-flow-activists.mts
 ```
 
-### 101. Desk company files · Russell 1000 outside the S&P 500
+### 102. Desk company files · Russell 1000 outside the S&P 500
 
 - **ID:** `desk-company-r1000`
 - **Mode:** scheduled; **enabled by default:** yes
@@ -2046,7 +2064,7 @@ npx tsx scripts/build-flow-activists.mts
 npx tsx scripts/build-desk-company.mts --source-pointer D:/research/alpha-engine/fundamentals/standard-r1000/current.json --calendar-files filings-r1000.jsonl --insiders-pointer D:/research/alpha-engine/insiders/r1000/current.json --no-insider-market --out worker/.runs/desk-company-r1000
 ```
 
-### 102. Desk company files
+### 103. Desk company files
 
 - **ID:** `desk-company-statements`
 - **Mode:** scheduled; **enabled by default:** yes
@@ -2063,7 +2081,7 @@ npx tsx scripts/build-desk-company.mts --source-pointer D:/research/alpha-engine
 npx tsx scripts/build-desk-company.mts
 ```
 
-### 103. Read-only research reconciliation
+### 104. Read-only research reconciliation
 
 - **ID:** `research-reconciliation`
 - **Mode:** manual; **enabled by default:** no
@@ -2080,7 +2098,7 @@ npx tsx scripts/build-desk-company.mts
 npx tsx scripts/research-reconciliation.mts
 ```
 
-### 104. Fundamental integrity and continuity audit
+### 105. Fundamental integrity and continuity audit
 
 - **ID:** `fundamental-integrity-audit`
 - **Mode:** manual; **enabled by default:** no
@@ -2097,7 +2115,7 @@ npx tsx scripts/research-reconciliation.mts
 npx tsx scripts/fundamental-integrity-audit.mts
 ```
 
-### 105. EDGAR coverage and continuity gap analysis
+### 106. EDGAR coverage and continuity gap analysis
 
 - **ID:** `edgar-gap-analysis`
 - **Mode:** manual; **enabled by default:** no
@@ -2114,7 +2132,7 @@ npx tsx scripts/fundamental-integrity-audit.mts
 npx tsx scripts/edgar-gap-analysis.mts
 ```
 
-### 106. Schwab fundamental gap mapping
+### 107. Schwab fundamental gap mapping
 
 - **ID:** `schwab-fundamental-gap-map`
 - **Mode:** manual; **enabled by default:** no
@@ -2131,7 +2149,7 @@ npx tsx scripts/edgar-gap-analysis.mts
 npx tsx scripts/schwab-fundamental-gap-map.mts
 ```
 
-### 107. Per-company EDGAR remediation and Schwab fallback
+### 108. Per-company EDGAR remediation and Schwab fallback
 
 - **ID:** `remediate-company`
 - **Mode:** manual; **enabled by default:** no
@@ -2148,7 +2166,7 @@ npx tsx scripts/schwab-fundamental-gap-map.mts
 npx tsx scripts/remediate-company.mts
 ```
 
-### 108. DoltHub historical option export
+### 109. DoltHub historical option export
 
 - **ID:** `dolthub-export`
 - **Mode:** manual; **enabled by default:** no
@@ -2165,7 +2183,7 @@ npx tsx scripts/remediate-company.mts
 npx tsx worker/dolthub-export.mts
 ```
 
-### 109. DoltHub export validation
+### 110. DoltHub export validation
 
 - **ID:** `dolthub-validate`
 - **Mode:** manual; **enabled by default:** no
@@ -2182,7 +2200,7 @@ npx tsx worker/dolthub-export.mts
 npx tsx worker/dolthub-export-validate.mts
 ```
 
-### 110. Historical option feature materialization
+### 111. Historical option feature materialization
 
 - **ID:** `dolthub-features`
 - **Mode:** manual; **enabled by default:** no
@@ -2199,7 +2217,7 @@ npx tsx worker/dolthub-export-validate.mts
 npx tsx worker/dolthub-features.mts
 ```
 
-### 111. Preregistered option hypothesis research
+### 112. Preregistered option hypothesis research
 
 - **ID:** `dolthub-research`
 - **Mode:** manual; **enabled by default:** no
@@ -2216,7 +2234,7 @@ npx tsx worker/dolthub-features.mts
 npx tsx worker/dolthub-research.mts
 ```
 
-### 112. Expected-move calibration
+### 113. Expected-move calibration
 
 - **ID:** `expected-move-calibration`
 - **Mode:** manual; **enabled by default:** no
@@ -2233,7 +2251,7 @@ npx tsx worker/dolthub-research.mts
 npx tsx worker/dolthub-expected-move.mts
 ```
 
-### 113. Volatility-target historical replay
+### 114. Volatility-target historical replay
 
 - **ID:** `volatility-target-replay`
 - **Mode:** manual; **enabled by default:** no
@@ -2250,7 +2268,7 @@ npx tsx worker/dolthub-expected-move.mts
 npx tsx worker/dolthub-vol-target.mts
 ```
 
-### 114. Stooq price archive import
+### 115. Stooq price archive import
 
 - **ID:** `price-archive-import`
 - **Mode:** manual; **enabled by default:** no
@@ -2267,7 +2285,7 @@ npx tsx worker/dolthub-vol-target.mts
 npx tsx scripts/import-research-prices-file.mts --file D:\path\to\prices.zip
 ```
 
-### 115. Signals production dry-run
+### 116. Signals production dry-run
 
 - **ID:** `signals-dry-review`
 - **Mode:** manual; **enabled by default:** no
@@ -2284,7 +2302,7 @@ npx tsx scripts/import-research-prices-file.mts --file D:\path\to\prices.zip
 npx tsx scripts/push-local-signals.mts --source edgar --dry
 ```
 
-### 116. Facts production dry-run
+### 117. Facts production dry-run
 
 - **ID:** `facts-dry-review`
 - **Mode:** manual; **enabled by default:** no
@@ -2301,7 +2319,7 @@ npx tsx scripts/push-local-signals.mts --source edgar --dry
 npx tsx scripts/push-local-facts.mts --universe research-universe-50.json --dry
 ```
 
-### 117. Reviewed signals production push
+### 118. Reviewed signals production push
 
 - **ID:** `signals-production-push`
 - **Mode:** blocked; **enabled by default:** no
@@ -2318,7 +2336,7 @@ npx tsx scripts/push-local-facts.mts --universe research-universe-50.json --dry
 npx tsx scripts/push-local-signals.mts --source edgar
 ```
 
-### 118. Reviewed facts production push
+### 119. Reviewed facts production push
 
 - **ID:** `facts-production-push`
 - **Mode:** blocked; **enabled by default:** no
@@ -2335,7 +2353,7 @@ npx tsx scripts/push-local-signals.mts --source edgar
 npx tsx scripts/push-local-facts.mts --universe research-universe-50.json
 ```
 
-### 119. Independent-universe and macro-regime validation
+### 120. Independent-universe and macro-regime validation
 
 - **ID:** `macro-regime-validation`
 - **Mode:** manual; **enabled by default:** no
@@ -2352,7 +2370,7 @@ npx tsx scripts/push-local-facts.mts --universe research-universe-50.json
 npx tsx scripts/macro-validation.mts
 ```
 
-### 120. Sector-neutral portfolio evaluation
+### 121. Sector-neutral portfolio evaluation
 
 - **ID:** `sector-portfolio-evaluation`
 - **Mode:** manual; **enabled by default:** no
@@ -2369,7 +2387,7 @@ npx tsx scripts/macro-validation.mts
 npx tsx scripts/sector-portfolio-eval.mts
 ```
 
-### 121. Sector volatility-target holdout evaluation
+### 122. Sector volatility-target holdout evaluation
 
 - **ID:** `sector-vol-target-evaluation`
 - **Mode:** manual; **enabled by default:** no
@@ -2386,7 +2404,7 @@ npx tsx scripts/sector-portfolio-eval.mts
 npx tsx scripts/sector-vol-target-eval.mts
 ```
 
-### 122. Frozen research protocol validation
+### 123. Frozen research protocol validation
 
 - **ID:** `research-protocol-check`
 - **Mode:** manual; **enabled by default:** no
@@ -2403,7 +2421,7 @@ npx tsx scripts/sector-vol-target-eval.mts
 npx tsx scripts/validate-research-protocol.mts
 ```
 
-### 123. 13F top-300 universe rebuild
+### 124. 13F top-300 universe rebuild
 
 - **ID:** `13f-top300-universe`
 - **Mode:** manual; **enabled by default:** no
@@ -2420,7 +2438,7 @@ npx tsx scripts/validate-research-protocol.mts
 npx tsx scripts/build-13f-top300.mts
 ```
 
-### 124. Research coverage expansion
+### 125. Research coverage expansion
 
 - **ID:** `coverage-expansion`
 - **Mode:** blocked; **enabled by default:** no
@@ -2437,7 +2455,7 @@ npx tsx scripts/build-13f-top300.mts
 Not scheduled — design a 300+ point-in-time universe with departed/delisted names first
 ```
 
-### 125. signals.note migration gate
+### 126. signals.note migration gate
 
 - **ID:** `signals-note-migration`
 - **Mode:** blocked; **enabled by default:** no
@@ -2454,7 +2472,7 @@ Not scheduled — design a 300+ point-in-time universe with departed/delisted na
 Manual reviewed DDL only after backup and restore evidence
 ```
 
-### 126. Schwab OAuth browser authorization
+### 127. Schwab OAuth browser authorization
 
 - **ID:** `schwab-oauth-callback`
 - **Mode:** manual; **enabled by default:** no
@@ -2471,7 +2489,7 @@ Manual reviewed DDL only after backup and restore evidence
 npx tsx worker/schwab-callback.mts
 ```
 
-### 127. Optional ORATS option lane
+### 128. Optional ORATS option lane
 
 - **ID:** `options-orats-optional`
 - **Mode:** blocked; **enabled by default:** no
@@ -2488,7 +2506,7 @@ npx tsx worker/schwab-callback.mts
 Not active — optional worker/options-orats.mts lane requires separately reviewed credentials
 ```
 
-### 128. Legacy cloud ad-hoc job queue
+### 129. Legacy cloud ad-hoc job queue
 
 - **ID:** `cloud-adhoc-jobs`
 - **Mode:** blocked; **enabled by default:** no
@@ -2505,7 +2523,7 @@ Not active — optional worker/options-orats.mts lane requires separately review
 No home cron — legacy /jobs actions require a separate deliberate review
 ```
 
-### 129. MySQL backup and restore gate
+### 130. MySQL backup and restore gate
 
 - **ID:** `mysql-backup-restore`
 - **Mode:** manual; **enabled by default:** no
@@ -2522,7 +2540,7 @@ No home cron — legacy /jobs actions require a separate deliberate review
 npx tsx scripts/prod-backup.mts --full --source-env DATABASE_URL --restore-target SCRATCH_DATABASE_URL
 ```
 
-### 130. Selective AAPL/SPY streaming
+### 131. Selective AAPL/SPY streaming
 
 - **ID:** `schwab-selective-stream`
 - **Mode:** blocked; **enabled by default:** no
@@ -2539,7 +2557,7 @@ npx tsx scripts/prod-backup.mts --full --source-env DATABASE_URL --restore-targe
 Not implemented — M5 only after REST/UI review
 ```
 
-### 131. GDELT collector and backfill
+### 132. GDELT collector and backfill
 
 - **ID:** `gdelt-frozen`
 - **Mode:** frozen; **enabled by default:** no

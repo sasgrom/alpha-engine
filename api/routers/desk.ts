@@ -24,7 +24,7 @@
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import { readDeskOptionChain } from "../services/desk-option-chain";
-import type { DeskAnalysis, DeskCompanyActions, DeskCompanyEarningsHistory, DeskCompanyEarningsMoves, DeskCompanyFilings, DeskCompanyGuidance, DeskCompanyHolders, DeskCompanyInsiders, DeskCompanyProfiles, DeskCompanyStatements, DeskEarningsMovesMarket, DeskEarningsSeasons, DeskInsiderMarket, DeskListReturns, DeskMacroReactions, DeskOptionHistory, DeskOptionMarket, DeskBankCapital, DeskSectorSets } from "@contracts/desk-company";
+import type { DeskAnalysis, DeskCompanyActions, DeskCompanyEarningsHistory, DeskCompanyEarningsMoves, DeskCompanyFilings, DeskCompanyGuidance, DeskCompanyHolders, DeskCompanyInsiders, DeskCompanyProfiles, DeskCompanyStatements, DeskEarningsMovesMarket, DeskEarningsSeasons, DeskInsiderMarket, DeskListReturns, DeskMacroReactions, DeskOptionHistory, DeskOptionMarket, DeskBankCapital, DeskDebtRefinancing, DeskSectorSets } from "@contracts/desk-company";
 import type { DeskBonds } from "@contracts/desk-bonds";
 import type { EngineFlowCompany, EngineFlowIndex } from "@contracts/engine-flow";
 import type { FlowActivistsFile, FlowInsidersFile, FlowPoliticiansFile, FlowTradingCompany, FlowTradingFile, FundAccumulationFile, FundFlowsCompany, FundFlowsFund, FundFlowsOverview } from "@contracts/fund-flows";
@@ -35,6 +35,7 @@ import { loadOperationsState } from "../../worker/lib/operations-scheduler";
 import { companyMacroReaction } from "../../worker/lib/macro-reactions";
 import { companyProfile, profileFileTests } from "../../worker/lib/company-profile";
 import { companySectorSet } from "../../worker/lib/sector-facts";
+import { companyDebt, debtSummary } from "../../worker/lib/debt-refinancing";
 import { adminQuery, createRouter, authedQuery, effectiveUserId } from "../middleware";
 import { earningsHistoryFor, readDeskCompanyFile, readDeskScreen, readInsiderPerson, recentInsiderPurchases } from "../services/desk-company-files";
 import { readDeskDocumentText } from "../services/desk-documents";
@@ -145,6 +146,10 @@ export const deskRouter = createRouter({
   macroReactions: authedQuery.query(() => readDeskCompanyFile<DeskMacroReactions>("macro-reactions.json")),
   /** The bonds view (rule bd1): the Treasury curve, real yields, mortgage and corporate spreads, federal finances, from FRED; null before the first build. */
   bonds: authedQuery.query(() => readDeskCompanyFile<DeskBonds>("bonds.json")),
+  /** One company's debt coming due, its rate paid, estimated rating and the cost of refinancing two years (rule rf1); null before the first build or without the company. */
+  companyDebt: authedQuery.input(entity).query(({ input }) => companyDebt(readDeskCompanyFile<DeskDebtRefinancing>("debt-refinancing.json"), input.cik)),
+  /** The Screener's and the Portfolio's debt columns of every company we hold (rule rf1); null before the first build. */
+  debtSummary: authedQuery.query(() => debtSummary(readDeskCompanyFile<DeskDebtRefinancing>("debt-refinancing.json"))),
   companyMacroReaction: authedQuery.input(entity).query(({ input }) => companyMacroReaction(readDeskCompanyFile<DeskMacroReactions>("macro-reactions.json"), input.cik)),
   /** A company's red flags and quality profile (lab rule qf1) with the lab's tests of them; null when the company is not read. */
   companyProfile: authedQuery.input(entity).query(({ input }) => companyProfile(readDeskCompanyFile<DeskCompanyProfiles>("company-profile.json"), input.cik)),

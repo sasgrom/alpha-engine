@@ -18,7 +18,7 @@
  */
 import { useMemo, useState, type ReactNode } from "react";
 import { Link, useSearchParams } from "react-router";
-import { DESK_MACRO_CHANNELS, DESK_REFERENCE_SCREENS, type DeskAnalysisRow, type DeskMacroReactionRow, type DeskMacroReactions, type DeskReferenceScreenKey } from "@contracts/desk-company";
+import { DESK_MACRO_CHANNELS, DESK_REFERENCE_SCREENS, type DeskAnalysisRow, type DeskDebtSummaryRow, type DeskMacroReactionRow, type DeskMacroReactions, type DeskReferenceScreenKey } from "@contracts/desk-company";
 import type { DeskCompany, DeskIndexFilter } from "@contracts/desk-snapshot";
 import { trpc } from "@/providers/trpc";
 import { Card, CompanyLink, Kpi, Notice, Segmented, Shimmer } from "../components";
@@ -27,12 +27,13 @@ import { heldValues, readLots } from "../holdings";
 import { useDocumentTitle } from "../context";
 import { allCompanies, deskCompanies, INDEX_COMPANIES, INDEX_FILTERS, nextReportDate, useDeskSnapshot, useIndexFilter, useWatchlist } from "../data";
 import { DevNotes } from "../DevNotes";
+import { ratingLetters } from "../debt";
 import { fmtCap, fmtDate, fmtNum, fmtPct, tone } from "../format";
 import { IndexFilter } from "../IndexFilter";
 import { listRisk, riskCarriers, type ListRisk, type Risk } from "../list-risk";
 import { MACRO_REACTION_LABEL, moveOf, scaledReaction } from "../macro-reaction";
 import {
-  NO_SECTOR, PORTFOLIO_CAP, activeShare, concentration, flaggedWeight, flagsHeld, macroStress, ofTheWhole, parseHoldings, sectorSplit, weigh, weightedMean,
+  HEAVY_REFINANCING, NO_SECTOR, PORTFOLIO_CAP, activeShare, concentration, creditSplit, creditStrain, flaggedWeight, flagsHeld, macroStress, ofTheWhole, parseHoldings, sectorSplit, weigh, weightedMean,
   type Portfolio as Weighed, type PortfolioWeighting,
 } from "../portfolio";
 import { PORTFOLIO_RULES, PORTFOLIO_RULES_ABOUT } from "../portfolio-rules";
@@ -89,6 +90,7 @@ export default function PortfolioPage() {
   const macro = trpc.desk.macroReactions.useQuery(undefined, { staleTime: 30 * 60_000, refetchOnWindowFocus: false });
   const pastReturns = trpc.desk.listReturns.useQuery(undefined, { staleTime: 6 * 60 * 60_000, refetchOnWindowFocus: false });
   const holdings = trpc.desk.holdings.useQuery(undefined, { staleTime: 60_000, refetchOnWindowFocus: false });
+  const debt = trpc.desk.debtSummary.useQuery(undefined, { staleTime: 30 * 60_000, refetchOnWindowFocus: false });
   const [params, setParams] = useSearchParams();
   const [index, setIndex] = useIndexFilter();
   const [typed, setTyped] = useState(readTyped);
@@ -122,6 +124,7 @@ export default function PortfolioPage() {
   const lots = useMemo(() => readLots(lotsKept, byCik, holdings.data?.today ?? ""), [lotsKept, byCik, holdings.data?.today]);
   const rows = useMemo(() => new Map<number, DeskAnalysisRow>((analysis.data?.companies ?? []).map((row) => [row.cik, row])), [analysis.data]);
   const reactions = useMemo(() => new Map<number, DeskMacroReactionRow>((macro.data?.companies ?? []).map((row) => [row.cik, row])), [macro.data]);
+  const credit = useMemo(() => new Map<number, DeskDebtSummaryRow>((debt.data?.companies ?? []).map((row) => [row.cik, row])), [debt.data]);
 
   const companies = useMemo<DeskCompany[]>(() => {
     if (!data) return [];
@@ -169,8 +172,8 @@ export default function PortfolioPage() {
           <span className="desk-eyebrow">Your workspace</span>
           <h1>Portfolio</h1>
           <p className="desk-lede">
-            Any list of companies read as one portfolio: what it holds against a comparison list, its sectors, the red flags it carries and how it has moved with rates, oil, the
-            dollar and credit. A description at the latest prices, not advice.
+            Any list of companies read as one portfolio: what it holds against a comparison list, its sectors, the red flags it carries, its estimated credit and how it has moved
+            with rates, oil, the dollar and credit. A description at the latest prices, not advice.
           </p>
         </div>
       </div>
@@ -219,7 +222,7 @@ export default function PortfolioPage() {
             : "The snapshot holds no company of this list."}
         </Notice>
       ) : (
-        <Reading portfolio={portfolio} against={against} againstLabel={againstLabel} againstText={againstText} listName={listName} weighting={weighting} rows={rows} reactions={reactions} macro={macro.data ?? null} risk={risk} riskWhy={riskWhy} analysisRead={analysis.data ? `${analysis.data.provisional ? "as read on" : "as read at the close of"} ${fmtDate(analysis.data.session, "medium")}` : null} showAll={showAll} onShowAll={() => setShowAll(true)} priced={priced} />
+        <Reading portfolio={portfolio} against={against} againstLabel={againstLabel} againstText={againstText} listName={listName} weighting={weighting} rows={rows} reactions={reactions} macro={macro.data ?? null} credit={debt.data ? credit : null} creditOn={debt.data?.yieldsOn ?? null} risk={risk} riskWhy={riskWhy} analysisRead={analysis.data ? `${analysis.data.provisional ? "as read on" : "as read at the close of"} ${fmtDate(analysis.data.session, "medium")}` : null} showAll={showAll} onShowAll={() => setShowAll(true)} priced={priced} />
       )}
 
       <RulesCard />
@@ -238,6 +241,10 @@ interface ReadingProps {
   rows: Map<number, DeskAnalysisRow>;
   reactions: Map<number, DeskMacroReactionRow>;
   macro: DeskMacroReactions | null;
+  /** The estimated ratings and refinancing figures (rule rf1); null before the debt file is built or loaded. */
+  credit: Map<number, DeskDebtSummaryRow> | null;
+  /** The day of the yields the refinancing reads. */
+  creditOn: string | null;
   /** How the list moved over three years; null with `riskWhy` saying why, or with null while the returns load. */
   risk: ListRisk | null;
   riskWhy: string | null;
@@ -249,7 +256,7 @@ interface ReadingProps {
   onShowAll: () => void;
 }
 
-function Reading({ portfolio, against, againstLabel, againstText, listName, weighting, rows, reactions, macro, risk, riskWhy, analysisRead, priced, showAll, onShowAll }: ReadingProps) {
+function Reading({ portfolio, against, againstLabel, againstText, listName, weighting, rows, reactions, macro, credit, creditOn, risk, riskWhy, analysisRead, priced, showAll, onShowAll }: ReadingProps) {
   const held = concentration(portfolio);
   const sectors = sectorSplit(portfolio, against);
   const widest = Math.max(...sectors.map((row) => Math.max(row.weight, row.against)), portfolio.cash, 0.0001);
@@ -420,6 +427,7 @@ function Reading({ portfolio, against, againstLabel, againstText, listName, weig
               </table>
             </div>
           </Card>
+          {credit && <CreditCard portfolio={portfolio} against={against} againstLabel={againstLabel} againstText={againstText} credit={credit} creditOn={creditOn} />}
         </div>
 
         <Card
@@ -443,6 +451,7 @@ function Reading({ portfolio, against, againstLabel, againstText, listName, weig
                   <th className="num" title="The quality score: the mean of five ranks among the companies of the sector, 100 best">Quality</th>
                   <th className="num" title="Warning signs raised, of those read">Red flags</th>
                   <th className="num" title="Buffett's rules that pass at the latest fiscal year, of those with a verdict">Buffett</th>
+                  <th className="num" title="Estimated from interest coverage by Damodaran's table, not an agency's rating; not formed for financial and real estate companies">Est. rating</th>
                   <th>Next report</th>
                 </tr>
               </thead>
@@ -475,6 +484,7 @@ function Reading({ portfolio, against, againstLabel, againstText, listName, weig
                         ) : none}
                       </td>
                       <td className="num">{row?.buffett ? `${row.buffett.passed} of ${row.buffett.ruled}` : none}</td>
+                      <td className="num">{(() => { const rated = credit?.get(company.cik); return rated?.rating ? <span title={`Interest coverage ${fmtNum(rated.coverage, 2)}×`}>{ratingLetters(rated.rating)}</span> : none; })()}</td>
                       <td className="desk-ink-2">{nextReportDate(company)}</td>
                     </tr>
                   );
@@ -503,6 +513,53 @@ function Reading({ portfolio, against, againstLabel, againstText, listName, weig
 }
 
 const RISK_SHARE_ABOUT = "The share of the list's variance over the three years that the holding carried: its weighted daily return times the list's deviation from its mean, summed over the sessions. The shares of all holdings add to 100%.";
+
+function CreditCard({ portfolio, against, againstLabel, againstText, credit, creditOn }: { portfolio: Weighed; against: Weighed; againstLabel: string; againstText: string; credit: Map<number, DeskDebtSummaryRow>; creditOn: string | null }) {
+  const split = creditSplit(portfolio, against, credit);
+  const widest = Math.max(...split.map((row) => Math.max(row.weight, row.against)), 0.0001);
+  const own = creditStrain(portfolio, credit), theirs = creditStrain(against, credit);
+  const part = (value: number, read: number) => (read > 0 ? share(value / read) : "—");
+  return (
+    <Card
+      title="Estimated credit"
+      subtitle={`The list's weight by the rating its interest coverage earns in Damodaran's table (an estimate, not an agency's rating), beside ${againstText}.`}
+      flush
+    >
+      <div className="desk-table-wrap">
+        <table className="desk-table" data-credit>
+          <thead>
+            <tr>
+              <th>Estimated grade</th>
+              <th aria-hidden="true" />
+              <th className="num">This list</th>
+              <th className="num">{againstLabel}</th>
+              <th className="num">Difference</th>
+            </tr>
+          </thead>
+          <tbody>
+            {split.map((row) => (
+              <tr key={row.key} data-grade={row.key} className={row.key === "finance" || row.key === "unread" ? "desk-ink-2" : undefined}>
+                <td>{row.label}</td>
+                <td className="desk-portfolio-bars" aria-hidden="true">
+                  <span style={{ width: `${(row.weight / widest) * 100}%` }} />
+                  <span style={{ width: `${(row.against / widest) * 100}%` }} />
+                </td>
+                <td className="num">{share(row.weight)}</td>
+                <td className="num desk-ink-2">{share(row.against)}</td>
+                <td className={`num desk-${pointsTone(row.weight - row.against)}`}>{points(row.weight - row.against)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="desk-muted desk-portfolio-note" data-credit-strain>
+        Below BBB: {part(own.speculative, own.rated)} of the weight with a rating ({againstLabel} {part(theirs.speculative, theirs.rated)}).
+        Refinancing the principal due in the next two years at {creditOn ? `the yields of ${fmtDate(creditOn, "medium")}` : "today's yields"} adds more than {fmtPct(HEAVY_REFINANCING, 0, false)} of operating income a year at {part(own.heavy, own.refinancingRead)} of the weight where it is formed ({againstLabel} {part(theirs.heavy, theirs.refinancingRead)}).
+        Each company's figures are on its page, in the Debt and refinancing card.
+      </p>
+    </Card>
+  );
+}
 
 function RiskCard({ risk, why, againstLabel, portfolio }: { risk: ListRisk | null; why: string | null; againstLabel: string; portfolio: Weighed }) {
   if (!risk) {

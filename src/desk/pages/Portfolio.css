@@ -218,3 +218,6 @@
   margin: 8px 0 0;
   font-size: 12.5px;
 }
+
+/* the Estimated credit card's closing lines (a flush card: the note keeps the card's padding) */
+.desk-portfolio-note { margin: 0; padding: 10px 20px 16px; font-size: 12.5px; line-height: 1.5; }

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router";
 import { ArrowDown, ArrowUp, Download, X } from "lucide-react";
-import { DESK_REFERENCE_SCREENS, type DeskAnalysis, type DeskAnalysisRow, type DeskReferenceScreenKey, type DeskScreenCompany } from "@contracts/desk-company";
+import { DEBT_RATING_BANDS, DESK_REFERENCE_SCREENS, type DeskAnalysis, type DeskAnalysisRow, type DeskDebtSummaryRow, type DeskReferenceScreenKey, type DeskScreenCompany } from "@contracts/desk-company";
 import type { DeskCompany } from "@contracts/desk-snapshot";
 import { trpc } from "@/providers/trpc";
 import { BETA_ABOUT, VOLATILITY_ABOUT } from "../beta";
@@ -13,6 +13,7 @@ import { deskCompanies, INDEX_FILTERS, nextReportBasis, nextReportDate, useDeskS
 import { distributedShare, distributedWhy } from "../distributed";
 import { IndexFilter } from "../IndexFilter";
 import { DevNotes } from "../DevNotes";
+import { burdenText, ratingLetters, signedDollars } from "../debt";
 import { economicsText } from "../economics";
 import { fmtCap, fmtDate, fmtNum, fmtPct, fmtPrice } from "../format";
 import { eps, FROM_SCHWAB, ownEps, pe, schwabEps, schwabPe } from "../per-share";
@@ -23,7 +24,7 @@ type View = "performance" | "fundamentals" | "analysis";
 /** values: the figures as they are; sector: each figure with its place among the companies of the same sector. */
 type Figures = "values" | "sector";
 /** A company of the market snapshot with its rows of the fundamentals file and of the analysis file (null until the file is read, or without one). */
-type Row = DeskCompany & { screen: DeskScreenCompany | null; analysis: DeskAnalysisRow | null };
+type Row = DeskCompany & { screen: DeskScreenCompany | null; analysis: DeskAnalysisRow | null; credit: DeskDebtSummaryRow | null };
 
 interface Column {
   key: string;
@@ -64,6 +65,9 @@ const rate = (value: number | null | undefined) => (value === null || value === 
 const passed = (count: { passed: number; read: number } | null | undefined, whole: number, title?: string) =>
   (count ? <span className={count.read < whole ? "desk-muted" : undefined} title={title ?? (count.read < whole ? `${whole - count.read} of ${whole} not read` : undefined)}>{count.passed} of {count.read}</span> : none);
 const multiple = (value: number | null | undefined) => (value === null || value === undefined ? none : `${fmtNum(value, value >= 100 ? 0 : 1)}×`);
+/** The estimated rating's place, 15 for AAA down to 1 for D: the order of the column's sort. */
+const RATING_ORDER = DEBT_RATING_BANDS.large.map(([, rating]) => rating);
+const ratingPlace = (row: Row): number | null => (row.credit?.rating ? RATING_ORDER.length - RATING_ORDER.indexOf(row.credit.rating) : null);
 const quarterLabel = (end: string) => new Date(`${end}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" });
 
 const COLUMNS: Column[] = [
@@ -153,6 +157,16 @@ const COLUMNS: Column[] = [
   { key: "graham", label: "Graham", hint: "The seven conditions of Graham's list for the enterprising investor: those that pass, of those read", views: ANALYSIS, numeric: true, value: (c) => c.analysis?.graham?.passed ?? null, render: (c) => passed(c.analysis?.graham, 7), csv: (c) => plain(c.analysis?.graham?.passed ?? null) },
   { key: "growth", label: "EPS growth", hint: "Compound growth of diluted earnings per share over five years (four or three where the statements hold no more), on today's share basis: the growth rate of the investors' rule sets", views: ANALYSIS, numeric: true, value: (c) => c.analysis?.growth ?? null, render: (c) => rate(c.analysis?.growth), csv: (c) => plain(c.analysis?.growth ?? null) },
   { key: "peg", label: "P/E to growth", hint: "The P/E over that growth rate in percent (Lynch: half is very positive, twice very negative); blank for a loss or for falling earnings", views: ANALYSIS, numeric: true, value: (c) => c.analysis?.peg ?? null, render: (c) => (c.analysis?.peg == null ? none : `${fmtNum(c.analysis.peg, 2)}×`), csv: (c) => plain(c.analysis?.peg ?? null) },
+  {
+    key: "rating", label: "Est. rating", hint: "Estimated from interest coverage (operating income over interest expense, last four quarters) by Damodaran's table, not an agency's rating; not formed for financial and real estate companies (the Debt and refinancing card)", views: ANALYSIS, numeric: true, value: ratingPlace,
+    render: (c) => (c.credit?.rating ? <span title={`Interest coverage ${fmtNum(c.credit.coverage, 2)}×; ${c.credit.rating} in Damodaran's table`}>{ratingLetters(c.credit.rating)}</span> : none),
+    csv: (c) => (c.credit?.rating ? ratingLetters(c.credit.rating).replace("−", "-") : ""),
+  },
+  {
+    key: "refinancing", label: "Refinancing", hint: "Interest added a year by refinancing the principal the latest 10-K says falls due in the next two years at today's yield of the estimated rating, over operating income of the last four quarters (the Debt and refinancing card)", views: ANALYSIS, numeric: true, value: (c) => c.credit?.share ?? null,
+    render: (c) => (c.credit?.share == null ? none : <span className={c.credit.share > 0.05 ? "desk-down" : undefined} title={c.credit.added !== null ? `${signedDollars(c.credit.added)} a year` : undefined}>{burdenText(c.credit.share)}</span>),
+    csv: (c) => plain(c.credit?.share ?? null),
+  },
   { key: "reported", label: "Quarter", hint: "The last quarter the company has reported: the four quarters end there", views: ["fundamentals", "analysis"], numeric: false, value: (c) => c.screen?.periodEnd ?? null, render: (c) => (c.screen ? <span className="desk-ink-2">{quarterLabel(c.screen.periodEnd)}{c.screen.distributed && <span className="desk-muted" data-distributed title={`${fmtNum(distributedShare(c.screen.distributed) * 100, 0)}% of the company's value went to its shareholders by ${fmtDate(c.screen.distributed.date, "medium")}: no figure sets the price against these four quarters`}> †</span>}</span> : none), csv: (c) => c.screen?.periodEnd ?? "" },
   { key: "nextEarnings", label: "Next report", views: ["performance"], numeric: false, value: (c) => c.nextEarnings, render: (c) => (c.nextEarnings ? <span className="desk-ink-2" title={nextReportBasis(c)}>{nextReportDate(c)}</span> : none), csv: (c) => c.nextEarnings ?? "" },
 ];
@@ -162,7 +176,7 @@ const UNITS: Record<string, FilterUnit> = {
   close: "num", d1: "pct", w1: "pct", m1: "pct", ytd: "pct", y1: "pct", momentum12m1: "pct", marketCap: "usd", pe: "num", eps: "num", revenue: "usd",
   revenueGrowth: "pct", netMargin: "pct", fcfMargin: "pct", leverage: "num", dividendYield: "pct", dollarVolume: "usd", beta: "num", vol20: "pct", pos52: "pct",
   flags: "num", quality: "num", buffett: "num", roe: "pct", roic: "pct", operatingMargin: "pct", cashConversion: "pct", priceToBook: "num", steadyShare: "pct",
-  enterpriseMultiple: "num", returnOnCapital: "pct", magicRank: "num", fScore: "num", graham: "num", growth: "pct", peg: "num",
+  enterpriseMultiple: "num", returnOnCapital: "pct", magicRank: "num", fScore: "num", graham: "num", growth: "pct", peg: "num", refinancing: "pct",
 };
 const FILTERABLE = COLUMNS.filter((column) => column.numeric && UNITS[column.key]);
 const COLUMN_BY_KEY = new Map(COLUMNS.map((column) => [column.key, column]));
@@ -326,6 +340,8 @@ export default function Screener() {
   const view: View = params.get("view") === "fundamentals" ? "fundamentals" : params.get("view") === "analysis" ? "analysis" : "performance";
   // the analysis columns and the reference screens: every company read by the company page's cards at one close
   const analysis = trpc.desk.analysis.useQuery(undefined, { staleTime: 30 * 60_000, refetchOnWindowFocus: false });
+  // the debt columns: the estimated rating and the cost of refinancing two years (rule rf1)
+  const debt = trpc.desk.debtSummary.useQuery(undefined, { enabled: view === "analysis", staleTime: 30 * 60_000, refetchOnWindowFocus: false });
   const reference = DESK_REFERENCE_SCREENS.find((key) => key === params.get("ref")) ?? null;
   const members = useMemo(() => (reference ? new Set(analysis.data?.screens.find((screen) => screen.key === reference)?.members ?? []) : null), [analysis.data, reference]);
   const figures: Figures = params.get("figures") === "sector" ? "sector" : "values";
@@ -361,8 +377,9 @@ export default function Screener() {
   const all = useMemo(() => {
     const byCik = new Map((screen.data?.companies ?? []).map((entry) => [entry.cik, entry]));
     const read = new Map((analysis.data?.companies ?? []).map((entry) => [entry.cik, entry]));
-    return deskCompanies(snapshot.data, index).map((company): Row => ({ ...company, screen: byCik.get(company.cik) ?? null, analysis: read.get(company.cik) ?? null }));
-  }, [snapshot.data, screen.data, analysis.data, index]);
+    const credit = new Map((debt.data?.companies ?? []).map((entry) => [entry.cik, entry]));
+    return deskCompanies(snapshot.data, index).map((company): Row => ({ ...company, screen: byCik.get(company.cik) ?? null, analysis: read.get(company.cik) ?? null, credit: credit.get(company.cik) ?? null }));
+  }, [snapshot.data, screen.data, analysis.data, debt.data, index]);
   // the sectors of the list, in the snapshot's order
   const sectors = useMemo(() => {
     const present = new Set(all.map((company) => company.sector));

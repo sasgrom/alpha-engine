@@ -1,0 +1,16 @@
+/* Debt and refinancing card (src/desk/pages/company/Debt.tsx) */
+.desk-debt-body { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 28px; align-items: start; }
+@media (max-width: 1100px) { .desk-debt-body { grid-template-columns: minmax(0, 1fr); } }
+.desk-debt-due h3 { margin: 0 0 10px; color: var(--d-ink-2); font-size: 12.5px; font-weight: 500; }
+.desk-debt-due ul { margin: 0; padding: 0; list-style: none; }
+.desk-debt-due li { display: grid; grid-template-columns: 112px minmax(0, 1fr) 76px; gap: 10px; align-items: center; min-height: 26px; }
+.desk-debt-year { color: var(--d-ink-2); font-size: 12.5px; white-space: nowrap; }
+.desk-debt-due li.is-near .desk-debt-year { color: var(--d-ink); font-weight: 500; }
+.desk-debt-track { position: relative; height: 12px; }
+.desk-debt-bar { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 0 4px 4px 0; background: var(--d-axis); }
+.desk-debt-bar.is-refinanced { background: var(--d-accent); }
+.desk-debt-value { font-size: 12.5px; font-variant-numeric: tabular-nums; text-align: right; }
+.desk-debt-due p { margin: 10px 0 0; font-size: 12px; }
+.desk-debt-figures td.desk-debt-how { color: var(--d-muted); font-size: 12px; white-space: normal; }
+.desk-debt-figures th[scope="row"] { cursor: default; white-space: nowrap; }
+.desk-debt-flag { margin: 12px 0 0; padding: 8px 12px; border-left: 3px solid var(--d-warning); background: var(--d-hover); color: var(--d-ink-2); font-size: 12.5px; }

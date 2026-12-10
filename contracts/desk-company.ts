@@ -1427,6 +1427,103 @@ export interface DeskBankCapital {
   unread: Array<{ cik: number; ticker: string; why: string }>;
 }
 
+/** Damodaran's synthetic rating classes (Moody's/S&P), highest first. */
+export type DebtRatingClass = "Aaa/AAA" | "Aa2/AA" | "A1/A+" | "A2/A" | "A3/A-" | "Baa2/BBB" | "Ba1/BB+" | "Ba2/BB" | "B1/B+" | "B2/B" | "B3/B-" | "Caa/CCC" | "Ca2/CC" | "C2/C" | "D2/D";
+
+/**
+ * Damodaran's bands of interest coverage (EBIT / interest expense), highest first: [lower bound, class], each up to the
+ * next band's bound. January 2026, copied from his ratings.xls ("Start here Ratings sheet"): the large non-financial
+ * firms' table at a market value of $5 billion or more, the smaller and riskier firms' below it.
+ */
+export const DEBT_RATING_BANDS: Record<"large" | "small", Array<[number, DebtRatingClass]>> = {
+  large: [[8.5, "Aaa/AAA"], [6.5, "Aa2/AA"], [5.5, "A1/A+"], [4.25, "A2/A"], [3, "A3/A-"], [2.5, "Baa2/BBB"], [2.25, "Ba1/BB+"], [2, "Ba2/BB"], [1.75, "B1/B+"], [1.5, "B2/B"], [1.25, "B3/B-"], [0.8, "Caa/CCC"], [0.65, "Ca2/CC"], [0.2, "C2/C"], [-Infinity, "D2/D"]],
+  small: [[12.5, "Aaa/AAA"], [9.5, "Aa2/AA"], [7.5, "A1/A+"], [6, "A2/A"], [4.5, "A3/A-"], [4, "Baa2/BBB"], [3.5, "Ba1/BB+"], [3, "Ba2/BB"], [2.5, "B1/B+"], [2, "B2/B"], [1.5, "B3/B-"], [1.25, "Caa/CCC"], [0.8, "Ca2/CC"], [0.5, "C2/C"], [-Infinity, "D2/D"]],
+};
+
+/** The maturity table of a company's latest 10-K (rule rf1, worker/lib/debt-maturities.ts). */
+export interface DeskDebtMaturities {
+  /** The balance sheet date of the 10-K whose table this is, and the day that table was first filed. */
+  end: string;
+  filed: string;
+  /** The family of elements read: long-term debt, its rolling variant, or long-term debt with finance leases. */
+  family: "debt" | "rolling" | "withLeases";
+  /** Principal due, in dollars: the next twelve months, years two, three, four and five, after year five; null where not tagged. */
+  due: [number | null, number | null, number | null, number | null, number | null, number | null];
+  /** The sum of the years tagged. */
+  total: number;
+}
+
+/** One company's debt and the cost of refinancing it at today's yields (rule rf1, worker/lib/debt-refinancing.ts). */
+export interface DeskDebtCompany {
+  cik: number;
+  ticker: string;
+  maturities: DeskDebtMaturities | null;
+  maturitiesWhy: string | null;
+  /** The table's total stands more than a quarter above or below the last quarter's debt. */
+  tableApart: boolean;
+  /** Total debt at the last reported quarter's end (`debtEnd`), interest expense and EBIT of the four quarters, in dollars. */
+  debt: number | null;
+  debtEnd: string | null;
+  interestExpense: number | null;
+  ebit: number | null;
+  /** Operating income, or pre-tax income plus interest expense where the standard has no operating income. */
+  ebitFrom: "operatingIncome" | "pretaxPlusInterest" | null;
+  /** Interest expense over debt, a fraction. */
+  ratePaid: number | null;
+  /** The latest 10-K year's interest on finance leases (part of interest expense, while debt leaves the leases out), where tagged. */
+  leaseInterest: { end: string; value: number } | null;
+  /**
+   * Damodaran's synthetic rating from interest coverage (EBIT over interest expense), its table (a market value of $5
+   * billion or more: large), the ICE BofA index of its letter grade and that index's effective yield (a fraction).
+   */
+  rating: { coverage: number; table: "large" | "small"; rating: DebtRatingClass; speculative: boolean; grade: string; seriesId: string; yield: { date: string; value: number } | null } | null;
+  ratingWhy: string | null;
+  /** The first two years' principal refinanced at today's yield: the amount, the added interest a year (negative: saved), its share of EBIT. */
+  refinance: { amount: number; added: number; share: number | null } | null;
+  refinanceWhy: string | null;
+}
+
+/** The debt and refinancing file of every company we hold. */
+export interface DeskDebtRefinancing {
+  schemaVersion: typeof DESK_COMPANY_SCHEMA_VERSION;
+  rule: string;
+  builtAt: string;
+  source: string;
+  /** The bonds file's build the yields come from. */
+  yieldsBuiltAt: string;
+  companies: DeskDebtCompany[];
+}
+
+/** One company's debt card (desk.companyDebt): its entry and the builds it comes from. */
+export interface DeskCompanyDebt {
+  rule: string;
+  builtAt: string;
+  yieldsBuiltAt: string;
+  company: DeskDebtCompany;
+}
+
+/** One company's debt columns of the Screener and the Portfolio (desk.debtSummary). */
+export interface DeskDebtSummaryRow {
+  cik: number;
+  /** The estimated rating's class (Damodaran's "A3/A-"), its letter grade and whether it is below BBB; null where none is formed. */
+  rating: DebtRatingClass | null;
+  grade: string | null;
+  speculative: boolean | null;
+  coverage: number | null;
+  /** The refinancing's added interest a year in dollars and its share of operating income; null where none is formed. */
+  added: number | null;
+  share: number | null;
+}
+
+/** The debt columns of every company we hold (desk.debtSummary). */
+export interface DeskDebtSummary {
+  rule: string;
+  builtAt: string;
+  /** The day of the effective yields the refinancing reads (the newest of them). */
+  yieldsOn: string | null;
+  companies: DeskDebtSummaryRow[];
+}
+
 /** One company's figures with the rule and the build they come from (desk.companySectorSet). */
 export interface DeskCompanySectorSet {
   rule: string;

@@ -76,7 +76,7 @@ describe("the desk Screener", () => {
 
 describe("places in the sector", () => {
   const base = SNAPSHOT.companies[0];
-  const company = (cik: number, sector: string, marketCap: number | null) => ({ ...base, cik, ticker: `T${cik}`, sector, marketCap, screen: null, analysis: null });
+  const company = (cik: number, sector: string, marketCap: number | null) => ({ ...base, cik, ticker: `T${cik}`, sector, marketCap, screen: null, analysis: null, credit: null });
 
   it("ranks within each sector only, gives ties the middle, and leaves out a figure nobody else in the sector has", () => {
     const places = sectorPlaces([

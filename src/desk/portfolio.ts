@@ -1,6 +1,6 @@
 /**
  * A list of companies read as one portfolio (the Portfolio page): its weights, how concentrated it is, its sectors
- * against a comparison list, the red flags it holds and its move with the four macro series. Descriptions of a list at
+ * against a comparison list, the red flags it holds, its estimated credit and its move with the four macro series. Descriptions of a list at
  * today's prices: nothing here is a forecast or a signal, and no figure is formed from a figure that is absent.
  *
  * Weights follow the owner's rule for every simulated account (2026-11-30; the lab's harness.py): each company at its
@@ -8,7 +8,7 @@
  * short for the cap (fewer than ten companies) leaves part of the whole uninvested: that part is cash, as in the
  * harness, where it earns the bill rate.
  */
-import { DESK_MACRO_CHANNELS, DESK_PROFILE_FLAGS, type DeskAnalysisRow, type DeskMacroChannel, type DeskMacroReactionRow, type DeskProfileFlag } from "@contracts/desk-company";
+import { DESK_MACRO_CHANNELS, DESK_PROFILE_FLAGS, type DeskAnalysisRow, type DeskDebtSummaryRow, type DeskMacroChannel, type DeskMacroReactionRow, type DeskProfileFlag } from "@contracts/desk-company";
 import type { DeskCompany } from "@contracts/desk-snapshot";
 import { scaledReaction } from "./macro-reaction";
 
@@ -212,6 +212,56 @@ export function flaggedWeight(portfolio: Portfolio, rows: Map<number, DeskAnalys
     if (flags.raised.length) raised += line.weight;
   }
   return { raised, read };
+}
+
+/** The letter grades of the estimated ratings (rule rf1), highest first, and the rows of the holdings without one. */
+export const CREDIT_GRADES = ["AAA", "AA", "A", "BBB", "BB", "B", "CCC and lower"] as const;
+export const CREDIT_NOT_RATED = { finance: "Financials and real estate", unread: "No rating formed" } as const;
+/** A refinancing that adds more than this share of operating income a year is counted as heavy. */
+export const HEAVY_REFINANCING = 0.05;
+
+export interface CreditRow {
+  key: string;
+  label: string;
+  weight: number;
+  against: number;
+}
+
+/**
+ * The weight of the list and of the comparison list in each letter grade of the estimated rating, then in financial and
+ * real estate companies (no rating is formed for them) and in the other companies without one. Cash is not a row.
+ */
+export function creditSplit(portfolio: Portfolio, against: Portfolio, credit: Map<number, DeskDebtSummaryRow>): CreditRow[] {
+  const keyOf = (company: DeskCompany) => {
+    const grade = credit.get(company.cik)?.grade;
+    if (grade) return grade;
+    return company.sector === "Financials" || company.sector === "Real Estate" ? "finance" : "unread";
+  };
+  const sum = (list: Portfolio) => {
+    const out = new Map<string, number>();
+    for (const line of list.lines) out.set(keyOf(line.company), (out.get(keyOf(line.company)) ?? 0) + line.weight);
+    return out;
+  };
+  const mine = sum(portfolio), theirs = sum(against);
+  return [...CREDIT_GRADES.map((grade) => ({ key: grade, label: grade })), { key: "finance", label: CREDIT_NOT_RATED.finance }, { key: "unread", label: CREDIT_NOT_RATED.unread }]
+    .map((row) => ({ ...row, weight: mine.get(row.key) ?? 0, against: theirs.get(row.key) ?? 0 }));
+}
+
+/** The weight in companies with an estimated rating below BBB, and in those whose refinancing adds more than HEAVY_REFINANCING of operating income; each with the weight read. */
+export function creditStrain(portfolio: Portfolio, credit: Map<number, DeskDebtSummaryRow>): { speculative: number; rated: number; heavy: number; refinancingRead: number } {
+  let speculative = 0, rated = 0, heavy = 0, refinancingRead = 0;
+  for (const line of portfolio.lines) {
+    const row = credit.get(line.company.cik);
+    if (row?.speculative != null) {
+      rated += line.weight;
+      if (row.speculative) speculative += line.weight;
+    }
+    if (row?.share != null) {
+      refinancingRead += line.weight;
+      if (row.share > HEAVY_REFINANCING) heavy += line.weight;
+    }
+  }
+  return { speculative, rated, heavy, refinancingRead };
 }
 
 /** The part of the whole that is in companies: 1 less the cash. */

@@ -4,11 +4,12 @@
  * cache because vitest isolates modules per file — keep one role per file.
  */
 import { bondsFixture } from "./bonds-fixture";
+import { debtFixture } from "./debt-fixture";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { TRPCProvider } from "@/providers/trpc";
-import type { DeskAnalysis, DeskListReturns, DeskMacroReactions } from "@contracts/desk-company";
+import type { DeskAnalysis, DeskListReturns, DeskMacroReactions, DeskScreenCompany } from "@contracts/desk-company";
 import type { DeskCompany, DeskSnapshot } from "@contracts/desk-snapshot";
 import type { DeskIntradayMarket, DeskIntradayResponse, DeskIntradaySeries } from "@contracts/intraday";
 import type { PortfolioHoldings } from "@contracts/portfolio-holdings";
@@ -16,6 +17,7 @@ import { SECTOR_NAME_BY_FUND } from "@contracts/intraday";
 import { companyProfile, profileFileTests } from "../../worker/lib/company-profile";
 import { packListReturns } from "../../worker/lib/list-returns";
 import { companyMacroReaction } from "../../worker/lib/macro-reactions";
+import { companyDebt, debtSummary } from "../../worker/lib/debt-refinancing";
 import { COMPANY_PROFILES } from "./company-profile-fixture";
 import DeskApp from "./DeskApp";
 import { ENGINE_COMPANY, ENGINE_INDEX } from "./engine/engine-fixtures";
@@ -332,6 +334,9 @@ const SCREEN = {
     { cik: 1045810, ticker: "NVDA", periodEnd: "2026-10-25", filed: "2026-11-18", revenue: 200e9, revenueYearAgo: null, netIncome: -10e9, freeCashFlow: null, epsDiluted: -2, epsHow: "last_shares", dollarVolume: 33.3e9, debt: 8.46e9, cash: 10.6e9, operatingIncome: -10e9, interestExpense: null, ebit: null, currentAssets: 80e9, currentLiabilities: 20e9, netFixedAssets: 10e9, shortInvestments: null, dividendsLastYear: 0, dividendsAsOf: "2026-11-20" },
   ],
 };
+
+/** The debt and refinancing file (rule rf1) of the snapshot's companies, from the Screener's rows above. */
+const DEBT = debtFixture(SCREEN.companies as DeskScreenCompany[], SNAPSHOT.companies);
 
 /** DESK_DATA.distributed: Apple handed a fifth of its value to its shareholders in August 2026, inside its four quarters. */
 const DISTRIBUTED = { date: "2026-08-03", factor: 1.25 };
@@ -739,6 +744,8 @@ function answer(procedure: string, role: string, input?: unknown): unknown {
     case "desk.earningsSeasons": return DESK_DATA.empty ? null : EARNINGS_SEASONS;
     case "desk.macroReactions": return DESK_DATA.empty ? null : MACRO_REACTIONS;
     case "desk.bonds": return DESK_DATA.empty ? null : BONDS;
+    case "desk.companyDebt": return DESK_DATA.empty || DESK_DATA.noStatements ? null : companyDebt(DEBT, (input as { cik?: number })?.cik ?? 0);
+    case "desk.debtSummary": return DESK_DATA.empty ? null : debtSummary(DEBT);
     case "desk.listReturns": return DESK_DATA.empty ? null : LIST_RETURNS;
     case "desk.companyMacroReaction": return DESK_DATA.empty || DESK_DATA.noStatements ? null : companyMacroReaction(MACRO_REACTIONS, (input as { cik?: number })?.cik ?? 0);
     case "desk.companyProfile": return DESK_DATA.empty || DESK_DATA.noStatements ? null : companyProfile(COMPANY_PROFILES, (input as { cik?: number })?.cik ?? 0);

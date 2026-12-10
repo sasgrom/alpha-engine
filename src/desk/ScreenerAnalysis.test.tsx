@@ -31,7 +31,7 @@ describe("the Screener's analysis view", () => {
     await waitUntil(() => (rowOf("AAPL").textContent ?? "").includes("7 of 8"));
     expect(headers()).toEqual([
       "Company", "Sector", "Price", "Market value", "Red flags", "Quality", "Buffett", "ROE", "ROIC", "Op. margin", "Cash conv.", "P/B", "Profit / price",
-      "EV / EBIT", "Ret. on capital", "Magic rank", "F-score", "Graham", "EPS growth", "P/E to growth", "Quarter",
+      "EV / EBIT", "Ret. on capital", "Magic rank", "F-score", "Graham", "EPS growth", "P/E to growth", "Est. rating", "Refinancing", "Quarter",
     ]);
     expect(desk.host.querySelector("[aria-label='Columns'] [aria-pressed=true]")?.textContent).toBe("Analysis");
     // the fixture's row of Apple: no sign raised of the five read, a quality score of 0.667, seven of Buffett's eight rules;
