@@ -7212,3 +7212,168 @@ the machine's own generated reports (`public/reports/*`, `research/engine/*.summ
    findings).
 4. Open for the owner, none blocking: a dated history of analysts' estimates (priced source), a price source for
    small companies, the borrow-fee file.
+
+## 503. Forecast scripts ib2: what else the company says as a start, the quarter's end, the forward scorer (2026-12-10, 08:22 PST)
+
+**Why.** Next steps 1 and 2 of handoff 502, under the owner's direction of the night ("the goal is next quarter
+figures"; "KEEP ON WORKING UNTIL YOU FINISH OR I STOP YOU"). Accuracy of the figures only: no return or trading
+test was run and no trial-log row was written.
+
+**Section 13: more of what the company says (lab set-up document, sections 13 to 13.4).**
+- Declared at 14:10Z, before any miss was computed (`bb3d2d1`). Where a company does not guide the quarter's
+  revenue in dollars, three kinds of statement of its newest release give a figure for the quarter: the quarter's
+  growth; the fiscal year's revenue in dollars less the quarters already reported, shared among the quarters left
+  as the same quarters shared a year earlier; the year's growth, the same on the year before. Each is moved by the
+  company's usual landing against that kind of figure (median of its last 8, at least 4) or taken as stated before
+  4 landings. Ten classes: five places (the quarter's growth; the year in dollars at the year's last quarter and at
+  an earlier one; the year's growth at the last and at an earlier one), each landed or stated.
+- Amended at 14:36Z, before the first candidate (13.1, `a85356b`): the release that counts is the company's newest
+  that says anything of the period's revenue. A figure the company has since said again in words the script does
+  not read is dropped, not carried for 200 days (found on Procter & Gamble's fiscal year 2023).
+- Marks set before the run: at least 100 quarters, a mean miss at least 5% below the record's, a median not above
+  it. The first candidate (`ib2-candidate/amended-i`, no class in use) changed no estimate, as declared. Seven
+  classes pass and are in use (`0e7e7bb`); quarters, and how far the mean miss stands below the record's:
+  `qg:landed` 612, 46.8%; `qg:stated` 160, 6.5%; `yd:last:landed` 565, 34.5%; `yd:last:stated` 385, 30.9%;
+  `yd:earlier:stated` 356, 6.3%; `yg:last:landed` 437, 25.8%; `yg:last:stated` 390, 21.2%. Three fail and are the
+  start nowhere: `yd:earlier:landed` (2,832 quarters, 3.8% below), `yg:earlier:landed` (2,441, 2.5% above),
+  `yg:earlier:stated` (405, 2.3% below). In a word: a statement of the quarter itself is far closer than the
+  record; a year with several quarters left says no more than the record. Two classes pass by little and their
+  ranges hold zero (`qg:stated`, `yd:earlier:stated`): in use because the marks were set first.
+- A call earns its weight on the company's earlier quarters that started in the same family: a statement of the
+  quarter, a statement of the year, the record.
+- Second candidate (`amended-j`, lab `ceb4422`): 2,600 quarters at 371 companies change their start from the
+  record to a statement, and the script's miss on them goes from 0.0626 to 0.0456; 1,634 quarters at 328 companies
+  gain an estimate (miss 0.0604).
+- Registered by the scheduler (the run queued by hand at 14:05Z, handoff 502): 15:06:37Z to 15:10:22Z, lab
+  `b486195`, build `20261210T150959Z`, equal to the second candidate in all 66,344 rows.
+
+**Section 14: the end of the quarter not yet reported (lab `4b30e77`, `7d8be1c`, `fbb84de`).**
+- The page showed Motorola Solutions' next quarter "to Jan 6, 2027" and Pfizer's "to Dec 30, 2026"; both close
+  their year on 31 December. Rule: where the target's year-ago quarter and that quarter's own year-ago quarter
+  both ended on the last day of the same month, the target ends on that day again; otherwise the step of the
+  newest quarter stands. Measured before use on 49,601 quarter ends (`quarter_end_rule.py`): the reported end
+  exactly on 97.2% against 86.8%; closer on 5,169 quarters at 969 companies, further on 24 at 13.
+- The check as declared, on two runs started together at 15:35Z (`ib2-candidate/pair-step`, `pair-rule`): rows
+  equal; the target's end moves at 41 companies (40 to 31 December 2026, Toro to 31 October 2026); no estimate
+  moves. Kept.
+- Registered by hand at 15:37Z (the scheduler's lane held nine queued jobs): exit 0 at 15:40:58Z, lab `fbb84de`,
+  build `20261210T154034Z`, rows equal to the pair's in every key. `current.json` points to it. Its live blocks
+  differ from the pair's only in what the desk snapshot gives (rewritten at 15:35:05Z between the two runs).
+
+**The forward record's scorer (lab `ceb4422`; key fix `06bc603`).**
+- `src/engine2/figures/forward_score.py` with `test_forward_score.py`: for each company and target quarter, the
+  estimate of the newest `forward/<stamp>.json` built before the quarter's figures were public (the calendar's
+  release, else 17:00 ET of the filing day), beside the reported revenue, net income and EPS and beside the
+  analysts' revenue of that file's day. It writes `engine/figures/ib2/forward-score.json`, rewritten whole on
+  every run. An estimate first written after the publication is counted apart, never scored.
+- The wrapper runs it as step 4 after each build and prints one line; the wrapper's line was checked on the
+  scorer's real output.
+- A quarter is kept by the reported quarter's own end and, before the report, by its first day. The first key, the
+  projected end, held the 41 moved quarters twice (1,178 awaited for 1,137 targets).
+- Now: no quarter scored, 1,137 awaited, 2 first estimated after their report (Copart's quarter to 2026-10-31,
+  NVIDIA's to 2026-10-25). Six forward files of the day, 1,137 estimates each.
+
+**Result (build `20261210T154034Z`; the eve of the report, mean absolute log miss of revenue, a quarter counted
+at most 0.40; the findings were rewritten whole on this run, lab `fdfab63`,
+`docs/findings-forecast-scripts-2026-12-10.md`).**
+- 37,737 past quarters: record 0.0779, start 0.0705, script 0.0697 (skill 10.5%; 8.9% before section 13); closer
+  than the record in 61.8% of the 15,394 quarters where they differ.
+- By start: guidance with a landing, 4,762 quarters, 0.0732 -> 0.0271; guidance's midpoint alone, 261, 0.0968 ->
+  0.0444; another statement with a landing, 1,485, 0.0549 -> 0.0343; another statement as stated, 1,115, 0.0718 ->
+  0.0606; the record, 30,114, 0.0798 -> 0.0787.
+- Calls on revenue where they carry weight: outside measures +9.3% (2,701 quarters), industry reports +5.9%
+  (1,297), sector +4.0% (4,369); insiders -0.5%, short sales -1.3%, funds -0.9%, the share's move -2.9%.
+- Margin 0.0523 both ways (35,814 quarters); net income 0.05481 -> 0.05441; EPS against the analysts on 16,880
+  releases: consensus 0.001844, record 0.001872, script 0.001883. No gain there.
+- The quarter not yet reported: 1,137 targets; 1,079 revenue estimates (680 from the record, 193 from guidance,
+  206 from another statement: the year in dollars 130, the year's growth 46, the quarter's growth 30; 23 had none
+  before); 940 with a margin, 935 with EPS; 102 unstable (net income above revenue in one of the last 8
+  quarters); 31 companies without a target. Beside the analysts' revenue at 1,030 companies the median distance is
+  2.9% (3.4% before), 405 within 2%, 173 beyond 10%. The 181 statement starts with the analysts' figure in both
+  builds: median 3.2% -> 1.3%, nearer at 134, further at 47. 52 stand more than 25% away (49 record starts and 3
+  from a year as stated: UWM, Modine, Ionis).
+
+**Desk snapshot: a report announced for today (main `0c10f94`).** On the day of a report the snapshot dropped the
+announced date and showed a projection months ahead: Costco, Ciena, RH and Planet Labs on 2026-12-10. Two gates
+read "after today": `readYahooConsensus` (`worker/lib/yahoo-consensus.ts`: a date not after the look-up's own UTC
+day) and `nextReport` (`worker/lib/desk-snapshot.ts`: a date not after the session). Both keep the session's day
+now; once the desk holds that day's report (`lastEarnings` is that day) the four-weeks rule drops the date and
+the projection stands. Test in `worker/lib/yahoo-consensus.test.ts`. Confirmed on the snapshot built at
+16:10:52Z: the four carry `nextEarnings` 2026-12-10, basis announced (Ciena before the open, the others after the
+close). The forecast build `20261210T154034Z` was made before the fix and holds no report day for those four;
+the next run reads the fixed snapshot.
+
+**Page and job (main `3ebdcf5`; documents `3bd0ab1`).**
+- Card (`src/desk/pages/company/ForecastScript.tsx`): a start from a statement says what was stated and when, for
+  a year what is reported and what is left for the quarter, and the usual landing; under the build an "Also said by
+  the company, not the start" block gives each other statement with its figure and the reason; the record's start
+  row reads "The quarter before, to <date>: <growth> on its year-ago quarter"; the company's record table marks a
+  quarter that started from guidance (g) or from another statement (s); the share's row names the session its
+  reading ends on, since the price panel is weekly. Tests: `ForecastScript.test.tsx`, `.apart`, `.restated` and
+  the new `.said` and `.young` (a company with fewer than 20 quarters that starts from a statement).
+- Contract `contracts/desk-forecast-script.ts`, no new schema: the start kinds `quarter growth`, `year` and `year
+  growth` (each also "alone"), `live.statements` (`kind`, `place`, `class`, `inUse`, `classInUse`, `refused` and
+  the figures), `stated` on a record.
+- `worker/lib/forecast-scripts.ts` with its test: the build's check knows the new kinds; `forwardRecordLine`.
+  `scripts/build-forecast-scripts.mts`: step 4. Registry text of `desk-forecast-scripts`
+  (`contracts/operations.ts`) and `docs/OPERATIONS.md` regenerated: text only, so the scheduler was not restarted.
+- Documents on the actual state: `docs/LLM_CONTEXT.md`, both manuals (the bundled copy regenerated), dev notes.
+Gates on the final tree, 16:16Z to 16:18Z: `npm run check` clean, vitest 443 files / 2,715 tests, `npm run build`
+complete, diff check clean. Checked on the live pages after the web server restart: MSI (start from the growth
+the company stated for the quarter, landing +1.1% over 8 earlier quarters, $3.86B; one "Also said" line), ASH
+(record start, two "Also said" lines), PFE and KO (the quarter ends "Dec 30, 2026" and "Jan 6, 2027" are gone),
+MU (guidance), COST (record start; the share's row "+28.9% against the market since Sep 25, 2026, to Dec 4,
+2026").
+
+**Known limits (in the findings).**
+- Read in the quarters that landed farthest: growth stated against another year (the airlines' statements of 2021
+  and 2022 against 2019; 36 such statements in the standard, none in a quarter not yet reported); a year that is
+  not on one perimeter; a statement of another measure worded like the revenue. The guards are the usual landing
+  and the 0.40 rule: a company with two or more earlier landings of a place beyond 0.40, and more beyond than
+  within, is not read in that place.
+- The classes were chosen on the quarters they are measured on, ten were tried, and the marks are ours: the
+  forward record is their first test. The declared rule binds: no class is tried again in another form.
+- The limits of handoff 502 stand (a perimeter first shown in a 10-K, a company before its first report on a new
+  perimeter, banks and asset managers on another measure of revenue).
+
+**Traps.**
+- Compare two runs only when they were started together. The analysts' archive (`alpha-vantage-earnings`) and the
+  desk snapshot (`desk-snapshot-live`, about every 15 minutes in the session) are rewritten through the day: the
+  first candidate of section 14 differed from the registered rows in the EPS rows of 197 quarters for that reason
+  alone, and the registered run's live blocks differed from the pair's at 1,132 companies.
+- The engine reads the desk snapshot for the price, the analysts' figures and the next report day. Rows of
+  reported quarters do not depend on it; the live blocks do.
+- The share's move is a total return and ends at the weekly panel's last session. Costco's +28.9% since
+  2026-09-25 holds its $30 payment of 2026-11-24 (the price alone +19.8% to 2026-12-04, SPY -5.6%). The panel's
+  `close` for 2026-11-11 to 2026-11-23 stands $30 under the standard's as-traded close, and its total return over
+  the window is 0.1 point above the standard's (23.33% against 23.22%); the cause was not read.
+- A forward estimate is scored only when its file was built before the figures were public. Broadcom and Adobe
+  reported on 2026-12-09, before the first forward file: they will be counted apart.
+- The wrapper refuses uncommitted or untracked lab code under `src/engine2/figures`, `consensus` and `portfolio`.
+  A candidate is run from a worktree (`D:/research/alpha-engine/worktrees/lab-ib2-s13`, branch `ib2-s13`, now at
+  the lab's `fdfab63`) with `--out`, never from the checkout a run imports from.
+
+**Processes (16:20Z).**
+- Web server restarted on the final build at 16:19:05Z: one listener on port 3000, `node dist\boot.js` pid 14292.
+- Scheduler not restarted: lock pid 8616, on mains power. Next `desk-forecast-scripts` run 2026-12-11 13:58Z
+  (05:58 local).
+
+**State.** Lab `fdfab63`, clean (main checkout and the worktree). Main: `0c10f94`, `3ebdcf5`, `3bd0ab1` and this
+commit on top of `88ca641`; pushed after it. Uncommitted in main: only the machine's own generated reports (`public/reports/*`,
+`research/engine/*.summary.json`, `quarantine.json`).
+
+**Next.**
+1. Net income and EPS from the company's own guidance, built as revenue was and declared before it is measured.
+   For the companies of the universe the guidance standard holds, forward, not a duplicate and for the company as
+   a whole: 21,906 statements of a quarter's EPS at 464 companies (9,546 marked GAAP, 12,053 non-GAAP, 307
+   unclear), 52,009 of a year's EPS at 696, 2,996 of a quarter's net income at 122, 2,792 of a quarter's operating
+   margin at 143.
+2. The forward record. First quarters, scored once the standard holds them: Ciena (2026-12-10 before the open;
+   $1.79B from guidance, analysts $1.76B), Costco (after the close; $74.29B from the record, analysts $75.02B; EPS
+   $5.11 against $4.94), RH ($926M from its stated growth, analysts $933M), Planet Labs ($112M from guidance,
+   analysts $104M), Oracle on 12-14 ($19.89B, analysts $21.32B), Micron on 12-17 ($63.41B from guidance, analysts
+   $61.92B). Then a line for the forward record on the card.
+3. Whether statements the guidance standard marks "basis unclear" are read: an amendment declared before its run.
+4. Train a call's fit and weight on what the score counts (a miss cut at 0.40; Carnival, in the findings).
+5. Open for the owner, none blocking: a dated history of analysts' estimates (priced source), a price source for
+   small companies, the borrow-fee file.
