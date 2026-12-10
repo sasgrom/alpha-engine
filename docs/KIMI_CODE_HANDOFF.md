@@ -6928,3 +6928,33 @@ checked by screenshot.
 runs. Open: about 130 companies with $1B or more of debt print their schedule only as text; reading it needs an LLM
 footnote reader (Claude API credits, outside the owner's stated scope, so his go first). Left for the owner:
 `D:/research/alpha-engine/treasury/auctions-trial-20261210` can be deleted.
+
+## 499. Debt footnote reader: 5-company trial with Haiku (2026-12-09, 22:30 PST)
+
+**Why.** Owner, after handoff 498: "yes, run the 5-company trial" (a Claude API use outside the release-reading
+scope, granted for this trial). 359 companies tag no maturity table; 133 of them owe $1B or more.
+
+**Code (lab `c8d4992`, `src/debt_read/`).** `read.py texts|ask|check|key --round NAME`, `instructions.txt`,
+`schema.json`. Text: the debt text blocks of the stored 10-K instance (element names with Debt, Borrowing or
+FinancialInstruments, without Investment, Securities, FairValue, Lease, Derivative or Policy; a block inside another
+dropped; tables as rows with " | "). Haiku 5.5, adaptive thinking at medium effort, structured output: the printed
+schedule (period, position 1-6, amount, quote), else the notes (name, maturity, amount, quote; a current portion
+printed apart as maturity "current"), the unit and the printed total. Checks: every quote in the text; a schedule
+row's amount in its quote, or for a schedule printed across columns its figure in its period's column under the
+header; a note's amount the first figure after its name (the balance sheet date's column) and its maturity in the
+quote; any failed row refuses the answer (only a note whose maturity does not settle its year is left out). Year
+buckets as rule rf3, a fiscal year ending within two weeks of December 31 reading calendar years as its own (PEP's
+2025-12-27). Taken at 0.9 to 1.10 times the debt at the balance sheet date (the filing's totals as filingDebt, plus
+the undimensioned face amount of its notes: NFLX tags only its noncurrent debt).
+
+**Trial t1 (D:/research/alpha-engine/debt/footnote-read/t1/).** PCG (schedule, across columns), PEP (notes),
+PFE (notes plus the current portion among short-term borrowings), NFLX (notes, euro notes in dollars), CSX
+(schedule). Claude's own readings were written to `reference/` before the answers were read. Result: 5 of 5 taken,
+30 of 30 year figures equal to the reference; covers 0.992 to 1.000. Cost $0.0095 at Messages API prices (8,972 /
+1,673 tokens for PCG; about $0.002 a company, half that by the Batch API). Wrong answers fed on purpose
+(scratchpad `debt/negative.py`): a shifted column (6 rows refused), the prior year's column (6 refused), an
+invented note (refused), the utility's own schedule (0.69 of the debt, refused by the cover gate).
+
+**State.** Nothing reaches the desk yet: the card reads rules rf1-rf3 only. Next, with the owner's go: run all 359
+companies without a table through the Batch API (about $0.40), review the refusals, then a rule rf4 in the main
+repo's debt build reading the taken tables, named as read from the text by a model and checked.
