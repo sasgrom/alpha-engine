@@ -17,8 +17,12 @@ import { OptionChainDialog } from "./OptionChain";
 type Range = "1y" | "3y" | "all";
 const RANGE_DAYS: Record<Range, number | null> = { "1y": 366, "3y": 3 * 366, all: null };
 
-/** Volatility points as "+3.2" (percentage points). */
-const pts = (value: number | null) => (value === null ? "—" : `${value < 0 ? "−" : "+"}${Math.abs(value * 100).toFixed(1)}`);
+/** Volatility points as "+3.2" (percentage points); "±0.0" when the change rounds to nothing. */
+export const pts = (value: number | null) => {
+  if (value === null) return "—";
+  const tenths = Math.round(value * 1000);
+  return `${tenths < 0 ? "−" : tenths > 0 ? "+" : "±"}${(Math.abs(tenths) / 10).toFixed(1)}`;
+};
 
 /** "high for its year", "low for its year" or "middle of its year", from the percentile of today's reading. */
 export function standingText(percentile: number | null): string {
@@ -150,7 +154,7 @@ export function CompanyImpliedVolatility({ cik, ticker, chain = true }: { cik: n
     <Card
       className="desk-span-12"
       title="Implied volatility"
-      subtitle={`What the options price for the next 30 days, at the money, against what the stock delivered over the last 21 sessions · annualized · option standard ${history.standard.build} from DoltHub's chains (about three readings a week before 2025)${history.schwabFrom ? `, Schwab's evening chains from ${fmtDate(history.schwabFrom, "medium")}` : ""} · latest ${fmtDate(latest.session, "medium")}`}
+      subtitle={`What the options price for the next 30 days, at the money, against what the stock delivered over the last 21 sessions · annualized · option standard ${history.standard.build} from DoltHub's chains (about three readings a week before 2025)${history.bridge ? `, DoltHub's chains read the desk's way ${fmtDate(history.bridge.from, "medium")} to ${fmtDate(history.bridge.through, "medium")}` : ""}${history.schwabFrom ? `, Schwab's evening chains from ${fmtDate(history.schwabFrom, "medium")}` : ""} · latest ${fmtDate(latest.session, "medium")}`}
       action={<Segmented label="Implied volatility range" options={[{ value: "1y", label: "1Y" }, { value: "3y", label: "3Y" }, { value: "all", label: "Since 2019" }]} value={range} onChange={setRange} />}
     >
       <div style={{ display: "grid", gridTemplateColumns: "minmax(290px, 360px) minmax(0, 1fr)", gap: "8px 28px", alignItems: "start" }} data-implied-volatility>

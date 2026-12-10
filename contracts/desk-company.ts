@@ -582,6 +582,11 @@ export interface DeskOptionHistory {
   standard: { build: string; through: string };
   /** First session read from Schwab's chains; the sessions before it are DoltHub's (vendor IV, about three a week before 2025). */
   schwabFrom: string | null;
+  /**
+   * Sessions after the standard's DoltHub rows and before Schwab's chains read from DoltHub's chains the desk's way
+   * (scripts/build-option-bridge.mts; for the S&P 500, 29 October to 10 November 2026); absent or null without any.
+   */
+  bridge?: { from: string; through: string; sessions: number } | null;
   sessions: string[];
   iv30: Array<number | null>;
   /** Only from Schwab's chains: DoltHub's chains reach about six weeks out, too short for 91 days. */

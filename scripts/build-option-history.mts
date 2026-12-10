@@ -13,7 +13,10 @@
  *     of the same day overwrote it) is not read;
  *   - local MySQL (read only): the stored daily closes (identity check and the 21-day realized volatility) and SPY's
  *     sessions;
- *   - the desk snapshot: every company we hold (`companies` and `others`) and their tickers.
+ *   - the desk snapshot: every company we hold (`companies` and `others`) and their tickers;
+ *   - when present, DoltHub's chains for the sessions between a company's last DoltHub row of the standard and its
+ *     first Schwab evening, read the same way (D:/research/alpha-engine/option-desk/dolthub-bridge.r4.json,
+ *     scripts/build-option-bridge.mts).
  * Each chain's reading is kept in D:/research/alpha-engine/option-desk/readings.r4.jsonl, so a night reads only new
  * captures. A session is read only from its own evening capture (made from 16:00 Eastern on that day): a later fetch
  * holds the same quotes with the vendor's volatilities valued again at another price and fewer days. Writes
@@ -32,7 +35,7 @@ import type { DeskSnapshot } from "../contracts/desk-snapshot";
 import { spliceCloses, type Close, type StoredCloseRow } from "../worker/lib/desk-snapshot";
 import { eveningCaptureDay } from "../worker/lib/earnings-moves";
 import { writeJsonAtomic } from "../worker/lib/json-file";
-import { chainReading, ivRank, realized21, samePrice, type ChainReading } from "../worker/lib/option-reading";
+import { chainReading, ivRank, realized21, samePrice, type ChainReading, type OptionBridge } from "../worker/lib/option-reading";
 import { normalizeSchwabChain } from "../worker/lib/schwab-normalize";
 
 const arg = (name: string) => { const i = process.argv.indexOf(name); return i > -1 ? process.argv[i + 1] : null; };
@@ -44,6 +47,7 @@ const CACHE_DIR = "D:/research/alpha-engine/option-desk";
 // r3 (2026-12-05) takes a contract's implied volatility only with a two-sided quote (worker/lib/option-reading.ts);
 // r4 (2026-12-06) reads the 25-delta skew only from quotes that pin the volatility within two points
 const CACHE = path.join(CACHE_DIR, "readings.r4.jsonl");
+const BRIDGE = path.join(CACHE_DIR, "dolthub-bridge.r4.json");
 const SNAPSHOT = path.resolve("public/reports/desk-snapshot.json");
 /** The year a reading is ranked in, and the fewest readings that make a rank. */
 const RANK_DAYS = 365;
@@ -111,7 +115,7 @@ interface Cached { key: string; ticker: string; session: string; capturedAt: str
 const cache = new Map<string, Cached>();
 if (existsSync(CACHE)) for (const line of readFileSync(CACHE, "utf8").split(/\r?\n/)) if (line.trim()) { const row = JSON.parse(line) as Cached; cache.set(row.key, row); }
 if (!dryRun) mkdirSync(CACHE_DIR, { recursive: true });
-const counts = { captures: 0, cached: 0, read: 0, noParity: 0, overwritten: 0, missing: 0, refused: 0 };
+const counts = { captures: 0, cached: 0, read: 0, noParity: 0, overwritten: 0, missing: 0, refused: 0, bridged: 0 };
 const captures = new Map<string, Array<{ key: string; root: string; file: string; capturedAt: string; sourceHash: string }>>();
 for (const { name, root } of ROOTS) {
   const manifest = JSON.parse(readFileSync(path.join(root, "manifest.json"), "utf8")) as { tickers: Array<{ ticker: string; status: string; capturedAt: string; file: string; sourceHash: string }> };
@@ -162,6 +166,12 @@ for (const [id, list] of [...captures].sort(([a], [b]) => a.localeCompare(b))) {
 }
 log(`chains after ${through}: ${counts.captures} captures looked at (${counts.cached} from the cache), ${tail.size} companies, ${[...tail.values()].reduce((sum, map) => sum + map.size, 0)} sessions read · ${counts.overwritten} overwritten by a later capture · ${counts.noParity} without a parity price · ${counts.refused} refused (price more than 20% from the close) · ${counts.missing} files missing`);
 
+// --- DoltHub's chains between the standard and the Schwab chains (scripts/build-option-bridge.mts) -----------------------
+// absent: the series keep the gap between the sources (29 October to 10 November 2026 for the S&P 500)
+const bridge: OptionBridge | null = existsSync(BRIDGE) ? (JSON.parse(readFileSync(BRIDGE, "utf8")) as OptionBridge) : null;
+if (bridge && bridge.rule !== "r4") throw new Error(`The DoltHub bridge was read by rule ${bridge.rule}, not r4: rebuild it; nothing was changed`);
+log(bridge ? `DoltHub bridge ${bridge.from}..${bridge.through}: ${Object.keys(bridge.companies).length} companies` : "no DoltHub bridge file: the gap between the sources stays");
+
 // --- each company's series ----------------------------------------------------------------------------------------------
 const builtAt = new Date().toISOString();
 const histories: DeskOptionHistory[] = [];
@@ -177,6 +187,18 @@ for (const company of companies) {
   for (const [session, reading] of tail.get(company.cik) ?? []) {
     rows.set(session, { source: "schwab", iv30: reading.iv30, iv60: reading.iv60, iv91: reading.iv91, skew30: reading.skew30, termSlope: reading.termSlope, rv21: realized21(closes.get(company.cik) ?? [], session), putCallOiRatio: reading.putCallOiRatio });
   }
+  // DoltHub's chains between the standard's last DoltHub row and the first Schwab evening, read the same way
+  const lastDolt = (standardRows.get(company.cik) ?? []).filter((row) => row.source === "dolthub").map((row) => row.session).sort().at(-1) ?? null;
+  const firstSchwab = [...rows].filter(([, row]) => row.source === "schwab").map(([session]) => session).sort()[0] ?? null;
+  const bridged: string[] = [];
+  if (lastDolt) {
+    for (const item of bridge?.companies[String(company.cik)] ?? []) {
+      if (item.session <= lastDolt || (firstSchwab && item.session >= firstSchwab) || rows.has(item.session) || item.reading.iv30 === null) continue;
+      rows.set(item.session, { source: "dolthub", iv30: item.reading.iv30, iv60: null, iv91: null, skew30: item.reading.skew30, termSlope: null, rv21: realized21(closes.get(company.cik) ?? [], item.session), putCallOiRatio: null });
+      bridged.push(item.session);
+    }
+  }
+  counts.bridged += bridged.length;
   const ordered = [...rows].filter(([, row]) => row.iv30 !== null).sort(([a], [b]) => a.localeCompare(b));
   if (!ordered.length) continue;
   const [lastSession, last] = ordered.at(-1)!;
@@ -193,6 +215,7 @@ for (const company of companies) {
     schemaVersion: DESK_COMPANY_SCHEMA_VERSION, cik: company.cik, ticker: company.ticker, builtAt,
     standard: { build, through },
     schwabFrom: ordered.find(([, row]) => row.source === "schwab")?.[0] ?? null,
+    bridge: bridged.length ? { from: bridged.sort()[0], through: bridged.at(-1)!, sessions: bridged.length } : null,
     sessions: ordered.map(([session]) => session),
     iv30: ordered.map(([, row]) => round(row.iv30)),
     iv91: ordered.map(([, row]) => round(row.iv91)),
@@ -208,7 +231,7 @@ const market: DeskOptionMarket = {
   companies: current.map((history) => ({ cik: history.cik, ticker: history.ticker, latest: history.latest! })),
 };
 const ranked = current.filter((history) => history.latest!.rank !== null);
-log(`${histories.length} companies, ${current.length} read on ${session} (${ranked.length} ranked in their year) · ${companies.length - histories.length} without options`);
+log(`${histories.length} companies, ${current.length} read on ${session} (${ranked.length} ranked in their year) · ${companies.length - histories.length} without options · ${counts.bridged} sessions from the DoltHub bridge`);
 if (current.length < companies.length * 0.5) throw new Error(`Only ${current.length} companies have a reading on ${session}: the chains look incomplete; nothing was written`);
 if (dryRun) {
   log(`dry run, nothing written (${((Date.now() - started) / 1000).toFixed(0)} s)`);

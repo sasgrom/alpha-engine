@@ -48,6 +48,10 @@ export interface ChainReading {
   putCallOiRatio: number | null;
 }
 
+/** A reading of DoltHub's chain for a session between the option standard and the Schwab chains (scripts/build-option-bridge.mts). */
+export interface BridgeReading { session: string; snapshot: string; reading: ChainReading; rv21: number | null }
+export interface OptionBridge { rule: "r4"; builtAt: string; export: string; exportManifestSha256: string; from: string; through: string; companies: Record<string, BridgeReading[]> }
+
 interface Contract { expiration: string; strike: number; right: "call" | "put"; bid: number | null; ask: number | null; iv: number | null; delta: number | null; vega: number | null }
 
 /** A skew contract's quote pins its volatility within this many points: half the spread over the vega (Schwab's vega is per point). */

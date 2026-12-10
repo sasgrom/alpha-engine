@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import type { DeskOptionHistory } from "@contracts/desk-company";
 // one role for the file: the signed-in user is cached between mounts (the member view is in DeskApp.member.test.tsx)
 import { mountDesk, waitUntil, type MountedDesk } from "./desk-test-harness";
-import { seriesPoints, standingText } from "./pages/company/ImpliedVolatility";
+import { pts, seriesPoints, standingText } from "./pages/company/ImpliedVolatility";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -55,6 +55,13 @@ describe("implied volatility helpers", () => {
     expect(standingText(0.2)).toBe("low for its year");
     expect(standingText(0.5)).toBe("middle of its year");
     expect(standingText(null)).toBe("");
+  });
+
+  it("writes a change in points, with no minus sign on a change that rounds to nothing", () => {
+    expect(pts(0.012)).toBe("+1.2");
+    expect(pts(-0.0123)).toBe("−1.2");
+    expect(pts(-0.0001)).toBe("±0.0");
+    expect(pts(null)).toBe("—");
   });
 
   it("keeps the readings of the chosen range, counted back from the latest session", () => {
