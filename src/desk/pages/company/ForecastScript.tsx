@@ -32,6 +32,9 @@ const RECORD_OF: Record<FigureKey, string> = {
   surprise: "its surprise on the mean of its last four surprises",
 };
 
+/** A cell of sentences: it wraps inside its column (a desk table cell is one line otherwise) and keeps a readable width. */
+const SAYS = { whiteSpace: "normal", minWidth: 280 } as const;
+
 const sign = (value: number) => (value > 0 ? "+" : value < 0 ? MINUS : "");
 
 /** Dollars in billions or millions, negatives kept; below $100M with one decimal, so that a small company's miss shows. */
@@ -69,11 +72,20 @@ function unitOf(figure: FigureKey, close: number | null): Unit {
   return { level: dollars, move: dollars, miss: (v) => (v === null ? DASH : `${share(v, 2)} of the price`) };
 }
 
-function readingText(call: ForecastCall, unit: Unit, money: ForecastMoney | undefined, labels: Map<string, string>): string {
+function readingText(call: ForecastCall, figure: FigureKey, unit: Unit, money: ForecastMoney | undefined, measures: ForecastMeasure[]): string {
   const detail = money?.detail ?? {};
   switch (call.key) {
-    case "measures":
-      return call.waiting.length ? `Waiting for: ${call.waiting.map((key) => labels.get(key) ?? key).join("; ")}` : "";
+    case "measures": {
+      // the measures the call is made from (those acting on revenue for revenue, all of them otherwise) and the ones it waits for
+      const waiting = new Set(call.waiting);
+      const used = measures.filter((measure) => (figure !== "revenue" || measure.acts === "revenue") && !waiting.has(measure.key) && measure.reading !== null);
+      // the EPS call reads how each measure's growth changed from the quarter before, which the page does not carry: the names alone
+      const said = figure === "surprise"
+        ? used.length ? `The change from the quarter before in: ${used.map((measure) => measure.label).join("; ")}` : ""
+        : used.map((measure) => `${measure.label} ${measureReading(measure)}`).join("; ");
+      const labels = new Map(measures.map((measure) => [measure.key, measure.label]));
+      return [said, call.waiting.length ? `Waiting for: ${call.waiting.map((key) => labels.get(key) ?? key).join("; ")}` : ""].filter(Boolean).join(". ");
+    }
     case "peers":
     case "sector":
       return call.reading === null ? `Fewer than ${LEAST[call.key]} reports of this quarter so far` : `${unit.move(call.reading)} at the median of ${call.companies ?? "the"} reports`;
@@ -126,7 +138,7 @@ function StartRow({ figure, part, live, unit }: { figure: FigureKey; part: Forec
           Start: the company's guidance
           <div className="desk-muted" style={{ fontSize: 11.5, fontWeight: 400 }}>{landed ? "Its midpoint, moved by where this company has usually landed against it" : "Its midpoint as stated"}</div>
         </th>
-        <td>
+        <td style={SAYS}>
           {forecastMoney(guidance.mid)} given {fmtDate(guidance.givenOn, "medium")}
           {landed
             ? `; usual landing ${fmtPct(Math.exp(guidance.landing ?? 0) - 1)} over ${guidance.landings} earlier quarters: ${forecastMoney(guidance.value)}`
@@ -152,7 +164,7 @@ function StartRow({ figure, part, live, unit }: { figure: FigureKey; part: Forec
         Start: the company's own record
         <div className="desk-muted" style={{ fontSize: 11.5, fontWeight: 400 }}>Fitted on its earlier quarters: {RECORD_OF[figure]}</div>
       </th>
-      <td>{part.start === null ? "Fewer than 20 earlier quarters: no start, no estimate" : restated}</td>
+      <td style={SAYS}>{part.start === null ? "Fewer than 20 earlier quarters: no start, no estimate" : restated}</td>
       <td className="num">{DASH}</td>
       <td className="num">{DASH}</td>
       <td className="num">{unit.level(part.start === null ? null : part.start - (carry ?? 0))}</td>
@@ -172,7 +184,6 @@ function BuildTable({ figure, script, live }: { figure: FigureKey; script: DeskF
   }
   const unit = unitOf(figure, live.surprise.close);
   const money = new Map(script.money.map((row) => [row.key as string, row]));
-  const labels = new Map(script.measures.map((measure) => [measure.key, measure.label]));
   // revenue on a restated base: the growth shown is like for like, on the year-ago revenue as the last report restated it
   const carry = figure === "revenue" ? restatement(live) : null;
   const level = part.estimate === null ? null : part.estimate - (carry ?? 0);
@@ -206,8 +217,8 @@ function BuildTable({ figure, script, live }: { figure: FigureKey; script: DeskF
                 {FORECAST_CALLS[call.key].label}
                 <div className="desk-muted" style={{ fontSize: 11.5, fontWeight: 400 }}>{FORECAST_CALLS[call.key].what}</div>
               </th>
-              <td>
-                {call.key === "measures" && !script.measures.length ? "This company is in none of the books of outside measures" : readingText(call, unit, money.get(call.key), labels)}
+              <td style={SAYS}>
+                {call.key === "measures" && !script.measures.length ? "This company is in none of the books of outside measures" : readingText(call, figure, unit, money.get(call.key), script.measures)}
                 {call.value === null && call.reading !== null && call.fitQuarters < 20 && <div className="desk-muted" style={{ fontSize: 11.5 }}>{call.fitQuarters} of the 20 earlier quarters a call needs</div>}
               </td>
               <td className="num">{unit.move(call.value)}</td>
@@ -218,7 +229,7 @@ function BuildTable({ figure, script, live }: { figure: FigureKey; script: DeskF
           ))}
           <tr data-forecast-estimate style={{ cursor: "default" }}>
             <th scope="row">Estimate</th>
-            <td colSpan={3}><strong>{part.estimate === null ? "No estimate" : result}</strong></td>
+            <td colSpan={3} style={SAYS}><strong>{part.estimate === null ? "No estimate" : result}</strong></td>
             <td className="num"><strong>{unit.level(level)}</strong></td>
             <td />
           </tr>

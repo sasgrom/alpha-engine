@@ -86,13 +86,18 @@ export const FORECAST_SCRIPT_ALONE: DeskForecastScript = {
 };
 
 /** The same company without guidance after half of it left: the last report restated its own year-ago quarter by a
- * half, and the record's growth is taken on this quarter's year-ago revenue restated the same way. */
+ * half, and the record's growth is taken on this quarter's year-ago revenue restated the same way. The count of
+ * computers shipped is out by now, so the measures' call has its reading (still on trial). */
 export const FORECAST_SCRIPT_RESTATED: DeskForecastScript = {
   ...FORECAST_SCRIPT,
+  measures: FORECAST_SCRIPT.measures.map((measure) => (measure.key === "pc" ? { ...measure, reading: 0.0488, known: { have: 1, of: 1, unit: "count" as const } } : measure)),
   live: {
     ...LIVE,
     guidance: null,
-    revenue: { ...LIVE.revenue, record: -0.6431, start: -0.6431, startKind: "record", estimate: -0.6231, carry: -0.6931, yearAgoRestated: 50e9, value: 53.63e9, apart: -0.0069 },
+    revenue: {
+      ...LIVE.revenue, record: -0.6431, start: -0.6431, startKind: "record", estimate: -0.6231, carry: -0.6931, yearAgoRestated: 50e9, value: 53.63e9, apart: -0.0069,
+      calls: LIVE.revenue.calls.map((item) => (item.key === "measures" ? call("measures", { value: 0.012, fitQuarters: 40, weightQuarters: 20, evidence: 1.1 }) : item)),
+    },
     analysts: { quarterEnd: "2026-12-31", eps: 2.5, analysts: 30, revenue: 54e9, revenueAnalysts: 28 },
   },
 };

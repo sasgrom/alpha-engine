@@ -96,7 +96,8 @@ describe("the forecast script", () => {
     expect(cells(build[0])).toEqual([
       "Start: the company's own recordFitted on its earlier quarters: its margin on the margin of the quarter before and of the year-ago quarter", "", "—", "—", "26.0%", "trained",
     ]);
-    expect(cells(build[1]).slice(1)).toEqual(["", "−0.5 pts", "1.00", "−0.5 pts", "trainedt 2.6 on 30 earlier calls"]);
+    // the measures' call says what it is made from: every measure of the book that has a reading
+    expect(cells(build[1]).slice(1)).toEqual(["Ten-year Treasury yield, the quarter's average −0.25 points", "−0.5 pts", "1.00", "−0.5 pts", "trainedt 2.6 on 30 earlier calls"]);
     expect(cells(build[2]).slice(1)).toEqual(["Fewer than 2 reports of this quarter so far", "—", "—", "—", "on trial0 of 8 earlier calls"]);
     expect(cells(build[8])).toEqual(["Estimate", "25.5% of revenue: net income $31.85B", "25.5%", ""]);
     expect(desk.host.querySelector('[data-forecast-record="margin"]')!.textContent).toBe(
@@ -111,6 +112,8 @@ describe("the forecast script", () => {
     pick(desk, "EPS against the analysts");
     const build = rows(desk, '[data-forecast-build="surprise"]');
     expect(cells(build[0]).slice(2)).toEqual(["—", "—", "+$0.08", "trained"]);
+    // the EPS call reads each measure's change from the quarter before, which the page does not carry: the names alone
+    expect(cells(build[1])[1]).toBe("The change from the quarter before in: Ten-year Treasury yield, the quarter's average");
     expect(cells(build[2]).slice(1)).toEqual(["+$0.04 at the median of 4 reports", "+$0.02", "1.00", "+$0.02", "trainedt 2.4 on 20 earlier calls"]);
     expect(cells(build[8])).toEqual(["Estimate", "+$0.10 to the analysts' $2.50: $2.60", "+$0.10", ""]);
     // the measures of the business belong to revenue and the margin

@@ -27,6 +27,11 @@ describe("the forecast script after the company has shown another perimeter", ()
       "—", "—", "+5.1%",
       "trained",
     ]);
+    // the measures' call names the measure it is made from with its reading; on trial, it adds nothing
+    const measures = desk.host.querySelector('[data-forecast-call="measures"]')!;
+    expect([...measures.children].slice(1).map((cell) => cell.textContent)).toEqual([
+      "Personal computers shipped worldwide, the quarter's first count +5.0%", "+1.2 pts", "—", "—", "on trialt 1.1 on 20 calls: not apart from chance",
+    ]);
     const estimate = desk.host.querySelector("[data-forecast-estimate]")!;
     expect(estimate.textContent).toContain("+7.3% on the year-ago quarter as restated ($50.00B): $53.63B");
     expect(estimate.lastElementChild!.previousElementSibling!.textContent).toBe("+7.3%");
