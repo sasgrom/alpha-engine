@@ -9,7 +9,7 @@ const text = (node: Element | null | undefined) => node?.textContent?.replace(/\
 /** The alternate debt file (src/desk/debt-fixture.ts): Microsoft's table from its notes (rule rf3), Nvidia without debt. */
 describe("debt and refinancing: a table from the notes, and no debt", () => {
   let desk: MountedDesk | null = null;
-  beforeAll(() => { DESK_DATA.debtAlternate = true; });
+  beforeAll(() => { DESK_DATA.debtAlternate = "notes"; });
   afterAll(() => { DESK_DATA.debtAlternate = false; });
   afterEach(() => {
     desk?.unmount();

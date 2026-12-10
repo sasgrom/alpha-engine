@@ -1,6 +1,6 @@
 /**
- * The desk's debt and refinancing file (rule rf1; job desk-debt; research input, no production write and no database
- * write).
+ * The desk's debt and refinancing file (rule rf1, maturity tables by rules rf1 to rf4; job desk-debt; research input,
+ * no production write and no database write).
  *
  *   npx tsx scripts/build-desk-debt.mts [--facts <SEC companyfacts cache>] [--filings <D: archive>] [--out <file>] [--dry-run]
  *
@@ -11,7 +11,9 @@
  *    cache (worker/lib/debt-maturities.ts); where those hold none, the table the 10-K's own XBRL tags on a dimension
  *    (rule rf2), else a table of the notes it tags one by one, each in the year it matures (rule rf3; both
  *    worker/lib/debt-filing-facts.ts, facts fetched by worker/debt-filings-fetch.mts into
- *    D:/research/alpha-engine/debt/filings). A successor registrant without a 10-K of its own reads its predecessor's
+ *    D:/research/alpha-engine/debt/filings), else the table a language model read from the text of its debt notes, when
+ *    read from that same 10-K and checked (rule rf4; worker/lib/debt-text-read.ts, readings published by the lab's
+ *    src/debt_read/read.py to D:/research/alpha-engine/debt/footnote-read/published.json). A successor registrant without a 10-K of its own reads its predecessor's
  *    (the standard fundamentals' "mergedInto": ExxonMobil). Then forms the rate paid, the estimated rating and the
  *    cost of refinancing the first two years' principal (worker/lib/debt-refinancing.ts).
  * 4. Writes worker/.runs/desk-company/debt-refinancing.json atomically.
@@ -27,6 +29,7 @@ import type { DeskCompany, DeskSnapshot } from "../contracts/desk-snapshot";
 import { DEBT_FILING_FACTS_VERSION, filingMaturities, noteMaturities, type FilingFact, type NoteMaturityDate } from "../worker/lib/debt-filing-facts";
 import { debtMaturities, financeLeaseInterest, latestAnnualFiling } from "../worker/lib/debt-maturities";
 import { DEBT_REFINANCING_RULE, RATING_INDEX, debtRefinancing, ratingYields } from "../worker/lib/debt-refinancing";
+import { DEBT_TEXT_READINGS, textMaturities, type DebtTextReadings } from "../worker/lib/debt-text-read";
 import { writeJsonAtomic } from "../worker/lib/json-file";
 import { STANDARD_FUNDAMENTALS_POINTER, publishedStandardDir, standardPredecessors } from "../worker/lib/published-standard";
 
@@ -37,6 +40,8 @@ const SNAPSHOT = path.resolve("public/reports/desk-snapshot.json");
 /** The latest 10-Ks' own facts (worker/debt-filings-fetch.mts); a missing folder leaves rule rf1's companyfacts tables only. */
 const FILINGS = path.resolve(arg("--filings") ?? "D:/research/alpha-engine/debt/filings");
 const BONDS = path.resolve("worker/.runs/desk-company/bonds.json");
+/** Tables read from the text of the debt notes (rule rf4); a missing file leaves rules rf1 to rf3 only. */
+const READINGS = path.resolve(arg("--readings") ?? DEBT_TEXT_READINGS);
 /** The Screener's files: the main folder first, then the Russell companies outside the S&P 500. */
 const SCREENS = [path.resolve("worker/.runs/desk-company/screen.json"), path.resolve("worker/.runs/desk-company-r1000/screen.json")];
 const dryRun = process.argv.includes("--dry-run");
@@ -59,12 +64,14 @@ for (const file of SCREENS) {
 
 const predecessors = existsSync(STANDARD_FUNDAMENTALS_POINTER) ? standardPredecessors(publishedStandardDir(STANDARD_FUNDAMENTALS_POINTER, "")) : new Map<number, { cik: number; name: string }[]>();
 const companies: DeskDebtCompany[] = [];
-const counts = { filings: 0, fromFilings: 0, fromNotes: 0, fromPredecessors: 0, notFetched: 0 };
+const counts = { filings: 0, fromFilings: 0, fromNotes: 0, fromText: 0, textRefused: 0, fromPredecessors: 0, notFetched: 0 };
+const readings = existsSync(READINGS) ? (JSON.parse(readFileSync(READINGS, "utf8")) as DebtTextReadings) : null;
 const companyFacts = (cik: number): unknown => { const file = path.join(FACTS, `${cik}.json`); return existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : null; };
 
 /**
  * The maturity table of one registrant's latest 10-K: its companyfacts (rule rf1), else the table its own XBRL tags on
- * a dimension (rule rf2), else its notes tagged one by one, each in the year it matures (rule rf3).
+ * a dimension (rule rf2), else its notes tagged one by one, each in the year it matures (rule rf3), else the reading of
+ * its debt notes' text (rule rf4).
  */
 function registrantTable(cik: number, document: unknown, debt: number | null): DeskDebtMaturities | string {
   const maturities = debtMaturities(document);
@@ -88,7 +95,13 @@ function registrantTable(cik: number, document: unknown, debt: number | null): D
     counts.fromNotes++;
     return fromNotes;
   }
-  return `${fromFiling}, and ${fromNotes}`;
+  const fromText = textMaturities(readings?.companies[String(cik)], filing, debt);
+  if (typeof fromText !== "string") {
+    counts.fromText++;
+    return fromText;
+  }
+  if (fromText.startsWith("its debt note was read, and the reading was refused")) counts.textRefused++;
+  return `${fromFiling}, and ${fromNotes}; ${fromText}`;
 }
 
 for (const company of held) {
@@ -117,7 +130,7 @@ for (const company of held) {
   }));
 }
 companies.sort((a, b) => a.ticker.localeCompare(b.ticker));
-console.log(`[desk-debt] ${companies.filter((company) => company.maturities).length} maturity tables of ${companies.length} companies; of the ${counts.filings} filings read, ${counts.fromFilings} tag a table on a dimension (rule rf2) and ${counts.fromNotes} give one from their notes (rule rf3); ${counts.fromPredecessors} from a predecessor's 10-K; ${counts.notFetched} latest 10-Ks not fetched yet`);
+console.log(`[desk-debt] ${companies.filter((company) => company.maturities).length} maturity tables of ${companies.length} companies; of the ${counts.filings} filings read, ${counts.fromFilings} tag a table on a dimension (rule rf2) and ${counts.fromNotes} give one from their notes (rule rf3); ${counts.fromText} read from the text of their debt notes (rule rf4) and ${counts.textRefused} readings refused; ${counts.fromPredecessors} from a predecessor's 10-K; ${counts.notFetched} latest 10-Ks not fetched yet`);
 const tables = companies.filter((company) => company.maturities).length;
 if (!tables) throw new Error("Debt: no company has a maturity table; the desk file is kept");
 if (existsSync(OUT)) {

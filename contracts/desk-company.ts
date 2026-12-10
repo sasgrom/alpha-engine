@@ -1459,13 +1459,16 @@ export interface DeskDebtMaturities {
   /**
    * Where the table was read (rule rf2): SEC's companyfacts (a table for the whole company), or the 10-K's own XBRL,
    * where the company tags it only for part of its debt or by part of the group (absent in files before rf2 = companyfacts);
-   * "notes" (rule rf3): built from the notes the 10-K tags one by one, each in the year it matures.
+   * "notes" (rule rf3): built from the notes the 10-K tags one by one, each in the year it matures; "text" (rule rf4):
+   * read by a language model from the text of the 10-K's debt notes, every figure checked against its quoted line.
    */
-  source?: "companyfacts" | "filing" | "notes";
+  source?: "companyfacts" | "filing" | "notes" | "text";
   /** For a table from the filing: what it covers, in words ("Senior notes", "12 notes"), the axis and members read, and the debt at the table's date. */
   scope?: { label: string; axis: string; members: string[]; debtAtEnd: number | null } | null;
   /** The registrant whose 10-K this is, when not the company's own: a predecessor merged into it (ExxonMobil's CIK 34088). */
   registrant?: { cik: number; name: string } | null;
+  /** For a table read from the text (rule rf4): the model, and whether it read the printed schedule or the list of notes. */
+  reader?: { model: string; kind: "schedule" | "notes" } | null;
 }
 
 /** One company's debt and the cost of refinancing it at today's yields (rule rf1, worker/lib/debt-refinancing.ts). */

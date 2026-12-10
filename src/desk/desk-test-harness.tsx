@@ -5,7 +5,7 @@
  */
 import { auctionsFixture } from "./auctions-fixture";
 import { bondsFixture } from "./bonds-fixture";
-import { debtFixture } from "./debt-fixture";
+import { debtFixture, type DebtAlternate } from "./debt-fixture";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { MemoryRouter, Route, Routes } from "react-router";
@@ -190,7 +190,7 @@ export const SOURCES = [
 const BONDS = bondsFixture();
 /** desk.auctions: the made-up Treasury auctions card (src/desk/auctions-fixture.ts), built once. */
 const AUCTIONS = auctionsFixture();
-export const DESK_DATA = { empty: false, unread: 0, noStatements: false, noAnalysis: false, distributed: false, russellFollowed: false, guidanceKinds: false, guidanceNamed: false, noHolders: false, holdersWithoutShare: false, forwardEmpty: false, outlookUnfiled: false, statements: null as object | null, bankIndustry: null as string | null, sectorSet: null as object | null, holdings: false, debtAlternate: false };
+export const DESK_DATA = { empty: false, unread: 0, noStatements: false, noAnalysis: false, distributed: false, russellFollowed: false, guidanceKinds: false, guidanceNamed: false, noHolders: false, holdersWithoutShare: false, forwardEmpty: false, outlookUnfiled: false, statements: null as object | null, bankIndustry: null as string | null, sectorSet: null as object | null, holdings: false, debtAlternate: false as DebtAlternate };
 /**
  * desk.holdings when DESK_DATA.holdings is set: two Apple lots (one typed before a 4-for-1 split, without a cost) and a
  * Microsoft lot bought more than a year before the fixture's day. Every fixture company closes at 100.
@@ -748,7 +748,7 @@ function answer(procedure: string, role: string, input?: unknown): unknown {
     case "desk.macroReactions": return DESK_DATA.empty ? null : MACRO_REACTIONS;
     case "desk.bonds": return DESK_DATA.empty ? null : BONDS;
     case "desk.auctions": return DESK_DATA.empty ? null : AUCTIONS;
-    case "desk.companyDebt": return DESK_DATA.empty || DESK_DATA.noStatements ? null : companyDebt(DESK_DATA.debtAlternate ? debtFixture(SCREEN.companies as DeskScreenCompany[], SNAPSHOT.companies, true) : DEBT, (input as { cik?: number })?.cik ?? 0);
+    case "desk.companyDebt": return DESK_DATA.empty || DESK_DATA.noStatements ? null : companyDebt(DESK_DATA.debtAlternate ? debtFixture(SCREEN.companies as DeskScreenCompany[], SNAPSHOT.companies, DESK_DATA.debtAlternate) : DEBT, (input as { cik?: number })?.cik ?? 0);
     case "desk.debtSummary": return DESK_DATA.empty ? null : debtSummary(DEBT);
     case "desk.listReturns": return DESK_DATA.empty ? null : LIST_RETURNS;
     case "desk.companyMacroReaction": return DESK_DATA.empty || DESK_DATA.noStatements ? null : companyMacroReaction(MACRO_REACTIONS, (input as { cik?: number })?.cik ?? 0);

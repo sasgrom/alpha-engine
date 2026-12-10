@@ -1,5 +1,5 @@
 /**
- * Debt and refinancing (rule rf1, maturity tables by rules rf2 and rf3; bond plan of 2026-12-09, item 2): the principal the latest 10-K says falls due each
+ * Debt and refinancing (rule rf1, maturity tables by rules rf2 to rf4; bond plan of 2026-12-09, item 2): the principal the latest 10-K says falls due each
  * year, the rate the company pays on its debt, an estimated rating from its interest coverage by Damodaran's table, that
  * grade's yield today, and the interest it would add a year by refinancing the first two years at that yield. The
  * figures come whole from the debt file (worker/lib/debt-refinancing.ts); this card only words them. Measurement, not a
@@ -17,6 +17,8 @@ import "./Debt.css";
 const TITLE = "Debt and refinancing";
 
 const rate = (value: number) => `${(value * 100).toFixed(2)}%`;
+/** A model's id in words: "claude-haiku-5-5" reads "Claude Haiku 5.5". */
+const modelName = (id: string) => id.replace(/-(\d+)-(\d+)$/, " $1.$2").split("-").map((word) => word[0].toUpperCase() + word.slice(1)).join(" ");
 const none = (why: string | null) => <span className="desk-muted" title={why ?? undefined}>not formed</span>;
 
 function Row({ id, label, value, how }: { id: string; label: ReactNode; value: ReactNode; how?: ReactNode }) {
@@ -35,6 +37,7 @@ function DueBars({ company }: { company: DeskDebtCompany }) {
   const top = Math.max(...table.due.map((value) => value ?? 0), 1);
   const refinanced = company.refinance !== null;
   const notes = table.source === "notes";
+  const read = table.source === "text" ? table.reader ?? null : null;
   const registrant = table.registrant ? `${table.registrant.name.replace(/\s*\(predecessor\)$/i, "")}, the registrant merged into this one (SEC CIK ${table.registrant.cik})` : null;
   return (
     <div className="desk-debt-due" data-debt-due>
@@ -51,7 +54,7 @@ function DueBars({ company }: { company: DeskDebtCompany }) {
         ))}
       </ul>
       <p className="desk-muted">
-        Filed {fmtDate(table.filed)}{registrant ? <span data-debt-registrant> by {registrant}</span> : null} · {notes ? "its notes one by one, as the company tagged them" : `${table.family === "withLeases" ? "long-term debt with finance leases" : "long-term debt"}, as the company tagged its table`}
+        Filed {fmtDate(table.filed)}{registrant ? <span data-debt-registrant> by {registrant}</span> : null} · {notes ? "its notes one by one, as the company tagged them" : read ? "read from the text of its debt note" : `${table.family === "withLeases" ? "long-term debt with finance leases" : "long-term debt"}, as the company tagged its table`}
         {table.due.some((value) => value === null) ? `; the total of ${dollars(table.total)} counts the years tagged` : `; ${dollars(table.total)} in all`}.
         {table.scope && notes && (
           <span data-debt-scope>
@@ -59,7 +62,14 @@ function DueBars({ company }: { company: DeskDebtCompany }) {
             {table.scope.debtAtEnd !== null ? `; the notes so placed hold ${dollars(table.total)} of ${dollars(table.scope.debtAtEnd)} of debt at ${fmtDate(table.end)}` : ""}; a note whose tags do not settle its year is left out.
           </span>
         )}
-        {table.scope && !notes && (
+        {table.scope && read && (
+          <span data-debt-scope>
+            {" "}The 10-K prints {read.kind === "schedule" ? "its maturity table" : "its notes"} without tagging {read.kind === "schedule" ? "it" : "their maturities"}, so {modelName(read.model)} read {read.kind === "schedule" ? "the table" : "each note's maturity and amount"} from the text, and code checked every figure against the line it quoted
+            {read.kind === "notes" ? " and each maturity against a date the text prints" : ""}
+            {table.scope.debtAtEnd !== null ? `; the table holds ${dollars(table.total)} against debt of ${dollars(table.scope.debtAtEnd)} at ${fmtDate(table.end)}` : ""}{read.kind === "notes" ? "; a note whose maturity does not settle its year is left out" : ""}.
+          </span>
+        )}
+        {table.scope && !notes && !read && (
           <span data-debt-scope>
             {" "}The 10-K tags its table only for {inSentence(table.scope.label)}
             {table.scope.debtAtEnd !== null ? `: ${dollars(table.total)} of ${dollars(table.scope.debtAtEnd)} of debt at ${fmtDate(table.end)}` : ""}; read from the filing's own XBRL, as SEC's companyfacts leave such tables out.
@@ -156,7 +166,7 @@ export function CompanyDebt({ cik }: { cik: number }) {
         </p>
       )}
       <p className="desk-muted desk-econ-note" data-debt-note>
-        Rules rf2 and rf3. The maturity table is the principal the company's latest 10-K tags as due in each of the next five years and after, read from SEC's companyfacts, or from the filing's own XBRL where the company tags the table only for a kind of debt or a part of the group, or else from its notes tagged one by one, each in the year it matures (taken when it covers at least half the debt at that date and does not run above it); a year it does not tag stays blank. A company that took over a predecessor's registration reads the predecessor's last 10-K until it files its own. Debt, interest expense and {operating.toLowerCase()} come from the standard fundamentals.
+        Rules rf2 to rf4. The maturity table is the principal the company's latest 10-K tags as due in each of the next five years and after, read from SEC's companyfacts, or from the filing's own XBRL where the company tags the table only for a kind of debt or a part of the group, or else from its notes tagged one by one, each in the year it matures (taken when it covers at least half the debt at that date and does not run above it); where the 10-K tags none of these, a language model reads the table or the notes from the text of its debt note, each figure checked against the line it quoted and the table taken only within a tenth of the debt; a year it does not give stays blank. A company that took over a predecessor's registration reads the predecessor's last 10-K until it files its own. Debt, interest expense and {operating.toLowerCase()} come from the standard fundamentals.
         The rating is estimated, not an agency's: Damodaran's synthetic rating from interest coverage (his table of January 2026), not formed for financial companies (their interest expense pays deposits and funding) or real estate companies (their operating income is after the depreciation of their properties).
         The refinancing replaces the next two years' principal with new debt at today's effective yield of the rating's ICE BofA index and sets it against the rate paid on all the debt today; it is not formed where that rate stands above the yield. The coupons of the maturing notes themselves are not read. Built {fmtDate(data.builtAt.slice(0, 10))}.
       </p>

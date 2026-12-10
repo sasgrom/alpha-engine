@@ -33,7 +33,7 @@ describe("debt and refinancing (rules rf1, rf2 and rf3)", () => {
     expect(text(host.querySelector("[data-debt-score]"))).toBe("Estimated rating: AAA · refinancing two years: +$230M a year, 0.1% of operating income");
     expect(text(host.querySelector("[data-debt-lease]"))).toMatch(/^Interest expense includes interest on finance leases: \$400M in the fiscal year to Sep 26, 2026 \(10-K\)\./);
     expect(host.querySelector("[data-debt-apart]")).toBeNull();
-    expect(text(host.querySelector("[data-debt-note]"))).toMatch(/^Rules rf2 and rf3\./);
+    expect(text(host.querySelector("[data-debt-note]"))).toMatch(/^Rules rf2 to rf4\./);
     expect(host.querySelector("[data-debt-scope]")).toBeNull();
   }, 15_000);
 

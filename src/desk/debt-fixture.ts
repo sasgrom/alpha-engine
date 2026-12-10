@@ -3,12 +3,14 @@
  * worker/lib/debt-refinancing.ts) from invented SEC facts, the test Screener's rows and the bonds fixture's yields.
  * Apple: a whole maturity table and a refinancing figure; Nvidia: no interest expense, a table last tagged years ago;
  * Microsoft: no table in companyfacts, the 10-K's own table for its senior notes (rule rf2); every other company: no
- * SEC file. The alternate file: Microsoft's notes one by one instead (rule rf3), and Nvidia without debt.
+ * SEC file. The alternate files: Microsoft's notes one by one instead (rule rf3, "notes") or a reading of its debt
+ * note's text (rule rf4, "text"), and Nvidia without debt.
  */
 import { DESK_COMPANY_SCHEMA_VERSION, type DeskDebtRefinancing, type DeskScreenCompany } from "@contracts/desk-company";
 import type { DeskCompany } from "@contracts/desk-snapshot";
 import { filingMaturities, noteMaturities, type FilingFact, type NoteMaturityDate } from "../../worker/lib/debt-filing-facts";
 import { debtMaturities, financeLeaseInterest, latestAnnualFiling } from "../../worker/lib/debt-maturities";
+import { textMaturities, type DebtTextReading } from "../../worker/lib/debt-text-read";
 import { DEBT_REFINANCING_RULE, debtRefinancing, ratingYields } from "../../worker/lib/debt-refinancing";
 import { bondsFixture } from "./bonds-fixture";
 
@@ -81,16 +83,25 @@ const NOTES: FilingFact[] = [
 ];
 const NOTE_DATES: NoteMaturityDate[] = [{ member: "msft:TermLoanMember", date: "2028-03-15" }];
 
-function maturitiesOf(cik: number, debt: number | null, alternate: boolean) {
+/** Microsoft's debt note as a model read it (rule rf4): its printed schedule, $39.0 billion of its $40 billion. */
+const READING: DebtTextReading = {
+  ticker: "MSFT", accession: "0000950170-26-000001", filed: "2026-07-30", end: "2026-06-30", kind: "schedule",
+  due: [2e9, 3.5e9, 0, 4e9, 2.5e9, 27e9], total: 39e9, debtAtEnd: 40e9, placed: 6, comment: "", round: "test", version: "debt-read-test", model: "claude-haiku-5-5",
+};
+
+export type DebtAlternate = false | "notes" | "text";
+
+function maturitiesOf(cik: number, debt: number | null, alternate: DebtAlternate) {
   const document = FACTS[cik];
   if (!document) return "no file of the company in the SEC companyfacts cache";
   const table = debtMaturities(document);
   const filing = typeof table === "string" ? latestAnnualFiling(document) : null;
-  if (filing && cik === 789019 && alternate) return noteMaturities(NOTES, NOTE_DATES, filing.end, filing.filed, debt);
+  if (filing && cik === 789019 && alternate === "notes") return noteMaturities(NOTES, NOTE_DATES, filing.end, filing.filed, debt);
+  if (filing && cik === 789019 && alternate === "text") return textMaturities(READING, filing, debt);
   return filing && FILINGS[cik] ? filingMaturities(FILINGS[cik], filing.end, filing.filed, debt) : table;
 }
 
-export function debtFixture(screen: DeskScreenCompany[], companies: DeskCompany[], alternate = false): DeskDebtRefinancing {
+export function debtFixture(screen: DeskScreenCompany[], companies: DeskCompany[], alternate: DebtAlternate = false): DeskDebtRefinancing {
   const bonds = bondsFixture();
   const yields = ratingYields(bonds);
   const rows = new Map(screen.map((row) => [row.cik, alternate && row.cik === 1045810 ? { ...row, debt: 0 } : row]));
