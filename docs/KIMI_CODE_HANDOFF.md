@@ -6872,4 +6872,5 @@ mains power (battery status 2), by scratchpad `flow/restart-when-idle-long.ps1` 
 cmd 19900 -> tsx 17128 -> node 11588), one scheduler, heartbeat advancing (05:00:45Z), queue kept. `debt-filings`
 is registered and runs before `desk-debt`.
 
-**State.** Next safe action: watch the first scheduled `debt-filings` and `desk-debt` runs in the run history. Left for the owner: `D:/research/alpha-engine/treasury/auctions-trial-20261210` can be deleted.
+**State.** Next safe action: watch the first scheduled `debt-filings` and `desk-debt` runs in the run history.
+Left for the owner: `D:/research/alpha-engine/treasury/auctions-trial-20261210` can be deleted.
