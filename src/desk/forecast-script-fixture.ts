@@ -142,6 +142,34 @@ export const FORECAST_SCRIPT_SAID: DeskForecastScript = {
   },
 };
 
+/** The same company with the quarter's EPS stated: the net income the statement gives (the EPS on the newest reported
+ * share count), as a share of the revenue estimate's start and moved by where such figures have landed at this
+ * company, starts the margin. It states the EPS on its own basis as well: before four landings that is never the
+ * start. */
+export const FORECAST_SCRIPT_EARNED: DeskForecastScript = {
+  ...FORECAST_SCRIPT,
+  live: {
+    ...LIVE,
+    earnings: [
+      { kind: "eq", class: "eq:landed", inUse: true, classInUse: true, eps: 2.05, mid: 2.05, low: 2.0, high: 2.1, givenOn: "2026-10-30", shares: 15.4e9, countOf: "2026-09-26", fig: 31.57e9, revenue: 122.42e9, margin: 0.2579, landing: 0.004, landings: 8, value: 0.2619 },
+      { kind: "ea", class: "ea:stated", inUse: false, classInUse: false, eps: 2.2, mid: 2.2, low: null, high: null, givenOn: "2026-10-30", shares: 15.4e9, countOf: "2026-09-26", fig: 33.88e9, revenue: 122.42e9, margin: 0.2768, landing: null, landings: 2, value: 0.2768 },
+    ],
+    margin: { ...LIVE.margin, start: 0.2619, startKind: "eps", estimate: 0.2569 },
+    netIncome: 32.09e9, eps: 2.08, sharesOf: "2026-09-26", splitIndex: 224,
+  },
+  history: {
+    ...FORECAST_SCRIPT.history,
+    mar: {
+      ...FORECAST_SCRIPT.history.mar,
+      record: { ...(FORECAST_SCRIPT.history.mar.record as NonNullable<DeskForecastScript["history"]["mar"]["record"]>), stated: 12, missStart: 0.009, missScript: 0.008, medianScript: 0.006 },
+      past: [
+        { end: "2026-06-27", reported: "2026-07-31", actual: 0.23, record: 0.24, start: 0.24, startKind: "record", estimate: 0.238 },
+        { end: "2026-09-26", reported: "2026-10-30", actual: 0.25, record: 0.24, start: 0.252, startKind: "eps", estimate: 0.247 },
+      ],
+    },
+  },
+};
+
 /** A company too young for a record of its own (fewer than 20 earlier quarters) that states its year's revenue: with
  * two quarters of the year left the stated year is shared as a year earlier, and that is the start. The year's growth
  * it also states is never the start with several quarters left. */

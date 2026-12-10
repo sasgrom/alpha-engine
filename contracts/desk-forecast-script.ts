@@ -13,6 +13,11 @@
  * the stated midpoint as the start before four landings, no margin where net income is not a share of revenue.
  * Section 13 of the set-up adds, without a new schema: the start kinds of a statement of the quarter's growth, of the
  * year's revenue and of the year's growth, `live.statements`, and the count `stated` on a record.
+ * Section 15 adds, again without a new schema: the margin's start kinds of a statement of EPS (the quarter's, the
+ * fiscal year's at its last quarter, the quarter's on the company's own basis) and `live.earnings`.
+ * Section 15.3 puts share counts on one share basis: a count stands on the basis of the day it was first filed and is
+ * brought, by the price standards' split index, to the basis of the day a statement of EPS was given, and for the
+ * script's own EPS to the basis of the day of the estimate (`sharesFiled`, `live.splitIndex`).
  */
 export const DESK_FORECAST_SCRIPT_SCHEMA_VERSION = 2;
 
@@ -22,12 +27,17 @@ export type ForecastBasis = "trained" | "on trial";
 export type ForecastStage = "in the quarter" | "quarter over, not reported" | "reported, figures awaited";
 /** guidance: the midpoint times the usual landing; guidance alone: the stated midpoint, before four landings.
  * quarter growth, year, year growth: the figure another statement of the company gives for the quarter (its stated
- * growth; its year's revenue or growth less the quarters reported), times its usual landing; with "alone", as stated. */
+ * growth; its year's revenue or growth less the quarters reported), times its usual landing; with "alone", as stated.
+ * eps, year eps, own eps (the margin only): the net income a statement of EPS gives for the quarter, as a share of the
+ * revenue the script starts from, with its usual landing; with "alone", as stated. */
 export type ForecastStartKind =
   | "guidance" | "guidance alone"
   | "quarter growth" | "quarter growth alone"
   | "year" | "year alone"
   | "year growth" | "year growth alone"
+  | "eps" | "eps alone"
+  | "year eps" | "year eps alone"
+  | "own eps" | "own eps alone"
   | "record";
 
 /** qg: the quarter's growth; yd: the fiscal year's revenue in dollars; yg: the fiscal year's growth. */
@@ -78,6 +88,54 @@ export interface ForecastStatement {
   shared?: number;
   /** The year's growth: the revenue of the fiscal year before. */
   prior?: number;
+}
+
+/** eq: the quarter's EPS on the GAAP basis; ey: the fiscal year's EPS on the GAAP basis, read at the year's last
+ * quarter; ea: the quarter's EPS on another basis (the company's own measure). */
+export type ForecastEarningKind = "eq" | "ey" | "ea";
+
+/** What the company says of its EPS for the quarter (set-up ib2, section 15), and the net income it gives. */
+export interface ForecastEarning {
+  kind: ForecastEarningKind;
+  /** The kind with "landed" (a usual landing) or "stated" (before four landings). */
+  class: string;
+  /** The margin's start: its class is in use and no statement before it in the order eq, ey, ea is. */
+  inUse: boolean;
+  /** Whether statements of this class start a margin at all (the judgement of section 15.1): the company's own
+   * measure before four landings was no closer than the record. */
+  classInUse: boolean;
+  /** Dollars per share: the EPS the release states (the middle where it states the kind more than once). */
+  eps: number;
+  /** The statement nearest to it: its midpoint and range. */
+  mid: number;
+  low: number | null;
+  high: number | null;
+  givenOn: string;
+  /** Diluted shares the EPS is taken on: the count of the newest reported quarter (`countOf`, its end), or for a year
+   * the mean of the counts of its three quarters reported; each count on the share basis of the day the statement
+   * was given. */
+  shares: number;
+  /** The same count as filed, where a split between its report and the statement moved it (absent otherwise). */
+  sharesFiled?: number;
+  countOf?: string;
+  /** A year, dollars: its net income as stated (the EPS on the shares) and that of its three quarters reported. */
+  year?: number;
+  reported?: number;
+  /** Dollars: the quarter's net income to common the statement gives, before any landing. */
+  fig: number;
+  /** Dollars: the revenue the script starts from on the day; the figure is held as a share of it (`margin`). */
+  revenue: number;
+  margin: number;
+  /** Points of revenue: the median of the company's earlier landings of the kind (the reported margin less the
+   * figure's); none before 4. */
+  landing: number | null;
+  landings: number;
+  /** The margin with its usual landing, or as stated before 4 landings; none when the company is not read in the
+   * kind. */
+  value: number | null;
+  /** How many earlier figures of the kind landed beyond 0.25 of revenue where they outnumber those within: the
+   * company's statements do not speak of its reported net income, and are not read. */
+  refused?: number;
 }
 
 export interface ForecastCall {
@@ -151,6 +209,9 @@ export interface ForecastLive {
   guidance: ForecastGuidance | null;
   /** In the order they are the start after the quarter in dollars. Builds before section 13 do not hold the field. */
   statements?: ForecastStatement[];
+  /** What the company says of the quarter's EPS, in the order it is the margin's start. Builds before section 15 do
+   * not hold the field. */
+  earnings?: ForecastEarning[];
   previous: { end: string; growth: number | null; margin: number | null; revenue: number };
   revenue: ForecastFigure & {
     yearAgo: number | null;
@@ -173,9 +234,17 @@ export interface ForecastLive {
    * record supports it (`proven`). */
   surprise: ForecastFigure & { eps: number | null; proven: boolean; close: number | null };
   netIncome: number | null;
-  /** Reported (GAAP) basis: the net income estimate over the newest reported share count. */
+  /** Reported (GAAP) basis: the net income estimate over the newest reported share count, the count on the share
+   * basis of the day of the estimate. */
   eps: number | null;
   shares: number | null;
+  /** The end of the quarter the count is of: the newest quarter for which the standard holds a share count, which
+   * for a few companies is years old. Then the newest count as filed, where a split since its report moved it; and
+   * the cumulative split ratio of the day of the estimate (none without a price file). Builds before section 15.3
+   * hold none of the three. */
+  sharesOf?: string | null;
+  sharesFiled?: number | null;
+  splitIndex?: number | null;
   /** The analysts' consensus for the same quarter (the desk's daily reading); none when theirs is another quarter. */
   analysts: ForecastAnalysts | null;
 }
@@ -185,7 +254,8 @@ export interface ForecastRecord {
   from: string;
   /** Quarters whose start was the company's guidance. */
   guided: number;
-  /** Quarters whose start was another statement of the company's (section 13); absent in builds before it. */
+  /** Quarters whose start was another statement of the company's (revenue: section 13; the margin: a statement of
+   * EPS, section 15); absent in builds before section 13. */
   stated?: number;
   /** Mean absolute miss of the record, the start and the script (revenue: log of reported over estimated revenue,
    * a quarter counted at most 0.40; margin: points of revenue, at most 0.25). */

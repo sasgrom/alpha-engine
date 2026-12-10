@@ -22,6 +22,9 @@ export interface ForecastScriptsSummary {
     /** Companies whose revenue estimate starts from another statement of theirs: the quarter's growth, the year's
      * revenue or the year's growth (set-up ib2, section 13). Builds before it do not hold the count. */
     saidNow?: number;
+    /** Companies whose margin starts from the EPS they stated: the quarter's, the fiscal year's at its last quarter,
+     * or the quarter's on the company's own basis (set-up ib2, section 15). Builds before it do not hold the count. */
+    earnedNow?: number;
     /** Companies whose revenue estimate stands more than 0.25 (log) from the analysts' figure. */
     farFromAnalysts: number;
     /** Companies whose net income stood above the revenue itself in one of the last 8 quarters: no margin is estimated for them. */
@@ -41,7 +44,8 @@ export function forecastScriptsLine(summary: ForecastScriptsSummary, today: stri
   if (failed.length) throw new Error(`Forecast scripts: published without ${failed.length} ${failed.length === 1 ? "company" : "companies"}: ${failed.map((row) => `${row.ticker} (${row.step}: ${row.error})`).join("; ")}`);
   const { counts } = summary;
   const said = counts.saidNow === undefined ? "" : `, ${counts.saidNow} from what else it has said of the quarter or the year`;
-  return `${summary.companies} scripts as of ${summary.asOf} · ${counts.withRevenue} with a revenue estimate (${counts.guidedNow} from the company's guidance${said}), ${counts.withEps} with EPS, ${counts.withAnalysts} beside the analysts' figure (${counts.farFromAnalysts} far from it) · ${counts.marginUnstable} with net income above revenue (no margin estimate) · ${counts.awaited} reported and awaiting the filing · ${counts.companies - counts.withTarget} without a target quarter`;
+  const earned = counts.earnedNow === undefined ? "" : ` (${counts.earnedNow} from the EPS the company stated)`;
+  return `${summary.companies} scripts as of ${summary.asOf} · ${counts.withRevenue} with a revenue estimate (${counts.guidedNow} from the company's guidance${said}), ${counts.withEps} with EPS${earned}, ${counts.withAnalysts} beside the analysts' figure (${counts.farFromAnalysts} far from it) · ${counts.marginUnstable} with net income above revenue (no margin estimate) · ${counts.awaited} reported and awaiting the filing · ${counts.companies - counts.withTarget} without a target quarter`;
 }
 
 export const FORWARD_SCORE_SCHEMA_VERSION = 1;
