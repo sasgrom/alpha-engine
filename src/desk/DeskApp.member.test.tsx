@@ -72,6 +72,9 @@ describe("desk view for a member", () => {
     // the release reading's candidates wait for the owner's review: no section, and no request for them
     expect(desk.host.textContent).not.toContain("Release reading: candidates for review");
     expect(desk.calls).not.toContain("desk.companyCandidates");
+    // the forecast script is the owner's: no card, and no request for it
+    expect(desk.host.textContent).not.toContain("Forecast script");
+    expect(desk.calls).not.toContain("desk.companyForecastScript");
     // what the options priced for the reports is option data: no request for it
     expect(desk.calls).not.toContain("desk.companyEarningsMoves");
     expect(desk.host.textContent).not.toContain("Against what the options priced");

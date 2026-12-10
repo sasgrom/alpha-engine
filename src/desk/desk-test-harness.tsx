@@ -25,6 +25,7 @@ import { ENGINE_COMPANY, ENGINE_INDEX } from "./engine/engine-fixtures";
 import { COMPANY_OUTLOOK } from "./outlook-fixture";
 import { OUTLOOK_FORWARD } from "./outlook-forward-fixture";
 import { CANDIDATES_COMPANY, CANDIDATES_SUMMARY } from "./candidates-fixture";
+import { FORECAST_SCRIPT, FORECAST_SCRIPT_ALONE, FORECAST_SCRIPT_APART } from "./forecast-script-fixture";
 import { FLOWS_ACCUMULATION, FLOWS_COMPANY, FLOWS_FUND, FLOWS_OVERVIEW, FLOWS_TRADING, FLOWS_TRADING_COMPANY } from "./flows/flows-fixtures";
 import { SHORT_INTEREST_MARKET } from "./short-interest-fixture";
 
@@ -190,7 +191,12 @@ export const SOURCES = [
 const BONDS = bondsFixture();
 /** desk.auctions: the made-up Treasury auctions card (src/desk/auctions-fixture.ts), built once. */
 const AUCTIONS = auctionsFixture();
-export const DESK_DATA = { empty: false, unread: 0, noStatements: false, noAnalysis: false, distributed: false, russellFollowed: false, guidanceKinds: false, guidanceNamed: false, noHolders: false, holdersWithoutShare: false, forwardEmpty: false, outlookUnfiled: false, statements: null as object | null, bankIndustry: null as string | null, sectorSet: null as object | null, holdings: false, debtAlternate: false as DebtAlternate };
+/** The forecast script served: the full made-up script, one without a target quarter, the stated midpoint as the start,
+ * or an unguided company far from the analysts whose net income is not a share of its revenue. */
+type ForecastState = "full" | "noTarget" | "alone" | "apart";
+const FORECAST_STATES: Record<ForecastState, object> = { full: FORECAST_SCRIPT, noTarget: { ...FORECAST_SCRIPT, live: null }, alone: FORECAST_SCRIPT_ALONE, apart: FORECAST_SCRIPT_APART };
+
+export const DESK_DATA = { empty: false, unread: 0, noStatements: false, noAnalysis: false, distributed: false, russellFollowed: false, guidanceKinds: false, guidanceNamed: false, noHolders: false, holdersWithoutShare: false, forwardEmpty: false, outlookUnfiled: false, statements: null as object | null, bankIndustry: null as string | null, sectorSet: null as object | null, holdings: false, debtAlternate: false as DebtAlternate, forecast: "full" as ForecastState };
 /**
  * desk.holdings when DESK_DATA.holdings is set: two Apple lots (one typed before a 4-for-1 split, without a cost) and a
  * Microsoft lot bought more than a year before the fixture's day. Every fixture company closes at 100.
@@ -765,6 +771,7 @@ function answer(procedure: string, role: string, input?: unknown): unknown {
     case "desk.outlookForward": return !owner || DESK_DATA.empty ? null : DESK_DATA.forwardEmpty ? FORWARD_EMPTY : OUTLOOK_FORWARD;
     case "desk.candidatesSummary": return owner && !DESK_DATA.empty ? CANDIDATES_SUMMARY : null;
     case "desk.companyCandidates": return owner && !DESK_DATA.empty && !DESK_DATA.noStatements ? CANDIDATES_COMPANY : null;
+    case "desk.companyForecastScript": return owner && !DESK_DATA.empty && !DESK_DATA.noStatements ? FORECAST_STATES[DESK_DATA.forecast] : null;
     case "desk.engineIndex": return ENGINE_INDEX;
     case "desk.engineCompany": return ENGINE_COMPANY;
     case "admin.usersList": return DESK_DATA.empty ? [] : [

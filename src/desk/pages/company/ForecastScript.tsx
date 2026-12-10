@@ -1,0 +1,437 @@
+/**
+ * The forecast script of one company (owner only): the estimate of the next quarter's revenue, net income and EPS and
+ * everything behind it. For each figure the card shows the start (the company's guidance times its usual landing, or the
+ * record of its own earlier quarters), every call with its reading, its weight and where the weight comes from
+ * (trained, stated, on trial), and how close the earlier estimates came on this company, revenue in dollars.
+ */
+import { useState } from "react";
+import type { DeskForecastScript, ForecastCall, ForecastCallKey, ForecastFigure, ForecastLive, ForecastMeasure, ForecastMoney, ForecastRecord } from "@contracts/desk-forecast-script";
+import { trpc } from "@/providers/trpc";
+import { Card, Kpi, Segmented, Shimmer, StatusLabel } from "../../components";
+import { useDesk } from "../../context";
+import { fmtDate, fmtNum, fmtPct } from "../../format";
+
+type FigureKey = "revenue" | "margin" | "surprise";
+
+const MINUS = "−";
+const DASH = "—";
+/** Calls a figure can take, in the order of the page, with what each one is. */
+export const FORECAST_CALLS: Record<ForecastCallKey, { label: string; what: string }> = {
+  measures: { label: "Outside measures", what: "The measures of this kind of business, as published so far" },
+  peers: { label: "Peers already reported", what: "What the starts of the industry's other companies missed in the same quarter" },
+  sector: { label: "Rest of the sector", what: "The same for the sector's companies outside the industry" },
+  insiders: { label: "Insiders", what: "Owner groups buying less groups selling outside a plan, since the last report" },
+  short: { label: "Short sales", what: "Short-sale share of the volume over 60 sessions" },
+  funds: { label: "Funds", what: "Funds entering less funds leaving, in the newest 13F quarter on file" },
+  share: { label: "The share's own move", what: "Total return against the market since the last report" },
+};
+const LEAST: Partial<Record<ForecastCallKey, number>> = { peers: 2, sector: 5 };
+const RECORD_OF: Record<FigureKey, string> = {
+  revenue: "its growth on the growth of the quarter before",
+  margin: "its margin on the margin of the quarter before and of the year-ago quarter",
+  surprise: "its surprise on the mean of its last four surprises",
+};
+
+const sign = (value: number) => (value > 0 ? "+" : value < 0 ? MINUS : "");
+
+/** Dollars in billions or millions, negatives kept; below $100M with one decimal, so that a small company's miss shows. */
+export function forecastMoney(value: number | null | undefined): string {
+  if (value === null || value === undefined || !Number.isFinite(value)) return DASH;
+  const abs = Math.abs(value);
+  const text = abs >= 1e9 ? `$${(abs / 1e9).toFixed(2)}B` : abs >= 1e8 ? `$${(abs / 1e6).toFixed(0)}M` : abs >= 1e6 ? `$${(abs / 1e6).toFixed(1)}M` : `$${abs.toFixed(0)}`;
+  return value < 0 ? `${MINUS}${text}` : text;
+}
+
+/** 0.127 -> "+12.7 pts": a change in points of growth or of margin. */
+export function forecastPoints(value: number | null | undefined, digits = 1): string {
+  if (value === null || value === undefined || !Number.isFinite(value)) return DASH;
+  const text = Math.abs(value * 100).toFixed(digits);
+  return Number(text) === 0 ? `${text} pts` : `${sign(value)}${text} pts`;
+}
+
+const perShare = (value: number | null | undefined) => (value === null || value === undefined || !Number.isFinite(value) ? DASH : `${value < 0 ? MINUS : ""}$${fmtNum(Math.abs(value), 2)}`);
+const share = (value: number | null | undefined, digits = 0) => fmtPct(value, digits, false);
+
+interface Unit {
+  /** A figure's own level: growth over the year-ago quarter, margin, or the surprise in dollars a share. */
+  level: (value: number | null) => string;
+  /** A change of that figure. */
+  move: (value: number | null) => string;
+  /** A mean absolute miss. */
+  miss: (value: number | null) => string;
+}
+
+function unitOf(figure: FigureKey, close: number | null): Unit {
+  // a revenue miss is the log of the reported figure over the estimated one: read as a share of the figure
+  if (figure === "revenue") return { level: (v) => (v === null ? DASH : fmtPct(Math.exp(v) - 1)), move: forecastPoints, miss: (v) => fmtPct(v, 1, false) };
+  if (figure === "margin") return { level: (v) => fmtPct(v, 1, false), move: forecastPoints, miss: (v) => forecastPoints(v).replace("+", "") };
+  const dollars = (v: number | null) => (v === null ? DASH : close ? `${sign(v * close)}$${fmtNum(Math.abs(v * close), 2)}` : `${fmtPct(v, 2)} of the price`);
+  return { level: dollars, move: dollars, miss: (v) => (v === null ? DASH : `${share(v, 2)} of the price`) };
+}
+
+function readingText(call: ForecastCall, unit: Unit, money: ForecastMoney | undefined, labels: Map<string, string>): string {
+  const detail = money?.detail ?? {};
+  switch (call.key) {
+    case "measures":
+      return call.waiting.length ? `Waiting for: ${call.waiting.map((key) => labels.get(key) ?? key).join("; ")}` : "";
+    case "peers":
+    case "sector":
+      return call.reading === null ? `Fewer than ${LEAST[call.key]} reports of this quarter so far` : `${unit.move(call.reading)} at the median of ${call.companies ?? "the"} reports`;
+    case "insiders":
+      return call.reading === null ? "No reading" : `${detail.buyers ?? 0} buying, ${detail.sellers ?? 0} selling since ${fmtDate(String(detail.since ?? ""), "medium")}`;
+    case "short":
+      return call.reading === null ? "No reading" : `${share(call.reading, 1)} of the volume, to ${fmtDate(String(detail.through ?? ""), "medium")}`;
+    case "funds":
+      return call.reading === null ? "No reading" : `${fmtPct(call.reading, 1)} net entries in the quarter to ${fmtDate(String(detail.period ?? ""), "medium")}${detail.holders ? ` (${detail.holders} funds)` : ""}`;
+    case "share":
+      return call.reading === null ? "No reading" : `${fmtPct(call.reading, 1)} against the market since ${fmtDate(String(detail.since ?? ""), "medium")}`;
+  }
+}
+
+function BasisCell({ call }: { call: ForecastCall }) {
+  if (call.basis === "trained") {
+    return (
+      <>
+        <StatusLabel status="ok" label="trained" />
+        <div className="desk-muted" style={{ fontSize: 11.5 }}>t {fmtNum(call.evidence, 1)} on {call.weightQuarters} earlier calls</div>
+      </>
+    );
+  }
+  const why = call.weightQuarters < 8
+    ? `${call.weightQuarters} of 8 earlier calls`
+    : `t ${fmtNum(call.evidence, 1)} on ${call.weightQuarters} calls: not apart from chance`;
+  return (
+    <>
+      <StatusLabel status="pending" label="on trial" />
+      <div className="desk-muted" style={{ fontSize: 11.5 }}>{why}</div>
+    </>
+  );
+}
+
+function StartRow({ figure, part, live, unit }: { figure: FigureKey; part: ForecastFigure; live: ForecastLive; unit: Unit }) {
+  const guidance = figure === "revenue" ? live.guidance : null;
+  if ((part.startKind === "guidance" || part.startKind === "guidance alone") && guidance) {
+    const landed = part.startKind === "guidance" && guidance.landing !== null;
+    return (
+      <tr data-forecast-start={part.startKind} style={{ cursor: "default" }}>
+        <th scope="row">
+          Start: the company's guidance
+          <div className="desk-muted" style={{ fontSize: 11.5, fontWeight: 400 }}>{landed ? "Its midpoint, moved by where this company has usually landed against it" : "Its midpoint as stated"}</div>
+        </th>
+        <td>
+          {forecastMoney(guidance.mid)} given {fmtDate(guidance.givenOn, "medium")}
+          {landed
+            ? `; usual landing ${fmtPct(Math.exp(guidance.landing ?? 0) - 1)} over ${guidance.landings} earlier quarters: ${forecastMoney(guidance.value)}`
+            : `; ${guidance.landings} of the 4 earlier landings a usual landing needs`}
+        </td>
+        <td className="num">{DASH}</td>
+        <td className="num">{DASH}</td>
+        <td className="num">{unit.level(part.start)}</td>
+        <td>
+          <StatusLabel status="unknown" label="stated" />
+          {landed && <div className="desk-muted" style={{ fontSize: 11.5 }}>the landing is trained</div>}
+        </td>
+      </tr>
+    );
+  }
+  return (
+    <tr data-forecast-start={part.startKind ?? "none"} style={{ cursor: "default" }}>
+      <th scope="row">
+        Start: the company's own record
+        <div className="desk-muted" style={{ fontSize: 11.5, fontWeight: 400 }}>Fitted on its earlier quarters: {RECORD_OF[figure]}</div>
+      </th>
+      <td>{part.start === null ? "Fewer than 20 earlier quarters: no start, no estimate" : ""}</td>
+      <td className="num">{DASH}</td>
+      <td className="num">{DASH}</td>
+      <td className="num">{unit.level(part.start)}</td>
+      <td>{part.start === null ? <span className="desk-muted">{DASH}</span> : <StatusLabel status="ok" label="trained" />}</td>
+    </tr>
+  );
+}
+
+function BuildTable({ figure, script, live }: { figure: FigureKey; script: DeskForecastScript; live: ForecastLive }) {
+  const part = live[figure];
+  if (figure === "margin" && live.margin.unstable > 0) {
+    return (
+      <div className="desk-empty" data-forecast-unstable>
+        No margin estimate: net income stood above the revenue itself in {live.margin.unstable} of this company's last 8 reported quarters, so it is not a share of its revenue. The script gives no margin, net income or EPS until 8 quarters pass without one.
+      </div>
+    );
+  }
+  const unit = unitOf(figure, live.surprise.close);
+  const money = new Map(script.money.map((row) => [row.key as string, row]));
+  const labels = new Map(script.measures.map((measure) => [measure.key, measure.label]));
+  const result = figure === "revenue"
+    ? `${unit.level(part.estimate)} on the year-ago quarter: ${forecastMoney(live.revenue.value)}`
+    : figure === "margin"
+      ? `${unit.level(part.estimate)} of revenue: net income ${forecastMoney(live.netIncome)}`
+      : live.surprise.eps !== null
+        ? `${unit.level(part.estimate)} to the analysts' ${perShare(live.analysts?.eps)}: ${perShare(live.surprise.eps)}`
+        : `${unit.level(part.estimate)}; the analysts' figure stands as it is`;
+  return (
+    <div className="desk-table-wrap">
+      <table className="desk-table" style={{ fontSize: 12.5 }} data-forecast-build={figure}>
+        <thead>
+          <tr>
+            <th scope="col">Part</th>
+            <th scope="col">What it says now</th>
+            <th scope="col" className="num" title="What the inputs add to the record at full strength">Call</th>
+            <th scope="col" className="num" title="The share of earlier calls of this kind that came true on this company, between 0 and 1">Weight</th>
+            <th scope="col" className="num">Adds</th>
+            <th scope="col">Where the weight comes from</th>
+          </tr>
+        </thead>
+        <tbody>
+          <StartRow figure={figure} part={part} live={live} unit={unit} />
+          {part.calls.map((call) => (
+            <tr key={call.key} data-forecast-call={call.key} className={call.basis === "trained" && call.moves ? undefined : "desk-ink-2"} style={{ cursor: "default" }}>
+              <th scope="row" style={{ fontWeight: call.basis === "trained" ? undefined : 400 }}>
+                {FORECAST_CALLS[call.key].label}
+                <div className="desk-muted" style={{ fontSize: 11.5, fontWeight: 400 }}>{FORECAST_CALLS[call.key].what}</div>
+              </th>
+              <td>
+                {call.key === "measures" && !script.measures.length ? "This company is in none of the books of outside measures" : readingText(call, unit, money.get(call.key), labels)}
+                {call.value === null && call.reading !== null && call.fitQuarters < 20 && <div className="desk-muted" style={{ fontSize: 11.5 }}>{call.fitQuarters} of the 20 earlier quarters a call needs</div>}
+              </td>
+              <td className="num">{unit.move(call.value)}</td>
+              <td className="num">{call.basis === "trained" ? fmtNum(call.weight, 2) : DASH}</td>
+              <td className="num">{call.basis === "trained" ? unit.move(call.moves) : DASH}</td>
+              <td>{call.key === "measures" && !script.measures.length ? <span className="desk-muted">{DASH}</span> : <BasisCell call={call} />}</td>
+            </tr>
+          ))}
+          <tr data-forecast-estimate style={{ cursor: "default" }}>
+            <th scope="row">Estimate</th>
+            <td colSpan={3}><strong>{part.estimate === null ? "No estimate" : result}</strong></td>
+            <td className="num"><strong>{unit.level(part.estimate)}</strong></td>
+            <td />
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function known(measure: ForecastMeasure): string {
+  if (!measure.known) return DASH;
+  if (measure.known.unit === "count") return measure.known.have ? "published" : "not yet published";
+  return `${measure.known.have} of ${measure.known.of} ${measure.known.unit}`;
+}
+
+function measureReading(measure: ForecastMeasure): string {
+  if (measure.reading === null) return DASH;
+  return measure.form === "diff" ? `${sign(measure.reading)}${fmtNum(Math.abs(measure.reading), 2)} points` : fmtPct(Math.exp(measure.reading) - 1);
+}
+
+function MeasuresTable({ script }: { script: DeskForecastScript }) {
+  if (!script.measures.length) return null;
+  return (
+    <>
+      <h3 style={{ fontSize: 13.5, margin: "18px 0 6px" }}>Outside measures of this business: {script.book}</h3>
+      <div className="desk-table-wrap">
+        <table className="desk-table" style={{ fontSize: 12.5 }} data-forecast-measures>
+          <thead>
+            <tr>
+              <th scope="col">Measure</th>
+              <th scope="col">Acts on</th>
+              <th scope="col">Source</th>
+              <th scope="col" className="num" title="Days from the end of a period to the day the measure can be used (median)">Usable after</th>
+              <th scope="col">Of the quarter so far</th>
+              <th scope="col" className="num" title="Against the same period a year earlier">Reading</th>
+              <th scope="col" title="The measure alone on top of the record: skill is the share of the record's miss it removed">Alone on this company</th>
+            </tr>
+          </thead>
+          <tbody>
+            {script.measures.map((measure) => (
+              <tr key={measure.key} style={{ cursor: "default" }}>
+                <th scope="row">
+                  {measure.label}
+                  <div className="desk-muted" style={{ fontSize: 11.5, fontWeight: 400 }}>{measure.why}</div>
+                </th>
+                <td>{measure.acts}</td>
+                <td className="desk-ink-2">{measure.source}</td>
+                <td className="num">{measure.lagDays === null ? DASH : measure.lagDays <= 1 ? "the next day" : `${measure.lagDays} days`}</td>
+                <td>{known(measure)}</td>
+                <td className="num">{measureReading(measure)}</td>
+                <td>{measure.alone ? `skill ${fmtPct(measure.alone.skill, 0)}, closer in ${share(measure.alone.closer)} of ${measure.alone.quarters} quarters` : "fewer than 20 earlier quarters"}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {script.leftOut.map((item) => (
+        <p key={item.label} className="desk-muted" style={{ fontSize: 12, margin: "6px 0 0" }} data-forecast-left-out>Left out: {item.label}. {item.why}</p>
+      ))}
+    </>
+  );
+}
+
+function recordSentence(figure: FigureKey, record: ForecastRecord & { verdict: string }, unit: Unit): string {
+  const what = figure === "revenue" ? "missed the reported revenue" : "missed";
+  const base = `${record.quarters} quarters since ${fmtDate(record.from, "medium")}: the record ${what} by ${unit.miss(record.missRecord)} on average, ${record.guided ? `the start by ${unit.miss(record.missStart)}, ` : ""}the script by ${unit.miss(record.missScript)}; half of the script's misses were within ${unit.miss(record.medianScript)}.`;
+  const capped = record.capped ? ` ${record.capped} ${record.capped === 1 ? "quarter" : "quarters"} landed beyond the most a quarter counts (${figure === "revenue" ? "0.40 in log, about a half more or a third less: a merger, a spin-off or the like" : "25 pts: a one-off item"}).` : "";
+  const closer = record.differing && record.closer !== null ? ` The script was closer than the record in ${share(record.closer)} of the ${record.differing} quarters where they differ.` : " The script has not differed from the record yet.";
+  return `${base}${capped}${closer} In a word: ${record.verdict}.`;
+}
+
+const GUIDED_START: Record<string, string> = { guidance: "Guidance times the usual landing", "guidance alone": "The guidance midpoint as stated" };
+
+function RecordBlock({ figure, script, close }: { figure: FigureKey; script: DeskForecastScript; close: number | null }) {
+  const unit = unitOf(figure, close);
+  if (figure === "surprise") {
+    const record = script.consensus.record;
+    if (!record) return <p className="desk-muted" style={{ fontSize: 12.5, margin: "14px 0 0" }}>No record against the analysts: the consensus history holds too few releases of this company.</p>;
+    return (
+      <>
+        <h3 style={{ fontSize: 13.5, margin: "18px 0 6px" }}>This company's record against the analysts</h3>
+        <p style={{ fontSize: 12.5, margin: "0 0 8px" }} data-forecast-record="surprise">
+          {record.releases} releases since {fmtDate(record.from, "medium")}, {share(record.above)} of them above the consensus. The consensus missed by {unit.miss(record.missConsensus)} on average, the script by {unit.miss(record.missScript)}. The script was closer than the consensus in {share(record.closerThanConsensus)} of the releases{record.closerThanConsensus >= 0.55 && record.releases >= 12 ? "" : ": not enough to move the analysts' figure"}.
+        </p>
+        <div className="desk-table-wrap">
+          <table className="desk-table" style={{ fontSize: 12.5 }} data-forecast-past="surprise">
+            <thead>
+              <tr><th scope="col">Quarter to</th><th scope="col">Reported</th><th scope="col" className="num">Analysts</th><th scope="col" className="num">Script</th><th scope="col" className="num">Actual</th><th scope="col">Closer</th></tr>
+            </thead>
+            <tbody>
+              {[...script.consensus.past].reverse().map((row) => {
+                const ours = row.script !== null && row.actual !== null ? Math.abs(row.script - row.actual) : null;
+                const theirs = row.analysts !== null && row.actual !== null ? Math.abs(row.analysts - row.actual) : null;
+                return (
+                  <tr key={row.end} style={{ cursor: "default" }}>
+                    <td>{fmtDate(row.end, "medium")}</td>
+                    <td className="desk-ink-2">{fmtDate(row.reported, "medium")}</td>
+                    <td className="num">{perShare(row.analysts)}</td>
+                    <td className="num">{perShare(row.script)}</td>
+                    <td className="num">{perShare(row.actual)}</td>
+                    <td>{ours === null || theirs === null ? DASH : ours < theirs ? "script" : ours > theirs ? "analysts" : "the same"}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </>
+    );
+  }
+  const history = figure === "revenue" ? script.history.rev : script.history.mar;
+  if (!history.record) return <p className="desk-muted" style={{ fontSize: 12.5, margin: "14px 0 0" }}>No record yet: an estimate needs 20 earlier quarters of this company.</p>;
+  return (
+    <>
+      <h3 style={{ fontSize: 13.5, margin: "18px 0 6px" }}>This company's record on the eve of its reports</h3>
+      <p style={{ fontSize: 12.5, margin: "0 0 8px" }} data-forecast-record={figure}>
+        {recordSentence(figure, history.record, unit)}
+        {figure === "margin" && script.net ? ` Net income, as the margin estimate on the revenue estimate, missed by ${forecastPoints(script.net.missScript).replace("+", "")} of revenue (the record: ${forecastPoints(script.net.missRecord).replace("+", "")}).` : ""}
+      </p>
+      <div className="desk-table-wrap">
+        <table className="desk-table" style={{ fontSize: 12.5 }} data-forecast-past={figure}>
+          <thead>
+            <tr><th scope="col">Quarter to</th><th scope="col">Reported</th><th scope="col" className="num">Record</th><th scope="col" className="num">Start</th><th scope="col" className="num">Script</th><th scope="col" className="num">Actual</th><th scope="col" className="num">Script's miss</th></tr>
+          </thead>
+          <tbody>
+            {[...history.past].reverse().map((row) => {
+              const guided = GUIDED_START[row.startKind ?? ""];
+              // revenue in dollars: each estimate turned back with the year-ago revenue as it stood on the eve
+              const dollars = figure === "revenue" && row.revenue !== undefined && row.revenueEstimate !== undefined;
+              return (
+                <tr key={row.end} style={{ cursor: "default" }}>
+                  <td>{fmtDate(row.end, "medium")}</td>
+                  <td className="desk-ink-2">{fmtDate(row.reported, "medium")}</td>
+                  <td className="num">{dollars ? forecastMoney(row.revenueRecord) : unit.level(row.record)}</td>
+                  <td className="num" title={guided ?? "The record"}>{dollars ? forecastMoney(row.revenueStart) : unit.level(row.start)}{guided ? " g" : ""}</td>
+                  <td className="num">{dollars ? forecastMoney(row.revenueEstimate) : unit.level(row.estimate)}</td>
+                  <td className="num"><strong>{dollars ? forecastMoney(row.revenue) : unit.level(row.actual)}</strong></td>
+                  <td className="num">{row.estimate === null || row.actual === null ? DASH : unit.miss(Math.abs(row.actual - row.estimate))}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </>
+  );
+}
+
+/** Said where the script's revenue stands far from the analysts' figure: what such a gap usually is. */
+function ApartNote({ live }: { live: ForecastLive }) {
+  const { apart, farFromAnalysts } = live.revenue;
+  if (!farFromAnalysts || apart === null) return null;
+  return (
+    <p style={{ fontSize: 12.5, margin: "10px 0 0", display: "flex", gap: 8, alignItems: "baseline", flexWrap: "wrap" }} data-forecast-apart>
+      <StatusLabel status="warning" label="Far from the analysts" />
+      <span>
+        The script's revenue stands {fmtPct(Math.abs(Math.exp(apart) - 1), 0, false)} {apart > 0 ? "above" : "below"} the analysts' figure. A gap this wide usually comes from a merger, a spin-off or another measure of revenue, none of which the script can know{live.guidance ? "" : ": it reads the company's own earlier quarters, and this quarter is not guided"}.
+      </span>
+    </p>
+  );
+}
+
+function stageText(live: ForecastLive): string {
+  const { target } = live;
+  if (target.stage === "reported, figures awaited") return `Reported ${fmtDate(target.released?.slice(0, 10), "medium")}: the estimate is the one made before that day, the figures are awaited from the filing`;
+  const report = target.report ? `; report ${target.reportBasis === "announced" ? "announced for" : "expected about"} ${fmtDate(target.report, "medium")}` : "";
+  return `${target.stage === "in the quarter" ? "In the quarter: read from what is public so far" : "The quarter is over, not reported"}${report}`;
+}
+
+function Tiles({ live }: { live: ForecastLive }) {
+  const analysts = live.analysts;
+  const growth = live.revenue.estimate === null ? null : Math.exp(live.revenue.estimate) - 1;
+  const unstable = live.margin.unstable > 0 ? `No estimate: net income stood above the revenue itself in ${live.margin.unstable} of the last 8 quarters` : null;
+  return (
+    <div className="desk-kpis four" data-forecast-tiles>
+      <Kpi label="Next quarter, to" value={fmtDate(live.target.end, "medium")} note={stageText(live)} />
+      <Kpi
+        label="Revenue"
+        value={forecastMoney(live.revenue.value)}
+        delta={growth === null ? undefined : `${fmtPct(growth)} on the year-ago quarter`}
+        note={analysts?.revenue ? `Analysts: ${forecastMoney(analysts.revenue)}${analysts.revenueAnalysts ? ` (${analysts.revenueAnalysts})` : ""}` : "No analysts' figure for this quarter"}
+      />
+      <Kpi label="Net income to common" value={forecastMoney(live.netIncome)} delta={live.margin.estimate === null ? undefined : `${fmtPct(live.margin.estimate, 1, false)} of revenue`} note={unstable ?? `Year-ago quarter: ${fmtPct(live.margin.yearAgo, 1, false)}`} />
+      <Kpi
+        label="Diluted EPS, as reported"
+        value={perShare(live.eps)}
+        note={analysts?.eps !== null && analysts?.eps !== undefined
+          ? `Analysts, on their own basis: ${perShare(analysts.eps)}${analysts.analysts ? ` (${analysts.analysts})` : ""}${live.surprise.eps !== null ? `; the script on that basis ${perShare(live.surprise.eps)}` : ""}`
+          : "No analysts' figure for this quarter"}
+      />
+    </div>
+  );
+}
+
+export function CompanyForecastScript({ cik }: { cik: number }) {
+  const { isAdmin } = useDesk();
+  const [figure, setFigure] = useState<FigureKey>("revenue");
+  const query = trpc.desk.companyForecastScript.useQuery({ cik }, { enabled: isAdmin && cik > 0, staleTime: 30 * 60_000, refetchOnWindowFocus: false });
+  if (!isAdmin) return null;
+  const script = query.data;
+  return (
+    <div id="forecast-script" className="desk-span-12" style={{ scrollMarginTop: 72 }}>
+      <Card
+        title="Forecast script"
+        subtitle={script
+          ? `What is expected to move the next quarter's figures and the weight each part carries · ${script.quarters} reported quarters since ${fmtDate(script.firstQuarter, "medium")} · read ${fmtDate(script.asOf, "medium")}`
+          : "What is expected to move the next quarter's figures and the weight each part carries"}
+        action={script?.live ? <Segmented<FigureKey> label="Figure" options={[{ value: "revenue", label: "Revenue" }, { value: "margin", label: "Net margin" }, { value: "surprise", label: "EPS against the analysts" }]} value={figure} onChange={setFigure} /> : undefined}
+      >
+        {query.isLoading ? (
+          <Shimmer height={260} />
+        ) : query.error ? (
+          <div className="desk-empty">The forecast script could not be loaded: {query.error.message}</div>
+        ) : !script ? (
+          <div className="desk-empty">No forecast script for this company: the D: drive is not mounted, the build is missing, or the company has no standard fundamentals.</div>
+        ) : !script.live ? (
+          <div className="desk-empty" data-forecast-script>No target quarter: the standard fundamentals lack the newest quarter or the year-ago quarter of the next one ({script.quarters} quarters to {fmtDate(script.lastQuarter, "medium")}).</div>
+        ) : (
+          <div data-forecast-script>
+            <Tiles live={script.live} />
+            <ApartNote live={script.live} />
+            <BuildTable figure={figure} script={script} live={script.live} />
+            {figure !== "surprise" && <MeasuresTable script={script} />}
+            <RecordBlock figure={figure} script={script} close={script.live.surprise.close} />
+            <p className="desk-muted" style={{ fontSize: 12, margin: "12px 0 0" }}>
+              Every estimate is made from what was public before its day. Trained: fitted on this company's own earlier quarters; a call is weighed only after 8 earlier calls whose record stands apart from chance (t of 2 or more), and the calls that pass are weighed together so that two saying the same thing count once. Stated: a figure the company or the analysts published. On trial: shown with its reading, without weight. Revenue is estimated as growth over the year-ago quarter as it stood on the day, turned into dollars and held against the reported figure; net income is a share of revenue; the reported EPS is that net income over the newest share count, on another basis than the analysts' figure. Set-up ib2, as amended after its first run.
+            </p>
+          </div>
+        )}
+      </Card>
+    </div>
+  );
+}

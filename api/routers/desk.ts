@@ -49,6 +49,7 @@ import { shortInterestMarket } from "../services/desk-short-interest-market";
 import { guidanceMarket, recentGuidanceChanges } from "../services/desk-guidance-market";
 import { deskOutlookCompanies, readDeskOutlook, readOutlookForward } from "../services/desk-outlook-files";
 import { readCandidatesCompany, readCandidatesSummary } from "../services/desk-candidates";
+import { readForecastScript } from "../services/desk-forecast-script";
 import { addHolding, listHoldings, removeHolding, updateHolding } from "../services/portfolio-holdings";
 
 const entity = z.object({ cik: z.number().int().positive() });
@@ -192,6 +193,8 @@ export const deskRouter = createRouter({
   // the release reading behind guidance g3 and figures f1: the owner only
   candidatesSummary: adminQuery.query(() => readCandidatesSummary()),
   companyCandidates: adminQuery.input(entity).query(({ input }) => readCandidatesCompany(input.cik)),
+  // the forecast script (lab set-up ib2): what is expected to move the next quarter's figures and at what weight; owner only
+  companyForecastScript: adminQuery.input(entity).query(({ input }) => readForecastScript(input.cik)),
   engineIndex: adminQuery.query(() => readEngineFlowFile<EngineFlowIndex>("index.json")),
   engineCompany: adminQuery.input(entity).query(({ input }) => readEngineFlowFile<EngineFlowCompany>(`company/${input.cik}.json`)),
   opsHealth: adminQuery.query(() => {

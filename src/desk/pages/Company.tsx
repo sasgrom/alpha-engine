@@ -18,6 +18,7 @@ import { CompanyActions } from "./company/Actions";
 import { CompanyFilings } from "./company/Filings";
 import { CompanyGuidance } from "./company/Guidance";
 import { CompanyCandidates } from "./company/Candidates";
+import { CompanyForecastScript } from "./company/ForecastScript";
 import { CompanyEarningsHistory } from "./company/EarningsHistory";
 import { CompanyHolders, CompanyHoldersHistory } from "./company/Holders";
 import { CompanyImpliedVolatility } from "./company/ImpliedVolatility";
@@ -440,6 +441,7 @@ export default function CompanyPage() {
         <CompanyActions cik={cik} />
         <CompanyNews cik={cik} />
         <CompanyFilings cik={cik} />
+        <CompanyForecastScript cik={cik} />
         <CompanyCandidates cik={cik} />
       </div>
 
