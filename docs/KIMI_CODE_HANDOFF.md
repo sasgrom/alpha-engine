@@ -6676,3 +6676,48 @@ by screenshot.
 (Damodaran's January 2026 synthetic-rating table read at its source, see the scratchpad notes); step 4, the
 Fiscal Data auction collector (`auctions_query` to October 2026, `treasury_securities_auctions_v2` from then; no
 when-issued yield or tail in either table); step 5, the pre-registered bond-signal test.
+
+## 494. Debt and refinancing card, Screener columns and Portfolio credit (rule rf1) (2026-12-09, 16:20 PST)
+
+**Why.** Step 2 of the owner's bond plan (2026-12-09, section 493): the company debt and refinancing card, also in
+the Screener and on the Portfolio page.
+
+**What was built (commit 33c40f5).**
+- `worker/lib/debt-maturities.ts`: the maturity table of the latest 10-K from companyfacts. Families in order:
+  LongTermDebtMaturitiesRepaymentsOfPrincipal{InNextTwelveMonths, InYearTwo..Five, AfterYearFive}, the rolling
+  variant, LongTermDebtAndCapitalLeaseObligations...; 10-K/10-KT (+/A) only, each date from its first filing; the
+  table counts only at the latest 10-K balance sheet (newest Assets end in a 10-K); an untagged year stays null.
+  `financeLeaseInterest`: the latest 10-K year's FinanceLeaseInterestExpense (350-380 days).
+- `worker/lib/debt-refinancing.ts`: rate paid = the Screener's four quarters' interest expense / last quarter's
+  debt; coverage = operating income (else pre-tax + interest) / interest expense; Damodaran's synthetic rating,
+  January 2026 (`DEBT_RATING_BANDS` in `contracts/desk-company.ts`, large table at market value >= $5 bn); the
+  letter grade's ICE BofA effective yield from `bonds.json`; refinancing = (year 1 + year 2) x (yield - rate paid)
+  and its share of operating income. Not formed: rating for Financials (deposits, funding) and Real Estate (EBIT
+  after property depreciation: Ventas read 0.35, a C, before this rule); refinancing where the rate paid stands above
+  the yield (57 companies; Microsoft's FY2026 interest expense $3.05 bn holds $2.55 bn of finance-lease interest).
+  Flags: a complete table more than 25% from today's debt (a partial one only above); finance-lease interest >= 5%
+  of interest expense.
+- `scripts/build-desk-debt.mts` -> `worker/.runs/desk-company/debt-refinancing.json` (762 KB). Stops (file kept) on
+  D: away, no bonds file, a rating index without a yield, no table, or tables down by a tenth. Job `desk-debt` after
+  `desk-bonds`, `desk-company-statements`, `desk-company-r1000` (OPERATIONS.md: 132 jobs).
+- Procedures `desk.companyDebt` (company page card after Business economics: bars of the six years, the figures
+  table with each row's basis, flags, method note) and `desk.debtSummary` (Screener Analysis columns Est. rating and
+  Refinancing, filterable as a percent; Portfolio card Estimated credit by grade with the weight below BBB and the
+  weight refinancing above 5% of operating income, and an Est. rating column in Holdings).
+
+**First build (2026-12-09 15:50 PST).** 1,201 companies: 705 tables at the latest 10-K (204 partial, 95 apart from
+today's debt), 176 tagged in an earlier 10-K only, 279 in none, 40 without a US GAAP 10-K balance sheet, 1 without
+a cache file. 555 ratings (none: 177 Financials, 78 Real Estate, 203 without interest expense for all four quarters,
+185 without debt, 2 without EBIT, 1 without market value). 321 refinancing figures; 39 above 5% of operating
+income. AT&T: 2026 $8.65 bn, 2027 $8.95 bn; rate paid 4.68%; coverage 3.16 -> A-; A yield 5.78% (Dec 8);
++$194 M a year, 0.8% of operating income. Checked by hand: Xcel's $501 M due in 2026 equals the 2024 10-K's year two.
+
+**Gates.** `npm run check` clean; `npx vitest run --maxWorkers=4` 428 files, 2,652 tests (one header-list test
+failed on the two new columns, fixed and rerun: passed); `npm run build` complete; `git diff --check` clean. Web
+server restarted (one listener on 3000). Browsed AT&T's page, the Screener's analysis view and the Portfolio page
+signed in as claude: no problems.
+
+**Not done.** The scheduler runs 129 jobs (started 15:01 PST); it was busy with `schwab-fetch-sp500` at 16:15 and
+needs a restart between jobs for `macro-fred-bonds`, `desk-bonds` and `desk-debt`.
+
+**Next.** Step 4, the Fiscal Data auction collector; step 5, the pre-registered bond-signal test.
