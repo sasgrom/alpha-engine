@@ -256,7 +256,8 @@ ETF share counts, DoltHub options 2019–2026.
   share basis, 15.3; the third candidate and the judgement, 15.4), the report before its filing (section 16), the
   gross and operating margin (section 17), a margin beside its change and a change in points (section 18), the
   record of every company (section 19, not in use), the quarter before carried on (section 20; through its season,
-  20.2, not in use); findings `docs/findings-forecast-scripts-2026-12-10.md`.
+  20.2, not in use), a margin stopped by two quarters beyond the revenue, not one (section 21); findings
+  `docs/findings-forecast-scripts-2026-12-10.md`.
   Job `desk-forecast-scripts` each morning (`scripts/build-forecast-scripts.mts`, check
   `worker/lib/forecast-scripts.ts`; refuses uncommitted lab code); build and pointer
   `engine/figures/desk/current.json` (schema 2). Forward record: every run writes
@@ -354,7 +355,16 @@ ETF share counts, DoltHub options 2019–2026.
   the year-ago margin moved by the quarter before's change on its own year-ago quarter (`SEASONAL`, row keys
   `<c>:<p>:seasonal`) failed each margin (net 0.0709 against 0.0549 on 15,732 quarters; closer only where the
   season is strong, Airbnb); `SEASONAL_IN_USE` empty. Card: start "the quarter before, carried on", told mark c.
-  Left without a figure: 88 companies with an unstable margin, the surprise against the analysts before 20 quarters.
+  Section 21 (lab `ccff7f8`, judged in 21.1 against 20.3's code started together): a margin (net, gross, operating)
+  is stopped where two or more of the last eight quarters stood beyond the revenue (`MARGIN_STOP` 2; any one before),
+  and no record, call, pooled, seasonal or carried figure is made from an input beyond it (`sane_inputs`). Gained on
+  the eve: 2,456 net margin quarters at 326 companies, 0.1128 against a margin of nought 0.1553 and the quarter before
+  0.1175 (gross 218, operating 1,336; each stays). Moved elsewhere (calls weighing the gained quarters, landings,
+  other companies' start misses): 4,485 net margin quarters, mean 0.05271 to 0.05278, median 0.02938 to 0.02893. Today
+  net income and EPS at 1,081 and 1,076 companies (47 more: GILD, KHC, PINS, TTWO, ZM, MPWR); 50 still stopped, 5
+  without (the quarter before beyond the revenue: ALNY, ETSY, AM, BAM, FISV). Page: `unstable` only where it stops,
+  `beyond` the count; card note and "No ... estimate" text for an input beyond the revenue.
+  Left without a figure: those 55 companies, the surprise against the analysts before 20 quarters.
   Registered run 2026-12-10 with section 15 (build `20261210T180037Z`, 1,168 companies; earlier builds of the
   day: `20261210T154034Z` sections 13 and 14, `20261210T150959Z` section 13, `20261210T132643Z` thirteen
   amendments, `20261210T115651Z` ten, `20261210T112419Z` nine): on the eve, 37,737 quarters, record 0.0779,

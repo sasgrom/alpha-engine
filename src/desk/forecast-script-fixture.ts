@@ -262,3 +262,17 @@ export const FORECAST_SCRIPT_LINES: DeskForecastScript = {
   grossProfit: { quarters: 40, missRecord: 0.011, missScript: 0.008, medianRecord: 0.009, medianScript: 0.006, skill: 0.2727, differing: 30, closer: 0.6 },
   operatingIncome: { quarters: 40, missRecord: 0.012, missScript: 0.011, medianRecord: 0.01, medianScript: 0.009, skill: 0.0833, differing: 28, closer: 0.54 },
 };
+
+/** The same company in a build of section 21: net income stood above the revenue in one of its last 8 quarters, which
+ * no longer stops the margin, and operating income stood beyond it in the quarter before, so no operating margin is
+ * made from that quarter and no statement in use stands. */
+export const FORECAST_SCRIPT_BEYOND: DeskForecastScript = {
+  ...FORECAST_SCRIPT_LINES,
+  live: {
+    ...FORECAST_SCRIPT_LINES.live!,
+    previous: { ...FORECAST_SCRIPT_LINES.live!.previous, operatingMargin: 1.42 },
+    margin: { ...LIVE.margin, unstable: 0, beyond: 1 },
+    operatingMargin: { record: null, start: null, startKind: null, estimate: null, yearAgo: 0.3, unstable: 0, beyond: 1, calls: [], statements: [] },
+    operatingIncome: null,
+  },
+};

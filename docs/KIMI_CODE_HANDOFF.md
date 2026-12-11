@@ -7694,3 +7694,48 @@ stopped by one quarter (88 companies without a margin because net income stood a
 eight quarters); net income in dollars where a stated EPS stands and the revenue start is far off (Micron); a year
 whose statement and quarters do not fit; EPS on the analysts' basis; net income stated in dollars (2,996
 statements at 122 companies).
+
+## 508. Forecast scripts ib2, section 21: a margin stopped by two quarters beyond the revenue, not by one (2026-12-10, 23:40 PST)
+
+**Why.** The list's next item after section 20 (owner, 2026-12-11: "go on with the list"): a company whose net
+income stood above its revenue in any one of its last eight quarters got no margin, net income or EPS; in the build
+of section 20.3 that was 102 of the 1,137 companies with a next quarter, 52 of them for one quarter alone, most often
+a one-off amount (Gilead, Kraft Heinz, Pinterest, Take-Two, Zoom, Monolithic Power). Accuracy only.
+
+**Lab (branch `s19-pooled`, worktree `lab-ib2-s17`; declared `d2ed471` 07:14Z, count corrected `a40a09e`, code
+`ccff7f8` 07:16:05Z, judgement `ec848fe`; set-up sections 21 and 21.1, findings).**
+- Rule: a net, gross or operating margin is stopped where at least two of the last eight reported quarters stood
+  beyond `MARGIN_SANE` (`MARGIN_STOP` 2 for each). No record, call, pooled, seasonal or carried figure is made from
+  an input beyond it (`sane_inputs`, as `teaches` already kept such quarters out of the fits); a statement in use
+  still starts the quarter. Page: `unstable` only where it stops the figure, `beyond` the count.
+- Candidate `ib2-candidate/s21-a` against the control `s21-ctl` (section 20.3's code `a0e1834` in `lab-ib2-s15b`),
+  started together 07:16:09Z, ended 07:23:47Z. No estimate lost; revenue and the surprise unmoved. Gained on the eve
+  with a reported figure: net margin 2,456 quarters at 326 companies, estimate 0.1128 (median 0.0813) against a
+  margin of nought 0.1553 and the quarter before carried on 0.1175; gross 218 quarters 0.0942 against 0.2280;
+  operating 1,336 quarters 0.1143 against 0.1680. The declared floor passes for each: the rule stays. Disclosed:
+  4,485 net margin quarters moved elsewhere (406 companies: the gained companies' calls and landings, other
+  companies' start misses), mean 0.05271 to 0.05278, median 0.02938 to 0.02893; operating 2,483, 0.04792 to
+  0.04798 and 0.02811 to 0.02715; gross unchanged.
+- Today: net income and EPS at 1,081 and 1,076 companies (47 more); operating margin 918 (27 more), gross 781 (3
+  more); 50 still stopped; five without (the quarter before beyond the revenue: Alnylam, Etsy, Antero Midstream,
+  Brookfield Asset Management, Fiserv). A start from the quarter before carries its quarter as it was (Alexandria:
+  -95% of revenue, -$0.70 billion).
+- Lab tests: figures 129.
+
+**Main (this commit).** Contract: `beyond` on the margin and the gross and operating lines, `unstable` documented
+as the count only where it stops the figure. Card: `beyondOf`; a note under the build table where such a quarter
+does not stop the figure ("the record leaves that quarter out"); "No ... estimate: ... stood beyond the revenue
+itself in the quarter before, which the record reads" where it is an input and no statement stands, in the panel
+and the tile; the stopped margin's text says "while two or more of its last 8 quarters stand so" in a build of
+section 21 and keeps the old text in an older build. Fixture `FORECAST_SCRIPT_BEYOND`, harness state `beyond`,
+tests `ForecastScript.beyond.test.tsx` (2). Documents: LLM_CONTEXT, both manuals (the company row and the forecast
+row; bundled copy regenerated), dev notes (the 55 companies left without a margin).
+
+**State.** Lab main still `c71f298`. The branch `s19-pooled` (`ec848fe`) holds `g3-heading` and sections 19 to 21.1;
+the fast-forward of lab main onto it is planned after 01:30 PST and before 02:25 (handoff 507). Candidates `s21-a`
+and `s21-ctl` publish nothing. Worktree `lab-ib2-s15b` detached at `a0e1834`. Scheduler untouched.
+
+**Next.** As in 507, with ALNY, ETSY, GILD, KHC and ARE added to the cards to read after the 05:58 job. The list
+after section 21: net income in dollars where a stated EPS stands and the revenue start is far off (Micron); a year
+whose statement and quarters do not fit; EPS on the analysts' basis; net income stated in dollars (2,996 statements
+at 122 companies).

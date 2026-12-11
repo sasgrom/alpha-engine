@@ -289,8 +289,10 @@ export interface ForecastPrevious {
 }
 
 /** The gross or operating margin of the quarter (set-up ib2, section 17). `unstable`: how many of the last 8 reported
- * quarters had the line above the revenue itself, either way; any such quarter and the figure has no estimate. */
-export type ForecastLine = ForecastFigure & { yearAgo: number | null; unstable: number; statements: ForecastStated[] };
+ * quarters had the line above the revenue itself, either way, where that stops the figure (two or more since section
+ * 21; any one before), else 0. `beyond`: how many, whether or not it stops the figure; none in a build before section
+ * 21. Such a quarter is not read as an input of the record (section 21). */
+export type ForecastLine = ForecastFigure & { yearAgo: number | null; unstable: number; beyond?: number; statements: ForecastStated[] };
 
 /** Gross profit or operating income in dollars on the eve: the margin estimate on the revenue estimate, the miss in
  * points of the quarter's revenue (section 17). */
@@ -340,9 +342,10 @@ export interface ForecastLive {
     /** More than 0.25 apart: a merger, a spin-off or another measure of revenue is likely. */
     farFromAnalysts: boolean;
   };
-  /** `unstable`: how many of the last 8 reported quarters had net income above the revenue itself; any such quarter
-   * and the company has no margin, net income or EPS estimate. */
-  margin: ForecastFigure & { yearAgo: number | null; unstable: number };
+  /** `unstable`: how many of the last 8 reported quarters had net income above the revenue itself, where that stops
+   * the margin, net income and EPS (two or more since set-up ib2 section 21; any one before), else 0. `beyond`: how
+   * many, whether or not it stops them; none in a build before section 21. */
+  margin: ForecastFigure & { yearAgo: number | null; unstable: number; beyond?: number };
   /** The EPS surprise against the consensus; `eps` is the consensus moved by it, given only where the company's own
    * record supports it (`proven`). */
   surprise: ForecastFigure & { eps: number | null; proven: boolean; close: number | null };

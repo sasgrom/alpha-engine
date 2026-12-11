@@ -37,6 +37,16 @@ function partOf(live: ForecastLive, figure: FigureKey): ForecastFigure | undefin
   return isLine(figure) ? lineOf(live, figure) : live[figure];
 }
 
+/** Quarters whose line stood beyond the revenue itself among the last 8 that do not stop the figure (set-up ib2,
+ * section 21): how many, and the input of the record that is one, if any. Null in a build before section 21. */
+export function beyondOf(live: ForecastLive, figure: "margin" | LineKey): { count: number; input: "the quarter before" | "the year-ago quarter" | null } | null {
+  const part = figure === "margin" ? live.margin : lineOf(live, figure);
+  if (!part || !part.beyond || part.unstable > 0) return null;
+  const previous = figure === "margin" ? live.previous.margin : figure === "gross" ? live.previous.grossMargin : live.previous.operatingMargin;
+  const input = Math.abs(previous ?? 0) > 1 ? "the quarter before" : Math.abs(part.yearAgo ?? 0) > 1 ? "the year-ago quarter" : null;
+  return { count: part.beyond, input };
+}
+
 const MINUS = "−";
 const DASH = "—";
 /** Calls a figure can take, in the order of the page, with what each one is. */
@@ -572,7 +582,7 @@ function BuildTable({ figure, script, live }: { figure: FigureKey; script: DeskF
   if (figure === "margin" && live.margin.unstable > 0) {
     return (
       <div className="desk-empty" data-forecast-unstable>
-        No margin estimate: net income stood above the revenue itself in {live.margin.unstable} of this company's last 8 reported quarters, so it is not a share of its revenue. The script gives no margin, net income or EPS until 8 quarters pass without one.
+        No margin estimate: net income stood above the revenue itself in {live.margin.unstable} of this company's last 8 reported quarters, so it is not a share of its revenue. The script gives no margin, net income or EPS {live.margin.beyond === undefined ? "until 8 quarters pass without one" : "while two or more of its last 8 quarters stand so"}.
       </div>
     );
   }
@@ -591,6 +601,16 @@ function BuildTable({ figure, script, live }: { figure: FigureKey; script: DeskF
     }
   }
   if (!part) return null;
+  // a quarter beyond the revenue that does not stop the figure (section 21): none made from it as an input
+  const beyond = figure === "margin" || isLine(figure) ? beyondOf(live, figure) : null;
+  const lineName = figure === "margin" ? "net income" : isLine(figure) ? LINES[figure].name : "";
+  if (beyond?.input && part.estimate === null) {
+    return (
+      <div className="desk-empty" data-forecast-beyond={figure}>
+        No {isLine(figure) ? LINES[figure].margin : "margin"} estimate: {lineName} stood beyond the revenue itself in {beyond.input}, which the record reads, and no figure is made from such a quarter (set-up ib2, section 21); no statement of the company that the script uses stands for this quarter.
+      </div>
+    );
+  }
   const unit = unitOf(figure, live.surprise.close);
   const money = new Map(script.money.map((row) => [row.key as string, row]));
   // revenue on a restated base: the growth shown is like for like, on the year-ago revenue as the last report restated it
@@ -646,6 +666,11 @@ function BuildTable({ figure, script, live }: { figure: FigureKey; script: DeskF
           </tr>
         </tbody>
       </table>
+      {beyond && (
+        <p className="desk-muted" style={{ fontSize: 11.5, margin: "6px 0 0" }} data-forecast-beyond-note={figure}>
+          {lineName.charAt(0).toUpperCase() + lineName.slice(1)} stood beyond the revenue itself in {beyond.count} of this company's last 8 reported quarters: the record leaves {beyond.count === 1 ? "that quarter" : "those quarters"} out{beyond.input ? `, and ${beyond.input} is not read as its input` : ""} (set-up ib2, section 21).
+        </p>
+      )}
     </div>
   );
 }
@@ -879,6 +904,8 @@ export function lineNote(script: DeskForecastScript, live: ForecastLive, figure:
   const { name } = LINES[figure];
   if (!line || withoutLine(script, live, figure)) return `The standard holds no ${name} of this company`;
   if (line.unstable > 0) return `No estimate: ${name} stood beyond the revenue itself in ${line.unstable} of the last 8 quarters`;
+  const beyond = beyondOf(live, figure);
+  if (line.estimate === null && beyond?.input) return `No estimate: ${name} stood beyond the revenue itself in ${beyond.input}`;
   if (line.estimate === null && live.previous.from === "release") return "No estimate: the quarter before is known from its release, which gives no such line";
   return `Year-ago quarter: ${fmtPct(line.yearAgo, 1, false)}`;
 }
@@ -887,7 +914,10 @@ function Tiles({ script, live }: { script: DeskForecastScript; live: ForecastLiv
   const analysts = live.analysts;
   const carry = restatement(live);
   const growth = live.revenue.estimate === null ? null : Math.exp(live.revenue.estimate - (carry ?? 0)) - 1;
-  const unstable = live.margin.unstable > 0 ? `No estimate: net income stood above the revenue itself in ${live.margin.unstable} of the last 8 quarters` : null;
+  const beyond = beyondOf(live, "margin");
+  const unstable = live.margin.unstable > 0
+    ? `No estimate: net income stood above the revenue itself in ${live.margin.unstable} of the last 8 quarters`
+    : live.margin.estimate === null && beyond?.input ? `No estimate: net income stood above the revenue itself in ${beyond.input}` : null;
   // a build before section 17 holds no gross or operating margin: the four tiles it had
   const lines = live.grossMargin !== undefined && live.operatingMargin !== undefined;
   const lineTile = (figure: LineKey, label: string) => {

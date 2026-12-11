@@ -25,7 +25,7 @@ import { ENGINE_COMPANY, ENGINE_INDEX } from "./engine/engine-fixtures";
 import { COMPANY_OUTLOOK } from "./outlook-fixture";
 import { OUTLOOK_FORWARD } from "./outlook-forward-fixture";
 import { CANDIDATES_COMPANY, CANDIDATES_SUMMARY } from "./candidates-fixture";
-import { FORECAST_SCRIPT, FORECAST_SCRIPT_ALONE, FORECAST_SCRIPT_APART, FORECAST_SCRIPT_CARRIED, FORECAST_SCRIPT_EARNED, FORECAST_SCRIPT_LINES, FORECAST_SCRIPT_RESTATED, FORECAST_SCRIPT_SAID, FORECAST_SCRIPT_YOUNG } from "./forecast-script-fixture";
+import { FORECAST_SCRIPT, FORECAST_SCRIPT_ALONE, FORECAST_SCRIPT_APART, FORECAST_SCRIPT_BEYOND, FORECAST_SCRIPT_CARRIED, FORECAST_SCRIPT_EARNED, FORECAST_SCRIPT_LINES, FORECAST_SCRIPT_RESTATED, FORECAST_SCRIPT_SAID, FORECAST_SCRIPT_YOUNG } from "./forecast-script-fixture";
 import { FLOWS_ACCUMULATION, FLOWS_COMPANY, FLOWS_FUND, FLOWS_OVERVIEW, FLOWS_TRADING, FLOWS_TRADING_COMPANY } from "./flows/flows-fixtures";
 import { SHORT_INTEREST_MARKET } from "./short-interest-fixture";
 
@@ -196,10 +196,11 @@ const AUCTIONS = auctionsFixture();
  * whose last report restated its own year-ago quarter, one that starts from the year it has stated, one too young
  * for a record of its own that starts from its stated year, one whose margin starts from the EPS it stated, or one
  * with its gross and operating margin (section 17). */
-type ForecastState = "full" | "noTarget" | "alone" | "apart" | "restated" | "said" | "young" | "earned" | "lines" | "carried";
+type ForecastState = "full" | "noTarget" | "alone" | "apart" | "restated" | "said" | "young" | "earned" | "lines" | "carried" | "beyond";
 const FORECAST_STATES: Record<ForecastState, object> = {
   full: FORECAST_SCRIPT, noTarget: { ...FORECAST_SCRIPT, live: null }, alone: FORECAST_SCRIPT_ALONE, apart: FORECAST_SCRIPT_APART, restated: FORECAST_SCRIPT_RESTATED,
   said: FORECAST_SCRIPT_SAID, young: FORECAST_SCRIPT_YOUNG, earned: FORECAST_SCRIPT_EARNED, lines: FORECAST_SCRIPT_LINES, carried: FORECAST_SCRIPT_CARRIED,
+  beyond: FORECAST_SCRIPT_BEYOND,
 };
 
 export const DESK_DATA = { empty: false, unread: 0, noStatements: false, noAnalysis: false, distributed: false, russellFollowed: false, guidanceKinds: false, guidanceNamed: false, noHolders: false, holdersWithoutShare: false, forwardEmpty: false, outlookUnfiled: false, statements: null as object | null, bankIndustry: null as string | null, sectorSet: null as object | null, holdings: false, debtAlternate: false as DebtAlternate, forecast: "full" as ForecastState };
