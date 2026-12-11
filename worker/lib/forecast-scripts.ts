@@ -31,7 +31,8 @@ export interface ForecastScriptsSummary {
     withOperatingMargin?: number;
     /** Companies whose revenue estimate stands more than 0.25 (log) from the analysts' figure. */
     farFromAnalysts: number;
-    /** Companies whose net income stood above the revenue itself in one of the last 8 quarters: no margin is estimated for them. */
+    /** Companies whose net income stood above the revenue itself in two or more of the last 8 quarters (any one before set-up
+     * ib2, section 21): no margin is estimated for them. */
     marginUnstable: number;
   };
   /** Companies the run left out, with the error each ended on. */
