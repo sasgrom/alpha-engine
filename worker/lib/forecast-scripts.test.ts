@@ -26,6 +26,11 @@ describe("the forecast scripts' build check", () => {
     expect(forecastScriptsLine(summary(), "2026-12-10")).toContain("1040 with EPS, 900 beside the analysts' figure");
   });
 
+  it("counts the companies with a gross and an operating margin estimate", () => {
+    const counts = { ...summary().counts, earnedNow: 258, withGrossMargin: 688, withOperatingMargin: 796 };
+    expect(forecastScriptsLine(summary({ counts }), "2026-12-10")).toContain("1040 with EPS (258 from the EPS the company stated), 688 with a gross margin and 796 with an operating margin, 900 beside the analysts' figure");
+  });
+
   it("refuses a build of another day, set-up or schema, and one with too few scripts", () => {
     // the run ended without publishing: the pointer still names yesterday's build
     expect(() => forecastScriptsLine(summary({ asOf: "2026-12-09" }), "2026-12-10")).toThrow("reads 2026-12-09, not today (2026-12-10)");

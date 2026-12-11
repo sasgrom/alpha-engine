@@ -1,21 +1,41 @@
 /**
- * The forecast script of one company (owner only): the estimate of the next quarter's revenue, net income and EPS and
- * everything behind it. For each figure the card shows the start (the company's guidance times its usual landing, what
- * else it has said of the quarter or of the year, for the margin the EPS it stated, or the record of its own earlier
- * quarters), every call with its reading, its weight and where the weight comes from (trained, stated, on trial), and
- * how close the earlier estimates came on this company, revenue in dollars.
+ * The forecast script of one company (owner only): the estimate of the next quarter's revenue, gross profit, operating
+ * income, net income and EPS and everything behind it. For each figure the card shows the start (the company's
+ * guidance times its usual landing, what else it has said of the quarter or of the year, for a margin what it stated of
+ * it or of its EPS, or the record of its own earlier quarters), every call with its reading, its weight and where the
+ * weight comes from (trained, stated, on trial), and how close the earlier estimates came on this company, revenue in
+ * dollars.
  */
 import { useState } from "react";
 import type {
-  DeskForecastScript, ForecastCall, ForecastCallKey, ForecastEarning, ForecastEarningKind, ForecastFigure, ForecastLive, ForecastMeasure, ForecastMoney, ForecastPast, ForecastRecord,
-  ForecastStatement, ForecastStatementKind,
+  DeskForecastScript, ForecastCall, ForecastCallKey, ForecastEarning, ForecastEarningKind, ForecastFigure, ForecastHistory, ForecastLine, ForecastLineRecord, ForecastLive,
+  ForecastMeasure, ForecastMoney, ForecastPast, ForecastRecord, ForecastStated, ForecastStatedKind, ForecastStatement, ForecastStatementKind,
 } from "@contracts/desk-forecast-script";
 import { trpc } from "@/providers/trpc";
 import { Card, Kpi, Segmented, Shimmer, StatusLabel } from "../../components";
 import { useDesk } from "../../context";
 import { fmtDate, fmtNum, fmtPct } from "../../format";
 
-type FigureKey = "revenue" | "margin" | "surprise";
+/** gross and operating: the gross and the operating margin (set-up ib2, section 17); margin: the net margin. */
+type FigureKey = "revenue" | "gross" | "operating" | "margin" | "surprise";
+type LineKey = "gross" | "operating";
+
+const isLine = (figure: FigureKey): figure is LineKey => figure === "gross" || figure === "operating";
+/** Each line: the live field, the history key, the line's name, and the field of the quarter before. */
+const LINES: Record<LineKey, { live: "grossMargin" | "operatingMargin"; history: "gm" | "om"; name: string; margin: string; dollars: "grossProfit" | "operatingIncome" }> = {
+  gross: { live: "grossMargin", history: "gm", name: "gross profit", margin: "gross margin", dollars: "grossProfit" },
+  operating: { live: "operatingMargin", history: "om", name: "operating income", margin: "operating margin", dollars: "operatingIncome" },
+};
+
+/** The gross or operating margin of the quarter; undefined in a build before section 17. */
+export function lineOf(live: ForecastLive, figure: LineKey): ForecastLine | undefined {
+  return live[LINES[figure].live];
+}
+
+/** The figure's part of the live estimate. */
+function partOf(live: ForecastLive, figure: FigureKey): ForecastFigure | undefined {
+  return isLine(figure) ? lineOf(live, figure) : live[figure];
+}
 
 const MINUS = "−";
 const DASH = "—";
@@ -32,6 +52,8 @@ export const FORECAST_CALLS: Record<ForecastCallKey, { label: string; what: stri
 const LEAST: Partial<Record<ForecastCallKey, number>> = { peers: 2, sector: 5 };
 const RECORD_OF: Record<FigureKey, string> = {
   revenue: "its growth on the growth of the quarter before",
+  gross: "its gross margin on the gross margin of the quarter before and of the year-ago quarter",
+  operating: "its operating margin on the operating margin of the quarter before and of the year-ago quarter",
   margin: "its margin on the margin of the quarter before and of the year-ago quarter",
   surprise: "its surprise on the mean of its last four surprises",
 };
@@ -71,7 +93,7 @@ interface Unit {
 function unitOf(figure: FigureKey, close: number | null): Unit {
   // a revenue miss is the log of the reported figure over the estimated one: read as a share of the figure
   if (figure === "revenue") return { level: (v) => (v === null ? DASH : fmtPct(Math.exp(v) - 1)), move: forecastPoints, miss: (v) => fmtPct(v, 1, false) };
-  if (figure === "margin") return { level: (v) => fmtPct(v, 1, false), move: forecastPoints, miss: (v) => forecastPoints(v).replace("+", "") };
+  if (figure !== "surprise") return { level: (v) => fmtPct(v, 1, false), move: forecastPoints, miss: (v) => forecastPoints(v).replace("+", "") };
   const dollars = (v: number | null) => (v === null ? DASH : close ? `${sign(v * close)}$${fmtNum(Math.abs(v * close), 2)}` : `${fmtPct(v, 2)} of the price`);
   return { level: dollars, move: dollars, miss: (v) => (v === null ? DASH : `${share(v, 2)} of the price`) };
 }
@@ -241,7 +263,9 @@ export function earningSays(item: ForecastEarning): string {
 export function epsCount(live: ForecastLive): string | null {
   if (live.eps === null || !live.shares || !live.sharesOf) return null;
   const moved = typeof live.sharesFiled === "number" ? ` (${shareCount(live.sharesFiled)} as filed, before a split since)` : "";
-  const old = live.sharesOf < live.previous.end ? "; the standard holds no later count" : "";
+  const old = live.sharesOf >= live.previous.end ? ""
+    : live.previous.from === "release" ? `; the quarter to ${fmtDate(live.previous.end, "medium")} is known from its release, not yet filed`
+    : "; the standard holds no later count";
   return `On ${shareCount(live.shares)} shares: the count of the quarter to ${fmtDate(live.sharesOf, "medium")}${moved}${old}`;
 }
 
@@ -277,7 +301,115 @@ function AlsoEarned({ live }: { live: ForecastLive }) {
   );
 }
 
+/** The gross and operating margin's start kinds made from what the company said of them (set-up ib2, section 17), and
+ * the kind of statement behind each. */
+const STATED_START: Record<string, ForecastStatedKind> = {
+  "gross margin": "gq", "gross margin alone": "gq", "year gross margin": "gy", "year gross margin alone": "gy", "own gross margin": "ga", "own gross margin alone": "ga",
+  "operating margin": "oq", "operating margin alone": "oq", "operating income": "oi", "operating income alone": "oi",
+  "year operating margin": "oy", "year operating margin alone": "oy", "year operating income": "oz", "year operating income alone": "oz",
+  "own operating margin": "oa", "own operating margin alone": "oa", "own operating income": "ob", "own operating income alone": "ob",
+};
+export const STATED_TITLE: Record<ForecastStatedKind, string> = {
+  gq: "the gross margin the company stated for the quarter",
+  gy: "the gross margin the company stated for the year",
+  ga: "the gross margin the company stated for the quarter on its own basis",
+  oq: "the operating margin the company stated for the quarter",
+  oi: "the operating income the company stated for the quarter",
+  oy: "the operating margin the company stated for the year",
+  oz: "the operating income the company stated for the year",
+  oa: "the operating margin the company stated for the quarter on its own basis",
+  ob: "the operating income the company stated for the quarter on its own basis",
+};
+
+/** What a statement of the gross or operating margin says and the margin it gives for the quarter, before any landing:
+ * operating income as a share of the revenue estimate's start; for a year, the year's line, what its three quarters
+ * reported and what is left for this quarter. A release that states the kind more than once is read at the middle
+ * of what it states. */
+export function statedSays(item: ForecastStated): string {
+  const given = `given ${fmtDate(item.givenOn, "medium")}`;
+  const own = item.kind === "ga" || item.kind === "oa" || item.kind === "ob" ? " on the company's own basis" : "";
+  const margin = (value: number) => fmtPct(value, 1, false);
+  const ofStart = `the ${forecastMoney(item.revenue)} the revenue estimate starts from`;
+  const middle = (read: number | undefined, text: (value: number) => string, tolerance: number) =>
+    read !== undefined && Math.abs(read - item.mid) > tolerance ? `, read at ${text(read)}, the middle of what the release states` : "";
+  if (item.kind === "gy" || item.kind === "oy" || item.kind === "oz") {
+    const left = `its three quarters reported ${forecastMoney(item.reported)}; left for this quarter: ${forecastMoney(item.revenue * item.margin)}, ${margin(item.margin)} of`;
+    if (item.kind === "oz") return `${stated(item, forecastMoney)} of operating income for the year, ${given}${middle(item.year, forecastMoney, 0.5)}; ${left} ${ofStart}`;
+    const line = item.kind === "gy" ? "gross profit" : "operating income";
+    const read = item.year !== undefined && item.yearRevenue ? item.year / item.yearRevenue : undefined;
+    return `${stated(item, margin)} of the year's revenue, ${given}${middle(read, margin, 5e-5)}: ${line} ${forecastMoney(item.year)} on ${forecastMoney(item.yearRevenue)} of revenue (its three quarters reported and ${ofStart}); ${left} that start`;
+  }
+  if (item.kind === "oi" || item.kind === "ob") return `${stated(item, forecastMoney)} of operating income${own}, ${given}${middle(item.dollars, forecastMoney, 0.5)}: ${margin(item.margin)} of ${ofStart}`;
+  return `${stated(item, margin)} of revenue${own}, ${given}${middle(item.margin, margin, 5e-5)}`;
+}
+
+/** The margin a statement gives once it has landed: with the company's usual landing, or how many landings it still lacks. */
+function statedLanding(item: ForecastStated): string {
+  return item.landing !== null
+    ? `; usual landing ${forecastPoints(item.landing)} over ${item.landings} earlier quarters: ${fmtPct(item.value, 1, false)} of revenue`
+    : `; ${item.landings} of the 4 earlier landings a usual landing needs`;
+}
+
+/** Why a statement of the gross or operating margin is not the figure's start. */
+function statedAside(item: ForecastStated, line: ForecastLine): string {
+  if (item.refused) return `Not read: ${item.refused} of this company's earlier figures of the kind landed more than 25 points of revenue from its reported margin`;
+  if (!item.classInUse) return "Not the start: statements of this kind have not passed the judgement of the set-up (section 17)";
+  if (line.statements.some((other) => other.inUse)) return "Not the start: a more direct statement is";
+  return "Not the start";
+}
+
+/** What else the company has said of the quarter's gross or operating margin, each with the margin it gives and why it
+ * is not the start. */
+function AlsoStated({ line }: { line: ForecastLine | undefined }) {
+  const others = (line?.statements ?? []).filter((item) => !item.inUse);
+  if (!line || !others.length || line.unstable > 0) return null;
+  return (
+    <div style={{ fontSize: 12.5, margin: "10px 0 0" }} data-forecast-stated>
+      <div className="desk-muted" style={{ fontSize: 11.5 }}>Also said by the company, not the start</div>
+      {others.map((item) => (
+        <p key={item.kind} style={{ margin: "2px 0 0" }} data-forecast-stated-kind={item.kind}>
+          {statedSays(item)}{item.refused ? "" : statedLanding(item)}. <span className="desk-muted">{statedAside(item, line)}.</span>
+        </p>
+      ))}
+    </div>
+  );
+}
+
+/** What the gross or operating margin's record reads: the margin of the quarter before and of the year-ago quarter. A
+ * quarter known only from its release holds neither line (section 17), and the record then has no estimate. */
+function lineReads(figure: LineKey, live: ForecastLive, before: string, unit: Unit): string {
+  const previous = figure === "gross" ? live.previous.grossMargin : live.previous.operatingMargin;
+  const yearAgo = lineOf(live, figure)?.yearAgo ?? null;
+  const ago = yearAgo !== null ? `; the year-ago quarter: ${unit.level(yearAgo)}` : "";
+  if (typeof previous === "number") return `${before}: ${unit.level(previous)} of revenue${ago}`;
+  if (live.previous.from === "release") return `${before}. Its release gives no ${LINES[figure].name}: the record waits for its filing${ago}`;
+  return "";
+}
+
 function StartRow({ figure, part, live, unit }: { figure: FigureKey; part: ForecastFigure; live: ForecastLive; unit: Unit }) {
+  const statedKind = isLine(figure) ? STATED_START[part.startKind ?? ""] : undefined;
+  const said = statedKind && isLine(figure) ? (lineOf(live, figure)?.statements ?? []).find((item) => item.inUse && item.kind === statedKind) : undefined;
+  if (said) {
+    const landed = said.landing !== null;
+    return (
+      <tr data-forecast-start={part.startKind} style={{ cursor: "default" }}>
+        <th scope="row">
+          Start: {STATED_TITLE[said.kind]}
+          <div className="desk-muted" style={{ fontSize: 11.5, fontWeight: 400 }}>
+            {landed ? "The margin it gives for the quarter, moved by where this company has usually landed against it" : "The margin it gives for the quarter, as stated"}
+          </div>
+        </th>
+        <td style={SAYS}>{statedSays(said)}{statedLanding(said)}</td>
+        <td className="num">{DASH}</td>
+        <td className="num">{DASH}</td>
+        <td className="num">{unit.level(part.start)}</td>
+        <td>
+          <StatusLabel status="unknown" label="stated" />
+          {landed && <div className="desk-muted" style={{ fontSize: 11.5 }}>the landing is trained</div>}
+        </td>
+      </tr>
+    );
+  }
   const guidance = figure === "revenue" ? live.guidance : null;
   const earnedKind = figure === "margin" ? EARNED_START[part.startKind ?? ""] : undefined;
   const earning = earnedKind ? (live.earnings ?? []).find((item) => item.inUse && item.kind === earnedKind) : undefined;
@@ -352,19 +484,23 @@ function StartRow({ figure, part, live, unit }: { figure: FigureKey; part: Forec
     ? `The last report restated its own year-ago quarter by ${fmtPct(Math.exp(carry) - 1)}: another perimeter or measure. The record's growth, ${unit.level(part.start - carry)}, is taken on this quarter's year-ago revenue restated the same way: ${forecastMoney(live.revenue.yearAgoRestated)}, where ${forecastMoney(live.revenue.yearAgo)} was filed`
     : "";
   // what the fit reads: the newest reported quarter's own figure (its growth as that report stated it, its margin)
-  const before = `The quarter before, to ${fmtDate(live.previous.end, "medium")}`;
+  const before = `The quarter before, to ${fmtDate(live.previous.end, "medium")}${releasedBefore(live) ? ` (${releasedBefore(live)})` : ""}`;
   const reads = figure === "revenue" && live.previous.growth !== null
     ? `${before}: ${unit.level(live.previous.growth)} on its year-ago quarter`
     : figure === "margin" && live.previous.margin !== null
       ? `${before}: ${unit.level(live.previous.margin)} of revenue${live.margin.yearAgo !== null ? `; the year-ago quarter: ${unit.level(live.margin.yearAgo)}` : ""}`
-      : "";
+      : isLine(figure) ? lineReads(figure, live, before, unit) : "";
   return (
     <tr data-forecast-start={part.startKind ?? "none"} data-forecast-restated={carry !== null ? "" : undefined} style={{ cursor: "default" }}>
       <th scope="row">
         Start: the company's own record
         <div className="desk-muted" style={{ fontSize: 11.5, fontWeight: 400 }}>Fitted on its earlier quarters: {RECORD_OF[figure]}</div>
       </th>
-      <td style={SAYS}>{part.start === null ? `Fewer than 20 earlier quarters${figure === "surprise" ? "" : ", and no statement of the company's that is read"}: no start, no estimate` : [reads, restated].filter(Boolean).join(". ")}</td>
+      <td style={SAYS}>
+        {part.start !== null ? [reads, restated].filter(Boolean).join(". ")
+          : isLine(figure) && live.previous.from === "release" && reads ? `${reads}: no start, no estimate`
+            : `Fewer than 20 earlier quarters${figure === "surprise" ? "" : ", and no statement of the company's that is read"}: no start, no estimate`}
+      </td>
       <td className="num">{DASH}</td>
       <td className="num">{DASH}</td>
       <td className="num">{unit.level(part.start === null ? null : part.start - (carry ?? 0))}</td>
@@ -373,8 +509,17 @@ function StartRow({ figure, part, live, unit }: { figure: FigureKey; part: Forec
   );
 }
 
+/** Whether the standard holds none of the line for this company's quarters the script reads: no estimate, no
+ * statement, no past estimate, no margin of the quarter before or of the year-ago quarter. */
+export function withoutLine(script: DeskForecastScript, live: ForecastLive, figure: LineKey): boolean {
+  const line = lineOf(live, figure);
+  const previous = figure === "gross" ? live.previous.grossMargin : live.previous.operatingMargin;
+  return !line || (line.estimate === null && !line.statements.length && line.yearAgo === null && (previous ?? null) === null && live.previous.from !== "release"
+    && !(script.history[LINES[figure].history]?.past.length));
+}
+
 function BuildTable({ figure, script, live }: { figure: FigureKey; script: DeskForecastScript; live: ForecastLive }) {
-  const part = live[figure];
+  const part = partOf(live, figure);
   if (figure === "margin" && live.margin.unstable > 0) {
     return (
       <div className="desk-empty" data-forecast-unstable>
@@ -382,6 +527,21 @@ function BuildTable({ figure, script, live }: { figure: FigureKey; script: DeskF
       </div>
     );
   }
+  if (isLine(figure)) {
+    const line = lineOf(live, figure);
+    const { name, margin } = LINES[figure];
+    if (!line || withoutLine(script, live, figure)) {
+      return <div className="desk-empty" data-forecast-no-line={figure}>The standard fundamentals hold no {name} of this company's recent quarters: no {margin} is estimated.</div>;
+    }
+    if (line.unstable > 0) {
+      return (
+        <div className="desk-empty" data-forecast-unstable={figure}>
+          No {margin} estimate: {name} stood beyond the revenue itself in {line.unstable} of this company's last 8 reported quarters, so it is not a share of its revenue.
+        </div>
+      );
+    }
+  }
+  if (!part) return null;
   const unit = unitOf(figure, live.surprise.close);
   const money = new Map(script.money.map((row) => [row.key as string, row]));
   // revenue on a restated base: the growth shown is like for like, on the year-ago revenue as the last report restated it
@@ -393,6 +553,8 @@ function BuildTable({ figure, script, live }: { figure: FigureKey; script: DeskF
       : `${unit.level(part.estimate)} on the year-ago quarter: ${forecastMoney(live.revenue.value)}`
     : figure === "margin"
       ? `${unit.level(part.estimate)} of revenue: net income ${forecastMoney(live.netIncome)}`
+      : isLine(figure)
+        ? `${unit.level(part.estimate)} of revenue: ${LINES[figure].name} ${forecastMoney(live[LINES[figure].dollars])}`
       : live.surprise.eps !== null
         ? `${unit.level(part.estimate)} to the analysts' ${perShare(live.analysts?.eps)}: ${perShare(live.surprise.eps)}`
         : `${unit.level(part.estimate)}; the analysts' figure stands as it is`;
@@ -520,6 +682,9 @@ const TOLD_START: Record<string, { title: string; mark: string }> = {
   "year eps alone": { title: "The EPS stated for the year less what its quarters reported earned, as stated", mark: "s" },
   "own eps": { title: "The EPS stated for the quarter on the company's own basis, with the usual landing", mark: "s" },
   "own eps alone": { title: "The EPS stated for the quarter on the company's own basis, as stated", mark: "s" },
+  ...Object.fromEntries(Object.entries(STATED_START).map(([kind, of]) => [kind, {
+    title: `${STATED_TITLE[of].replace(/^the /, "The ")}, ${kind.endsWith(" alone") ? "as stated" : "with the usual landing"}`, mark: "s",
+  }])),
 };
 
 /** Without a record of its own (fewer than 20 earlier quarters) a company's estimates start from what it said: how
@@ -569,7 +734,8 @@ function RecordBlock({ figure, script, close }: { figure: FigureKey; script: Des
       </>
     );
   }
-  const history = figure === "revenue" ? script.history.rev : script.history.mar;
+  const history: ForecastHistory | undefined = figure === "revenue" ? script.history.rev : isLine(figure) ? script.history[LINES[figure].history] : script.history.mar;
+  if (!history) return null;
   // a company too young for a record still has estimates where it said what the quarter or the year would be
   const told = !history.record && history.past.some((row) => row.estimate !== null && row.actual !== null);
   if (!history.record && !told) return <p className="desk-muted" style={{ fontSize: 12.5, margin: "14px 0 0" }}>No record yet: an estimate needs 20 earlier quarters of this company.</p>;
@@ -579,14 +745,18 @@ function RecordBlock({ figure, script, close }: { figure: FigureKey; script: Des
     marks.has("g") ? "g: the start was the company's guidance of the quarter" : "",
     !marks.has("s") ? ""
       : figure === "margin" ? "s: the start was the EPS the company stated (the quarter's, the year's less what its quarters reported earned, or the quarter's on its own basis)"
-        : "s: the start was another statement of the company's (the quarter's growth, or the year less its quarters reported)",
+        : isLine(figure) ? `s: the start was what the company stated of its ${LINES[figure].margin} (the quarter's, the year's less what its quarters reported, or the quarter's on its own basis)`
+          : "s: the start was another statement of the company's (the quarter's growth, or the year less its quarters reported)",
   ].filter(Boolean).join("; ");
+  const lineRecord: ForecastLineRecord | null | undefined = isLine(figure) ? script[LINES[figure].dollars] : undefined;
+  const missed = (value: number) => forecastPoints(value).replace("+", "");
   return (
     <>
       <h3 style={{ fontSize: 13.5, margin: "18px 0 6px" }}>This company's record on the eve of its reports</h3>
       <p style={{ fontSize: 12.5, margin: "0 0 8px" }} data-forecast-record={figure}>
         {history.record ? recordSentence(figure, history.record, unit) : toldSentence(figure, history.past, unit)}
-        {figure === "margin" && script.net ? ` Net income, as the margin estimate on the revenue estimate, missed by ${forecastPoints(script.net.missScript).replace("+", "")} of revenue (the record: ${forecastPoints(script.net.missRecord).replace("+", "")}).` : ""}
+        {figure === "margin" && script.net ? ` Net income, as the margin estimate on the revenue estimate, missed by ${missed(script.net.missScript)} of revenue (the record: ${missed(script.net.missRecord)}).` : ""}
+        {isLine(figure) && lineRecord ? ` ${LINES[figure].name.replace(/^./, (c) => c.toUpperCase())}, as the margin estimate on the revenue estimate, missed by ${missed(lineRecord.missScript)} of revenue (the record: ${missed(lineRecord.missRecord)}).` : ""}
       </p>
       <div className="desk-table-wrap">
         <table className="desk-table" style={{ fontSize: 12.5 }} data-forecast-past={figure}>
@@ -632,20 +802,47 @@ function ApartNote({ live }: { live: ForecastLive }) {
   );
 }
 
-function stageText(live: ForecastLive): string {
+/** Where the quarter before is known from its release while its filing is awaited (set-up ib2, section 16.2): the
+ * release's date and figures; null when it is filed. */
+export function releasedBefore(live: ForecastLive): string | null {
+  const previous = live.previous;
+  if (previous.from !== "release") return null;
+  const figures = [`revenue ${forecastMoney(previous.revenue)}`, typeof previous.netIncome === "number" ? `net income ${forecastMoney(previous.netIncome)}` : null,
+    typeof previous.eps === "number" ? `diluted EPS ${perShare(previous.eps)}` : null].filter(Boolean).join(", ");
+  return `from its release of ${fmtDate(previous.published?.slice(0, 10), "medium")}: ${figures}; its 10-Q or 10-K is not in the standard yet`;
+}
+
+export function stageText(live: ForecastLive): string {
   const { target } = live;
   if (target.stage === "reported, figures awaited") return `Reported ${fmtDate(target.released?.slice(0, 10), "medium")}: the estimate is the one made before that day, the figures are awaited from the filing`;
   const report = target.report ? `; report ${target.reportBasis === "announced" ? "announced for" : "expected about"} ${fmtDate(target.report, "medium")}` : "";
-  return `${target.stage === "in the quarter" ? "In the quarter: read from what is public so far" : "The quarter is over, not reported"}${report}`;
+  const before = live.previous.from === "release" ? `; the quarter before is taken from its release of ${fmtDate(live.previous.published?.slice(0, 10), "medium")}` : "";
+  return `${target.stage === "in the quarter" ? "In the quarter: read from what is public so far" : "The quarter is over, not reported"}${report}${before}`;
 }
 
-function Tiles({ live }: { live: ForecastLive }) {
+/** A tile's note for gross profit or operating income: why there is no estimate, or the year-ago quarter's margin. */
+export function lineNote(script: DeskForecastScript, live: ForecastLive, figure: LineKey): string {
+  const line = lineOf(live, figure);
+  const { name } = LINES[figure];
+  if (!line || withoutLine(script, live, figure)) return `The standard holds no ${name} of this company`;
+  if (line.unstable > 0) return `No estimate: ${name} stood beyond the revenue itself in ${line.unstable} of the last 8 quarters`;
+  if (line.estimate === null && live.previous.from === "release") return "No estimate: the quarter before is known from its release, which gives no such line";
+  return `Year-ago quarter: ${fmtPct(line.yearAgo, 1, false)}`;
+}
+
+function Tiles({ script, live }: { script: DeskForecastScript; live: ForecastLive }) {
   const analysts = live.analysts;
   const carry = restatement(live);
   const growth = live.revenue.estimate === null ? null : Math.exp(live.revenue.estimate - (carry ?? 0)) - 1;
   const unstable = live.margin.unstable > 0 ? `No estimate: net income stood above the revenue itself in ${live.margin.unstable} of the last 8 quarters` : null;
+  // a build before section 17 holds no gross or operating margin: the four tiles it had
+  const lines = live.grossMargin !== undefined && live.operatingMargin !== undefined;
+  const lineTile = (figure: LineKey, label: string) => {
+    const estimate = lineOf(live, figure)?.estimate ?? null;
+    return <Kpi label={label} value={forecastMoney(live[LINES[figure].dollars])} delta={estimate === null ? undefined : `${fmtPct(estimate, 1, false)} of revenue`} note={lineNote(script, live, figure)} />;
+  };
   return (
-    <div className="desk-kpis four" data-forecast-tiles>
+    <div className={lines ? "desk-kpis" : "desk-kpis four"} data-forecast-tiles>
       <Kpi label="Next quarter, to" value={fmtDate(live.target.end, "medium")} note={stageText(live)} />
       <Kpi
         label="Revenue"
@@ -653,6 +850,8 @@ function Tiles({ live }: { live: ForecastLive }) {
         delta={growth === null ? undefined : `${fmtPct(growth)} on the year-ago quarter${carry !== null ? " as restated" : ""}`}
         note={analysts?.revenue ? `Analysts: ${forecastMoney(analysts.revenue)}${analysts.revenueAnalysts ? ` (${analysts.revenueAnalysts})` : ""}` : "No analysts' figure for this quarter"}
       />
+      {lines && lineTile("gross", "Gross profit")}
+      {lines && lineTile("operating", "Operating income")}
       <Kpi label="Net income to common" value={forecastMoney(live.netIncome)} delta={live.margin.estimate === null ? undefined : `${fmtPct(live.margin.estimate, 1, false)} of revenue`} note={unstable ?? `Year-ago quarter: ${fmtPct(live.margin.yearAgo, 1, false)}`} />
       <Kpi
         label="Diluted EPS, as reported"
@@ -666,12 +865,25 @@ function Tiles({ live }: { live: ForecastLive }) {
   );
 }
 
+/** The figures the card can show: the gross and operating margin only from a build that holds them (section 17). */
+export function figureOptions(live: ForecastLive): { value: FigureKey; label: string }[] {
+  const lines = live.grossMargin !== undefined && live.operatingMargin !== undefined;
+  return [
+    { value: "revenue", label: "Revenue" },
+    ...(lines ? [{ value: "gross" as const, label: "Gross margin" }, { value: "operating" as const, label: "Operating margin" }] : []),
+    { value: "margin", label: "Net margin" },
+    { value: "surprise", label: "EPS against the analysts" },
+  ];
+}
+
 export function CompanyForecastScript({ cik }: { cik: number }) {
   const { isAdmin } = useDesk();
   const [figure, setFigure] = useState<FigureKey>("revenue");
   const query = trpc.desk.companyForecastScript.useQuery({ cik }, { enabled: isAdmin && cik > 0, staleTime: 30 * 60_000, refetchOnWindowFocus: false });
   if (!isAdmin) return null;
   const script = query.data;
+  // a figure the build does not hold (a margin of section 17 on an older build) shows revenue
+  const shown: FigureKey = script?.live && figureOptions(script.live).some((option) => option.value === figure) ? figure : "revenue";
   return (
     <div id="forecast-script" className="desk-span-12" style={{ scrollMarginTop: 72 }}>
       <Card
@@ -679,7 +891,7 @@ export function CompanyForecastScript({ cik }: { cik: number }) {
         subtitle={script
           ? `What is expected to move the next quarter's figures and the weight each part carries · ${script.quarters} reported quarters since ${fmtDate(script.firstQuarter, "medium")} · read ${fmtDate(script.asOf, "medium")}`
           : "What is expected to move the next quarter's figures and the weight each part carries"}
-        action={script?.live ? <Segmented<FigureKey> label="Figure" options={[{ value: "revenue", label: "Revenue" }, { value: "margin", label: "Net margin" }, { value: "surprise", label: "EPS against the analysts" }]} value={figure} onChange={setFigure} /> : undefined}
+        action={script?.live ? <Segmented<FigureKey> label="Figure" options={figureOptions(script.live)} value={shown} onChange={setFigure} /> : undefined}
       >
         {query.isLoading ? (
           <Shimmer height={260} />
@@ -691,15 +903,16 @@ export function CompanyForecastScript({ cik }: { cik: number }) {
           <div className="desk-empty" data-forecast-script>No target quarter: the standard fundamentals lack the newest quarter or the year-ago quarter of the next one ({script.quarters} quarters to {fmtDate(script.lastQuarter, "medium")}).</div>
         ) : (
           <div data-forecast-script>
-            <Tiles live={script.live} />
+            <Tiles script={script} live={script.live} />
             <ApartNote live={script.live} />
-            <BuildTable figure={figure} script={script} live={script.live} />
-            {figure === "revenue" && <AlsoSaid live={script.live} />}
-            {figure === "margin" && <AlsoEarned live={script.live} />}
-            {figure !== "surprise" && <MeasuresTable script={script} />}
-            <RecordBlock figure={figure} script={script} close={script.live.surprise.close} />
+            <BuildTable figure={shown} script={script} live={script.live} />
+            {shown === "revenue" && <AlsoSaid live={script.live} />}
+            {isLine(shown) && <AlsoStated line={lineOf(script.live, shown)} />}
+            {shown === "margin" && <AlsoEarned live={script.live} />}
+            {shown !== "surprise" && !(isLine(shown) && withoutLine(script, script.live, shown)) && <MeasuresTable script={script} />}
+            <RecordBlock figure={shown} script={script} close={script.live.surprise.close} />
             <p className="desk-muted" style={{ fontSize: 12, margin: "12px 0 0" }}>
-              Every estimate is made from what was public before its day. Trained: fitted on this company's own earlier quarters; a call is weighed only after 8 earlier calls whose record stands apart from chance (t of 2 or more), and the calls that pass are weighed together so that two saying the same thing count once. Stated: a figure the company or the analysts published. On trial: shown with its reading, without weight. Revenue is estimated as growth over the year-ago quarter as it stood on the day, turned into dollars and held against the reported figure; net income is a share of revenue, starting from the EPS the company stated where it stated one and from the record of its own margins elsewhere; the reported EPS is that net income over the newest share count, on another basis than the analysts' figure. Set-up ib2, as amended after its first run.
+              Every estimate is made from what was public before its day. Trained: fitted on this company's own earlier quarters; a call is weighed only after 8 earlier calls whose record stands apart from chance (t of 2 or more), and the calls that pass are weighed together so that two saying the same thing count once. Stated: a figure the company or the analysts published. On trial: shown with its reading, without weight. Revenue is estimated as growth over the year-ago quarter as it stood on the day, turned into dollars and held against the reported figure; gross profit, operating income and net income are each a share of revenue, starting from what the company stated where a kind of its statements has earned its place and from the record of its own margins elsewhere; the reported EPS is that net income over the newest share count, on another basis than the analysts' figure. Set-up ib2, as amended after its first run.
             </p>
           </div>
         )}

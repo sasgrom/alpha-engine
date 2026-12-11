@@ -196,3 +196,46 @@ export const FORECAST_SCRIPT_YOUNG: DeskForecastScript = {
     },
   },
 };
+
+/** The same company in a build of section 17, with its gross and operating margin. The gross margin starts from the
+ * margin it stated for the quarter, moved by where such statements have landed at this company; the operating margin
+ * starts from its own record, and what the company said of its operating income on its own basis stands beside it. */
+const LINE_RECORD = { quarters: 40, from: "2016-09-24", guided: 0, missRecord: 0.011, missStart: 0.008, missScript: 0.008, medianRecord: 0.009, medianScript: 0.006, capped: 0, skill: 0.2727, differing: 30, closer: 0.6, called: 0, callCloser: null, callSkill: null, verdict: "closer than the record" };
+export const FORECAST_SCRIPT_LINES: DeskForecastScript = {
+  ...FORECAST_SCRIPT,
+  live: {
+    ...LIVE,
+    previous: { ...LIVE.previous, from: "filing", grossMargin: 0.47, operatingMargin: 0.31 },
+    grossMargin: {
+      record: 0.465, start: 0.472, startKind: "gross margin", estimate: 0.47, yearAgo: 0.46, unstable: 0,
+      calls: LIVE.margin.calls.map((item) => call(item.key)),
+      statements: [
+        { kind: "gq", class: "gq:landed", inUse: true, classInUse: true, mid: 0.475, low: 0.47, high: 0.48, givenOn: "2026-10-30", revenue: 122.42e9, margin: 0.475, landing: -0.003, landings: 8, value: 0.472 },
+      ],
+    },
+    operatingMargin: {
+      record: 0.32, start: 0.32, startKind: "record", estimate: 0.318, yearAgo: 0.3, unstable: 0,
+      calls: LIVE.margin.calls.map((item) => call(item.key)),
+      statements: [
+        { kind: "ob", class: "ob:stated", inUse: false, classInUse: false, mid: 40e9, low: null, high: null, givenOn: "2026-10-30", revenue: 122.42e9, margin: 0.3267, dollars: 40e9, landing: null, landings: 1, value: 0.3267 },
+      ],
+    },
+    grossProfit: 58.703e9, operatingIncome: 39.7182e9,
+  },
+  history: {
+    ...FORECAST_SCRIPT.history,
+    gm: {
+      record: { ...LINE_RECORD, stated: 9 }, atStart: null, atQuarterEnd: null, calls: NO_CALLS,
+      past: [
+        { end: "2026-06-27", reported: "2026-07-31", actual: 0.465, record: 0.46, start: 0.46, startKind: "record", estimate: 0.46 },
+        { end: "2026-09-26", reported: "2026-10-30", actual: 0.472, record: 0.46, start: 0.468, startKind: "gross margin", estimate: 0.468 },
+      ],
+    },
+    om: {
+      record: LINE_RECORD, atStart: null, atQuarterEnd: null, calls: NO_CALLS,
+      past: [{ end: "2026-09-26", reported: "2026-10-30", actual: 0.31, record: 0.3, start: 0.3, startKind: "record", estimate: 0.302 }],
+    },
+  },
+  grossProfit: { quarters: 40, missRecord: 0.011, missScript: 0.008, medianRecord: 0.009, medianScript: 0.006, skill: 0.2727, differing: 30, closer: 0.6 },
+  operatingIncome: { quarters: 40, missRecord: 0.012, missScript: 0.011, medianRecord: 0.01, medianScript: 0.009, skill: 0.0833, differing: 28, closer: 0.54 },
+};

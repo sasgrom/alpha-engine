@@ -18,6 +18,9 @@
  * Section 15.3 puts share counts on one share basis: a count stands on the basis of the day it was first filed and is
  * brought, by the price standards' split index, to the basis of the day a statement of EPS was given, and for the
  * script's own EPS to the basis of the day of the estimate (`sharesFiled`, `live.splitIndex`).
+ * Section 17 adds, again without a new schema, two more figures as shares of revenue: the gross margin and the
+ * operating margin (`live.grossMargin`, `live.operatingMargin`, gross profit and operating income in dollars, their
+ * histories `gm` and `om`), each started from what the company says of it where a class of its statements is in use.
  */
 export const DESK_FORECAST_SCRIPT_SCHEMA_VERSION = 2;
 
@@ -38,7 +41,17 @@ export type ForecastStartKind =
   | "eps" | "eps alone"
   | "year eps" | "year eps alone"
   | "own eps" | "own eps alone"
+  | ForecastStatedStart
   | "record";
+
+/** The gross and operating margin's start kinds made from what the company says of them (set-up ib2, section 17): the
+ * margin a statement gives for the quarter with its usual landing; with "alone", as stated. "own": on the company's
+ * own basis; "year": the year's figure less its three quarters reported; "income": operating income in dollars. */
+export type ForecastStatedStart =
+  | "gross margin" | "gross margin alone" | "year gross margin" | "year gross margin alone" | "own gross margin" | "own gross margin alone"
+  | "operating margin" | "operating margin alone" | "operating income" | "operating income alone"
+  | "year operating margin" | "year operating margin alone" | "year operating income" | "year operating income alone"
+  | "own operating margin" | "own operating margin alone" | "own operating income" | "own operating income alone";
 
 /** qg: the quarter's growth; yd: the fiscal year's revenue in dollars; yg: the fiscal year's growth. */
 export type ForecastStatementKind = "qg" | "yd" | "yg";
@@ -138,6 +151,47 @@ export interface ForecastEarning {
   refused?: number;
 }
 
+/** Gross margin: gq the quarter's (GAAP), gy the fiscal year's (GAAP, read at its last quarter), ga the quarter's on
+ * another basis. Operating margin: oq the quarter's margin (GAAP), oi the quarter's operating income in dollars
+ * (GAAP), oy and oz the year's margin and operating income (GAAP, at its last quarter), oa and ob the quarter's margin
+ * and operating income on another basis. */
+export type ForecastStatedKind = "gq" | "gy" | "ga" | "oq" | "oi" | "oy" | "oz" | "oa" | "ob";
+
+/** What the company says of the quarter's gross or operating margin (set-up ib2, section 17), and the margin it gives. */
+export interface ForecastStated {
+  kind: ForecastStatedKind;
+  /** The kind with "landed" (a usual landing) or "stated" (before four landings). */
+  class: string;
+  /** The figure's start: its class is in use and no statement before it in the order of the kinds is. */
+  inUse: boolean;
+  /** Whether statements of this class start a figure at all (the judgement of section 17). */
+  classInUse: boolean;
+  /** As stated: a margin as a fraction, operating income in dollars. */
+  mid: number;
+  low: number | null;
+  high: number | null;
+  givenOn: string;
+  /** Dollars: the revenue the script starts from on the day; operating income is held as a share of it. */
+  revenue: number;
+  /** The quarter's margin the statement gives, before any landing. */
+  margin: number;
+  /** Operating income in dollars (oi, ob): the stated figure read. */
+  dollars?: number;
+  /** A year: its line (the stated margin times the year's revenue, or the stated operating income), the line of its
+   * three quarters reported, and the year's revenue (the three quarters' and the revenue the script starts from). */
+  year?: number;
+  reported?: number;
+  yearRevenue?: number;
+  /** Points of revenue: the median of the company's earlier landings of the kind (the reported margin less the
+   * statement's); none before 4. */
+  landing: number | null;
+  landings: number;
+  /** The margin with its usual landing, or as stated before 4 landings; none when the company is not read in the kind. */
+  value: number | null;
+  /** How many earlier figures of the kind landed beyond 0.25 of revenue where they outnumber those within. */
+  refused?: number;
+}
+
 export interface ForecastCall {
   key: ForecastCallKey;
   /** The input's reading; none for the book, whose measures carry their own readings. */
@@ -194,13 +248,54 @@ export interface ForecastAnalysts {
   revenueAnalysts: number | null;
 }
 
+/** The quarter before the target: what the record reads of it. */
+export interface ForecastPrevious {
+  end: string;
+  growth: number | null;
+  margin: number | null;
+  revenue: number;
+  /** Where its figures come from: its filing in the standard fundamentals, or, while that filing is awaited, its
+   * release (set-up ib2, section 16.2). Builds before section 16 do not hold the field: their figures are filed. */
+  from?: "filing" | "release";
+  /** With `from` "release": when the release was accepted (ET), the period end it names, net income to common (the
+   * release's net income less the quarter before's gap to it) and diluted EPS, and whether the growth inherited the
+   * restatement of the quarter before. */
+  published?: string;
+  releasePeriodEnd?: string;
+  netIncome?: number | null;
+  eps?: number | null;
+  inherited?: boolean;
+  /** Its gross and operating margin as first filed (section 17); none from a release, which holds neither line. */
+  grossMargin?: number | null;
+  operatingMargin?: number | null;
+}
+
+/** The gross or operating margin of the quarter (set-up ib2, section 17). `unstable`: how many of the last 8 reported
+ * quarters had the line above the revenue itself, either way; any such quarter and the figure has no estimate. */
+export type ForecastLine = ForecastFigure & { yearAgo: number | null; unstable: number; statements: ForecastStated[] };
+
+/** Gross profit or operating income in dollars on the eve: the margin estimate on the revenue estimate, the miss in
+ * points of the quarter's revenue (section 17). */
+export interface ForecastLineRecord {
+  quarters: number;
+  missRecord: number;
+  missScript: number;
+  medianRecord: number;
+  medianScript: number;
+  skill: number | null;
+  differing: number;
+  closer: number | null;
+}
+
 export interface ForecastLive {
   target: {
     start: string;
     end: string;
     report: string | null;
     reportBasis: string | null;
-    /** The estimate reads what was public before this day: today, or the day of the quarter's release. */
+    /** The day of the estimate: today, or the day of the quarter's release while its figures are awaited. The estimate
+     * of a release day reads what was public before it; since set-up ib2 section 16 the estimate of today also reads
+     * what was usable on the day itself. */
     asOf: string;
     /** The release's publication (ET) when the quarter is out and its filing has not reached the standard. */
     released: string | null;
@@ -212,7 +307,7 @@ export interface ForecastLive {
   /** What the company says of the quarter's EPS, in the order it is the margin's start. Builds before section 15 do
    * not hold the field. */
   earnings?: ForecastEarning[];
-  previous: { end: string; growth: number | null; margin: number | null; revenue: number };
+  previous: ForecastPrevious;
   revenue: ForecastFigure & {
     yearAgo: number | null;
     /** Log: what the last report restated its own year-ago quarter by, where the record's growth is taken on this
@@ -245,6 +340,12 @@ export interface ForecastLive {
   sharesOf?: string | null;
   sharesFiled?: number | null;
   splitIndex?: number | null;
+  /** Section 17: the gross and the operating margin, and gross profit and operating income in dollars (the margin's
+   * estimate on the revenue's). Builds before section 17 hold none of the four. */
+  grossMargin?: ForecastLine;
+  operatingMargin?: ForecastLine;
+  grossProfit?: number | null;
+  operatingIncome?: number | null;
   /** The analysts' consensus for the same quarter (the desk's daily reading); none when theirs is another quarter. */
   analysts: ForecastAnalysts | null;
 }
@@ -367,9 +468,13 @@ export interface DeskForecastScript {
   money: ForecastMoney[];
   /** None when the standard lacks the quarters a target needs. */
   live: ForecastLive | null;
-  history: { rev: ForecastHistory; mar: ForecastHistory };
+  /** gm and om: the gross and operating margin (section 17); builds before it do not hold them. */
+  history: { rev: ForecastHistory; mar: ForecastHistory; gm?: ForecastHistory; om?: ForecastHistory };
   /** Net income: the miss in points of the quarter's revenue. */
   net: { quarters: number; missRecord: number; missScript: number; skill: number | null; differing: number; closer: number | null } | null;
+  /** Gross profit and operating income in dollars (section 17); builds before it do not hold them. */
+  grossProfit?: ForecastLineRecord | null;
+  operatingIncome?: ForecastLineRecord | null;
   consensus: {
     record: ForecastConsensusRecord | null;
     calls: Record<ForecastCallKey, ForecastCallRecord | null>;
