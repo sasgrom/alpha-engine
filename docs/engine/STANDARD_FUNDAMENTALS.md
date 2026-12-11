@@ -12,7 +12,7 @@ This document is the process for step 1. With it, the build can be repeated for 
 ## 1. What the series are
 
 - **Fields:** 64 per company, named on the old database's (Tiingo's) statement codes, plus `goodwill` and `buybacks` (`fields.mts`). Each field lists the XBRL tags that carry it, in order of preference.
-- **Tag expressions:** `A+B-C`, a sum of signed parts; `-Tag` negates; `custom:Name` is the company's own extension tag.
+- **Tag expressions:** `A+B-C`, a sum of signed parts; `-Tag` negates; `custom:Name` is the company's own extension tag; `member:Member:Tag` (in overrides.json) is a standard tag's fact under exactly one member of one axis (section 24).
 - **Identities:** used when no tag gives a value (for example gross profit = revenue − cost of revenue).
 - **Quarters:** the company's own fiscal quarters, from its 10-Q/10-K period ends, plus the year of comparatives before its first XBRL filing. 52/53-week years and 12/16-week quarters align.
 - **Values:** as filed, in original units. Flows are three-month figures:
@@ -122,7 +122,7 @@ Step details:
   - The first version took interest income + non-interest income (gross) for 13 financial companies.
 - **Impossible values:** for fields marked `positive` (total assets and share counts), a zero or negative value is passed over for the next tag. Examples: a share class with 0 shares on the cover page; negative weighted shares from year-to-date differences.
 - **Company-specific tags (`overrides.json`):**
-  - **Order:** per company and field, tags tried either as a fallback (the default: only where the field's own tags give nothing) or first (a standard tag with another scope for that company), optionally limited to a range of quarter ends.
+  - **Order:** per company and field, tags tried either as a fallback (the default: only where the field's own tags give nothing) or first (a standard tag with another scope for that company), optionally limited to a range of quarter ends. An entry read first that gives a fourth quarter's year but not its nine months pairs that year with the nine months under the tags of the quarter before, ahead of the field's own tags (section 24).
   - **Periods:** a field may have several entries, one per range of quarter ends (`from`/`until`; the ranges must not overlap). Each quarter uses the entry for its own quarter end. When the build pairs year-to-date figures across a tag change, it reads each figure with its own quarter's entry. So the fourth quarter after a rename pairs the new tag's full year with the old tag's nine months. End an entry inside a fiscal year only at a rename. If an entry leaves a line out on purpose for some quarters, the later quarters of that year must come from `y:` (one expression, differenced), never from such a pairing; check the sources.
   - **Magnitude:** `"magnitude": true` counts each fact by its absolute value before any year-to-date difference; the expression's signs apply after. It is only for lines that are outflows in every filing of the range, such as capex payments, where filings store the sign either way.
   - **Evidence:** every entry carries the statement line and the values that tie.
@@ -827,10 +827,40 @@ Raymond James's "Pre-tax income" stands on its own elements since the 10-K for f
 - The last four quarters of interest expense become complete at the five S&P companies and thirteen of the fourteen Russell companies (MACOM's fourth quarter of fiscal 2025 stays empty: its 10-K gives the year under InterestExpenseNonoperating, and no quarter is formed from it); EBIT's at four of the five S&P companies and Raymond James (Welltower's fourth quarter of 2025 has no pre-tax income) and at ten Russell companies.
 
 **Left open.**
-- Caterpillar prints its interest expense on two lines under a product dimension (Financial Products 362m, the rest 135m, for the quarter to 2026-06-30), which no entry reads.
+- Caterpillar prints its interest expense on two lines under a product dimension (Financial Products 362m, the rest 135m, for the quarter to 2026-06-30), which no entry reads. Read since section 24.
 - AAON's line was "Interest expense, net" until 2025 and is "Interest expense" from the 10-K for 2025, on the same net element.
 - Cinemark Holdings files with its subsidiary as co-registrant from 2022, and its pre-tax income, income tax, operating income, assets, equity and operating cash flow stand only under the co-registrant members, which companyfacts and the data-set extract do not keep: those fields stop in 2022.
 - Extra Space Storage's fourth quarters of 2019 and 2020 read a note's InterestExpenseDebt (5.7m and 4.5m) where the statement's year less its three quarters gives 44.8m and 41.0m: the 10-Ks of those years put the statement's line on the company's own element (spelled with a small "of") and the 10-Qs on InterestExpense, while the note's element gives both the year and the nine months; an entry on the company's element, which holds only the year, forms no quarter, and the note's figure is read.
 - Real estate trusts whose statements print no pre-tax line (Alexandria, BXP, Simon Property, Federal Realty, Invitation Homes; Digital Realty prints its income tax but no line before it) hold no pre-tax income.
 
 **Published** by the next gated refreshes: the commit changes the overrides, an input of both, so both rebuild.
+
+## 24. A line filed only under one member of a dimension; Caterpillar's, General Motors' and Exelon's interest expense (2026-12-11)
+
+**The problem.** Three S&P companies' interest expense was missing or wrong, and with it their EBIT and EBITDA:
+- Caterpillar never had a figure. Its statement prints "Interest expense excluding Financial Products" below operating profit, on its own element to the 10-Q for 2020-06-30 and from the 10-Q for 2020-09-30 only under the member AllOtherExcludingFinancialProducts of the product axis (InterestExpense, from the 10-Q for 2024-06-30 InterestExpenseNonoperating). companyfacts and the data-set rows the build read hold no fact with a dimension.
+- General Motors' series stopped at 2014: from the 10-Q for 2015-03-31 its "Automotive interest expense" line is filed only under the Automotive member (its 10-Ks for 2017-2019 give the year on its own element). Its fourth quarters of 2011-2014 were wrong: the 10-Qs file the automotive line without a dimension, the 10-Ks the automotive year under the member and, without a dimension, the year's total with GM Financial's interest, so each fourth quarter was that total less the automotive nine months: 339m, 416m, 832m and 1,530m where the automotive quarters were 135m, 133m, 117m and 104m.
+- Exelon's stopped at the quarter to 2021-03-31: from the 10-Q for 2021-06-30 its "Interest expense, net" line stands on InterestExpenseBorrowings.
+
+**The change** (lab `9344f24`):
+- **Member lines.** An entry in overrides.json may name `member:<Member>:<Tag>`: a standard tag's fact under exactly one member of one axis, the member as the data sets write it (no prefix, no "Member" at the end), on any axis (General Motors' 10-Ks for 2011 and 2012 put it under BusinessSegments, the later filings under BusinessGroup). It is read from every data-set filing (`memberConcept`, `own-tags.mts`) and from the newest filings' own XBRL: `edgar-filings-parse.py` now keeps the facts under one member apart as `members` in rows.json, with the dimension written as the data sets write it, and `edgar-own-tags-fetch.mts` takes the companies whose open entries read a member line. A member one filing gives with two amounts (on two axes) is left out (`singleValued`). A fact with two dimensions is never read.
+- **A fourth quarter of an entry read first.** Where an entry read first (`"use": "first"`: the field's own tags are of another scope where it answers) gives a fourth quarter's year but not its nine months, the quarter is that year less the nine months under the tags of the quarter before (the x path), before the field's own tags pair a year of the other scope; each of the year's filed versions is tried, the latest first, as the y path does (a later 10-K that gives the year again as a comparative stands more than 400 days after the nine months). A three-month figure the field's own tags give for the quarter stays as it was read.
+- **Entries** (each with two filings' lines as evidence):
+  - Caterpillar (read where the field's own tags give nothing): its own element, then the member on InterestExpense and InterestExpenseNonoperating. Financial Products' interest expense (FinancingInterestExpense under the member FinancialProducts, 362m for the quarter to 2026-06-30) is a cost of that business above operating profit and stays out, as Ford's financing arm's does (Ford's field reads "Interest expense on Company debt excluding Ford Credit").
+  - General Motors: the fourth quarters of 2011-2014 read first from the Automotive member (one entry per quarter end); from 2015 the member on InterestExpense and InterestExpenseNonoperating, then its own element AutomotiveInterestExpense, where the field's own tags give nothing.
+  - Exelon: InterestExpenseBorrowings from 2021-04-01, where the field's own tags give nothing; "Interest expense to affiliates" (6m a quarter) stays on its own line, as before.
+
+**Parser check.** On 18 Russell 10-Qs held both in the filings archive and in the data sets of 2026q2 and 2026q3, every fact the data-set extract holds under one member (2,946) came out of the parser with the same dimension text and value; the parser keeps 5,395 more that the extract leaves out.
+
+**Against controls built the same minute** (every version of every field; `D:\research\alpha-engine\fundamentals\review-member`, `sp-ctl2`/`sp-mb2`, `r1-ctl2`/`r1-mb2`): only interest expense, EBIT and EBITDA change, at these three companies, and nothing is removed.
+- S&P: interest expense added at 143 company-quarters (Caterpillar 74 from 2008-06-30, General Motors 47 from 2015-03-31, Exelon 22 from 2021-06-30), EBIT at 143, EBITDA at 141. General Motors' four fourth quarters of 2011-2014 change (2014: 1,530m to 104m, its EBIT 3,818m to 2,392m); that of 2011 is known from the 10-K for 2011 (2012-02-27) instead of a year later.
+- Russell: the companies it publishes do not change. Its build also holds Exelon, an S&P member it does not publish.
+- Each series read quarter by quarter: Caterpillar from 70m to 129m for the quarter to 2026-09-30 (its 10-Q of 2026-11-04, read from the filing's XBRL); General Motors from 110m for the quarter to 2015-03-31 to 162m for the quarter to 2026-09-30 (likewise); Exelon from 390m for the quarter to 2021-06-30 to 587m, its quarters of 2021 later 318m, 318m and 317m as its 2022 filings restated them (Constellation Energy, separated in February 2022, moved to discontinued operations). No value below zero.
+- The last four quarters of interest expense, EBIT and EBITDA are complete at all three (EBIT for the quarter to 2026-09-30: Caterpillar 4,349m, General Motors 4,105m, Exelon 1,470m).
+- A first candidate let the fourth quarters of 2011-2013 of General Motors fall back to the old figures from the next 10-K on (it gives the year again as a comparative, more than 400 days after the nine months): hence each of the year's versions is tried. It also read Boston Beer's fourth quarters of 2010 and 2011 across its tags where the 10-Ks give the three months (the same figures): hence a three-month figure stays.
+
+**Left open.**
+- NVR's interest expense (about 7m a quarter against some 330m of pre-tax income) stands under segment members whose names changed several times since 2010, with a total only in some filings.
+- Ares files its interest expense only by consolidated entity (the consolidated funds, the company under a second dimension, the eliminations), with no total.
+
+**Published** by the next gated refreshes: the commit changes the build, the parser and the overrides, inputs of both.

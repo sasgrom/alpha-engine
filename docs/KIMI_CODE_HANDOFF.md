@@ -7974,7 +7974,7 @@ Commerce Bancshares, Zions (p1) and Brown-Forman, Constellation Brands, Philip M
 the morning's forecast cards for those companies against the analysts. From 18:30 the first Outlook day to store
 `outlookCode`.
 
-## 515. Standard fundamentals: interest expense on the statement's own line at nineteen companies, Raymond James's pre-tax income (2026-12-11, 10:40 PST)
+## 515. Standard fundamentals: interest expense on the statement's own line at nineteen companies, Raymond James's pre-tax income (2026-12-11, 10:25 PST)
 
 **Done.** Lab `4db6ae3` (`listed-bkr`, fast-forwarded to lab main): company entries in overrides.json read the line a
 statement calls interest expense where it stands on an element the field does not read, only where the field's own
@@ -8020,3 +8020,57 @@ Commerce Bancshares, Zions (p1) and Brown-Forman, Constellation Brands, Philip M
 and interest expense, EBIT and EBITDA added at the nineteen companies above (Raymond James's pre-tax income too); the
 morning's forecast cards for those companies against the analysts. From 18:30 the first Outlook day to store
 `outlookCode`.
+
+## 516. Standard fundamentals: a line filed only under one member of a dimension; Caterpillar's, General Motors' and Exelon's interest expense (2026-12-11, 11:18 PST)
+
+**Done.** Lab `9344f24` (`listed-bkr`, fast-forwarded to lab main). Process doc section 24.
+- overrides.json entries may name `member:<Member>:<Tag>`, a standard tag's fact under exactly one member of one axis,
+  read from the data sets and from the newest filings' XBRL. `edgar-filings-parse.py` now keeps those facts apart as
+  `members` in rows.json (the dimension written as the data sets write it; checked on 18 filings held in both: all
+  2,946 such facts of the extract equal). `edgar-own-tags-fetch.mts` also takes companies whose open entries read a
+  member line. A member one filing gives with two amounts is left out.
+- An entry read first that gives a fourth quarter's year but not its nine months pairs that year with the nine months
+  under the quarter before's tags, ahead of the field's own tags. Each of the year's versions is tried, latest first. A
+  three-month figure of the field's own tags stays.
+- Entries:
+  - Caterpillar: "Interest expense excluding Financial Products", its own element to 2020-06-30, then under
+    ProductOrService=AllOtherExcludingFinancialProducts. Financial Products' interest stays out, as Ford Credit's does.
+  - General Motors: "Automotive interest expense" under the Automotive member. Its fourth quarters of 2011-2014 are read
+    first; they were the 10-K's total with GM Financial's interest less the automotive nine months (2014: 1,530m, now
+    104m).
+  - Exelon: InterestExpenseBorrowings from 2021-04-01.
+- Why: Caterpillar never had interest expense, EBIT or EBITDA; General Motors' stopped in 2014; Exelon's stopped at
+  2021-03-31.
+
+**Checked against controls started together** (`D:\research\alpha-engine\fundamentals\review-member`):
+- `sp-ctl2`/`sp-mb2` and `r1-ctl2`/`r1-mb2` (every version of every field): only these three companies change.
+  - S&P: interest expense added at 143 company-quarters (CAT 74, GM 47, EXC 22), EBIT 143, EBITDA 141.
+  - GM's four fourth quarters changed; nothing removed.
+  - The Russell standard's published companies: no change.
+- Last four quarters complete at all three. EBIT for the quarter to 2026-09-30: CAT 4,349m, GM 4,105m, EXC 1,470m.
+- A first pair (`sp-mb1`, `r1-mb1`) let GM's 2011-2013 fourth quarters fall back to the old figures from the next 10-K
+  on, and re-read Boston Beer's 2010-2011 fourth quarters across tags (same figures); both fixed before the commit.
+- Lab tests: fundamentals 119 under vitest, the parser's 4 under pytest.
+
+**Fetched and parsed.** CAT's and GM's 10-Qs to 2026-09-30 were fetched into the S&P archive by the refreshes' own
+script (`edgar-own-tags-fetch.mts`), and the archive was parsed with the new parser. This is additive: rows.json gains
+`members`, and its rows are unchanged.
+
+**Left open.**
+- NVR: segment interest of about 7m a quarter, members renamed over the years.
+- Ares: interest only by consolidated entity, with no total.
+- Still open from section 23: AAON, Cinemark, Extra Space's fourth quarters of 2019-2020.
+
+**Published** by tonight's gated refreshes (S&P 03:12, Russell 04:12), together with rules p1 and p2 and the entries of
+section 23.
+
+**Main (this commit).** Process doc section 24 (plus the tag syntax and the order rule in section 1), this entry, and
+515's time corrected (10:25).
+
+**State.** Lab main `9344f24` = `listed-bkr`, clean. Candidate folders on D: publish nothing; none deleted. Scheduler
+untouched.
+
+**Next.** After tonight's refreshes: the compare files should show revenue at the p1 and p2 companies, interest
+expense, EBIT and EBITDA added at section 23's nineteen companies and at CAT, GM and EXC, GM's four fourth quarters
+changed, and Raymond James's pre-tax income. Check the morning's forecast cards of those companies against the
+analysts. From 18:30, the first Outlook day should store `outlookCode`.
