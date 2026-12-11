@@ -416,6 +416,7 @@ The rules and their evidence are:
 - **Listed-class per-share facts.** Only the exact FSDS `ClassOfStock` axis of the reviewed listed class is read: Visa Class A, Hershey Common Stock, KKR Common Stock, Berkshire Equivalent Class B and Constellation Class A, and since 2026-12-11 Baker Hughes Class A, Clearway Class C, ADT Common Stock, Coca-Cola Consolidated Common Stock (member `CommonClassUndefined`, from its 2020 filings on) and Ares (Class A in its 2019-2023 filings, Class A and non-voting common stock together from 2024 on). Classes are never added together. The data sets hold these five companies' EPS for classes only. For Clearway, ADT, Coca-Cola Consolidated and Ares they also hold each class's own share count, which is a part of the company's shares, so these four are read for EPS only (`LISTED_CLASS_PER_SHARE_ONLY`) and their share-count fields keep their own sources. A listed class may carry several names over the years, and a company its own per-share tags: Ares files its EPS on the partnership-unit tags (`NetIncomeLossPerOutstandingLimitedPartnershipUnitBasicNetOfTax` and the diluted one), read for its class and, for the quarters to March 2020 that companyfacts holds without a class, through its entry in `overrides.json`. Each addition was built against a control with the same settings, the same minute: Baker Hughes (lab `ec04c78`) eps +20 quarters and epsDil +12, one changed; Clearway and ADT (lab `7c6ff4e`) eps +44 and epsDil +51, seven of Clearway's 2016-2017 diluted figures changed from a derived figure to the filed one; Coca-Cola Consolidated (lab `f61017a`) eps +21 and epsDil +21; Ares (lab `68aca39`) eps +39 and epsDil +43, four of 2014-2015 changed from a derived figure to the filed one. Each added or changed value equals its filing except three that the comparison cannot match to a filing (Clearway and ADT), nothing was removed or broken, and the other listed-class companies rebuilt unchanged. The fourth quarters of Coca-Cola Consolidated and of Ares from 2020 stay empty: their 10-Ks file no quarter per-share figure and no class count is read. Published 2026-12-11 by the night's gated refreshes (S&P `v3.3-20261211T115711Z`, Russell `r1-v3.3-20261211T113725Z`; nothing removed or broken). Since section 26 (2026-12-11) a listed class's facts are also read from the newest filings' own XBRL until the data sets hold them, so the quarters to September 2026 (October at Coca-Cola Consolidated) hold the class's EPS; twelve more companies' classes are read since then, and a per-share figure is not derived from a class's count where the class's figure is not net income over it. The five companies' fourth quarters of 2025 still hold no EPS. Berkshire has no filed diluted Class B EPS/share count in this source, so those cells remain missing. Class facts are tie-out readable by `checks.py` and `compare.py`.
 - **A listed class's per-share figure on another scale (rule c2, lab `7c6ff4e`).** A class's per-share fact that equals another filing's per-share figure for the same class and period (basic, diluted or both) times a thousand or a million, either way, with the same sign and within 0.5%, is that figure on another scale. It is put back by that factor when the other figure lies within 30 times of the median size of the company's listed-class per-share facts and it does not, and it is listed in `v33-repairs.json` (`listed_class_scale`). Clearway's 10-K for 2020 gives its 2019 quarters' Class C EPS a million times over (-60,000 for -0.06); those four facts are the only ones in all listed classes. The data sets hold no net income and share count of the class in the same filing to judge such a figure by (the scale step of v3.2), so another filing's figure is the yardstick. A figure that no other filing gives stays as filed.
 - **A per-share figure without a class on another scale (rule c3, 2026-12-11, lab `1fa8847`).** Rule c2 for the plain EPS facts (`EarningsPerShareBasic`, `EarningsPerShareDiluted`, `EarningsPerShareBasicAndDiluted`), which the scale step of v3.2 judges only against net income and the weighted shares of the same filing. The three tags of a period are one yardstick (the basic figure settles the diluted one). A fact more than 30 times from the median size of the company's plain EPS facts is put back by a thousand or a million when another filing gives the same period's figure on the usual scale within 0.5%; the repair is the filing's own digits rescaled, and it is listed in `v33-repairs.json` (`per_share_scale`). The yardstick filing may be the later one: it settles the unit, not the figure. A figure that no other filing gives stays as filed. Section 27.
+- **A share count on another scale (rule c4, 2026-12-11, lab `ea0c558`).** Rule c3 for the weighted counts and the count outstanding; a count is never put back below a million shares. Since c4, rules c2 to c4 measure only against a figure as filed (never one the scale step put back), and a filing's unit settled by another filing puts back the filing's other figures off the scale by the same factor (`unitOfFiling`). Section 28.
 
 A full-value removal is accepted by the review runner only when it names a recorded annual-mislabel repair or, since 2026-12-08, a debt field that waits for its statement (`debt_tags_unconfirmed`, section 12), or, since 2026-12-11, a listed class's per-share figure no longer derived from the class's count (`listed_class_not_derived`, section 26); all other removals and every broken filing match stop the run. `v33-repairs.json` and each changed company file carry accessions, source values and rule evidence. QA, filing checks and comparison are required for both candidate universes, and the point-in-time gate over 2,000 audited reads for the Russell. v3.3 is not a model, factor or production promotion.
 
@@ -933,5 +934,66 @@ Raymond James's "Pre-tax income" stands on its own elements since the 10-K for f
 **Left open.**
 - Stanley Black & Decker's filing of 2022-01-31 gives share counts in the EPS lines (150,330,000 for 0.89): no power of ten makes them the EPS, so they stay, and its 10-K of 2022-02-22 gives the quarters again.
 - Share counts on another scale that the scale step leaves, all 2008-2013: Hershey (basic), Genuine Parts (its income before 2015 is filed as ProfitLoss, which the scale step does not read as an anchor), Agilent, Corpay, Loews and Alexandria.
+
+**Published** by the next gated refreshes.
+
+## 28. A share count on another scale: rule c4; as-filed yardsticks and the filing's unit (2026-12-11)
+
+**The problem.**
+- The scale step of v3.2 repairs a share count only against the count that net income over EPS implies, in the same filing and in the filings around it.
+  - Genuine Parts files its income for 2009-2015 as ProfitLoss, so the scale step has no anchor. Its filings of 2011-2013 give the weighted counts in thousands (155,147 for 155,147,000).
+  - Hershey's basic counts of 2010-2011 were stopped by the tag's record guard.
+  - Agilent gave counts in millions in 2009-2011 (348), Ashland in 2021 and 2025-2026 (61, 46), and MDU Resources in thousands in 2007-2010.
+- A fourth quarter derived from such a count came out absurd: Genuine Parts' 2011 at 867.53, Hershey's (Russell) at 205.29, MDU's at 386.88.
+- Worse, it could come out plausible and wrong when only one of the two counts it is derived from was on another scale. Ashland's fourth quarter of fiscal 2026 showed -0.0877, where the 10-K's year less the nine months gives 0.09 - 0.43 = -0.34.
+
+**The change** (lab `ea0c558`, cherry-picked from `774bd50` on `listed-bkr`; `shareCountScaleSlips` in `rules-v33.mts`, after rule c3 in `build.mts`).
+- **Rule c4.** Rule c3's test is applied to the share counts: the three weighted-count tags and `CommonStockSharesOutstanding`; the weighted counts of a period are one yardstick.
+  - A count more than 30 times from the median size of the company's counts is put back by a thousand or a million (either way) when another filing gives the same period's count within 0.5% on the usual scale.
+  - A count is never put back below a million shares. Otherwise, for a company whose filings mostly gave thousands, its correct count would be taken for the slip.
+  - A split never matches: it restates a count by its own ratio, never by a thousand.
+  - Each repair is listed as `share_count_scale`.
+  - The refresh gate authorizes a filing match the repair changes, as for rules c2 and c3 (`unauthorizedV33Broken`, now also for `shareswa`, `shareswaDil` and `sharesBasic`).
+- **As-filed yardsticks (rules c2 to c4).** A yardstick is another filing's figure as filed, never one the scale step put back.
+  - Brighthouse Financial had 100,000 shares at 2016-12-31, held by MetLife before the August 2017 spin-off, as all three of its 10-Ks file it.
+  - The scale step put two of those three figures to 100,000,000, because its anchor, net income over EPS for 2016, implies the spin-off's 119.9 million shares.
+  - A first candidate of rule c4 then put the third filing's 100,000 to 100,000,000 as well. With as-filed yardsticks, it stays.
+- **The filing's unit (rules c2 to c4).** When another filing has settled the unit for some of a filing's figures, by one factor only, the filing's other off-scale figures are put back by the same factor where it brings them onto the scale.
+  - These repairs are listed with `unitOfFiling: true` and no yardstick of their own.
+  - Genuine Parts' 10-Q for 2012-09-30 gives the quarter's count and the nine months' in thousands. Only the quarter's is given again by a later filing, and the fourth quarter's count is derived from the nine months'.
+    - A first candidate without this pass turned the fourth quarter of 2012 from 1,034 into 0.2593, plausible and wrong; with it the figure is 1.034, the figure the build derives from the 10-K for 2013.
+  - The same pass completes rule c3's repairs: Intercontinental Exchange's other quarters of 2012-2014 (2,040,000 for 2.04), Dexcom's fourth quarter of 2013 (-40,000 for -0.04), Euronet's of 2010, Nektar's of 2021 and Mirati's of 2013.
+
+**Against controls built the same minute** (every version of every field; `D:\research\alpha-engine\fundamentals\review-exr`, `sp-ctl9`/`sp-c4c`, `r1-ctl9`/`r1-c4c`; controls on lab main with rule c3):
+- Only the weighted counts, the count outstanding, basic EPS and diluted EPS change. No value is removed.
+- **S&P: nine companies.**
+  - Rule c4: 62 repairs (Genuine Parts 18, Agilent 18, Hershey 16, Everest 3, Datadog 3, Monster 2, Alexandria 2).
+  - Rule c3: 60 repairs, 43 before (Intercontinental Exchange 40, Dexcom 8, Bloom Energy 8, Coherent 2, Hartford 2).
+  - 60 company-quarters change (weighted counts 19 and 19, EPS 10 and 10, outstanding 2): 15 versions added, 36 changed, 33 slipped later versions gone.
+  - compare.py: removed 0; 18 filing matches changed, all authorized.
+- **Russell: 27 companies.**
+  - Rule c4: 170 repairs at 24 companies, among them Ashland 48, MDU Resources 20, ZimVie 14 and Iovance 5.
+  - Rule c3: 161 repairs, 138 before.
+  - 180 company-quarters change: 36 versions added, 100 changed, 100 gone.
+  - compare.py: removed 0; 9 filing matches changed, all authorized.
+
+**Fourth quarters checked against each company's year less its nine months** (companyfacts):
+
+| Company and quarter | Before | After | Year less nine months |
+|---|---|---|---|
+| Ashland, fiscal 2026 | -0.0877 | -0.3478 | 0.09 - 0.43 = -0.34 |
+| Ashland, fiscal 2021 | 0.1848 | 0.7715 | 3.63 - 2.90 = 0.73 |
+| ZimVie, 2024 | -0.1079 | -0.4261 | -0.94 + 0.51 = -0.43 |
+
+- Genuine Parts' fourth quarter of 2012 is 1.034 from the first 10-K, where it was 1,034.
+- Hershey's quarters of 2010-2011 (Russell) are 0.2053, 0.7049 and 0.5729, where they were 205, 705 and 573.
+- MDU's first quarter of 2009 is -1.87, where it was -1,871.
+- Agilent's fourth quarter of fiscal 2008 now has its EPS (0.6469, none before), and its fourth quarter of fiscal 2009 is known from the first 10-K (2009-12-21), a year earlier than before.
+
+**Left open.**
+- Corpay's counts of 2010 (33,988 and 80,880): their only yardsticks are the scale step's repairs.
+- Brighthouse's 100,000 shares of 2016, which the scale step itself took for a slip in two filings.
+- Hershey has 5 latest counts still off the scale, Agilent 2 and Loews 2. NVIDIA, Chipotle, Berkshire and Expand Energy are on another scale through splits and share classes, as filed, which is right.
+- The lab commit's message names Corpay among the repaired companies and counts 16 Russell companies outside the S&P. The candidate's record shows no Corpay repair and 17 such companies.
 
 **Published** by the next gated refreshes.

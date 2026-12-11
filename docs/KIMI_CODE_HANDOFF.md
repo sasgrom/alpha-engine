@@ -8314,3 +8314,48 @@ cached).
 - After 16:15, the run manifest in `D:\research\alpha-engine\predmarkets\daily\2026-12-11\` should say
   `complete` with quarantine 0, and the banner should clear.
 - The lab's one-off `src/predmarkets/polymarket_fed.py` still names the retired endpoint. It is not scheduled.
+
+## 522. Standard fundamentals: rule c4, share counts on another scale; as-filed yardsticks; the filing's unit (2026-12-11, 15:00 PST)
+
+**Lab:**
+- `ea0c558` on main, cherry-picked from `774bd50` on `listed-bkr` in the D: worktree.
+- Process doc section 28, plus a rule c4 passage in the v3.3 section.
+
+**Changes:**
+- **Rule c4** (`shareCountScaleSlips`). Rule c3's test applied to the weighted counts and `CommonStockSharesOutstanding`.
+  - A count is never put back below a million shares.
+  - The gate authorizes the changed filing matches for `shareswa`, `shareswaDil` and `sharesBasic`.
+- **Rules c2 to c4 take only an as-filed figure as yardstick**, never one the scale step put back.
+  - The scale step had put Brighthouse's pre-spin-off 100,000 shares of 2016 to 100 million in two filings.
+  - The first candidate of c4 followed them for the third filing.
+- **A filing's unit, settled by another filing for some of its figures** (one factor only), puts back its other figures that are off the scale by the same factor (`unitOfFiling`).
+  - Without this, the first candidate turned Genuine Parts' fourth quarter of 2012 from 1,034 into 0.2593, plausible and wrong. With it, the figure is 1.034.
+
+**Controls started together** (`review-exr`; every version of every field):
+- `sp-ctl9`/`sp-c4c`: 9 companies change. 62 c4 repairs; c3 rises from 43 to 60 repairs (Intercontinental Exchange's other quarters). Removed 0; 18 filing matches changed, all authorized.
+- `r1-ctl9`/`r1-c4c`: 27 companies change. 170 c4 repairs; c3 rises from 138 to 161 repairs. Removed 0; 9 filing matches changed, all authorized.
+- Fourth quarters checked against the year less the nine months (companyfacts):
+  - Ashland, fiscal 2026: -0.0877 is now -0.3478 (0.09 - 0.43).
+  - Ashland, fiscal 2021: 0.1848 is now 0.7715 (3.63 - 2.90).
+  - ZimVie, 2024: -0.1079 is now -0.4261 (-0.94 + 0.51).
+- Lab tests: rules 28 and fundamentals 125, all passing under vitest.
+
+**Runs and folders:**
+- The first candidate pair is `sp-ctl7`/`sp-c4` and `r1-ctl7`/`r1-c4`.
+- The second pair, `*-ctl8`/`*-c4b`, was stopped part-way, so its folders are incomplete. Nothing was deleted.
+
+**Message errors.** The lab commit's message names Corpay among the repaired companies and says 13 more Russell companies. The candidate's record shows no Corpay repair, because Corpay's only yardsticks are scale-step repairs. Counting the three named, it has 17 Russell companies outside the S&P, so the message should have said 14 more. Section 28 has the right figures.
+
+**Left open:**
+- Corpay's 2010 counts.
+- Brighthouse's 2016 count, which the scale step changed.
+- Hershey has 5 latest counts still off the scale, Agilent 2 and Loews 2.
+
+**Published** by tonight's gated refreshes (S&P 03:12, Russell 04:12), together with sections 21-27.
+
+**State:**
+- Lab main is at `ea0c558` and clean.
+- Candidate folders stay. Nothing was deleted.
+- The scheduler was not touched.
+
+**Next.** After tonight's refreshes, check that the compare files show sections 21-28.
