@@ -8004,7 +8004,9 @@ fundamentals 117 under vitest.
 fields stand under co-registrant members from 2022), Extra Space's fourth quarters of 2019 and 2020 (a note's 5.7m and
 4.5m where the statement gives 44.8m and 41.0m). Seen and not worked: 20 one-quarter holes of pre-tax income among the
 last six quarters of both standards, 11 of them the fourth quarter of 2025 (Honeywell, Occidental, Allstate, Welltower,
-Penske, Trex, AutoNation, Teleflex among them), most where the 10-K gives the year on the usual element.
+Penske, Trex, AutoNation, Teleflex among them): 10-Ks for 2025 that restated 2024, so the year less the nine months
+as first filed is refused for its basis (section 18; pairing it with the nine months a later 10-Q gives again was tried
+and withdrawn this morning).
 
 **Published** by tonight's gated refreshes (S&P 03:12, Russell 04:12), with rules p1 and p2.
 
@@ -8017,4 +8019,4 @@ untouched.
 Commerce Bancshares, Zions (p1) and Brown-Forman, Constellation Brands, Philip Morris, Molson Coors, Boston Beer (p2),
 and interest expense, EBIT and EBITDA added at the nineteen companies above (Raymond James's pre-tax income too); the
 morning's forecast cards for those companies against the analysts. From 18:30 the first Outlook day to store
-`outlookCode`. The fourth-quarter holes of pre-tax income are the next data item.
+`outlookCode`.
