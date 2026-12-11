@@ -7768,3 +7768,40 @@ worktree `lab-ib2-s15b` detached at `ccff7f8`.
 
 **Next.** The fast-forward of lab main onto `s19-pooled` after 01:30 PST and before 02:25; then the 05:15 g3 build
 and the 05:58 forecast job, as in 507 and 508.
+
+## 510. Outlook's nightly slices: the day's check reads the outlook's own code, not the whole lab (2026-12-11, 00:15 PST)
+
+**Why.** The owner asked where the rule "no lab commits between 18:30 and 01:30" came from, and to remove it if it had
+no good reason. It came from rule u1 section 4 (lab `6acb750`, 2026-12-07 20:23 PST, handoff 466), which Claude set up
+when the nightly Outlook build was split into slices: every slice compared the whole lab commit with the day's first
+slice, so that one day's forward record is built by one code. That reason holds for the Outlook's own code only. A
+commit of the forecast scripts or the guidance standard stopped the Outlook's day for nothing, and the clock window
+was Claude's own reading of the rule: a day is closed once its last company is built (2026-12-10: 20:55:31 local), and
+no slice checks anything until 18:30 the next evening.
+
+**Lab (`c7f3d1f`, `6038acc`; set-up `docs/outlook-universe-u1-2026-12-08.md` section 4, amended 2026-12-11).**
+- `build_universe.py`: `outlook_files()` holds the tracked files of `src/outlook` and every lab file they import (Python
+  imports, and `.py` paths named in strings; a name is resolved in its own folder first, then in `src/outlook`). Today:
+  1,297 files, nine of them outside `src/outlook` (`src/debt_read/read.py`, `src/engine/guidance-pass2.py`,
+  `src/engine/release_read/read.py`, `src/engine2/pc_influence.py`, `pc_lib.py`, `pc_panel_prices.py`, `pc_run.py`,
+  `src/engine2/portfolio/trials.py`, `src/fundamentals/normalize_lib.py`). `outlook_code()`: 12 hex digits of SHA-256
+  over each path and its content, line ends read as one (`6038acc`: a CRLF checkout and an LF checkout of the same
+  commit gave two hashes before it).
+- A day begun stores `outlookCode` in `days/<day>/state.json`; a slice that finds another stops with the status
+  "outlook code changed". A day begun before the amendment (no `outlookCode`) still compares the lab commit. The
+  single run compares the outlook's code too.
+- Lab tests: src/outlook 265 passed (sectors 12), figures 157, guidance 19.
+- Lab main fast-forwarded onto `s19-pooled` at about 00:00 PST (the day of 2026-12-10 had completed at 20:55:31 and
+  no slice runs before 18:30), then to `6038acc`. `outlook_code()` from lab main and from the worktree `lab-ib2-s17`:
+  `b62d5ea2a675` both.
+
+**Main (this commit).** Wording only: the job's note (`contracts/operations.ts`, `docs/OPERATIONS.md` regenerated),
+the wrapper's comment (`scripts/refresh-desk-outlook-universe.mts`), the nightly-build part of
+`docs/desk/COMPANY_OUTLOOK.md`, LLM_CONTEXT (bundled copy regenerated).
+
+**State.** Lab main `6038acc` = branch `s19-pooled`, clean; it now holds `g3-heading` (Entegris's period) and sections
+19 to 22. Worktrees and candidates as in 509. Scheduler untouched.
+
+**Next.** The 05:15 g3 build on lab code `a8a21df` or later (Entegris's statements as quarters; the regression
+counts); the 05:58 forecast job (job line, and the cards of ENTG, MU, LULU, WTS, MDGL, CAVA, ABNB, TREX, ALNY, ETSY,
+GILD, KHC, ARE); from 18:30 the first day to store `outlookCode` (`days/2026-12-11/state.json`).

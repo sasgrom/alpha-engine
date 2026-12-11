@@ -11,8 +11,10 @@
  *    25): each run builds the day's companies still unbuilt for at most 25 minutes, eight at a time, and ends, so the
  *    scheduler's other jobs run between two slices; the job runs every half hour of the evening and the night. Per
  *    company: its signals exported from the app database (read-only), its outlook built without the full daily copy; a
- *    company that fails twice more is listed and skipped (the owner's skip rule). The day's company list and lab commit
- *    are fixed by its first slice (from 18:30 local); a slice that finds another lab commit stops with an error. The
+ *    company that fails twice more is listed and skipped (the owner's skip rule). The day's company list and the
+ *    outlook's code (a hash of the lab's src/outlook files and the lab files they import) are fixed by its first slice
+ *    (from 18:30 local); a slice that finds that code changed stops with an error, and a lab commit that leaves those
+ *    files alone does not. The
  *    slice that finishes the day writes its forward record: D:/research/alpha-engine/outlook/forward/<day>.jsonl, one
  *    line per company built that day (version one's forecast as made, never rewritten later). A slice that leaves
  *    companies for the next one, or finds no day to build, ends here without error.

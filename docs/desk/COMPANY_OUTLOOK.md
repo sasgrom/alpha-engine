@@ -1838,7 +1838,10 @@ Both rules were written and committed in the lab before their code (`docs/outloo
   ends; every finished company is a line of the day's checkpoint (`outlook/logs/universe/days/<day>/done.jsonl`). The
   job runs every half hour from 18:30 to 01:30 local (15 slices, 6.25 hours), so other jobs run between slices.
 - A day begins with the first slice from 18:30 local and keeps the local date as its name after midnight. The first
-  slice stamps the lab commit; a slice that finds another stops with an error. A day that already has a forward record
+  slice stamps the outlook's code: a hash of the files of `src/outlook` and of the lab files they import (1,297 files
+  on 2026-12-11), each read with its line ends as one; a slice that finds another stops with an error. A lab commit
+  that leaves those files alone does not stop the day (amended 2026-12-11; until then every lab commit did, lab
+  `c7f3d1f` and `6038acc`). A day that already has a forward record
   is never built again. A day unfinished twelve hours after it began is abandoned: no record is written, and the job
   ends in error.
 - The slice that finishes the day writes the forward record; the main repository's wrapper then copies the files for

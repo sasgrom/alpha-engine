@@ -205,7 +205,8 @@ ETF share counts, DoltHub options 2019–2026.
   65% up, 106 of 182 weekly ahead of a coin (within chance); n3 new theses are candidates; bar 5% information only;
   AMD/CVX/JPM hand-written, every other registry company (1,197 files; Russell outside the S&P since the evening of
   2026-12-08, rule u1, lab `docs/outlook-universe-u1-2026-12-08.md`) from 36 sector templates, nightly in slices of
-  25 minutes (18:30-01:30 local, day checkpoint, one lab commit per day). Owner only.
+  25 minutes (18:30-01:30 local, day checkpoint, one outlook code per day: a hash of its own files and what they
+  import; a lab commit elsewhere does not stop the day). Owner only.
   Rule j1 since 2026-12-07 (lab `docs/outlook-joiners-j1-2026-12-07.md`): a company the S&P standards hold no file of
   is read from the Russell standards source by source (readers take `joiner=`; peers too since u1). Prices by rule j2
   since 2026-12-08 (lab `docs/outlook-prices-j2-2026-12-08.md`, `src/prices/r1000_traded.py`, job
