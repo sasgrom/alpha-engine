@@ -7482,3 +7482,91 @@ check): nothing published from them. Web server restarted on the final build. Sc
 and the revenue start is missing or far off; a year whose statement and quarters do not fit; EPS on the analysts'
 basis from the company's own measure with a landing. The forward record: Costco tonight, Oracle on 14 December,
 Micron on 17 December.
+
+## 505. Guidance read the next morning; forecast scripts ib2, sections 16 and 17: the report before its filing, gross and operating margin (2026-12-10, 17:40 PST)
+
+**Why.** The owner, 2026-12-10, with a screenshot of AVGO, ADBE, CPB and MTN marked "guidance not read yet": "yes, go
+with operating income and gross margin. can you check why reported guidance is not read yet, how much of a delay do
+we have?" The goal is still the next quarter's figures (accuracy only: no return test, no trial-log row).
+
+**Guidance delay (main `a5f4cca`, lab `e66c8c1`).**
+- ADBE (16:05 ET on 2026-12-09), MTN (16:06) and AVGO (16:17) were read in the night's g3 build `20261210T132102Z`
+  (05:21 PST on 12-10) but left undated: the build dated a statement only by sessions already traded, and the
+  session of 12-10 had not traded yet. Undated statements reach neither the desk nor the forecast scripts, so they
+  waited for the next night's build (about 40 hours after the release). CPB (07:17 ET on 12-09) was read and dated
+  in the same build: it changed nothing, and the desk said "not read yet" for any report without a change.
+- Fix: the lab's `exchange_calendar.py` gives the exchange's holiday rules and listed closures (they reproduce
+  every traded weekday since 2000 in the standard calendar); the build adds the scheduled sessions of the ten days
+  after the last traded one. Candidate against the published g3: identical apart from 36 statements of AVGO, ADBE
+  and MTN, now dated 2026-12-10. The desk files carry each company's newest dated release the standard read
+  (`releases.jsonl`), so Today, Earnings and the alerts say "guidance: no change" for a report read without one.
+- The delay now: the nightly chain (02:00 PST EDGAR fetch, 03:20 Haiku batch `g3-submit`, 05:15 g3 build) puts an
+  evening release on the desk before the next open (about 16 hours after it), a morning release the next morning
+  (about 25 hours). The g3 build was rerun by hand on the fixed code (`20261211T004159Z`, published 00:46Z), so
+  the three evening releases reached the desk on 12-10.
+
+**Companyfacts (main `8982b4c`).** The collector stored a new filing list as current even when the payload still
+lacked the filing, so the filing waited for the weekly reconciliation (7 to 13 days). CNM's and THO's 10-Qs of
+2026-12-08 were missing on the night after and are missing still. Each newest filing companyfacts does not hold
+yet is now asked for again each night for two weeks; a payload equal to the stored one is not ingested again.
+
+**Section 16, the report before its filing (lab `53f5877`, `14df3a5`, `bcc78b4`; set-up 16 to 16.5).**
+- The live estimate reads what was usable on the day of the run. A quarter whose release is out and whose 10-Q or
+  10-K the standard does not hold yet is taken from the release (f1 `figures-merged`: revenue, net income to common,
+  diluted EPS) as a provisional quarter (`previous.from` "release"), and the target moves to the next quarter.
+- Check 16.5 (`e66c8c1` and `bcc78b4` started together at 00:50:40Z): the record unchanged; 14 provisional
+  quarters (A, AI, KEYS, HPE, AVGO, CNM, DE, KR, AMAT, COO, THO, ADBE, AZO, SNPS) whose targets moved; DRVN (no
+  release in f1) and TOL (f1 without revenue) stay awaited.
+
+**Section 17, gross margin and operating margin (lab `1e43f51` declared at 01:07Z before its run, `f018c20`,
+`7098442`, `c71f298`; set-up 17 to 17.2).**
+- Two figures, each a share of revenue with its own record, calls and live block; gross profit and operating income
+  in dollars on the revenue estimate. Nine kinds of g3 statement can start them (`gq`, `gy`, `ga`; `oq`, `oi`, `oy`,
+  `oz`, `oa`, `ob`); a margin stated as a change is not read; a figure beyond 0.25 of the newest published quarter's
+  margin is dropped.
+- First candidate (`f018c20`, nothing in use) beside section 16's code (`bcc78b4`), both 01:10:40Z: no value of the
+  control differs anywhere (company documents, rows, releases, build, summary, forward record); only additions.
+  Judgement (counted by the engine and from the rows; they agree): eight of eighteen classes pass the marks of
+  section 13 and are in use (`gq:landed` 750 quarters 0.0119 against the record's 0.0260; `ga:landed` 755, 0.0157
+  against 0.0283; `oq:landed` 501, 0.0177 against 0.0344; `oi:landed` 313, 0.0232 against 0.0428; `oy:landed` 103,
+  0.0253 against 0.0349; `oy:stated` 181, 0.0338 against 0.0417; `oa:landed` 602, 0.0273 against 0.0399;
+  `ob:landed` 377, 0.0336 against 0.0479). Five more stand closer on fewer than 100 quarters.
+- Second candidate (`7098442`) beside the first's code (`f018c20`, from `lab-ib2-s15b`), both 01:21:21Z: nothing
+  outside the two figures moves. Gross margin 24,887 quarters 0.0216 to 0.0210 (the 1,069 at 53 companies that now
+  start from a statement 0.0266 to 0.0133); operating margin 29,770 quarters 0.0447 to 0.0440 (1,443 at 132
+  companies, 0.0406 to 0.0250); gross profit in dollars record 0.0407, script 0.0359; operating income 0.0486 and
+  0.0471. Today: a gross margin at 693 companies (44 from a statement), an operating margin at 801 (79).
+- Read by hand: Entegris (g3 holds its fourth-quarter GAAP operating margin, 23.0% to 23.7%, as the year's; read as
+  the year it leaves 32.2% for the quarter: the one of today's 18 year starts whose period text is a date alone);
+  Micron (stated gross margin 85.95% with its landing starts at 88.8%; the short-sale call, weight 0.65 on 13
+  quarters, adds 4.8 points: 94.6%); Lululemon (the quarter's kind needs a landing it has not got, so the year
+  starts the quarter: 15.8%, the quarter's own statement 15.8% to 15.9%).
+- `forward_score.py` holds gross profit and operating income against the first filed lines. Lab tests 134 pass.
+
+**Page and job (main `ccc2c8f`).** Card: Gross margin and Operating margin in the figure switch (only from a build
+that holds them), each with its start (a statement in use with its usual landing, or the record), calls, record
+("Gross profit, as the margin estimate on the revenue estimate, missed by ..."), the past table's s mark and what
+else the company said of it; Gross profit and Operating income tiles beside net income; a quarter taken from its
+release says so. Contract: `ForecastStated`, `ForecastLine`, `ForecastLineRecord`, `live.grossMargin`,
+`operatingMargin`, `grossProfit`, `operatingIncome`, `history.gm`/`om`, `previous.from`. Tests: new
+`src/desk/ForecastScript.lines.test.tsx` (5, fixture `FORECAST_SCRIPT_LINES`, harness state `lines`) and
+`ForecastScript.released.test.tsx` (2); the job line counts the companies with each margin.
+- Gates on the final tree, 01:34Z to 01:37Z: `npm run check` clean, vitest 447 files / 2,739 tests, `npm run build`
+  complete, `git diff --check` clean. Web server restarted at 01:38Z (one `node dist\boot.js`, pid 16188). The
+  desk still shows the build `20261210T180037Z` (section 15): the card shows it as before.
+- Documents: lab findings (sections 16 and 17, limits, next), `docs/LLM_CONTEXT.md`, both manuals (bundled copy
+  regenerated), dev notes (the margins; a "better" row for Entegris's year read from a quarter's table).
+
+**State.** Lab main fast-forwarded to `c71f298` at 01:33Z and clean; the scheduler's `desk-forecast-scripts` of
+2026-12-11 05:58 PST runs it: that build is the first registered one with sections 16 and 17. No registered run was
+made by hand: the scheduler was busy with the evening chain (news, auctions, Schwab snapshot) and the engine reads
+the desk snapshot that chain rewrites. Worktrees left in place (removal is the owner's): `lab-ib2-s13` (branch
+`ib2-s16`, `bcc78b4`), `lab-ib2-s15b` (detached at `f018c20`), `lab-ib2-s17` (branch `ib2-s17`, `c71f298`),
+`lab-face-debt`. Candidates `engine/figures/ib2-candidate/s16-old`, `s16-new`, `s17-a`, `s17-ctl`, `s17-b`,
+`s17-bctl`: nothing published from them. The g3 candidate folder `guidance/g3-candidate` stays. Scheduler untouched.
+
+**Next.** After the 05:58 PST job: read the job line and a few pages (ENTG, MU, LULU, a provisional quarter).
+Candidates to declare before they are measured: a year's margin whose period the guidance standard took from a
+column's date; the classes that stood closer on fewer than 100 quarters, once the forward record has them; a margin
+stated as a change in points against the year-ago quarter. The forward record: Costco, Oracle (14 December), Micron
+(17 December).

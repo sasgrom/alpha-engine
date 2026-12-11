@@ -253,8 +253,8 @@ ETF share counts, DoltHub options 2019–2026.
   `docs/forecast-scripts-ib2-2026-12-10.md`: thirteen amendments (section 11), the record comparison (section 12,
   `record_models.py`), what else the company says (section 13), the end of the quarter not yet reported (section
   14, `quarter_end_rule.py`), net income from what the company says of its EPS (section 15; share counts on one
-  share basis, 15.3; the third candidate and the judgement, 15.4); findings
-  `docs/findings-forecast-scripts-2026-12-10.md`.
+  share basis, 15.3; the third candidate and the judgement, 15.4), the report before its filing (section 16), the
+  gross and operating margin (section 17); findings `docs/findings-forecast-scripts-2026-12-10.md`.
   Job `desk-forecast-scripts` each morning (`scripts/build-forecast-scripts.mts`, check
   `worker/lib/forecast-scripts.ts`; refuses uncommitted lab code); build and pointer
   `engine/figures/desk/current.json` (schema 2). Forward record: every run writes
@@ -305,6 +305,29 @@ ETF share counts, DoltHub options 2019–2026.
   basis; live `sharesOf` (the count's quarter), `sharesFiled`, `splitIndex`; the forward record holds EPS on the
   reported basis. Row keys `<day>:mar:said:<eq|ey|ea>`, live `earnings`; start kinds `eps`, `year eps`, `own eps`
   (each also `... alone`).
+  Section 16: the live estimate reads what was usable on the day of the run; a quarter whose release is out and
+  whose 10-Q or 10-K the standard does not hold yet is taken from the release (f1 `figures-merged`: revenue, net
+  income to common, diluted EPS) as a provisional quarter (`previous.from` "release", `published`), and the target
+  moves to the next quarter. Check 16.5 (two runs started together): the record unchanged; 14 provisional
+  quarters on 2026-12-10 (A, AI, KEYS, HPE, AVGO, CNM, DE, KR, AMAT, COO, THO, ADBE, AZO, SNPS); DRVN (no f1
+  release) and TOL (f1 without revenue) stay awaited.
+  Section 17: the gross margin `gm` (grossProfit over revenue) and the operating margin `om` (opinc over revenue),
+  each with its own record (as the net margin's), calls and live block (`grossMargin`, `operatingMargin`, with
+  `yearAgo`, `unstable`, `statements`), gross profit and operating income in dollars on the revenue estimate
+  (`grossProfit`, `operatingIncome`; record files `grossProfit`/`operatingIncome`, history `gm`/`om`). Starts:
+  nine kinds of g3 statement (`gq` quarter's gross margin, `gy` the year's at its last quarter, `ga` the quarter's
+  on the company's own basis; `oq`, `oi` (dollars), `oy`, `oz` (year, dollars), `oa`, `ob` (own basis, dollars));
+  a margin stated as a change is not read (`stated_change`), and a figure beyond 0.25 of the newest published
+  quarter's margin is dropped. Classes in use (`STATED_IN_USE`, judged in 17.1 by the marks of section 13):
+  `gq:landed`, `ga:landed`, `oq:landed`, `oi:landed`, `oy:landed`, `oy:stated`, `oa:landed`, `ob:landed`. Row keys
+  `<day>:<gm|om>:said:<kind>`. Second candidate (17.2, beside the first's code): nothing outside the two figures
+  moves; gross margin 24,887 quarters 0.0216 to 0.0210 (the 1,069 that start from a statement 0.0266 to 0.0133);
+  operating margin 29,770 quarters 0.0447 to 0.0440 (1,443: 0.0406 to 0.0250); gross profit in dollars 0.0407
+  record, 0.0359 script; operating income 0.0486 and 0.0471. Today: a gross margin at 693 companies (44 from a
+  statement), an operating margin at 801 (79). A provisional quarter holds neither line. Known limit: g3 reads
+  Entegris's fourth-quarter operating margin table (column "December 31, 2026") as the year's. The forward
+  scorer holds gross profit and operating income against the first filed lines. First registered build with
+  sections 16 and 17: the job of 2026-12-11 05:58 PST (lab main `c71f298`).
   Registered run 2026-12-10 with section 15 (build `20261210T180037Z`, 1,168 companies; earlier builds of the
   day: `20261210T154034Z` sections 13 and 14, `20261210T150959Z` section 13, `20261210T132643Z` thirteen
   amendments, `20261210T115651Z` ten, `20261210T112419Z` nine): on the eve, 37,737 quarters, record 0.0779,
