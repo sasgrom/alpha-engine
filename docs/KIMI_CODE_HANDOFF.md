@@ -7899,3 +7899,45 @@ EPS line: three companies left; the line on guidance of the year only, done by i
 **Next.** The dev notes' debt counts (9 December: 203 companies without interest expense) once the debt cards rebuild
 on the new builds; a share count of the listed classes the EPS is for (the data sets' class counts) for Ares and
 Clearway; from 18:30 the first Outlook day to store `outlookCode`.
+
+## 513. Standard fundamentals rule p1: a bank's revenue read from a note; the debt card's counts (2026-12-11, 08:40 PST)
+
+**Why.** Today's forecast cards set against yesterday's (run `20261211T152153Z` against `20261210T180037Z`) moved as
+sections 511 and 512 meant: seven companies with a net income and EPS where yesterday's run had none, Hershey,
+LyondellBasell and Regency on this year's implied counts, Baker Hughes and Ares on their listed class. Of the 65 revenue
+forecasts flagged `farFromAnalysts`, Zions stood at $192m against the analysts' $904m: the standard read a note's fee
+figure as its revenue.
+
+**Lab `73ef562` (worktree `lab-face-debt`, branch `listed-bkr`; lab main fast-forwarded).** Rule p1 in `build.mts` and
+`statement-selection.mts` (`statementLinesAt`, `noteFigureGivesWay`), tests in `statement-selection.test.mts`: a value
+read from a note (its filings do not print its tag on the income statement) gives way to net interest income +
+non-interest income, larger by more than 0.1%, where the identity's filings print those lines; a filing after the newest
+one the SEC's data sets hold reads as that one; a company they do not hold is not judged. Three versions were built
+against controls started together (`D:\research\alpha-engine\fundamentals\review-bankrev`): v1 (the statement of the day
+read) made American Express's quarter to 2017-03-31 fall back to an unrestated figure; v2 (the value's own filings, an
+unheld filing counted as printing nothing) moved State Street, Citigroup and Morgan Stanley in the Russell build, whose
+data sets hold no S&P company (State Street's quarter to 2023-09-30 2,985m against its printed total revenue of 2,691m).
+v3, committed: S&P 4 revenue values at Northern Trust (fourth quarters of 2009-2011, 867.3m to 896.1m for 2010) and BNY
+(a restated quarter); Russell 51 at Commerce Bancshares (42 quarters, none left at zero) and Zions (nine, 158m-192m to
+792m-1,137m); nothing else changed, added or removed. First Horizon's 407m for its quarter to 2026-09-30 is right
+(non-interest income −276m). Lab tests: fundamentals 114 under vitest, scale.test.mts 9 under node:test.
+
+**Published** by tonight's gated refreshes (S&P 03:12, Russell 04:12): the commit changes the code fingerprint. The
+forecast job of 05:58 then reads Zions and Commerce Bancshares on the new revenue.
+
+**Debt card counts.** `desk-debt` rebuilt at 16:04Z on the builds of 13:05Z and 13:18Z: estimated rating 561 companies
+(555 on 9 December), no interest expense in all of the last four quarters 197 (203), no debt 185, financial 177, real
+estate 78, neither operating nor pre-tax income 2, no market value 1; refinancing figure 419, the rate paid above the
+rating's yield 77. Dev notes updated.
+
+**Main (this commit).** `docs/engine/STANDARD_FUNDAMENTALS.md` (section 4's bank bullet, section 19's Commerce
+Bancshares line, section 20's publication corrected to what ran, new section 21), dev notes (the debt counts; the
+revenue-measure line now shows Nasdaq, whose $2.53bn of total revenues stand before $1.03bn of transaction-based
+expenses), this entry.
+
+**State.** Lab main `73ef562` = `listed-bkr`, clean. Candidate folders on D: (`review-bankrev`) publish nothing; none
+deleted. Scheduler untouched.
+
+**Next.** After tonight's refreshes: check the S&P and Russell compare files for revenue only at Northern Trust, BNY,
+Commerce Bancshares and Zions, and the morning's forecast cards for Zions and Commerce Bancshares. From 18:30 the first
+Outlook day to store `outlookCode`.
