@@ -7739,3 +7739,32 @@ and `s21-ctl` publish nothing. Worktree `lab-ib2-s15b` detached at `a0e1834`. Sc
 after section 21: net income in dollars where a stated EPS stands and the revenue start is far off (Micron); a year
 whose statement and quarters do not fit; EPS on the analysts' basis; net income stated in dollars (2,996 statements
 at 122 companies).
+
+## 509. Forecast scripts ib2, section 22: EPS on the analysts' basis from the company's statement, judged and not in use (2026-12-10, 23:58 PST)
+
+**Why.** The list after section 21: "EPS on the analysts' basis: the company's own measure with its usual landing,
+judged against the consensus". Accuracy only.
+
+**Lab (branch `s19-pooled`; declared `562d153` 07:34:52Z, code `481150b` 07:36:05Z, judgement `4190ec4`, findings
+`b97d5c0`; set-up sections 22 and 22.1).**
+- Figure: where section 15 forms `ea` (the quarter's EPS on the company's own basis), the stated middle on the
+  consensus's share basis (today's, through the split index) plus the usual landing ((reported analysts'-basis EPS
+  less the statement) over the price, median of the last eight, after four); as a surprise against the consensus in
+  the units of `sue`; row key `<c>:eps:said:ea`; `SUE_CAP` 0.02 of the price per quarter in the judgement.
+- Candidate `s22-a` against the control `s22-ctl` (section 21's code `ccff7f8` in `lab-ib2-s15b`), started together
+  07:36:08Z, ended 07:43:56Z: nothing but the new keys moved (rows, summary, every next quarter). `ea:landed` 2,881
+  quarters at 101 companies: mean 0.000999 against the consensus's 0.000986 (fails), median 0.000445 against
+  0.000541, closer in 60%; `ea:stated` 440 quarters, 0.001891 against 0.001155. Both fail; `EPS_SAID_IN_USE` empty;
+  no second candidate. The script's surprise estimate on 2,464 of the landed quarters: 0.000798.
+- Measured and not built: net income stated in dollars (of 2,090 GAAP quarters since 2003, 421 at 47 companies have
+  no EPS statement beside them; own basis 232 at 19). Micron's item is a matter of scoring the margin, not of the
+  figure. The rest of the list waits on the forward record (the classes of sections 17 and 18, Honeywell's year).
+- Lab tests: figures 133.
+
+**Main (this commit).** Documents only: LLM_CONTEXT, both manuals (bundled copy regenerated).
+
+**State.** As in 508; the branch `s19-pooled` is at `b97d5c0`. Candidates `s22-a`, `s22-ctl` publish nothing;
+worktree `lab-ib2-s15b` detached at `ccff7f8`.
+
+**Next.** The fast-forward of lab main onto `s19-pooled` after 01:30 PST and before 02:25; then the 05:15 g3 build
+and the 05:58 forecast job, as in 507 and 508.

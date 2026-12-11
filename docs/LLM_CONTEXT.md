@@ -256,7 +256,8 @@ ETF share counts, DoltHub options 2019–2026.
   share basis, 15.3; the third candidate and the judgement, 15.4), the report before its filing (section 16), the
   gross and operating margin (section 17), a margin beside its change and a change in points (section 18), the
   record of every company (section 19, not in use), the quarter before carried on (section 20; through its season,
-  20.2, not in use), a margin stopped by two quarters beyond the revenue, not one (section 21); findings
+  20.2, not in use), a margin stopped by two quarters beyond the revenue, not one (section 21), EPS on the analysts'
+  basis from the company's own-basis statement (section 22, not in use); findings
   `docs/findings-forecast-scripts-2026-12-10.md`.
   Job `desk-forecast-scripts` each morning (`scripts/build-forecast-scripts.mts`, check
   `worker/lib/forecast-scripts.ts`; refuses uncommitted lab code); build and pointer
@@ -364,6 +365,11 @@ ETF share counts, DoltHub options 2019–2026.
   net income and EPS at 1,081 and 1,076 companies (47 more: GILD, KHC, PINS, TTWO, ZM, MPWR); 50 still stopped, 5
   without (the quarter before beyond the revenue: ALNY, ETSY, AM, BAM, FISV). Page: `unstable` only where it stops,
   `beyond` the count; card note and "No ... estimate" text for an input beyond the revenue.
+  Section 22 (lab `481150b`, judged in 22.1): EPS on the analysts' basis from the company's own-basis statement (`ea`,
+  on today's share basis, with its usual landing over the price; row key `<c>:eps:said:ea`) against the consensus:
+  `ea:landed` 2,881 quarters at 101 companies, closer in 60% and on the median (0.000445 / 0.000541) but 1.3% farther
+  on the mean (0.000999 / 0.000986): fails; `ea:stated` fails; `EPS_SAID_IN_USE` empty. Net income stated in dollars:
+  measured, not built (421 GAAP quarters at 47 companies without an EPS statement beside them).
   Left without a figure: those 55 companies, the surprise against the analysts before 20 quarters.
   Registered run 2026-12-10 with section 15 (build `20261210T180037Z`, 1,168 companies; earlier builds of the
   day: `20261210T154034Z` sections 13 and 14, `20261210T150959Z` section 13, `20261210T132643Z` thirteen
