@@ -10,7 +10,7 @@ export interface PredictionSources {
   polyHistory(token: string): Promise<{ t: number; p: number }[]>;
 }
 
-const KALSHI = "https://api.elections.kalshi.com/trade-api/v2", GAMMA = "https://gamma-api.polymarket.com", CLOB = "https://clob.polymarket.com";
+const KALSHI = "https://api.elections.kalshi.com/trade-api/v2", GAMMA = "https://gamma-api.polymarket.com", DATA = "https://data-api.polymarket.com";
 
 function requiredArray(value: unknown, key: string): JsonObject[] {
   if (!Array.isArray(value)) throw new Error(`Expected an array in ${key}`);
@@ -76,9 +76,28 @@ export function httpPredictionSources(http: PublicHttp): PredictionSources {
       if (!Array.isArray(body) || !body[0]) throw new Error(`No event for ${slug}`);
       return body[0];
     },
+    // The CLOB's prices-history answers HTTP 410 since 2026-12-10 ("retired"); the data API's v2 endpoint replaces it.
+    // Daily buckets over the market's whole life, oldest first, each stamped with its start and priced at it (on the
+    // December 2026 Fed markets, 598 of the retired endpoint's 606 daily points equal the bucket that holds them within
+    // 0.0005, the others within 0.02).
+    // A resolved market's history ends with a settlement point (resolution_seconds 0, price 0 or 1), which the
+    // retired endpoint never gave: it is left out, so a stored history holds traded prices only.
     async polyHistory(token) {
-      const body = await http.get(`${CLOB}/prices-history?market=${encodeURIComponent(token)}&interval=max&fidelity=1440`);
-      return requiredArray(body?.history ?? [], `${token} history`).map(row => ({ t: Number(row.t), p: Number(row.p) }));
+      const points: { t: number; p: number }[] = [];
+      let cursor = "";
+      for (let page = 0; ; page++) {
+        if (page === 50) throw new Error(`${token} history: more than 50 pages`);
+        const suffix = cursor ? `&cursor=${encodeURIComponent(cursor)}` : "";
+        const body = await http.get(`${DATA}/v2/prices-history?token_id=${encodeURIComponent(token)}&interval=max&bucket_seconds=86400${suffix}`);
+        for (const row of requiredArray(body?.data ?? [], `${token} history`)) {
+          const t = row.timestamp, p = row.price, width = row.resolution_seconds;
+          if (![t, p, width].every(value => typeof value === "number" && Number.isFinite(value))) throw new Error(`${token} history: a point without a time, price or width`);
+          if ((width as number) > 0) points.push({ t: t as number, p: p as number });
+        }
+        cursor = typeof body?.pagination?.next_cursor === "string" ? body.pagination.next_cursor : "";
+        if (!cursor) break;
+      }
+      return points;
     },
   };
 }

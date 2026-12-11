@@ -5,7 +5,7 @@ export class AuthRequiredError extends Error {
   }
 }
 
-const HOSTS = new Set(["api.elections.kalshi.com", "external-api.kalshi.com", "gamma-api.polymarket.com", "clob.polymarket.com"]);
+const HOSTS = new Set(["api.elections.kalshi.com", "external-api.kalshi.com", "gamma-api.polymarket.com", "clob.polymarket.com", "data-api.polymarket.com"]);
 const pause = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms));
 
 export interface PublicHttp {

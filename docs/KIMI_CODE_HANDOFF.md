@@ -8273,3 +8273,44 @@ The findings are in `docs/findings-analyst-lag-2026-12-11.md`. Outputs are in
   `npx tsx scripts/build-analyst-lag.mts`. It reruns the study and the card.
 - There is no scheduled job, because adding one needs a scheduler restart.
 - Later, the other Russell 1000 companies, as the archive grows.
+
+## 521. Prediction markets: Polymarket's history read from its data API (2026-12-11, 14:20 PST)
+
+**The failure.** The desk showed "A scheduled job failed in the last day: Prediction-market expectations daily".
+- The run of 2026-12-10, 16:15, ended `partial`.
+- 22 Polymarket markets were set aside with "Public endpoint answered HTTP 410". These are the ten monthly and twelve
+  annual markets of November's CPI, closed on the release of 2026-12-10, whose histories were not yet stored.
+- The CLOB's `/prices-history` now answers 410: "CLOB price history has been retired". It names
+  `https://data-api.polymarket.com/v2/prices-history` instead.
+- The runs of 12-08 and 12-09 were complete.
+
+**The fix** (`worker/lib/prediction-market-sources.ts`, `prediction-market-http.ts`):
+- `polyHistory` reads `/v2/prices-history?token_id=<yes token>&interval=max&bucket_seconds=86400` and follows
+  `pagination.next_cursor` (at most 50 pages).
+- A point without a numeric time, price or width is refused.
+- The settlement point (`resolution_seconds` 0, price 0 or 1) is left out. The retired endpoint never gave one, so a
+  stored history keeps traded prices only.
+- `data-api.polymarket.com` was added to the keyless host list.
+- Two new tests.
+
+**Checked live:**
+- The five December 2026 Fed markets, whose histories the old endpoint stored on 12-09: 598 of the 606 old daily points
+  equal the new bucket that holds them within 0.0005, and the other 8 within 0.02.
+  - The 12-hour and daily buckets give the same values at the old points, so a bucket is priced at its start.
+  - The data is point in time.
+- Read only, nothing stored: the 22 CPI markets now return 28-29 daily points each, from their opening to
+  2026-12-10. That took 24 requests and no retries.
+
+**Gates:**
+- `npm run check` passes.
+- `npm test -- --run`: 2,759 tests, all passing.
+- `npm run build` completes.
+- `git diff --check` is clean.
+
+The job runs from source, so the scheduler needs no restart. Today's 16:15 run stores the 22 histories (they are not
+cached).
+
+**Next.**
+- After 16:15, the run manifest in `D:\research\alpha-engine\predmarkets\daily\2026-12-11\` should say
+  `complete` with quarantine 0, and the banner should clear.
+- The lab's one-off `src/predmarkets/polymarket_fed.py` still names the retired endpoint. It is not scheduled.

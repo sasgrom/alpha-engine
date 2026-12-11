@@ -252,6 +252,14 @@ reviewed steps after the collector proves itself locally.
      production-style collector is K22.
 - Verified live on 2026-11-13: `gamma-api.polymarket.com`, `clob.polymarket.com`, `api.elections.kalshi.com` and
   `external-api.kalshi.com` all answer without a key.
+- **2026-12-10: the CLOB's `/prices-history` is retired.** It answers HTTP 410 ("CLOB price history has been retired")
+  and names `https://data-api.polymarket.com/v2/prices-history` instead. K22 reads
+  `/v2/prices-history?token_id=<yes token>&interval=max&bucket_seconds=86400` and follows `pagination.next_cursor`.
+  - Each point is a daily bucket stamped with its start. On the five December 2026 Fed markets, 598 of the retired
+    endpoint's 606 daily points equal the bucket that holds them within 0.0005, and the rest within 0.02.
+  - A resolved market's series ends with a settlement point (`resolution_seconds` 0, price 0 or 1), which the old
+    endpoint never gave. It is left out of stored histories.
+  - The lab's one-off `src/predmarkets/polymarket_fed.py` still names the retired endpoint.
 
 **First tests** (lab `9238b97`, `docs/findings-predmarkets-2026-11-13.md` in the lab):
 - **Data:** Kalshi Fed (660 markets, 2021–), CPI (554, 2021–), core CPI, CPI year on year and payrolls (422, 2023–).

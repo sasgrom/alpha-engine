@@ -33,6 +33,25 @@ describe("prediction-market source scope", () => {
     expect(query.get("end_ts")).toBe(String(Date.parse("2026-01-30T00:47:49Z") / 1000));
   });
 
+  it("reads a settled market's history from the data API in daily buckets, page by page, without the settlement point", async () => {
+    const asked: string[] = [];
+    const pages: Record<string, unknown> = {
+      "": { data: [{ timestamp: 1785369600, price: 0.42, resolution_seconds: 86400 }, { timestamp: 1785456000, price: 0.45, resolution_seconds: 86400 }], pagination: { has_more: true, next_cursor: "c2" } },
+      c2: { data: [{ timestamp: 1785542400, price: 0.5, resolution_seconds: 86400 }, { timestamp: 1785600000, price: 1, resolution_seconds: 0 }], pagination: { has_more: false, next_cursor: null } },
+    };
+    const recording: PublicHttp = { get: async (url: string) => { asked.push(url); return pages[new URL(url).searchParams.get("cursor") ?? ""]; }, requests: 0, retries: 0 };
+    expect(await httpPredictionSources(recording).polyHistory("123456")).toEqual([{ t: 1785369600, p: 0.42 }, { t: 1785456000, p: 0.45 }, { t: 1785542400, p: 0.5 }]);
+    const first = new URL(asked[0]);
+    expect(first.origin + first.pathname).toBe("https://data-api.polymarket.com/v2/prices-history");
+    expect(Object.fromEntries(first.searchParams)).toEqual({ token_id: "123456", interval: "max", bucket_seconds: "86400" });
+    expect(new URL(asked[1]).searchParams.get("cursor")).toBe("c2");
+  });
+
+  it("refuses a history point without a price", async () => {
+    const answer: PublicHttp = { get: async () => ({ data: [{ timestamp: 1785369600, price: null, resolution_seconds: 86400 }], pagination: { next_cursor: null } }), requests: 0, retries: 0 };
+    await expect(httpPredictionSources(answer).polyHistory("123456")).rejects.toThrow("without a time, price or width");
+  });
+
   it("accepts the actual Fed event slug with a numeric suffix", async () => {
     expect((await httpPredictionSources(http()).polyEvents("fed")).map(event => event.slug)).toEqual(["fed-decision-in-december-20260729232808632"]);
   });
