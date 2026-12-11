@@ -551,6 +551,86 @@ export interface DeskEarningsSeasons {
   seasons: DeskEarningsSeason[];
 }
 
+/** A mean over calendar quarters of a within-quarter rank correlation, its t across quarters, and what it counted. */
+export interface DeskAnalystLagCorrelation {
+  mean: number | null;
+  t: number | null;
+  quarters: number;
+  releases: number;
+}
+
+/** L2 of set-up al1: the move before a report against the report's surprise, over three windows and beyond the habit. */
+export interface DeskAnalystLagTest {
+  x63: DeskAnalystLagCorrelation;
+  x126: DeskAnalystLagCorrelation;
+  x252: DeskAnalystLagCorrelation;
+  beyondHabit: DeskAnalystLagCorrelation;
+}
+
+/** L1 of set-up al1: how far, in quarters, the sector's twelve-month move leads a growth series. */
+export interface DeskAnalystLagLead {
+  /** Rank correlation of the move k quarters before with the growth (k > 0: the price first), and the quarters it used. */
+  profile: Array<{ k: number; rho: number | null; pairs: number }>;
+  lead: number | null;
+  /** 5th and 95th percentile of the lead over the block-bootstrap draws. */
+  band: [number, number] | null;
+}
+
+export interface DeskAnalystLagQuarter {
+  /** "2026-Q3": the calendar quarter of the reports' first sessions. */
+  quarter: string;
+  /** The sector's median twelve-month total return to the quarter's last session. */
+  price12: number | null;
+  /** Medians of the year-on-year change of the consensus and of the reported EPS, over the year-ago report's price. */
+  consensusGrowth: number | null;
+  reportedGrowth: number | null;
+  medianSue: number | null;
+  releases: number;
+}
+
+export interface DeskAnalystLagIndustry {
+  industry: string;
+  companies: number;
+  releases: number;
+  test: DeskAnalystLagTest;
+}
+
+export interface DeskAnalystLagSector {
+  sector: string;
+  companies: number;
+  releases: number;
+  test: DeskAnalystLagTest;
+  /** Whether the six-month window meets the pre-registered bar (mean and t). */
+  pass: boolean;
+  /** Per quarter, the median surprise against the median six-month move: rank correlation across quarters. */
+  inTime: { rho: number | null; quarters: number };
+  lead: { consensus: DeskAnalystLagLead; reported: DeskAnalystLagLead };
+  series: DeskAnalystLagQuarter[];
+  industries: DeskAnalystLagIndustry[];
+}
+
+/**
+ * Set-up al1, analysts and the price by sector (lab docs/findings-analyst-lag-2026-12-11.md; scripts/build-analyst-lag.mts):
+ * whether the six-month move before a report predicts its surprise against the consensus inside each sector, and how
+ * many quarters the price leads the consensus and the reported figure. For the Earnings page.
+ */
+export interface DeskAnalystLag {
+  schemaVersion: typeof DESK_COMPANY_SCHEMA_VERSION;
+  setUp: "al1";
+  /** When the lab measured, and when the desk file was written. */
+  measuredAt: string;
+  builtAt: string;
+  /** First and last report session read. */
+  window: [string, string];
+  /** The pre-registered bar of the six-month window. */
+  bar: { mean: number; t: number };
+  companies: number;
+  releases: number;
+  /** Every sector-quarter's six-month correlation together, for reference. */
+  all: { mean: number | null; t: number | null; quarters: number };
+  sectors: DeskAnalystLagSector[];
+}
+
 /**
  * A company's implied volatility at its latest session (scripts/build-option-history.mts): the option standard o1's
  * constant-maturity reading (docs/engine/STANDARD_OPTIONS.md), carried past the standard's last session with the same

@@ -11,6 +11,7 @@ import { DevNotes } from "../../DevNotes";
 import { daysBetween, fmtCap, fmtDate, fmtNum, fmtPct, localToday, relativeDay } from "../../format";
 import { EvidenceNote, ResearchFrame } from "../../ResearchParts";
 import { GuidanceCell, guidanceAtReport, guidanceReadFor } from "../../guidance-at-report";
+import AnalystLag from "./AnalystLag";
 import { EarningsSeasons } from "./EarningsSeasons";
 
 type Span = "7" | "14" | "30";
@@ -273,6 +274,7 @@ export default function Earnings() {
         </Card>
 
         <EarningsSeasons group={index} />
+        <AnalystLag />
       </div>
 
       <p className="desk-muted" style={{ fontSize: 12.5, marginTop: 12 }}>

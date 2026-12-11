@@ -173,6 +173,12 @@ ETF share counts, DoltHub options 2019–2026.
 - **Candidates (weak):** low daily short-sale share (+1.25%/yr inside sectors, t 1.7); discretionary insider selling
   before a report (reaction only, −0.029, t −5.1, not since 2021). Both measured as engine inputs 2026-12-06 and not
   carried (`docs/TODO.md`, kept there until the full-archive rerun).
+- **Candidate for the surprise, not a return (al1, 2026-12-11):** the six-month move against SPY before a report ranks with
+  its surprise against the consensus inside consumer discretionary (0.121, t 6.4), industrials (0.096, t 5.8) and
+  financials (0.076, t 4.2), beyond the beat habit and in both halves; IT 0.017 (t 1.0), the other seven sectors
+  nothing; the sector price leads the consensus by 1-3 quarters. The surprise is priced (c1), so analysts follow the
+  price. Lab `docs/findings-analyst-lag-2026-12-11.md`; desk card on the Earnings page (owner and NDA), rebuilt by
+  hand with `scripts/build-analyst-lag.mts`; 422 of the S&P 500 so far, rerun when the archive is whole (~12-15).
 - **Risk, not direction:** implied vs realized volatility (size); volatility-managed exposure (halves worst fall, no
   alpha: t 1.12); overheating guard and exits (cut falls, cost return).
 - **None:** release reaction; guidance; consensus surprise (priced on the day); reported figures; value/quality;

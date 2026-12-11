@@ -8208,3 +8208,68 @@ of every field):
 **State.** Lab main `1fa8847`, clean. `listed-bkr` at `92b63c9`. Candidate folders on D: stay. Scheduler untouched.
 
 **Next.** The share-count slips. After tonight's refreshes, check that the compare files show sections 21-27.
+
+## 520. Analysts and the price, by sector: set-up al1 on the Earnings page (2026-12-11, 14:00 PST)
+
+The owner asked for a test of the BCA chart "analysts are nine months behind the curve", per sector and not as one
+average: "implement, test and display".
+
+**Lab** (`C:\dev\alpha-engine-lab` main):
+- `bc9146f`: the set-up, declared before any outcome.
+- `e3f7766`: the code, `src/engine2/consensus/analyst_lag.py` and five pytest tests.
+- `45b1947`: the results.
+- `4f8013f`: atomic writes.
+
+The findings are in `docs/findings-analyst-lag-2026-12-11.md`. Outputs are in
+`D:\research\alpha-engine\engine\consensus\al1\` (`releases.json`, `study.json`, `build.json`).
+
+**What it measures.** Alpha Vantage's final consensus is matched to our release calendar, as in c1.
+- **L2.** Inside each sector and calendar quarter, the rank correlation of the 63-, 126- and 252-session move against
+  SPY, ending two sessions before the report, with the surprise (reported less consensus, over the price).
+  - The test is the mean over the quarters and its t. The bar was set before the run: a mean of at least 0.05 and a t
+    of at least 2.8.
+  - The same is measured beyond the habit, on the residual of the previous four surprises' rank.
+- **L1.** The lag at which the sector's median twelve-month move best matches the year-on-year growth of the consensus
+  and of the reported EPS. Brackets come from a moving-block bootstrap with 1,000 draws.
+
+**Result.** 422 S&P 500 companies (A to SYY, all the archive holds today), 417 in the test, 29,925 reports
+2006-2026.
+- The six-month move passes the bar in three sectors, beyond the habit and in both halves:
+  - Consumer Discretionary 0.121 (t 6.4);
+  - Industrials 0.096 (t 5.8);
+  - Financials 0.076 (t 4.2).
+- Information Technology shows 0.017 (t 1.0). The other seven sectors show nothing.
+- All sectors together: 0.035 (t 4.5).
+- The price leads the consensus by one to three quarters, and the reported EPS by the same or one less. Utilities,
+  Staples and Health Care have no clear lead.
+- The surprise this foretells is priced on the day (c1), so this is no return.
+
+**Main (this commit).**
+- `contracts/desk-company.ts`: the `DeskAnalystLag` types.
+- `worker/lib/analyst-lag.ts`: the converter. It refuses a file with fewer than 300 companies or 10 sectors, figures
+  that are not numbers, correlations outside ±1, a pass mark that disagrees with its figures, a lead outside the
+  measured lags, or a bad quarter format. Three tests.
+- `scripts/build-analyst-lag.mts`: refuses a dirty lab `src/engine2/consensus` or `harness.py`, runs the study (skip
+  that with `--no-measure`) and writes `worker/.runs/desk-company/analyst-lag.json` atomically.
+- Route `desk.analystLag`: owner and NDA reviewers, as `earningsMoves`.
+- `src/desk/pages/research/AnalystLag.tsx` on the Earnings page:
+  - the sector table, ranked, with the bar, the pass mark and the two leads;
+  - a sector opens its lead profile (consensus and reported, keyboard and hover), its twelve-month move, its growth
+    lines and its industries (described, not tested; a figure only from 20 quarters).
+- Tests: the card (3), a member who is not served the card (1), and the harness fixture.
+- A build note on the Earnings page; the manuals' Earnings row and ledger row; LLM_CONTEXT.
+
+**Verified:**
+- `npm run check` passes.
+- `npm test -- --run`: 452 files, 2,757 tests, all passing.
+- `npm run build` completes.
+- `git diff --check` is clean.
+- The server was restarted on the build (one listener on port 3000).
+- A signed-in browse of `/desk/research/earnings` shows the card with no page errors. The full-page screenshot is
+  `D:\research\alpha-engine\fundamentals\review-exr\shot-al1-3-1.png`.
+
+**Next.**
+- When the Alpha Vantage archive holds all of the S&P 500 (about 2026-12-15), run
+  `npx tsx scripts/build-analyst-lag.mts`. It reruns the study and the card.
+- There is no scheduled job, because adding one needs a scheduler restart.
+- Later, the other Russell 1000 companies, as the archive grows.

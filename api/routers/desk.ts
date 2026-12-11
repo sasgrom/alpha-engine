@@ -24,7 +24,7 @@
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import { readDeskOptionChain } from "../services/desk-option-chain";
-import type { DeskAnalysis, DeskCompanyActions, DeskCompanyEarningsHistory, DeskCompanyEarningsMoves, DeskCompanyFilings, DeskCompanyGuidance, DeskCompanyHolders, DeskCompanyInsiders, DeskCompanyProfiles, DeskCompanyStatements, DeskEarningsMovesMarket, DeskEarningsSeasons, DeskInsiderMarket, DeskListReturns, DeskMacroReactions, DeskOptionHistory, DeskOptionMarket, DeskBankCapital, DeskDebtRefinancing, DeskSectorSets } from "@contracts/desk-company";
+import type { DeskAnalysis, DeskAnalystLag, DeskCompanyActions, DeskCompanyEarningsHistory, DeskCompanyEarningsMoves, DeskCompanyFilings, DeskCompanyGuidance, DeskCompanyHolders, DeskCompanyInsiders, DeskCompanyProfiles, DeskCompanyStatements, DeskEarningsMovesMarket, DeskEarningsSeasons, DeskInsiderMarket, DeskListReturns, DeskMacroReactions, DeskOptionHistory, DeskOptionMarket, DeskBankCapital, DeskDebtRefinancing, DeskSectorSets } from "@contracts/desk-company";
 import type { DeskAuctions } from "@contracts/desk-auctions";
 import type { DeskBonds } from "@contracts/desk-bonds";
 import type { EngineFlowCompany, EngineFlowIndex } from "@contracts/engine-flow";
@@ -143,6 +143,10 @@ export const deskRouter = createRouter({
   companyEarningsHistory: authedQuery.input(entity).query(({ ctx, input }) =>
     earningsHistoryFor(readDeskCompanyFile<DeskCompanyEarningsHistory>(`earnings-history/${input.cik}.json`), ctx.user.role === "admin" || Boolean(ctx.reviewerAccess?.acceptedAt))),
   earningsSeasons: authedQuery.query(() => readDeskCompanyFile<DeskEarningsSeasons>("earnings-seasons.json")),
+  // set-up al1, analysts and the price by sector (scripts/build-analyst-lag.mts): built on the analysts' consensus, so
+  // for the owner and NDA-accepted reviewers like each report's consensus
+  analystLag: authedQuery.query(({ ctx }) =>
+    ctx.user.role === "admin" || ctx.reviewerAccess?.acceptedAt ? readDeskCompanyFile<DeskAnalystLag>("analyst-lag.json") : null),
   // how each share moved with the 10-year yield, oil, the dollar and the high-yield spread beyond the market's own
   // move (scripts/build-macro-reactions.mts): stored prices and FRED series, for every signed-in user like the seasons
   macroReactions: authedQuery.query(() => readDeskCompanyFile<DeskMacroReactions>("macro-reactions.json")),

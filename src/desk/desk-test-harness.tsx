@@ -542,6 +542,34 @@ const EARNINGS_SEASONS = {
   ],
 };
 
+/** desk.analystLag (set-up al1): three sectors, one meeting the bar, one with a clear lead, one without; made-up figures. */
+const lagCorrelation = (mean: number | null, t: number | null, quarters = 76, releases = 2000) => ({ mean, t, quarters, releases });
+const lagProfile = (peak: number, band: [number, number] | null) => ({
+  profile: Array.from({ length: 13 }, (_, at) => ({ k: at - 4, rho: at - 4 === 7 ? null : Number((0.5 - 0.08 * Math.abs(at - 4 - peak)).toFixed(3)), pairs: 70 })),
+  lead: peak, band,
+});
+const lagSeries = (quarters: string[]) => quarters.map((quarter, at) => ({ quarter, price12: 0.05 * Math.sin(at), consensusGrowth: 0.002 * Math.cos(at), reportedGrowth: 0.0021 * Math.cos(at), medianSue: 0.0005, releases: 60 }));
+const LAG_QUARTERS = ["2025-Q1", "2025-Q2", "2025-Q3", "2025-Q4", "2026-Q1", "2026-Q2", "2026-Q3", "2026-Q4"];
+const ANALYST_LAG = {
+  schemaVersion: 2, setUp: "al1", measuredAt: "2026-12-11T21:20:00+00:00", builtAt: "2026-12-11T21:24:00.000Z", window: ["2006-01-01", "2026-11-30"],
+  bar: { mean: 0.05, t: 2.8 }, companies: 417, releases: 29925, all: { mean: 0.0353, t: 4.51, quarters: 810 },
+  sectors: [
+    { sector: "Information Technology", companies: 62, releases: 4195, pass: false, inTime: { rho: 0.14, quarters: 77 },
+      test: { x63: lagCorrelation(0.022, 1.23), x126: lagCorrelation(0.0166, 1.01), x252: lagCorrelation(-0.0133, -0.72), beyondHabit: lagCorrelation(-0.0184, -1.15) },
+      lead: { consensus: lagProfile(2, [1, 2]), reported: lagProfile(2, [1, 3]) }, series: lagSeries(LAG_QUARTERS),
+      industries: [
+        { industry: "Semiconductors", companies: 14, releases: 984, test: { x63: lagCorrelation(0.05, 1.5), x126: lagCorrelation(0.0902, 2.45), x252: lagCorrelation(0.02, 0.5), beyondHabit: lagCorrelation(0.07, 2.1) } },
+        { industry: "Semiconductor Materials & Equipment", companies: 4, releases: 251, test: { x63: lagCorrelation(-0.5, null, 2), x126: lagCorrelation(-0.6, null, 2), x252: lagCorrelation(-0.4, null, 2), beyondHabit: lagCorrelation(-0.6, null, 2) } },
+      ] },
+    { sector: "Industrials", companies: 68, releases: 4946, pass: true, inTime: { rho: -0.07, quarters: 76 },
+      test: { x63: lagCorrelation(0.0939, 5.41), x126: lagCorrelation(0.0955, 5.78), x252: lagCorrelation(0.1109, 6.19), beyondHabit: lagCorrelation(0.0654, 4.21) },
+      lead: { consensus: lagProfile(3, [2, 4]), reported: lagProfile(2, [2, 4]) }, series: lagSeries(LAG_QUARTERS), industries: [] },
+    { sector: "Utilities", companies: 28, releases: 2218, pass: false, inTime: { rho: -0.08, quarters: 76 },
+      test: { x63: lagCorrelation(0.0301, 1.35), x126: lagCorrelation(-0.0131, -0.6), x252: lagCorrelation(-0.0198, -0.74), beyondHabit: lagCorrelation(-0.0199, -0.91) },
+      lead: { consensus: lagProfile(3, [-3, 3]), reported: lagProfile(3, [-4, 8]) }, series: lagSeries(LAG_QUARTERS), industries: [] },
+  ],
+};
+
 /** AAPL's implied volatility: DoltHub's readings to Nov 6, then the evening chains; the latest a little below the middle of its year. */
 const OPTION_LATEST = { session: "2026-11-10", iv30: 0.24, iv60: 0.232, iv91: 0.228, skew30: 0.024, termSlope: -0.012, rv21: 0.267, putCallOiRatio: 0.53, rank: 0.4, percentile: 0.45, low: 0.15, high: 0.375, window: 210, iv30Before: 0.228 };
 const COMPANY_OPTION_HISTORY = {
@@ -758,6 +786,7 @@ function answer(procedure: string, role: string, input?: unknown): unknown {
     case "desk.companyEarningsHistory": return DESK_DATA.empty || DESK_DATA.noStatements || (input as { cik?: number })?.cik !== 320193 ? null
       : owner ? COMPANY_EARNINGS_HISTORY : { ...COMPANY_EARNINGS_HISTORY, summary: { ...COMPANY_EARNINGS_HISTORY.summary, consensus: null }, reactions: COMPANY_EARNINGS_HISTORY.reactions.map((reaction) => ({ ...reaction, consensus: null })) };
     case "desk.earningsSeasons": return DESK_DATA.empty ? null : EARNINGS_SEASONS;
+    case "desk.analystLag": return DESK_DATA.empty ? null : ANALYST_LAG;
     case "desk.macroReactions": return DESK_DATA.empty ? null : MACRO_REACTIONS;
     case "desk.bonds": return DESK_DATA.empty ? null : BONDS;
     case "desk.auctions": return DESK_DATA.empty ? null : AUCTIONS;
