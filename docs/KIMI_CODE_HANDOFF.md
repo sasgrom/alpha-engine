@@ -7941,3 +7941,35 @@ deleted. Scheduler untouched.
 **Next.** After tonight's refreshes: check the S&P and Russell compare files for revenue only at Northern Trust, BNY,
 Commerce Bancshares and Zions, and the morning's forecast cards for Zions and Commerce Bancshares. From 18:30 the first
 Outlook day to store `outlookCode`.
+
+## 514. Standard fundamentals rule p2: revenue after excise taxes (2026-12-11, 09:30 PST)
+
+**Done.** Lab `4425ae4` (`listed-bkr`, fast-forwarded to lab main): where an income statement prints revenue both
+including and excluding assessed (excise) taxes, the revenue is the smaller line, whichever element carries it; equal
+figures change nothing; a filing newer than the SEC's data sets is read with the newest statement's lines. Company
+entries in overrides.json carry the rule back before 2018: Brown-Forman (to 2018-04-30), Philip Morris (to 2017-12-31),
+Constellation Brands (to 2018-02-28), Molson Coors (2018-06-30 to 2021-03-31), Boston Beer (throughout). Process doc
+section 22. Why: the forecast scripts' revenue for Brown-Forman stood at $1.40bn against the analysts' $1.06bn (sales
+before excise taxes), and Philip Morris's series fell from about 20bn to about 9bn a quarter in 2023 when its statement
+stopped printing the higher line.
+
+**Checked against controls started together** (`D:\research\alpha-engine\fundamentals\review-bankrev`, `sp-ctl5`/`sp-p2f`,
+`r1-ctl5`/`r1-p2f`): only revenue changes. S&P: Brown-Forman 70 quarters, Constellation Brands 69 (every quarter of
+each), Philip Morris 60 (2008-06-30 to 2023-03-31). Russell: Molson Coors 34 (from 2018-06-30), Boston Beer 55. Each
+series read quarter by quarter: one basis throughout (Molson Coors from 2018-06-30). A first candidate (`sp-p2e`, `r1-p2e`)
+put six quarters each of Brown-Forman and Constellation Brands back before taxes at their newest filings and relabelled
+eight equal Russell quarters; both fixed. Left open (section 22): Molson Coors before 2018-06-30 (its 10-Qs and 10-Ks
+swap the elements), Altria (no line after the taxes). Lab tests: fundamentals 117 under vitest, scale.test.mts 9.
+
+**Published** by tonight's gated refreshes (S&P 03:12, Russell 04:12), together with rule p1.
+
+**Main (this commit).** Process doc (section 4's revenue bullet, section 22), dev notes (the revenue-measure line),
+this entry.
+
+**State.** Lab main `4425ae4` = `listed-bkr`, clean. Candidate folders on D: publish nothing; none deleted. Scheduler
+untouched.
+
+**Next.** After tonight's refreshes: the compare files should show revenue changes only at Northern Trust, BNY,
+Commerce Bancshares, Zions (p1) and Brown-Forman, Constellation Brands, Philip Morris, Molson Coors, Boston Beer (p2);
+the morning's forecast cards for those companies against the analysts. From 18:30 the first Outlook day to store
+`outlookCode`.
