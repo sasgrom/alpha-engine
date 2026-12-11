@@ -64,12 +64,26 @@ describe("the forecast script of a company that has stated its EPS", () => {
     );
   });
 
+  it("says where a share count is implied by its quarter's net income and EPS", () => {
+    expect(earningSays(earning({ countImplied: true }))).toBe(
+      "$2.45 to $2.79 a share, given Oct 22, 2026, on the 921.0M diluted shares its net income and EPS imply for the quarter to Sep 30, 2026: $2.41B, 38.6% of the $6.25B the revenue estimate starts from",
+    );
+    const year = { kind: "ey" as const, eps: 21.9, mid: 21.9, low: null, high: null, shares: 319e6, countOf: undefined, countImplied: true, year: 6.986e9, reported: 6.2e9, fig: 786e6, revenue: 5.2e9, margin: 0.1512 };
+    expect(earningSays(earning(year))).toBe(
+      "$21.90 a share for the year, given Oct 22, 2026, on 319.0M diluted shares (the mean of its three quarters reported, a count implied by net income and EPS where the standard holds none): $6.99B; those quarters earned $6.20B; left for this quarter: $786M, 15.1% of the $5.20B the revenue estimate starts from",
+    );
+  });
+
   it("says which share count the EPS estimate stands on", async () => {
     const live = FORECAST_SCRIPT_EARNED.live!;
     expect(epsCount(live)).toBe("On 15.40B shares: the count of the quarter to Sep 26, 2026");
     // a split since the count's report, and a count older than the quarter last reported
     expect(epsCount({ ...live, shares: 94.41e6, sharesFiled: 9.441e6, sharesOf: "2019-12-29" })).toBe(
       "On 94.4M shares: the count of the quarter to Dec 29, 2019 (9.4M as filed, before a split since); the standard holds no later count",
+    );
+    // section 23: the standard holds no count of the quarter, its net income and EPS imply one
+    expect(epsCount({ ...live, shares: 202.5e6, sharesOf: "2026-06-28", sharesImplied: true, previous: { ...live.previous, end: "2026-06-28" } })).toBe(
+      "On 202.5M shares: the count implied by the net income and EPS of the quarter to Jun 28, 2026, of which the standard holds no count",
     );
     // a build that does not name the count's quarter, and a company without an EPS estimate
     expect(epsCount({ ...live, sharesOf: undefined })).toBeNull();

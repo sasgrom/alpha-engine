@@ -257,26 +257,32 @@ export function earningSays(item: ForecastEarning): string {
   const ofRevenue = `${fmtPct(item.margin, 1, false)} of the ${forecastMoney(item.revenue)} the revenue estimate starts from`;
   // a split between a count's report and the statement: the count is brought to the statement's share basis (section 15.3)
   const asFiled = typeof item.sharesFiled === "number" ? `${shareCount(item.sharesFiled)} as filed` : null;
+  // section 23: a quarter the standard holds no count of stands on the count its net income and EPS imply
+  const implied = item.countImplied === true;
   if (item.kind === "ey") {
-    const counts = asFiled
-      ? `the mean of its three quarters reported, each on the share basis of the day the statement was given; ${asFiled}`
-      : "the mean of its three quarters reported";
+    const mean = implied ? "the mean of its three quarters reported, a count implied by net income and EPS where the standard holds none" : "the mean of its three quarters reported";
+    const counts = asFiled ? `${mean}, each on the share basis of the day the statement was given; ${asFiled}` : mean;
     return `${eps} a share for the year, ${given}, on ${shareCount(item.shares)} diluted shares (${counts}): ${forecastMoney(item.year)}; those quarters earned ${forecastMoney(item.reported)}; left for this quarter: ${forecastMoney(item.fig)}, ${ofRevenue}`;
   }
   const moved = asFiled ? ` (${asFiled}, brought to the share basis of the day the statement was given)` : "";
-  return `${eps} a share${item.kind === "ea" ? " on the company's own basis" : ""}, ${given}, on the ${shareCount(item.shares)} diluted shares of the quarter to ${fmtDate(item.countOf, "medium")}${moved}: ${forecastMoney(item.fig)}, ${ofRevenue}`;
+  const count = implied ? `diluted shares its net income and EPS imply for the quarter to ${fmtDate(item.countOf, "medium")}` : `diluted shares of the quarter to ${fmtDate(item.countOf, "medium")}`;
+  return `${eps} a share${item.kind === "ea" ? " on the company's own basis" : ""}, ${given}, on the ${shareCount(item.shares)} ${count}${moved}: ${forecastMoney(item.fig)}, ${ofRevenue}`;
 }
 
-/** The share count the EPS estimate stands on: whose quarter's it is, the count as filed where a split since its
- * report moved it (set-up ib2, section 15.3), and whether the standard holds no count of the quarter last reported.
- * Nothing for a build that does not name the count's quarter. */
+/** The share count the EPS estimate stands on: whose quarter's it is, whether it is implied by that quarter's net
+ * income and EPS (section 23), the count as filed where a split since its report moved it (set-up ib2, section 15.3),
+ * and whether the standard holds no count of the quarter last reported. Nothing for a build that does not name the
+ * count's quarter. */
 export function epsCount(live: ForecastLive): string | null {
   if (live.eps === null || !live.shares || !live.sharesOf) return null;
   const moved = typeof live.sharesFiled === "number" ? ` (${shareCount(live.sharesFiled)} as filed, before a split since)` : "";
   const old = live.sharesOf >= live.previous.end ? ""
     : live.previous.from === "release" ? `; the quarter to ${fmtDate(live.previous.end, "medium")} is known from its release, not yet filed`
     : "; the standard holds no later count";
-  return `On ${shareCount(live.shares)} shares: the count of the quarter to ${fmtDate(live.sharesOf, "medium")}${moved}${old}`;
+  const whose = live.sharesImplied === true
+    ? `the count implied by the net income and EPS of the quarter to ${fmtDate(live.sharesOf, "medium")}, of which the standard holds no count`
+    : `the count of the quarter to ${fmtDate(live.sharesOf, "medium")}`;
+  return `On ${shareCount(live.shares)} shares: ${whose}${moved}${old}`;
 }
 
 /** The margin a statement of EPS gives once it has landed: with the company's usual landing, or how many landings it still lacks. */

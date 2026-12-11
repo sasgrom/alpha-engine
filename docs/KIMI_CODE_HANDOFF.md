@@ -7805,3 +7805,42 @@ the wrapper's comment (`scripts/refresh-desk-outlook-universe.mts`), the nightly
 **Next.** The 05:15 g3 build on lab code `a8a21df` or later (Entegris's statements as quarters; the regression
 counts); the 05:58 forecast job (job line, and the cards of ENTG, MU, LULU, WTS, MDGL, CAVA, ABNB, TREX, ALNY, ETSY,
 GILD, KHC, ARE); from 18:30 the first day to store `outlookCode` (`days/2026-12-11/state.json`).
+
+## 511. Forecast scripts ib2, section 23: a share count from the quarter's own net income and EPS, in use (2026-12-11, 01:50 PST)
+
+**Why.** The findings named nine companies whose EPS stood on a share count years old (Hershey's of 2015). Reading
+them: their standard fundamentals hold net income to common and diluted EPS for each quarter but no count, which
+they file for a class of stock only or in a note (SEC's data sets hold face statements only; companyfacts holds no
+dimensional facts). Section 15 then formed no figure from a statement of EPS at those quarters either.
+
+**Lab (branch `s19-pooled`; declared `994edaa` 09:20:48Z, code `e13e114` 09:22:28Z, judgement and findings
+`56cb868`; set-up sections 23 and 23.1).**
+- `implied_count` in `add_count_basis`: a quarter without a count takes net income to common over diluted EPS, both
+  first filed the same day, of one sign, |EPS| >= $0.25 (`IMPLIED_EPS`), read only within 0.8-1.25
+  (`IMPLIED_NEAR`) of the quarter's shares outstanding (standard `sharesBasic`, read as `outstanding`) or, without
+  it, of the newest earlier count read on one split basis. Marks: quarter `sharesImplied`, statement
+  `countImplied`, page `sharesImplied`; summary counts `countsImplied`, `companiesWithCountsImplied`,
+  `earnedOnCountsImplied`, `epsCountsImpliedNow`.
+- Candidate `s23-a` against the control `s23-ctl` (section 22's code `6038acc` in `lab-ib2-s15b`), started together
+  09:22:37Z, ended 09:30:28Z. 401 quarters at 93 companies take a count. Only the net margin moved (and the sector
+  and peer readings that read it): on the eve 999 quarters at 106 companies, mean miss 0.03930 -> 0.03844, median
+  0.01857 -> 0.01825; at the start 51 quarters, 0.05397 -> 0.03682. The five classes of section 15 still pass.
+  **Stays** by the declared rule.
+- Today on an implied count: HSY 202.5M (220.1M of 2015 before; EPS $2.10, was $1.93), LYB 326.7M (372.0M of 2019;
+  $2.15, was $1.89), REG 183.2M (169.8M of 2020; $0.68, was $0.58; margin now from its year's EPS statement), SJM
+  107.2M, BKR 998.8M of 2022-06-30 (806.0M of 2021), CBSH 143.5M (still no EPS: no net income estimate). Moved
+  through the landings and the year's statements: CHH $0.99 (was $1.10), MAA $0.78 (was $1.18). Still years old,
+  EPS filed for a class only: ARES, CWEN, COKE, ADT, BKR (a matter of the standard fundamentals' listed-class rule).
+- Lab tests: figures 160. Lab main fast-forwarded to `56cb868` (the Outlook's own code is untouched by it).
+
+**Main (this commit).** Contract `countImplied` (statement) and `sharesImplied` (page); card wording in
+`earningSays` and `epsCount`; tests in `ForecastScript.earned.test.tsx` (2 new cases); LLM_CONTEXT, both manuals
+(the forecast row; bundled copy regenerated), dev notes (the five companies left).
+
+**State.** Lab main `56cb868` = branch `s19-pooled`, clean. Worktree `lab-ib2-s15b` detached at `6038acc`;
+candidates `s23-a`, `s23-ctl` publish nothing. Scheduler untouched. The morning's forecast job (05:58) is the first
+to publish the implied counts.
+
+**Next.** The 05:15 g3 build (Entegris's statements as quarters); the 05:58 forecast job (job line, the counts above,
+and the cards of ENTG, MU, LULU, WTS, MDGL, CAVA, ABNB, TREX, ALNY, ETSY, GILD, KHC, ARE, HSY, LYB, REG); from 18:30
+the first Outlook day to store `outlookCode`.

@@ -136,6 +136,9 @@ export interface ForecastEarning {
   /** The same count as filed, where a split between its report and the statement moved it (absent otherwise). */
   sharesFiled?: number;
   countOf?: string;
+  /** Section 23: true where a count is implied by its quarter's net income to common over its diluted EPS (the
+   * standard holds no count of that quarter); for a year, where any of the three is. Absent otherwise. */
+  countImplied?: boolean;
   /** A year, dollars: its net income as stated (the EPS on the shares) and that of its three quarters reported. */
   year?: number;
   reported?: number;
@@ -361,6 +364,9 @@ export interface ForecastLive {
   sharesOf?: string | null;
   sharesFiled?: number | null;
   splitIndex?: number | null;
+  /** Section 23: the count is implied by that quarter's net income to common over its diluted EPS, the standard
+   * holding no count of it. Builds before section 23 hold none. */
+  sharesImplied?: boolean;
   /** Section 17: the gross and the operating margin, and gross profit and operating income in dollars (the margin's
    * estimate on the revenue's). Builds before section 17 hold none of the four. */
   grossMargin?: ForecastLine;

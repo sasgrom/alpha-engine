@@ -371,6 +371,11 @@ ETF share counts, DoltHub options 2019–2026.
   `ea:landed` 2,881 quarters at 101 companies, closer in 60% and on the median (0.000445 / 0.000541) but 1.3% farther
   on the mean (0.000999 / 0.000986): fails; `ea:stated` fails; `EPS_SAID_IN_USE` empty. Net income stated in dollars:
   measured, not built (421 GAAP quarters at 47 companies without an EPS statement beside them).
+  Section 23 (lab `e13e114`, judged in 23.1): a quarter without a share count takes net income to common over
+  diluted EPS (one filing day, |EPS| >= $0.25, within 0.8-1.25 of the shares outstanding or the count before):
+  401 quarters at 93 companies; the net margins it moves stand closer (eve 999 quarters: mean 0.0393 -> 0.0384,
+  median 0.0186 -> 0.0183); in use. EPS on an implied count today: HSY, LYB, REG, SJM, BKR, CBSH (card
+  `sharesImplied`, statements `countImplied`).
   Left without a figure: those 55 companies, the surprise against the analysts before 20 quarters.
   Registered run 2026-12-10 with section 15 (build `20261210T180037Z`, 1,168 companies; earlier builds of the
   day: `20261210T154034Z` sections 13 and 14, `20261210T150959Z` section 13, `20261210T132643Z` thirteen
@@ -387,7 +392,7 @@ ETF share counts, DoltHub options 2019–2026.
   EPS (the margin from a stated EPS at 258), 52 far from the analysts; forward record 0 scored, 1,137 awaited.
   Limits of section 15: no figure without a revenue start (net income not held in dollars); a year's statement
   that does not fit its quarters as first reported (Honeywell 2026: continuing operations, -$1.08 a share against
-  the analysts' $2.45); nine companies' newest share count is years old (COKE 2019, HSY 2015). Read and left as limits: growth
+  the analysts' $2.45); five companies' newest share count is years old (EPS filed for a class only: ARES, CWEN, COKE, ADT, BKR). Read and left as limits: growth
   stated against an older year (airlines 2021-22 on 2019), a same-store line or "net revenue" worded like the
   revenue, a year on another perimeter (Modine), one row read two ways (Camden). The record against three variants (inputs cut at their percentiles, the year-ago
   step added, both; rule declared before the run): the best is 0.9% closer, under the 2% that would change it, so
