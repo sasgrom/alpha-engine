@@ -154,8 +154,12 @@ export interface ForecastEarning {
 /** Gross margin: gq the quarter's (GAAP), gy the fiscal year's (GAAP, read at its last quarter), ga the quarter's on
  * another basis. Operating margin: oq the quarter's margin (GAAP), oi the quarter's operating income in dollars
  * (GAAP), oy and oz the year's margin and operating income (GAAP, at its last quarter), oa and ob the quarter's margin
- * and operating income on another basis. */
-export type ForecastStatedKind = "gq" | "gy" | "ga" | "oq" | "oi" | "oy" | "oz" | "oa" | "ob";
+ * and operating income on another basis. A change in points (section 18): gc and gd the quarter's gross margin
+ * against its base quarter (GAAP; another basis), gx and ge the year's against the year before (at its last quarter);
+ * oc, od, ox and oe the same of the operating margin. */
+export type ForecastStatedKind =
+  | "gq" | "gy" | "ga" | "oq" | "oi" | "oy" | "oz" | "oa" | "ob"
+  | "gc" | "gx" | "gd" | "ge" | "oc" | "ox" | "od" | "oe";
 
 /** What the company says of the quarter's gross or operating margin (set-up ib2, section 17), and the margin it gives. */
 export interface ForecastStated {
@@ -182,6 +186,13 @@ export interface ForecastStated {
   year?: number;
   reported?: number;
   yearRevenue?: number;
+  /** A change in points (section 18), as a fraction of revenue: the change read, the base it stands on ("ago" the
+   * year-ago quarter, "before" the quarter before, "year" the year before), the base's last quarter end and its
+   * margin as first reported. */
+  change?: number;
+  base?: "ago" | "before" | "year";
+  baseEnd?: string;
+  baseMargin?: number;
   /** Points of revenue: the median of the company's earlier landings of the kind (the reported margin less the
    * statement's); none before 4. */
   landing: number | null;

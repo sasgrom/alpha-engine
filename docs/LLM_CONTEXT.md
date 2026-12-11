@@ -87,7 +87,7 @@ notes: `src/desk/devnotes-data.ts`. Manuals bundled by `npx tsx scripts/gen-manu
 | Fundamentals Russell ex-S&P | r1-v3.3 | `fundamentals/standard-r1000/current.json` | 04:12 |
 | Normalized fundamentals | n1, PIT TTM, 39 codes, month ends 2009-01..2026-10, today's 500 | `fundamentals/normalized/n1/panel.parquet` | by hand |
 | Insiders | i1.1, Forms 3/4/5 since 2006 | `insiders/std/current.json`, `insiders/r1000/current.json`, `std_insider_*` | S&P Mon–Sat 03:35, Russell 04:00, DB load Sun 04:10 |
-| Guidance | g3 (owner 2026-12-05: one set, index = filter): Haiku `full-1`+`live` base joined with the local GPU reading; rows carry `readers`; confirmed 108,547, Haiku-only 122,235 (kept), local-only 69,443 (flag `local_only`, out of view), 532,252 statements of 87,979 releases (build `20261207T224324Z`; the nightly queue takes every filing of the pinned S&P calendar no run holds, a filing read again replaces its statements in the build's regression: `docs/desk/COMPANY_OUTLOOK.md` section 22); desk reads it (company scope) and compares two releases on one share basis and by the earlier figures the release itself names (`worker/lib/guidance-earlier.ts`, since 2026-12-07); per-share figures written in cents are divided by 100 in the standard (flag `cents`); compact period labels (Q4FY27, FY’26, 1Q06E, 2H07) are put in the parser's spelling before they are read and several two-digit fiscal years in a text are several periods (since 2026-12-07, `docs/engine/STANDARD_GUIDANCE.md` section 2); the refresh's regression counts a row that became a reader of another row as merged, not lost (section 6 there); g1.2 (`guidance/std`, 02:25) still runs as the local reader's feed | `guidance/g3/current.json` | submit 03:20, build 05:15 |
+| Guidance | g3 (owner 2026-12-05: one set, index = filter): Haiku `full-1`+`live` base joined with the local GPU reading; rows carry `readers`; confirmed 108,547, Haiku-only 122,235 (kept), local-only 69,443 (flag `local_only`, out of view), 532,252 statements of 87,979 releases (build `20261207T224324Z`; the nightly queue takes every filing of the pinned S&P calendar no run holds, a filing read again replaces its statements in the build's regression: `docs/desk/COMPANY_OUTLOOK.md` section 22); desk reads it (company scope) and compares two releases on one share basis and by the earlier figures the release itself names (`worker/lib/guidance-earlier.ts`, since 2026-12-07); per-share figures written in cents are divided by 100 in the standard (flag `cents`); compact period labels (Q4FY27, FY’26, 1Q06E, 2H07) are put in the parser's spelling before they are read and several two-digit fiscal years in a text are several periods (since 2026-12-07, `docs/engine/STANDARD_GUIDANCE.md` section 2); a period text that is a date alone takes its kind from the release table the date heads ("Fourth Quarter Outlook" over "December 31, 2026"; lab `period_heading.py`, since 2026-12-11, `headings.jsonl` in the build: Entegris's quarter outlooks had been read as years); the refresh's regression counts a row that became a reader of another row as merged, not lost, and a view row that became a duplicate of another row of its release as duplicated (`duplicatedStatements`, since 2026-12-11) (section 6 there); g1.2 (`guidance/std`, 02:25) still runs as the local reader's feed | `guidance/g3/current.json` | submit 03:20, build 05:15 |
 | Reported figures | f1: per company-quarter release figure (+acceptance) and 10-Q/10-K first/latest + PIT `known`; 87,592 quarters, 1,380 companies; rev 95.3% / EPS 98.0% / NI 96.5% confirmed (build `20261207T224810Z`) | `engine/release-read/figures-merged/current.json` | with g3 |
 | 13F | k16.5 tables (`std_13f_*`); k16.14 files to Sept 2026, history from mid-2013, 416 filers (~86% of 13F value), fund families, S&P and Russell companies with share of stock (other listed classes and older CUSIPs counted; the listed classes' balance-sheet count where a class is unlisted; weighted-average basic shares where no usable or a one-class cover count; desk) | D: | by hand |
 | Release calendar | p1, PINNED (never rerun; leave `worker/lib/edgar.ts` alone, new listing code in `edgar-listing.ts`) | `engine/events/filings-*.jsonl` | addendum nightly 02:50; since 2026-12-07 it also places a release the pin lists without a quarter (Russell pin 2026-11-24: P, DRVN, CNM) |
@@ -254,7 +254,8 @@ ETF share counts, DoltHub options 2019–2026.
   `record_models.py`), what else the company says (section 13), the end of the quarter not yet reported (section
   14, `quarter_end_rule.py`), net income from what the company says of its EPS (section 15; share counts on one
   share basis, 15.3; the third candidate and the judgement, 15.4), the report before its filing (section 16), the
-  gross and operating margin (section 17); findings `docs/findings-forecast-scripts-2026-12-10.md`.
+  gross and operating margin (section 17), a margin beside its change and a change in points (section 18); findings
+  `docs/findings-forecast-scripts-2026-12-10.md`.
   Job `desk-forecast-scripts` each morning (`scripts/build-forecast-scripts.mts`, check
   `worker/lib/forecast-scripts.ts`; refuses uncommitted lab code); build and pointer
   `engine/figures/desk/current.json` (schema 2). Forward record: every run writes
@@ -323,11 +324,21 @@ ETF share counts, DoltHub options 2019–2026.
   `<day>:<gm|om>:said:<kind>`. Second candidate (17.2, beside the first's code): nothing outside the two figures
   moves; gross margin 24,887 quarters 0.0216 to 0.0210 (the 1,069 that start from a statement 0.0266 to 0.0133);
   operating margin 29,770 quarters 0.0447 to 0.0440 (1,443: 0.0406 to 0.0250); gross profit in dollars 0.0407
-  record, 0.0359 script; operating income 0.0486 and 0.0471. Today: a gross margin at 693 companies (44 from a
-  statement), an operating margin at 801 (79). A provisional quarter holds neither line. Known limit: g3 reads
-  Entegris's fourth-quarter operating margin table (column "December 31, 2026") as the year's. The forward
-  scorer holds gross profit and operating income against the first filed lines. First registered build with
-  sections 16 and 17: the job of 2026-12-11 05:58 PST (lab main `c71f298`).
+  record, 0.0359 script; operating income 0.0486 and 0.0471. A provisional quarter holds neither line. The
+  forward scorer holds gross profit and operating income against the first filed lines. First registered build
+  with sections 16 and 17: the job of 2026-12-11 05:58 PST (lab main `c71f298`).
+  Section 18 (lab `3279877`, judged in 18.4 against section 17's code started together): a statement of a margin
+  in percent is read as its figures are printed (`printed_as`): with a percent sign a margin, with points a change,
+  otherwise the words rule of section 17 (1,635 statements more read as margins). On the quarters it moves: gross
+  margin 500 quarters 0.0203 to 0.0185, operating margin 1,084 quarters 0.0379 to 0.0376 (medians lower too); it
+  stays. A change in points (`CHANGE_OF`, eight kinds `gc` `gx` `gd` `ge` `oc` `ox` `od` `oe`: quarter against the
+  year-ago quarter or, said sequential, the quarter before, as first reported; a year against the year before's four
+  quarters, read at its last quarter; GAAP and own basis): basis points, or percent printed with points, or nought
+  said flat (amendment 18.2a); not read when the words name another calendar year or the quote both bases. 1,865
+  read; no class reaches 100 quarters, none in use (shown on the card as "also said"). Live keys `change`, `base`,
+  `baseEnd`, `baseMargin`. Overall: gross margin 0.0210, operating margin 0.0439; today a gross margin from a
+  statement at 45 companies, an operating margin at 85. Entegris's period: fixed in the guidance standard
+  (heading rule, below), reaches the engine with the first g3 build on lab code `a8a21df` or later.
   Registered run 2026-12-10 with section 15 (build `20261210T180037Z`, 1,168 companies; earlier builds of the
   day: `20261210T154034Z` sections 13 and 14, `20261210T150959Z` section 13, `20261210T132643Z` thirteen
   amendments, `20261210T115651Z` ten, `20261210T112419Z` nine): on the eve, 37,737 quarters, record 0.0779,

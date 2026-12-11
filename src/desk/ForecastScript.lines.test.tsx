@@ -52,6 +52,19 @@ describe("the forecast script's gross and operating margin (set-up ib2, section 
     expect(statedSays(said({ kind: "oz", ...year, mid: 135e9, low: 130e9, high: 140e9 }))).toBe(
       "$130.00B to $140.00B of operating income for the year, given Oct 30, 2026; its three quarters reported $100.00B; left for this quarter: $35.00B, 28.6% of the $122.42B the revenue estimate starts from",
     );
+    // a change in points on the base quarter it names, or on the year before (section 18)
+    const ago = { kind: "gc" as const, mid: 0.0065, low: 0.004, high: 0.009, change: 0.0065, base: "ago" as const, baseEnd: "2025-09-27", baseMargin: 0.46, margin: 0.4665 };
+    expect(statedSays(said(ago))).toBe("+0.4 pts to +0.9 pts of gross margin against the year-ago quarter's 46.0% (ended Sep 27, 2025), given Oct 30, 2026: 46.7% of revenue");
+    expect(statedSays(said({ ...ago, kind: "od", mid: -0.005, low: null, high: null, change: -0.005, base: "before", margin: 0.455 }))).toBe(
+      "−0.5 pts of operating margin on the company's own basis against the quarter before's 46.0% (ended Sep 27, 2025), given Oct 30, 2026: 45.5% of revenue",
+    );
+    // a release that states the change more than once is read at the middle of what it states
+    expect(statedSays(said({ ...ago, mid: 0.006, low: null, high: null, change: 0.008 }))).toBe(
+      "+0.6 pts of gross margin against the year-ago quarter's 46.0% (ended Sep 27, 2025), given Oct 30, 2026, read at +0.8 pts, the middle of what the release states: 46.7% of revenue",
+    );
+    expect(statedSays(said({ kind: "ox", ...year, mid: 0.01, change: 0.01, base: "year", baseEnd: "2025-09-27", baseMargin: 0.29 }))).toBe(
+      "+1.0 pts of operating margin for the year against the year before's 29.0%, given Oct 30, 2026: operating income $135.00B on $450.00B of revenue (its three quarters reported and the $122.42B the revenue estimate starts from); its three quarters reported $100.00B; left for this quarter: $35.00B, 28.6% of that start",
+    );
   });
 
   it("says why a line has no estimate, and offers the two margins only from a build that holds them", () => {

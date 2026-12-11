@@ -7570,3 +7570,67 @@ Candidates to declare before they are measured: a year's margin whose period the
 column's date; the classes that stood closer on fewer than 100 quarters, once the forward record has them; a margin
 stated as a change in points against the year-ago quarter. The forward record: Costco, Oracle (14 December), Micron
 (17 December).
+
+## 506. Guidance: a period written as a date alone read from its table's heading (Entegris); forecast scripts ib2, section 18: a margin read as its figures are printed, a change in points (2026-12-10, 22:20 PST)
+
+**Why.** The owner, 2026-12-11: "fix the Entegris period reading, go on with the list". The list's next item: a
+margin stated as a change in points against the year-ago quarter. The goal stays the next quarter's figures (accuracy
+only: no return test, no trial-log row).
+
+**Guidance standard: the heading rule (lab branch `g3-heading`: `11316d6`, `9673092`, document `a8a21df`; lab
+`docs/guidance-period-headings-2026-12-11.md`; main `docs/engine/STANDARD_GUIDANCE.md` sections 2 and 6).**
+- Entegris heads its outlook reconciliation tables "Fourth Quarter Outlook" over a column dated "December 31, 2026";
+  the reading copied the date alone as the period, and a bare year reads as the fiscal year. The forecast script
+  therefore started its fourth-quarter operating margin at 32.2% where the company stated 23.0% to 23.7%.
+- Rule (`src/research/guidance/period_heading.py`, tests `test_period_heading.py`, 9): a statement whose period text is
+  only a date is looked up in the release as both readers saw it; the nearest table row above the quote holding the
+  date (at most 60 lines, the date in a short cell) gives the kind from the date's own cells, else from up to three
+  short heading lines above it holding no figure but years, dates, labels and footnote marks; one kind only. The
+  period becomes "quarter ending <date>" or "year ending <date>", `periodHow` `heading_<rule>`. Every lookup in the
+  build's `headings.jsonl`; files read hashed in `build.json` `inputs.headings`.
+- g3 candidate `guidance/g3-candidate/20261211T053226Z` against the published `20261211T004159Z`: 912 date-alone
+  statements, 32 find a heading; 17 move from a year to a quarter (Entegris 15: the fourth quarters of 2022 and 2026,
+  the second quarters of 2025 and 2026; MonolithicPower 2), 15 confirm the year. Kept as limits: 688 dates in a
+  sentence, 88 quotes not found, SBA Communications 2010 (a column beside "Year 2010") stays the year.
+- Regression: MonolithicPower's two GPU-reader rows now carry the period of the release reading's rows with the same
+  figures, merged in g3, duplicates in g1.2 (view 157,347 to 157,345). `std-guidance-refresh-lib.mts`
+  `duplicatedStatements` lets the view fall by the rows the new build reads as a duplicate of another row of their
+  release; both refresh jobs pass it. Trials: g3 passes (2 merged), g1.2 passes (2 duplicated); vitest of the lib 13.
+
+**Forecast scripts ib2, section 18 (lab `e254b99` + `863d9cb` declared at 05:39Z before the run, amendment 18.2a
+`41e840c` at 05:57Z before the run, code `3279877`, judgement `1ea1abe`, findings `5029dd1`).**
+- 18.1: a statement of a gross or operating margin in percent is read as its figures are printed (`printed_as`): with
+  a percent sign a margin, with points a change, otherwise section 17's words rule. 1,635 statements more are read
+  as margins ("approximately 22.5 percent, an increase of more than 100 basis points").
+- 18.2: a change in points (`CHANGE_OF`, eight kinds `gc` `gx` `gd` `ge` `oc` `ox` `od` `oe`): a quarter against the
+  year-ago quarter (the quarter before when the words say sequential) as first reported, a year against the year
+  before's four quarters, read at its last quarter; GAAP and own basis. 18.2a: in percent only when printed with points
+  or nought and said flat (the six others the words rule took for changes print the margin itself: Watts Water 2026).
+- Candidate `ib2-candidate/s18-a` and control `s18-ctl` (`c71f298` from `lab-ib2-s15b`, now detached there), started
+  together at 05:58Z: nothing outside the two margins and their lines moves (rows, 1,168 company files, releases,
+  build, summary, forward record). 18.1 on the quarters it moves: gross margin 500 quarters 0.0203 to 0.0185 (median
+  0.0112 to 0.0107), operating margin 1,084 quarters 0.0379 to 0.0376 (0.0230 to 0.0219): it stays. 18.2: 1,865
+  statements read, no class reaches 100 quarters (most: `oe:stated` 52), none in use; the second candidate would run
+  the same code and was not run. Overall: gross margin 0.0210, operating margin 0.0439; today a gross margin from a
+  statement at 45 companies (44), an operating margin at 85 (79).
+- Lab tests: figures 139 (5 new), guidance heading 9.
+
+**Main (this commit).** Contract `ForecastStatedKind` with the eight change kinds and `change`, `base`, `baseEnd`,
+`baseMargin`; card: start names and titles of the change kinds, `statedSays` for a change ("+0.4 pts to +0.9 pts of
+gross margin against the year-ago quarter's 46.0% (ended Sep 27, 2025), given …: 46.7% of revenue"; a year with
+its line), the aside names section 18; tests in `ForecastScript.lines.test.tsx`. Documents: LLM_CONTEXT (forecast
+scripts and the guidance row), both manuals (bundled copy regenerated), STANDARD_GUIDANCE (heading rule, duplicated
+rows), dev notes (Entegris's row replaced by the change classes waiting for the forward record). Gates at 06:13Z to
+06:20Z: `npm run check` clean, vitest 447 files / 2,739 tests, `npm run build` complete, `git diff --check` clean.
+
+**State.** Lab main is still `c71f298` (no lab commit between 18:30 and about 01:30). The branch `g3-heading`
+(worktree `lab-ib2-s17`, `5029dd1`) is to be fast-forwarded onto lab main after 01:30 PST and before the g1.2 refresh
+at 02:25, so that the 05:15 g3 build reads the heading rule and the 05:58 forecast job runs section 18. Until then
+the desk shows the build of section 17. Worktrees left in place (removal is the owner's): `lab-ib2-s13`,
+`lab-ib2-s15b` (detached at `c71f298`), `lab-ib2-s17` (branch `g3-heading`), `lab-face-debt`. Candidates
+`s18-a`, `s18-ctl` and the g3 candidate folders: nothing published from them. Scheduler untouched.
+
+**Next.** After the fast-forward: the 05:15 g3 build (Entegris's statements as quarters) and the 05:58 job (job line,
+ENTG, MU, LULU, WTS, a provisional quarter). The list after section 18: net income in dollars where a stated EPS
+stands and the revenue start is missing or far off; a year whose statement and quarters do not fit; EPS on the
+analysts' basis.

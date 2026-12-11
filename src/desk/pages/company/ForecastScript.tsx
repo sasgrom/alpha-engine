@@ -308,7 +308,17 @@ const STATED_START: Record<string, ForecastStatedKind> = {
   "operating margin": "oq", "operating margin alone": "oq", "operating income": "oi", "operating income alone": "oi",
   "year operating margin": "oy", "year operating margin alone": "oy", "year operating income": "oz", "year operating income alone": "oz",
   "own operating margin": "oa", "own operating margin alone": "oa", "own operating income": "ob", "own operating income alone": "ob",
+  "gross margin change": "gc", "gross margin change alone": "gc", "year gross margin change": "gx", "year gross margin change alone": "gx",
+  "own gross margin change": "gd", "own gross margin change alone": "gd", "own year gross margin change": "ge", "own year gross margin change alone": "ge",
+  "operating margin change": "oc", "operating margin change alone": "oc", "year operating margin change": "ox", "year operating margin change alone": "ox",
+  "own operating margin change": "od", "own operating margin change alone": "od", "own year operating margin change": "oe", "own year operating margin change alone": "oe",
 };
+/** The kinds that state a change in points (section 18), with the line each is of and whether it is a year's. */
+const CHANGE_KINDS: Partial<Record<ForecastStatedKind, { line: string; year: boolean }>> = {
+  gc: { line: "gross profit", year: false }, gd: { line: "gross profit", year: false }, gx: { line: "gross profit", year: true }, ge: { line: "gross profit", year: true },
+  oc: { line: "operating income", year: false }, od: { line: "operating income", year: false }, ox: { line: "operating income", year: true }, oe: { line: "operating income", year: true },
+};
+const OWN_BASIS: ForecastStatedKind[] = ["ga", "oa", "ob", "gd", "ge", "od", "oe"];
 export const STATED_TITLE: Record<ForecastStatedKind, string> = {
   gq: "the gross margin the company stated for the quarter",
   gy: "the gross margin the company stated for the year",
@@ -319,6 +329,14 @@ export const STATED_TITLE: Record<ForecastStatedKind, string> = {
   oz: "the operating income the company stated for the year",
   oa: "the operating margin the company stated for the quarter on its own basis",
   ob: "the operating income the company stated for the quarter on its own basis",
+  gc: "the change in gross margin the company stated for the quarter",
+  gx: "the change in gross margin the company stated for the year",
+  gd: "the change in gross margin the company stated for the quarter on its own basis",
+  ge: "the change in gross margin the company stated for the year on its own basis",
+  oc: "the change in operating margin the company stated for the quarter",
+  ox: "the change in operating margin the company stated for the year",
+  od: "the change in operating margin the company stated for the quarter on its own basis",
+  oe: "the change in operating margin the company stated for the year on its own basis",
 };
 
 /** What a statement of the gross or operating margin says and the margin it gives for the quarter, before any landing:
@@ -327,11 +345,22 @@ export const STATED_TITLE: Record<ForecastStatedKind, string> = {
  * of what it states. */
 export function statedSays(item: ForecastStated): string {
   const given = `given ${fmtDate(item.givenOn, "medium")}`;
-  const own = item.kind === "ga" || item.kind === "oa" || item.kind === "ob" ? " on the company's own basis" : "";
+  const own = OWN_BASIS.includes(item.kind) ? " on the company's own basis" : "";
   const margin = (value: number) => fmtPct(value, 1, false);
   const ofStart = `the ${forecastMoney(item.revenue)} the revenue estimate starts from`;
   const middle = (read: number | undefined, text: (value: number) => string, tolerance: number) =>
     read !== undefined && Math.abs(read - item.mid) > tolerance ? `, read at ${text(read)}, the middle of what the release states` : "";
+  const change = CHANGE_KINDS[item.kind];
+  if (change) {
+    // a change in points on the base the statement names, the base's margin as first reported (section 18)
+    const ended = item.base !== "year" && item.baseEnd ? ` (ended ${fmtDate(item.baseEnd, "medium")})` : "";
+    const base = item.base === "year" ? "the year before's" : item.base === "before" ? "the quarter before's" : "the year-ago quarter's";
+    const figure = item.kind.startsWith("g") ? "gross margin" : "operating margin";
+    const says = `${stated(item, forecastPoints)} of ${figure}${own}${change.year ? " for the year" : ""} against ${base} ${item.baseMargin === undefined ? DASH : margin(item.baseMargin)}${ended}, ${given}${middle(item.change, forecastPoints, 5e-5)}`;
+    if (!change.year) return `${says}: ${margin(item.margin)} of revenue`;
+    const left = `its three quarters reported ${forecastMoney(item.reported)}; left for this quarter: ${forecastMoney(item.revenue * item.margin)}, ${margin(item.margin)} of that start`;
+    return `${says}: ${change.line} ${forecastMoney(item.year)} on ${forecastMoney(item.yearRevenue)} of revenue (its three quarters reported and ${ofStart}); ${left}`;
+  }
   if (item.kind === "gy" || item.kind === "oy" || item.kind === "oz") {
     const left = `its three quarters reported ${forecastMoney(item.reported)}; left for this quarter: ${forecastMoney(item.revenue * item.margin)}, ${margin(item.margin)} of`;
     if (item.kind === "oz") return `${stated(item, forecastMoney)} of operating income for the year, ${given}${middle(item.year, forecastMoney, 0.5)}; ${left} ${ofStart}`;
@@ -353,7 +382,7 @@ function statedLanding(item: ForecastStated): string {
 /** Why a statement of the gross or operating margin is not the figure's start. */
 function statedAside(item: ForecastStated, line: ForecastLine): string {
   if (item.refused) return `Not read: ${item.refused} of this company's earlier figures of the kind landed more than 25 points of revenue from its reported margin`;
-  if (!item.classInUse) return "Not the start: statements of this kind have not passed the judgement of the set-up (section 17)";
+  if (!item.classInUse) return `Not the start: statements of this kind have not passed the judgement of the set-up (section ${CHANGE_KINDS[item.kind] ? 18 : 17})`;
   if (line.statements.some((other) => other.inUse)) return "Not the start: a more direct statement is";
   return "Not the start";
 }

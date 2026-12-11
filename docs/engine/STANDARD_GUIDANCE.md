@@ -55,6 +55,21 @@ registry, SEC companyfacts (fiscal labels) and the EDGAR filing index (transitio
   - In g3 the rule gave a period to 1,026 statements that had none (PTC's yearly guidance, written "FY’26", alone
     793), read the year of 484 quarters from the text instead of inferring it from the release's own quarter, and
     made 100 statements that name several fiscal years `multi`.
+- **A period written as a date alone** (lab `period_heading.py`, since 2026-12-11; lab
+  `docs/guidance-period-headings-2026-12-11.md`). A statement whose period text is only a date ("December 31,
+  2026") takes its kind from the release table the date heads, as both readers saw the release:
+  - the quote's line, then the nearest line above it (at most 60 lines) holding the same date, which must be a table
+    row with the date in a short cell (a date in a sentence belongs to the sentence);
+  - the period words of the date's own cells, else of up to three short heading lines just above, holding no figure
+    but years, dates, compact labels or footnote marks; one kind only ("Fourth Quarter Outlook", "Year Ended",
+    "Three Months Ending").
+  - The period is then "quarter ending <date>" or "year ending <date>", `periodHow` = `heading_<rule>`; without such a
+    heading the date is read as before (a bare year is the fiscal year). Each lookup is in the build's
+    `headings.jsonl`; the files read are hashed in `build.json` (`inputs.headings`).
+  - Why: Entegris heads its outlook tables "Fourth Quarter Outlook" over a column dated "December 31, 2026"; g3 held
+    those statements as the year's, and the forecast script started its fourth-quarter operating margin at 32.2%
+    where the company stated 23.0% to 23.7%. Of 912 date-alone statements 32 find a heading: 17 move from a year to a
+    quarter (Entegris 15, MonolithicPower 2), 15 confirm the year.
 - **Timing:** forward, reported, earlier or undetermined against the release's own quarter. Only forward rows are
   guidance; the model sometimes listed results too.
 - **Checks on the measure:** `metric_conflict` (the quote names another measure), `metric_unconfirmed`,
@@ -139,3 +154,9 @@ new build holds, in the same release, a row of the other reading with the same f
 of the two "other", or revenue and revenue growth, or one quote inside the other) that names the gone row's reader.
 The statements count and the guidance view may fall by the merged number only, releases never; every other missing
 statement refuses the build as before. The regression file names the count (`mergedStatements`).
+
+**Duplicated, not lost** (since 2026-12-11). A published view row that the new build reads as a duplicate of another
+row of its release (`duplicateOf` naming a row the build holds) leaves the view as every duplicate does. The
+regression counts such rows (`duplicatedStatements`) and lets the guidance view fall by that many. The heading rule
+gave MonolithicPower's two GPU-reader rows the period of the release reading's rows with the same figures: merged
+in g3, duplicates in g1.2 (view 157,347 to 157,345).
