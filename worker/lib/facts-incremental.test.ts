@@ -251,6 +251,38 @@ describe("incremental companyfacts collection", () => {
     expect(operationChain("company-exposure-evidence").map((job) => job.id)).toEqual(["facts-fetch-daily", "research-series", "company-exposure-evidence"]);
   });
 
+  it("asks again for a recent filing SEC's companyfacts does not hold yet, and ingests only a changed payload", async () => {
+    // the newest 10-Q (a2, filed two days before NOW) was listed and fetched while companyfacts still lacked it
+    const root = tempDir();
+    seedSuccess(CIK, root, "a1|2025-05-10|10-Q\na2|2025-05-30|10-Q", { lastRelevantAccession: "a2", lastRelevantFilingDate: "2025-05-30" });
+    const listed = [filing("10-Q", "a1"), filing("10-Q", "a2", "2025-05-30")];
+    const same = options(root, listed);
+    const first = await runFactsCollection([company()], same);
+    expect(first).toMatchObject({ refreshed: 0, unchanged: 1, failed: 0 });
+    expect(first.results[0].reason).toBe("newest_filing_not_in_facts");
+    expect(same.downloads).toEqual([CIK]);
+    expect(same.ingests).toHaveLength(0);
+    const withFiling = payload(CIK);
+    withFiling.facts["us-gaap"].Assets.units.USD.push({ end: "2025-04-30", val: 120, form: "10-Q", filed: "2025-05-30", accn: "a2" });
+    const changed = options(root, listed, { [CIK]: withFiling });
+    const second = await runFactsCollection([company()], changed);
+    expect(second).toMatchObject({ refreshed: 1, unchanged: 0, failed: 0 });
+    expect(changed.ingests).toEqual([CIK]);
+    const third = options(root, listed, { [CIK]: withFiling });
+    expect((await runFactsCollection([company()], third)).unchanged).toBe(1);
+    expect(third.downloads).toHaveLength(0);
+  });
+
+  it("stops asking for a missing filing two weeks after its filing date", async () => {
+    const root = tempDir();
+    seedSuccess(CIK, root, "a1|2025-05-10|10-Q\na2|2025-05-17|10-Q", { lastRelevantAccession: "a2", lastRelevantFilingDate: "2025-05-17" });
+    const opts = options(root, [filing("10-Q", "a1"), filing("10-Q", "a2", "2025-05-17")]);
+    const result = await runFactsCollection([company()], opts);
+    expect(result).toMatchObject({ refreshed: 0, unchanged: 1 });
+    expect(result.results[0].reason).toBe("unchanged");
+    expect(opts.downloads).toHaveLength(0);
+  });
+
   it("rejects a production ingest URL before collection", () => {
     expect(() => assertLocalFactsIngestUrl("https://production.invalid/api/worker/ingest")).toThrow("local-first requires a local INGEST_URL");
   });

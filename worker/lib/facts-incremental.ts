@@ -10,6 +10,10 @@ import { sha256Text } from "./fred";
 export const DEFAULT_FULL_RECONCILIATION_MS = 7 * 24 * 3600_000;
 const DAY_MS = 24 * 3600_000;
 const RELEVANT_FORMS = new Set(["10-K", "10-Q", "20-F", "40-F", "10-KT", "10-QT"]);
+/** SEC's companyfacts often reaches a new filing a day or more after EDGAR lists it. A company whose newest listed
+ * 10-K/10-Q is not yet in its stored payload is asked again every night for this many days after the filing date. */
+export const AWAITED_FILING_DAYS = 14;
+export const AWAITED_FILING_REASON = "newest_filing_not_in_facts";
 
 export interface FactsExclusion {
   reason: string;
@@ -151,18 +155,28 @@ function fullReconciliationDueAt(lastFullReconciliation: string | null | undefin
   return last + intervalMs + (cik % 7) * DAY_MS;
 }
 
+/** Whether the newest listed filing is still missing from the stored payload, within AWAITED_FILING_DAYS of its filing. */
+export function filingAwaited(raw: Pick<RawSnapshot, "rows"> | null, latest: Pick<FilingSignature, "accessionNo" | "filingDate"> | null | undefined, now: Date): boolean {
+  if (!raw || !latest?.accessionNo || !latest.filingDate) return false;
+  const filed = Date.parse(`${latest.filingDate}T00:00:00Z`);
+  if (!Number.isFinite(filed) || now.getTime() - filed > AWAITED_FILING_DAYS * DAY_MS) return false;
+  return !raw.rows.some((row) => row.accn === latest.accessionNo);
+}
+
 export function factsRefreshReason(
   previous: FactsManifestEntry | null,
   raw: RawSnapshot | null,
   currentSignature: string,
   now: Date,
   intervalMs = DEFAULT_FULL_RECONCILIATION_MS,
+  latest?: Pick<FilingSignature, "accessionNo" | "filingDate"> | null,
 ): string | null {
   if (!raw) return "missing_or_corrupt_raw";
   if (!previous?.lastSuccessfulCapture || !previous.lastSuccessfulIngest) return "missing_successful_ingest";
   if (previous.status === "failed") return "previous_failure";
   if (previous.rawSha256 !== raw.sha256) return "raw_hash_changed";
   if (previous.lastRelevantSignature !== currentSignature) return "new_relevant_filing";
+  if (filingAwaited(raw, latest, now)) return AWAITED_FILING_REASON;
   const dueAt = fullReconciliationDueAt(previous.lastFullReconciliation, previous.cik, intervalMs);
   if (now.getTime() >= dueAt) return "full_reconciliation_due";
   return null;
@@ -223,8 +237,12 @@ export async function runFactsCollection(companies: EdgarCompany[], options: Fac
         if (!rawBefore) throw new Error("no valid cached companyfacts payload");
       } else {
         signature = relevantFilingSignature(await listFilings(company.cik));
-        const reason = factsRefreshReason(previous, rawBefore, signature.signature, now(), options.fullReconciliationMs);
-        if (!reason) {
+        const reason = factsRefreshReason(previous, rawBefore, signature.signature, now(), options.fullReconciliationMs, signature);
+        // A filing still awaited from SEC's companyfacts: asked again, and a payload equal to the stored one (still
+        // without it) is not ingested again.
+        const awaited = reason === AWAITED_FILING_REASON ? await companyFacts(company.cik) : null;
+        const stillAwaited = awaited !== null && rawBefore !== null && sha256Text(JSON.stringify(awaited)) === rawBefore.sha256;
+        if (!reason || stillAwaited) {
           const checkedAt = now().toISOString();
           const entry: FactsManifestEntry = {
             ...previous!,
@@ -240,10 +258,10 @@ export async function runFactsCollection(companies: EdgarCompany[], options: Fac
           };
           writeManifest(cacheRoot, entry);
           const excludedRows = excluded.reduce((sum, group) => sum + group.count, 0);
-          return { cik: company.cik, ticker: company.ticker, status: "unchanged", rows: rawBefore!.rows.length, ingestedRows: 0, excludedRows, reason: "unchanged", error: null, attempts };
+          return { cik: company.cik, ticker: company.ticker, status: "unchanged", rows: rawBefore!.rows.length, ingestedRows: 0, excludedRows, reason: stillAwaited ? AWAITED_FILING_REASON : "unchanged", error: null, attempts };
         }
-        if (previous?.status !== "failed" || previous.failureStage !== "ingest" || !rawBefore) {
-          const payload = await companyFacts(company.cik);
+        if (awaited !== null || previous?.status !== "failed" || previous.failureStage !== "ingest" || !rawBefore) {
+          const payload = awaited ?? await companyFacts(company.cik);
           if (Number(payload?.cik) !== company.cik) throw new Error("companyfacts CIK mismatch");
           const rows = factsToRows(payload);
           if (rows.length === 0) throw new Error("SEC returned zero fact rows; existing facts kept");
