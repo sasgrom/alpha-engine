@@ -7844,3 +7844,58 @@ to publish the implied counts.
 **Next.** The 05:15 g3 build (Entegris's statements as quarters); the 05:58 forecast job (job line, the counts above,
 and the cards of ENTG, MU, LULU, WTS, MDGL, CAVA, ABNB, TREX, ALNY, ETSY, GILD, KHC, ARE, HSY, LYB, REG); from 18:30
 the first Outlook day to store `outlookCode`.
+
+## 512. Standard fundamentals: listed-class EPS published, interest expense under the operating line, a refused-basis fourth quarter tried and withdrawn (2026-12-11, 07:35 PST)
+
+**Why.** Section 511 left five companies whose forecast-script EPS stood on a share count years old (EPS filed for a
+class of stock only), and Trex's fourth quarter of 2025 empty (a pair refused for its basis). Reading the published
+builds for gaps then showed 348 companies with no interest expense in any of their last four quarters.
+
+**Lab (worktree `D:\research\alpha-engine\worktrees\lab-face-debt`, branch `listed-bkr`; lab main fast-forwarded).**
+- `ec04c78`, `7c6ff4e`, `f61017a`, `68aca39` (before this entry's night, committed 12-11 early): EPS of the listed class
+  at Baker Hughes (Class A), Clearway (Class C), ADT, Coca-Cola Consolidated (`CommonClassUndefined`) and Ares (Class A,
+  then Class A and non-voting; its EPS on the partnership-unit tags, `LISTED_CLASS_PER_SHARE_TAGS`, and an
+  overrides.json entry for the quarters to March 2020). Four are read for EPS only (`LISTED_CLASS_PER_SHARE_ONLY`).
+  Rule c2 (`listedClassScaleSlips`) puts back a class per-share fact another filing gives a thousand or a million times
+  smaller (Clearway's 10-K for 2020: four facts). Process doc section 11.
+- `637b2ba`: InterestExpenseOperating is a tag of interest expense, after InterestExpenseNonoperating and before the note
+  tags; test `fields.test.mts`. Candidates against controls built the same minute (`review-intexp/sp-b`, `r1-b`): only
+  interest expense, EBIT and EBITDA change; S&P +286 interest expense values at 31 companies, Russell build +718 at 84;
+  nothing removed or broken. Fifth Third's 2024 second and third quarters 1,233m and 1,248m instead of a note's 2m.
+  Process doc section 20.
+- Tried and withdrawn, not committed: rule y3 for a pair refused for its basis when the next year's 10-Q repeats the
+  nine months unchanged (Trex). Even with a guard that the year's other earlier figures held (it stopped Applied
+  Digital's fiscal 2025 revenue of −33m), 3 of 31 S&P lines were wrong as the next 10-K showed (Weyerhaeuser's
+  depreciation of 2016's fourth quarter 84m against 137m, Sempra's preferred dividends of 2019's −106m). Patch kept in
+  `D:\research\alpha-engine\fundamentals\review-late-basis\y3-extension-withdrawn.patch`; process doc section 18.
+- Lab tests: fundamentals 111 (scale.test.mts is node:test, 9 pass under `npx tsx --test`).
+
+**Published.**
+- The night's gated refreshes on `68aca39`: S&P `v3.3-20261211T115711Z` (11:57Z) and Russell
+  `r1-v3.3-20261211T113725Z` (11:37Z), nothing removed or broken: the listed-class EPS to the quarters of June 2026
+  (Coca-Cola Consolidated July). The newest quarter's class EPS waits for the SEC's data set of 2026's fourth quarter
+  (the newest filings' own XBRL is read without dimensions); the fourth quarters of 2025 hold none.
+- On `637b2ba`: the scheduler's Russell run at 04:12 (queued, ran 13:05Z) published `r1-v3.3-20261211T130544Z`
+  (interest expense +393, the point-in-time gate passed); the S&P refresh was run by hand at 13:18Z so both builds
+  carry the change: `v3.3-20261211T131829Z` (interest expense +286, EBIT +269; nothing removed or broken; desk files
+  rebuilt).
+
+**Morning jobs.** g3 refresh (13:44Z) `g3.20261211`: gates pass; regression added 31 statements, lost 0, merged 2,
+duplicated 0; Entegris's statements read as quarters (`heading_date_filed`). Forecast job (15:16Z): countsImplied 443
+at 95 companies, epsCountsImpliedNow 9. Baker Hughes's EPS now rests on the count implied for the quarter to June 2026
+(1,001.5M; 806.0M of 2021 before), Coca-Cola Consolidated's on 86.8M of September 2025 (94.4M of 2019 before), ADT's
+on December 2023's (its diluted EPS under $0.25 in every quarter since 2024). Ares and Clearway still rest on 2019 and
+2016: the count their quarters' net income and EPS imply stands at 0.45-0.71 (Ares, since 2020) and 0.58-0.59
+(Clearway) of the shares outstanding, which count other classes, so `implied_count` refuses it.
+
+**Main (this commit).** `docs/engine/STANDARD_FUNDAMENTALS.md` (sections 11, 18, 20), dev notes (the forecast-script
+EPS line: three companies left; the line on guidance of the year only, done by ib2 section 13, removed), LLM_CONTEXT
+(section 15's limits), this entry. Gates: `npm run check`, `npm test -- --run` (2,744 tests in 449 files),
+`npm run build`, `git diff --check`.
+
+**State.** Lab main `637b2ba` = `listed-bkr`, clean. Candidate folders on D: (`review-listed-class`, `review-late-basis`,
+`review-intexp`) publish nothing; none deleted. Scheduler untouched. Web server restarted for the dev notes.
+
+**Next.** The dev notes' debt counts (9 December: 203 companies without interest expense) once the debt cards rebuild
+on the new builds; a share count of the listed classes the EPS is for (the data sets' class counts) for Ares and
+Clearway; from 18:30 the first Outlook day to store `outlookCode`.

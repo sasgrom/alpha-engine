@@ -392,7 +392,7 @@ ETF share counts, DoltHub options 2019–2026.
   EPS (the margin from a stated EPS at 258), 52 far from the analysts; forward record 0 scored, 1,137 awaited.
   Limits of section 15: no figure without a revenue start (net income not held in dollars); a year's statement
   that does not fit its quarters as first reported (Honeywell 2026: continuing operations, -$1.08 a share against
-  the analysts' $2.45); five companies' newest share count is years old (EPS filed for a class only: ARES, CWEN, COKE, ADT, BKR). Read and left as limits: growth
+  the analysts' $2.45); three companies' share count is old: ARES and CWEN (EPS for listed classes, shares outstanding of all classes, so the implied count is refused), ADT (EPS under $0.25 since 2024); BKR and COKE read on their listed class's EPS since 2026-12-11. Read and left as limits: growth
   stated against an older year (airlines 2021-22 on 2019), a same-store line or "net revenue" worded like the
   revenue, a year on another perimeter (Modine), one row read two ways (Camden). The record against three variants (inputs cut at their percentiles, the year-ago
   step added, both; rule declared before the run): the best is 0.9% closer, under the 2% that would change it, so
