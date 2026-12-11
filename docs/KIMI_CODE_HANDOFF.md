@@ -8074,3 +8074,47 @@ untouched.
 expense, EBIT and EBITDA added at section 23's nineteen companies and at CAT, GM and EXC, GM's four fourth quarters
 changed, and Raymond James's pre-tax income. Check the morning's forecast cards of those companies against the
 analysts. From 18:30, the first Outlook day should store `outlookCode`.
+
+## 517. Standard fundamentals: Extra Space Storage's fourth quarters of 2019-2022 (2026-12-11, 11:50 PST)
+
+**Done.** Lab `b6ceed2` (`listed-bkr`, fast-forwarded to lab main); overrides.json only. Process doc section 25.
+- Extra Space's 10-Ks for 2019-2022 filed three statement lines on other elements than its 10-Qs. Its fourth quarters
+  were therefore wrong, missing or known only a year late.
+- Interest expense: the fourth quarters of 2019-2022 are read first from the 10-Ks' own element ("of" in lower case),
+  by section 24's rule. They were a note's 5.701m, 4.492m and 0; they are now 44.810m, 41.016m and 45.578m, and 2022's
+  72.922m is known from the 10-K for 2022.
+- Pre-tax income for the quarters to 2021-12-31 and 2022-12-31: from the 10-Ks' element, 279.027m and 213.896m.
+- Depreciation and amortization for the fourth quarters of 2020-2022: from OtherDepreciationAndAmortization, 56.739m,
+  62.194m and 79.920m.
+
+**Checked against a control started together** (`D:\research\alpha-engine\fundamentals\review-exr`,
+`sp-ctl2`/`sp-exr2`, every version of every field):
+- Only Extra Space changes, and nothing is removed.
+- EBIT for 2019 and 2020: 125.889m becomes 164.998m, 167.929m becomes 204.453m. EBIT for 2021 is added (324.605m).
+- EBITDA for 2020 and 2021 is added.
+- A first candidate (`sp-exr`) held the interest entries alone.
+- Lab tests: fundamentals 119 under vitest.
+
+**Cinemark census.** Five raw data-set quarters were read (2019q1, 2021q1, 2023q1, 2025q1, 2026q2). Cinemark is the
+only one of our companies whose key lines stand only under a co-registrant member; Hawaiian Electric's 10-K for 2018
+has two such lines.
+- Cinemark's assets, equity, operating income, pre-tax income and cash flows stop in 2022.
+- Reading them would take a new data-set extract that keeps co-registrant rows, for every quarter since 2022, and a
+  build change. The XBRL archive path does not help: the build reads an archived filing only while the data sets do
+  not hold it. Left open, as not worth it for one company.
+
+**Published** by tonight's gated refreshes (S&P 03:12, Russell 04:12), together with sections 21-24.
+
+**Main (this commit).** Process doc section 25 (and a pointer in section 23), this entry.
+
+**State.** Lab main `b6ceed2` = `listed-bkr`, clean. The candidate folders on D: publish nothing; none were deleted.
+The debug folder `review-exr/dbg` (a one-company traced build) stays. Scheduler untouched.
+
+**Next.** After tonight's refreshes the compare files should show:
+- revenue at the p1 and p2 companies;
+- interest expense, EBIT and EBITDA added at section 23's nineteen companies and at CAT, GM and EXC;
+- GM's four fourth quarters;
+- Raymond James's pre-tax income;
+- Extra Space's fourth quarters.
+
+Check the morning's forecast cards against the analysts. From 18:30, the first Outlook day should store `outlookCode`.

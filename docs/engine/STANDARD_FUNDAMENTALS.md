@@ -830,7 +830,7 @@ Raymond James's "Pre-tax income" stands on its own elements since the 10-K for f
 - Caterpillar prints its interest expense on two lines under a product dimension (Financial Products 362m, the rest 135m, for the quarter to 2026-06-30), which no entry reads. Read since section 24.
 - AAON's line was "Interest expense, net" until 2025 and is "Interest expense" from the 10-K for 2025, on the same net element.
 - Cinemark Holdings files with its subsidiary as co-registrant from 2022, and its pre-tax income, income tax, operating income, assets, equity and operating cash flow stand only under the co-registrant members, which companyfacts and the data-set extract do not keep: those fields stop in 2022.
-- Extra Space Storage's fourth quarters of 2019 and 2020 read a note's InterestExpenseDebt (5.7m and 4.5m) where the statement's year less its three quarters gives 44.8m and 41.0m: the 10-Ks of those years put the statement's line on the company's own element (spelled with a small "of") and the 10-Qs on InterestExpense, while the note's element gives both the year and the nine months; an entry on the company's element, which holds only the year, forms no quarter, and the note's figure is read.
+- Extra Space Storage's fourth quarters of 2019 and 2020 read a note's InterestExpenseDebt (5.7m and 4.5m) where the statement's year less its three quarters gives 44.8m and 41.0m: the 10-Ks of those years put the statement's line on the company's own element (spelled with a small "of") and the 10-Qs on InterestExpense, while the note's element gives both the year and the nine months; an entry on the company's element, which holds only the year, forms no quarter, and the note's figure is read. Read since section 25.
 - Real estate trusts whose statements print no pre-tax line (Alexandria, BXP, Simon Property, Federal Realty, Invitation Homes; Digital Realty prints its income tax but no line before it) hold no pre-tax income.
 
 **Published** by the next gated refreshes: the commit changes the overrides, an input of both, so both rebuild.
@@ -864,3 +864,23 @@ Raymond James's "Pre-tax income" stands on its own elements since the 10-K for f
 - Ares files its interest expense only by consolidated entity (the consolidated funds, the company under a second dimension, the eliminations), with no total.
 
 **Published** by the next gated refreshes: the commit changes the build, the parser and the overrides, inputs of both.
+
+## 25. Extra Space Storage's fourth quarters of 2019-2022 (2026-12-11)
+
+**The problem.** Extra Space's 10-Ks for 2019-2022 filed three of the statements' lines on other elements than its 10-Qs, so the fourth quarters of those years were wrong, missing or known only a year late:
+- "Interest expense": the 10-Ks on the company's own element InterestExpenseExcludingAmortizationofDebtDiscountPremium (a small "of"; from the 10-K for 2023 a capital "Of", the element the entry of section 23 reads), the 10-Qs on InterestExpense. The field paired a note's InterestExpenseDebt instead: 5.701m, 4.492m and 0 for the fourth quarters of 2019-2021, where the statements give 44.810m, 41.016m and 45.578m. The fourth quarter of 2022 (72.922m) was known only from the 10-K for 2023, which gave 2022 again on InterestExpense.
+- "Income before equity in earnings and dividend income from unconsolidated real estate entities and income tax expense": the 10-Ks for 2021 and 2022 on IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest, the 10-Qs on IncomeLossFromContinuingOperationsBeforeIncomeTaxesMinorityInterestAndIncomeLossFromEquityMethodInvestments, the only pre-tax element the company's field reads. The fourth quarter of 2021 had none, that of 2022 came a year late.
+- "Depreciation and amortization": the 10-Ks for 2020-2022 on OtherDepreciationAndAmortization, the 10-Qs' income statements on DepreciationDepletionAndAmortization (their cash-flow statements on OtherDepreciationAndAmortization). The fourth quarters of 2020 and 2021 had none, that of 2022 came a year late.
+
+**The change** (overrides.json, lab `b6ceed2`; no code):
+- Interest expense: the fourth quarters of 2019-2022 read first from the small-"of" element (one entry per quarter end), the year less the nine months under the quarter before's tags (section 24's rule). The capital-"Of" entry of section 23 now starts at 2023-01-01, where it already read.
+- Pre-tax income: the 10-Ks' element where the field's own tags give nothing, from 2021-12-31 to 2022-12-31 (the year less the nine months across the two elements: 279.027m and 213.896m).
+- Depreciation and amortization: OtherDepreciationAndAmortization where the field's own tags give nothing, from 2020-12-31 to 2022-12-31 (the year less the nine months on that element: 56.739m, 62.194m, 79.920m).
+
+**Against a control built the same minute** (every version of every field; `D:\research\alpha-engine\fundamentals\review-exr`, `sp-ctl2`/`sp-exr2`): only Extra Space changes, and nothing is removed. Interest expense changes at four fourth quarters (2022's known from the 10-K for 2022 instead of a year later, same figure); pre-tax income added for 2021 and 2022's known a year earlier; depreciation and amortization added for 2020 and 2021 and 2022's known a year earlier; EBIT changes at 2019 and 2020 (125.889m to 164.998m, 167.929m to 204.453m), is added for 2021 (324.605m) and known a year earlier for 2022; EBITDA likewise (2019: 180.630m to 219.739m; added for 2020 and 2021). The fourth quarters sit with the quarters around them (interest 44.8m between 46.9m and 44.4m, 41.0m between 42.2m and 40.7m; 2021's 45.6m and 2022's 72.9m as rates and debt rose).
+
+**Left open.**
+- Extra Space's capital spending, debt flows and acquisitions have holes in 2019-2022; a real estate trust's capital spending has no single statement line, and they were not worked.
+- Cinemark Holdings (section 23): in the raw data sets of 2019q1, 2021q1, 2023q1, 2025q1 and 2026q2 it is the only one of our companies whose key lines stand only under a co-registrant member (Hawaiian Electric's 10-K for 2018, two lines). Reading it would take a data-set extract that keeps the co-registrant rows (a new extract of every quarter since 2022) and a build that reads them for filings companyfacts holds; not done for one company.
+
+**Published** by the next gated refreshes: the commit changes the overrides, an input of both.
