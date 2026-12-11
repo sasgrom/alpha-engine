@@ -8118,3 +8118,59 @@ The debug folder `review-exr/dbg` (a one-company traced build) stays. Scheduler 
 - Extra Space's fourth quarters.
 
 Check the morning's forecast cards against the analysts. From 18:30, the first Outlook day should store `outlookCode`.
+
+## 518. Standard fundamentals: twelve more listed classes, the newest filings' class facts, per-share figures not derived from a class's count (2026-12-11, 13:15 PST)
+
+**Done.** Lab `eeaa18b` (`listed-bkr`, fast-forwarded to lab main). Process doc section 26, plus the listed-class
+passage and the removal rule in the v3.3 section.
+- Twelve more listed classes (`LISTED_CLASS_BY_CIK`).
+  - Tyson, Erie, Shift4 and Brookfield Asset Management are read for EPS only.
+  - Hamilton Lane, Planet Fitness, GoDaddy, Ryan Specialty, Carvana, AST SpaceMobile, X-Energy and Discovery (to 2021)
+    are read for EPS and share counts.
+- A listed class's facts are also read from the newest filings' own XBRL, until the data sets hold them.
+  - `edgar-own-tags-fetch.mts` now also takes the listed-class companies. Twenty filings were fetched and parsed
+    (logs in `D:\research\alpha-engine\fundamentals\review-exr\fetch-*.log`).
+  - The nightly refreshes run the same fetch.
+- The restatement guard (`broad`) leaves class lines out. With them, Carvana's 10-K for 2019 passed for a filing that
+  restated nothing.
+- New rule: a per-share figure is not derived from a class's count where the class's figure is not net income over
+  that count (`LISTED_CLASS_NOT_DERIVED`).
+  - Basic EPS: Visa, Hershey, Constellation Brands and Discovery. Diluted EPS: Discovery, Ryan Specialty, Hamilton Lane
+    and Carvana.
+  - Visa's fiscal fourth-quarter basic EPS had been 9-63% too high since 2009 (2025: 3.00 where the year less three
+    quarters gives 2.63).
+  - Each quarter left empty is recorded as `listed_class_not_derived`, which authorizes its removal at the refresh gate
+    (`unauthorizedV33Removals`).
+
+**Checked against controls started together** (`review-exr`, `sp-ctl5`/`sp-nd5` and `r1-ctl5`/`r1-nd5`, every version
+of every field):
+- Only EPS, diluted EPS and the two share counts change, at 11 companies in each set.
+- S&P: 385 added, 76 changed, 16 removed. The removals are Visa's 15 fiscal fourth quarters and Constellation's fiscal
+  2010; all 16 are authorized.
+- Russell: 536 added, 42 changed, none removed.
+- compare.py breaks no filing match in either set, and the gate functions accept every removal.
+- Every class figure read directly equals its filing.
+- Lab tests: fundamentals 121 under vitest.
+
+**Found and left open** (in section 26, and next on the list):
+- Carvana's 10-Q for 2023-09-30 tags its diluted EPS without a class as 7.05; its class figure is 3.60.
+- Per-share figures on another scale that the scale step misses:
+  - Dexcom's 10-K for 2013 (-210,000 for -0.21);
+  - Intercontinental Exchange's 10-Ks (1.86 million);
+  - Halliburton's 10-Q for 2021-09-30 (-20,000);
+  - Bloom Energy, and some Russell companies;
+  - Stanley Black & Decker's filing of 2022-01-31, which swapped EPS and share counts.
+- Share counts on another scale that the scale step leaves, all 2008-2013: Hershey, Genuine Parts, Agilent, Corpay,
+  Loews and Alexandria. They produce absurd derived EPS, e.g. Genuine Parts' fourth quarter of 2011 at 867 and the
+  Russell Hershey at 205.
+
+**Published** by tonight's gated refreshes (S&P 03:12, Russell 04:12), together with sections 21-25.
+
+**Main (this commit).** Process doc section 26 and two passages of the v3.3 section, this entry.
+
+**State.** Lab main `eeaa18b` = `listed-bkr`, clean. Candidate folders on D: publish nothing; none were deleted.
+Scheduler untouched.
+
+**Next.**
+- A rule for per-share figures on another scale (c3), then the share-count slips.
+- After tonight's refreshes the compare files should show the listed-class additions and the 16 authorized removals.
