@@ -7973,3 +7973,48 @@ untouched.
 Commerce Bancshares, Zions (p1) and Brown-Forman, Constellation Brands, Philip Morris, Molson Coors, Boston Beer (p2);
 the morning's forecast cards for those companies against the analysts. From 18:30 the first Outlook day to store
 `outlookCode`.
+
+## 515. Standard fundamentals: interest expense on the statement's own line at nineteen companies, Raymond James's pre-tax income (2026-12-11, 10:40 PST)
+
+**Done.** Lab `4db6ae3` (`listed-bkr`, fast-forwarded to lab main): company entries in overrides.json read the line a
+statement calls interest expense where it stands on an element the field does not read, only where the field's own
+tags give nothing. S&P: Sysco, Welltower, Extra Space, SBA Communications, NextEra Energy. Russell: Advance Auto Parts,
+Advanced Drainage Systems, Nextpower, MACOM, Macerich, Sterling Infrastructure, Southern Copper (interest incurred less
+capitalized), Voya, Brandywine, CubeSmart, First Industrial, OneMain, Rithm, Penske ("Other interest expense"). Raymond
+James's pre-tax income from its own elements (it stopped at the quarter to 2025-06-30). Process doc section 23. Why:
+275 companies held no interest expense in their last four quarters, and without it EBIT and EBITDA are not formed;
+NextEra, OneMain and SBA (since 2013) never had it.
+
+**Checked against controls started together** (`D:\research\alpha-engine\fundamentals\review-bankrev`, `sp-ctl8`/`sp-ie3`,
+`r1-ctl8`/`r1-ie3`, MACOM and Nextpower again in `r1-ctl9`/`r1-ie4`): only interest expense, EBIT, EBITDA and Raymond
+James's pre-tax income change; nothing removed. S&P: interest expense at 196 company-quarters, EBIT and EBITDA at 198,
+Raymond James's pre-tax income at 6 (plus one quarter first known a year earlier at the same value). Russell (published
+companies): interest expense at 493, EBIT 449, EBITDA 420. Each series read quarter by quarter. A first candidate's
+MACOM and Nextpower entries read their earlier net lines as interest expense (MACOM −0.6m to −2.3m for 2022-12-30 to
+2023-06-30, Nextpower −18.3m for 2023-12-31); both now start where the gross line begins. NextEra's line swings with
+more than its debt (−1,929m for the quarter to 2026-09-30, 1,817m for 2024-09-30): read as filed, by magnitude to
+2010-06-30, and its quarter to 2022-12-31 left out (rule y1 would make 485m of the filings' 685m). Lab tests:
+fundamentals 117 under vitest.
+
+**Own-tag filings fetched** for the new entries by the refreshes' own script (`edgar-own-tags-fetch.mts`, then
+`edgar-filings-parse.py`) into the S&P archive (Raymond James's 10-K for fiscal 2026, SBA's and Extra Space's 10-Qs to
+2026-09-30) and the Russell own-tag archive (Rithm's and Penske's): additive, as tonight's refreshes would have fetched.
+
+**Left open** (section 23): Caterpillar (interest under a product dimension), AAON (net line until 2025), Cinemark (its
+fields stand under co-registrant members from 2022), Extra Space's fourth quarters of 2019 and 2020 (a note's 5.7m and
+4.5m where the statement gives 44.8m and 41.0m). Seen and not worked: 20 one-quarter holes of pre-tax income among the
+last six quarters of both standards, 11 of them the fourth quarter of 2025 (Honeywell, Occidental, Allstate, Welltower,
+Penske, Trex, AutoNation, Teleflex among them), most where the 10-K gives the year on the usual element.
+
+**Published** by tonight's gated refreshes (S&P 03:12, Russell 04:12), with rules p1 and p2.
+
+**Main (this commit).** Process doc section 23, this entry.
+
+**State.** Lab main `4db6ae3` = `listed-bkr`, clean. Candidate folders on D: publish nothing; none deleted. Scheduler
+untouched.
+
+**Next.** After tonight's refreshes: the compare files should show revenue changes only at Northern Trust, BNY,
+Commerce Bancshares, Zions (p1) and Brown-Forman, Constellation Brands, Philip Morris, Molson Coors, Boston Beer (p2),
+and interest expense, EBIT and EBITDA added at the nineteen companies above (Raymond James's pre-tax income too); the
+morning's forecast cards for those companies against the analysts. From 18:30 the first Outlook day to store
+`outlookCode`. The fourth-quarter holes of pre-tax income are the next data item.
