@@ -10,7 +10,7 @@ import { IndexFilter } from "../../IndexFilter";
 import { DevNotes } from "../../DevNotes";
 import { daysBetween, fmtCap, fmtDate, fmtNum, fmtPct, localToday, relativeDay } from "../../format";
 import { EvidenceNote, ResearchFrame } from "../../ResearchParts";
-import { GuidanceCell, guidanceAtReport } from "../../guidance-at-report";
+import { GuidanceCell, guidanceAtReport, guidanceReadFor } from "../../guidance-at-report";
 import { EarningsSeasons } from "./EarningsSeasons";
 
 type Span = "7" | "14" | "30";
@@ -206,7 +206,7 @@ export default function Earnings() {
                     </td>
                     {moves && <td className="num"><PricedCell move={measuredMove(moves, company)} /></td>}
                     <td className="num"><SurpriseCell company={company} /></td>
-                    {changes && <td style={{ fontSize: 12 }}><GuidanceCell rows={guidanceAtReport(changes, company)} ticker={company.ticker} readTo={readTo} reported={company.lastEarnings} /></td>}
+                    {changes && <td style={{ fontSize: 12 }}><GuidanceCell rows={guidanceAtReport(changes, company)} ticker={company.ticker} readTo={readTo} reported={company.lastEarnings} read={guidanceReadFor(guidance.data?.read, company.cik)} /></td>}
                     <td className="num">
                       <Delta value={company.lastEarningsDrift ?? null} digits={1} />
                       {company.lastEarningsDriftSessions ? <span className="desk-muted" style={{ fontSize: 11.5 }}> · {company.lastEarningsDriftSessions}d</span> : null}

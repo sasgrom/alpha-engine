@@ -47,3 +47,14 @@ describe("the recent guidance changes for the Today page", () => {
     expect(recentOf(market, RECENT_GUIDANCE_DAYS)).toEqual({ asOf: "2026-12-03", changes: [change(1, "A", "2026-12-03"), change(2, "B", "2026-11-19")] });
   });
 });
+
+describe("the releases read, across both lists", () => {
+  it("takes a company's newest release read from the first file that names it, and keeps the recent ones for Today", () => {
+    const sp = file({ read: [[1, "2026-12-03", 1], [2, "2026-11-01", 0]] });
+    const russell = file({ asOf: "2026-12-04", read: [[2, "2026-12-04", 1], [3, "2026-12-04", 0]] });
+    const joined = joinGuidanceMarkets([sp, russell])!;
+    expect(joined.read).toEqual([[1, "2026-12-03", 1], [2, "2026-11-01", 0], [3, "2026-12-04", 0]]);
+    expect(recentOf(joined, RECENT_GUIDANCE_DAYS).read).toEqual([[1, "2026-12-03", 1], [3, "2026-12-04", 0]]);
+    expect(joinGuidanceMarkets([file({}), file({})])!.read).toBeUndefined();
+  });
+});

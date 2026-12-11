@@ -65,8 +65,8 @@ import path from "node:path";
 import { createInterface } from "node:readline";
 import { DESK_COMPANY_SCHEMA_VERSION, DESK_GUIDANCE_METRICS, type DeskCompanyFilings, type DeskCompanyGuidance, type DeskCompanyIndex, type DeskCompanyInsiders, type DeskScreen, type DeskScreenCompany } from "../contracts/desk-company";
 import {
-  buildDeskCompanyActions, buildDeskCompanyFilings, periodDay, checkedYahooActions, buildDeskLatestFilings, calendarRowsFromCache, buildDeskCompanyGuidance, buildDeskCompanyHolders, buildDeskCompanyInsiders, buildDeskCompanyStatements, buildDeskGuidanceMarket, buildDeskInsiderMarket, buildDeskInsiderPersons, buildDeskScreenCompany, fiscalYearEpsFromFacts, isGuidanceRow, mergeAdjustedActuals,
-  type AdjustedEpsActual, type CachedFilingEntry, type CalendarFilingRow, type GuidanceStatementRow, type InsiderFilingDoc, type StandardCompanyDoc, type StandardField, type StandardPriceRow, type ThirteenFCompanyQuarter, type ThirteenFDenominatorExclusion, type YahooChartActions,
+  buildDeskCompanyActions, buildDeskCompanyFilings, periodDay, checkedYahooActions, buildDeskLatestFilings, calendarRowsFromCache, buildDeskCompanyGuidance, buildDeskCompanyHolders, buildDeskCompanyInsiders, buildDeskCompanyStatements, buildDeskGuidanceMarket, guidanceReadOf, buildDeskInsiderMarket, buildDeskInsiderPersons, buildDeskScreenCompany, fiscalYearEpsFromFacts, isGuidanceRow, mergeAdjustedActuals,
+  type AdjustedEpsActual, type CachedFilingEntry, type CalendarFilingRow, type GuidanceReleaseRow, type GuidanceStatementRow, type InsiderFilingDoc, type StandardCompanyDoc, type StandardField, type StandardPriceRow, type ThirteenFCompanyQuarter, type ThirteenFDenominatorExclusion, type YahooChartActions,
 } from "../worker/lib/desk-company";
 import { writeJsonAtomic } from "../worker/lib/json-file";
 import { deskCompanyInsiderArgs, listedTicker } from "../worker/lib/desk-company-input";
@@ -127,6 +127,8 @@ const guidanceFile = path.join(guidanceDir, "statements.jsonl");
 if (!existsSync(guidanceBuildFile) || !existsSync(guidanceFile)) throw new Error(`Guidance standard not found at ${guidanceDir}; nothing was changed`);
 const guidanceBuild = JSON.parse(readFileSync(guidanceBuildFile, "utf8")) as { guidanceVersion: string; rows: { statements: number } };
 const guidanceRows = new Map<number, GuidanceStatementRow[]>();
+// the releases with a guidance row the desk keeps (cik|accession)
+const guidanceShown = new Set<string>();
 let guidanceRead = 0;
 for await (const line of createInterface({ input: createReadStream(guidanceFile, "utf8"), crlfDelay: Infinity })) {
   if (!line) continue;
@@ -143,8 +145,20 @@ for await (const line of createInterface({ input: createReadStream(guidanceFile,
     ...(periodDay(row.periodText) ? { periodText: row.periodText } : {}),
   };
   guidanceRows.set(row.cik, [...(guidanceRows.get(row.cik) ?? []), kept]);
+  if (row.periodEnd && row.availableFrom && row.accessionNo) guidanceShown.add(`${row.cik}|${row.accessionNo}`);
 }
 if (guidanceRead !== guidanceBuild.rows.statements) throw new Error(`Guidance statements read ${guidanceRead}, the manifest says ${guidanceBuild.rows.statements}; nothing was changed`);
+// Every release the standard read, with or without guidance: tells a report read without a change from one not read.
+const guidanceReleasesFile = path.join(guidanceDir, "releases.jsonl");
+const guidanceReleases: GuidanceReleaseRow[] = [];
+if (existsSync(guidanceReleasesFile)) {
+  for await (const line of createInterface({ input: createReadStream(guidanceReleasesFile, "utf8"), crlfDelay: Infinity })) {
+    if (!line) continue;
+    const row = JSON.parse(line) as GuidanceReleaseRow & { guidanceVersion: string };
+    if (row.guidanceVersion !== guidanceBuild.guidanceVersion) throw new Error(`${guidanceReleasesFile} holds version ${row.guidanceVersion}, its manifest ${guidanceBuild.guidanceVersion}`);
+    guidanceReleases.push({ cik: Number(row.cik), accessionNo: row.accessionNo, acceptedEt: row.acceptedEt, availableFrom: row.availableFrom ?? null, status: row.status ?? null });
+  }
+}
 
 // The 13F standard: its company quarters, checked against its manifest's row count.
 const holdersBuildFile = path.join(holdersDir, "build.json");
@@ -445,7 +459,9 @@ if (insidersAsOf) {
 const insiderMarket = insiderArgs.writeMarket && insidersAsOf ? buildDeskInsiderMarket({ companies: insiderInputs, asOf: insidersAsOf, builtAt }) : null;
 hash.update(`insiders-market|${insiderMarket ? stable(insiderMarket) : "null"}|`);
 if (insiderMarket && insiderArgs.writeMarket && !dryRun) writeJsonAtomic(path.join(out, "insiders-market.json"), insiderMarket);
-const guidanceMarket = buildDeskGuidanceMarket({ companies: guided, standard, builtAt });
+const ownCiks = new Set(companies.map((company) => company.cik));
+const guidanceReadNow = guidanceReleases.length ? guidanceReadOf(guidanceReleases.filter((release) => ownCiks.has(release.cik)), guidanceShown) : undefined;
+const guidanceMarket = buildDeskGuidanceMarket({ companies: guided, standard, builtAt, read: guidanceReadNow });
 hash.update(`guidance-market|${guidanceMarket ? stable(guidanceMarket) : "null"}|`);
 if (guidanceMarket && !dryRun) writeJsonAtomic(path.join(out, "guidance-market.json"), guidanceMarket);
 const screenFile: DeskScreen = { schemaVersion: DESK_COMPANY_SCHEMA_VERSION, standard, pricesAsOf, builtAt, companies: screen };

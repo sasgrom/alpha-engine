@@ -320,6 +320,12 @@ export interface DeskGuidanceRecord {
 /** One difference behind the habit: [cik, (reported - midpoint) / |midpoint| rounded to 1e-4, the period's kind (files built from 5 December 2026)]. */
 export type DeskGuidanceMiss = [cik: number, miss: number, kind?: DeskGuidancePeriod["kind"]];
 
+/**
+ * The newest earnings release the guidance standard read of a company: [cik, the first session it could be acted on,
+ * 1 when it gave guidance figures the desk reads, else 0]. Tells a release read without a change from one not read.
+ */
+export type DeskGuidanceRead = [cik: number, day: string, guided: 0 | 1];
+
 /** Guidance across companies, for the research page: the changes of the last year and each company's record. */
 export interface DeskGuidanceMarket {
   schemaVersion: typeof DESK_COMPANY_SCHEMA_VERSION;
@@ -338,6 +344,8 @@ export interface DeskGuidanceMarket {
   habit: Record<"revenue" | "eps", { compared: number; above: number; median: number | null }>;
   /** The differences behind `habit`, so a page can read them for any list of companies and either kind of period. */
   misses?: Record<"revenue" | "eps", DeskGuidanceMiss[]>;
+  /** Each company's newest earnings release the standard read, by cik (files built from 10 December 2026). */
+  read?: DeskGuidanceRead[];
 }
 
 /**

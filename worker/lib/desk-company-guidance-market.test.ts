@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { DeskCompanyGuidance, DeskGuidancePeriod, DeskGuidanceUpdate } from "../../contracts/desk-company";
-import { buildDeskGuidanceMarket, guidanceHabitOf } from "./desk-company";
+import { buildDeskGuidanceMarket, guidanceHabitOf, guidanceReadOf } from "./desk-company";
 
 const update = (issued: string, low: number | null, high: number | null, mid: number, quote?: string): DeskGuidanceUpdate => ({ issued, low, high, mid, ...(quote ? { quote } : {}) });
 const period = (over: Partial<DeskGuidancePeriod>): DeskGuidancePeriod => ({
@@ -142,5 +142,31 @@ describe("guidance across companies", () => {
       }],
     })!;
     expect(market.changes.map((change) => [change.issued, change.what, change.change, change.splitRatio ?? null])).toEqual([["2026-08-28", "raised", 0.0203, 4], ["2026-06-04", "first", null, null]]);
+  });
+});
+
+describe("the newest release the standard read of each company", () => {
+  // Campbell's repeated its year's figures before the open on 9 December 2026; Broadcom reported after the close the
+  // same day; an 8-K the reader found not to be an earnings release came later.
+  const releases = [
+    { cik: 16732, accessionNo: "0000016732-26-000020", acceptedEt: "2026-09-03T07:17:14", availableFrom: "2026-09-03", status: "earnings release" },
+    { cik: 16732, accessionNo: "0000016732-26-000040", acceptedEt: "2026-12-09T07:17:30", availableFrom: "2026-12-09", status: "earnings release" },
+    { cik: 1730168, accessionNo: "0001730168-26-000089", acceptedEt: "2026-12-09T16:17:56", availableFrom: null, status: "earnings release" },
+    { cik: 1730168, accessionNo: "0001730168-26-000090", acceptedEt: "2026-12-10T08:00:00", availableFrom: "2026-12-10", status: "not an earnings release" },
+  ];
+
+  it("takes each company's newest dated earnings release; one not dated yet counts as not read", () => {
+    expect(guidanceReadOf(releases, new Set(["16732|0000016732-26-000040"]))).toEqual([[16732, "2026-12-09", 1]]);
+    const dated = releases.map((release) => (release.availableFrom ? release : { ...release, availableFrom: "2026-12-10" }));
+    expect(guidanceReadOf(dated, new Set(["16732|0000016732-26-000040", "1730168|0001730168-26-000089"]))).toEqual([[16732, "2026-12-09", 1], [1730168, "2026-12-10", 1]]);
+  });
+
+  it("is carried by the market file as given", () => {
+    const market = buildDeskGuidanceMarket({
+      standard: "v-test", builtAt: "", read: [[16732, "2026-12-09", 1]],
+      companies: [{ guidance: guidance(16732, "CPB", [period({ updates: [update("2026-09-03", 1.65, 1.8, 1.725)] })]) }],
+    })!;
+    expect(market.read).toEqual([[16732, "2026-12-09", 1]]);
+    expect(buildDeskGuidanceMarket({ standard: "v-test", builtAt: "", companies: [{ guidance: guidance(16732, "CPB", [period({ updates: [update("2026-09-03", 1.65, 1.8, 1.725)] })]) }] })!.read).toBeUndefined();
   });
 });

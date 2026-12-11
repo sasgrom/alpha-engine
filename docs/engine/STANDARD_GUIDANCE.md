@@ -31,7 +31,12 @@ registry, SEC companyfacts (fiscal labels) and the EDGAR filing index (transitio
 ## 2. The rules of the build
 
 - **Availability:** the first session whose 09:30 ET open follows the SEC acceptance time (the insider standard's
-  rule); never a weekend; null when the calendar does not reach it yet.
+  rule); never a weekend. The sessions are the traded ones, then the sessions the exchange has scheduled in the ten
+  days after the last of them (lab `src/research/guidance/exchange_calendar.py`, from 10 December 2026): its holiday
+  rules and listed closures, which give every traded weekday since 2000 in the standard calendar, and are used only
+  while they do (`build.json` `inputs.sessions.scheduled`). A release of the last evening is therefore dated to the
+  next morning's session in the night's build; before, it stayed undated (null) until the session had traded, and was
+  read by nothing for a night.
 - **The release's own quarter:** its fiscal period end placed on the company's own 10-Q/10-K labels. SEC's fiscal-year
   labels are repaired first: whole-year naming changes are removed (NVDA, CRM, WMT and others around 2014; TJX 2019;
   STZ 2018; BBY 2020-2022), real fiscal-year changes stay, and before a transition report there is no label.

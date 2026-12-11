@@ -4,7 +4,7 @@
  * (desk.guidanceMarket on the Earnings page, desk.guidanceRecent on Today), dated to the report by their issue day.
  */
 import { Link } from "react-router";
-import type { DeskGuidanceChange } from "@contracts/desk-company";
+import type { DeskGuidanceChange, DeskGuidanceRead } from "@contracts/desk-company";
 import type { DeskCompany } from "@contracts/desk-snapshot";
 import { Delta } from "./components";
 import { daysBetween, fmtDate } from "./format";
@@ -25,6 +25,11 @@ export function guidanceAtReport(changes: DeskGuidanceChange[], company: Pick<De
   return changes.filter((row) => row.cik === company.cik && daysBetween(day, row.issued) >= -1 && daysBetween(day, row.issued) <= 4);
 }
 
+/** The company's newest release the guidance file read, from the file's list (null for a file built before it carried one). */
+export function guidanceReadFor(read: DeskGuidanceRead[] | undefined, cik: number): DeskGuidanceRead | null {
+  return read?.find((row) => row[0] === cik) ?? null;
+}
+
 /** One line a measure: a revision before first figures, the year before the quarter, adjusted EPS before GAAP. */
 function leading(rows: DeskGuidanceChange[]): DeskGuidanceChange | null {
   return [...rows].sort((a, b) => Number(a.what === "first") - Number(b.what === "first") || Number(a.kind === "Q") - Number(b.kind === "Q") || BASIS_ORDER[a.basis] - BASIS_ORDER[b.basis])[0] ?? null;
@@ -35,9 +40,14 @@ const changeLine = (row: DeskGuidanceChange) =>
 
 /**
  * Revenue and EPS, each by its leading change, every change on hover. `compact` (Today's list) puts the measures on
- * one line without the period and without the release link.
+ * one line without the period and without the release link. `read` is the company's newest release the guidance file
+ * read: a report it covers and that changed nothing says so, instead of "not read yet".
  */
-export function GuidanceCell({ rows, ticker, readTo, reported, compact = false }: { rows: DeskGuidanceChange[]; ticker: string; readTo: string; reported: string | null; compact?: boolean }) {
+export function GuidanceCell({ rows, ticker, readTo, reported, read = null, compact = false }: { rows: DeskGuidanceChange[]; ticker: string; readTo: string; reported: string | null; read?: DeskGuidanceRead | null; compact?: boolean }) {
+  if (!rows.length && reported && read && read[1] >= reported) {
+    if (read[2]) return <span className="desk-muted" title={`The release was read (usable from ${fmtDate(read[1], "medium")}); its guidance figures are the ones that stood before`}>{compact ? "guidance: no change" : "no change"}</span>;
+    return compact ? null : <span className="desk-muted" title="The release was read; it gave no guidance figures the desk reads">—</span>;
+  }
   if (!rows.length && reported && reported >= readTo) return <span className="desk-muted" title={`The guidance file reads releases to ${fmtDate(readTo, "medium")}; a release from that day on may come with its next nightly build`}>{compact ? "guidance not read yet" : "not read yet"}</span>;
   if (!rows.length) return compact ? null : <span className="desk-muted" title="No new guidance figures dated to this report: none given, or the same as before">—</span>;
   const lines = (["revenue", "eps"] as const).map((metric) => leading(rows.filter((row) => row.metric === metric))).filter((row): row is DeskGuidanceChange => row !== null);

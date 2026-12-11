@@ -14,7 +14,7 @@
 import {
   DESK_COMPANY_SCHEMA_VERSION, DESK_DISTRIBUTION_FACTOR, type DeskCompanyActions, type DeskCompanyFilings, type DeskLatestFilings, type DeskCompanyGuidance, type DeskCompanyHolders, type DeskCompanyInsiders,
   type DeskCompanyStatements, type DeskScreenCompany,
-  type DeskGuidanceChange, type DeskGuidanceMarket, type DeskGuidanceRecord, type DeskGuidanceMiss,
+  type DeskGuidanceChange, type DeskGuidanceMarket, type DeskGuidanceRecord, type DeskGuidanceMiss, type DeskGuidanceRead,
   type DeskInsiderCompanyNet, type DeskInsiderMarket, type DeskInsiderPerson, type DeskInsiderPersonCompany, type DeskInsiderMarketTrade, type DeskInsiderWindow,
   DESK_GUIDANCE_METRICS, type DeskGuidanceMetric, type DeskGuidancePeriod, type DeskGuidanceUpdate,
   type DeskStatementCell, type DeskStatementKind, type DeskStatementName, type DeskStatementQuarter, type DeskStatementRow, type DeskStatementSum,
@@ -1066,16 +1066,38 @@ function guidanceMiss(period: DeskGuidancePeriod): number | null {
   return period.actual && last && last.mid !== 0 ? (period.actual.value - last.mid) / Math.abs(last.mid) : null;
 }
 
+/** A release of the guidance standard's releases file, as the desk reads it. */
+export interface GuidanceReleaseRow { cik: number; accessionNo: string; acceptedEt: string; availableFrom: string | null; status?: string | null }
+
+/**
+ * Each company's newest earnings release the guidance standard read and dated: the first session it could be acted
+ * on, and whether it gave figures the desk reads (`shown`: the releases with a dated guidance row the desk keeps, as
+ * `cik|accession`). A release the standard has not dated yet is not usable, so it counts as not read; a release the
+ * reader found not to be an earnings release is passed over. Sorted by cik.
+ */
+export function guidanceReadOf(releases: Iterable<GuidanceReleaseRow>, shown: ReadonlySet<string>): DeskGuidanceRead[] {
+  const newest = new Map<number, { day: string; accepted: string; accession: string }>();
+  for (const release of releases) {
+    if ((release.status && release.status !== "earnings release") || !release.availableFrom) continue;
+    const day = release.availableFrom;
+    const held = newest.get(release.cik);
+    if (!held || day > held.day || (day === held.day && release.acceptedEt > held.accepted)) newest.set(release.cik, { day, accepted: release.acceptedEt, accession: release.accessionNo });
+  }
+  return [...newest].sort((a, b) => a[0] - b[0]).map(([cik, held]) => [cik, held.day, shown.has(`${cik}|${held.accession}`) ? 1 : 0]);
+}
+
 /**
  * Guidance across companies, from the company guidance files of the same build: every change of the last year (a
  * release that gave other figures for a period than stood before, or the first figures for it), and each company's
- * record against its own guidance. The quote is the one the company file carries with the update.
+ * record against its own guidance. The quote is the one the company file carries with the update. `read` (from
+ * guidanceReadOf) is carried as given.
  */
 export function buildDeskGuidanceMarket(params: {
   companies: Array<{ guidance: DeskCompanyGuidance }>;
   standard: string;
   builtAt: string;
   days?: number;
+  read?: DeskGuidanceRead[];
 }): DeskGuidanceMarket | null {
   const guided = params.companies.filter((company) => company.guidance.periods.length);
   if (!guided.length) return null;
@@ -1134,6 +1156,7 @@ export function buildDeskGuidanceMarket(params: {
   return {
     schemaVersion: DESK_COMPANY_SCHEMA_VERSION, guidanceVersion: guided[0].guidance.guidanceVersion, standard: params.standard, asOf, builtAt: params.builtAt,
     companies: guided.length, changes, records, habit: { revenue: guidanceHabitOf(all.revenue.map(([, miss]) => miss)), eps: guidanceHabitOf(all.eps.map(([, miss]) => miss)) }, misses: all,
+    ...(params.read ? { read: params.read } : {}),
   };
 }
 

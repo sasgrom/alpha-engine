@@ -7,12 +7,12 @@ import { useMemo, type ReactNode } from "react";
 import { Link } from "react-router";
 import { ArrowDownToLine, ArrowUpToLine, CalendarClock, FileText, Gauge, Activity, UserRound } from "lucide-react";
 import { trpc } from "@/providers/trpc";
-import { WATCH_INSIDER_DAYS } from "@contracts/desk-company";
+import { WATCH_INSIDER_DAYS, type DeskGuidanceRead } from "@contracts/desk-company";
 import { Card, CompanyLink, Delta, Shimmer } from "./components";
 import { useDesk } from "./context";
 import { allCompanies, nextReportBasis, nextReportDate, REPORT_SESSION, useDeskSnapshot } from "./data";
 import { fmtCap, fmtDate, fmtPrice, localToday, personName, relativeDay } from "./format";
-import { GuidanceCell } from "./guidance-at-report";
+import { GuidanceCell, guidanceReadFor } from "./guidance-at-report";
 import { insiderPath } from "./pages/company/Insiders";
 import { AHEAD_DAYS, MOVE_TIMES, RECENT_DAYS, watchAlerts, type WatchAlert } from "./watch-alerts";
 
@@ -30,12 +30,12 @@ export function useWatchAlerts(ciks: ReadonlySet<number>) {
     const companies = allCompanies(snapshot.data).filter((company) => ciks.has(company.cik));
     return watchAlerts(snapshot.data, companies, { today, buys: buys.data ?? [], guidance: guidance.data?.changes ?? null });
   }, [snapshot.data, ciks, today, buys.data, guidance.data]);
-  return { alerts, guidanceAsOf: guidance.data?.asOf ?? null, buysLoading: buys.isLoading && list.length > 0, buysError: buys.error?.message ?? null, today };
+  return { alerts, guidanceAsOf: guidance.data?.asOf ?? null, guidanceRead: guidance.data?.read, buysLoading: buys.isLoading && list.length > 0, buysError: buys.error?.message ?? null, today };
 }
 
 const ICON = { size: 15, "aria-hidden": true as const };
 
-function AlertLine({ alert, guidanceAsOf, today }: { alert: WatchAlert; guidanceAsOf: string | null; today: string }) {
+function AlertLine({ alert, guidanceAsOf, guidanceRead, today }: { alert: WatchAlert; guidanceAsOf: string | null; guidanceRead?: DeskGuidanceRead[]; today: string }) {
   const company = alert.company;
   let icon: ReactNode;
   let text: ReactNode;
@@ -51,7 +51,7 @@ function AlertLine({ alert, guidanceAsOf, today }: { alert: WatchAlert; guidance
       text = (
         <span style={{ display: "inline-flex", gap: 10, flexWrap: "wrap", alignItems: "baseline" }}>
           <span>Reported · first reaction <Delta value={company.lastEarningsReaction} digits={1} /></span>
-          {guidanceAsOf && <span style={{ fontSize: 12 }}><GuidanceCell compact rows={alert.guidance} ticker={company.ticker} readTo={guidanceAsOf} reported={company.lastEarnings} /></span>}
+          {guidanceAsOf && <span style={{ fontSize: 12 }}><GuidanceCell compact rows={alert.guidance} ticker={company.ticker} readTo={guidanceAsOf} reported={company.lastEarnings} read={guidanceReadFor(guidanceRead, company.cik)} /></span>}
         </span>
       );
       break;
@@ -92,7 +92,7 @@ function AlertLine({ alert, guidanceAsOf, today }: { alert: WatchAlert; guidance
 
 /** The alerts card: reports ahead on the left, what happened on the right. */
 export function WatchAlertsCard({ ciks }: { ciks: ReadonlySet<number> }) {
-  const { alerts, guidanceAsOf, buysLoading, buysError, today } = useWatchAlerts(ciks);
+  const { alerts, guidanceAsOf, guidanceRead, buysLoading, buysError, today } = useWatchAlerts(ciks);
   if (!ciks.size) return null;
   if (!alerts) return <Shimmer height={120} />;
   const subtitle = `For the companies you follow · reports of the next ${AHEAD_DAYS} days and the last ${RECENT_DAYS}, the last session's moves of ${MOVE_TIMES} times the usual or more and 52-week extremes, insider purchases filed in the last ${WATCH_INSIDER_DAYS} days${guidanceAsOf ? `, guidance changes of the last ${RECENT_DAYS} days` : ""}`;
@@ -101,12 +101,12 @@ export function WatchAlertsCard({ ciks }: { ciks: ReadonlySet<number> }) {
       <div className="desk-watch-alerts-grid">
         <section aria-label="Ahead">
           <div className="desk-eyebrow" style={{ marginBottom: 4 }}>Ahead</div>
-          {alerts.ahead.length ? alerts.ahead.map((alert) => <AlertLine key={`${alert.kind}|${alert.company.cik}|${alert.date}`} alert={alert} guidanceAsOf={guidanceAsOf} today={today} />)
+          {alerts.ahead.length ? alerts.ahead.map((alert) => <AlertLine key={`${alert.kind}|${alert.company.cik}|${alert.date}`} alert={alert} guidanceAsOf={guidanceAsOf} guidanceRead={guidanceRead} today={today} />)
             : <div className="desk-empty">No report of a followed company in the next {AHEAD_DAYS} days.</div>}
         </section>
         <section aria-label="Recent">
           <div className="desk-eyebrow" style={{ marginBottom: 4 }}>Recent</div>
-          {alerts.recent.length ? alerts.recent.map((alert, index) => <AlertLine key={`${alert.kind}|${alert.company.cik}|${alert.date}|${index}`} alert={alert} guidanceAsOf={guidanceAsOf} today={today} />)
+          {alerts.recent.length ? alerts.recent.map((alert, index) => <AlertLine key={`${alert.kind}|${alert.company.cik}|${alert.date}|${index}`} alert={alert} guidanceAsOf={guidanceAsOf} guidanceRead={guidanceRead} today={today} />)
             : <div className="desk-empty">Nothing of note at the followed companies.</div>}
           {buysLoading && <div className="desk-muted" style={{ fontSize: 12.5, paddingTop: 6 }}>Reading the insider filings…</div>}
           {buysError && <div className="desk-down" style={{ fontSize: 12.5, paddingTop: 6 }}>The insider purchases could not be read: {buysError}</div>}

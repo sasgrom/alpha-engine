@@ -4,7 +4,7 @@
  * the Russell 1000 are a filter on the page, not two records. The habit of all companies is recomputed from both
  * files' differences; a file built before it carried them leaves the habit to the registry file alone.
  */
-import type { DeskGuidanceChange, DeskGuidanceMarket, DeskGuidanceMiss } from "@contracts/desk-company";
+import type { DeskGuidanceChange, DeskGuidanceMarket, DeskGuidanceMiss, DeskGuidanceRead } from "@contracts/desk-company";
 import { guidanceHabitOf } from "../../worker/lib/desk-company";
 import { deskCompanyRussellRoot, readDeskCompanyFile } from "./desk-company-files";
 
@@ -16,10 +16,13 @@ export function joinGuidanceMarkets(files: Array<DeskGuidanceMarket | null>): De
   const seen = new Set([...main.changes.map((row) => row.cik), ...main.records.map((row) => row.cik)]);
   const changes = [...main.changes];
   const records = [...main.records];
+  // the newest release read: the first file that names the company
+  const read = new Map<number, DeskGuidanceRead>((main.read ?? []).map((row) => [row[0], row]));
   for (const file of rest) {
     changes.push(...file.changes.filter((row) => !seen.has(row.cik)));
     records.push(...file.records.filter((row) => !seen.has(row.cik)));
     for (const row of [...file.changes, ...file.records]) seen.add(row.cik);
+    for (const row of file.read ?? []) if (!read.has(row[0])) read.set(row[0], row);
   }
   changes.sort((a, b) => b.issued.localeCompare(a.issued) || a.ticker.localeCompare(b.ticker) || b.periodEnd.localeCompare(a.periodEnd) || a.metric.localeCompare(b.metric) || a.kind.localeCompare(b.kind) || a.basis.localeCompare(b.basis));
   records.sort((a, b) => a.ticker.localeCompare(b.ticker) || a.metric.localeCompare(b.metric));
@@ -45,6 +48,7 @@ export function joinGuidanceMarkets(files: Array<DeskGuidanceMarket | null>): De
     records,
     habit: misses ? { revenue: guidanceHabitOf(misses.revenue.map(([, miss]) => miss)), eps: guidanceHabitOf(misses.eps.map(([, miss]) => miss)) } : main.habit,
     ...(misses ? { misses } : {}),
+    ...(present.some((file) => file.read) ? { read: [...read.values()].sort((a, b) => a[0] - b[0]) } : {}),
   };
 }
 
@@ -61,10 +65,11 @@ export function guidanceMarket(): DeskGuidanceMarket | null {
 
 /** Days of changes the Today page gets: its "Just reported" list covers a week of reports, a change counts up to four days after. */
 export const RECENT_GUIDANCE_DAYS = 14;
-let recent: { market: DeskGuidanceMarket; value: { asOf: string; changes: DeskGuidanceChange[] } } | null = null;
+type RecentGuidance = { asOf: string; changes: DeskGuidanceChange[]; read?: DeskGuidanceRead[] };
+let recent: { market: DeskGuidanceMarket; value: RecentGuidance } | null = null;
 
 /** The changes issued in the last RECENT_GUIDANCE_DAYS days to the files' day, for the Today page (a few hundred rows, not the year). */
-export function recentGuidanceChanges(): { asOf: string; changes: DeskGuidanceChange[] } | null {
+export function recentGuidanceChanges(): RecentGuidance | null {
   const market = guidanceMarket();
   if (!market) return null;
   if (recent?.market === market) return recent.value;
@@ -73,8 +78,11 @@ export function recentGuidanceChanges(): { asOf: string; changes: DeskGuidanceCh
   return value;
 }
 
-/** The changes issued from `days` days before the market's day on. */
-export function recentOf(market: Pick<DeskGuidanceMarket, "asOf" | "changes">, days: number): { asOf: string; changes: DeskGuidanceChange[] } {
+/** The changes issued from `days` days before the market's day on, and the releases read from then on. */
+export function recentOf(market: Pick<DeskGuidanceMarket, "asOf" | "changes" | "read">, days: number): RecentGuidance {
   const from = new Date(Date.parse(`${market.asOf}T00:00:00Z`) - days * 86_400_000).toISOString().slice(0, 10);
-  return { asOf: market.asOf, changes: market.changes.filter((row) => row.issued >= from) };
+  return {
+    asOf: market.asOf, changes: market.changes.filter((row) => row.issued >= from),
+    ...(market.read ? { read: market.read.filter((row) => row[1] >= from) } : {}),
+  };
 }

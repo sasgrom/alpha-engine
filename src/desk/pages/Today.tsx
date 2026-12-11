@@ -15,7 +15,7 @@ import { IndexFilter } from "../IndexFilter";
 import { DevNotes } from "../DevNotes";
 import { daysBetween, fmtClock, fmtDate, fmtPct, fmtPrice, localToday, relativeDay } from "../format";
 import { useDeskIntradayMarket } from "../intraday";
-import { GuidanceCell, guidanceAtReport } from "../guidance-at-report";
+import { GuidanceCell, guidanceAtReport, guidanceReadFor } from "../guidance-at-report";
 import { MacroBackdropRows } from "../MacroBackdrop";
 import { useWatchAlerts } from "../WatchAlerts";
 
@@ -255,7 +255,7 @@ export default function Today() {
                     <span className="name">{company.name}</span>
                   </span>
                   <span className="desk-list-side">
-                    {guidance.data && <span className="desk-hide-narrow" style={{ fontSize: 12 }}><GuidanceCell compact rows={guidanceAtReport(guidance.data.changes, company)} ticker={company.ticker} readTo={guidance.data.asOf} reported={company.lastEarnings} /></span>}
+                    {guidance.data && <span className="desk-hide-narrow" style={{ fontSize: 12 }}><GuidanceCell compact rows={guidanceAtReport(guidance.data.changes, company)} ticker={company.ticker} readTo={guidance.data.asOf} reported={company.lastEarnings} read={guidanceReadFor(guidance.data.read, company.cik)} /></span>}
                     <span className="desk-muted" style={{ fontSize: 12.5 }}>{fmtDate(company.lastEarnings, "short")}</span>
                     <Delta value={company.lastEarningsReaction} digits={1} />
                   </span>
