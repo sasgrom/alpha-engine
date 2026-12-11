@@ -32,7 +32,10 @@ export type ForecastStage = "in the quarter" | "quarter over, not reported" | "r
  * quarter growth, year, year growth: the figure another statement of the company gives for the quarter (its stated
  * growth; its year's revenue or growth less the quarters reported), times its usual landing; with "alone", as stated.
  * eps, year eps, own eps (the margin only): the net income a statement of EPS gives for the quarter, as a share of the
- * revenue the script starts from, with its usual landing; with "alone", as stated. */
+ * revenue the script starts from, with its usual landing; with "alone", as stated.
+ * quarter before (section 20): without a statement in use and without the company's own record, the quarter before's
+ * own figure carried on (its growth over its year-ago quarter; its margin). pooled record (section 19): the record's
+ * model fit on every company's quarters; judged and not in use, so no estimate starts from it. */
 export type ForecastStartKind =
   | "guidance" | "guidance alone"
   | "quarter growth" | "quarter growth alone"
@@ -42,7 +45,9 @@ export type ForecastStartKind =
   | "year eps" | "year eps alone"
   | "own eps" | "own eps alone"
   | ForecastStatedStart
-  | "record";
+  | "record"
+  | "quarter before"
+  | "pooled record";
 
 /** The gross and operating margin's start kinds made from what the company says of them (set-up ib2, section 17): the
  * margin a statement gives for the quarter with its usual landing; with "alone", as stated. "own": on the company's
@@ -228,6 +233,8 @@ export interface ForecastCall {
 export interface ForecastFigure {
   /** The figure on the company's own earlier figures. */
   record: number | null;
+  /** Section 19: the record's model fit on every company's quarters (shown, starts nothing); absent in builds before it. */
+  pooled?: number | null;
   start: number | null;
   startKind: ForecastStartKind | null;
   calls: ForecastCall[];

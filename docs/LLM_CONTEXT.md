@@ -254,8 +254,9 @@ ETF share counts, DoltHub options 2019–2026.
   `record_models.py`), what else the company says (section 13), the end of the quarter not yet reported (section
   14, `quarter_end_rule.py`), net income from what the company says of its EPS (section 15; share counts on one
   share basis, 15.3; the third candidate and the judgement, 15.4), the report before its filing (section 16), the
-  gross and operating margin (section 17), a margin beside its change and a change in points (section 18); findings
-  `docs/findings-forecast-scripts-2026-12-10.md`.
+  gross and operating margin (section 17), a margin beside its change and a change in points (section 18), the
+  record of every company (section 19, not in use), the quarter before carried on (section 20; through its season,
+  20.2, not in use); findings `docs/findings-forecast-scripts-2026-12-10.md`.
   Job `desk-forecast-scripts` each morning (`scripts/build-forecast-scripts.mts`, check
   `worker/lib/forecast-scripts.ts`; refuses uncommitted lab code); build and pointer
   `engine/figures/desk/current.json` (schema 2). Forward record: every run writes
@@ -339,6 +340,21 @@ ETF share counts, DoltHub options 2019–2026.
   `baseEnd`, `baseMargin`. Overall: gross margin 0.0210, operating margin 0.0439; today a gross margin from a
   statement at 45 companies, an operating margin at 85. Entegris's period: fixed in the guidance standard
   (heading rule, below), reaches the engine with the first g3 build on lab code `a8a21df` or later.
+  Sections 19 and 20 (lab `e3a96d3`, `b403637`, `f9e6974`, `a0e1834`, `f6949d2`): a company without a statement in
+  use and without 20 quarters of its own record. 19: the record's model fit each month on every company's quarters
+  published before the month (`POOLED`, row keys `<c>:<p>:pooled`, a pre-pass over the universe) stood farther
+  than the quarter before carried on in every figure (revenue 0.1165 against 0.0865 on 18,843 quarters; net margin
+  0.0619 / 0.0537; gross 0.0299 / 0.0238; operating 0.0625 / 0.0493); `POOLED_IN_USE` empty. 20: the start is the
+  quarter before's own growth or margin (`CARRIED`, start kind `quarter before`, `CARRIED_IN_USE` all four),
+  declared on section 19's tables, so its test is the forward record; on the history revenue 0.0918 (14,278
+  quarters), net margin 0.0568, net income 0.0557 (the own record on its quarters 0.0779, 0.0523, 0.0548). Through
+  the peer and sector calls (`others_miss` reads other companies' start misses) estimates elsewhere moved, closer
+  (revenue 0.0666 to 0.0647 on 7,822 quarters); skill over the record 0.1052 to 0.1104 (revenue), 0.0633 to 0.0663
+  (net income). Today revenue at 1,135 of 1,137 companies (56 carried), net income at 1,034, EPS at 1,029. 20.2:
+  the year-ago margin moved by the quarter before's change on its own year-ago quarter (`SEASONAL`, row keys
+  `<c>:<p>:seasonal`) failed each margin (net 0.0709 against 0.0549 on 15,732 quarters; closer only where the
+  season is strong, Airbnb); `SEASONAL_IN_USE` empty. Card: start "the quarter before, carried on", told mark c.
+  Left without a figure: 88 companies with an unstable margin, the surprise against the analysts before 20 quarters.
   Registered run 2026-12-10 with section 15 (build `20261210T180037Z`, 1,168 companies; earlier builds of the
   day: `20261210T154034Z` sections 13 and 14, `20261210T150959Z` section 13, `20261210T132643Z` thirteen
   amendments, `20261210T115651Z` ten, `20261210T112419Z` nine): on the eve, 37,737 quarters, record 0.0779,

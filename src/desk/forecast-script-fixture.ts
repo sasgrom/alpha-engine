@@ -197,6 +197,29 @@ export const FORECAST_SCRIPT_YOUNG: DeskForecastScript = {
   },
 };
 
+/** The young company in a build of section 20: it says nothing of the quarter's revenue or EPS that is read, and has
+ * no record of its own, so both its revenue and its margin carry the quarter before on. */
+export const FORECAST_SCRIPT_CARRIED: DeskForecastScript = {
+  ...FORECAST_SCRIPT_YOUNG,
+  live: {
+    ...FORECAST_SCRIPT_YOUNG.live!,
+    statements: [],
+    revenue: { ...FORECAST_SCRIPT_YOUNG.live!.revenue, record: null, pooled: 0.0845, start: 0.08, startKind: "quarter before", estimate: 0.08, value: 108.33e9 },
+    margin: { ...LIVE.margin, record: null, pooled: 0.197, start: 0.25, startKind: "quarter before", estimate: 0.25, calls: LIVE.margin.calls.map((item) => call(item.key)) },
+    netIncome: 27.08e9,
+  },
+  history: {
+    ...FORECAST_SCRIPT_YOUNG.history,
+    rev: {
+      record: null, atStart: null, atQuarterEnd: null, calls: NO_CALLS,
+      past: [
+        { end: "2026-06-27", reported: "2026-07-31", actual: 0.1, record: null, start: 0.07, startKind: "quarter before", estimate: 0.07, revenue: 95.04e9, revenueEstimate: 92.23e9, revenueStart: 92.23e9, revenueRecord: null },
+        { end: "2026-09-26", reported: "2026-10-30", actual: 0.08, record: null, start: 0.1, startKind: "quarter before", estimate: 0.1, revenue: 114.5e9, revenueEstimate: 116.82e9, revenueStart: 116.82e9, revenueRecord: null },
+      ],
+    },
+  },
+};
+
 /** The same company in a build of section 17, with its gross and operating margin. The gross margin starts from the
  * margin it stated for the quarter, moved by where such statements have landed at this company; the operating margin
  * starts from its own record, and what the company said of its operating income on its own basis stands beside it. */

@@ -7634,3 +7634,63 @@ the desk shows the build of section 17. Worktrees left in place (removal is the 
 ENTG, MU, LULU, WTS, a provisional quarter). The list after section 18: net income in dollars where a stated EPS
 stands and the revenue start is missing or far off; a year whose statement and quarters do not fit; EPS on the
 analysts' basis.
+
+## 507. Forecast scripts ib2, sections 19 and 20: a company without a record of its own (2026-12-10, 23:15 PST)
+
+**Why.** The owner's list after section 18 (owner, 2026-12-11: "go on with the list"). The record needs 20 quarters
+of the company's own; before that the script said nothing of revenue unless the company guided, and nothing of the
+margin unless it stated its EPS: 58 of the 1,137 companies with a next quarter had no revenue estimate and 192 no
+net income (Madrigal, Instacart, CAVA, Airbnb, Atlassian, Reddit, CoreWeave). The first item on the list, net income
+from a stated EPS where the revenue start is missing, was measured first and not built: 20 of the 192 hold a
+statement of EPS for the quarter, 16 only on their own basis. Accuracy only: no return test, no trial-log row.
+
+**Lab (branch `s19-pooled`, worktree `lab-ib2-s17`; `e3a96d3`, `b403637`, `f9e6974`, `fdd2869`, `a0e1834`,
+`f6949d2`, time corrections `1f9b8f2`, `57f6e4b`; lab `docs/forecast-scripts-ib2-2026-12-10.md` sections 19 to
+20.3, findings "A company without a record of its own").**
+- Section 19, declared 06:22Z and committed with its code at 06:30:48Z before its run (06:30:59Z): the record's
+  model fit once a month on every company's teaching quarters published before the month (`POOLED`, a pre-pass over
+  the universe, row keys `<c>:<p>:pooled`). 19.3, against section 18's code started together: farther than the
+  quarter before carried on in every figure (revenue 0.1165 against 0.0865 on 18,843 quarters; net margin 0.0619
+  against 0.0537; gross 0.0299 / 0.0238; operating 0.0625 / 0.0493), so `POOLED_IN_USE` is empty. Where the own
+  record stands it is the quarter before, nearly (revenue 0.0779 against 0.0796, median 0.0432 against 0.0413).
+- Section 20, declared on 19.3's tables and committed at 06:43:07Z before its run (06:43:12Z): without a statement
+  in use and without the own record, the start is the quarter before's own growth or margin (`CARRIED`, start kind
+  `quarter before`, all four figures in `CARRIED_IN_USE`); its test is the forward record. 20.1, against section
+  19's code started together: on the history revenue 0.0918 (14,278 quarters at 1,031 companies), net margin
+  0.0568, gross 0.0247, operating 0.0511, net income 0.0557 of revenue. Not named in the declaration and disclosed:
+  through the peer and sector calls (`others_miss` reads other companies' start misses) estimates elsewhere moved,
+  closer on the mean and the median (revenue 0.0666 to 0.0647 on 7,822 quarters); skill over the record 0.1052 to
+  0.1104 (revenue), 0.0633 to 0.0663 (net income); no class of sections 13 to 18 changed its result. Today revenue
+  at 1,135 companies (1,079), net income at 1,034 (945), EPS at 1,029 (940), gross margin 778, operating margin 891.
+  A carried growth is the quarter before's however large (BitMine 49-fold, AST SpaceMobile, Trump Media, Applied
+  Digital about threefold).
+- Section 20.2, declared 06:54Z (`fdd2869`) before its run (06:57:22Z): a margin carried through its season (the
+  year-ago quarter's margin moved by the quarter before's change on its own year-ago quarter; `SEASONAL`, row keys
+  `<c>:<p>:seasonal`), suggested by Airbnb (its quarter to September's 38.8% carried into December). 20.3, against
+  20.1's code started together (`ib2-candidate/s20b-a`, `s20b-ctl`): nothing but the new keys moved (66,344 rows,
+  the summary, every next quarter); it fails each margin on the mean and the median (net 0.0709 against 0.0549 on
+  15,732 quarters, gross 0.0275 / 0.0237, operating 0.0579 / 0.0497); closer at Airbnb in each of its four carried
+  quarters. `SEASONAL_IN_USE` empty; the second candidate was not run; not tried again in another form.
+- Lab tests: figures 126 (section 19, 20 and 20.2 tests; older tests hold `CARRIED_IN_USE` empty).
+
+**Main (this commit).** Contract: `ForecastStartKind` adds `quarter before` and `pooled record`; `ForecastFigure.pooled`.
+Card: the start row "Start: the quarter before, carried on" (status "carried on"), told mark c with its legend, the
+told sentence and the analysts-gap text for a carried start; fixture `FORECAST_SCRIPT_CARRIED`, harness state
+`carried`, tests `ForecastScript.carried.test.tsx` (2). Documents: LLM_CONTEXT, both manuals (bundled copy
+regenerated), dev notes (a seasonal company without its own record). Gates at 07:08Z to 07:12Z: `npm run check`
+clean, vitest 448 files / 2,741 tests, `npm run build` complete, `git diff --check` clean.
+
+**State.** Lab main is still `c71f298`; nothing committed there between 18:30 and 01:30. The branch `s19-pooled`
+(`57f6e4b`) holds `g3-heading` (`5029dd1`) and sections 19 to 20.3. Plan: fast-forward lab main onto it after 01:30
+PST and before the g1.2 refresh at 02:25, once lab main is clean and no process imports it, so that the 05:15 g3
+build reads the heading rule and the 05:58 forecast job runs sections 18 to 20. Worktrees left in place (removal is
+the owner's): `lab-ib2-s13`, `lab-ib2-s15b` (detached at `f9e6974`), `lab-ib2-s17` (branch `s19-pooled`),
+`lab-face-debt`. Candidate folders `s18-*`, `s19-check`, `s19-a`, `s19-ctl`, `s20-a`, `s20-ctl`, `s20b-a`,
+`s20b-ctl`: nothing published from them. Scheduler untouched.
+
+**Next.** After the fast-forward: the 05:15 g3 build (Entegris's statements as quarters, its regression) and the
+05:58 job (job line, the cards of ENTG, MU, LULU, WTS, MDGL, CAVA, ABNB, TREX). The list after section 20: a margin
+stopped by one quarter (88 companies without a margin because net income stood above revenue in one of their last
+eight quarters); net income in dollars where a stated EPS stands and the revenue start is far off (Micron); a year
+whose statement and quarters do not fit; EPS on the analysts' basis; net income stated in dollars (2,996
+statements at 122 companies).
