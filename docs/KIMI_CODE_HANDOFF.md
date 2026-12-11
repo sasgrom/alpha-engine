@@ -8174,3 +8174,37 @@ Scheduler untouched.
 **Next.**
 - A rule for per-share figures on another scale (c3), then the share-count slips.
 - After tonight's refreshes the compare files should show the listed-class additions and the 16 authorized removals.
+
+## 519. Standard fundamentals: rule c3, a per-share figure without a class on another scale (2026-12-11, 13:55 PST)
+
+**Lab** `1fa8847` on main (cherry-picked from `92b63c9` on `listed-bkr` in the D: worktree `lab-face-debt`). Process doc
+section 27, plus a rule c3 passage in the v3.3 section.
+- `perShareScaleSlips` in `rules-v33.mts`, run after rule c2 in `build.mts`.
+  - It applies rule c2's test (now shared as `scaleSlipsOf`) to the plain EPS tags.
+  - A fact more than 30 times from the company's median is put back by a thousand or a million. This needs another
+    filing's figure for the same period, on the usual scale, within 0.5%.
+  - The three tags of a period are one yardstick.
+  - Each repair is listed as `per_share_scale`.
+- `unauthorizedV33Broken` now authorizes a changed or added filing match whose figures are those of a `per_share_scale`
+  or `listed_class_scale` repair.
+
+**Checked against controls started together** (`review-exr`, `sp-ctl6`/`sp-c3` and `r1-ctl6`/`r1-c3`, every version
+of every field):
+- Only basic and diluted EPS change, and nothing is removed.
+- S&P: 43 repairs at five companies (Intercontinental Exchange 24, Bloom Energy 8, Dexcom 7, Coherent 2, Hartford 2).
+  34 company-quarters change: 54 slipped later versions go and 12 versions change.
+- Russell: 138 repairs at 21 companies; 110 company-quarters change at 20 of them.
+- compare.py finds 6 and 9 filing matches changed. The gate authorizes all of them.
+- Lab tests: rules 26 and fundamentals 123, all passing under vitest.
+  - `scale.test.mts` runs under node's test runner (fail 0); vitest reports it as "no suite", as before.
+
+**Left open:**
+- Halliburton's -20,000 for -0.02 in the third quarter of 2020: its only yardstick is under a thirtieth of the usual figure.
+- Stanley Black & Decker's 2022-01-31 share counts in the EPS lines.
+- The share-count slips of 2008-2013: Hershey, Genuine Parts, Agilent, Corpay, Loews and Alexandria.
+
+**Published** by tonight's gated refreshes (S&P 03:12, Russell 04:12), together with sections 21-26.
+
+**State.** Lab main `1fa8847`, clean. `listed-bkr` at `92b63c9`. Candidate folders on D: stay. Scheduler untouched.
+
+**Next.** The share-count slips. After tonight's refreshes, check that the compare files show sections 21-27.
